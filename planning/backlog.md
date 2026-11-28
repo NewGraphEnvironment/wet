@@ -79,7 +79,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 12 | #189 | 14: research files around the current state (4 issues) | open | D | 10, 18 | sonnet |
 | - [x] 13 | #195 | 15: second sources for the provincial stations (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/201 | B | 8, 9 | opus |
 | - [x] 14 | #196 | 16: regulation per non-HYDAT station (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/203 | B | 13 | fable then opus |
-| - [ ] 15 | #208 | 17: re-run the segment chain and a publish BUILD after 0.4.40 (1 issue) | open | F | — | sonnet |
+| - [x] 15 | #208 | 17: re-run the segment chain and a publish BUILD after 0.4.40 (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/260 | F | — | sonnet |
 | - [ ] 16 | #209 | 18, 28: zone adjustment candidates, the term check rerun (4 issues) | open | F | 15 | fable then opus |
 | - [x] 17 | #210 | 19: provincial station records, current copy and Hakai's early years (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/234 | B | — | opus |
 | - [x] 18 | #211 | 20: natural non-HYDAT stations as donors (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/229 | D | — | fable then opus |
@@ -374,7 +374,7 @@ window (a diversion that runs only in summer); where donor selection reads it.
 
 ### 17. Re-run the segment chain and a publish BUILD after 0.4.40
 
-- [ ] Carried by move 15, #208
+- [x] Carried by move 15, #208 (merged in https://github.com/NewGraphEnvironment/wet/pull/260)
 
 #198: `scripts/segment_output.R`, `scripts/segment_daily_output.R`, then `WET_FWAPG_COMMIT=5d50cc1 scripts/discharge_publish.R`
 BUILD on the machine with the full province run, expecting every part byte-identical to the live manifest and no upload, then
