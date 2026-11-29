@@ -74,3 +74,18 @@ mandate; the merge stays with me.
 - devtools::test(): 675 pass, 0 fail, 5 skipped; lint_package() 286 lints before and after.
 - The machine with the full province run was given the isoline surface (isolines_2197094c35.tif, md5 e4eb706e) and the glacier cache, md5s checked on arrival.
 - A progress line written at Phase 1 named the machine by its label; b73e52b4 removed it from the tree (a history rewrite to drop it was refused, so a76864eb keeps it).
+
+## Phase 4, 2026-11-29 (on the machine with the full province run, driven over ssh)
+
+- Worktree of the branch there; `wb`, `hydz`, `dem`, `wb_small_basin` linked from its main checkout; `WET_DATA_ROOT` its main checkout's `data/`. Preflight: 246 samples, `upstream/_complete`, one DEM and one zone raster, the fit current under scoring md5 df3280b5, fwapg answering.
+- Smoke test (BULK, SALR), 02:57 to 03:07 UTC: distances 8 min, terrain 36 s; in BULK every width's shares kept the indicator's sums to 4e-16, and the 20 and 40 km bands carried zone 10 from outside the group's own cells.
+- Full run 03:08 to 03:40 UTC stopped at the candidate path: two gauges share a watershed, so the per-gauge share frame repeated an id (fixed fd82e0fd); the rerun then failed parity 2 by comparing the de-duplicated frame with the per-gauge one (fixed 00f166a3); one report line reworded (872afbbb). The run at 872afbbb (03:59 to 04:14 UTC) wrote the report, committed at 6e12e53e; a second run from the caches (04:14 to 04:28 UTC) rewrote it byte for byte.
+- Verdict: blending passes at 5, 10 and 20 km and is named at 20 km (headwater 30.57 % against 30.72 %, nested 17.80 % against 17.62 %, step 6.27 mm against 147.65 mm); 40 km fails A4 on nested MAE (18.69 %). Check B′ reads "undecided" (+4.1 %, −11.6 to +15.5 %), so the trait regression does not enter.
+- Logs: `data/logs/209/zc_smoke.log`, `zc_full_1.log` to `zc_full_4.log`, `zc_rerun.log` in that machine's main checkout.
+
+## Phase 5, 2026-11-29
+
+- Research files revised in place, CLAUDE.md entry, NEWS bullet under a development heading (09af7d7e).
+- Ship issue filed: #263 (blending at 20 km: refit and republish), carrying the umbrella's "Before the next publish BUILD" section word for word.
+- Bodies of #199, #44 and #178 edited: #44 waits on #263; #178's two open items are done (the hand check declined, the candidate did not enter).
+

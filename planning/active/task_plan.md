@@ -116,12 +116,12 @@ Built and tested where the plan was parked; its real run is Phase 4. Changed by 
 
 On the machine with the full province run, after the hand-over under "Where it runs". Changed by the plan review: the hand-over is a step, the isoline file is pinned by the sample key, and the first report is committed before the second run, which the script's own clean-tree guard would otherwise refuse.
 
-- [ ] Preflight, stopping on the first that fails: `data/wb/768876badf/` holds `layers.tif`, 246 files under `sample/` and `upstream/_complete`; `data/dem/glo90_*.tif` and `data/hydz/hydz_*.tif` are one file each; the fit's `cv_aet-cfu.rds` is current under this tree's `score_code_md5` (df3280b5 at the park); fwapg answers a `connect_timeout = 10` connect; the branch is at origin's tip and clean.
-- [ ] Bring the isoline surface: copy `runoff_products/isolines_*.tif` from the machine that ran #243 into this machine's `<WET_DATA_ROOT>/runoff_products/`. No request is made to any outside host.
-- [ ] Smoke test: `WET_ZC_GROUPS=BULK,SALR`, with `date -u` at both ends, before the full run.
-- [ ] The full run, as a background job that notifies when it exits, its output to `<WET_DATA_ROOT>/logs/209/`; touch nothing it reads while it runs. Check the report file itself, not the job's exit.
-- [ ] Read the report against the rule. Nothing is tuned after: a change the numbers prompt is an amendment, listed apart in the rule's header with the verdict as registered beside it. If a parity or one of the three assertions fails, that is the finding: stop, write it under `## Open decisions` with the largest difference, and score nothing.
-- [ ] Commit the report. Then a second run from the caches, and `git diff --exit-code data/checks/wb_zone_candidates_20260717.txt` is clean (the rerun proves the stages after the caches, no more). Push, with this phase's boxes ticked.
+- [x] Preflight, stopping on the first that fails: `data/wb/768876badf/` holds `layers.tif`, 246 files under `sample/` and `upstream/_complete`; `data/dem/glo90_*.tif` and `data/hydz/hydz_*.tif` are one file each; the fit's `cv_aet-cfu.rds` is current under this tree's `score_code_md5` (df3280b5 at the park); fwapg answers a `connect_timeout = 10` connect; the branch is at origin's tip and clean.
+- [x] Bring the isoline surface: copy `runoff_products/isolines_*.tif` from the machine that ran #243 into this machine's `<WET_DATA_ROOT>/runoff_products/`. No request is made to any outside host.
+- [x] Smoke test: `WET_ZC_GROUPS=BULK,SALR`, with `date -u` at both ends, before the full run.
+- [x] The full run, as a background job that notifies when it exits, its output to `<WET_DATA_ROOT>/logs/209/`; touch nothing it reads while it runs. Check the report file itself, not the job's exit.
+- [x] Read the report against the rule. Nothing is tuned after: a change the numbers prompt is an amendment, listed apart in the rule's header with the verdict as registered beside it. If a parity or one of the three assertions fails, that is the finding: stop, write it under `## Open decisions` with the largest difference, and score nothing.
+- [x] Commit the report. Then a second run from the caches, and `git diff --exit-code data/checks/wb_zone_candidates_20260717.txt` is clean (the rerun proves the stages after the caches, no more). Push, with this phase's boxes ticked.
 
 ## Phase 5: write the verdict down
 

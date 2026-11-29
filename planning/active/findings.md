@@ -83,3 +83,13 @@ Move 15 rebuilt the segment tables and a publish BUILD at 0.7.0 with every part 
 
 | Error | Resolution |
 |-------|------------|
+| `zc_frame()`: "shares needs one row per watershed_feature_id" | 08NM240 and 08NM241 sit on one watershed; share frames are one row per watershed (fd82e0fd) |
+| parity 2 off by 4.47e3 after that fix | it compared the 314-row frame with `cal`'s 315 rows, recycling; parity 2 reads the per-gauge upstream means (00f166a3) |
+| auto mode refused a push (information leakage), then a history rewrite (destructive) | a Phase 1 progress line named the machine; removed from the tree (b73e52b4), the rewrite left undone, the push retried with clean content |
+
+## Measured at the run (2026-11-29)
+
+- Grid 1428 x 3012 cells at 30"; 29 zones; distances capped at 25 km; 3,962 mask cells filled for slope and solar.
+- Step pairs: 21,739 edge-sharing pairs across zone lines with different shipped adjustments, 1,150 with equal ones (both zones pooled with none).
+- Isoline bands over the 64 lines read: median |difference between the strips 10 km either side| 43 mm for the 1961-1990 isolines, 60 mm raw P - AET, 103 mm the shipped balance.
+- Pooled zones are the same nine at every width (02 04 05 06 09 11 12 16 17).
