@@ -1,3 +1,7 @@
+# wet (development version)
+
+* No change to the package's functions. The water balance's two candidate fixes for its zone adjustment are scored under a rule registered before their numbers (`scripts/wb_zone_candidates.R`, #199, #209): blending each zone's adjustment across a 20 km band at zone lines passes, cutting the step between neighbouring cells across a zone line from a median 148 mm to 6 mm with headwater and nested error within a fraction of a point of the shipped fit's, and its refit and republish is #263; a catchment-trait regression with slope and solar exposure added does not enter, since the trait check stays undecided. Neither lowers the small-basin bias. The dry-interior term check reruns under the current PCIC fetch, every value unchanged (#226).
+
 # wet 0.7.1
 
 * Hakai Institute's four other Calvert and Hecate island watersheds are stations of their own (#233): `wet_station_daily()` reads WTS693, WTS708, WTS819 and WTS1015 under those numbers (`sources = "hakai"`), 2013–2019, and `wet_station_list("hakai")` lists them. Each has 5–6 complete Chinook-window years; all four are `unknown` for regulation, since their names give no stream to place them on. The other 257 stations' regulation statuses are unchanged. A newer pin of the province's files waits: the province has not republished its 2019–2021 archive, so a new copy would not bring the revised 2021 months (#232).
