@@ -592,7 +592,7 @@ say(sprintf("# The zone adjustment candidates at the calibration gauges (#199, #
     "assertion (c): parity 1's coefficients.",
     sprintf("parity 3: check B's seven-trait line, from %s's own code by parse(), reproduces %s:", f_sb, basename(f_sbr)),
     paste0("  ", b_line("full", b7)),
-    sprintf("slope and solar exposure: filled from neighbours on %d and %d mask cells (%d passes).",
+    sprintf("slope and solar exposure: filled from neighbours on %d and %d mask cells (fill passes: %d).",
             terr_fill$filled[["slope"]], terr_fill$filled[["solar"]], terr_fill$passes),
     "",
     "## 2. The baseline (the held-out balance as shipped)",
