@@ -91,5 +91,5 @@ Move 15 rebuilt the segment tables and a publish BUILD at 0.7.0 with every part 
 
 - Grid 1428 x 3012 cells at 30"; 29 zones; distances capped at 25 km; 3,962 mask cells filled for slope and solar.
 - Step pairs: 21,739 edge-sharing pairs across zone lines with different shipped adjustments, 1,150 with equal ones (both zones pooled with none).
-- Isoline bands over the 64 lines read: median |difference between the strips 10 km either side| 43 mm for the 1961-1990 isolines, 60 mm raw P - AET, 103 mm the shipped balance.
+- Isoline bands over the 64 lines read: median |difference between the strips 10 km either side| 43 mm for the 1961-1990 isolines, 60 mm raw P - AET, 105 mm the shipped balance unfloored per cell (103 mm floored, before code-check round 3).
 - Pooled zones are the same nine at every width (02 04 05 06 09 11 12 16 17).
