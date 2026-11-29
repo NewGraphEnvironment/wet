@@ -47,20 +47,22 @@ git <- function(...) {
   if (!is.null(attr(x, "status"))) stop("git ", paste(c(...), collapse = " "), " failed: ", paste(x, collapse = " "))
   x
 }
-rule_md5 <- local({
+# a file held to the commit that registered it, by md5
+held_md5 <- function(file, commit) {
   tmp <- tempfile()
-  st <- system2("git", c("show", paste0(rule_commit, ":", rule_file)), stdout = tmp, stderr = FALSE)
-  if (!identical(st, 0L)) {
-    stop("cannot read ", rule_file, " at the rule's registering commit ", rule_commit, call. = FALSE)
-  }
+  st <- system2("git", c("show", paste0(commit, ":", file)), stdout = tmp, stderr = FALSE)
+  if (!identical(st, 0L)) stop("cannot read ", file, " at its registering commit ", commit, call. = FALSE)
   reg <- unname(tools::md5sum(tmp))
-  now <- unname(tools::md5sum(rule_file))
+  now <- unname(tools::md5sum(file))
   if (!identical(reg, now)) {
-    stop(rule_file, " differs from the rule's registering commit ", substr(rule_commit, 1, 8),
+    stop(file, " differs from its registering commit ", substr(commit, 1, 8),
          ": an amendment is dated in the rule file and this commit moved with it", call. = FALSE)
   }
   now
-})
+}
+rule_md5 <- held_md5(rule_file, rule_commit)
+# check B' enters the trait regression through sb_verdict_traits(), registered with #176's rule
+sb_rule_md5 <- held_md5("scripts/wb_small_basin_rule.R", "9f5a0da58569b092cc6673e16c4dce35e194f055")
 if (release != zc_release) stop("the rule names HYDAT ", zc_release, ", not ", release, call. = FALSE)
 if (basename(key_dir) != zc_run_key) {
   stop("the rule names province run ", zc_run_key, ", not ", basename(key_dir), call. = FALSE)
@@ -68,8 +70,9 @@ if (basename(key_dir) != zc_run_key) {
 
 code_paths <- c("R", "scripts", "data-raw", "DESCRIPTION")
 only <- strsplit(Sys.getenv("WET_ZC_GROUPS"), ",")[[1]]
+# the smoke test too: it writes the caches the full run reuses
 dirty <- git("status", "--porcelain", "--", code_paths, "data/checks")
-if (length(dirty) && !length(only)) {
+if (length(dirty)) {
   stop("commit these first, so the recorded commit can rebuild the report:\n", paste(dirty, collapse = "\n"),
        call. = FALSE)
 }
@@ -177,6 +180,11 @@ hz <- terra::rast(f_hz)
 dem <- terra::rast(f_dem)
 stopifnot(terra::compareGeom(lay, hz, dem))
 bad <- is.na(lay[["p_yr"]])
+# the DEM the province run read: its elevation on the analysis mask is layers.tif's (stored as 4-byte floats)
+dem_off <- unlist(terra::global(abs(terra::mask(dem, bad, maskvalues = TRUE) - lay[["elev"]]), "max", na.rm = TRUE))
+if (!is.finite(dem_off) || dem_off > 1e-3) {
+  stop(f_dem, " is not the DEM layers.tif's elev was made from (up to ", dem_off, " m)")
+}
 hv <- terra::values(terra::mask(hz, bad, maskvalues = TRUE), mat = FALSE)
 lv <- terra::values(lay[["zone"]], mat = FALSE)
 same_zone <- sum(xor(is.na(hv), is.na(lv)) | (!is.na(hv) & !is.na(lv) & hv != lv))
@@ -566,6 +574,7 @@ fs <- function(x) sprintf("%+6.1f", x)
 say(sprintf("# The zone adjustment candidates at the calibration gauges (#199, #209), HYDAT %s", release),
     "",
     "The rule: scripts/wb_zone_candidates_rule.R, registered before this script or any candidate value existed.",
+    sprintf("Check B' reads scripts/wb_small_basin_rule.R as registered at 9f5a0da5 (md5 %s).", sb_rule_md5),
     sprintf("Rule commit %s, md5 %s. Code commit %s (the last commit to %s).", substr(rule_commit, 1, 8), rule_md5,
             code_commit, paste(code_paths, collapse = ", ")),
     sprintf("Fit: %s on province run %s, AET cfu, pooled variant %s, scoring md5 %s (equal to the fit's).", release,
@@ -586,6 +595,8 @@ say(sprintf("# The zone adjustment candidates at the calibration gauges (#199, #
     sprintf("parity 1: the held-out balance equals cv_ann (largest difference %.3g mm); headwater MAE %.2f %% (raw %.2f %%), nested %.2f %% (raw %.2f %%), as %s's gate line; the in-sample coefficients equal fits.rds$wb$coef.",
             p1_ann, base[["hw"]], raw_s[["hw"]], base[["nes"]], raw_s[["nes"]], basename(f_val)),
     sprintf("parity 2: the indicator shares through this path equal cal's at every gauge (largest difference %.3g).", p2_diff),
+    sprintf("the zone raster equals layers.tif's zone on the analysis mask; the DEM equals its elev there (largest difference %.3g m).",
+            dem_off),
     "assertion (a): those shares through zc_frame() give cv_ann and the same MAEs.",
     sprintf("assertion (b): every width's shares and zp columns keep the indicator's sums at every gauge (largest difference %.3g); %d of %d gauges lie wholly in zoned ground.",
             max(b_diff), sum(whole), nrow(cal)),
