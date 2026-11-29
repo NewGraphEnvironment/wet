@@ -5,7 +5,7 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `209-backlog-move-16-zone-adjustment-candidat` off origin/main
 - Scaffolded PWF baseline from issue #209 with the drafted phases
-- Next: parked 2026-11-28; paste the block under ## Phase 1, 2026-11-29 (m1)
+- Next: parked 2026-11-28; paste the block under ## Phase 1, 2026-11-29 (the machine with #45's caches)
 
 - Owner's answers to open decisions 1 to 5 read from #209's body (OWNER, "Answered at the plan gate, 2026-11-29"), all as recommended; recorded in the plan (8caea931).
 - members_check: #226, #199, #44, #178 all FREE.
