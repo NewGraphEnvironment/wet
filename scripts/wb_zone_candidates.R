@@ -339,7 +339,7 @@ share_frame <- function(prefix) {
     out[[paste0("z", j)]] <- up[[paste0(prefix, "z", j)]]
     out[[paste0("zp", j)]] <- if (paste0(prefix, "zp", j) %in% names(up)) up[[paste0(prefix, "zp", j)]] else 0
   }
-  out
+  out[!duplicated(out$watershed_feature_id), ]  # two gauges on one watershed (08NM240, 08NM241) share a row
 }
 hard <- share_frame("")
 soft <- lapply(stats::setNames(zc_widths_km, sprintf("w%02d", zc_widths_km)),
