@@ -134,14 +134,14 @@ Changed by the plan review: two more sentences to revise, nothing undelivered cl
   - if none passes: a short issue holding only the "Before the next publish BUILD" section.
 - [x] Edit the bodies of #199, #44 and #178 to say what was found and where it is recorded (issue bodies are edited, not appended); an issue that stays open says what it still waits on, in its own body and in the ship issue's.
 - [x] `/code-check branch`, its fixes as follow-up commits.
-- [ ] `/planning-archive` (the README's Measurement and Evidence sections name the report and the `data/logs/209/` prefix), then `/gh-pr-push`. The body carries, each outside a code span: `Closes #209`, `Closes #226`, `Closes #199`; `Closes #44` only if blending does not pass; `Closes #178` only if the trait regression does not pass and open decision 5 declines the hand check; and `Bump: patch`.
+- [x] `/planning-archive` (the README's Measurement and Evidence sections name the report and the `data/logs/209/` prefix), then `/gh-pr-push`. The body carries, each outside a code span: `Closes #209`, `Closes #226`, `Closes #199`; `Closes #44` only if blending does not pass; `Closes #178` only if the trait regression does not pass and open decision 5 declines the hand check; and `Bump: patch`.
 
 ## Validation
 
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
