@@ -5,16 +5,7 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `209-backlog-move-16-zone-adjustment-candidat` off origin/main
 - Scaffolded PWF baseline from issue #209 with the drafted phases
-- Next: parked 2026-11-28; paste the block under ## Phase 1, 2026-11-29 (the machine with #45's caches)
-
-- Owner's answers to open decisions 1 to 5 read from #209's body (OWNER, "Answered at the plan gate, 2026-11-29"), all as recommended; recorded in the plan (8caea931).
-- members_check: #226, #199, #44, #178 all FREE.
-- Preflight passed: pcic_key 114b40232c, eccc_key 174d11f64d, every #45 cache present, fwapg's discharge table 2,716,652 rows, port 9 refused.
-- #45 rerun with PCIC's base at http://127.0.0.1:9 (log's first line shows it), 02:33 to 02:48 UTC: no request logged; the three new-key upstream caches and cell layers `identical()` to the old key's; the diagnose rds `identical()` to the copy; the report differs only in the cache key on line 3.
-- scripts/wb_small_basin.R reran to its end; its report unchanged.
-- Logs: data/logs/209/wb_term_diagnose.log, wb_small_basin.log (main checkout).
-
-### Resume into a fresh session
+- Next: parked 2026-11-28; paste the block under ### Resume into a fresh session
 
 ### Resume
 
@@ -65,3 +56,21 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-11-29 (on the machine with #45's caches)
+
+- Owner's answers to open decisions 1 to 5 read from #209's body (OWNER, "Answered at the plan gate, 2026-11-29"), all as recommended; recorded in the plan (8caea931).
+- members_check: #226, #199, #44, #178 all FREE.
+- Preflight passed: pcic_key 114b40232c, eccc_key 174d11f64d, every #45 cache present, fwapg's discharge table 2,716,652 rows, port 9 refused.
+- #45 rerun with PCIC's base at http://127.0.0.1:9 (log's first line shows it), 02:33 to 02:48 UTC: no request logged; the three new-key upstream caches and cell layers `identical()` to the old key's; the diagnose rds `identical()` to the copy; the report differs only in the cache key on line 3.
+- scripts/wb_small_basin.R reran to its end; its report unchanged.
+- Logs: data/logs/209/wb_term_diagnose.log, wb_small_basin.log (main checkout).
+
+## Phases 2 and 3, 2026-11-29 (on the machine with #45's caches)
+
+- Rule registered alone at 5c9b0174 (scripts/wb_zone_candidates_rule.R and its tests, 49 expectations); the script holds it by md5.
+- Lib (zc_zone_dist, zc_zone_soft, zc_terrain, zc_fill_mask, zc_frame, zc_step_pairs, zc_nested) and script at c494f436; the three files on publish_own.
+- A truncated copy of the script ran parity 1 (headwater 30.72 vs raw 30.69, nested 17.62 vs 21.52, the validation report's gate line; coefficients equal fits.rds) and parity 3 (check B's seven-trait line byte for byte, from scripts/wb_small_basin.R's code by parse()).
+- devtools::test(): 675 pass, 0 fail, 5 skipped; lint_package() 286 lints before and after.
+- The machine with the full province run was given the isoline surface (isolines_2197094c35.tif, md5 e4eb706e) and the glacier cache, md5s checked on arrival.
+- A progress line written at Phase 1 named the machine by its label; b73e52b4 removed it from the tree (a history rewrite to drop it was refused, so a76864eb keeps it).

@@ -110,7 +110,7 @@ Built and tested where the plan was parked; its real run is Phase 4. Changed by 
   - the nested trait regression only if B′ lets it enter; the two together only if both pass;
   - writes `data/checks/wb_zone_candidates_20260717.txt`: provenance (fit, run key, scoring md5, rule commit and md5, code commit, the md5 of `layers.tif`, the DEM, the zone raster and the isoline file, the glacier table's count and area, terra's and GDAL's versions), the parities and the three assertions, the steps, the isoline bands, check B and B′, one row per width, the trait arm, the verdicts.
 - [x] Add `scripts/wb_zone_candidates.R`, `scripts/wb_zone_candidates_rule.R` and `scripts/wb_zone_candidates_lib.R` to `publish_own` in `scripts/discharge_publish_own.R`, with the claim its header asks for: checked against what `scripts/segment_output.R`, `scripts/wb_output.R` and `scripts/segment_daily_output.R` source or call.
-- [ ] `lintr::lint_package()` adds no lint; `devtools::test()` passes. Commit and push.
+- [x] `lintr::lint_package()` adds no lint; `devtools::test()` passes. Commit and push.
 
 ## Phase 4: run it
 
