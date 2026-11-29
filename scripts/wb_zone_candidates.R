@@ -349,9 +349,9 @@ soft <- lapply(stats::setNames(zc_widths_km, sprintf("w%02d", zc_widths_km)),
 zc_cal <- grep("^zp?[0-9]+$", names(cal), value = TRUE)
 miss <- setdiff(zc_cal, names(hard))
 if (length(miss)) stop("parity 2: this path has no ", paste(miss, collapse = ", "))
-p2_diff <- max(vapply(zc_cal, function(k) max(abs(hard[[k]] - cal[[k]])), 0))
+p2_diff <- max(vapply(zc_cal, function(k) max(abs(up[[k]] - cal[[k]])), 0))  # up: one row per gauge
 extra <- setdiff(grep("^zp?[0-9]+$", names(hard), value = TRUE), zc_cal)
-p2_extra <- if (length(extra)) max(abs(as.matrix(hard[extra]))) else 0
+p2_extra <- if (length(extra)) max(abs(as.matrix(up[extra]))) else 0
 if (p2_diff > 1e-9 || p2_extra > 0) {
   stop(sprintf("parity 2: the indicator shares differ from cal's by up to %.3g (zones cal lacks: up to %.3g)",
                p2_diff, p2_extra), call. = FALSE)
@@ -370,7 +370,7 @@ b_diff <- vapply(soft, function(s) max(abs(zsum(s, "z") - zsum(hard, "z")), abs(
 if (any(b_diff > 1e-9)) {
   stop("assertion (b): a width's shares do not keep the indicator's sums: ", paste(signif(b_diff, 3), collapse = ", "))
 }
-whole <- abs(zsum(hard, "z") - 1) < 1e-9
+whole <- abs(zsum(hard_d, "z") - 1) < 1e-9  # per gauge
 
 # ---- check B by parse() -----------------------------------------------------------------------
 # These assignments are taken from scripts/wb_small_basin.R by target name, each found the number of
