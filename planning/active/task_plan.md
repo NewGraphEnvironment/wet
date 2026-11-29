@@ -133,13 +133,13 @@ Changed by the plan review: two more sentences to revise, nothing undelivered cl
   - if a candidate passes: the ship issue. Its body carries the passing candidate and its scores; the chain (the soft shares into `scripts/wb_province.R` with `zc_zone_soft()` moved into `R/`, or the trait stage into the fit and `scripts/wb_output.R`; a new province run; every AET variant rescored, `scripts/wb_aet_compare.R`, `scripts/wb_pooled_test.R`, `scripts/wb_validate.R`; `scripts/wb_shape_daily.R`; output, segment, daily, BUILD and PUBLISH; the three descriptions `scripts/discharge_publish.R` guards; the runoff map; the article bundles); under its gate decisions, how the refit is accepted (`scripts/wb_fit_accept.R` takes only a later release, and the candidates were scored here under the shipped AET alone) and, where both passed, which ships; and the umbrella's "Before the next publish BUILD" section, word for word;
   - if none passes: a short issue holding only the "Before the next publish BUILD" section.
 - [x] Edit the bodies of #199, #44 and #178 to say what was found and where it is recorded (issue bodies are edited, not appended); an issue that stays open says what it still waits on, in its own body and in the ship issue's.
-- [ ] `/code-check branch`, its fixes as follow-up commits.
+- [x] `/code-check branch`, its fixes as follow-up commits.
 - [ ] `/planning-archive` (the README's Measurement and Evidence sections name the report and the `data/logs/209/` prefix), then `/gh-pr-push`. The body carries, each outside a code span: `Closes #209`, `Closes #226`, `Closes #199`; `Closes #44` only if blending does not pass; `Closes #178` only if the trait regression does not pass and open decision 5 declines the hand check; and `Bump: patch`.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

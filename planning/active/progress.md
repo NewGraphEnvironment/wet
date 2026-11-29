@@ -89,3 +89,8 @@ mandate; the merge stays with me.
 - Ship issue filed: #263 (blending at 20 km: refit and republish), carrying the umbrella's "Before the next publish BUILD" section word for word.
 - Bodies of #199, #44 and #178 edited: #44 waits on #263; #178's two open items are done (the hand check declined, the candidate did not enter).
 
+## Code-check, 2026-11-29
+
+- Four rounds (review-round1.md to review-round4.md). Round 1: seven findings, five fixed (prose on the small-basin bias, CLAUDE.md's input paths, check B's rule held to 9f5a0da, no smoke-test escape, the DEM held to `elev`), two accepted or left to the owner. Round 2: the DEM check dropped a gap on the mask (inside round 1's fix), and a byte-identical claim the record did not back; both fixed. Round 3 named the mechanism (claims and guards written from the design, not tied to their artifact) and enumerated 69 guards and 49 claims: three fixed (the isoline column unfloored per cell, the both-unadjusted pairs counted, WALLY's traits as computed). Round 4 enumerated 26 items over round 3's fixes: none failed in the tree; two GitHub issue bodies were reworded.
+- After each round with a code fix the script was rerun from the caches on the machine with the full province run, the report committed, and run again: byte-identical at db2992e5 (`data/logs/209/zc_cc3_a.log`, `zc_cc3_b.log`). No score or verdict moved; the isoline section's median shipped step is 105 mm unfloored.
+
