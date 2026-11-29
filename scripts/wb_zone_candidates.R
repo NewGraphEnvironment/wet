@@ -480,6 +480,10 @@ cell_adj <- function(zone, p, coef) {
 ship_m <- matrix(cell_adj(as.vector(zone_m), as.vector(p_m), fits$wb$coef), nrow(zone_m))
 pr <- zc_step_pairs(zone_m, ship_m)
 step_ship <- zc_step_stat(ship_m[pr$pairs[, "a"]], ship_m[pr$pairs[, "b"]])
+# of the pairs left out, those between two different zones that both carry no adjustment
+adj_z <- as.integer(fits$wb$coef$zone[fits$wb$coef$a != 0 | fits$wb$coef$b != 0])
+both_none <- function(x, y) !is.na(x) & !is.na(y) & x != y & !(x %in% adj_z) & !(y %in% adj_z)
+n_none <- sum(both_none(zone_m[, -ncol(zone_m)], zone_m[, -1])) + sum(both_none(zone_m[-nrow(zone_m), ], zone_m[-1, ]))
 # a width's unfloored adjustment: sum over zones of share_k * (a_k + b_k * p_yr), streamed zone by
 # zone from the distance layers
 width_adj <- function(w, coef) {
@@ -543,7 +547,7 @@ if (enters) {
 stamp("the isoline bands")
 iso <- terra::rast(f_iso)[["iso_tin"]]
 raw_m <- terra::as.matrix(lay[["p_yr"]] - lay[["aet_cfu"]], wide = TRUE)
-bal_m <- pmax(raw_m + ship_m, 0)
+bal_m <- raw_m + ship_m  # unfloored per cell: the shipped method floors a watershed's value, not a cell's
 dist_cell <- function(k) matrix(terra::values(dist[[sprintf("d%02d", k)]], mat = FALSE), nrow(zone_m), byrow = TRUE)
 zp <- pr$zones
 zp <- zp[order(zp$lo, zp$hi), ]
@@ -617,8 +621,8 @@ say(sprintf("# The zone adjustment candidates at the calibration gauges (#199, #
     "",
     "## 3. Blending",
     "",
-    sprintf("Step pairs: %d edge-sharing cell pairs on the mask across zone lines whose shipped adjustments differ; %d more left out with equal shipped adjustments (both zones carry none).",
-            nrow(pr$pairs), pr$n_equal),
+    sprintf("Step pairs: %d edge-sharing cell pairs on the mask across zone lines whose shipped adjustments differ; %d more left out with equal shipped adjustments, %d of them between two zones that both carry no adjustment.",
+            nrow(pr$pairs), pr$n_equal, n_none),
     sprintf("Shipped step statistic (median absolute difference in adjustment across a pair): %.2f mm.", step_ship),
     "",
     sprintf("%-6s %7s %7s %7s %8s %8s %6s %-9s %7s  %-4s %-4s %-4s %-4s  %s", "width", "hw MAE", "nes MAE", "sm MAE",
@@ -662,7 +666,7 @@ if (!is.null(both_res)) {
 say("",
     "## 5. The isolines across each zone line (described, deciding nothing)",
     "",
-    sprintf("Strips: the cells of each zone within %g km of the other, on the mask, where the isoline TIN has a value; each column is the first zone's strip mean minus the second's (mm). * fewer than %d cells in a strip, not read.",
+    sprintf("Strips: the cells of each zone within %g km of the other, on the mask, where the isoline TIN has a value; each column is the first zone's strip mean minus the second's (mm). Raw is P - AET (cfu); shipped is raw plus the shipped adjustment, cell by cell and unfloored. * fewer than %d cells in a strip, not read.",
             zc_strip_km, zc_strip_min_cells),
     "",
     sprintf("%-7s %6s %6s %8s %8s %8s", "zones", "n a", "n b", "isoline", "raw", "shipped"))

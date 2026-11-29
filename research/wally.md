@@ -52,7 +52,7 @@ Ours are scored in WALLY's metric over the 25 zone classes holding 5 or more of 
 
 Province-wide, the balance's held-out R² is 87 % (RMSE 12.5 l/s/km²) at all 315 gauges, and routed PCIC's is 90 % (11.2) at its 283 shared gauges. WALLY's XGBoost scores 96 % (STEYX 5.9) over 480 stations, its predictions made with all of them in training.
 
-How much of the gap is the scoring is not known: an in-sample R² on 6 to 43 stations from a model with up to 5 traits is optimistic, by an amount the report does not measure. #199 tested one regression over all gauges rather than one per zone: only 3 zones hold 5 small and 5 larger gauges, too few to fit nine traits per zone held out. With WALLY's slope and solar exposure added to seven traits it stays undecided at the small gauges (median +4.1 %, interval −11.6 to +15.5 %), so under the rule registered before its numbers the trait regression was not scored (`data/checks/wb_zone_candidates_20260717.txt`).
+How much of the gap is the scoring is not known: an in-sample R² on 6 to 43 stations from a model with up to 5 traits is optimistic, by an amount the report does not measure. #199 tested one regression over all gauges rather than one per zone: only 3 zones hold 5 small and 5 larger gauges, too few to fit nine traits per zone held out. With slope and solar exposure by WALLY's definitions (computed on the province run's 30″ DEM, with no cast shadows) added to seven traits it stays undecided at the small gauges (median +4.1 %, interval −11.6 to +15.5 %), so under the rule registered before its numbers the trait regression was not scored (`data/checks/wb_zone_candidates_20260717.txt`).
 
 ## Not done here
 
