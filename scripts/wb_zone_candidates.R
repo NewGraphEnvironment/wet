@@ -181,10 +181,14 @@ dem <- terra::rast(f_dem)
 stopifnot(terra::compareGeom(lay, hz, dem))
 bad <- is.na(lay[["p_yr"]])
 # the DEM the province run read: its elevation on the analysis mask is layers.tif's (stored as 4-byte floats)
-dem_off <- unlist(terra::global(abs(terra::mask(dem, bad, maskvalues = TRUE) - lay[["elev"]]), "max", na.rm = TRUE))
-if (!is.finite(dem_off) || dem_off > 1e-3) {
-  stop(f_dem, " is not the DEM layers.tif's elev was made from (up to ", dem_off, " m)")
+dem_m <- terra::mask(dem, bad, maskvalues = TRUE)
+dem_na <- unlist(terra::global(is.na(dem_m) != is.na(lay[["elev"]]), "sum"))  # a gap counts, not dropped
+dem_off <- unlist(terra::global(abs(dem_m - lay[["elev"]]), "max", na.rm = TRUE))
+if (dem_na != 0 || !is.finite(dem_off) || dem_off > 1e-3) {
+  stop(f_dem, " is not the DEM layers.tif's elev was made from (", dem_na, " cells where one has a value and the ",
+       "other not; up to ", dem_off, " m apart)")
 }
+rm(dem_m)
 hv <- terra::values(terra::mask(hz, bad, maskvalues = TRUE), mat = FALSE)
 lv <- terra::values(lay[["zone"]], mat = FALSE)
 same_zone <- sum(xor(is.na(hv), is.na(lv)) | (!is.na(hv) & !is.na(lv) & hv != lv))
@@ -595,7 +599,7 @@ say(sprintf("# The zone adjustment candidates at the calibration gauges (#199, #
     sprintf("parity 1: the held-out balance equals cv_ann (largest difference %.3g mm); headwater MAE %.2f %% (raw %.2f %%), nested %.2f %% (raw %.2f %%), as %s's gate line; the in-sample coefficients equal fits.rds$wb$coef.",
             p1_ann, base[["hw"]], raw_s[["hw"]], base[["nes"]], raw_s[["nes"]], basename(f_val)),
     sprintf("parity 2: the indicator shares through this path equal cal's at every gauge (largest difference %.3g).", p2_diff),
-    sprintf("the zone raster equals layers.tif's zone on the analysis mask; the DEM equals its elev there (largest difference %.3g m).",
+    sprintf("the zone raster equals layers.tif's zone on the analysis mask; the DEM equals its elev there (largest difference %.3g m, no cell where only one has a value).",
             dem_off),
     "assertion (a): those shares through zc_frame() give cv_ann and the same MAEs.",
     sprintf("assertion (b): every width's shares and zp columns keep the indicator's sums at every gauge (largest difference %.3g); %d of %d gauges lie wholly in zoned ground.",
