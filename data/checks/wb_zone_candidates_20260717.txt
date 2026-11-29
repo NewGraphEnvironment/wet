@@ -2,7 +2,7 @@
 
 The rule: scripts/wb_zone_candidates_rule.R, registered before this script or any candidate value existed.
 Check B' reads scripts/wb_small_basin_rule.R as registered at 9f5a0da5 (md5 d1013c4bf5f8b95edfdc80bed11fe227).
-Rule commit 5c9b0174, md5 39ee806e65b087f8dda550f5a86cc48f. Code commit 9e59a64c (the last commit to R, scripts, data-raw, DESCRIPTION).
+Rule commit 5c9b0174, md5 39ee806e65b087f8dda550f5a86cc48f. Code commit db2992e5 (the last commit to R, scripts, data-raw, DESCRIPTION).
 Fit: 20260717 on province run 768876badf, AET cfu, pooled variant none, scoring md5 df3280b5c3ff52385f631bc09d3eaadd (equal to the fit's).
 Inputs: layers.tif fd3f390ecbe9c95e8de70814c3de4321; zone raster hydz_0b6c03d470.tif cd4d32e2afa385937d0ac97d27500cd2; DEM glo90_18361bbeb7.tif 08233c638a3cf0995198e3c518a2840d; isolines isolines_2197094c35.tif e4eb706eed09b30c272602080dde7985 (sample key 5176108a9b, the rule's).
 Glacier cover from 13648 FWA glacier polygons (28847 km2). terra 1.9.46, GDAL 3.8.5.
@@ -28,7 +28,7 @@ headwater MAE 30.72 %, nested 17.62 %, small 40.41 %; small gauges' median error
 
 ## 3. Blending
 
-Step pairs: 21739 edge-sharing cell pairs on the mask across zone lines whose shipped adjustments differ; 1150 more left out with equal shipped adjustments (both zones carry none).
+Step pairs: 21739 edge-sharing cell pairs on the mask across zone lines whose shipped adjustments differ; 1150 more left out with equal shipped adjustments, 1150 of them between two zones that both carry no adjustment.
 Shipped step statistic (median absolute difference in adjustment across a pair): 147.65 mm.
 
 width   hw MAE nes MAE  sm MAE   sm med  step mm  share gate      floored  A1   A2   A3   A4    verdict
@@ -51,19 +51,19 @@ Check B' reads "undecided"; the trait regression does not enter (check B' does n
 
 ## 5. The isolines across each zone line (described, deciding nothing)
 
-Strips: the cells of each zone within 10 km of the other, on the mask, where the isoline TIN has a value; each column is the first zone's strip mean minus the second's (mm). * fewer than 30 cells in a strip, not read.
+Strips: the cells of each zone within 10 km of the other, on the mask, where the isoline TIN has a value; each column is the first zone's strip mean minus the second's (mm). Raw is P - AET (cfu); shipped is raw plus the shipped adjustment, cell by cell and unfloored. * fewer than 30 cells in a strip, not read.
 
 zones      n a    n b  isoline      raw  shipped
 01|02   15087  12828     +367     +671     +939
 01|05    6308   6210      +49      +58     +493
 01|09    2181   2018      +46      -15     +392
 01|10   29501  10738      -75     -291     -760
-02|03    5412   5328       +5      +44      -41
+02|03    5412   5328       +5      +44      -40
 02|05    3742   3625       +1      -25      -25
 03|04   10888  10816      +22      +17     +145
 03|05    6764   6704      -18      -13     +198
-03|06    2837   2851      +41      +10      -37
-03|07    2360   2344       +2      -52      +40
+03|06    2837   2851      +41      +10      -43
+03|07    2360   2344       +2      -52      +38
 03|08    4678   4444       +2       -7     +103
 04|06    2778   2740       +7       -2       -2
 05|08    2128   2311      +38      +50      -56
@@ -90,29 +90,29 @@ zones      n a    n b  isoline      raw  shipped
 14|15    5488   5750      +65      +44     +198
 14|16    4999   4414      +83      -10      +94
 14|22    4336   4318      +95     +161     +253
-14|23    1726   1655      +25      -35      +86
+14|23    1726   1655      +25      -35      +87
 15|16    3830   3571      -50       -5      -83
 15|17    4174   3666      +19       +6      -21
-15|23    1116   1243      -44      -61     -108
-15|24    1839   1786       -5      +22      +14
+15|23    1116   1243      -44      -61     -107
+15|24    1839   1786       -5      +22      +97
 15|25    7863   8192     -175      -75     -442
-17|24     602    627      -17       -1      +54
+17|24     602    627      -17       -1     +227
 17|25    2099   2262     -141      -29     -124
-18|19    1878   1980       -5      -38     -206
+18|19    1878   1980       -5      -38     -111
 18|20*    396      2       +0     -146     -377
 18|21    1042    825       -7      -56     +160
 18|22    5885   3260     -289     -133     -312
-19|20    3207   2893      -17      +65     +182
+19|20    3207   2893      -17      +65     +163
 19|21    1538   1693       -1     -148     +649
-20|21    2981   2799      -40      -86      -34
-20|22    1279   1610      +17      +97     +442
+20|21    2981   2799      -40      -86      -39
+20|22    1279   1610      +17      +97     +492
 21|22    3792   3938      -70     +111     -240
-22|23    4876   4174      +36      -28     -110
-22|24    1924   1696      +28      +63     +102
+22|23    4876   4174      +36      -28     -219
+22|24    1924   1696      +28      +63       -2
 22|25     314    342     -127       +7     -112
 22|28    1715   1673     -344     -222      -31
-23|24    1796   1739      +32      -26      +39
-24|25    2176   2138     -144     -135     -405
+23|24    1796   1739      +32      -26      +60
+24|25    2176   2138     -144     -135     -442
 25|26   11288  11127     -399     -465     -588
 25|28     423    422     -262     -219      -31
 26|27   10128   9815     +262     -141      +49
@@ -120,7 +120,7 @@ zones      n a    n b  isoline      raw  shipped
 27|28    5229   3805      +74     -148     -103
 28|29    7536   7323     -639     -557     -787
 
-Over the 64 lines read: median |step| isoline 43 mm, raw 60 mm, shipped 103 mm.
+Over the 64 lines read: median |step| isoline 43 mm, raw 60 mm, shipped 105 mm.
 
 ## Verdicts
 
