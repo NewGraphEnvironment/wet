@@ -5,7 +5,16 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `209-backlog-move-16-zone-adjustment-candidat` off origin/main
 - Scaffolded PWF baseline from issue #209 with the drafted phases
-- Next: parked 2026-11-28; paste the block under ### Resume into a fresh session
+- Next: parked 2026-11-28; paste the block under ## Phase 1, 2026-11-29 (m1)
+
+- Owner's answers to open decisions 1 to 5 read from #209's body (OWNER, "Answered at the plan gate, 2026-11-29"), all as recommended; recorded in the plan (8caea931).
+- members_check: #226, #199, #44, #178 all FREE.
+- Preflight passed: pcic_key 114b40232c, eccc_key 174d11f64d, every #45 cache present, fwapg's discharge table 2,716,652 rows, port 9 refused.
+- #45 rerun with PCIC's base at http://127.0.0.1:9 (log's first line shows it), 02:33 to 02:48 UTC: no request logged; the three new-key upstream caches and cell layers `identical()` to the old key's; the diagnose rds `identical()` to the copy; the report differs only in the cache key on line 3.
+- scripts/wb_small_basin.R reran to its end; its report unchanged.
+- Logs: data/logs/209/wb_term_diagnose.log, wb_small_basin.log (main checkout).
+
+### Resume into a fresh session
 
 ### Resume
 
