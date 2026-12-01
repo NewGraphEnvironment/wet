@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.7.2
 
 - No change to the package’s functions. The water balance’s two
   candidate fixes for its zone adjustment are scored under a rule
