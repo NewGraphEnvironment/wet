@@ -75,7 +75,7 @@ if (requireNamespace("duckdb", quietly = TRUE)) {
   head(s[c("linear_feature_id", "year", "value")])
 }
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/Rtmp4c2je8/duckdb
+#> ℹ /tmp/Rtmp0mSPcA/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.

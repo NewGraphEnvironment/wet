@@ -1,5 +1,24 @@
 # Changelog
 
+## wet (development version)
+
+- No change to the package’s functions. The water balance’s two
+  candidate fixes for its zone adjustment are scored under a rule
+  registered before their numbers (`scripts/wb_zone_candidates.R`,
+  [\#199](https://github.com/NewGraphEnvironment/wet/issues/199),
+  [\#209](https://github.com/NewGraphEnvironment/wet/issues/209)):
+  blending each zone’s adjustment across a 20 km band at zone lines
+  passes, cutting the step between neighbouring cells across a zone line
+  from a median 148 mm to 6 mm with headwater and nested error within a
+  fraction of a point of the shipped fit’s, and its refit and republish
+  is [\#263](https://github.com/NewGraphEnvironment/wet/issues/263); a
+  catchment-trait regression does not enter, since the trait check with
+  slope and solar exposure added stays undecided. Blending raises the
+  median error at gauges under 100 km² from +14.3 % to +16.5 %, so the
+  small-basin bias stays open. The dry-interior term check reruns under
+  the current PCIC fetch, every value unchanged
+  ([\#226](https://github.com/NewGraphEnvironment/wet/issues/226)).
+
 ## wet 0.7.1
 
 - Hakai Institute’s four other Calvert and Hecate island watersheds are
