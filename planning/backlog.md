@@ -80,7 +80,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 13 | #195 | 15: second sources for the provincial stations (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/201 | B | 8, 9 | opus |
 | - [x] 14 | #196 | 16: regulation per non-HYDAT station (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/203 | B | 13 | fable then opus |
 | - [x] 15 | #208 | 17: re-run the segment chain and a publish BUILD after 0.4.40 (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/260 | F | — | sonnet |
-| - [ ] 16 | #209 | 18, 28: zone adjustment candidates, the term check rerun (4 issues) | open | F | 15 | fable then opus |
+| - [x] 16 | #209 | 18, 28: zone adjustment candidates, the term check rerun (4 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/264 | F | 15 | fable then opus |
 | - [x] 17 | #210 | 19: provincial station records, current copy and Hakai's early years (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/234 | B | — | opus |
 | - [x] 18 | #211 | 20: natural non-HYDAT stations as donors (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/229 | D | — | fable then opus |
 | - [ ] 19 | #235 | 21: small-stream logger records (1 issue) | open | G | — | opus |
@@ -386,7 +386,7 @@ Gate: none beyond #198's order.
 
 ### 18. Zone adjustment candidates
 
-- [ ] Carried by move 16, #209
+- [x] Carried by move 16, #209 (merged in https://github.com/NewGraphEnvironment/wet/pull/264)
 
 #199 scores zone-line blending (#44) and a trait regression (#178's fourth item) under one rule registered before its
 numbers, on the shipped fit's folds; #178's other open ask, a hand check of a few sites in WALLY's hosted tool, goes with it
@@ -516,7 +516,7 @@ Gate: under rule 5's fail, the choice in the Fraser returns to the owner with bo
 
 ### 28. The term check under the current PCIC fetch
 
-- [ ] Carried by move 16, #209
+- [x] Carried by move 16, #209 (merged in https://github.com/NewGraphEnvironment/wet/pull/264)
 
 #226 reruns the dry-interior term check, whose cache key moved when the PCIC fetch changed, so the small-basin check runs
 again. Expected to change one line of one report.
