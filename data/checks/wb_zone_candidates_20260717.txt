@@ -1,0 +1,128 @@
+# The zone adjustment candidates at the calibration gauges (#199, #209), HYDAT 20260717
+
+The rule: scripts/wb_zone_candidates_rule.R, registered before this script or any candidate value existed.
+Check B' reads scripts/wb_small_basin_rule.R as registered at 9f5a0da5 (md5 d1013c4bf5f8b95edfdc80bed11fe227).
+Rule commit 5c9b0174, md5 39ee806e65b087f8dda550f5a86cc48f. Code commit db2992e5 (the last commit to R, scripts, data-raw, DESCRIPTION).
+Fit: 20260717 on province run 768876badf, AET cfu, pooled variant none, scoring md5 df3280b5c3ff52385f631bc09d3eaadd (equal to the fit's).
+Inputs: layers.tif fd3f390ecbe9c95e8de70814c3de4321; zone raster hydz_0b6c03d470.tif cd4d32e2afa385937d0ac97d27500cd2; DEM glo90_18361bbeb7.tif 08233c638a3cf0995198e3c518a2840d; isolines isolines_2197094c35.tif e4eb706eed09b30c272602080dde7985 (sample key 5176108a9b, the rule's).
+Glacier cover from 13648 FWA glacier polygons (28847 km2). terra 1.9.46, GDAL 3.8.5.
+Caches: distances 41251c5931 (capped at 25 km), terrain 02ef18c613, samples 98058241c3 over 236 watershed groups and 14 first-level codes.
+Gauges: 315 calibration gauges, 238 headwater, 77 nested, 84 small (under 100 km2); MAE and median by wet_flow_validate().
+Nothing ships under this rule: a candidate that passes opens its own issue.
+
+## 1. Proved before any score
+
+parity 1: the held-out balance equals cv_ann (largest difference 0 mm); headwater MAE 30.72 % (raw 30.69 %), nested 17.62 % (raw 21.52 %), as wb_validation_20260717.txt's gate line; the in-sample coefficients equal fits.rds$wb$coef.
+parity 2: the indicator shares through this path equal cal's at every gauge (largest difference 0).
+the zone raster equals layers.tif's zone on the analysis mask; the DEM equals its elev there (largest difference 0 m, no cell where only one has a value).
+assertion (a): those shares through zc_frame() give cv_ann and the same MAEs.
+assertion (b): every width's shares and zp columns keep the indicator's sums at every gauge (largest difference 9.09e-13); 315 of 315 gauges lie wholly in zoned ground.
+assertion (c): parity 1's coefficients.
+parity 3: check B's seven-trait line, from scripts/wb_small_basin.R's own code by parse(), reproduces wb_small_basin_20260717.txt:
+  full           +2.7 % [  -8.8,  +15.6] %    40.4 ->  33.7 ( -6.7)    22.8 ->  23.0 ( +0.2)  undecided
+slope and solar exposure: filled from neighbours on 3962 and 3962 mask cells (fill passes: 1).
+
+## 2. The baseline (the held-out balance as shipped)
+
+headwater MAE 30.72 %, nested 17.62 %, small 40.41 %; small gauges' median error +14.3 %; gate: margin.
+
+## 3. Blending
+
+Step pairs: 21739 edge-sharing cell pairs on the mask across zone lines whose shipped adjustments differ; 1150 more left out with equal shipped adjustments, 1150 of them between two zones that both carry no adjustment.
+Shipped step statistic (median absolute difference in adjustment across a pair): 147.65 mm.
+
+width   hw MAE nes MAE  sm MAE   sm med  step mm  share gate      floored  A1   A2   A3   A4    verdict
+0 km     30.72   17.62   40.41   +14.3%   147.65   1.00 margin          0
+5 km     30.70   17.58   40.42   +16.2%    23.09   0.16 margin          0  TRUE TRUE TRUE TRUE  passes
+10 km    30.65   17.59   40.53   +16.7%    11.25   0.08 headwater       0  TRUE TRUE TRUE TRUE  passes
+20 km    30.57   17.80   40.42   +16.5%     6.27   0.04 headwater       0  TRUE TRUE TRUE TRUE  passes
+40 km    30.58   18.69   40.07   +12.6%     5.37   0.04 headwater       0  TRUE TRUE TRUE FALSE  fails
+
+Pooled zones (fewer than 8 dominant gauges, no adjustment under 'none'): shipped 02 04 05 06 09 11 12 16 17; w05 02 04 05 06 09 11 12 16 17; w10 02 04 05 06 09 11 12 16 17; w20 02 04 05 06 09 11 12 16 17; w40 02 04 05 06 09 11 12 16 17.
+Verdict: blending passes at 20 km.
+
+## 4. Check B' and the trait regression
+
+model      small med      90 % interval   small MAE base->corr  larger MAE base->corr  verdict
+7 traits       +2.7 % [  -8.8,  +15.6] %    40.4 ->  33.7 ( -6.7)    22.8 ->  23.0 ( +0.2)  undecided
+9 traits       +4.1 % [ -11.6,  +15.5] %    40.4 ->  34.5 ( -5.9)    22.8 ->  22.8 ( +0.0)  undecided
+traits: log_area, p_yr, arid, elev, t_yr, swe_p, glacier, slope, solar
+Check B' reads "undecided"; the trait regression does not enter (check B' does not read "traits explain the small-basin error").
+
+## 5. The isolines across each zone line (described, deciding nothing)
+
+Strips: the cells of each zone within 10 km of the other, on the mask, where the isoline TIN has a value; each column is the first zone's strip mean minus the second's (mm). Raw is P - AET (cfu); shipped is raw plus the shipped adjustment, cell by cell and unfloored. * fewer than 30 cells in a strip, not read.
+
+zones      n a    n b  isoline      raw  shipped
+01|02   15087  12828     +367     +671     +939
+01|05    6308   6210      +49      +58     +493
+01|09    2181   2018      +46      -15     +392
+01|10   29501  10738      -75     -291     -760
+02|03    5412   5328       +5      +44      -40
+02|05    3742   3625       +1      -25      -25
+03|04   10888  10816      +22      +17     +145
+03|05    6764   6704      -18      -13     +198
+03|06    2837   2851      +41      +10      -43
+03|07    2360   2344       +2      -52      +38
+03|08    4678   4444       +2       -7     +103
+04|06    2778   2740       +7       -2       -2
+05|08    2128   2311      +38      +50      -56
+05|09     112    102       +7       +2       +2
+06|07    8245   8530      -34      -16      -29
+07|08    2548   2907      +21      +81      +53
+07|12    5308   4853     -102      -50      -85
+07|13    3368   3555     -119     +109     -120
+08|09    5862   5741      -84      -87      -37
+08|12    2464   2521     -119       -6      +88
+08|14     805    652      -41      -79     -121
+08|15    4861   4796       +5       +3      +80
+08|25     175    135      -69      -86     -198
+09|10    4455   4559     -270     -263     -486
+09|25     934    908      +17      -52     -249
+09|26     124     72     -149     +416      -36
+10|26    1911   1664     +138      +67      +71
+10|27     890    880     +281      -24     +390
+12|13    1966   2003       -3     +116      -61
+12|14    2149   2257      -17     +136       +5
+13|14    4551   4788      -60      -64      -75
+13|18     855    890       +0      +54     +109
+13|22     124     75      -89     +260     +309
+14|15    5488   5750      +65      +44     +198
+14|16    4999   4414      +83      -10      +94
+14|22    4336   4318      +95     +161     +253
+14|23    1726   1655      +25      -35      +87
+15|16    3830   3571      -50       -5      -83
+15|17    4174   3666      +19       +6      -21
+15|23    1116   1243      -44      -61     -107
+15|24    1839   1786       -5      +22      +97
+15|25    7863   8192     -175      -75     -442
+17|24     602    627      -17       -1     +227
+17|25    2099   2262     -141      -29     -124
+18|19    1878   1980       -5      -38     -111
+18|20*    396      2       +0     -146     -377
+18|21    1042    825       -7      -56     +160
+18|22    5885   3260     -289     -133     -312
+19|20    3207   2893      -17      +65     +163
+19|21    1538   1693       -1     -148     +649
+20|21    2981   2799      -40      -86      -39
+20|22    1279   1610      +17      +97     +492
+21|22    3792   3938      -70     +111     -240
+22|23    4876   4174      +36      -28     -219
+22|24    1924   1696      +28      +63       -2
+22|25     314    342     -127       +7     -112
+22|28    1715   1673     -344     -222      -31
+23|24    1796   1739      +32      -26      +60
+24|25    2176   2138     -144     -135     -442
+25|26   11288  11127     -399     -465     -588
+25|28     423    422     -262     -219      -31
+26|27   10128   9815     +262     -141      +49
+26|28     829   1084      -40     -347      +81
+27|28    5229   3805      +74     -148     -103
+28|29    7536   7323     -639     -557     -787
+
+Over the 64 lines read: median |step| isoline 43 mm, raw 60 mm, shipped 105 mm.
+
+## Verdicts
+
+- Blending: blending passes at 20 km.
+- Trait regression: the trait regression does not enter (check B' does not read "traits explain the small-basin error").

@@ -1,6 +1,6 @@
 # Which term is off in the dry interior (#45): ours (climr P, cfu AET) against PCIC VIC-GL
 
-fit: 20260717, province run 768876badf, scoring code df3280b5c3ff52385f631bc09d3eaadd; PCIC TPS_gridded_obs_init 1981-2010 (cache 7589068ca4), upstream area-weighted means
+fit: 20260717, province run 768876badf, scoring code df3280b5c3ff52385f631bc09d3eaadd; PCIC TPS_gridded_obs_init 1981-2010 (cache 114b40232c), upstream area-weighted means
 rule: pre-registered in the #45 findings before any PCIC value was computed, as amended (Amendment 1)
 calibration gauges in basins 100/200/300: 218; with PCIC over >= 95 % of the basin: 193, in 192 distinct basins (merged: 08NM241+08NM240)
 runoff floored at 1 mm for the log error: ours 0, PCIC 0; dry-zone gauges with < 20 years: 11 of 38

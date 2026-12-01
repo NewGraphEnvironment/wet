@@ -34,5 +34,9 @@ publish_own <- c(
   "scripts/pcic_coverage_map.R",
   # the air temperature tree (#216): its reader and its build, which read the Freshwater Atlas
   # and cd's cube and no discharge table; none is sourced or called by the three table scripts
-  "R/wet_air_daily.R", "scripts/air_publish.R", "scripts/air_publish_lib.R", "scripts/air_station_check.R"
+  "R/wet_air_daily.R", "scripts/air_publish.R", "scripts/air_publish_lib.R", "scripts/air_station_check.R",
+  # the zone adjustment candidates (#199): a script, its rule and its functions, which read the fit and
+  # the province run and write a report only; none is sourced by the three table scripts, and no table
+  # script calls a zc_ function (checked against segment_output.R, wb_output.R, segment_daily_output.R)
+  "scripts/wb_zone_candidates.R", "scripts/wb_zone_candidates_lib.R", "scripts/wb_zone_candidates_rule.R"
 )
