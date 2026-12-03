@@ -47,6 +47,25 @@ organisation on water temperature, the stream network check, daily air temperatu
 network check on every watershed group is still open on the fwapg fork, which move 23 waits on, and cd has an open
 defect on areas over sea cells, which batch 23's edges will meet
 
+**Verified:** 2026-12-02 against 40 open issues · **Produced by:** a read of every open issue the file did
+not place (#44, left open in batch 18 when move 16 merged; #244 to #249, #251 to #253, #258, #261 and #263, filed since
+the last pass; and #215, #217 and #232, left open by the moves that carried them) and its comments · the merged
+pull requests of the moves the file still showed open: move 19 (PR #256), move 21 (PR #259) and move 22 (PR #254) merged
+and are ticked here; move 12 (PR #262) did four of its five files, and #189 stays open with #261 as its one member (the
+owner, 2026-11-28); move 26 (PR #250) did #233, and #232 waits on the province republishing its 2019–2021 archive (the
+owner, in #242) · each premise read against the tree at 1afc90d (#76: `wet_station_snap()` breaks its own ties, and the
+fwapg fork's tie-break in `fwa_indexpoint()` it waited on was closed on 2026-11-19; the owner deferred its one effect,
+08KD006's new snap, to the next HYDAT release's refit on 2026-10-27 (#133), so it stays a single; #247:
+`scripts/temp_fill_validate.R` and `research/station_temperature_fill.md` still state the 59.95° N edge) · the research
+check, `research_check.sh` (six files flagged: `water_balance_method.md` is #261's; `runoff_prior_art.md`, by age, gets a re-verify
+issue in batch 33; `chinook_sites.md`, `discharge_publish.md` and `station_sources.md`, by words alone, were consolidated
+between 2026-11-26 and 2026-11-28 (moves 17 and 12), and the method move 12 recorded keeps known facts over the word count; and `temperature_bayesian_alignment.md`, by
+words alone, is one row per modelling choice, held to its lines by a check script: no issue for those four) · open issues
+and pull requests across the organisation on the zone adjustment and the publish chain, GEOGLOWS, terra's exact extract,
+logger temperatures and per-segment traits: cd's cell
+elevation (which #246 waits on) is open in cd, and crate has an open rename of the source family its schema IDs carry,
+which batch 37's dataset ID meets · #255
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -76,61 +95,72 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 9 | #186 | 11: the readers return pick, one list of non-inputs (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/197 | C | — | sonnet |
 | - [x] 10 | #187 | 12: Swift and Naver creeks under their own windows (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/212 | D | 18 | opus |
 | - [x] 11 | #188 | 13: small-basin error and the zone adjustment (4 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/200 | E | — | fable then opus |
-| - [ ] 12 | #189 | 14: research files around the current state (4 issues) | open | D | 10, 18 | sonnet |
+| - [ ] 12 | #189 | 14: research files around the current state, the water balance file (1 issue) | open | D | 10, 18 | opus |
 | - [x] 13 | #195 | 15: second sources for the provincial stations (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/201 | B | 8, 9 | opus |
 | - [x] 14 | #196 | 16: regulation per non-HYDAT station (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/203 | B | 13 | fable then opus |
 | - [x] 15 | #208 | 17: re-run the segment chain and a publish BUILD after 0.4.40 (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/260 | F | — | sonnet |
 | - [x] 16 | #209 | 18, 28: zone adjustment candidates, the term check rerun (4 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/264 | F | 15 | fable then opus |
 | - [x] 17 | #210 | 19: provincial station records, current copy and Hakai's early years (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/234 | B | — | opus |
 | - [x] 18 | #211 | 20: natural non-HYDAT stations as donors (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/229 | D | — | fable then opus |
-| - [ ] 19 | #235 | 21: small-stream logger records (1 issue) | open | G | — | opus |
-| - [ ] 20 | #236 | 22: the temperature reader and the fill (2 issues) | open | G | 19 | opus |
-| - [ ] 21 | #237 | 23: daily air temperature at every segment (1 issue) | open | H | — | fable then opus |
-| - [ ] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | open | I | — | opus |
-| - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20 | fable then opus |
+| - [x] 19 | #235 | 21: small-stream logger records (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/256 | G | — | opus |
+| - [ ] 20 | #236 | 22: the temperature reader and the fill (3 issues) | open | G | 19 | opus |
+| - [x] 21 | #237 | 23: daily air temperature at every segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/259 | H | — | fable then opus |
+| - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
+| - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31 | fable then opus |
 | - [ ] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | — | opus |
 | - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24 | sonnet |
-| - [ ] 26 | #242 | 29, 30: a newer provincial pin and Hakai's other watersheds, a HYDAT gauge continued at its site (3 issues) | open | B | 17 | opus |
+| - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site (1 issue) | open | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
+| - [ ] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | open | D | 12 | fable then opus |
+| - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
+| - [ ] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | open | M | — | sonnet |
+| - [ ] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline on the logger pool (2 issues) | open | G | 20 | fable then opus |
+| - [ ] 32 | #270 | 37: catchment traits per segment (1 issue) | open | N | — | fable then opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
 
 ## Order
 
-| # | tracking | batch | issues | gate | why here |
-|---|---|---|---:|---|---|
-| 1 | #163 | province inputs and run comparison: #23, #51, #24, #21 | 4 | the DEM's key; whether the compare script replaces `scripts/wb_upstream_order.R` | new cache keys change the province run key, so the whole chain reruns once, with the compare script as its oracle |
-| 2 | #163 | the fit's own rules: #158, #47 | 2 | a tolerance on the zero-distance test; the main-stem gate's rule, registered before scoring; whether the override retires | both change hashed scoring code, so each stales the fit; one rescore carries both |
-| 3 | #164 | the published build's record: #108, #161, #88, #160 | 4 | the receipt in place of the manifest or beside it; the load table's schema; which parts of the fit are published | one format change and one PUBLISH of the manifest, receipt and fit; the parts' bytes do not change |
-| 4 | #165 | article bundles and maps: #74, #155 | 2 | which layers move onto fresh's fetchers; the layer comparison's tolerance | one regeneration of `inst/vignette-data/` against one live build |
-| 5 | #165 | docs: #97, #55 | 2 | none beyond the README decisions already recorded | no build of their own; the site rebuilds with move 3 |
-| 6 | #166 | monthly error at the gauges: #6, #67, #162 | 3 | tracked report or article section; the region unit; the owner approves any text sent to PCIC | one report over the same held-out balance, routed PCIC and observed months |
-| 7 | #179 | stations beyond HYDAT: #142, #144 | 2 | keep, flag or drop ungraded values; which copy at shared sites; credit lines | both feed `wet_station_daily()` and meet at six sites; split from #167, where they add no donor at the chinook sites |
-| 8 | #167 | PCIC's per-year files at the sites: #135, #147 | 2 | the `covariance_pick` rule at the sites, registered before any run | `covariance_pick` at the sites needs the per-year files at every run |
-| 9 | #168 | the channel-scale pilot: #9 | 1 | the six sites; whether it also reads water temperature | the oracle batch 10 waits on |
-| 10 | #169 | scenarios and coverage: #4, #5, #205 | 3 | CMIP6 channel-scale, CMIP5 or both by domain; publish scenarios as a new dataset or not | both rescope from batch 9's verdict |
-| 11 | #186 | the readers return pick, one list of non-inputs: #177, #171 | 2 | fix #171 now (one daily rerun and BUILD) or defer it; `pick`'s place in both readers | the publish side's readers and guards; #177 edits a file #171's list lacks |
-| 12 | #187 | Swift and Naver creeks under their own windows: #182 | 1 | the knowledge commit to pin; a guard that the Bulkley and Morice chinook rows match `c97c4d0`'s | moves wet's one pin on the life history table, which every Bulkley and Morice reader follows |
-| 13 | #188 | small-basin error and the zone adjustment: #176, #178, #44, #185 | 4 | the rule, registered before any candidate is scored; which candidates; the hosted WALLY tool only where its terms allow | one oracle, the held-out balance at the gauges; both candidates change the zone adjustment and share one rescore |
-| 14 | #189 | research files around the current state: #181, #183, #184, #206 | 4 | none beyond #181's revise-in-place rule | one method over the files soul's research check flags; waits on move 10 for `research/chinook_sites.md` |
-| 15 | #195 | second sources for the provincial stations: #144 | 1 | which copy at the six shared sites, and one rule for a second publisher's earlier record under a provincial number; whether the province's portal is read (its click-through disclaimer is the owner's to accept); Hakai's record from its published data package or by request (outward contact, through the owner) | one chaining rule in `wet_station_daily()` and one registry and snapshot rebuild serve all three; #190 says which provincial copy is current before the Tool's copy is set beside it; all three split from move 8 |
-| 16 | #196 | regulation per non-HYDAT station: #191 | 1 | the natural, regulated and unknown rule, registered before it is applied; which registers; whether a status can differ by window | one column over the registry batch 15 settles, provincial and Tool stations both; the prerequisite for any non-HYDAT donor (#118) |
-| 17 | #208 | re-run the segment chain and a publish BUILD after 0.4.40: #198 | 1 | none beyond #198's order | owed since 0.4.40; move 16's republish, if a candidate ships, starts from a checked baseline |
-| 18 | #209 | zone adjustment candidates: #199, #44, #178 | 3 | band widths and trait set fixed before scoring; the ship rule, registered before its numbers; WALLY's hosted tool only where its terms allow | one oracle and one rescore and refit chain under one registered rule serve both candidates |
-| 19 | #210 | provincial station records, current copy and Hakai's early years: #190, #192, #207 | 3 | accept the Aquarius portal's click-through disclaimer or not; Hakai's published data package or a request to Hakai (outward contact, through the owner) | both continue provincial records through `wet_station_daily()`'s chaining rule, rebuild one registry and edit `research/station_sources.md` |
-| 20 | #211 | natural non-HYDAT stations as donors: #202 | 1 | where they enter a donor pool; usable years for seasonal records; weighing provisional days; a registered rule first or not | the donor pool move 14's gate deferred |
-| 21 | #235 | small-stream logger records: #215 | 1 | a source of `wet_temp_daily()` or a sibling reader; which series first; a held series only with its holder's agreement, asked through the owner | one inventory, one reader shape, one placement and one logger QA serve every series |
-| 22 | #236 | the temperature reader and the fill: #224, #222 | 2 | an ordered aggregate or a single-threaded read; the screening rule for days beside a gap, registered before it is applied; whether the whole-station baseline is rerun here | both change what the fill is fitted on; one validation rerun and one rebuild of the article's bundle |
-| 23 | #237 | daily air temperature at every segment: #216 | 1 | stored data, the owner's: the dataset's ID, keys and schema; which point of a segment takes the cell | one lookup and one published copy of each cell's series serve every reach |
-| 24 | #238 | what we can bring, written down, and the baseline read against Bayesian practice: #217, #218 | 2 | the first file's name and wording, proposed to the owner before it is written; where the books are read from | one reading of the baseline's scripts and scores serves both files |
-| 25 | #239 | kriging on the stream network: #223 | 1 | where the SSN build lives; a basin with more than one outlet; the tail-down part of the simulation first | reuses the baseline's frame, statistic and registered rule |
-| 26 | #240 | PCIC's water temperature at the stations: #219 | 1 | the rule, registered before any number; whether the pilot's cache already holds the temperature series | reuses the channel-scale pilot's fetcher and the baseline's truth set |
-| 27 | #241 | the registered scenario checks, and the research file re-read: #4, #205 | 2 | a failed Fraser check returns to the owner; the scenario build is filed as its own issue | both read paths PCIC's robots.txt disallows, so one logged session under PCIC's answer serves both |
-| 28 | #209 | the term check under the current PCIC fetch: #226 | 1 | none beyond #226's order | the small-basin check the candidates are read beside cannot run until this cache is rekeyed; same machine, same fit |
-| 29 | #242 | a newer provincial pin, and Hakai's other four watersheds: #232, #233 | 2 | the snapshot date; the check that the new copy's early 2021 is the portal's | one registry rebuild and one regulation rerun; both split from move 17 |
-| 30 | #242 | a HYDAT gauge continued by the provincial station at its site: #227 | 1 | the owner's: provincial days under the HYDAT number, or a helper; a same-flow check first | extends the chaining rule moves 13 and 17 settle; the newer pin adds the years it carries |
-| 31 | #243 | the runoff products no report covers yet: #225 | 1 | the metric and gauge set, registered before any number; questions for the Province go through the owner | one gauge set, one metric and one disagreement log serve three products |
+| # | tracking | batch | issues | gate | headless | why here |
+|---|---|---|---:|---|---|---|
+| 1 | #163 | province inputs and run comparison: #23, #51, #24, #21 | 4 | the DEM's key; whether the compare script replaces `scripts/wb_upstream_order.R` | — | new cache keys change the province run key, so the whole chain reruns once, with the compare script as its oracle |
+| 2 | #163 | the fit's own rules: #158, #47 | 2 | a tolerance on the zero-distance test; the main-stem gate's rule, registered before scoring; whether the override retires | — | both change hashed scoring code, so each stales the fit; one rescore carries both |
+| 3 | #164 | the published build's record: #108, #161, #88, #160 | 4 | the receipt in place of the manifest or beside it; the load table's schema; which parts of the fit are published | — | one format change and one PUBLISH of the manifest, receipt and fit; the parts' bytes do not change |
+| 4 | #165 | article bundles and maps: #74, #155 | 2 | which layers move onto fresh's fetchers; the layer comparison's tolerance | — | one regeneration of `inst/vignette-data/` against one live build |
+| 5 | #165 | docs: #97, #55 | 2 | none beyond the README decisions already recorded | — | no build of their own; the site rebuilds with move 3 |
+| 6 | #166 | monthly error at the gauges: #6, #67, #162 | 3 | tracked report or article section; the region unit; the owner approves any text sent to PCIC | — | one report over the same held-out balance, routed PCIC and observed months |
+| 7 | #179 | stations beyond HYDAT: #142, #144 | 2 | keep, flag or drop ungraded values; which copy at shared sites; credit lines | — | both feed `wet_station_daily()` and meet at six sites; split from #167, where they add no donor at the chinook sites |
+| 8 | #167 | PCIC's per-year files at the sites: #135, #147 | 2 | the `covariance_pick` rule at the sites, registered before any run | — | `covariance_pick` at the sites needs the per-year files at every run |
+| 9 | #168 | the channel-scale pilot: #9 | 1 | the six sites; whether it also reads water temperature | — | the oracle batch 10 waits on |
+| 10 | #169 | scenarios and coverage: #4, #5, #205 | 3 | CMIP6 channel-scale, CMIP5 or both by domain; publish scenarios as a new dataset or not | — | both rescope from batch 9's verdict |
+| 11 | #186 | the readers return pick, one list of non-inputs: #177, #171 | 2 | fix #171 now (one daily rerun and BUILD) or defer it; `pick`'s place in both readers | — | the publish side's readers and guards; #177 edits a file #171's list lacks |
+| 12 | #187 | Swift and Naver creeks under their own windows: #182 | 1 | the knowledge commit to pin; a guard that the Bulkley and Morice chinook rows match `c97c4d0`'s | — | moves wet's one pin on the life history table, which every Bulkley and Morice reader follows |
+| 13 | #188 | small-basin error and the zone adjustment: #176, #178, #44, #185 | 4 | the rule, registered before any candidate is scored; which candidates; the hosted WALLY tool only where its terms allow | — | one oracle, the held-out balance at the gauges; both candidates change the zone adjustment and share one rescore |
+| 14 | #189 | research files around the current state: #261 | 1 | — | likely | what is left of one method over the files the research check flagged: the water balance file |
+| 15 | #195 | second sources for the provincial stations: #144 | 1 | which copy at the six shared sites, and one rule for a second publisher's earlier record under a provincial number; whether the province's portal is read (its click-through disclaimer is the owner's to accept); Hakai's record from its published data package or by request (outward contact, through the owner) | — | one chaining rule in `wet_station_daily()` and one registry and snapshot rebuild serve all three; #190 says which provincial copy is current before the Tool's copy is set beside it; all three split from move 8 |
+| 16 | #196 | regulation per non-HYDAT station: #191 | 1 | the natural, regulated and unknown rule, registered before it is applied; which registers; whether a status can differ by window | — | one column over the registry batch 15 settles, provincial and Tool stations both; the prerequisite for any non-HYDAT donor (#118) |
+| 17 | #208 | re-run the segment chain and a publish BUILD after 0.4.40: #198 | 1 | none beyond #198's order | — | owed since 0.4.40; move 16's republish, if a candidate ships, starts from a checked baseline |
+| 18 | #209 | zone adjustment candidates: #199, #44, #178 | 3 | band widths and trait set fixed before scoring; the ship rule, registered before its numbers; WALLY's hosted tool only where its terms allow | — | one oracle and one rescore and refit chain under one registered rule serve both candidates |
+| 19 | #210 | provincial station records, current copy and Hakai's early years: #190, #192, #207 | 3 | accept the Aquarius portal's click-through disclaimer or not; Hakai's published data package or a request to Hakai (outward contact, through the owner) | — | both continue provincial records through `wet_station_daily()`'s chaining rule, rebuild one registry and edit `research/station_sources.md` |
+| 20 | #211 | natural non-HYDAT stations as donors: #202 | 1 | where they enter a donor pool; usable years for seasonal records; weighing provisional days; a registered rule first or not | — | the donor pool move 14's gate deferred |
+| 21 | #235 | small-stream logger records: #215 | 1 | a source of `wet_temp_daily()` or a sibling reader; which series first; a held series only with its holder's agreement, asked through the owner | — | one inventory, one reader shape, one placement and one logger QA serve every series |
+| 22 | #236 | the temperature reader and the fill: #224, #222, #247 | 3 | an ordered aggregate or a single-threaded read; the screening rule for days beside a gap, registered before it is applied; whether the whole-station baseline is rerun here | — | both change what the fill is fitted on; one validation rerun and one rebuild of the article's bundle |
+| 23 | #237 | daily air temperature at every segment: #216 | 1 | stored data, the owner's: the dataset's ID, keys and schema; which point of a segment takes the cell | — | one lookup and one published copy of each cell's series serve every reach |
+| 24 | #238 | what we can bring, written down, and the baseline read against Bayesian practice: #217, #218 | 2 | the first file's name and wording, proposed to the owner before it is written; where the books are read from | — | one reading of the baseline's scripts and scores serves both files |
+| 25 | #239 | kriging on the stream network: #223 | 1 | where the SSN build lives; a basin with more than one outlet; the tail-down part of the simulation first | — | reuses the baseline's frame, statistic and registered rule |
+| 26 | #240 | PCIC's water temperature at the stations: #219 | 1 | the rule, registered before any number; whether the pilot's cache already holds the temperature series | — | reuses the channel-scale pilot's fetcher and the baseline's truth set |
+| 27 | #241 | the registered scenario checks, and the research file re-read: #4, #205 | 2 | a failed Fraser check returns to the owner; the scenario build is filed as its own issue | — | both read paths PCIC's robots.txt disallows, so one logged session under PCIC's answer serves both |
+| 28 | #209 | the term check under the current PCIC fetch: #226 | 1 | none beyond #226's order | — | the small-basin check the candidates are read beside cannot run until this cache is rekeyed; same machine, same fit |
+| 29 | #242 | a newer provincial pin, and Hakai's other four watersheds: #232, #233 | 2 | the snapshot date; the check that the new copy's early 2021 is the portal's | — | one registry rebuild and one regulation rerun; both split from move 17 |
+| 30 | #242 | a HYDAT gauge continued by the provincial station at its site: #227 | 1 | the owner's: provincial days under the HYDAT number, or a helper; a same-flow check first | — | extends the chaining rule moves 13 and 17 settle; the newer pin adds the years it carries |
+| 31 | #243 | the runoff products no report covers yet: #225 | 1 | the metric and gauge set, registered before any number; questions for the Province go through the owner | — | one gauge set, one metric and one disagreement log serve three products |
+| 32 | #266 | ship zone-line blending, the refit and republish: #263, #44 | 2 | how a refit on the same HYDAT release is accepted; the band; how move 16's registered record stays reproducible once its helpers move; the chinook sites bundle and site reports rebuilt or left on the old build; the upload, the owner's | — | one province run, rescore, refit, outputs and publish ships the candidate move 16's rule passed |
+| 33 | #267 | GEOGLOWS at the gauges, the terra wording, the prior-art file re-read: #244, #258, #265 | 3 | the crosswalk's eligibility rule and its tests, registered before any flow is read, as an amendment to the registered rule; GEOGLOWS in the existing script or its own; the attribution its licence asks for | — | one runoff products report, rebuilt once on the fit move 28 ships |
+| 34 | #268 | the Maxan article's test said plainly: #248 | 1 | — | likely | one article edit, no rerun |
+| 35 | #269 | the Upper Bulkley logger series: #251 | 1 | the owner runs the one fetch by hand; the site ids | — | the series reuses move 19's pinned manifest, registry, logger QA and placement |
+| 36 | #269 | the baseline on the logger pool: #253 | 1 | the rule, registered before any score; which sites enter; how a seasonal record is scored; the Nechako alone or with the Upper Bulkley sites | — | scores the pool batch 35 completes, on the fits move 20 changes, with one recovery rerun |
+| 37 | #270 | catchment traits per segment: #249 | 1 | stored data, the owner's: the dataset's ID, keys and schema; the point a prediction is made at | — | the station recipe run once over every segment, checked at the stations |
 
 ### 1. Province inputs and run comparison
 
@@ -321,15 +351,15 @@ tool used only where its written terms allow.
 
 - [ ] Carried by move 12, #189
 
-#206 re-verifies `research/fwapg_mad_method.md` (flagged by age, verified 2026-09-25) in the same pass.
+PR #262 did four of the five files (#183, #184, #206, and `research/chinook_sites.md` for #181, closed as superseded).
+#261 carries the fifth, `research/water_balance_method.md`, with the method #189 used written into its body: no file under
+`R/`, `scripts/`, `inst/`, `data/` or `data-raw/` edited, no rerun, every kept number checked against its tracked report.
+#189 stays open with #261 as its one member, so move 12 ticks when #261's pull request merges (the owner, 2026-11-28).
+#261 needs a stronger builder than the four files had, so the move's model is now opus.
 
-#181 (`water_balance_method.md`, `chinook_sites.md`), #183 (`discharge_publish.md`) and #184 (`station_flow_departure.md`,
-last verified 2026-09-28): one pass, one method, over the files soul's `research_check.sh` flags as grown into logs. Waits
-on moves 10 and 18, which both rewrite `research/chinook_sites.md`.
+**Touches:** `research/water_balance_method.md`, `research/README.md`, `CLAUDE.md`, `planning/archive/`
 
-**Touches:** `research/water_balance_method.md`, `research/chinook_sites.md`, `research/discharge_publish.md`, `research/station_flow_departure.md`, `CLAUDE.md`, `planning/archive/`
-
-Gate: none beyond #181's rule.
+Gate: none beyond the method in #261's body.
 
 ### 15. Second sources for the provincial stations
 
@@ -424,7 +454,7 @@ days are weighed against HYDAT's approved ones; whether a registered rule comes 
 
 ### 21. Small-stream logger records
 
-- [ ] Carried by move 19, #235
+- [x] Carried by move 19, #235 (merged in https://github.com/NewGraphEnvironment/wet/pull/256)
 
 #215 inventories the small-stream water temperature records that are known and not in wet, reads each that may be read into
 the `wet_temp_*` shape, places each site on the network and screens it as loggers need. Later series are then data edits.
@@ -440,19 +470,22 @@ catalogue that refuses automated clients is read at all.
 - [ ] Carried by move 20, #236
 
 #224 makes two reads of the archive identical; #222 screens the days beside a gap before the fit and the fill, under a rule
-registered before it is applied. #224 goes first, so the validation rerun compares exactly. Waits on move 19, which edits
+registered before it is applied. #224 goes first, so the validation rerun compares exactly. #247 corrects the edge of cd's
+daily cube in two of the files this batch edits. The fill and `scripts/temp_fill_validate.R` are in the Bayesian alignment
+check's scope, so the build reruns `scripts/temperature_bayesian_alignment_check.R` and updates the rows it moves. A defect
+#224 finds in `wet_station_daily()`'s provisional path is filed as its own issue, not fixed here. Waits on move 19, which edits
 the same research file.
 The lanes check reads a clash with move 10 on the bundle folder; this batch writes `temperature_values.rds` alone, which
 move 10 does not, so it does not wait on it.
 
-**Touches:** `R/wet_temp_daily.R`, `R/wet_temp_fill.R`, `tests/testthat/test-wet_temp_daily.R`, `tests/testthat/test-wet_temp_fill.R`, `scripts/temp_fill_validate.R`, `data/checks/temp_fill_validate.txt`, `data-raw/temperature_vignette_data.R`, `inst/vignette-data/temperature_values.rds`, `vignettes/articles/segment-temperature.Rmd`, `research/station_temperature_fill.md`, `research/station_water_temperature.md`
+**Touches:** `R/wet_temp_daily.R`, `R/wet_temp_fill.R`, `tests/testthat/test-wet_temp_daily.R`, `tests/testthat/test-wet_temp_fill.R`, `scripts/temp_fill_validate.R`, `data/checks/temp_fill_validate.txt`, `data-raw/temperature_vignette_data.R`, `inst/vignette-data/temperature_values.rds`, `vignettes/articles/segment-temperature.Rmd`, `research/station_temperature_fill.md`, `research/station_water_temperature.md`, `research/temperature_bayesian_alignment.md`
 
 Gate: an ordered aggregate or a single-threaded read, from a timing on the whole archive; the screening rule; whether the
 whole-station baseline is rerun on the new fits in this move or in its own.
 
 ### 23. Daily air temperature at every segment
 
-- [ ] Carried by move 21, #237
+- [x] Carried by move 21, #237 (merged in https://github.com/NewGraphEnvironment/wet/pull/259)
 
 #216 gives every segment of the main-flow tree its ERA5-Land cell and publishes each cell's daily series once, so a
 temperature prediction can run at a reach with no station.
@@ -464,7 +497,7 @@ with no cell are listed. A capability cd lacks becomes an issue there that this 
 
 ### 24. What we can bring, written down, and the baseline read against Bayesian practice
 
-- [ ] Carried by move 22, #238
+- [x] Carried by move 22, #238 (merged in https://github.com/NewGraphEnvironment/wet/pull/254)
 
 #217 writes down, in one file, what we can bring to a network model and what we are hoping for from one; #218 reads the
 baseline and the fill against the standard Bayesian texts and says what each shortcut costs. Both read what #213 built.
@@ -481,8 +514,8 @@ through the owner.
 
 #223 runs kriging on the stream network on #213's holdout under #213's registered rule, which says what the network adds
 beyond catchment traits. It builds the two things nothing builds yet: stations placed on the network, and an SSN object per
-basin. Waits on the network check on every watershed group that holds a temperature station, and on move 20, which changes
-the fits it reads.
+basin. Waits on the network check on every watershed group that holds a temperature station, on move 20, which changes
+the fits it reads, and on move 31, which edits the baseline's scripts and adds the logger pool it can be scored on too.
 
 **Touches:** `scripts/temp_baseline.R`, `research/station_temperature_fill.md`, and a new build script and a check report (named at the plan gate)
 
@@ -512,7 +545,9 @@ the plan files it as its own issue. Waits on PCIC's answer, and on move 24, so o
 
 **Touches:** `scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`, `research/pcic_scenarios.md`, `research/pcic_hydrology.md`
 
-Gate: under rule 5's fail, the choice in the Fraser returns to the owner with both generations' scores.
+Gate: under rule 5's fail, the choice in the Fraser returns to the owner with both generations' scores. `scripts/scenario_basis.R`
+reads only the gauge table of `inst/vignette-data/monthly_values.rds` (segment, area, observed and routed flow), none of
+which move 28's rebuild of that bundle changes, so it does not wait on move 28.
 
 ### 28. The term check under the current PCIC fetch
 
@@ -527,7 +562,7 @@ Gate: none beyond #226's order.
 
 ### 29. A newer provincial pin, and Hakai's other four watersheds
 
-- [ ] Carried by move 26, #242
+- [x] Carried by move 26, #242 (merged in https://github.com/NewGraphEnvironment/wet/pull/250 for #233; #232 waits on the province, under Singles)
 
 #232 pins a newer copy of the province's files and rebuilds what it feeds; #233 adds Hakai's other four Calvert and Hecate
 watersheds as stations of their own. Both rebuild the registries and rerun the regulation status once. Both were split from
@@ -561,18 +596,125 @@ them as their own issue.
 
 Gate: the metric and gauge set, registered before any number; the questions for the Province go through the owner.
 
+### 32. Ship zone-line blending: the refit and republish
+
+- [ ] Carried by move 28, #266
+
+#263 ships the candidate move 16 named under its registered rule, zone-line blending at a 20 km band: the soft shares go
+into the province run, which makes a new run key, and the whole chain follows (every AET variant rescored, the comparison,
+the pooled test, `scripts/wb_validate.R`, the daily shape, the outputs, the segment tables, the publish BUILD and upload, the
+three descriptions the publish guards, the runoff map and the article bundles). #44 closes when it lands. The publish guard
+(`scripts/discharge_publish.R`) refuses a BUILD when any file under `R/` or `scripts/` outside the exclusions in
+`scripts/discharge_publish_own.R` has changed since the segment tables' commit. The rerun of every segment table here clears
+that, but any move that merges between the tables and the BUILD and adds or edits such a file (moves 20, 26, 31 and 32
+each would) means the tables are rebuilt again. Move 29 reads the fit this replaces and waits on it.
+Moves 31 and 32 read only trait layers of the province run, which are not zone layers, so they do not wait; once this has
+merged they run on its run. Waits on move 12, which rewrites the water balance research
+file whose figures this refit changes.
+
+**Touches:** `scripts/wb_province.R`, a new `R/wet_zone_soft.R`, `scripts/wb_zone_candidates_lib.R`, `scripts/wb_zone_candidates.R`, `tests/testthat/test-wb_zone_candidates_lib.R`, `scripts/wb_fit_accept.R`, `scripts/wb_fit_lib.R`, `scripts/discharge_publish.R`, `scripts/discharge_publish_own.R`, `README.md`, `research/discharge_publish.md`, `research/water_balance_method.md`, `research/wb_runoff_annual.png`, `data/checks/wb_province_run.txt`, `data/checks/wb_aet_compare_20260717.txt`, `data/checks/wb_pooled_test_20260717.txt`, `data/checks/wb_validation_20260717.txt`, `data/checks/wb_shape_daily_20260717.txt`, `data/checks/wb_output_20260717.txt`, `data/checks/segment_output_20260717.txt`, `data/checks/segment_daily_output_20260717.txt`, `data/checks/discharge_publish_20260717.txt`, `inst/vignette-data/segment_values.rds`, `inst/vignette-data/segment_map.rds`, `inst/vignette-data/monthly_values.rds`, `inst/vignette-data/chinook_sites_values.rds`, `data/checks/wb_validation_aet-cfu_20260717.txt`, `data/checks/wb_validation_aet-cgiar_20260717.txt`, `data/checks/wb_validation_aet-cmod16_20260717.txt`, `data/checks/wb_validation_aet-fu_20260717.txt`, `data/checks/wb_validation_aet-fu15_20260717.txt`, `data/checks/wb_validation_aet-fu20_20260717.txt`, `data/checks/wb_validation_aet-fu35_20260717.txt`, `data/checks/wb_validation_aet-lc_20260717.txt`, `data/checks/wb_validation_aet-mod16_20260717.txt`, `data/checks/wb_validation_aet-tc_20260717.txt`
+
+Gate: how a refit on the same HYDAT release is accepted (`scripts/wb_fit_accept.R` takes only a later release, and the
+candidates were scored under cfu alone); the band (20 km named, 5 and 10 km also passed); how move 16's registered record
+stays reproducible once `zc_zone_soft()` and `zc_zone_dist()` leave the library whose md5 keys its caches; the chinook sites
+bundle and site reports rebuilt on the new build or left on the old one; the upload is the owner's.
+
+### 33. GEOGLOWS at the gauges, the terra wording, and the prior-art file re-read
+
+- [ ] Carried by move 29, #267
+
+#244 scores GEOGLOWS v2's uncorrected retrospective flow at the calibration gauges through a crosswalk to TDX-Hydro reaches,
+under the rule `scripts/runoff_products_rule.R` registers, with its rows in the disagreement log. #258 rewords three places
+that state an inferred cause for terra's slow exact extract on a projected CRS, as the per-polygon cost that was measured,
+which moves the runoff products report's code line, so one rebuild of that report serves both. #265 re-reads
+`research/runoff_prior_art.md`, last verified 2026-09-26, whose ranked products include GEOGLOWS. Waits on move 12, which
+revises `research/README.md` and `CLAUDE.md`, and on move 28: the report reads the shipped fit's held-out balance, so it is
+rebuilt once, on the fit move 28 ships, and all three products sit beside the same fit.
+
+**Touches:** `scripts/runoff_products_compare.R`, `scripts/runoff_products_rule.R`, `tests/testthat/test-runoff_products_rule.R`, `research/runoff_products.md`, `research/runoff_prior_art.md`, `research/README.md`, `CLAUDE.md`, `data/checks/runoff_products_compare_20260717.txt`, a new `scripts/geoglows_crosswalk.R`
+
+Gate: the crosswalk's eligibility rule (drainage area within 10 % of the gauge's accumulated FWA area) and its tests,
+registered before any flow is read, as a dated amendment to the registered rule; GEOGLOWS in the existing script or its own; the attribution its licence asks for.
+
+### 34. The Maxan article's test said plainly
+
+- [ ] Carried by move 30, #268
+
+#248 opens the Maxan article's section on how five summers can say this with one sentence on how both routes were tested
+(a gauge's record hidden and predicted from its neighbours), and says in a clause that the score on Maxan's own five summers
+compares only the year-to-year pattern. No rerun; the bundle's guards stay.
+
+**Touches:** `vignettes/short-record-flow.Rmd`
+
+Gate: none.
+
+### 35. The Upper Bulkley logger series
+
+- [ ] Carried by move 31, #269
+
+#251 adds the Upper Bulkley River water temperature monitoring program's hourly logger records, published under the Open
+Data Commons PDDL, as the second logger series: a script the owner runs once by hand fetches the files, which are pinned with
+`fetch = FALSE` and backed up privately, then a registry, placement and check report as for the Nechako series. Waits on move
+20, which edits the same research file.
+
+**Touches:** `R/wet_logger_daily.R`, `R/wet_temp_daily.R`, `tests/testthat/test-wet_logger_daily.R`, `inst/extdata/temp_loggers/`, `scripts/temp_loggers.R`, a new `data-raw/temp_loggers_ubr.R`, `research/station_water_temperature.md`, and the series' check report (named at the plan gate)
+
+Gate: the owner runs the fetch; the site ids under move 19's rule.
+
+### 36. The baseline on the logger pool
+
+- [ ] Carried by move 31, #269
+
+#253 scores the whole-station temperature baseline on the logger sites as a second pool beside the gauges, under a rule
+registered before any score, as the baseline's was. It reads batch 35's series, so its pool can hold the Nechako and Upper
+Bulkley sites, and the fits move 20 changes. A change to the baseline's scripts stales the recovery report, which reruns
+first; the Bayesian alignment check reruns on the rows it moves. The traits come from the province run the frame names; the traits it reads (elevation, position, snow, area, glacier and lake cover) are not zone layers, so it does not wait on move 28,
+and if 28 has merged first the frame is built where its run is.
+
+**Touches:** `scripts/temp_baseline_traits.R`, `scripts/temp_baseline.R`, `scripts/temp_baseline_lib.R`, `scripts/temp_baseline_rule.R`, `tests/testthat/test-temp_baseline_rule.R`, `data/checks/temp_baseline_frame.txt`, `data/checks/temp_baseline_recover.txt`, `data/checks/temp_baseline.txt`, `research/station_temperature_fill.md`, `research/temperature_bayesian_alignment.md`
+
+Gate: the rule, registered before any score; which logger sites enter (placed sites only, a site beside a gauge counted
+once); how a seasonal record is scored; the Nechako alone or with the Upper Bulkley sites.
+
+### 37. Catchment traits per segment
+
+- [ ] Carried by move 32, #270
+
+#249 computes the baseline's eight catchment traits upstream of every segment of the main-flow tree by the station recipe,
+with the point a prediction is made at, shows at every station of the holdout frame that the segment's traits equal the
+frame's, lists the segments with none and why, and publishes the rows as wet's per-segment products are. It reads the
+province run's upstream means, so it runs where the full run is, on move 28's run if that has merged and the
+shipped run otherwise; the traits it reads (elevation, position, snow, area, glacier and lake cover) are not zone layers, so it does not wait on move 28.
+
+**Touches:** a new `scripts/segment_traits.R`, `inst/receipt/`, `research/temperature_network_model.md`, and the reader, the catalog and loader changes and the check report a new published tree needs (named at the plan gate)
+
+Gate (stored data, the owner's): the dataset's ID, keys and schema, with crate's open rename of its source family in view;
+the point a prediction is made at (the segment's downstream end or its midpoint); whether the station recipe in
+`scripts/temp_baseline_traits.R` is called as it stands or made a shared function, which would clash with move 31.
+
 ## Singles
 
 - #14: transboundary flow; no shared cost with any batch.
 - #67: routed PCIC's seasonal shape; its one open ask is the note to PCIC, which goes only with the owner's approval of its wording. Its checks were done in move 4.
-- #76: the `fwa_indexpoint()` tie-break; waits on fwapg's tie rule, and joins move 1 if that lands first (it reruns `scripts/wb_stations.R` and the same chain).
+- #76: the `fwa_indexpoint()` tie-break; the fwapg fork's fix is closed, and the owner deferred its one effect, 08KD006's
+  new snap, to the next HYDAT release's refit (2026-10-27, #133); it rides that refit, which reruns `scripts/wb_stations.R`
+  on a migrated database.
 - #111: waits on fwapg's decision on the default downstream walk.
 - #113: retest the duckdb icu autoload on duckdb 2.0; an upstream reply needs the owner's approval.
 - #118: the frame; closes with its components.
 - #124: CABIN; stands alone.
-- #137: the chinook section in the Maxan article; waits on knowledge's per-stream salmon records table. The article is no longer listed on the site, so this may close instead.
+- #137: the chinook section in the Maxan article; waits on knowledge's per-stream salmon records table. The article is unlisted on the site but linked from the comparison article.
 - #140: BC Hydro data, by request only.
-- #214: the stream temperature roadmap; open while its items are, and worked through moves 19 to 24.
+- #214: the stream temperature roadmap; open while its items are, and worked through moves 19 to 24, 31 and 32.
+- #215: small-stream logger records; move 19 loaded the first series and move 31 is to load the second; it stays open for
+  the series not yet read.
+- #217: what we can bring to a network model; the file is written (move 22), and it stays open until a reader outside our
+  team has read it, whom the owner picks.
+- #232: a newer provincial pin; waits on the province republishing the archive that holds January to September 2021 (a
+  header read of its Last-Modified tells), then builds under the plan move 26 archived.
+- #245: the BC Water Tool's modelled estimates; waits on the Province releasing them, then scored under the rule `scripts/runoff_products_rule.R` registers.
+- #246: each cell's elevation in the air temperature lookup; waits on cd publishing the cell elevation on its daily cube's grid.
+- #252: a second Skeena logger series; held until the owner settles the issue's wording and scope.
 
 ## Closed and transferred
 
