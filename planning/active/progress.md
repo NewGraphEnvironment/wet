@@ -81,3 +81,10 @@ mandate; the merge stays with me.
 - crate review round 1 (`review-crate-r1.md`): six findings, all folded at crate 41d06d6 (the coverage mask is the water balance's, stopping at the BC border; which means are normals; partial rows' means NA at coverage 0; own at 95 %; the snow cap; the registry row held to the YAML's order), and the same wording in wet's reader and library
 - `scripts/segment_traits.R`: BUILD and PUBLISH on `scripts/air_publish.R`'s pattern; the manifest written as `manifest.pending.json` and moved into place only when no report line fails; checks read the parts back; the own-line rule taken from `scripts/pcic_routed_lib.R` by `tb_take()` (`trait_taken`)
 - `trait_code_files`, held by a test that derives it from the scripts' calls, the sourced scripts and the `tb_take()` files and assignments; the test found three files the first list lacked
+
+## Phase 4 (in progress), 2026-12-03
+
+- The owner chose to have crate#86 merged here: merged, branch deleted, released crate v0.24.0 (tag and GitHub release https://github.com/NewGraphEnvironment/crate/releases/tag/v0.24.0); crate's post-merge CI on the release commit not yet watched
+- The build's machine prepared: a worktree of this branch, the frame and lake cache copied beside the glacier cache, fwapg holding the tree (4,510,368), streams (4,907,441) and lookup (4,538,224); `WET_FWAPG_COMMIT=5d50cc1`
+- Smoke build (findings.md): passes the frame and pairwise checks; two report lines fail, one a comparison bug, one the midpoint sample (open)
+- Next: fix the tree-count line; diagnose the midpoint gap; install crate 0.24.0 where the build runs; move the smoke report aside; run the real BUILD twice per Phase 4

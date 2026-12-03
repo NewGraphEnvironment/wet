@@ -92,3 +92,13 @@ So 4,441,793 (98.48 %) would read their own polygon's traits, 65,634 another lin
 
 | Error | Resolution |
 |-------|------------|
+
+## Smoke build, 2026-12-03 (a scratch copy with the released-schema check removed, on the unreleased crate branch; never published)
+
+Run where the full province run is, log under `data/logs/270/segment_traits_smoke_20261203.log`. Its report was left untracked in that worktree (`data/checks/segment_traits_768876badf.txt`): move it aside before the real BUILD, or the dirty guard refuses. Whole province in about 4 min. Tree: 246 parts, 4,907,441 rows, 326,710,568 bytes.
+
+- frame check: 209 stations x 9 fields, differing 0, largest 1.09e-14 (3 frame stations `other_line`, 206 `own`)
+- status recomputed apart: 4,907,441 rows, differing 0; pairwise cover: 15,084, differing 0, largest 1.15e-14; shared polygons: 3,047,592, differing 0; one segment per part: 246, differing 0
+- all segments: no_watershed 369,217, other_line 96,431, partial 60,872, no_value 0, own 4,380,921; main-flow tree: 2,941 / 65,634 / 60,872 / 0 / 4,380,921; 94 polygons with cover above 1
+- **FAIL 1, a bug in the report line:** the tree counts equal the measured 2,941 and 65,634, but `identical()` compares integer sums with doubles. Fix: `all(tree_have == tree_measured)`.
+- **FAIL 2, open:** the midpoint by sf against the parts differs at 45 of 2,000 sampled segments, by up to 1.88e-5 degrees. A probe over BULK's first 3,000 segments found the Albers interpolation equal to 2.3e-10 m and the reprojection to 8.5e-14 degrees, so the gap lies elsewhere. Suspect: PostGIS's PROJ (7.2.1) and sf's (9.5.1) choosing different NAD83 to WGS 84 operations in some area. Next: list the 45 ids and groups, compare in BC Albers without the transform; if only the transform differs, check the point in Albers, or pin the pipeline.
