@@ -43,3 +43,4 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 | Error | Resolution |
 |-------|------------|
+| Full suite on m1 at Phase 1 (2026-12-03): 1 failure, `test-wet_station_daily.R:291` (live: Buck Creek's sources lack `realtime`) | A live test of ECCC's real-time service, no file this branch touches; not a regression of the move |

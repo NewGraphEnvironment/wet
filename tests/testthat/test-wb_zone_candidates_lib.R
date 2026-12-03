@@ -1,5 +1,6 @@
 # Functions of the zone adjustment candidates (#199, scripts/wb_zone_candidates_lib.R). scripts/ is
-# not in the installed package, so these run from the source tree only.
+# not in the installed package, so these run from the source tree only. The distance and share
+# tests moved with their functions to test-wet_zone_soft.R (#263).
 local_lib <- function() {
   scripts <- testthat::test_path("..", "..", "scripts")
   testthat::skip_if_not(dir.exists(scripts), "scripts/ is not in the installed package")
@@ -8,99 +9,6 @@ local_lib <- function() {
   sys.source(file.path(scripts, "wb_zone_candidates_lib.R"), envir = e)
   e
 }
-# a small longitude-latitude grid at 50 N: zone 1 west of -120, zone 2 east of it
-two_zones <- function(nc = 40, nr = 20, res = 1 / 120) {
-  r <- terra::rast(nrows = nr, ncols = nc, xmin = -120 - nc / 2 * res, xmax = -120 + nc / 2 * res,
-                   ymin = 50, ymax = 50 + nr * res, crs = "EPSG:4326")
-  terra::values(r) <- rep(c(rep(1, nc / 2), rep(2, nc / 2)), nr)
-  r
-}
-km_per_cell <- function(r) unname(terra::res(r)[1]) * 111.32 * cos(50.08 * pi / 180)
-
-test_that("a zone's distance is 0 inside it and the distance to its nearest cell outside", {
-  lib <- local_lib()
-  z <- two_zones()
-  d <- lib$zc_zone_dist(z, cap_km = 100)
-  expect_equal(names(d), c("d01", "d02"))
-  m1 <- terra::as.matrix(d[["d01"]], wide = TRUE)
-  m2 <- terra::as.matrix(d[["d02"]], wide = TRUE)
-  expect_true(all(m1[, 1:20] == 0))
-  expect_true(all(m2[, 21:40] == 0))
-  # the 5th cell east of the line is 5 cells from zone 1's last column, centre to centre
-  cell <- km_per_cell(z)
-  expect_equal(m1[10, 25], 5 * cell, tolerance = 0.01)
-  expect_equal(m2[10, 16], 5 * cell, tolerance = 0.01)
-  # the cap leaves NA beyond it
-  dc <- lib$zc_zone_dist(z, cap_km = 3 * cell + 0.01)
-  mc <- terra::as.matrix(dc[["d01"]], wide = TRUE)
-  expect_true(all(is.na(mc[, 25:40])))
-  expect_false(anyNA(mc[, 1:23]))
-})
-
-test_that("the direction is held: swapping target and NA would put 0 outside the zone", {
-  lib <- local_lib()
-  z <- two_zones()
-  # the defect restored once: distance from the zone's own cells to the rest
-  wrong <- terra::distance(terra::ifel(z == 1, NA, 1), unit = "km", method = "haversine")
-  right <- lib$zc_zone_dist(z, cap_km = 100)[["d01"]]
-  expect_false(isTRUE(all.equal(terra::values(wrong), terra::values(right))))
-  expect_true(all(terra::as.matrix(right, wide = TRUE)[, 1:20] == 0))
-})
-
-test_that("soft shares sum to 1, are symmetric at a straight line and keep cells far from it", {
-  lib <- local_lib()
-  z <- two_zones()
-  cell <- km_per_cell(z)
-  d <- lib$zc_zone_dist(z, cap_km = 100)
-  sh <- lib$zc_zone_soft(d, width_km = 10 * cell)
-  expect_equal(names(sh), c("z01", "z02"))
-  s <- terra::values(sum(sh), mat = FALSE)
-  expect_true(all(abs(s - 1) < 1e-12))
-  a <- terra::as.matrix(sh[["z01"]], wide = TRUE)
-  b <- terra::as.matrix(sh[["z02"]], wide = TRUE)
-  # equal distance either side of the line, mirrored shares
-  expect_equal(a[, 20], b[, 21], tolerance = 1e-9)
-  expect_equal(a[, 18], b[, 23], tolerance = 1e-9)
-  # half a band is 5 cells: a cell 6 or more cells from the other zone keeps share 1
-  expect_true(all(a[, 1:14] == 1))
-  expect_true(all(b[, 27:40] == 1))
-  expect_true(all(a[, 20] < 1 & a[, 20] > 0.5))
-})
-
-test_that("a band narrower than a cell is the indicator", {
-  lib <- local_lib()
-  z <- two_zones()
-  d <- lib$zc_zone_dist(z, cap_km = 100)
-  for (w in c(0, km_per_cell(z) * 0.9)) {
-    sh <- lib$zc_zone_soft(d, width_km = w)
-    expect_equal(terra::values(sh[["z01"]], mat = FALSE), as.numeric(terra::values(z, mat = FALSE) == 1))
-  }
-})
-
-test_that("three zones meeting share out to 1, and NA stays NA", {
-  lib <- local_lib()
-  z <- two_zones()
-  m <- terra::as.matrix(z, wide = TRUE)
-  m[1:10, 21:40] <- 3
-  m[20, 1:3] <- NA
-  terra::values(z) <- as.vector(t(m))
-  cell <- km_per_cell(z)
-  d <- lib$zc_zone_dist(z, cap_km = 100)
-  sh <- lib$zc_zone_soft(d, width_km = 8 * cell)
-  expect_equal(names(sh), c("z01", "z02", "z03"))
-  s <- terra::values(sum(sh), mat = FALSE)
-  expect_true(all(abs(s - 1) < 1e-12))
-  # the corner where three meet carries all three
-  v <- terra::extract(sh, cbind(terra::xFromCol(z, 21), terra::yFromRow(z, 10)))
-  expect_true(all(unlist(v) > 0))
-  # a hole in the zone raster has a share from its distances (masking is the caller's)
-  expect_false(anyNA(terra::values(sh[["z01"]])))
-  # a cell no zone weighs is NA
-  dd <- d
-  terra::values(dd) <- NA
-  expect_error(lib$zc_zone_soft(dd, 1), "no zone has any weight")
-})
-
 test_that("slope is percent rise over run, and a south face is brighter than a north face", {
   lib <- local_lib()
   r <- terra::rast(nrows = 30, ncols = 30, xmin = 0, xmax = 30000, ymin = 0, ymax = 30000, crs = "EPSG:3005")
