@@ -267,7 +267,7 @@ Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 
 | 22,041 watersheds, 0.7 % | O L5 (22041/3245453 = 0.68 %) | agrees |
 | acceptance 209 gauges, 30.90/31.18 | F L3, L11–12 | agrees |
 | routed: fingerprint, 290/25, coverage by sub-drainage, balance 27.0 % at the 25 | R L3–5, L9, L72–80 | agrees |
-| 48 groups, Liard 35, HAYR…, SKGT 1 of 6,935 | #58/#163 group listing | not re-read (the report lists gauges, not groups) |
+| 47 groups, Liard 35, HAYR…, SKGT 1 of 6,935 | SO "By watershed group" (47 groups with routed 0) | corrected in round 2 (the file said 48; the listed groups sum to 47) |
 | at 290: 23.1/27.6, 13.1/18.0, 64/54, +2.5/+9.0, 59 %; headwater, nested, 1,000–10,000; by basin | R L11–24 | agrees |
 | period: −19.5→−11.5, +18.7→+15.8 at 279; 40 %/15 % | #103 README (7c30f58) | agrees, now dated to 7c30f58 |
 | 7 far-low gauges; 283: 21.5/27.2; attributions; 08NE039 97 vs 490 | R L41–52 | agrees |
@@ -287,7 +287,7 @@ Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 
 | #45: 193 gauges, 192 basins, 174 basins 1.00 (0.99–1.01), closure 1 % | T L5, L9, L11 | agrees |
 | #45 zone verdict table | T L20–42 | agrees |
 | decomposition medians, r 0.32/−0.04, 1.44–1.65, 1.36–1.61, ω > 5 at half, Greata ω 14–21 | #45 README and findings | not in T: attributed to #45 (rerun by #209 unchanged) |
-| ECCC: zone 15 6 stations 1.05, zone 17 1, 23/24 none; valley ratios | T L20–23; #45 findings | agrees / attributed |
+| ECCC: zone 15 6 stations 1.05, zone 17 1, 23/24 none; valley ratios | T L20–23, L118 | agrees; Beaverdell North 1.18 → 1.19 (T L118) corrected in round 2 |
 | P-correction rule: 10 points below 42.8, 92.8; 27.5, 30.7 +0.5; 0.03; nested selection | #45 findings; V; D L72 | agrees |
 | #50: R 1.18 (1.51, 1.63); D 1.09, 13/46, LOO 1.07–1.14, bootstrap 0.98–1.28; 1.19, 1.20; 1 of 42 (2 %), 29 %, 21 %; catch 1.00; era 1.01/0.91, 1.12; P/SWE 1.61/1.51/1.16 | PP L22, L30–66 | agrees |
 | #50 zone 24: 3 gauges 1.09–1.34, median 1.25, 11 courses; 9 % (up to 20 %), 25–40 % | #50 README/findings | not re-read line by line: attributed to #50 |
