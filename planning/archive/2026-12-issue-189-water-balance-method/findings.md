@@ -81,7 +81,7 @@ Relates to #181, #189.
 
 ## Phase 1: before (2026-12-03, after merging origin/main at 13c53e4a)
 
-- `research/water_balance_method.md` unchanged on main since the plan (only `planning/backlog.md` moved: move 12 relabelled "the water balance file (1 issue)", model opus). soul `research_check.sh` (soul ad99b597): `words=16210 sections=16 verified=2026-11-13 FLAG words sections`; 17,681 words by `wc`, 820 lines.
+- `research/water_balance_method.md` unchanged on main since the plan (only `planning/backlog.md` moved: move 12 relabelled "the water balance file (1 issue)", model opus). soul `research_check.sh`: `words=16210 sections=16 verified=2026-11-13 FLAG words sections`; 17,681 words by `wc`, 820 lines.
 - `numbers_check.py` copied to `planning/active/numbers_check.py` (unchanged); it compares origin/main's text with the tree's.
 - Issue #189 read: OWNER, no "Answered at the plan gate" subsection, no open decisions.
 
