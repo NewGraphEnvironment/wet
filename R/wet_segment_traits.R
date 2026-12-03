@@ -16,7 +16,8 @@
 #' mm); `log_area`, log10 of the upstream area in km²; and glacier and lake
 #' and reservoir area as shares of the upstream area (`glacier`,
 #' `lake_cover`). `bc_fraction` and `coverage` are the shares of the upstream
-#' area inside BC and on the trait grids. Segments that share a polygon share
+#' area inside BC and on the water balance's analysis mask, which stops at the
+#' BC border; the five means are over the part on the mask. Segments that share a polygon share
 #' their traits. The point (`point_x`, `point_y`) is the segment's midpoint
 #' along its line, in WGS 84 degrees.
 #'
@@ -24,7 +25,8 @@
 #' `trait_status` is the first of these a segment meets: `"no_watershed"` (no
 #' polygon; every trait `NA`), `"other_line"` (the polygon is another line's:
 #' side channels and connectors; its traits are given), `"partial"` (under
-#' 95 % of the upstream area inside BC or on the grids), `"no_value"` (a trait
+#' 95 % of the upstream area inside BC or on the mask; the five means are `NA`
+#' where none of it is), `"no_value"` (a trait
 #' is not finite) and `"own"`.
 #'
 #' @param segments FWA `linear_feature_id`s, whole numbers, none `NA`, none

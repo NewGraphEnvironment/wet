@@ -27,9 +27,11 @@ trait_cols <- c("linear_feature_id", "watershed_group_code", "watershed_feature_
 #   no_watershed  no row in fwa_streams_watersheds_lut: no polygon, every trait null
 #   other_line    the lookup's polygon is another line's (scripts/pcic_routed_lib.R's own-line
 #                 rule: side channels, connectors in another stream's polygon); its traits kept
-#   partial       under trait_min_frac of the basin inside BC or on the trait grids (the frame's bar)
+#   partial       under trait_min_frac of the basin inside BC or on the water balance's analysis
+#                 mask (the frame's bar); the five means are NA where coverage is 0
 #   no_value      a trait is not finite
-#   own           the segment reads its own polygon, whole, every trait finite
+#   own           the segment reads its own polygon, at least trait_min_frac of the basin inside
+#                 BC and on the mask, every trait finite
 trait_statuses <- c("no_watershed", "other_line", "partial", "no_value", "own")
 trait_min_frac <- 0.95
 

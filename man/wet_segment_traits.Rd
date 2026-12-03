@@ -38,7 +38,8 @@ happened (\code{snowmelt_doy_50}) and peak snow water equivalent (\code{swe_max}
 mm); \code{log_area}, log10 of the upstream area in km²; and glacier and lake
 and reservoir area as shares of the upstream area (\code{glacier},
 \code{lake_cover}). \code{bc_fraction} and \code{coverage} are the shares of the upstream
-area inside BC and on the trait grids. Segments that share a polygon share
+area inside BC and on the water balance's analysis mask, which stops at the
+BC border; the five means are over the part on the mask. Segments that share a polygon share
 their traits. The point (\code{point_x}, \code{point_y}) is the segment's midpoint
 along its line, in WGS 84 degrees.
 }
@@ -48,7 +49,8 @@ along its line, in WGS 84 degrees.
 \code{trait_status} is the first of these a segment meets: \code{"no_watershed"} (no
 polygon; every trait \code{NA}), \code{"other_line"} (the polygon is another line's:
 side channels and connectors; its traits are given), \code{"partial"} (under
-95 \% of the upstream area inside BC or on the grids), \code{"no_value"} (a trait
+95 \% of the upstream area inside BC or on the mask; the five means are \code{NA}
+where none of it is), \code{"no_value"} (a trait
 is not finite) and \code{"own"}.
 }
 
