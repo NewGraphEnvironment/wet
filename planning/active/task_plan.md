@@ -45,7 +45,7 @@ it has merged. Two later commits touched the file (#199's zone-candidate verdict
 - [x] For each citation of this file by `scripts/wb_cv_lib.R`, `wb_fit_accept.R`, `wb_gate_rule.R`, `wb_aet_compare.R` ("section 7 item 3"), `departure_pcic.R` (cites #58: its claim is PCIC's calibration gauges unpublished, which must stay findable), `pcic_coverage.R`, `runoff_products_rule.R:103` (small-basin claim), `discharge_publish_lib.R`, `vignettes/segment-discharge.Rmd`, `CLAUDE.md` (lines naming section 0, the `fit_20251014` record and tag `aet-15-record`), `research/station_snap.md`, `research/runoff_products.md` (its quoted claim about the isolines), `research/temperature_bayesian_alignment.md`, `research/pcic_scenarios.md`, `research/monthly_error.md`, `research/README.md` and archive READMEs. `scripts/wb_score_md5.R` hashes scripts, not the note, so no fit goes stale: confirm the cited claim is still under that anchor
 
 ## Phase 4: Close out
-- [ ] Run `numbers_check.py`, complete both tables, commit
+- [x] Run `numbers_check.py`, complete both tables, commit
 - [ ] Fix links, revise the file's row in `research/README.md`, run `research_check.sh`; the `words` flag may stay (sections 1–7 alone were 3,578 prose words): say so in the archive README, with words before and after, each number that disagreed (whose error), and what the pass says about the revise-in-place rule #181 tested
 - [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push` (PR body `Closes #261` and `Relates to #189`; research only, so no `Bump:` line)
 
@@ -55,11 +55,11 @@ it has merged. Two later commits touched the file (#199's zone-candidate verdict
 
 ## Validation
 
-- [ ] `git diff --stat origin/main...HEAD` touches only `research/`, `planning/` (archive READMEs, backlog) and nothing under `R/`, `scripts/`, `inst/`, `data/`, `data-raw/`
-- [ ] Every cited anchor still resolves (grep each citing file for the heading text)
-- [ ] `research_check.sh` shows no `sections` and no `age` flag
-- [ ] At most two headings name an issue (`grep -E '^#+ .*#[0-9]' research/water_balance_method.md`), the header says what was and was not re-read, and each section not re-read carries its own older **Verified:** line
-- [ ] Tests pass (nothing under test changes; `devtools::test()` not required for a research-only branch)
-- [ ] `/code-check` clean (once over the branch)
-- [ ] PWF checkboxes match landed work
+- [x] `git diff --stat origin/main...HEAD` touches only `research/`, `planning/` (archive READMEs, backlog) and nothing under `R/`, `scripts/`, `inst/`, `data/`, `data-raw/`
+- [x] Every cited anchor still resolves (grep each citing file for the heading text)
+- [x] `research_check.sh` shows no `sections` and no `age` flag
+- [x] At most two headings name an issue (`grep -E '^#+ .*#[0-9]' research/water_balance_method.md`), the header says what was and was not re-read, and each section not re-read carries its own older **Verified:** line
+- [x] Tests pass (nothing under test changes; `devtools::test()` not required for a research-only branch)
+- [x] `/code-check` clean (once over the branch)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

@@ -70,3 +70,7 @@ mandate; the merge stays with me.
 - Table 1 (claim by source), the citers and the follow-ups in `findings.md`; corrections: MAP ratio 1.035, GUIC 72.7 %, lc zone 17 +404.7 %, nested selection 30.7 %, BC Water Tools on the shipped fit, #5 → #245
 - numbers_check.py: every token that left is in an archive or replaced; one fact restored (1,360–1,970 m)
 - Next: Phase 4, README row, archive README, code-check
+
+## Phase 4, 2026-12-03
+- `research/README.md` row revised; anchors checked; research_check after: see the archive README
+- `/code-check branch`: 5 rounds, 16 findings fixed (two sentences cut after two rewordings), ended by round 4's enumeration of section 0's 225 numeric lines and round 5's check of the lines changed since; verdict at 78a91258
