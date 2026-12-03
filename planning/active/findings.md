@@ -1,0 +1,138 @@
+# Findings — Backlog move 20: The temperature reader and the fill (#236)
+
+## Issue context
+
+**If we do it:** two reads of the temperature archive give identical numbers, and a fill no longer starts from a reading that is not water. **If we never do:** every file built on the daily means is compared with a tolerance, and a gap that begins with a sensor leaving the stream carries that reading into the fill and the year's degree days.
+
+Order: `planning/backlog.md`, move 20. Run `/planning-init <this issue>`: one phase, one PR. Move 19, which edits one research file with it, has merged (PR #256), so it is free to start.
+
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue naming move 20, and leaves it out of `planning/backlog.md`: the next `/backlog-sweep` places it in another move.
+
+## Batch 22: the temperature reader and the fill
+
+**Why here:** #224 and #222 both change what `wet_temp_fill()` is fitted on, so one rerun of the fill's validation and one rebuild of the temperature article's bundle serve both. #224 goes first, so the rerun compares exactly. #247 corrects the edge of cd's daily cube in two of the files this batch edits. The fill and `scripts/temp_fill_validate.R` are in the Bayesian alignment check's scope, so the build reruns `scripts/temperature_bayesian_alignment_check.R` and updates the rows it moves. A defect #224 finds in `wet_station_daily()`'s provisional path is filed as its own issue, not fixed here.
+
+**Touches:** `R/wet_temp_daily.R`, `R/wet_temp_fill.R`, `tests/testthat/test-wet_temp_daily.R`, `tests/testthat/test-wet_temp_fill.R`, `scripts/temp_fill_validate.R`, `data/checks/temp_fill_validate.txt`, `data-raw/temperature_vignette_data.R`, `inst/vignette-data/temperature_values.rds`, `vignettes/articles/segment-temperature.Rmd`, `research/station_temperature_fill.md`, `research/station_water_temperature.md`, `research/temperature_bayesian_alignment.md`.
+
+**Decided at the gate:** an ordered aggregate or a single-threaded read (#224), from a timing on the whole archive; the screening rule for days beside a gap, registered before it is applied (#222); whether the whole-station baseline is rerun on the new fits in this move or in its own.
+
+| issue | title |
+|---|---|
+| #224 | wet_temp_daily(): two reads of the same archive differ in the last bits of the daily mean |
+| #222 | wet_temp_fill(): a reading that is not water, on the day before a gap, is carried into the fill |
+| #247 | Correct the stale edge of cd's daily cube in the gap-fill notes |
+
+### Member issues, as read 2026-12-03
+
+#### #224: wet_temp_daily(): two reads of the same archive differ in the last bits of the daily mean
+
+**If we do it:** a file built from `wet_temp_daily()` rebuilds byte for byte, and "did anything change" can be answered with a checksum. **If we never do:** every bundle and check built on the daily means has to be compared with a tolerance, and a real change in the last bits cannot be told from noise.
+
+## Problem
+
+Two reads of the same archive by `wet_temp_daily()` do not return the same numbers. On 2026-11-25, two reads of the 25 stations of sub-drainage 08E over 2002–2025, minutes apart, differed in `t_mean_c` on 22,201 of 47,430 station-days, by 7.1e-15 °C at most. `t_min_c`, `t_max_c` and `n_hours` were identical.
+
+The daily mean is `avg(v_mean)` over the hourly means, and the hourly mean is `avg(v)` over the readings, both in duckdb, which aggregates in parallel in no fixed order. A float sum depends on the order it is taken in.
+
+Found building the temperature article's bundle (#220), whose data script now compares a rebuild to `all.equal()`'s tolerance for this reason.
+
+Reproduce:
+
+```r
+st <- c("08EE003", "08EE004", "08EE012", "08EE013")
+a <- wet_temp_daily(st, from = "2015-01-01", to = "2025-12-31")
+b <- wet_temp_daily(st, from = "2015-01-01", to = "2025-12-31")
+identical(a$t_mean_c, b$t_mean_c)   # FALSE on most runs
+max(abs(a$t_mean_c - b$t_mean_c))
+```
+
+## Proposed approach
+
+- Fix the order of both sums: an ordered aggregate (`avg(v ORDER BY ...)` on a unique key, the reading's timestamp and then the hour), or a single-threaded connection for this query, whichever a timing on the whole archive favours.
+- A test that two reads of a local fixture with many readings per hour are `identical()`.
+- Check whether `wet_station_daily()`'s provisional path has the same shape.
+
+## Out of scope
+
+- Rounding the output.
+
+## Done when
+
+- Two reads of the whole archive are `identical()`, measured and reported with the read's time before and after.
+- The temperature article's data script goes back to an exact comparison.
+
+Relates to #220
+
+#### #222: wet_temp_fill(): a reading that is not water, on the day before a gap, is carried into the fill
+
+**If we do it:** a fill no longer starts from a reading that is not water, and the degree days of a filled year stop inheriting it. **If we never do:** every gap that begins with a sensor leaving the stream carries that sensor's last readings into the first weeks of the fill.
+
+## Problem
+
+`wet_temp_fill()` restarts from every observed day, so the day before a gap sets where the fill begins. `wet_temp_daily()` drops readings outside −1…35 °C, and its documentation says a range cannot catch a logger out of the water in summer, when air and water overlap. Nothing between the two screens the days beside a gap.
+
+Found while picking the station-year for the temperature article (#220). At 08EE012 (Simpson Creek at the mouth) the record stops on 24 August 2020 and resumes on 23 September:
+
+| day (2020) | daily mean (°C) | min | max | hours | air, ERA5-Land (°C) |
+|---|---|---|---|---|---|
+| 22 Aug | 9.36 | 8.80 | 10.04 | 24 | 9.90 |
+| 23 Aug | 9.56 | 8.86 | 13.77 | 24 | 9.75 |
+| 24 Aug | 15.54 | 12.37 | 17.43 | 21 | 9.78 |
+
+None of the five other Bulkley stations observed that week moved by more than 0.5 °C over those three days, and air fell. The fill enters the gap at 14.6 °C and decays to meet 8.76 °C on 23 September; open-loop air2stream reads 8.8 to 8.1 °C over the same days. The year's degree days (1,460 °C-days) carry the difference.
+
+Reproduce: `Rscript data-raw/temperature_vignette_data.R` on the branch of #220, then `readRDS("inst/vignette-data/temperature_values.rds")$year` for 15 August to 27 September 2020.
+
+## Proposed approach
+
+- **Measure first:** over every gap of 3 days or more in the archive, how often the last observed day before it (or the first after it) departs from open-loop air2stream by more than the station's usual departure, against days not beside a gap. That says whether this is one logger or a pattern.
+- **Then a rule fixed before it is applied:** which days beside a gap are dropped before the fit and the fill (for example a one-day change in the daily minimum beyond some multiple of the station's own day-to-day spread while its pool peers hold steady), scored on the fill validation's holdouts so it cannot make a clean gap worse.
+- Report what the rule drops per station, as `wet_temp_daily()` reports nothing today.
+
+## Out of scope
+
+- Screening days away from a gap.
+- Hourly screening in `wet_temp_daily()`.
+
+## Done when
+
+- A check report under `data/checks/` with the count of gaps and of suspect edge days, and the validation's scores with and without the rule.
+- `research/station_temperature_fill.md` says what the rule does and what it costs.
+
+Relates to #220, #214
+
+#### #247: Correct the stale edge of cd's daily cube in the gap-fill notes
+
+**If we do it:** the notes on cd's daily cube say where it stops, and nobody plans around an edge that has moved. **If we never do:** the next reader of the gap-fill work believes points north of 59.95° N fall outside the cube and that one such point aborts the call.
+
+## Problem
+
+`scripts/temp_fill_validate.R` and `research/station_temperature_fill.md` say cd's daily cube stops at 59.95° N and that a point outside it aborts the call. The cube now reaches 60.05° N (read from its 2025 `tmean` file on 2026-11-26: extent −140.05 to −113.95° E, 47.95 to 60.05° N, 121 × 261 cells at 0.1°), and `cd_extract_daily()` (0.6.13) warns for a point outside the box and returns NA cells rather than aborting.
+
+## Proposed approach
+
+Correct both statements to the extent read from the cube and to the current behaviour, naming the cd version. A wording change; whether any result moves is checked before editing.
+
+## Done when
+
+- Neither file states the 59.95° N edge or the abort; the extent quoted is the cube's.
+
+Found by backlog move 21 (#237).
+
+## Read while planning (2026-12-03)
+
+- `wet_temp_eccc()` (`R/wet_temp_daily.R`) takes the hourly mean with `avg(v)` and the daily mean with `avg(v_mean)` in one duckdb query, no fixed order: the source of #224.
+- `wet_logger_daily()` takes its hourly and daily means in R with `rowsum()` over sorted keys, so the logger path repeats exactly.
+- `wet_station_daily()`'s provisional path (`wet_provisional_daily()`) is a plain `SELECT` of ECCC's published daily means: no aggregate.
+- `wet_temp_fill()` restarts from every observed day (Kalman smoother pins each), so the last observed day before a gap sets where the fill begins (#222).
+- `data/checks/temp_fill_validate.txt` was made 2026-10-07 on wet 0.2.5, cd 0.6.1; its caches `data/temp_fill/{water,air}_2002_2025.rds` sit in the main checkout's `data/temp_fill/` and are read by name by `scripts/temp_baseline_traits.R`, `scripts/temp_baseline_recover.R` and `scripts/temp_fill_parity.R`.
+- `scripts/temp_baseline_lib.R`'s `tb_code_files` include `R/wet_temp_fill.R` and `scripts/temp_fill_validate.R`: editing either stales the tracked recovery report, and `scripts/temp_baseline.R` then refuses.
+- `scripts/temperature_bayesian_alignment_check.R` covers every formal with a default of `wet_temp_fill()` and every top-level numeric constant in its scope; the books' PDFs and `pdftotext` are on the machine that holds the validation's caches.
+- Installed on that machine: cd 0.6.13, duckdb 1.5.6, gsdd 0.3.0.9007.
+- The article's bundle was built on another machine (its caches are there only); the rebuild re-reads the archive anyway, so it runs on the machine with the validation's caches.
+- Probe, 2026-12-03 (duckdb 1.5.6, in-memory table of 4,000,000 rows in 2,000 groups, values `runif()/3`): `avg(v)` grouped gave non-identical results across 5 reads; `avg(v ORDER BY k)` gave identical results in all 5, and `EXPLAIN` keeps the order key as an argument (`avg(#1, #2)`). So duckdb 1.5.6 does not drop the `ORDER BY` here, and a fixture of that size does reach the parallel nondeterminism. Phase 1 still times all three candidates on the whole archive.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
