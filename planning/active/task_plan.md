@@ -133,7 +133,7 @@ Every answer is the recommended option, so the draft stands as parked.
 ## Phase 3: Commit, review, PR
 
 - [x] Step 8 on this branch, never main: `prwaits` and `unwait`, commit "Backlog pass: 5 moves, 6 batches, 0 closures"
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #255` outside any code span
 
 ## What the Plan review changed
@@ -145,6 +145,6 @@ See `planning/active/review-plan.md`: #76 back to Singles (the owner's 2026-10-2
 - [x] Coverage: every frozen issue placed (step 5's block)
 - [x] Scan clean over the file and the six bodies (step 6)
 - [x] Every open move ticks cleanly on a copy (step 7)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
