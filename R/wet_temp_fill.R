@@ -326,6 +326,80 @@ wet_fill_values <- function(st, level) {
              t_hi_c = pmax(est + half, 0))
 }
 
+# A gap in a record is a run of at least this many missing days.
+wet_fill_gap <- 3
+
+# The days beside a gap in each fitted station's record, and the one-day change
+# in departure from open-loop air2stream that tests each: the change into the
+# last observed day before a gap (t-1 to t) and out of the first observed day
+# after it (t to t+1), so both days of a change are observed. A gap is a run of
+# at least `gap` missing days between a station's first and last observed day,
+# never on the fill's calendar beyond them. A station's spread is the scaled
+# median absolute deviation of its one-day changes that touch no day beside a
+# gap, from the departures themselves (not the clipped peer errors). Each
+# change is set against that spread (`z`), and against the same for the other
+# fitted stations of the pool observed on both days (`n_peers`, `peer_z`, the
+# median of theirs). Returns `edges`, one row per testable day and side, and
+# `other`, the standardised changes the spreads were taken over.
+wet_fill_edges <- function(prep, gap = wet_fill_gap) {
+  fit_st <- prep$fit_st
+  per <- lapply(fit_st, function(s) {
+    d <- prep$dep[[s]]
+    date <- prep$series[[s]]$date
+    n <- length(d)
+    ch <- c(NA_real_, diff(d))
+    obs <- which(!is.na(d))
+    before <- after <- integer()
+    if (length(obs) >= 2) {
+      r <- rle(!is.na(d[obs[1]:obs[length(obs)]]))
+      ends <- cumsum(r$lengths) + obs[1] - 1
+      starts <- ends - r$lengths + 1
+      g <- which(!r$values & r$lengths >= gap)
+      before <- starts[g] - 1
+      after <- ends[g] + 1
+    }
+    beside <- seq_len(n) %in% c(before, after)
+    ok <- !is.na(ch) & !beside & !c(FALSE, beside[-n])
+    spread <- if (sum(ok) >= 2) stats::mad(ch[ok]) else NA_real_
+    # each test's change ends on day e: t for a day before a gap, t + 1 after
+    e <- c(before, after + 1L)
+    t <- c(before, after)
+    side <- rep(c("before", "after"), c(length(before), length(after)))
+    keep <- e <= n
+    list(spread = spread,
+         ch = stats::setNames(ch, as.character(as.integer(date))),
+         edges = data.frame(station_number = rep(s, sum(keep)), date = date[t[keep]],
+                            side = side[keep], end = date[e[keep]], change = ch[e[keep]]),
+         other = data.frame(station_number = rep(s, sum(ok)), date = date[ok], z = abs(ch[ok]) / spread))
+  })
+  names(per) <- fit_st
+  spread <- vapply(per, function(x) x$spread, numeric(1))
+  edges <- do.call(rbind, c(list(data.frame(station_number = character(), date = as.Date(character()),
+                                            side = character(), end = as.Date(character()),
+                                            change = numeric())), lapply(per, function(x) x$edges)))
+  edges <- edges[!is.na(edges$change), ]
+  edges$spread <- unname(spread[edges$station_number])
+  edges$z <- abs(edges$change) / edges$spread
+  edges <- edges[is.finite(edges$z), ]
+  usable <- fit_st[is.finite(spread) & spread > 0]
+  peer <- lapply(seq_len(nrow(edges)), function(i) {
+    s <- edges$station_number[i]
+    pe <- setdiff(usable[prep$group[usable] == prep$group[[s]]], s)
+    key <- as.character(as.integer(edges$end[i]))
+    v <- vapply(pe, function(p) unname(per[[p]]$ch[key]), numeric(1)) / spread[pe]
+    v <- abs(v[!is.na(v)])
+    c(length(v), if (length(v)) stats::median(v) else NA_real_)
+  })
+  edges$n_peers <- as.integer(vapply(peer, `[`, numeric(1), 1))
+  edges$peer_z <- vapply(peer, `[`, numeric(1), 2)
+  edges <- edges[order(edges$station_number, edges$date, edges$side, method = "radix"), ]
+  rownames(edges) <- NULL
+  other <- do.call(rbind, lapply(per, function(x) x$other))
+  other <- other[is.finite(other$z), ]
+  rownames(other) <- NULL
+  list(edges = edges, other = other, spread = spread)
+}
+
 # A prepared pool with station s's entries taken from `one`, a preparation of
 # s alone (for held-out scoring: peers' entries depend only on their own data).
 wet_fill_swap <- function(prep, one, s) {

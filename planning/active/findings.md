@@ -150,6 +150,16 @@ Found by backlog move 21 (#237).
 - **Test:** the fixture is 86,400 one-minute readings over 60 days dealt to 8 parquet files in 2,048-row groups. A prototype gave 8 different `t_mean_c` vectors in 8 reads under the old query and 1 under the new. Mutation run (old `R/wet_temp_daily.R` in a scratch worktree with the new test): the test failed on 7 of its 7 repeats (10 cores, duckdb threads 10).
 - **`wet_station_daily()`'s provisional path:** two reads of the same four stations (14,362 rows) `identical()`. It selects ECCC's published daily means with no aggregate, so nothing to file.
 
+## #222, the edges described (2026-12-03 23:48 UTC, `data/checks/temp_edge_screen.txt`, logs `data/logs/236/20261203_temp_edge_screen*`)
+
+- Pinned inputs: the archive read 2026-12-03 (UTC) by the fixed reader, `data/temp_fill/water_2002_2025_20261203.rds` (md5 d759be61…), and `air_2002_2025_20261203_cd0.6.13.rds` (md5 b2456462…). The air file carries the read date as well as cd's version, since its stations come from that water read (the plan named it by cd's version only). 302 stations with air, 255 fitted.
+- 1,244 gaps of ≥ 3 missing days inside fitted records, at 170 stations; 2,064 testable edges (1,026 before, 1,038 after).
+- Beyond z = 4: 6.1 % of days before a gap and 4.8 % after, against 2.7 % of 523,221 changes not beside a gap; beyond z = 6: 3.0 % and 2.1 % against 0.9 %. So a pattern, about twice the base rate, concentrated: 47 of 170 stations, 08JC002 alone 15 of its 70 edges.
+- Of the 113 edges at z ≥ 4, 63 have peers steady (median peer z < 1) and 4 have no peer.
+- 08EE012, 24 August 2020: z = 24.8 (change 6.03 °C in departure, spread 0.243), 16 peers, median peer z 0.56. Its after-gap edge, 23 September, z = 0.83.
+- Rerun from the caches: byte-identical.
+- The statistics are `wet:::wet_fill_edges()` (`R/wet_temp_fill.R`), which the screen will use, so the report and the screen cannot disagree. On a planted +5 °C jump with two independent-noise peers, the helper gave z = 22.6 but peer median 1.15: with few peers, `j = 1` is not a given, so the package tests use peers steady by construction.
+
 ## Errors Encountered
 
 | Error | Resolution |
