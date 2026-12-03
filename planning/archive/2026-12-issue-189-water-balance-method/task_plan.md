@@ -51,7 +51,7 @@ it has merged. Two later commits touched the file (#199's zone-candidate verdict
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Tick move 12 in `planning/backlog.md` and close #189 by hand once #261's PR has merged
+- [ ] Check that the merge ticked move 12 in `planning/backlog.md` (this PR closes its umbrella and its one member)
 
 ## Validation
 

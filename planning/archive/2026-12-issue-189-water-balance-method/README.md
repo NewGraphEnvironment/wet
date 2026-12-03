@@ -23,6 +23,6 @@ On the 3,000-word line and the revise-in-place rule #181 tests: section 0 is 9,9
 
 ## Owed
 
-- Tick move 12 in `planning/backlog.md` and close #189 by hand once #261's PR has merged
+- Check that the merge ticked move 12 in `planning/backlog.md` (this PR closes its umbrella and its one member)
 
-Closed by: the pull request for branch `189-backlog-move-12-research-files-around-th` (closes #261; relates to #189, #181)
+Closed by: the pull request for branch `189-backlog-move-12-research-files-around-th` (closes #189 and #261; relates to #181)
