@@ -20,7 +20,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Batch 36: the baseline on the logger pool
 
-**Why here:** it scores the pool batch 35 completes, on the fits move 20 changes. A change to the baseline's scripts stales its recovery report, which reruns first, and the Bayesian alignment check reruns on the rows it moves. The traits come from the province run the frame names, so after move 28 merges the frame is rebuilt where the new full run is.
+**Why here:** it scores the pool batch 35 completes, on the fits move 20 changes. A change to the baseline's scripts stales its recovery report, which reruns first, and the Bayesian alignment check reruns on the rows it moves. The traits come from the province run the frame names; the traits it reads (elevation, position, snow, area, glacier and lake cover) are not zone layers, so it does not wait on move 28, and if 28 has merged first the frame is built where its run is.
 
 **Touches:** `scripts/temp_baseline_traits.R`, `scripts/temp_baseline.R`, `scripts/temp_baseline_lib.R`, `scripts/temp_baseline_rule.R`, `tests/testthat/test-temp_baseline_rule.R`, `data/checks/temp_baseline_frame.txt`, `data/checks/temp_baseline_recover.txt`, `data/checks/temp_baseline.txt`, `research/station_temperature_fill.md`, `research/temperature_bayesian_alignment.md`
 

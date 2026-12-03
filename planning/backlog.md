@@ -155,7 +155,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 29 | #242 | a newer provincial pin, and Hakai's other four watersheds: #232, #233 | 2 | the snapshot date; the check that the new copy's early 2021 is the portal's | — | one registry rebuild and one regulation rerun; both split from move 17 |
 | 30 | #242 | a HYDAT gauge continued by the provincial station at its site: #227 | 1 | the owner's: provincial days under the HYDAT number, or a helper; a same-flow check first | — | extends the chaining rule moves 13 and 17 settle; the newer pin adds the years it carries |
 | 31 | #243 | the runoff products no report covers yet: #225 | 1 | the metric and gauge set, registered before any number; questions for the Province go through the owner | — | one gauge set, one metric and one disagreement log serve three products |
-| 32 | #266 | ship zone-line blending, the refit and republish: #263, #44 | 2 | how a refit on the same HYDAT release is accepted; the band; how move 16's registered record stays reproducible once its helpers move; the article bundles rebuilt or left on the old build; the upload, the owner's | — | one province run, rescore, refit, outputs and publish ships the candidate move 16's rule passed |
+| 32 | #266 | ship zone-line blending, the refit and republish: #263, #44 | 2 | how a refit on the same HYDAT release is accepted; the band; how move 16's registered record stays reproducible once its helpers move; the chinook sites bundle and site reports rebuilt or left on the old build; the upload, the owner's | — | one province run, rescore, refit, outputs and publish ships the candidate move 16's rule passed |
 | 33 | #267 | GEOGLOWS at the gauges, the terra wording, the prior-art file re-read: #244, #258, #265 | 3 | the crosswalk's eligibility rule and its tests, registered before any flow is read, as an amendment to the registered rule; GEOGLOWS in the existing script or its own; the attribution its licence asks for | — | one runoff products report, rebuilt once on the fit move 28 ships |
 | 34 | #268 | the Maxan article's test said plainly: #248 | 1 | — | likely | one article edit, no rerun |
 | 35 | #269 | the Upper Bulkley logger series: #251 | 1 | the owner runs the one fetch by hand; the site ids | — | the series reuses move 19's pinned manifest, registry, logger QA and placement |
@@ -546,7 +546,8 @@ the plan files it as its own issue. Waits on PCIC's answer, and on move 24, so o
 **Touches:** `scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`, `research/pcic_scenarios.md`, `research/pcic_hydrology.md`
 
 Gate: under rule 5's fail, the choice in the Fraser returns to the owner with both generations' scores. `scripts/scenario_basis.R`
-reads the shipped fit, so it runs on whichever fit has shipped when this move starts.
+reads only the observed and routed columns of `inst/vignette-data/monthly_values.rds`, which move 28's rebuild of that bundle
+leaves as they are, so it does not wait on move 28.
 
 ### 28. The term check under the current PCIC fetch
 
@@ -603,9 +604,12 @@ Gate: the metric and gauge set, registered before any number; the questions for 
 into the province run, which makes a new run key, and the whole chain follows (every AET variant rescored, the comparison,
 the pooled test, `scripts/wb_validate.R`, the daily shape, the outputs, the segment tables, the publish BUILD and upload, the
 three descriptions the publish guards, the runoff map and the article bundles). #44 closes when it lands. The publish guard
-(`scripts/discharge_publish_own.R`) refuses segment tables older than the files they read, and the rerun of every segment
-table here clears that, leaving only files that change during the chain. Moves 29, 31 and 32 read the fit or the province
-run this replaces: after it merges they run on the new ones. Waits on move 12, which rewrites the water balance research
+(`scripts/discharge_publish.R`) refuses a BUILD when any file under `R/` or `scripts/` outside the exclusions in
+`scripts/discharge_publish_own.R` has changed since the segment tables' commit. The rerun of every segment table here clears
+that, but a move that merges between the tables and the BUILD and edits such a file (moves 20, 26 and 31 do) means the
+tables are rebuilt again. Move 29 reads the fit this replaces and waits on it.
+Moves 31 and 32 read only trait layers of the province run, which are not zone layers, so they do not wait; once this has
+merged they run on its run. Waits on move 12, which rewrites the water balance research
 file whose figures this refit changes.
 
 **Touches:** `scripts/wb_province.R`, a new `R/wet_zone_soft.R`, `scripts/wb_zone_candidates_lib.R`, `scripts/wb_zone_candidates.R`, `tests/testthat/test-wb_zone_candidates_lib.R`, `scripts/wb_fit_accept.R`, `scripts/wb_fit_lib.R`, `scripts/discharge_publish.R`, `scripts/discharge_publish_own.R`, `README.md`, `research/discharge_publish.md`, `research/water_balance_method.md`, `research/wb_runoff_annual.png`, `data/checks/wb_province_run.txt`, `data/checks/wb_aet_compare_20260717.txt`, `data/checks/wb_pooled_test_20260717.txt`, `data/checks/wb_validation_20260717.txt`, `data/checks/wb_shape_daily_20260717.txt`, `data/checks/wb_output_20260717.txt`, `data/checks/segment_output_20260717.txt`, `data/checks/segment_daily_output_20260717.txt`, `data/checks/discharge_publish_20260717.txt`, `inst/vignette-data/segment_values.rds`, `inst/vignette-data/segment_map.rds`, `inst/vignette-data/monthly_values.rds`, `inst/vignette-data/chinook_sites_values.rds`, `data/checks/wb_validation_aet-cfu_20260717.txt`, `data/checks/wb_validation_aet-cgiar_20260717.txt`, `data/checks/wb_validation_aet-cmod16_20260717.txt`, `data/checks/wb_validation_aet-fu_20260717.txt`, `data/checks/wb_validation_aet-fu15_20260717.txt`, `data/checks/wb_validation_aet-fu20_20260717.txt`, `data/checks/wb_validation_aet-fu35_20260717.txt`, `data/checks/wb_validation_aet-lc_20260717.txt`, `data/checks/wb_validation_aet-mod16_20260717.txt`, `data/checks/wb_validation_aet-tc_20260717.txt`
@@ -664,8 +668,8 @@ Gate: the owner runs the fetch; the site ids under move 19's rule.
 #253 scores the whole-station temperature baseline on the logger sites as a second pool beside the gauges, under a rule
 registered before any score, as the baseline's was. It reads batch 35's series, so its pool can hold the Nechako and Upper
 Bulkley sites, and the fits move 20 changes. A change to the baseline's scripts stales the recovery report, which reruns
-first; the Bayesian alignment check reruns on the rows it moves. The traits come from the province run the frame names, so
-after move 28 merges the frame is rebuilt where the new full run is.
+first; the Bayesian alignment check reruns on the rows it moves. The traits come from the province run the frame names; the traits it reads (elevation, position, snow, area, glacier and lake cover) are not zone layers, so it does not wait on move 28,
+and if 28 has merged first the frame is built where its run is.
 
 **Touches:** `scripts/temp_baseline_traits.R`, `scripts/temp_baseline.R`, `scripts/temp_baseline_lib.R`, `scripts/temp_baseline_rule.R`, `tests/testthat/test-temp_baseline_rule.R`, `data/checks/temp_baseline_frame.txt`, `data/checks/temp_baseline_recover.txt`, `data/checks/temp_baseline.txt`, `research/station_temperature_fill.md`, `research/temperature_bayesian_alignment.md`
 
@@ -679,7 +683,8 @@ once); how a seasonal record is scored; the Nechako alone or with the Upper Bulk
 #249 computes the baseline's eight catchment traits upstream of every segment of the main-flow tree by the station recipe,
 with the point a prediction is made at, shows at every station of the holdout frame that the segment's traits equal the
 frame's, lists the segments with none and why, and publishes the rows as wet's per-segment products are. It reads the
-province run's upstream means, so it runs where the full run is, on the run move 28 makes once that merges.
+province run's upstream means, so it runs where the full run is, on move 28's run if that has merged and the
+shipped run otherwise; the traits it reads (elevation, position, snow, area, glacier and lake cover) are not zone layers, so it does not wait on move 28.
 
 **Touches:** a new `scripts/segment_traits.R`, `inst/receipt/`, `research/temperature_network_model.md`, and the reader, the catalog and loader changes and the check report a new published tree needs (named at the plan gate)
 
@@ -707,7 +712,7 @@ the point a prediction is made at (the segment's downstream end or its midpoint)
   team has read it, whom the owner picks.
 - #232: a newer provincial pin; waits on the province republishing the archive that holds January to September 2021 (a
   header read of its Last-Modified tells), then builds under the plan move 26 archived.
-- #245: the BC Water Tool's modelled estimates; waits on the Province releasing them, then scored under batch 33's rule.
+- #245: the BC Water Tool's modelled estimates; waits on the Province releasing them, then scored under the rule `scripts/runoff_products_rule.R` registers.
 - #246: each cell's elevation in the air temperature lookup; waits on cd publishing the cell elevation on its daily cube's grid.
 - #252: a second Skeena logger series; held until the owner settles the issue's wording and scope.
 

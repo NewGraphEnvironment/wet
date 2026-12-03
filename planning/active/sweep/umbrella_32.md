@@ -8,7 +8,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Batch 37: catchment traits per segment
 
-**Why here:** the station recipe of the whole-station baseline (`scripts/temp_baseline_traits.R`) run once over every segment of the main-flow tree, with the prediction point, checked at every station of the holdout frame and published as wet's per-segment products are. It reads the province run's upstream means, so it runs where the full province run is, on the run move 28 makes once that merges.
+**Why here:** the station recipe of the whole-station baseline (`scripts/temp_baseline_traits.R`) run once over every segment of the main-flow tree, with the prediction point, checked at every station of the holdout frame and published as wet's per-segment products are. It reads the province run's upstream means, so it runs where the full province run is, on move 28's run if that has merged and the shipped run otherwise; the traits it reads (elevation, position, snow, area, glacier and lake cover) are not zone layers, so it does not wait on move 28.
 
 **Touches:** a new `scripts/segment_traits.R`, `inst/receipt/`, `research/temperature_network_model.md`, and the reader, the catalog and loader changes and the check report a new published tree needs (named at the plan gate)
 

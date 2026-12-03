@@ -61,7 +61,7 @@ Existing moves keep their rows; the changes to them are listed under "Existing r
 - Move 20: 3 issues (adds #247); batch 22's Touches gain `research/temperature_bayesian_alignment.md`, and its text says the build reruns `scripts/temperature_bayesian_alignment_check.R` (PR #254's owed note to #236, never posted).
 - Move 23 (waiting on the fwapg fork's network check): `waits on` 20 → 20, 31, since move 31 edits `scripts/temp_baseline.R` and move 23 waits outside the backlog anyway.
 - Move 26: batches cell now batch 30 alone (1 issue); batch 29 ticked by hand.
-- Batch 27 (move 25) gains a line that `scripts/scenario_basis.R` reads the shipped fit, so it runs on whichever fit has shipped.
+- Batch 27 (move 25) gains a line that `scripts/scenario_basis.R` reads only the observed and routed columns of `monthly_values.rds`, so it does not wait on move 28 (corrected at code-check round 2: the report said it reads the shipped fit).
 - Batch 22 gains a line that a defect #224 finds in `wet_station_daily()` is filed as its own issue (that file is batch 30's).
 - #137's and #215's single lines are aligned with the report.
 - The `## Order` table gains the `headless` column on every row (`—` on every older row but 14).
