@@ -1,3 +1,7 @@
+# wet 0.7.3
+
+* No change to the package's functions. The Maxan Creek article (`vignettes/short-record-flow.Rmd`) now opens its section on how five summers can say anything with the test both routes were put through: years of a gauge's record are hidden, predicted from other gauges and compared with what the gauge measured. It also says that its scores, the medians over the left-out gauges and the 0.92 and 0.59 on Maxan's own five summers alike, compare the year-to-year pattern of departures, each series centred on its own mean, not the level of flow (#268, #248).
+
 # wet 0.7.2
 
 * No change to the package's functions. The water balance's two candidate fixes for its zone adjustment are scored under a rule registered before their numbers (`scripts/wb_zone_candidates.R`, #199, #209): blending each zone's adjustment across a 20 km band at zone lines passes, cutting the step between neighbouring cells across a zone line from a median 148 mm to 6 mm with headwater and nested error within a fraction of a point of the shipped fit's, and its refit and republish is #263; a catchment-trait regression does not enter, since the trait check with slope and solar exposure added stays undecided. Blending raises the median error at gauges under 100 km² from +14.3 % to +16.5 %, so the small-basin bias stays open. The dry-interior term check reruns under the current PCIC fetch, every value unchanged (#226).

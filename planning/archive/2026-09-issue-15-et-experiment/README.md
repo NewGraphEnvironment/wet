@@ -57,3 +57,46 @@ Learned along the way:
 - Review rounds: `review-*.md` in this directory
 
 Closed by: the PR for #15
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+| AET | Shipped as | Headwater | All 290 | Nested | Nested within ±20 % | Raw headwater |
+|---|---|---|---|---|---|---|
+| CGIAR (#11) | adjusted | 38.1 % | 33.1 % | 17.9 % | 72 % | 39.8 % |
+| `lc` land-cover ratio | adjusted | 44.1 % | 37.1 % | 16.0 % | 76 % | 69.2 % |
+| `tc` TerraClimate | adjusted | 33.5 % | 29.0 % | 15.3 % | 82 % | 35.4 % |
+| `fu` Fu–Budyko | adjusted | 32.0 % | 28.1 % | 16.3 % | 75 % | 32.8 % |
+| **`cfu` max(CGIAR, Fu)** | adjusted | **31.2 %** | **27.7 %** | 17.4 % | 71 % | 31.6 % |
+| `fu` ω = 3.5 (transparency) | raw | 28.9 % | 27.6 % | 23.5 % | 39 % | 28.9 % |
+
+**Where it helped** (mean error as shipped; `data/checks/wb_aet_compare.txt`):
+
+| Zone | CGIAR | `cfu` |
+|---|---|---|
+| 17 | +56 % | +48 % |
+| 23 | +57 % | +20 % |
+| 24 | +231 % | +102 % |
+| Basins < 100 km², MAE | 61 % | 44 % |
+
+Greata Creek (P 743 mm, observed 50 mm) goes from 462 mm to 243 mm.
+
+**What it cost.** At the major-river mouths the modelled-to-observed ratio moves by 0.01–0.05 (`data/checks/wb_output.txt`, the #11 run against this one):
+
+| River | #11 | `cfu` |
+|---|---|---|
+| Fraser at Hope | 1.05 | 1.04 |
+| Thompson | 1.17 | 1.14 |
+| Columbia at Birchbank | 1.05 | 1.04 |
+| Stikine | 1.05 | 1.00 |
+| Peace | 0.94 | 0.93 |
+| Skeena | 0.86 | 0.83 |
+| Nass | 0.86 | 0.85 |
+
+The Budyko floor raises AET a little in the wet north too, which moves the already-low Skeena and Nass further down.
+
+- **Still unresolved.** Zone 24 (Southern Thompson Plateau) remains at +102 %. #45 tested the second and third candidates against PCIC; see "Which term is off in the dry interior (#45)". The candidates are:
+  - licensed withdrawals and groundwater losses at "natural" gauges in the Okanagan (licensed surface water ruled out by #53);
+  - climr P possibly high on the interior plateaus (the ECCC check is province-wide, median ratio 1.03);
+  - the per-cell Budyko at ω = 2.6 still under-evaporating there.

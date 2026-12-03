@@ -333,9 +333,10 @@ stopifnot(all(n_single > n_carried_pre / 2), all(n_carried_pre == c(mg$n_pre_car
 n_pre_c_text <- if (n_pre_c[1] == n_pre_c[2]) n_pre_c[1] else paste0(n_pre_c[1], "–", n_pre_c[2])
 ```
 
-Two routes fill the years Maxan Creek was not measured, each scored at gauges
-with fuller records. A score of 1 is a perfect match, and 0 is no better
-than calling every year typical.
+Two routes fill the years Maxan Creek was not measured. Both are tested by
+hiding records at gauges whose flow is known: years of a gauge's record are
+hidden, predicted from other gauges and compared with what it measured. A score of 1 is a perfect match, and 0 is no better than calling
+every year typical.
 
 - **Filling the record.** Each missing year comes from the gauge nearest in place
   and size that was measured in Maxan's five summers and has a record that year,
@@ -349,7 +350,8 @@ than calling every year typical.
   from normal (each gauge's 1981–2010 average) at those of the five gauges nearest
   in place and size, with ten years of record then, that have that year, so needs
   no record at Maxan. Leaving out each of `r scm$carried_gauges`
-  gauges in turn, it scored a median of `r sprintf("%.2f", scm$carried_median)` in
+  gauges in turn and comparing the year-to-year pattern of departures, each series
+  centred on its own mean over the years scored, it scored a median of `r sprintf("%.2f", scm$carried_median)` in
   the migration window and `r sprintf("%.2f", scs$carried_median)` in the spawning
   window, and `r sprintf("%.2f", scm$maxan_carried)` and
   `r sprintf("%.2f", scs$maxan_carried)` on Maxan's own five summers.

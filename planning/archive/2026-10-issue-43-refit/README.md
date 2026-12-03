@@ -29,3 +29,16 @@ The open water balance is refit on HYDAT 2026-07-17, and the pipeline now keeps 
 Tracked reports `data/checks/*_20260717.txt`, plus the 20251014 reports' one-line diffs. Run logs `data/logs/43/` on m4 (gitignored). Reviews in this directory: `review-plan.md`, `review-round1..3.md`, `review-enumeration.md`, `review-override.md`, `review-phase5.md`. Durable verdict: `research/water_balance_method.md` §0, "Refit on HYDAT 2026-07-17".
 
 Closed by: PR for branch `43-refit-the-open-water-balance-on-hydat-20` (Fixes #43)
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+- **HYDAT 2026-07-17 adds no years.** The window is fixed at 1981–2010. It revises gross drainage areas: 336 stations snap within ±10 % against 309, giving 315 calibration gauges (29 new, 4 dropped). AET cfu was carried, not re-picked, until #81 re-decided it on this release (below).
+
+- **The headwater gate fails by 0.03 point.** Adjusted scores 30.72 against raw 30.69.
+  - On the same 209 gauges the old fit's raw (30.67) already beat its adjusted (31.18). The old gate passed on its full headwater set of 218. Nine of those fall outside the common 209: either dropped by this release (4 gauges are dropped in all) or now nested under its new upstream gauges.
+  - Without the adjustment the main stems read low: Peace 0.77, Skeena 0.68, Nass 0.64, Fraser at Hope 0.93 of observed.
+  - The user kept the adjustment through a recorded per-fit override with a 0.1-point tie tolerance (`adjust_override.txt`). #47's gate replaced it ("The main-stem gate", below).
+
+- **Shipped (HYDAT 2026-07-17, cfu, adjustment kept, pooled zones "none"):** blocked-CV MAE 27.5 % on 315 gauges (headwater 30.7 %, nested 17.6 %). Major rivers 0.81–1.13 of observed: Peace 0.93, Stikine 0.99, Nass 0.81, Skeena 0.81, Thompson 1.13, Fraser at Hope 1.02, Columbia at Birchbank 1.04.
