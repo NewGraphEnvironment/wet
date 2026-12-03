@@ -59,3 +59,20 @@ wet_zone_soft <- function(dist, width_km) {
   names(sh) <- names(w)
   sh
 }
+
+# What makes a run's blended shares: the band, the cap and this file's code, as lines of text.
+# scripts/wb_province.R writes it beside zone_dist.tif (zone_dist.txt); every later script that
+# rebuilds shares from the distances or states the band (scripts/wb_output.R,
+# scripts/segment_group.R, scripts/discharge_publish.R, scripts/wb_refit_accept.R) refuses a tree
+# whose stamp differs, since the run key is not recomputed after the run. The code is hashed from
+# the parser's tokens of `file` with comments left out (getParseData()), so neither a comment edit
+# nor a new R whose deparse() prints the same code differently moves it. The scripts run from the
+# source tree, so `file` is the source file; an installed package has none, and this stops.
+wet_zone_stamp <- function(file = file.path("R", "wet_zone_soft.R")) {
+  if (!file.exists(file)) stop("no ", file, ": the stamp is read from the source tree", call. = FALSE)
+  pd <- utils::getParseData(parse(file, keep.source = TRUE), includeText = TRUE)
+  tok <- pd$text[pd$terminal & pd$token != "COMMENT"]
+  c(sprintf("band_km %s", format(wet_zone_band_km, digits = 15)),
+    sprintf("cap_km %s", format(wet_zone_cap_km, digits = 15)),
+    sprintf("code_md5 %s", wet_md5_text(paste(tok, collapse = " "))))
+}

@@ -121,10 +121,17 @@ pcic_hope <- if (length(hope)) sub(".*area/covered ([0-9.]+) m3/s.*", "\\1", hop
 lay <- terra::rast(file.path(key_dir, "layers.tif"))
 ro <- wet:::wet_wb_raw(lay, aet)
 if (fits$keep_adjust) {
+  # the zone adjustment blended across zone lines (#263), with the shares the
+  # fit's samples were made from: wet_zone_soft() over the run's zone_dist.tif,
+  # masked to the analysis mask. A zone with no coefficient, or with no weight
+  # anywhere, adds nothing.
+  wb_zone_check(key_dir)
+  sh <- wet:::wet_zone_soft(terra::rast(file.path(key_dir, "zone_dist.tif")), wet:::wet_zone_band_km)
+  sh <- terra::mask(sh, is.na(lay[["p_yr"]]), maskvalues = TRUE)
   for (i in seq_len(nrow(fits$wb$coef))) {
-    k <- as.integer(fits$wb$coef$zone[i])
-    iz <- lay[["zone"]] == k
-    ro <- ro + iz * (fits$wb$coef$a[i] + fits$wb$coef$b[i] * lay[["p_yr"]])
+    k <- sprintf("z%02d", as.integer(fits$wb$coef$zone[i]))
+    if (!k %in% names(sh)) next
+    ro <- ro + sh[[k]] * (fits$wb$coef$a[i] + fits$wb$coef$b[i] * lay[["p_yr"]])
   }
 }
 ro <- terra::clamp(ro, lower = 0, values = TRUE)

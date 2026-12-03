@@ -130,3 +130,21 @@ test_that("the band and the cap are single positive numbers, the cap at least ha
   }
   expect_gte(wet_zone_cap_km, wet_zone_band_km / 2)
 })
+
+test_that("the stamp names the band, the cap and the code, and only code tokens move it", {
+  src <- testthat::test_path("..", "..", "R", "wet_zone_soft.R")
+  skip_if_not(file.exists(src), "R/ is not in the installed package")
+  s <- wet_zone_stamp(src)
+  expect_length(s, 3)
+  expect_equal(s[1:2], c(sprintf("band_km %s", wet_zone_band_km), sprintf("cap_km %s", wet_zone_cap_km)))
+  expect_match(s[3], "^code_md5 [0-9a-f]{32}$")
+  lines <- readLines(src)
+  f <- withr::local_tempfile(fileext = ".R")
+  # a comment edit and re-indenting leave it
+  writeLines(c("# another comment", sub("^  ", "    ", lines)), f)
+  expect_identical(wet_zone_stamp(f), s)
+  # a changed token moves it
+  writeLines(sub("half <- width_km / 2", "half <- width_km / 3", lines, fixed = TRUE), f)
+  expect_false(identical(wet_zone_stamp(f)[3], s[3]))
+  expect_error(wet_zone_stamp(file.path(tempdir(), "none.R")), "source tree")
+})
