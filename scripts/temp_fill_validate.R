@@ -31,24 +31,17 @@
 
 pkgload::load_all(".", quiet = TRUE)
 options(width = 160)
-stopifnot(utils::packageVersion("cd") >= "0.6.1", requireNamespace("gsdd", quietly = TRUE))
+stopifnot(utils::packageVersion("cd") >= "0.6.13", requireNamespace("gsdd", quietly = TRUE))
 dir <- "data/temp_fill"
 fs::dir_create(dir)
-# The daily cube stops at 59.95 N (cd#123), and one point outside it aborts the
-# call; cd names the points it cannot place, so drop what it names and retry.
-wet_air_inside <- function(p) {
-  repeat {
-    e <- tryCatch({
-      cd::cd_extract_daily(as.data.frame(p), "2002-01-01", "2002-01-01",
-                           variables = "tmean")
-      NULL
-    }, error = function(e) conditionMessage(e))
-    if (is.null(e)) return(p)
-    out <- regmatches(e, gregexpr("[0-9]{2}[A-Z]{2}[A-Z0-9]{3}", e))[[1]]
-    if (!length(out)) stop(e, call. = FALSE)
-    message("outside the air cube, dropped: ", paste(out, collapse = ", "))
-    p <- p[!p$id %in% out, ]
-  }
+# cd's daily cube covers -140.05 to -113.95 E, 47.95 to 60.05 N (read from its
+# 2025 tmean file on 2026-12-03, cd 0.6.13); for a point outside it
+# cd_extract_daily() warns and returns NA. A station whose air is all NA is
+# dropped, each one named.
+wet_air_drop_na <- function(air) {
+  none <- names(which(tapply(is.na(air$value), air$id, all)))
+  if (length(none)) message("no air from the cube, dropped: ", paste(sort(none), collapse = ", "))
+  air[!air$id %in% none, ]
 }
 f_water <- file.path(dir, "water_2002_2025.rds")
 f_air <- file.path(dir, "air_2002_2025.rds")
@@ -66,10 +59,9 @@ if (!file.exists(f_air)) {
   a <- tidyhydat::allstations
   p <- a[a$STATION_NUMBER %in% unique(water$station_number), c("STATION_NUMBER", "LONGITUDE", "LATITUDE")]
   names(p) <- c("id", "lon", "lat")
-  p <- wet_air_inside(p)
   saveRDS(cd::cd_extract_daily(as.data.frame(p), "2002-01-01", "2025-12-31", variables = "tmean"), f_air)
 }
-air <- readRDS(f_air)
+air <- wet_air_drop_na(readRDS(f_air))
 water <- water[water$station_number %in% air$id, ]
 pool <- stats::setNames(substr(unique(water$station_number), 1, 3), unique(water$station_number))
 

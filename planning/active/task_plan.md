@@ -6,7 +6,7 @@ One batch (Batch 22), one PR: #224 (`wet_temp_daily()`: two reads differ in the 
 
 ## Decided at the gate
 
-No plan gate in this pane: this park was dispatched by a running coordinator, so its gate is the coordinator's plan gate (`GATE=coordinator`, 2026-12-03). A Plan review ran before the baseline (`review-plan.md`) and its corrections are folded in below. What follows was decided while planning, as mechanism, one line of why each; the owner's forks are under `## Open decisions`.
+No plan gate in this pane: this park was dispatched by a running coordinator, so its gate is the coordinator's plan gate (`GATE=coordinator`, 2026-12-03). A Plan review ran before the baseline (`review-plan.md`) and its corrections are folded in below. What follows was decided while planning, as mechanism, one line of why each; the owner's forks and answers are under "The owner's answers" below.
 
 **Read the owner's answers first.** Before Phase 1, read the issue body's last `### Answered at the plan gate` subsection (the coordinator writes it), record each answer under this heading, and move it out of `## Open decisions` (the last one out takes the heading with it). Ask only what that heading still lists, before the phase that needs it.
 
@@ -43,22 +43,20 @@ No plan gate in this pane: this park was dispatched by a running coordinator, so
 - **What this PR leaves stale, named rather than rerun:** the Skeena parity report (`scripts/temp_fill_parity.R:56` calls `wet_temp_fill()` with the default), the research file's whole-station section that names "999 station-years of the fill's validation" (:91), and #213's tracked reports. The research file says so, and they go to decision 3's follow-up.
 - **Fallback split, if review finds the PR too large:** #224 and #247 with the exact bundle are one piece; #222 stays open naming move 20. If the screen ships, the article cannot be split from it: the article's recipe calls `wet_temp_fill()` with the default and must equal the bundle.
 
+### The owner's answers (issue body, "Answered at the plan gate, 2026-12-03")
+
+1. **The screening rule for days beside a gap (#222): (a)**, the one-day change in departure from open-loop air2stream against `k` times the station's robust spread, peers steady (as drafted: t−1 to t before a gap, t to t+1 after; a gap is a run of at least 3 missing days in the record); **reach (i)**, one day each side; **timing (x)**, constants set now: **`k = 4`, `j = 1`**. The no-peer arm, (a1) or (a2), was not named in the answer: see `## Open decisions`.
+2. **The ship margin for the screen (#222): as recommended.** Default `screen = TRUE` if, for each of the four shapes, mean daily RMSE with the screen is no worse than without by more than 0.01 °C and GSDD mean absolute error by no more than 1 °C-day, paired by station-year on the fill validation's holdouts; otherwise the screen ships off by default and the research file says why.
+3. **The whole-station baseline (#213) on the new fits: (a), its own issue**, naming move 20 and left out of `planning/backlog.md` for the next sweep to place, carrying the recovery rerun, the frame and the scores, the Skeena parity report and the research file's whole-station figures. Editing `R/wet_temp_fill.R` and `scripts/temp_fill_validate.R` stales `data/checks/temp_baseline_recover.txt`, so `scripts/temp_baseline.R` refuses until the recovery reruns, #223's kriging included.
+
 ## Open decisions
 
-1. **The screening rule for days beside a gap (#222): its form and constants**, registered in `scripts/temp_edge_rule.R` before any screened fill is scored. Thresholds are the owner's, as in this repo's other registered rules.
-   - (a, recommended) A day beside a gap (the last observed day before, or the first after, a run of at least 3 missing days in the record) is dropped when its one-day change in departure from open-loop air2stream (t−1 to t before a gap, t to t+1 after) exceeds `k` times the station's own robust spread of one-day departure changes (scaled MAD over its days not beside a gap), and the pool's peers observed on those two days moved by less than `j` of their own spread (median absolute standardised change). Proposed `k = 4` (the fill's peer-error clip is already 4σ) and `j = 1`. With no peer observed on those days: (a1) not dropped, recommended, or (a2) dropped on the station's own test.
-   - (b) The issue's example: the one-day change in the daily minimum beyond `k` times the station's day-to-day spread of `t_min_c`, peers steady. It needs `t_min_c`, which a fill input need not carry.
-   - Reach: (i, recommended) one day each side; or (ii) inward while the test keeps failing, up to 3 days.
-   - Timing of the numbers: (x, recommended) set `k` and `j` now, at this gate; or (y) set them after Phase 3's descriptive report, which #222 asks for first ("whether this is one logger or a pattern"): the build stops after that report until the owner answers.
-2. **The ship margin for the screen (#222)**, on the fill validation's holdouts with and without it, paired by station-year, so it "cannot make a clean gap worse". Recommended: ship (default `screen = TRUE`) if, for each of the four shapes, mean daily RMSE with the screen is no worse than without by more than 0.01 °C and GSDD mean absolute error by no more than 1 °C-day; otherwise the screen ships off by default and the research file says why.
-3. **The whole-station baseline (#213) on the new fits: here or in its own issue.** Editing `R/wet_temp_fill.R` and `scripts/temp_fill_validate.R` stales `data/checks/temp_baseline_recover.txt` (both are in `tb_code_files`), so `scripts/temp_baseline.R` refuses (:75, :98) until the recovery reruns. Anything scored through that path, #223's kriging included, is blocked until it does, whichever option is taken.
-   - (a, recommended) Its own issue, naming move 20 and left out of `planning/backlog.md` for the next sweep to place, carrying the recovery rerun, the frame and the scores, the Skeena parity report and the research file's whole-station figures. This PR stays one reviewable piece.
-   - (b) Here, as a Phase 8, on #213's cut bundle of upstream means.
+1. **Decision 1's no-peer arm (#222):** a day beside a gap with no pool peer observed on its two days is (a1) not dropped (the plan's recommendation) or (a2) dropped on the station's own test. The answer to decision 1 named (a), (i) and (x) but not this; asked before Phase 3.
 
 ## Batch 22, Phase 1: #224, a read that repeats exactly
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 236 236-backlog-move-20-the-temperature-reader-a --batch 22` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
-- [ ] Link the worktree's `data/temp_fill` to the main checkout's `data/temp_fill/`.
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 236 236-backlog-move-20-the-temperature-reader-a --batch 22` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Link the worktree's `data/temp_fill` to the main checkout's `data/temp_fill/`.
 - [ ] Measure the read as it is, logged under `data/logs/236/`: two reads of the whole archive (every station `scripts/temp_fill_validate.R` reads, 2002-01-01 to 2025-12-31), timed, the station-days whose `t_mean_c` differs and the largest difference (the issue reports 22,201 of 47,430 and 7.1e-15 at 08E).
 - [ ] Measure the three candidates, interleaved: three reads of the whole archive each, `identical()` across them, the time; `EXPLAIN` for candidate 1. Pick by the rule under "Decided at the gate"; every number in `findings.md`.
 - [ ] Apply the pick in `wet_temp_eccc()` (`R/wet_temp_daily.R`), with a comment saying why the order is fixed; the roxygen's step 3 unchanged in meaning (hours still weighted equally).
@@ -69,10 +67,10 @@ No plan gate in this pane: this park was dispatched by a running coordinator, so
 
 ## Batch 22, Phase 2: #247, the cube's edge
 
-- [ ] Read the cube's extent from its 2025 `tmean` file and `cd_extract_daily()`'s behaviour for a point outside it under cd 0.6.13, recorded in `findings.md` with the read date.
-- [ ] Before editing, against the October caches in the main checkout's `data/temp_fill/`: which validation stations lie between 59.95° and 60.05° N (10DA001, Petitot River, 59.989° N, was dropped as outside) and whether any holds a truth station-year.
-- [ ] `scripts/temp_fill_validate.R`: raise the cd floor to 0.6.13; replace `wet_air_inside()`'s abort-and-retry loop with dropping the stations whose air comes back all `NA`, each named in a message; the comment states the extent read and the cd version.
-- [ ] `research/station_temperature_fill.md`, "Guards found on real data": the cube bullet gives the extent read and the current behaviour, naming the cd version. A grep of both files finds neither 59.95 nor the abort.
+- [x] Read the cube's extent from its 2025 `tmean` file and `cd_extract_daily()`'s behaviour for a point outside it under cd 0.6.13, recorded in `findings.md` with the read date.
+- [x] Before editing, against the October caches in the main checkout's `data/temp_fill/`: which validation stations lie between 59.95° and 60.05° N (10DA001, Petitot River, 59.989° N, was dropped as outside) and whether any holds a truth station-year.
+- [x] `scripts/temp_fill_validate.R`: raise the cd floor to 0.6.13; replace `wet_air_inside()`'s abort-and-retry loop with dropping the stations whose air comes back all `NA`, each named in a message; the comment states the extent read and the cd version.
+- [x] `research/station_temperature_fill.md`, "Guards found on real data": the cube bullet gives the extent read and the current behaviour, naming the cd version. A grep of both files finds neither 59.95 nor the abort.
 
 ## Batch 22, Phase 3: #222, describe the edges, then register the rule
 

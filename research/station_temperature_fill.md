@@ -20,7 +20,7 @@
 **Guards found on real data:**
 - A station reading a constant 4.0 °C (08LG048, 2024–2025, likely a stuck sensor) fitted σ ≈ 10⁻²¹⁶, and the smoother divided 0 by 0. Now ρ ≤ 0.999 and σ ≥ 0.01 °C.
 - An air series with a hole longer than 3 days that overlaps a station's calendar leaves the station unfilled, with a warning.
-- cd's daily cube stops at 59.95 °N, not the 60 °N its message names: the build drops the 60.0 °N row. So 10DA001 (Petitot River, 59.989 °N) is "outside", and one such point aborts the whole call. The scripts drop the stations cd names and retry (NewGraphEnvironment/cd#123).
+- cd's daily cube covers −140.05 to −113.95 °E and 47.95 to 60.05 °N (read from its 2025 `tmean` file on 2026-12-03, cd 0.6.13). For a point outside it `cd_extract_daily()` warns and returns NA cells, so the validation drops each station whose air is all NA and names it. Until cd fixed its northern row (NewGraphEnvironment/cd#123) the cube stopped short of 60 °N and an outside point stopped the whole call, which left 10DA001 (Petitot River, 59.989 °N) out of the October validation, six truth station-years with it.
 
 ## Held-out skill at the stations
 
