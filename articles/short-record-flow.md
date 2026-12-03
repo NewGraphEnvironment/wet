@@ -58,9 +58,11 @@ change.
 
 ## How can five summers say this?
 
-Two routes fill the years Maxan Creek was not measured, each scored at
-gauges with fuller records. A score of 1 is a perfect match, and 0 is no
-better than calling every year typical.
+Two routes fill the years Maxan Creek was not measured. Both are tested
+by hiding records at gauges whose flow is known: years of a gauge’s
+record are hidden, predicted from other gauges and compared with what it
+measured. A score of 1 is a perfect match, and 0 is no better than
+calling every year typical.
 
 - **Filling the record.** Each missing year comes from the gauge nearest
   in place and size that was measured in Maxan’s five summers and has a
@@ -74,9 +76,10 @@ better than calling every year typical.
   mean departure from normal (each gauge’s 1981–2010 average) at those
   of the five gauges nearest in place and size, with ten years of record
   then, that have that year, so needs no record at Maxan. Leaving out
-  each of 31 gauges in turn, it scored a median of 0.63 in the migration
-  window and 0.49 in the spawning window, and 0.92 and 0.59 on Maxan’s
-  own five summers.
+  each of 31 gauges in turn and comparing the year-to-year pattern of
+  departures, each series centred on its own mean over the years scored,
+  it scored a median of 0.63 in the migration window and 0.49 in the
+  spawning window, and 0.92 and 0.59 on Maxan’s own five summers.
 
 The borrowed departures reach only 29–30 of the 50 years before 1981,
 most of them from one gauge. They give smaller drops, 3% lower in the
