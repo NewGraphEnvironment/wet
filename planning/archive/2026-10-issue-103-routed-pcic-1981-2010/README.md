@@ -31,3 +31,11 @@ Closed by: PR (this branch, `103-routed-pcic-over-1981-2010-switch-the-pc`)
 ## From research/discharge_publish.md (moved by #189)
 
 Reloaded on 2026-10-19 (#103) from the 94deeb5 manifest, the same way, into the existing tables. Segments took 100.6 min and watersheds 47.6 min, about twice the #77 reload again. Afterwards the segment table was 41 GB with indexes and the watershed table 8.5 GB. A count of the rows fresh's subquery selects gave 4,532,843 (3,154,131 routed, 1,378,712 balance, the segment report's picks) in 11.7 s, every routed and balance row's period is 1981-2010, and both table comments name 94deeb5.
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+- Moving routed from its 1951–2012 run to 1981–2010 (#103) moved 4,733 picks: 3,013 to routed and 1,720 to the balance, 0.10 % of segments with a value (the #103 archive's `pickmove.R`, run on m4 against the set-aside table). On the 1951–2012 run the counts were 3,152,838, 1,380,005 and 224,199.
+
+- Routed annual is the unweighted mean of 12 monthly means (#58), so its 12 monthly depths sum to 0.97–1.02 of its annual (median 1.003; 0.93–1.02 on the 1951–2012 run). The balance's sum exactly.

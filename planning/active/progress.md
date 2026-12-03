@@ -58,3 +58,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phases 1–2, 2026-12-03
+- Resumed in worktree wet-189; merged origin/main (13c53e4a, #255's backlog pass), clean; only `planning/backlog.md` had moved
+- Read the file and the shipped fit's reports; wrote the destination map and the ledger (`findings.md`)
+- Rewrote section 0 around what ships (16 issue-headed subsections → 2); moved history verbatim to 13 archive READMEs
+- research_check: words 16210 → 13332, sections 16 → 2, verified 2026-12-03; flag `words` only
+- Next: Phase 3, Table 1 and the citers

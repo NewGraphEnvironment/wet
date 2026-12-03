@@ -34,3 +34,23 @@ Blocked-CV MAE on annual runoff at 290 HYDAT stations (218 headwater):
 - Plan review and code-check rounds: `review-*.md` in this directory.
 
 Closed by: PR (see `gh pr list --head 18-mod16-aet-as-a-challenger-to-the-shipped`)
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+| AET | Shipped as | Headwater | All 290 | Nested | Nested within ±20 % | Raw headwater |
+|---|---|---|---|---|---|---|
+| **`cfu` (incumbent)** | adjusted | **31.2 %** | **27.7 %** | 17.4 % | 71 % | 31.6 % |
+| `mod16` | adjusted | 36.3 % | 31.4 % | 16.5 % | 75 % | 40.5 % |
+| `cmod16` max(CGIAR, MOD16) | adjusted | 34.6 % | 30.4 % | 17.7 % | 69 % | 36.3 % |
+| CGIAR (reference) | adjusted | 38.1 % | 33.1 % | 17.9 % | 72 % | 39.8 % |
+
+**Result.** Both challengers fail (a): they are 5.1 and 3.4 points above `cfu`, where the rule needs 2 below. In the nested selection all 93 folds chose `cfu`. **`cfu` stays.**
+
+| Zone (mean error, as shipped) | CGIAR | `cfu` | `mod16` | `cmod16` |
+|---|---|---|---|---|
+| 17 | +56 % | +48 % | +108 % | +48 % |
+| 23 | +57 % | +20 % | +45 % | +44 % |
+| 24 | +231 % | +102 % | +166 % | +165 % |
+| Basins < 100 km², MAE | 61 % | 44 % | 55 % | 52 % |
