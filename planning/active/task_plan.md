@@ -99,7 +99,7 @@ As step 7 will file them, in `planning/active/sweep/`: `umbrella_28.md` to `umbr
 ### Existing umbrellas edited at step 7
 
 - #236: a row for #247, and a line that the build reruns `scripts/temperature_bayesian_alignment_check.R`.
-- #239: waits on move 31 too; #223's line on a basin with more than one outlet names #249, which PR #254 owed.
+- #239: waits on move 31 too. (Corrected at code-check round 4: PR #254 owed an edit to #223's own line on a basin with more than one outlet, made in #223; #239's gate item points to the two ways `research/temperature_network_model.md` lists, not to #249.)
 - #242: #232's row out (waits on the province, under Singles); #233 done in PR #250.
 
 ### Placed count

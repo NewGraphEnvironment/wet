@@ -71,3 +71,4 @@ mandate; the merge stays with me.
 ## Phase 3, 2026-12-03
 
 - Step 8: `prwaits` lists no row, so nothing to open; committed the pass
+- `/code-check branch`: four rounds. Round 1: a private repository named in the plan review record. Round 2: five claims about what a move reads, edits or waits on, copied from other lists (#266, #269, #270 edited). Round 3: two defects inside round 2's fixes (#266 edited). Round 4: an enumeration of the 154 claims the branch's added text and the nine bodies make, one false (#239's multi-outlet pointer); #239 corrected, #223 given the edit PR #254 owed and its box ticked
