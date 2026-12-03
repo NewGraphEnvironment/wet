@@ -126,13 +126,13 @@ Every answer is the recommended option, so the draft stands as parked.
 
 ## Phase 2: File and tick (`/backlog-sweep` step 7)
 
-- [ ] File the research issue first, then the five umbrellas, each title from its file's first line, body from the rest, through `--body-file`; replace the stand-ins (#9101, #9028 to #9032) in `planning/backlog.md` and in umbrella 29's members table (edit its body after filing)
-- [ ] Edit the bodies of #236, #239 and #242 as listed above; release #189's stranded claim (`gh api -X DELETE repos/NewGraphEnvironment/wet/issues/189/labels/in-flight`)
-- [ ] Tick check on a copy, `lanes`, the model check; no closures this pass
+- [x] File the research issue first, then the five umbrellas, each title from its file's first line, body from the rest, through `--body-file`; replace the stand-ins (#9101, #9028 to #9032) in `planning/backlog.md` and in umbrella 29's members table (edit its body after filing)
+- [x] Edit the bodies of #236, #239 and #242 as listed above; release #189's stranded claim (`gh api -X DELETE repos/NewGraphEnvironment/wet/issues/189/labels/in-flight`)
+- [x] Tick check on a copy, `lanes`, the model check; no closures this pass
 
 ## Phase 3: Commit, review, PR
 
-- [ ] Step 8 on this branch, never main: `prwaits` and `unwait`, commit "Backlog pass: 5 moves, 6 batches, 0 closures"
+- [x] Step 8 on this branch, never main: `prwaits` and `unwait`, commit "Backlog pass: 5 moves, 6 batches, 0 closures"
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #255` outside any code span
 
@@ -143,8 +143,8 @@ See `planning/active/review-plan.md`: #76 back to Singles (the owner's 2026-10-2
 ## Validation
 
 - [x] Coverage: every frozen issue placed (step 5's block)
-- [ ] Scan clean over the file and the six bodies (step 6)
-- [ ] Every open move ticks cleanly on a copy (step 7)
+- [x] Scan clean over the file and the six bodies (step 6)
+- [x] Every open move ticks cleanly on a copy (step 7)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

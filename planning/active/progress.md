@@ -61,3 +61,13 @@ mandate; the merge stays with me.
 - Step 0: public repo. Step 5's re-list: 40 open against 40 frozen, no closures, no new issues, no merged PR waits; go stamped
 - `planning/backlog.md` written from the draft unchanged; coverage: all 40 frozen issues placed (#255 exempt)
 - Step 6: six bodies drafted after the go, scan clean over the file and every body
+
+## Phase 2, 2026-12-03
+
+- Filed the research issue #265, then the umbrellas #266 (move 28), #267 (move 29), #268 (move 30), #269 (move 31), #270 (move 32); stand-ins #9101 and #9028 to #9032 replaced in `planning/backlog.md` and umbrella 29's body (filed with #265 already in it)
+- Edited #236 (#247's row, the Bayesian alignment rerun, the `wet_station_daily()` defect line, move 19 merged), #239 (waits on move 31 too; #249 beside the multi-outlet gate) and #242 (#232 out to Singles, #233 done in PR #250); released #189's stranded `in-flight` label (its branch is gone); #242's claim left (its branch is on origin)
+- Tick check clean on a copy for every open move; `lanes`: the five clashes (12/28, 12/29, 20/23, 20/31, 23/31) all settled in `waits on`; every model cell in the rubric; no closures
+
+## Phase 3, 2026-12-03
+
+- Step 8: `prwaits` lists no row, so nothing to open; committed the pass

@@ -111,11 +111,11 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24 | sonnet |
 | - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site (1 issue) | open | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
-| - [ ] 28 | #9028 | 32: ship zone-line blending, the refit and republish (2 issues) | open | D | 12 | fable then opus |
-| - [ ] 29 | #9029 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
-| - [ ] 30 | #9030 | 34: the Maxan article's test said plainly (1 issue) | open | M | — | sonnet |
-| - [ ] 31 | #9031 | 35, 36: the Upper Bulkley logger series, the baseline on the logger pool (2 issues) | open | G | 20 | fable then opus |
-| - [ ] 32 | #9032 | 37: catchment traits per segment (1 issue) | open | N | — | fable then opus |
+| - [ ] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | open | D | 12 | fable then opus |
+| - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
+| - [ ] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | open | M | — | sonnet |
+| - [ ] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline on the logger pool (2 issues) | open | G | 20 | fable then opus |
+| - [ ] 32 | #270 | 37: catchment traits per segment (1 issue) | open | N | — | fable then opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -155,12 +155,12 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 29 | #242 | a newer provincial pin, and Hakai's other four watersheds: #232, #233 | 2 | the snapshot date; the check that the new copy's early 2021 is the portal's | — | one registry rebuild and one regulation rerun; both split from move 17 |
 | 30 | #242 | a HYDAT gauge continued by the provincial station at its site: #227 | 1 | the owner's: provincial days under the HYDAT number, or a helper; a same-flow check first | — | extends the chaining rule moves 13 and 17 settle; the newer pin adds the years it carries |
 | 31 | #243 | the runoff products no report covers yet: #225 | 1 | the metric and gauge set, registered before any number; questions for the Province go through the owner | — | one gauge set, one metric and one disagreement log serve three products |
-| 32 | #9028 | ship zone-line blending, the refit and republish: #263, #44 | 2 | how a refit on the same HYDAT release is accepted; the band; how move 16's registered record stays reproducible once its helpers move; the article bundles rebuilt or left on the old build; the upload, the owner's | — | one province run, rescore, refit, outputs and publish ships the candidate move 16's rule passed |
-| 33 | #9029 | GEOGLOWS at the gauges, the terra wording, the prior-art file re-read: #244, #258, #9101 | 3 | the crosswalk's eligibility rule and its tests, registered before any flow is read, as an amendment to the registered rule; GEOGLOWS in the existing script or its own; the attribution its licence asks for | — | one runoff products report, rebuilt once on the fit move 28 ships |
-| 34 | #9030 | the Maxan article's test said plainly: #248 | 1 | — | likely | one article edit, no rerun |
-| 35 | #9031 | the Upper Bulkley logger series: #251 | 1 | the owner runs the one fetch by hand; the site ids | — | the series reuses move 19's pinned manifest, registry, logger QA and placement |
-| 36 | #9031 | the baseline on the logger pool: #253 | 1 | the rule, registered before any score; which sites enter; how a seasonal record is scored; the Nechako alone or with the Upper Bulkley sites | — | scores the pool batch 35 completes, on the fits move 20 changes, with one recovery rerun |
-| 37 | #9032 | catchment traits per segment: #249 | 1 | stored data, the owner's: the dataset's ID, keys and schema; the point a prediction is made at | — | the station recipe run once over every segment, checked at the stations |
+| 32 | #266 | ship zone-line blending, the refit and republish: #263, #44 | 2 | how a refit on the same HYDAT release is accepted; the band; how move 16's registered record stays reproducible once its helpers move; the article bundles rebuilt or left on the old build; the upload, the owner's | — | one province run, rescore, refit, outputs and publish ships the candidate move 16's rule passed |
+| 33 | #267 | GEOGLOWS at the gauges, the terra wording, the prior-art file re-read: #244, #258, #265 | 3 | the crosswalk's eligibility rule and its tests, registered before any flow is read, as an amendment to the registered rule; GEOGLOWS in the existing script or its own; the attribution its licence asks for | — | one runoff products report, rebuilt once on the fit move 28 ships |
+| 34 | #268 | the Maxan article's test said plainly: #248 | 1 | — | likely | one article edit, no rerun |
+| 35 | #269 | the Upper Bulkley logger series: #251 | 1 | the owner runs the one fetch by hand; the site ids | — | the series reuses move 19's pinned manifest, registry, logger QA and placement |
+| 36 | #269 | the baseline on the logger pool: #253 | 1 | the rule, registered before any score; which sites enter; how a seasonal record is scored; the Nechako alone or with the Upper Bulkley sites | — | scores the pool batch 35 completes, on the fits move 20 changes, with one recovery rerun |
+| 37 | #270 | catchment traits per segment: #249 | 1 | stored data, the owner's: the dataset's ID, keys and schema; the point a prediction is made at | — | the station recipe run once over every segment, checked at the stations |
 
 ### 1. Province inputs and run comparison
 
@@ -597,7 +597,7 @@ Gate: the metric and gauge set, registered before any number; the questions for 
 
 ### 32. Ship zone-line blending: the refit and republish
 
-- [ ] Carried by move 28, #9028
+- [ ] Carried by move 28, #266
 
 #263 ships the candidate move 16 named under its registered rule, zone-line blending at a 20 km band: the soft shares go
 into the province run, which makes a new run key, and the whole chain follows (every AET variant rescored, the comparison,
@@ -617,12 +617,12 @@ bundle and site reports rebuilt on the new build or left on the old one; the upl
 
 ### 33. GEOGLOWS at the gauges, the terra wording, and the prior-art file re-read
 
-- [ ] Carried by move 29, #9029
+- [ ] Carried by move 29, #267
 
 #244 scores GEOGLOWS v2's uncorrected retrospective flow at the calibration gauges through a crosswalk to TDX-Hydro reaches,
 under the rule `scripts/runoff_products_rule.R` registers, with its rows in the disagreement log. #258 rewords three places
 that state an inferred cause for terra's slow exact extract on a projected CRS, as the per-polygon cost that was measured,
-which moves the runoff products report's code line, so one rebuild of that report serves both. #9101 re-reads
+which moves the runoff products report's code line, so one rebuild of that report serves both. #265 re-reads
 `research/runoff_prior_art.md`, last verified 2026-09-26, whose ranked products include GEOGLOWS. Waits on move 12, which
 revises `research/README.md` and `CLAUDE.md`, and on move 28: the report reads the shipped fit's held-out balance, so it is
 rebuilt once, on the fit move 28 ships, and all three products sit beside the same fit.
@@ -634,7 +634,7 @@ registered before any flow is read, as a dated amendment to the registered rule;
 
 ### 34. The Maxan article's test said plainly
 
-- [ ] Carried by move 30, #9030
+- [ ] Carried by move 30, #268
 
 #248 opens the Maxan article's section on how five summers can say this with one sentence on how both routes were tested
 (a gauge's record hidden and predicted from its neighbours), and says in a clause that the score on Maxan's own five summers
@@ -646,7 +646,7 @@ Gate: none.
 
 ### 35. The Upper Bulkley logger series
 
-- [ ] Carried by move 31, #9031
+- [ ] Carried by move 31, #269
 
 #251 adds the Upper Bulkley River water temperature monitoring program's hourly logger records, published under the Open
 Data Commons PDDL, as the second logger series: a script the owner runs once by hand fetches the files, which are pinned with
@@ -659,7 +659,7 @@ Gate: the owner runs the fetch; the site ids under move 19's rule.
 
 ### 36. The baseline on the logger pool
 
-- [ ] Carried by move 31, #9031
+- [ ] Carried by move 31, #269
 
 #253 scores the whole-station temperature baseline on the logger sites as a second pool beside the gauges, under a rule
 registered before any score, as the baseline's was. It reads batch 35's series, so its pool can hold the Nechako and Upper
@@ -674,7 +674,7 @@ once); how a seasonal record is scored; the Nechako alone or with the Upper Bulk
 
 ### 37. Catchment traits per segment
 
-- [ ] Carried by move 32, #9032
+- [ ] Carried by move 32, #270
 
 #249 computes the baseline's eight catchment traits upstream of every segment of the main-flow tree by the station recipe,
 with the point a prediction is made at, shows at every station of the holdout frame that the segment's traits equal the
