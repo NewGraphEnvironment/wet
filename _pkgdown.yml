@@ -31,6 +31,10 @@ reference:
   desc: Daily air temperature on every stream segment, read from the copy of ERA5-Land wet publishes.
   contents:
   - wet_air_daily
+- title: Catchment traits
+  desc: Elevation, position, snow, area, glacier and lake cover upstream of every stream segment, with the point a prediction is made at.
+  contents:
+  - wet_segment_traits
 - title: Date windows
   desc: Define month-day windows, and take mean flow or per-year statistics of flow or temperature over them.
   contents:

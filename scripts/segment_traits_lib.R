@@ -6,6 +6,17 @@
 # package loaded when they run. Nothing at its top level touches a database or a file. Tested by
 # tests/testthat/test-segment_traits_lib.R.
 
+# The tree, its one dataset and the Hive keys of its parts (decision 1 at #270's plan gate).
+trait_bucket <- "fresh-bc"
+trait_id <- "catchment/fwa/v1"
+trait_unit <- "segment_traits"
+trait_dataset <- paste(trait_id, trait_unit, sep = "/")
+trait_url <- sprintf("https://%s.s3.us-west-2.amazonaws.com/%s/manifest.json", trait_bucket, trait_id)
+trait_scenario <- "historical"
+trait_forcing <- "ERA5-Land"
+trait_source <- "wet_upstream"
+trait_point <- "midpoint along the line, half its length in BC Albers, as WGS 84 degrees"
+
 # The traits, under the frame's names and in its order (tb_traits), and the published columns.
 trait_names <- c("elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max", "log_area", "glacier", "lake_cover")
 trait_means <- c("elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max")
@@ -242,4 +253,63 @@ trait_check_status <- function(rows, apart, codes) {
 trait_orphans <- function(cache, col, ids) {
   w <- cache[cache[[col]] > 0, ]
   list(compared = nrow(w), differing = as.integer(sum(!w$watershed_feature_id %in% ids)))
+}
+
+# ---- the stored shape ------------------------------------------------------------------------------
+# Each column's parquet type: the crate schema says integer, string, double.
+trait_arrow_types <- c(
+  list(linear_feature_id = arrow::int32(), watershed_group_code = arrow::utf8(),
+       watershed_feature_id = arrow::int32(), trait_status = arrow::utf8(), point_x = arrow::float64(),
+       point_y = arrow::float64()),
+  stats::setNames(rep(list(arrow::float64()), length(trait_names) + 2L), c(trait_names, "bc_fraction", "coverage"))
+)
+
+# The part key for a watershed group, through wet's own parser, so writer and reader agree.
+trait_part_key <- function(code) {
+  key <- sprintf("%s/scenario=%s/forcing=%s/source=%s/part-%s.parquet", trait_unit, trait_scenario,
+                 trait_forcing, trait_source, code)
+  p <- wet:::wet_part_parse(key, trait_id)
+  stopifnot(identical(p$dataset, trait_dataset), identical(p$code, as.character(code)))
+  key
+}
+
+# Conform a frame to its crate schema, check what conforming must not change and what the
+# dataset must hold, and return it in its stored order: a unique key, one watershed group, a
+# status from the set, a point on every row, and nulls only where the status allows them
+# (no_watershed: no polygon, no trait, no share; every other status: a polygon and both shares).
+trait_conform <- function(x) {
+  if (!identical(names(x), trait_cols)) stop("columns must be ", paste(trait_cols, collapse = ", "), call. = FALSE)
+  na_before <- vapply(x, function(v) sum(is.na(v)), 0)
+  y <- as.data.frame(crate::crt_schema_conform(x, "nge", trait_dataset))
+  if (!identical(names(y), trait_cols) || !identical(vapply(y, function(v) sum(is.na(v)), 0), na_before)) {
+    stop(trait_dataset, ": crt_schema_conform() changed a column or an NA count; fix the frame, not the schema",
+         call. = FALSE)
+  }
+  nw <- y$trait_status %in% "no_watershed"
+  held <- c("watershed_feature_id", trait_names, "bc_fraction", "coverage")
+  stopifnot(
+    !anyNA(y$linear_feature_id), !anyDuplicated(y$linear_feature_id),
+    length(unique(y$watershed_group_code)) == 1L, !anyNA(y$watershed_group_code),
+    all(y$trait_status %in% trait_statuses), !anyNA(y$point_x), !anyNA(y$point_y),
+    all(is.na(as.matrix(y[nw, held, drop = FALSE]))),
+    !anyNA(y$watershed_feature_id[!nw]), !anyNA(y$bc_fraction[!nw]), !anyNA(y$coverage[!nw])
+  )
+  y <- y[order(y$linear_feature_id, method = "radix"), , drop = FALSE]
+  rownames(y) <- NULL
+  y
+}
+
+# Write a conformed frame as one group's part under `root`, typed by trait_arrow_types, to a
+# temporary file then moved. No time, host or path is written into the file, so the same
+# frame writes the same bytes.
+trait_part_write <- function(x, root, code, rows_per_group = 1e5) {
+  stopifnot(identical(names(x), names(trait_arrow_types)), all(x$watershed_group_code == code))
+  path <- file.path(root, trait_part_key(code))
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  arrays <- Map(function(v, ty) arrow::Array$create(v)$cast(ty), x, trait_arrow_types)
+  tab <- do.call(arrow::arrow_table, arrays)
+  tmp <- paste0(path, ".tmp")
+  arrow::write_parquet(tab, tmp, compression = "zstd", chunk_size = rows_per_group)
+  if (!file.rename(tmp, path)) stop("could not move ", tmp, call. = FALSE)
+  invisible(path)
 }

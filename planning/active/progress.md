@@ -68,3 +68,10 @@ mandate; the merge stays with me.
 - #270's body holds the owner's answers, all seven (a); recorded under "Decided at the gate"; member check `FREE #249`
 - `scripts/segment_traits_lib.R`: `trait_ws()`, `trait_status()`, `trait_rows()`, `trait_own_line()`, `trait_caches()`, `trait_tol` / `trait_equal()`, the checks (`trait_check_frame()`, `trait_check_pairwise()`, `trait_check_status()`, `trait_orphans()`); `tests/testthat/test-segment_traits_lib.R` on a made-up twelve-polygon basin with one irregular polygon, expected sums from the brute-force oracle; each check shown red on a mutated copy
 - Traced on the fixture: an irregular polygon (W 100.600000, L 100.300000) is upstream, under FWA_Upstream, only of the basin's outlet and itself, not of either branch it names
+
+## Phase 2, 2026-12-03
+
+- crate: issue NewGraphEnvironment/crate#85, PR NewGraphEnvironment/crate#86 (schema `nge/catchment/fwa/v1/segment_traits`, registry row, decision record `decisions/nge/20261203_catchment_traits_fwa.md`, test, NEWS, CLAUDE.md; crate's tests 2,921 pass); its merge and release are the owner's. Installed from the branch into a scratch library (`R_LIBS`) for wet's conform tests
+- wet#274 filed for the loader (no time column), placed nowhere in the backlog; here only a test that `wet_db_load()` refuses the tree before fetching
+- `inst/receipt/catchment_fwa_v1.yaml` (parsed by `crate::crt_receipt_keys()`); `trait_conform()`, `trait_part_write()`, `trait_part_key()`, `trait_arrow_types` in the library
+- `R/wet_segment_traits.R`: the reader and `wet_traits_example()`, which lays out the bundled `inst/extdata/traits_example.csv` (from `data-raw/traits_example_data.R`, through `trait_conform()`) as a tree in a temporary directory; tests 81 (library) and 28 (reader) pass, none skipped; `_pkgdown.yml` entry, `check_pkgdown()` clean

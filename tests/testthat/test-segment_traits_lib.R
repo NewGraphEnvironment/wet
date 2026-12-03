@@ -7,6 +7,7 @@
 trait_lib <- function() {
   d <- testthat::test_path("..", "..", "scripts")
   testthat::skip_if_not(dir.exists(d), "scripts/ is not in the installed package")
+  testthat::skip_if_not_installed("arrow")
   e <- new.env()
   sys.source(file.path(d, "temp_baseline_lib.R"), envir = e)
   sys.source(file.path(d, "segment_traits_lib.R"), envir = e)
@@ -267,4 +268,60 @@ test_that("trait_caches() takes the cache paths and keys from the scripts that o
   expect_identical(k$gl_key, key)
   expect_match(k$q_lake, "fwa_manmade_waterbodies_poly")
   expect_false(dir.exists(file.path(root, "wb_small_basin")))
+})
+
+has_trait_schema <- function() {
+  requireNamespace("crate", quietly = TRUE) &&
+    nzchar(system.file("extdata", "schemas", "nge", "catchment", "fwa", "v1", "segment_traits.yaml",
+                       package = "crate"))
+}
+
+test_that("part keys parse back to the tree's dataset and group", {
+  e <- trait_lib()
+  k <- e$trait_part_key("BULK")
+  expect_identical(k, "segment_traits/scenario=historical/forcing=ERA5-Land/source=wet_upstream/part-BULK.parquet")
+  expect_identical(wet_part_parse(k, e$trait_id)$dataset, "catchment/fwa/v1/segment_traits")
+  expect_identical(names(e$trait_arrow_types), e$trait_cols)
+})
+
+test_that("trait_conform() keeps the frame and refuses nulls the status does not allow", {
+  e <- trait_lib()
+  skip_if_not(has_trait_schema(), "crate lacks the segment_traits schema")
+  fx <- fixture_basin()
+  r <- fixture_rows(e, fx)
+  y <- e$trait_conform(r[rev(seq_len(nrow(r))), ])
+  expect_identical(y$linear_feature_id, sort(r$linear_feature_id))
+  expect_type(y$watershed_feature_id, "integer")
+  bad <- r
+  bad$elev[bad$trait_status == "no_watershed"] <- 1
+  expect_error(e$trait_conform(bad))
+  bad <- r
+  bad$coverage[bad$trait_status == "own"][1] <- NA
+  expect_error(e$trait_conform(bad))
+  bad <- r
+  bad$trait_status[1] <- "moved"
+  expect_error(e$trait_conform(bad))
+  bad <- r
+  bad$watershed_group_code[1] <- "OTHR"
+  expect_error(e$trait_conform(bad))
+  expect_error(e$trait_conform(r[c(1, 1:8), ]))
+  expect_error(e$trait_conform(r[, rev(names(r))]), "columns must be")
+})
+
+test_that("a written part reads back as the frame, typed, and the same frame writes the same bytes", {
+  e <- trait_lib()
+  skip_if_not(has_trait_schema(), "crate lacks the segment_traits schema")
+  fx <- fixture_basin()
+  y <- e$trait_conform(fixture_rows(e, fx))
+  root <- withr::local_tempdir()
+  p1 <- e$trait_part_write(y, root, "TEST")
+  m1 <- unname(tools::md5sum(p1))
+  back <- as.data.frame(arrow::read_parquet(p1))
+  expect_equal(back, y, ignore_attr = TRUE)
+  sch <- arrow::read_parquet(p1, as_data_frame = FALSE)$schema
+  expect_identical(sch$GetFieldByName("linear_feature_id")$type$ToString(), "int32")
+  expect_identical(sch$GetFieldByName("trait_status")$type$ToString(), "string")
+  e$trait_part_write(y, root, "TEST")
+  expect_identical(unname(tools::md5sum(p1)), m1)
+  expect_error(e$trait_part_write(y, root, "OTHR"))
 })
