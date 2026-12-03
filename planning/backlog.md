@@ -95,7 +95,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 9 | #186 | 11: the readers return pick, one list of non-inputs (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/197 | C | — | sonnet |
 | - [x] 10 | #187 | 12: Swift and Naver creeks under their own windows (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/212 | D | 18 | opus |
 | - [x] 11 | #188 | 13: small-basin error and the zone adjustment (4 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/200 | E | — | fable then opus |
-| - [ ] 12 | #189 | 14: research files around the current state, the water balance file (1 issue) | open | D | 10, 18 | opus |
+| - [x] 12 | #189 | 14: research files around the current state, the water balance file (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/272 | D | 10, 18 | opus |
 | - [x] 13 | #195 | 15: second sources for the provincial stations (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/201 | B | 8, 9 | opus |
 | - [x] 14 | #196 | 16: regulation per non-HYDAT station (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/203 | B | 13 | fable then opus |
 | - [x] 15 | #208 | 17: re-run the segment chain and a publish BUILD after 0.4.40 (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/260 | F | — | sonnet |
@@ -349,7 +349,7 @@ tool used only where its written terms allow.
 
 ### 14. Research files around the current state
 
-- [ ] Carried by move 12, #189
+- [x] Carried by move 12, #189 (merged in https://github.com/NewGraphEnvironment/wet/pull/272)
 
 PR #262 did four of the five files (#183, #184, #206, and `research/chinook_sites.md` for #181, closed as superseded).
 #261 carries the fifth, `research/water_balance_method.md`, with the method #189 used written into its body: no file under
