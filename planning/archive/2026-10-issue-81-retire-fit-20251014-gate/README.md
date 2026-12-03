@@ -17,3 +17,23 @@
 Reports: `data/checks/*_20260717.txt` (tracked). The run logs (`data/logs/81/` in the m4 worktrees `wet-81` and `wet-81rec`) were deleted with those worktrees at cleanup on 2026-10-15 and were not kept; the tracked reports and this archive's findings are the record.
 
 Closed by: PR (this branch, 81-retire-fit-20251014-as-a-gate-re-decide)
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+Until #81 the AET was chosen only on `fit_20251014`, and newer fits carried it. Now the comparison runs on the shipped release, under #15's and #18's rules (since #89 with `cfu`, not `cgiar`, as stage 1's incumbent: "The AET incumbent since #89" below). Each variant is scored as the fit ships it: pooled zones fixed to `none` (#43's pooled test) and the 0.1-point gate override. The nested selection applies both inside each fold. Both decisions were made on `cfu`'s own fit, so this form leans toward `cfu`; the report says so.
+
+| AET | Headwater 2026-07-17 (2025-10-14) | All | Nested | Nested within ±20 % |
+|---|---|---|---|---|
+| `cgiar` | 37.4 % (38.1) | 33.0 % | 19.5 % | 70 % |
+| `lc` | 49.4 % (44.1) | 42.7 % | 22.1 % | 64 % |
+| `tc` | 33.0 % (33.5) | 29.0 % | 16.6 % | 73 % |
+| `fu` | 31.6 % (32.0) | 27.9 % | 16.5 % | 73 % |
+| **`cfu`** | **30.7 % (31.2)** | **27.5 %** | 17.6 % | 70 % |
+| `mod16` | 35.5 % (36.3) | 31.1 % | 17.6 % | 70 % |
+| `cmod16` | 34.0 % (34.6) | 30.4 % | 19.0 % | 69 % |
+
+315 gauges (238 headwater), 94 folds. `cfu` is the only variant kept by the override (its gate fails by 0.03 point); every other eligible variant passes its gate.
+
+- **Stage 1 chooses `cfu` again.** With `cgiar` as the incumbent (the rule until #89; these numbers are in `data/checks/wb_aet_compare_20260717.txt` as of 07a4c09, before #91's rescore with `cfu` the incumbent), the nested selection scores 31.5 % headwater against `cgiar`'s 37.4 %, and passes. Its folds chose `cfu` 68 times and `fu` 26 times. On 2025-10-14 the split was 87 to 6, so `fu` is closer on this release.

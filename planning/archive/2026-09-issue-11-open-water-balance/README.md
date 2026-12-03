@@ -62,3 +62,33 @@ Durable record: [`research/water_balance_method.md`](../../../research/water_bal
 - The terra `rasterize(filename = , INT1U)` NA-as-0 defect was filed after approval as rspatial/terra#2195 (it reproduces on 1.9.50, for any integer datatype).
 
 Closed by: PR from `11-open-province-wide-runoff-estimate-water` (Relates to #11, #5, #6)
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+### Skill with CGIAR AET, as built in #11 (`data/checks/wb_validation_aet-cgiar.txt`)
+
+Annual runoff; percentages are mean absolute error. This table is the #11 model. The model that ships since #15 is scored in the next section.
+
+| Model | All 290 | Headwater | Nested | Within ±20 % | Monthly NSE on shares (median) |
+|---|---|---|---|---|---|
+| Raw P − AET, no fitting | 34.7 % | 39.8 % | 19.4 % | 47 % | — |
+| **Adjusted, blocked CV (headline)** | **33.1 %** | **38.1 %** | 17.9 % | 50 % | 0.87 |
+| Adjusted, leave-one-out | 32.3 % | 37.8 % | 15.5 % | 54 % | 0.88 |
+| Adjusted, in-sample | 22.6 % | 25.5 % | 13.8 % | 58 % | 0.88 |
+| (transparency) every fold forced to one fitted "other" level for pooled zones | 39.1 % | 46.4 % | 16.9 % | 52 % | 0.87 |
+
+**Pooled zones (decided in #43).** Zones with fewer than 8 dominant gauges are pooled.
+- **The pre-set specification** gave them one fitted "other" level. Under it the gate **fails**: headwater blocked CV 46.4 % against raw 39.8 %. The level's ~+170 mm intercept lands on dry pooled zones (17, 06, 04).
+- **The "none" variant** (no adjustment for pooled zones) was added **after** seeing that result. An inner blocked CV on each fold's training stations then chose between the two, and all 93 folds (and the all-station fit) chose "none". The gate passes: 38.1 % against 39.8 %.
+- **This was mildly optimistic.** Nesting guards the choice between the candidates, not the decision to offer "none". Which result decides what ships was left to the maintainer; flipping to raw P − AET is one line (`keep_adjust`).
+- **Settled in #43 on gauges no fit uses** (see "Refit on HYDAT 2026-07-17" below): "none" is fixed by a pre-registered test on short-record gauges, so the caveat is retired.
+
+- **Chapman's published figures:** MAE 16.1 %, 77.8 % within ±20 %, monthly NSE 0.92. They come from 45 gauges in two plains zones, and are likely in-sample or near it. Our in-sample 22.6 %, over 20 fitted zone levels, is the comparable number.
+- **The error is concentrated.** Basins under 100 km² run at about 59 % MAE raw. The semi-arid interior plateaus (zones 15, 17, 23, 24) run +56 % to +234 % raw: CGIAR AET, capped by its own WorldClim P, is far too low next to climr's P there. Example: Greata Creek has P 746 mm and AET 281 mm, against 50 mm observed. The #15 experiment below addresses this.
+
+- **Large rivers are good.** Basins over 10,000 km² score 21 % raw MAE. At the major-river mouths (`data/checks/wb_output.txt`) the ratio of modelled to observed flow is 0.86–1.17:
+  - Fraser at Hope 1.05 (PCIC through `wet`: 0.93), Thompson 1.17.
+  - Columbia at Birchbank 1.05, although only 86 % of its basin is in BC.
+  - Stikine 1.05, Peace 0.94, Skeena 0.86, Nass 0.86.

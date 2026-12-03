@@ -49,3 +49,11 @@ The rule, with every candidate setting fixed, was committed in `scripts/wb_valid
 - #99's body: the daily decision it now owns (the donor's free curve against #70's shape on the new months), with the numbers from the rerun.
 
 Closed by: PR (branch 102-monthly-shares-from-donor-gauges-day-of)
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+- **The daily shape on the new months (`wb_shape_daily.R` rerun).** The rule picks donor again: 0.9824 on observed months, unchanged, because that score does not use the held-out months. On the held-out months, which is what the product gives, the within-month donor now scores 0.909 (0.849 on the regression's months). That equals #70's free 365-day curve (0.9091). So the months-only choice loses nothing at the daily scale against the curve #99 was to weigh.
+
+- **Published** on 2026-10-19 as build 8ca2dee (manifest built 22:34Z): 20 of 67 parts identical to 94deeb5 (the routed ones), every value check passing, and the BUILD rerun after the upload 67 of 67 identical to it. The monthly-flow article was rewritten on it: the Bulkley calibration gauges now carry their own monthly pattern, and at 08EE003, which no fit uses, the balance is +379 % and +470 % in the two late-summer Chinook windows.

@@ -30,3 +30,15 @@ The routed table moved three times while this issue was open (#11 → #13 tie ru
 - `planning/archive/2026-10-issue-58-pcic-routed-compare/review-*.md`: the plan review and three code-check rounds.
 
 Closed by: PR (branch `58-score-pcic-routed-flow-at-the-gauges-rep`)
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+- **Against routed PCIC near Prince George, the balance runs high at every gauge, and routed PCIC is closer at most** (#58, on the shipped 2026-07-17 fit; measured by `data-raw/segment_vignette_data.R` at wet 7b83959, and shown in `vignettes/segment-discharge.Rmd` until #71 replaced the Salmon River maps with a province map of the picked source; commits up to 6be3e11 reproduce the numbers; from a71cf36 (#71) the script no longer computes them).
+  - Five calibration gauges are used: those within 30 km of SALR plus its outlet gauge 08KC001.
+  - On SALR the balance gives a median 1.23 times routed PCIC per order ≥ 3 segment.
+  - Held-out balance error at those gauges: +2 % to +26 %.
+  - Routed PCIC, on its 1951–2012 run: 08JE001 Stuart −0.1 %, 08JE004 Tsilcoh +4 %, and 08KC001, which drains the group, −6.5 % (the balance +26 %). It is off at 07ED001 Nation (−12 %, the balance +2 %) and 08KC003 Muskeg (+31 %, the balance +24 %).
+  - On the 1981–2010 run (#103, `data/checks/pcic_routed_compare_20260717.txt`): Stuart −2.5 % (the balance +2.7 %), Tsilcoh −0.4 % (+18.0 %), 08KC001 −12.0 % (+25.8 %), Nation −14.4 % (+2.3 %) and Muskeg +23.9 % (+24.3 %). Routed is still closer at four of the five, Muskeg now by 0.4 points; the balance is closer only at Nation.
+  - Before #58 the same gauges were scored against fwapg's older annual table (#28, #43): it was within 5 % at the two small basins and 14–25 % low at the large ones. No gauge measures the SALR median itself: 08KC001's basin is 4,227 km², of which SALR is 1,794.

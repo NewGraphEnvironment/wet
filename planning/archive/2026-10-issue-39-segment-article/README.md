@@ -14,3 +14,9 @@
 Review files in this directory: `review-plan.md`, `review-round*.md` (data scripts), `review-article-*.md` (article). Data built at commits 2d4a1de and 42adbb1 (`provenance$wet_commit` in `inst/vignette-data/segment_values.rds`).
 
 Closed by: PR for branch `39-segment-discharge-article-reorder-for-re` (Fixes #39)
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+- Superseded: #39's scoring against the older annual table (183 gauges, 30.3 % against 25.3 %; the 18 large-river gauges it skipped scored 14.0 % for the balance) and the 2025-10-14 fit's figures. Those numbers stand in git history and the #39/#43 archives.
