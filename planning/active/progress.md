@@ -54,3 +54,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-03
+
+- Resumed from the park: nothing moved on main since 1afc90d; the five gate answers read from #255's body (all the recommended options) and recorded in `task_plan.md`
+- Step 0: public repo. Step 5's re-list: 40 open against 40 frozen, no closures, no new issues, no merged PR waits; go stamped
+- `planning/backlog.md` written from the draft unchanged; coverage: all 40 frozen issues placed (#255 exempt)
+- Step 6: six bodies drafted after the go, scan clean over the file and every body

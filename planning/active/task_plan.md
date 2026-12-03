@@ -108,19 +108,21 @@ Frozen set: 40 open issues. 17 batched in open moves (#261; #224, #222, #247; #2
 
 public repo: the file and the umbrella bodies will be scanned before writing.
 
-## Open decisions
+## Answered at the plan gate (#255's body, 2026-12-03)
 
-1. Hold #252 as a single until you settle its wording and scope, rather than in move 31 beside #251? (Recommended: hold. A move's umbrella copies a member's title.)
-2. File no consolidate issue for `chinook_sites.md`, `discharge_publish.md`, `station_sources.md` and `temperature_bayesian_alignment.md`, flagged only for words? (Recommended: none; reasons above.)
-3. Move 12's model from `sonnet` to `opus`, and move 23 waiting on move 31 as well? (Recommended: yes to both.)
-4. #76: keep your 2026-10-27 deferral (08KD006's new snap waits for the next HYDAT release's refit), or let it ride move 28's same-release refit? Riding needs the database migrated first, which moves a snap wherever two segments tie for every caller, moves 26 and 31 included. (Recommended: keep the deferral; #76 stays a single.)
-5. #253 inside move 31, after #251's hand fetch, or its own move that waits only on move 20 and scores the Nechako sites alone? (Recommended: inside move 31, so the pool holds both series; its gate keeps the choice.)
+1. Hold #252 as a single until the owner settles its wording and scope: **hold**.
+2. No consolidate issue for `chinook_sites.md`, `discharge_publish.md`, `station_sources.md` and `temperature_bayesian_alignment.md`: **none**.
+3. Move 12's model `sonnet` → `opus`, and move 23 waits on move 31 too: **yes to both**.
+4. #76 keeps the owner's 2026-10-27 deferral and stays a single: **keep**.
+5. #253 inside move 31, after #251's hand fetch: **inside**.
+
+Every answer is the recommended option, so the draft stands as parked.
 
 ## Phase 1: Write the pass (`/backlog-sweep` steps 0, 5, 6)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s frozen set to `$GD/backlog_frozen.txt` when that file is absent
-- [ ] Step 5's re-list (`GO-CLOSED`, `GO-NEW`, `GO-MERGED` applied as the step says), then write `planning/backlog.md` from `planning/active/sweep/backlog_draft.md` with those facts and the owner's answers to the open decisions applied; coverage check with `SWEEP_ISSUE=255`
-- [ ] Step 6: copy the six bodies into `$GD` as `umbrella_*.md` after the go stamp, `UMBRELLAS=6` (five umbrellas and the research issue), then the scan over `planning/backlog.md` and every draft
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s frozen set to `$GD/backlog_frozen.txt` when that file is absent
+- [x] Step 5's re-list (`GO-CLOSED`, `GO-NEW`, `GO-MERGED` applied as the step says), then write `planning/backlog.md` from `planning/active/sweep/backlog_draft.md` with those facts and the owner's answers to the open decisions applied; coverage check with `SWEEP_ISSUE=255`
+- [x] Step 6: copy the six bodies into `$GD` as `umbrella_*.md` after the go stamp, `UMBRELLAS=6` (five umbrellas and the research issue), then the scan over `planning/backlog.md` and every draft
 
 ## Phase 2: File and tick (`/backlog-sweep` step 7)
 
@@ -140,7 +142,7 @@ See `planning/active/review-plan.md`: #76 back to Singles (the owner's 2026-10-2
 
 ## Validation
 
-- [ ] Coverage: every frozen issue placed (step 5's block)
+- [x] Coverage: every frozen issue placed (step 5's block)
 - [ ] Scan clean over the file and the six bodies (step 6)
 - [ ] Every open move ticks cleanly on a copy (step 7)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
