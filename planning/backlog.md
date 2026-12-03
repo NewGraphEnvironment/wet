@@ -113,7 +113,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [ ] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | open | D | 12 | fable then opus |
 | - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
-| - [ ] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | open | M | — | sonnet |
+| - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
 | - [ ] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline on the logger pool (2 issues) | open | G | 20 | fable then opus |
 | - [ ] 32 | #270 | 37: catchment traits per segment (1 issue) | open | N | — | fable then opus |
 
@@ -638,7 +638,7 @@ registered before any flow is read, as a dated amendment to the registered rule;
 
 ### 34. The Maxan article's test said plainly
 
-- [ ] Carried by move 30, #268
+- [x] Carried by move 30, #268 (merged in https://github.com/NewGraphEnvironment/wet/pull/273)
 
 #248 opens the Maxan article's section on how five summers can say this with one sentence on how both routes were tested
 (a gauge's record hidden and predicted from its neighbours), and says in a clause that the score on Maxan's own five summers
