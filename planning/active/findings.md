@@ -210,7 +210,7 @@ Each goes under `## From research/water_balance_method.md (moved by #189)` in th
 
 ## Phase 3: claims kept, by source (read 2026-12-03, nothing rerun)
 
-Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 768876badf) unless noted: V `wb_validation_20260717.txt`, S `stations_wb_20260717.txt`, A `wb_aet_compare_20260717.txt`, G `wb_gate_main_stems.txt`, P `wb_pooled_test_20260717.txt` (names province run 962a9cc2c4, #43's record), O `wb_output_20260717.txt`, SS `wb_share_snow_20260717.txt`, SD `wb_share_donor_20260717.txt`, SH `wb_shape_daily_20260717.txt`, R `pcic_routed_compare_20260717.txt` (fwapg 5d50cc1), SO `segment_output_20260717.txt` (5d50cc1), T `wb_term_diagnose_20260717.txt`, PP `wb_plateau_p.txt`, D `wb_gauge_diversion_20260717.txt`, Z `wb_zone_candidates_20260717.txt`, F `wb_fit_accept_20260717.txt`, C `climr_eccc.txt`, I `wb_inputs.txt`, U `wb_upstream_identity.txt`.
+Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 768876badf) unless noted (P and D name run 962a9cc2c4, whose fit equals the shipped one to 1.3e-12, #76): V `wb_validation_20260717.txt`, S `stations_wb_20260717.txt`, A `wb_aet_compare_20260717.txt`, G `wb_gate_main_stems.txt`, P `wb_pooled_test_20260717.txt` (names province run 962a9cc2c4, #43's record), O `wb_output_20260717.txt`, SS `wb_share_snow_20260717.txt`, SD `wb_share_donor_20260717.txt`, SH `wb_shape_daily_20260717.txt`, R `pcic_routed_compare_20260717.txt` (fwapg 5d50cc1), SO `segment_output_20260717.txt` (5d50cc1), T `wb_term_diagnose_20260717.txt`, PP `wb_plateau_p.txt`, D `wb_gauge_diversion_20260717.txt`, Z `wb_zone_candidates_20260717.txt`, F `wb_fit_accept_20260717.txt`, C `climr_eccc.txt`, I `wb_inputs.txt`, U `wb_upstream_identity.txt`.
 
 | claim kept | source | verdict |
 |---|---|---|
@@ -231,11 +231,11 @@ Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 
 | Greata P 743, obs 50; implied AET ~693 | A L66; 743 − 50 | agrees |
 | Skeena/Nass move 0.01–0.05 | #15 README ("0.01–0.05") | agrees, dated to #15 |
 | lc zone 17 +404.7 % | A L57 | corrected (file said +345 %, the 2025 fit's) |
-| conifer 441 vs 276; ratios 0.63/0.45/0.31/0.25; TC P 428 vs 614 | #15 findings (input facts, not fit) | not re-read: attributed to #15 |
+| conifer 441 vs 276; ratios 0.63/0.45/0.31/0.25; TC P 428 vs 614 | 441 and the ratios: #15's write-up commit 05ef399c (in no archive file); 276, 428/614: #15 findings | corrected in round 3 (the row had named #15 findings for all; the line now names the commit) |
 | fu35 nested 19.0, ±20 66.2 vs cfu 17.6, 70.1 | A L20, L23 | agrees (file said 23.5 %, 39 %, the 2025 fit's) |
 | MOD16 ≥ 80 %: 218 basins, 31.6/36.8/35.2 | A L51 | agrees (file said 200 basins, 31.9/37.5, the 2025 fit's) |
 | MOD16 cover 91.5 %, basin median 0.99 | A L37 (1 − 208815.4/2442250 = 0.9145), L50 | agrees |
-| mechanics: 0.3 vs 0.009 on 40 cells; 117 TC gap cells; 9 tiles not 12; 180 granules, 3.9 GB, 14 min | #15, #18 READMEs | agrees, dated "not re-run" |
+| mechanics: 0.3 vs 0.009 on 40 cells; 117 TC gap cells; 9 tiles not 12; 180 granules, 3.9 GB, 14 min | #15, #18 READMEs; 117 only in commit 05ef399c | agrees, dated "not re-run"; 117's source corrected in round 3 |
 | gate: 30.72/30.69, 17.62/21.52, margin arm | V L17, G L23 | agrees |
 | fu35 flips: 0.40, 1.41, 19.0 vs 24.6 | G L16, L26 | agrees |
 | raw main stems 0.77/0.68/0.64/0.93 | #43 README | agrees, attributed (no tracked report gives raw rivers) |
@@ -283,12 +283,13 @@ Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 
 | GUIC 72.7 % | SO L88 | corrected (file said 73 %) |
 | edge types 5.1/5.1/0.6/11.8/10.9/5.3; order 5.4 → 0.9 | SO L62–80 | agrees |
 | routed monthly sum 0.97–1.02, median 1.003 | #103 (7c30f58) | not re-read: dated to 7c30f58 |
-| 9 CMIP6 GCMs, two SSPs, 1950–2100 | `research/discharge_publish.md`, #58 probe 2026-10-12 | not re-read (robots.txt) |
+| CMIP6 runs, two SSPs, 1950–2100; not every run through the crosswalk | `research/pcic_scenarios.md` L44, `research/pcic_channel_scale.md` L12 | corrected in round 3 (the file said 9 GCMs carried unchanged) |
 | #45: 193 gauges, 192 basins, 174 basins 1.00 (0.99–1.01), closure 1 % | T L5, L9, L11 | agrees |
 | #45 zone verdict table | T L20–42 | agrees |
 | decomposition medians, r 0.32/−0.04, 1.44–1.65, 1.36–1.61, ω > 5 at half, Greata ω 14–21 | #45 README and findings | not in T: attributed to #45 (rerun by #209 unchanged) |
+| median basin elevation 1,350–1,550 m | #45's write-up commit d623f6c2 | not re-read: source named in round 3 |
 | ECCC: zone 15 6 stations 1.05, zone 17 1, 23/24 none; valley ratios | T L20–23, L118 | agrees; Beaverdell North 1.18 → 1.19 (T L118) corrected in round 2 |
-| P-correction rule: 10 points below 42.8, 92.8; 27.5, 30.7 +0.5; 0.03; nested selection | #45 findings; V; D L72 | agrees |
+| P-correction rule (a)–(e) | #45 findings L205–216 | corrected in round 3 (the file had "no loss ... or nested", where (c) allows nested +1.0 point and ±20 % −3 points, and "24 alone 92.8 %", no criterion) |
 | #50: R 1.18 (1.51, 1.63); D 1.09, 13/46, LOO 1.07–1.14, bootstrap 0.98–1.28; 1.19, 1.20; 1 of 42 (2 %), 29 %, 21 %; catch 1.00; era 1.01/0.91, 1.12; P/SWE 1.61/1.51/1.16 | PP L22, L30–66 | agrees |
 | #50 zone 24: 3 gauges 1.09–1.34, median 1.25, 11 courses; 9 % (up to 20 %), 25–40 % | #50 README/findings | not re-read line by line: attributed to #50 |
 | RFC file facts (79 %, 0.97, 1.08, 419, −872, 1,011 rows) | #50, measured 2026-10-07 | not re-read: dated |
@@ -304,7 +305,7 @@ Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 
 | citer | what it cites | where it is now |
 |---|---|---|
 | `scripts/wb_cv_lib.R` L17 | reproduce `fit_20251014` at tag `aet-15-record`, section 0 | "Reproducing #15 and #18", in section 0 |
-| `scripts/wb_gate_rule.R` L19 | both fits' MAEs public in section 0 | "The gate" and the AET table (section 0) |
+| `scripts/wb_gate_rule.R` L19 | both fits' MAEs were public in section 0 before #47 | a statement about what was public then; the shipped fit's are in "The gate", fit_20251014's now in the #15 README and `wb_gate_main_stems.txt` |
 | `scripts/wb_fit_accept.R` L3 | section 0, "Accepting the next refit" | heading kept (dropped only "(#83)") |
 | `scripts/wb_aet_compare.R` L298 (and A L36) | section 7 item 3 (CGIAR's WorldClim period) | unchanged |
 | `scripts/departure_pcic.R` L99 | PCIC's calibration gauges unpublished (#58) | routed subsection, "Not like for like"; also "The dry interior" |
