@@ -6,16 +6,7 @@
 - Created branch `266-backlog-move-28-ship-zone-line-blending` off origin/main
 - Scaffolded PWF baseline from issue #266 with the drafted phases
 - Plan review run before the baseline (park review): 1 blocker and 19 other findings, each probed in the code and folded into `task_plan.md`; record in `planning/active/review-plan.md`
-- Next: parked 2026-12-03; paste the block under ## Phases 1 and 2, 2026-12-03 (resumed on m1, worktree wet-266)
-
-- Main merged at e116ccbd (CLAUDE.md, NEWS.md and backlog only: no plan file moved). The owner's four gate answers read from the issue body (all as recommended) and recorded. Both members FREE.
-- Phase 1: tag `zone-candidates-record` on 045eb580 pushed; `R/wet_zone_soft.R`; tests moved and three added; commit 93ae4b0a. Code check rounds 1-3 Clean.
-- The owner approved deleting `_pre208` on m4 (40 GB, md5-identical segment tables) at the Phase 3 preflight: m4 had 57 GB free against about 44 GB for the run, outputs and daily table plus 32 GB for a separate publish tree.
-- Phase 2: the rule registered alone at 0d696b28 (its tests fail on four planted defects). The sampler, its copy (copy test fails on a one-word change), the grid, the run comparison, the acceptance script, the descriptions and comments. Code check rounds 4-6 and the enumeration of 16 guards (`review-enumeration.md`): round 4 found a bug (R1 (c) read from `fits.rds` when R2 failed) and five fragile spots, round 5 three more of one mechanism (a guard keyed on a token narrower than what it guards), round 6 two inside round 5's fixes (a `deparse()` stamp, a cache line read from the working copy). Fixes: R2 first; `zone_dist.tif` identical to move 16's distances; the pooled test matched to its run; git calls that stop; the rule held to its commit; the cache held to the report's line at the tag; the step functions held to the tag; a stamp of the band, cap and share code's parser tokens beside `zone_dist.tif`, checked by every reader.
-- Toy runs of `scripts/wb_refit_accept.R --run` in throwaway worktrees: a clean pair and a difference within tolerance pass; nine planted run defects, a changed distance file, a wrong stamp, the wrong cache, an extra sample, an untracked script and an edited rule are each refused or fail.
-- Full suite at Phase 2 before the review fixes: 4,416 passed, 1 failed (the live ECCC test). Six review agents so far (rounds 1 to 6), past the five the conventions name: rounds 4 to 6 each found real defects in the acceptance script.
-
-### Resume into a fresh session
+- Next: parked 2026-12-03; paste the block under ### Resume into a fresh session
 
 ## Phases 1 and 2, 2026-12-03 (resumed on m1, worktree wet-266)
 
