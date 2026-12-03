@@ -65,3 +65,8 @@ mandate; the merge stays with me.
 - Rewrote section 0 around what ships (16 issue-headed subsections → 2); moved history verbatim to 13 archive READMEs
 - research_check: words 16210 → 13332, sections 16 → 2, verified 2026-12-03; flag `words` only
 - Next: Phase 3, Table 1 and the citers
+
+## Phase 3, 2026-12-03
+- Table 1 (claim by source), the citers and the follow-ups in `findings.md`; corrections: MAP ratio 1.035, GUIC 72.7 %, lc zone 17 +404.7 %, nested selection 30.7 %, BC Water Tools on the shipped fit, #5 → #245
+- numbers_check.py: every token that left is in an archive or replaced; one fact restored (1,360–1,970 m)
+- Next: Phase 4, README row, archive README, code-check

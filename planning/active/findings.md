@@ -185,7 +185,7 @@ Each goes under `## From research/water_balance_method.md (moved by #189)` in th
 | #45 what would decide it, P-correction rule | kept as the verdict's last bullet |
 | #50: question, verdict, post hoc, RFC file facts | kept |
 | #50 "what would decide it", "cheaper is the gauge side" | dropped: answered by #53, which the section now carries |
-| #53: question, HYDAT, how it works, verdict, table, bullets | kept; "Greata Creek (+386 % held out)" figure dropped (no tracked report line gives it; `pcic_routed_compare_20260717.txt` reads +391.4 % for the held-out balance) |
+| #53: question, HYDAT, how it works, verdict, table, bullets | kept; Greata's +386 % kept with its source (`wb_gauge_diversion_20260717.txt`, cv 243 against obs 50 mm; `pcic_routed_compare_20260717.txt` prints +391.4 % from an unrounded observed value) |
 | #53 what is left for zone 24 | kept as the dry interior's verdict |
 | Snow predictors (#16): intro, rule, table | kept; the 2025-10-14 column moved to #16, its median quoted |
 | Snow: where helps / does not / annual did not move / stored months | kept; "decision files ... the adjustment override" sentence moved to #16 (override retired) |
@@ -207,3 +207,125 @@ Each goes under `## From research/water_balance_method.md (moved by #189)` in th
 | Follow-ups: climr note, terra#2195 | kept |
 | — | added: #263 (blending refit) as a follow-up |
 | Sections 1–7 | kept; a Verified line dated 2026-10-14 added under `## 1.` |
+
+## Phase 3: claims kept, by source (read 2026-12-03, nothing rerun)
+
+Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 768876badf) unless noted: V `wb_validation_20260717.txt`, S `stations_wb_20260717.txt`, A `wb_aet_compare_20260717.txt`, G `wb_gate_main_stems.txt`, P `wb_pooled_test_20260717.txt` (names province run 962a9cc2c4, #43's record), O `wb_output_20260717.txt`, SS `wb_share_snow_20260717.txt`, SD `wb_share_donor_20260717.txt`, SH `wb_shape_daily_20260717.txt`, R `pcic_routed_compare_20260717.txt` (fwapg 5d50cc1), SO `segment_output_20260717.txt` (5d50cc1), T `wb_term_diagnose_20260717.txt`, PP `wb_plateau_p.txt`, D `wb_gauge_diversion_20260717.txt`, Z `wb_zone_candidates_20260717.txt`, F `wb_fit_accept_20260717.txt`, C `climr_eccc.txt`, I `wb_inputs.txt`, U `wb_upstream_identity.txt`.
+
+| claim kept | source | verdict |
+|---|---|---|
+| 57 ECCC normals, MAP ratio median 1.035, MAT −0.08 °C, 30 observed years | C L3–7 | corrected (file said 1.03 and "about 0"; both round from these, the precise values now quoted) |
+| averaging anomalies within 0.1 %; ClimateNA 160 k cells | #11 README | agrees (not rerun) |
+| 43 zone features, 29 in BC | §5 (DBF read 2026-09/10) | agrees, not re-read |
+| swe cap 3,000 mm, 584 capped; 513 over 5,000 mm | I L104; #16 | 584 agrees; 513 from #16 (not in I) |
+| 45,879 filled cells, 36 passes; 835 bimodal cells | province run's `ex_filled_cells.txt` (gitignored), #16 | not re-read: said so |
+| CGIAR and DEM cache keys, same bytes | #163 README ("byte- and value-identical") | agrees |
+| 352 selected, 336 snapped, median 1.000, 309 on 2025-10-14 | S L11–16; F (290 on 2025-10-14) and #43 README | agrees |
+| 315 calibrated, 94 folds, 238/77 | V L5, L10 | agrees (file said 290/93/218/72) |
+| pooled zones fewer than 8, the nine zones | V L6 | agrees |
+| AET table, every cell incl. fu35 | A L16–25 | agrees |
+| stage 1/2 keep cfu, 94 of 94, nested 30.7, cfu alone 30.7, two-stage 30.7 | A L28–49 | corrected (file said 32.5 % for nested and "cfu alone") |
+| #15: 31.2 vs 38.1, nested 32.3 | #15 README | agrees (dated to 2025-10-14) |
+| 32.5 before #47 (#91) | #91 README | agrees |
+| zone/Greata detail: cgiar, cfu, mod16, cmod16 in z17, z23, z24, <100 km², AET 281/499/419 | A L56–66 | agrees |
+| Greata P 743, obs 50; implied AET ~693 | A L66; 743 − 50 | agrees |
+| Skeena/Nass move 0.01–0.05 | #15 README ("0.01–0.05") | agrees, dated to #15 |
+| lc zone 17 +404.7 % | A L57 | corrected (file said +345 %, the 2025 fit's) |
+| conifer 441 vs 276; ratios 0.63/0.45/0.31/0.25; TC P 428 vs 614 | #15 findings (input facts, not fit) | not re-read: attributed to #15 |
+| fu35 nested 19.0, ±20 66.2 vs cfu 17.6, 70.1 | A L20, L23 | agrees (file said 23.5 %, 39 %, the 2025 fit's) |
+| MOD16 ≥ 80 %: 218 basins, 31.6/36.8/35.2 | A L51 | agrees (file said 200 basins, 31.9/37.5, the 2025 fit's) |
+| MOD16 cover 91.5 %, basin median 0.99 | A L37 (1 − 208815.4/2442250 = 0.9145), L50 | agrees |
+| mechanics: 0.3 vs 0.009 on 40 cells; 117 TC gap cells; 9 tiles not 12; 180 granules, 3.9 GB, 14 min | #15, #18 READMEs | agrees, dated "not re-run" |
+| gate: 30.72/30.69, 17.62/21.52, margin arm | V L17, G L23 | agrees |
+| fu35 flips: 0.40, 1.41, 19.0 vs 24.6 | G L16, L26 | agrees |
+| raw main stems 0.77/0.68/0.64/0.93 | #43 README | agrees, attributed (no tracked report gives raw rivers) |
+| pooled test: 110, 39, 46.5/80.2, +9.06 to +62.27, 43.5/41.6/55.3 | P L6–24 | agrees |
+| forced other 42.0 headwater | V L159 | agrees |
+| snow rule; 0.856→0.874, 0.859, 0.708→0.727, zones 27–29, zone 27, peak 70.1→66.4, −14.8→−12.7, Liard Jan −76→−16, 123→70 of 3,780 | SS L13–38, V L21–22 | agrees |
+| Jan–Apr +8 to +16 → 0 to +11; +0.05 vs +0.01; melt date +0.003 | SS L27–28, L19–20; V L21–22 | agrees |
+| 2025-10-14 0.866 → 0.880 | #16 README ("0.8659 0.8803") | agrees |
+| 6.6e-14, 5e-15 | U; #16 | agrees (U not re-read line by line; cited as #16 made it) |
+| donor rule; 0.8735/0.9389/0.9187, 0.8735/0.9353/0.9209; monthly 0.727/0.813/0.810; short-record 0.772/0.837/0.812 | SD L7–21, L88–90 | agrees |
+| 0.9388 free curve | SH L33 | agrees |
+| helps: 0.725→0.892, 0.494→0.753; Liard 0.785→0.911, −73.6/−80.4 → within 4 %; zone 27 0.511→0.942; peak 57.7/66.4, −6.2/−12.7, 85.9/75.9 | SD L17, L20, L53, L66–75 | agrees |
+| does not: zones 17, 06, 16, 26; 01/02 under 0.005; lake 0.760→0.867 | SD L24–47, L52 | agrees |
+| 08NM240/241 April 0.096/0.053 | #102 (bundled output) | not re-read: kept as #102 measured it |
+| shape: 0.8994/0.9768/0.9824/0.9796; held-out 0.833/0.896/0.909/0.907; weights 0.795/0.752/0.741; +0.083 | SH L8–16 | agrees |
+| leak 0.9824→0.9818; sensitivities 0.9829, 0.9812, 0.9789, 0.9799, 0.9736 | SH L18–28 | agrees |
+| leaders 17/9/3 and margins; zone 11 −0.088; lake +0.0154; outside May–June +0.0057; largest gains | SH L82–122 | agrees |
+| Bulkley windows 26.8→16.8, 5.6→−2.9, 3.0→5.5, −0.5→−2.3; held-out months +208 to +242, −29, −10 to −18 | SH L130–135 | agrees |
+| free curve 0.909 = 0.9091 | SH L32 | agrees |
+| 27 % in the fry-migration window | monthly-flow article (#65), kept as #70 cited it | not re-read |
+| skill table, every cell; monthly NSE 0.81 | V L31–33, L74–76, L117–119, L158–160, L240–242 | agrees |
+| own zone 151 28.5→28.3, pooled 87 34.4→34.9 | V L70 | agrees |
+| 20 fitted zone levels | V L280–308 (29 − 9 pooled) | agrees |
+| Chapman 16.1/77.8/0.92 | V L14–15; §2 | agrees |
+| >10,000 km² 14.8 (raw 21.5); <100 km² 40.4 (raw 37.1) | V L66, L106, L109, L63 | agrees |
+| rivers 0.93/0.99/0.81/0.81/1.13/1.02/1.04, 86 % in BC; PCIC 2,477 → 0.93 | O L37–45 (2477/2656.4) | agrees |
+| dry zones 40 gauges 42.8 %, zone 24 92.8 %; raw +62.7/+47.5/+21.5/+93.1 | V L91–100 (weighted mean), L48–57; D L72 | agrees |
+| zone steps 30.57/30.72, 17.80/17.62, 6/148 mm | Z (as #209 recorded) | agrees (line unchanged from main; Z read at #209) |
+| 22,041 watersheds, 0.7 % | O L5 (22041/3245453 = 0.68 %) | agrees |
+| acceptance 209 gauges, 30.90/31.18 | F L3, L11–12 | agrees |
+| routed: fingerprint, 290/25, coverage by sub-drainage, balance 27.0 % at the 25 | R L3–5, L9, L72–80 | agrees |
+| 48 groups, Liard 35, HAYR…, SKGT 1 of 6,935 | #58/#163 group listing | not re-read (the report lists gauges, not groups) |
+| at 290: 23.1/27.6, 13.1/18.0, 64/54, +2.5/+9.0, 59 %; headwater, nested, 1,000–10,000; by basin | R L11–24 | agrees |
+| period: −19.5→−11.5, +18.7→+15.8 at 279; 40 %/15 % | #103 README (7c30f58) | agrees, now dated to 7c30f58 |
+| 7 far-low gauges; 283: 21.5/27.2; attributions; 08NE039 97 vs 490 | R L41–52 | agrees |
+| Nechako lake gauges −9 to −29 % | #163 (per-gauge lines in R) | agrees as recorded at #163 |
+| older table at 178: 25.3/26.3/30.3; 175: 25.1/25.2/30.4; 112: 18.1/23.3 | R L54–64 | agrees |
+| Prince George five gauges | R L284, 285, 297, 298, 376 | agrees |
+| SALR 1,794 km², 08KC001 4,227 km² | R L297; #58 | 4,227 agrees; 1,794 not re-read |
+| pick at gauges: 3 fall, closer at 2; 23.0/23.1/27.6; 23.3/27.5 | R L29–35 | agrees |
+| 96,431 off own line; 58,705; 8,126 (7,218); 29,600; 301/455, 203/390; 50,280 | #57 | not in SO: marked "counted at #57" |
+| 72,242 off own line both, none flips | SO L16, L57 | agrees |
+| 4,907,441; 4,538,224; 369,217; 3,374,133/2,904/1,155,806; 3,213,337 (70.9 %)/1,319,506; 163,700 (4.9 %), Fraser 54,398; basin 999 | SO L12–16, L20, L43 | agrees (163,700/3,374,133 = 4.85 %) |
+| Nechako shares 0.4 %, LEUT 1.5, UEUT 1.7, UNRS 0.6, LNRS 0.3 | SO L47–52 | agrees |
+| GUIC 72.7 % | SO L88 | corrected (file said 73 %) |
+| edge types 5.1/5.1/0.6/11.8/10.9/5.3; order 5.4 → 0.9 | SO L62–80 | agrees |
+| routed monthly sum 0.97–1.02, median 1.003 | #103 (7c30f58) | not re-read: dated to 7c30f58 |
+| 9 CMIP6 GCMs, two SSPs, 1950–2100 | `research/discharge_publish.md`, #58 probe 2026-10-12 | not re-read (robots.txt) |
+| #45: 193 gauges, 192 basins, 174 basins 1.00 (0.99–1.01), closure 1 % | T L5, L9, L11 | agrees |
+| #45 zone verdict table | T L20–42 | agrees |
+| decomposition medians, r 0.32/−0.04, 1.44–1.65, 1.36–1.61, ω > 5 at half, Greata ω 14–21 | #45 README and findings | not in T: attributed to #45 (rerun by #209 unchanged) |
+| ECCC: zone 15 6 stations 1.05, zone 17 1, 23/24 none; valley ratios | T L20–23; #45 findings | agrees / attributed |
+| P-correction rule: 10 points below 42.8, 92.8; 27.5, 30.7 +0.5; 0.03; nested selection | #45 findings; V; D L72 | agrees |
+| #50: R 1.18 (1.51, 1.63); D 1.09, 13/46, LOO 1.07–1.14, bootstrap 0.98–1.28; 1.19, 1.20; 1 of 42 (2 %), 29 %, 21 %; catch 1.00; era 1.01/0.91, 1.12; P/SWE 1.61/1.51/1.16 | PP L22, L30–66 | agrees |
+| #50 zone 24: 3 gauges 1.09–1.34, median 1.25, 11 courses; 9 % (up to 20 %), 25–40 % | #50 README/findings | not re-read line by line: attributed to #50 |
+| RFC file facts (79 %, 0.97, 1.08, 419, −872, 1,011 rows) | #50, measured 2026-10-07 | not re-read: dated |
+| #53: 117,945 rows; table 9/92.8/0/0.5, 40/42.8/1/1.2; Hedley 8.5 vs 49; groundwater 11 (9), 10 (8); Greata 14 % storage, +386 % | D L6, L10, L71–73, L145, L186, L189 | agrees |
+| #53: 0–2 mm/yr, 26–245 mm; three storage-only flags | D per-gauge table | agrees as #53 read it (not re-summed) |
+| small basins +14.3/+1.9/+16.5 | `wb_small_basin_20260717.txt` via `monthly_error.md` L33–35, Z | agrees |
+| #76: 92b893c4da, 768876badf equal; 1.3e-12 | #76, #163 READMEs | agrees |
+| Reproducing: tag 353721a v0.4.7, md5 da0005…, twelve reports | the section as written at #81 (verbatim) | not rerun: its own dated line kept |
+| BC Water Tools: 33/37 % CGIAR, 28/31 % cfu (nested 31), 22 % in sample | A L16, L20, L29; V L240 | corrected (file gave the 2025-10-14 fit's 33/38, 28/31/32) |
+
+### Citing files (each claim still under its anchor, 2026-12-03)
+
+| citer | what it cites | where it is now |
+|---|---|---|
+| `scripts/wb_cv_lib.R` L17 | reproduce `fit_20251014` at tag `aet-15-record`, section 0 | "Reproducing #15 and #18", in section 0 |
+| `scripts/wb_gate_rule.R` L19 | both fits' MAEs public in section 0 | "The gate" and the AET table (section 0) |
+| `scripts/wb_fit_accept.R` L3 | section 0, "Accepting the next refit" | heading kept (dropped only "(#83)") |
+| `scripts/wb_aet_compare.R` L298 (and A L36) | section 7 item 3 (CGIAR's WorldClim period) | unchanged |
+| `scripts/departure_pcic.R` L99 | PCIC's calibration gauges unpublished (#58) | routed subsection, "Not like for like"; also "The dry interior" |
+| `scripts/pcic_coverage.R` L264 (and its report L40) | PCIC's gridded run through fwapg, section 0 | routed subsection, "PCIC's gridded run through fwapg" |
+| `scripts/runoff_products_rule.R` L103 | TerraClimate P beside ours and PCIC's at the dry-zone gauges | "The dry interior", decomposition table |
+| `scripts/discharge_publish_lib.R` | (plan listed it) | does not cite this file (grep) |
+| `vignettes/segment-discharge.Rmd` L674, L1017 | zones 15, 17, 23, 24 as the interior plateaus; the file | "The dry interior" names the four |
+| `CLAUDE.md` L80, L109, L43 | §0 results (#15, #18, #43, #16); tag `aet-15-record`; zone candidates | all in section 0 |
+| `research/station_snap.md` L48 | "Reproducing #15 and #18", the 08EC013/08KD006 tie | verbatim |
+| `research/runoff_products.md` L27 | the file called the isolines "independent" until scored | §5 already says "not an independent one" |
+| `research/temperature_bayesian_alignment.md` L158 | the province run's upstream means | unchanged |
+| `research/pcic_scenarios.md` L38 | PCIC's gridded run, §0 | as for `pcic_coverage.R` |
+| `research/monthly_error.md` | small-basin verdict | section 0 "Small basins" agrees with its L11, L33–35 |
+| archive READMEs | old section names | left as written (history) |
+
+`scripts/wb_score_md5.R` hashes scripts, not this note, so no fit goes stale.
+
+### Follow-ups against their issues (2026-12-03)
+
+#14 open; #76 open (said "done in code" and open); #85, #176, #199, #158 closed; #263 open (added); #44 open (named beside #263); #5 closed, so the BC Water Tools line now points at #245 (open) for scoring their values.
+
+### numbers_check.py (2026-12-03, against origin/main 13c53e4a)
+
+LEFT 115 tokens, NEW 86, after excluding tokens on lines the branch adds to archive READMEs. Each LEFT token was read in context: the 2025-10-14 fit's figures (27.7, 31.2, 33.1, 38.1, 32.3, 23.5, 345, 166, 37.5/31.9 on 200 basins, 118/100, 46.4/46.6, 22.6), the pre-#47 32.5 and override sentence, 7c30f58 and 1951–2012 figures (178918222.786650, 178035348.248310, b45c5230, 341b078, 24.1, 13.0, +0.2, 0.5 %, 3.8/3.9), run keys (adc88b19c8, 962a9cc2c4, a80b045a), 29.8 (#89 sandbox), 0.873517978845096, 5.4e-14, 7.2e-11 and the #45/#50/#53 archive pointers: each is in an archive README or findings (#15, #18, #19, #58, #76, #81, #89, #91, #102, #103) or replaced by the shipped report's figure (Table 1). One fact was in no archive and is restored: the dry gauges' elevation band, 1,360–1,970 m (#50).
