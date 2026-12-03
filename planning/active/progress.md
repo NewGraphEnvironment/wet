@@ -54,3 +54,7 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-03
+- Completed: the section opens with the test (years of a gauge's record hidden, predicted from other gauges, compared with what it measured); the borrowing bullet says its scores compare the year-to-year pattern, each series centred on its own mean over the years scored. Body prose 759 -> 799 words, cap 800 unchanged. Rendered before and after to a scratch dir: the stripped-text diff shows only those two passages.
+- Next: /code-check branch, archive, PR
