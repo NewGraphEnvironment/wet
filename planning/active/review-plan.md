@@ -8,7 +8,7 @@ A Plan agent read the report, the draft backlog and the six bodies against the i
 ## Blockers
 
 - **B1, #76 against the owner's deferral.** Confirmed: #133 was closed on 2026-10-27 with the owner's decision that 08KD006's new snap waits for the next HYDAT release's refit, and `research/station_snap.md` says so. Folded: #76 stays a single with that reason; riding move 28 is open decision 4.
-- **B2, a private repository named in public text.** Confirmed: soul is private. Folded: the new Verified paragraph, Order row 14, the research issue body and findings.md name the research check without its owner, and the clause on an upstream draft there is dropped.
+- **B2, a private repository named in public text.** Confirmed: that repository is private. Folded: the new Verified paragraph, Order row 14, the research issue body and findings.md name the research check without its owner, and the clause on an upstream draft there is dropped.
 - **B3, two gauges said to move where one does.** Confirmed (fwapg's issue 39, `research/station_snap.md`: only 08KD006 moves). Moot once #76 left the batch; findings.md states it correctly.
 
 ## Ordering
