@@ -219,7 +219,7 @@ Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 
 | 43 zone features, 29 in BC | §5 (DBF read 2026-09/10) | agrees, not re-read |
 | swe cap 3,000 mm, 584 capped; 513 over 5,000 mm | I L104; #16 | 584 agrees; 513 from #16 (not in I) |
 | 45,879 filled cells, 36 passes; 835 bimodal cells | province run's `ex_filled_cells.txt` (gitignored), #16 | not re-read: said so |
-| CGIAR and DEM cache keys, same bytes | #163 README ("byte- and value-identical") | agrees |
+| CGIAR and DEM cache keys, same bytes; builders keyed on code since #19 | #163 README ("byte- and value-identical"); #19 README | agrees (round 1 corrected "still not in their keys", which #19 had fixed) |
 | 352 selected, 336 snapped, median 1.000, 309 on 2025-10-14 | S L11–16; F (290 on 2025-10-14) and #43 README | agrees |
 | 315 calibrated, 94 folds, 238/77 | V L5, L10 | agrees (file said 290/93/218/72) |
 | pooled zones fewer than 8, the nine zones | V L6 | agrees |
@@ -244,7 +244,7 @@ Sources, all tracked and naming the shipped fit (HYDAT 2026-07-17, province run 
 | snow rule; 0.856→0.874, 0.859, 0.708→0.727, zones 27–29, zone 27, peak 70.1→66.4, −14.8→−12.7, Liard Jan −76→−16, 123→70 of 3,780 | SS L13–38, V L21–22 | agrees |
 | Jan–Apr +8 to +16 → 0 to +11; +0.05 vs +0.01; melt date +0.003 | SS L27–28, L19–20; V L21–22 | agrees |
 | 2025-10-14 0.866 → 0.880 | #16 README ("0.8659 0.8803") | agrees |
-| 6.6e-14, 5e-15 | U; #16 | agrees (U not re-read line by line; cited as #16 made it) |
+| 6.6e-14 (#16's two runs), 5e-15 (#16); 8.4e-15 on the shipped fit | U; #16 README L32; SS L10 | corrected in round 1 (5e-15 was undated; U holds only the 6.6e-14) |
 | donor rule; 0.8735/0.9389/0.9187, 0.8735/0.9353/0.9209; monthly 0.727/0.813/0.810; short-record 0.772/0.837/0.812 | SD L7–21, L88–90 | agrees |
 | 0.9388 free curve | SH L33 | agrees |
 | helps: 0.725→0.892, 0.494→0.753; Liard 0.785→0.911, −73.6/−80.4 → within 4 %; zone 27 0.511→0.942; peak 57.7/66.4, −6.2/−12.7, 85.9/75.9 | SD L17, L20, L53, L66–75 | agrees |
