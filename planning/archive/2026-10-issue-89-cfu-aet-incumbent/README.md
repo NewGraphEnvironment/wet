@@ -23,3 +23,9 @@ So the incumbent change is what holds the 1.5-point case. The sandbox was valida
 m4 main checkout: `data/logs/89/new/*` (new code; `head_real_report.txt` is the final commit 9cb02d9) and `data/logs/89/old/*` (origin/main daf64aa). The harness is `sandbox_89.R` in this directory.
 
 Closed by: PR (see `gh pr list --search 89`)
+
+## From research/water_balance_method.md (moved by #189)
+
+Moved verbatim from `research/water_balance_method.md` section 0 when #261 rewrote it around the shipped fit (only what this README did not already say; figures are as they stood, not corrected).
+
+Disclosed: the rule was changed after seeing that `cfu` and `fu` are close. It cannot change the 2026-07-17 result, since no eligible challenger beats `cfu` on headwater MAE at all (`fu` is 0.9 points behind, `tc` 2.3, `cmod16` 3.3; the transparency-only `fu35` is never eligible). It favours the status quo. (d) leans that way most: it compares the nested selection with `cfu`'s as-shipped headwater MAE (30.7 %), which is itself post-selection, because the pooled variant and the gate override were decided on `cfu`'s fit; `cfu` alone under the nested procedure scores 32.5 %. #18 accepted the same lean for stage 2. So a run with `cfu` the incumbent can print (d) as failing while `cfu` wins, and the 2026-07-17 numbers above (fold counts, the 31.5 % nested selection) were made under `cgiar` as the incumbent; #91's rescore under this rule rewrote `data/checks/wb_aet_compare_20260717.txt` (below).
