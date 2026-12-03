@@ -62,3 +62,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-03 (resume, m1)
+
+- Resumed in worktree `wet-236`; merged origin/main (CLAUDE.md, NEWS.md and research/README.md moved, none in a way the plan touches). Owner's three plan-gate answers recorded from the issue; the no-peer arm asked and answered (a1).
+- Phase 2 (#247): cube extent read and the validation's air step rewritten (0f73cca9).
+- Phase 1 (#224): whole-archive measurements, ordered aggregates applied, the repeat-read test with its mutation run, the research note.

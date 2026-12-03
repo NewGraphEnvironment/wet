@@ -186,6 +186,11 @@ wet_temp_eccc <- function(stations, from, to, valid, min_hours) {
   # epoch() on a TIMESTAMPTZ autoloads icu, and in duckdb-r 1.5.2 and 1.5.6 the
   # query that autoloads it can fail to bind `+`, return a wrong sum or abort R.
   # The archive starts in 2002, so // never meets a negative.
+  # Both means are ordered aggregates: duckdb sums in parallel in no fixed
+  # order, and a float sum depends on its order, so a plain avg() gives a
+  # different last bit on different reads. (sec, v) orders an hour's readings
+  # even where the archive repeats a timestamp, and hh orders a day's hours.
+  # On the whole archive this doubles the read (17 to 35 s, 2026-12-03, #224).
   bound <- c(if (is.finite(from)) sprintf("dd >= %d", as.integer(from)),
              if (is.finite(to)) sprintf("dd <= %d", as.integer(to)))
   d <- DBI::dbGetQuery(con, sprintf(
@@ -196,11 +201,11 @@ wet_temp_eccc <- function(stations, from, to, valid, min_hours) {
        WHERE p.STATION_NUMBER IN (%s) AND p.Value BETWEEN %s AND %s
      ), h AS (
        SELECT station_number, CAST(sec // 86400 AS INTEGER) AS dd,
-              sec // 3600 AS hh, avg(v) AS v_mean, min(v) AS v_min,
+              sec // 3600 AS hh, avg(v ORDER BY sec, v) AS v_mean, min(v) AS v_min,
               max(v) AS v_max, bool_and(final) AS final
        FROM r GROUP BY ALL
      )
-     SELECT station_number, dd, avg(v_mean) AS t_mean_c, min(v_min) AS t_min_c,
+     SELECT station_number, dd, avg(v_mean ORDER BY hh) AS t_mean_c, min(v_min) AS t_min_c,
             max(v_max) AS t_max_c, CAST(count(*) AS INTEGER) AS n_hours, bool_and(final) AS final
      FROM h %s GROUP BY station_number, dd HAVING count(*) >= %d
      ORDER BY station_number, dd",

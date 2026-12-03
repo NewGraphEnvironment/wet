@@ -138,6 +138,18 @@ Found by backlog move 21 (#237).
 - `cd_extract_daily()` for a point at 60.2 °N: warning "Outside the daily cube's extent (-140.05 to -113.95 E, 47.95 to 60.05 N): north. Their values are NA.", rows returned with `value` and `cell` NA. No abort.
 - Against the October caches (`data/temp_fill/water_2002_2025.rds`, 303 stations; air 301): only 10DA001 (Petitot River below Highway 77, 59.98856 °N) lies above 59.9 °N, and it was dropped as outside. It holds six truth station-years (2015, 2018, 2019, 2023, 2024, 2025: 1 Mar and 30 Nov observed, no gap over 2 days), so the rerun adds it. 08NHX18, the other station without air, is not in `tidyhydat::allstations` (no coordinates), unrelated to the cube.
 
+## #224, the reader (measured 2026-12-03 UTC on m1: 10 cores, duckdb 1.5.6 at 10 threads; logs `data/logs/236/20261203_reader_*`)
+
+- The archive as read: 344 stations (`SELECT DISTINCT` over `canonical/Parameter=5/`, 12 files, 76 MB), 2002-01-01 to 2025-12-31, 541,664 station-days.
+- **Before:** two reads 10.5 and 11.1 s; `t_mean_c` differed on 278,684 station-days, largest 1.42e-14 °C; `t_min_c`, `t_max_c`, `n_hours`, `final` identical. At 08E: 24,346 of 47,430 station-days, 25 stations (the issue had 22,201).
+- **Candidates, interleaved, three reads each** (`reader_probe.log`): ordered aggregates 31.7, 34.0, 31.2 s (median 31.7); `SET threads = 1` 49.4, 47.3, 50.9 (49.4); per-hour rows with the day's mean in R 31.6, 33.5, 31.4 (31.6). Each identical across its three reads. Against the current read each differs in the last bits on ~308,000 station-days (another order, same 1.4e-14 ceiling).
+- Candidate 3 as drafted was not order-free by itself: the hour's mean is still a duckdb `avg()` over readings that can sit in several files, so the probe ordered that aggregate too; it then ties candidate 1 on time and is the larger change. Pick: **candidate 1, ordered aggregates** (fastest of the identical, a tie with candidate 3 going to the smaller change).
+- **Interleaved timing against the current read**, four rounds (`reader_timing.log`): current 16.2, 17.4, 17.5, 13.4 s (median 16.8); ordered 35.4, 35.4, 35.7, 30.9 (35.4); threads1 62.1, 56.3, 60.1, 65.4 (61.1). So the fix doubles a whole-archive read. The first two current reads' 10–11 s were not interleaved; S3 timings move by a few seconds.
+- `EXPLAIN` of the ordered query keeps the order keys as aggregate arguments: `HASH_GROUP_BY avg(#3, #4, #5)` (value, sec, v) for the hour and `avg(#2, #3)` for the day.
+- **After, through the package** (`reader_after.log`): two reads of the whole archive 34.4 and 32.2 s, `identical()` TRUE, equal to the probe's ordered read; the issue's reproduction (08EE003/004/012/013, 2015–2025) `identical()`.
+- **Test:** the fixture is 86,400 one-minute readings over 60 days dealt to 8 parquet files in 2,048-row groups. A prototype gave 8 different `t_mean_c` vectors in 8 reads under the old query and 1 under the new. Mutation run (old `R/wet_temp_daily.R` in a scratch worktree with the new test): the test failed on 7 of its 7 repeats (10 cores, duckdb threads 10).
+- **`wet_station_daily()`'s provisional path:** two reads of the same four stations (14,362 rows) `identical()`. It selects ECCC's published daily means with no aggregate, so nothing to file.
+
 ## Errors Encountered
 
 | Error | Resolution |

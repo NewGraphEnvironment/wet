@@ -45,25 +45,21 @@ No plan gate in this pane: this park was dispatched by a running coordinator, so
 
 ### The owner's answers (issue body, "Answered at the plan gate, 2026-12-03")
 
-1. **The screening rule for days beside a gap (#222): (a)**, the one-day change in departure from open-loop air2stream against `k` times the station's robust spread, peers steady (as drafted: t−1 to t before a gap, t to t+1 after; a gap is a run of at least 3 missing days in the record); **reach (i)**, one day each side; **timing (x)**, constants set now: **`k = 4`, `j = 1`**. The no-peer arm, (a1) or (a2), was not named in the answer: see `## Open decisions`.
+1. **The screening rule for days beside a gap (#222): (a)**, the one-day change in departure from open-loop air2stream against `k` times the station's robust spread, peers steady (as drafted: t−1 to t before a gap, t to t+1 after; a gap is a run of at least 3 missing days in the record); **reach (i)**, one day each side; **timing (x)**, constants set now: **`k = 4`, `j = 1`**. The no-peer arm, not named in that answer, was asked in this session (2026-12-03): **(a1)**, a day with no pool peer observed on its two days is not dropped.
 2. **The ship margin for the screen (#222): as recommended.** Default `screen = TRUE` if, for each of the four shapes, mean daily RMSE with the screen is no worse than without by more than 0.01 °C and GSDD mean absolute error by no more than 1 °C-day, paired by station-year on the fill validation's holdouts; otherwise the screen ships off by default and the research file says why.
 3. **The whole-station baseline (#213) on the new fits: (a), its own issue**, naming move 20 and left out of `planning/backlog.md` for the next sweep to place, carrying the recovery rerun, the frame and the scores, the Skeena parity report and the research file's whole-station figures. Editing `R/wet_temp_fill.R` and `scripts/temp_fill_validate.R` stales `data/checks/temp_baseline_recover.txt`, so `scripts/temp_baseline.R` refuses until the recovery reruns, #223's kriging included.
-
-## Open decisions
-
-1. **Decision 1's no-peer arm (#222):** a day beside a gap with no pool peer observed on its two days is (a1) not dropped (the plan's recommendation) or (a2) dropped on the station's own test. The answer to decision 1 named (a), (i) and (x) but not this; asked before Phase 3.
 
 ## Batch 22, Phase 1: #224, a read that repeats exactly
 
 - [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 236 236-backlog-move-20-the-temperature-reader-a --batch 22` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
 - [x] Link the worktree's `data/temp_fill` to the main checkout's `data/temp_fill/`.
-- [ ] Measure the read as it is, logged under `data/logs/236/`: two reads of the whole archive (every station `scripts/temp_fill_validate.R` reads, 2002-01-01 to 2025-12-31), timed, the station-days whose `t_mean_c` differs and the largest difference (the issue reports 22,201 of 47,430 and 7.1e-15 at 08E).
-- [ ] Measure the three candidates, interleaved: three reads of the whole archive each, `identical()` across them, the time; `EXPLAIN` for candidate 1. Pick by the rule under "Decided at the gate"; every number in `findings.md`.
-- [ ] Apply the pick in `wet_temp_eccc()` (`R/wet_temp_daily.R`), with a comment saying why the order is fixed; the roxygen's step 3 unchanged in meaning (hours still weighted equally).
-- [ ] Test in `tests/testthat/test-wet_temp_daily.R` with the generated multi-file fixture: repeated reads `identical()`; `skip_on_cran()`. Mutation run with the old query restored: the test fails within its repeats (cores and threads recorded in `findings.md`).
-- [ ] Two reads of the whole archive with the fix: `identical()`, timed, beside the before figures.
-- [ ] `wet_station_daily()`'s provisional path: two reads of a few stations `identical()`; a defect found is filed as its own issue naming move 20.
-- [ ] `research/station_water_temperature.md`, "duckdb note": the two-reads paragraph says what fixed it and its measured cost.
+- [x] Measure the read as it is, logged under `data/logs/236/`: two reads of the whole archive (every station `scripts/temp_fill_validate.R` reads, 2002-01-01 to 2025-12-31), timed, the station-days whose `t_mean_c` differs and the largest difference (the issue reports 22,201 of 47,430 and 7.1e-15 at 08E).
+- [x] Measure the three candidates, interleaved: three reads of the whole archive each, `identical()` across them, the time; `EXPLAIN` for candidate 1. Pick by the rule under "Decided at the gate"; every number in `findings.md`.
+- [x] Apply the pick in `wet_temp_eccc()` (`R/wet_temp_daily.R`), with a comment saying why the order is fixed; the roxygen's step 3 unchanged in meaning (hours still weighted equally).
+- [x] Test in `tests/testthat/test-wet_temp_daily.R` with the generated multi-file fixture: repeated reads `identical()`; `skip_on_cran()`. Mutation run with the old query restored: the test fails within its repeats (cores and threads recorded in `findings.md`).
+- [x] Two reads of the whole archive with the fix: `identical()`, timed, beside the before figures.
+- [x] `wet_station_daily()`'s provisional path: two reads of a few stations `identical()`; a defect found is filed as its own issue naming move 20.
+- [x] `research/station_water_temperature.md`, "duckdb note": the two-reads paragraph says what fixed it and its measured cost.
 
 ## Batch 22, Phase 2: #247, the cube's edge
 
