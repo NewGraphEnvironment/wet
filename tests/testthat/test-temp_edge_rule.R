@@ -30,6 +30,13 @@ test_that("the rule holds the owner's answers at the plan gate", {
   expect_identical(r$te_shapes, c("season", "shoulders", "gap30", "gap7"))
 })
 
+test_that("wet_temp_fill()'s screen uses the rule's constants", {
+  r <- local_edge_rule()
+  expect_identical(wet_fill_gap, r$te_gap)
+  expect_identical(wet_screen_k, r$te_k)
+  expect_identical(wet_screen_j, r$te_j)
+})
+
 test_that("a jump into the day before a gap is dropped when the peers hold steady", {
   r <- local_edge_rule()
   a <- edge_dep(1)

@@ -160,6 +160,14 @@ Found by backlog move 21 (#237).
 - Rerun from the caches: byte-identical.
 - The statistics are `wet:::wet_fill_edges()` (`R/wet_temp_fill.R`), which the screen will use, so the report and the screen cannot disagree. On a planted +5 °C jump with two independent-noise peers, the helper gave z = 22.6 but peer median 1.15: with few peers, `j = 1` is not a given, so the package tests use peers steady by construction.
 
+## #222, the screen in the package (2026-12-03, rule registered at e9ed8b02650d00a9c5fb7ab601475818bf551431)
+
+- `wet_fill_flags()` (rows of `wet_fill_edges()` with `z > 4`, peers present, peer median `< 1`) and `wet_fill_screen()` (drop the flagged days, prepare each flagged station again alone, `wet_fill_swap()`); `wet_fill_swap()` now drops a station that falls below `min_days` from `fit_st` into `short`. The screen keeps no entries in the preparation, so there is nothing for `wet_fill_swap()` to copy: the validation recomputes the flags itself (the plan's "copies the screen's entries" is moot).
+- A screened day outside `from`/`to` is dropped and not filled; it is still listed in `screened`.
+- `screen = FALSE` against `origin/main`'s `R/wet_temp_fill.R` sourced: `identical()` on the test helper's stations and on the 08E pool (25 stations, 60 s) (`data/logs/236/20261203_screen_check.log`).
+- The screen on the 08E pool drops 4 days: 08EE012 2020-08-24 (z 24.8, 16 peers at 0.56), and not 23 Aug or 23 Sep; 08EC013 2021-10-31 (z 13.9) and 2023-10-26 (z 8.2); 08EF005 2020-03-13 (z 4.4). 08EE012's fill on 24–27 Aug 2020 goes from 15.5, 14.6, 14.2, 13.8 °C to 9.5, 9.5, 9.5, 9.3 °C.
+- Mutation runs: the package's peer median replaced by a mean fails the reference-flagger agreement; the spread taken over every change (edges included) passed every test until a direct check of the spread's definition was added, which then fails.
+
 ## Errors Encountered
 
 | Error | Resolution |

@@ -262,3 +262,120 @@ test_that("bad input is refused", {
   expect_error(wet_temp_fill(s$temp, s$air, to = c("2019-01-01", "2019-02-01")), "`to` must be one date")
   expect_error(wet_temp_fill(s$temp, s$air, from = "not a date"), "`from` must be one date")
 })
+
+# The screen for days beside a gap (#222). Five stations share their weather;
+# their peers hold steady on 1 August and 13 August 2019 (seed 1).
+screen_pool <- function() sim_temp_fill(sim_pars(b = c(1, 1, 1, 1, 1)))
+bump <- function(x, station, day, by) {
+  k <- x$station_number %in% station & x$date == as.Date(day)
+  x$t_mean_c[k] <- x$t_mean_c[k] + by
+  x
+}
+
+test_that("a jump into the day before a gap is screened and filled with its gap", {
+  s <- screen_pool()
+  t1 <- bump(s$temp, "08AA001", "2019-08-01", 5)
+  t1 <- t1[!hide(t1, "08AA001", "2019-08-02", "2019-08-20"), ]
+  f <- wet_temp_fill(t1, s$air)
+  sc <- attr(f, "screened")
+  expect_named(sc, c("station_number", "date", "t_mean_c", "side", "z", "n_peers", "peer_z"))
+  expect_equal(sc$station_number, "08AA001")
+  expect_equal(sc$date, as.Date("2019-08-01"))
+  expect_equal(sc$side, "before")
+  expect_equal(sc$t_mean_c, t1$t_mean_c[t1$station_number == "08AA001" & t1$date == as.Date("2019-08-01")])
+  expect_gt(sc$z, 4)
+  expect_lt(sc$peer_z, 1)
+  expect_equal(sc$n_peers, 4L)
+  d <- f[f$station_number == "08AA001" & f$date == as.Date("2019-08-01"), ]
+  expect_true(d$filled)
+  # the fill now starts near the station's own water, not 5 degC above it
+  truth <- s$temp$t_mean_c[s$temp$station_number == "08AA001" & s$temp$date == as.Date("2019-08-01")]
+  expect_lt(abs(d$t_mean_c - truth), 1.5)
+  # the station was fitted without the day
+  off <- wet_temp_fill(t1, s$air, screen = FALSE)
+  expect_identical(attr(f, "fit")$n_obs[1], attr(off, "fit")$n_obs[1] - 1L)
+})
+
+test_that("a jump out of the day after a gap is screened by its change into the next day", {
+  s <- screen_pool()
+  t2 <- bump(s$temp, "08AA001", "2019-08-12", -5)
+  t2 <- t2[!hide(t2, "08AA001", "2019-07-15", "2019-08-11"), ]
+  sc <- attr(wet_temp_fill(t2, s$air), "screened")
+  expect_equal(sc$date, as.Date("2019-08-12"))
+  expect_equal(sc$side, "after")
+})
+
+test_that("a clean edge, a jump the peers share and a station with no peer keep their day", {
+  s <- screen_pool()
+  gap <- hide(s$temp, "08AA001", "2019-08-02", "2019-08-20")
+  clean <- attr(wet_temp_fill(s$temp[!gap, ], s$air), "screened")
+  expect_equal(nrow(clean), 0)
+  expect_named(clean, c("station_number", "date", "t_mean_c", "side", "z", "n_peers", "peer_z"))
+  expect_s3_class(clean$date, "Date")
+  shared <- bump(s$temp, sprintf("08AA%03d", 1:5), "2019-08-01", 5)
+  expect_equal(nrow(attr(wet_temp_fill(shared[!gap, ], s$air), "screened")), 0)
+  # alone in its pool, a jump is kept: the peers are what tell a lifted logger from a real change
+  t1 <- bump(s$temp, "08AA001", "2019-08-01", 5)[!gap, ]
+  pool <- c("08AA001" = "x", "08AA002" = "y", "08AA003" = "y", "08AA004" = "y", "08AA005" = "y")
+  expect_equal(nrow(attr(wet_temp_fill(t1, s$air, pool = pool), "screened")), 0)
+  # a gap of two days is no gap
+  short <- hide(s$temp, "08AA001", "2019-08-02", "2019-08-03")
+  t1 <- bump(s$temp, "08AA001", "2019-08-01", 5)[!short, ]
+  expect_equal(nrow(attr(wet_temp_fill(t1, s$air), "screened")), 0)
+})
+
+test_that("the package's screen flags what the registered rule's reference flagger flags", {
+  scripts <- testthat::test_path("..", "..", "scripts")
+  skip_if_not(dir.exists(scripts), "scripts/ is not in the installed package")
+  r <- new.env()
+  sys.source(file.path(scripts, "temp_edge_rule.R"), envir = r)
+  s <- screen_pool()
+  x <- bump(s$temp, "08AA001", "2019-08-01", 5)
+  x <- bump(x, "08AA002", "2019-08-12", -5)
+  x <- bump(x, sprintf("08AA%03d", 3:5), "2019-06-09", 4)
+  x <- bump(x, "08AA004", "2019-08-13", 6)
+  gap <- hide(x, "08AA001", "2019-08-02", "2019-08-20") | hide(x, "08AA002", "2019-07-15", "2019-08-11") |
+    hide(x, "08AA003", "2019-06-10", "2019-06-30") | hide(x, "08AA004", "2019-08-14", "2019-08-16") |
+    hide(x, "08AA005", "2020-03-01", "2020-03-02")
+  x <- x[!gap, ]
+  pool <- stats::setNames(rep("p", 5), sprintf("08AA%03d", 1:5))
+  prep <- wet_fill_prepare(x, s$air, pool, NULL, NULL, 365, 0.01)
+  ours <- wet_fill_flags(prep)[c("station_number", "date", "side")]
+  rownames(ours) <- NULL
+  dep <- lapply(prep$fit_st, function(st) data.frame(date = prep$series[[st]]$date, dep = prep$dep[[st]]))
+  names(dep) <- prep$fit_st
+  ref <- r$te_flag_reference(dep, pool)
+  expect_gt(nrow(ref), 1)
+  expect_identical(ours, ref)
+  # a station's spread leaves out every change that touches a day beside a gap
+  ed <- wet_fill_edges(prep)
+  d1 <- prep$dep[["08AA001"]]
+  day <- prep$series[["08AA001"]]$date
+  ch <- c(NA, diff(d1))
+  touch <- day %in% ed$edges$date[ed$edges$station_number == "08AA001"]
+  keep <- !is.na(ch) & !touch & !c(FALSE, touch[-length(touch)])
+  expect_equal(ed$spread[["08AA001"]], stats::mad(ch[keep]))
+  expect_false(isTRUE(all.equal(ed$spread[["08AA001"]], stats::mad(ch[!is.na(ch)]))))
+})
+
+test_that("screen = FALSE never screens and returns no screened attribute", {
+  s <- screen_pool()
+  t1 <- bump(s$temp, "08AA001", "2019-08-01", 5)
+  t1 <- t1[!hide(t1, "08AA001", "2019-08-02", "2019-08-20"), ]
+  local_mocked_bindings(wet_fill_screen = function(...) stop("the screen ran"))
+  f <- wet_temp_fill(t1, s$air, screen = FALSE)
+  expect_null(attr(f, "screened"))
+  expect_false(f$filled[f$station_number == "08AA001" & f$date == as.Date("2019-08-01")])
+  expect_error(wet_temp_fill(t1, s$air), "the screen ran")
+  expect_error(wet_temp_fill(t1, s$air, screen = NA), "TRUE or FALSE")
+})
+
+test_that("from and to change no fit with a day screened", {
+  s <- screen_pool()
+  t1 <- bump(s$temp, "08AA001", "2019-08-01", 5)
+  t1 <- t1[!hide(t1, "08AA001", "2019-08-02", "2019-08-20"), ]
+  all <- wet_temp_fill(t1, s$air)
+  one <- wet_temp_fill(t1, s$air, from = "2019-03-01", to = "2019-11-30")
+  expect_equal(attr(one, "fit"), attr(all, "fit"))
+  expect_equal(attr(one, "screened"), attr(all, "screened"))
+})
