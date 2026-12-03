@@ -546,8 +546,8 @@ the plan files it as its own issue. Waits on PCIC's answer, and on move 24, so o
 **Touches:** `scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`, `research/pcic_scenarios.md`, `research/pcic_hydrology.md`
 
 Gate: under rule 5's fail, the choice in the Fraser returns to the owner with both generations' scores. `scripts/scenario_basis.R`
-reads only the observed and routed columns of `inst/vignette-data/monthly_values.rds`, which move 28's rebuild of that bundle
-leaves as they are, so it does not wait on move 28.
+reads only the gauge table of `inst/vignette-data/monthly_values.rds` (segment, area, observed and routed flow), none of
+which move 28's rebuild of that bundle changes, so it does not wait on move 28.
 
 ### 28. The term check under the current PCIC fetch
 
@@ -606,8 +606,8 @@ the pooled test, `scripts/wb_validate.R`, the daily shape, the outputs, the segm
 three descriptions the publish guards, the runoff map and the article bundles). #44 closes when it lands. The publish guard
 (`scripts/discharge_publish.R`) refuses a BUILD when any file under `R/` or `scripts/` outside the exclusions in
 `scripts/discharge_publish_own.R` has changed since the segment tables' commit. The rerun of every segment table here clears
-that, but a move that merges between the tables and the BUILD and edits such a file (moves 20, 26 and 31 do) means the
-tables are rebuilt again. Move 29 reads the fit this replaces and waits on it.
+that, but any move that merges between the tables and the BUILD and adds or edits such a file (moves 20, 26, 31 and 32
+each would) means the tables are rebuilt again. Move 29 reads the fit this replaces and waits on it.
 Moves 31 and 32 read only trait layers of the province run, which are not zone layers, so they do not wait; once this has
 merged they run on its run. Waits on move 12, which rewrites the water balance research
 file whose figures this refit changes.

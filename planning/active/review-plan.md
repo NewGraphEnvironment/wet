@@ -13,7 +13,7 @@ A Plan agent read the report, the draft backlog and the six bodies against the i
 
 ## Ordering
 
-- **O1, move 29 reads the fit move 28 replaces.** Confirmed (`scripts/runoff_products_compare.R` reads `cv_aet-cfu.rds` and `monthly_values.rds`). Folded: move 29 waits on 28; batch 27 says `scripts/scenario_basis.R` does not wait on move 28 (corrected at code-check round 2: it reads only the observed and routed columns of `monthly_values.rds`, not the fit).
+- **O1, move 29 reads the fit move 28 replaces.** Confirmed (`scripts/runoff_products_compare.R` reads `cv_aet-cfu.rds` and `monthly_values.rds`). Folded: move 29 waits on 28; batch 27 says `scripts/scenario_basis.R` does not wait on move 28 (corrected at code-check rounds 2 and 3: it reads only the gauge table of `monthly_values.rds` (segment, area, observed and routed flow), not the fit).
 - **O2, batch 37's thin Touches.** Folded in words: the reader, catalog and loader changes and the report named at the plan gate; whether the station recipe becomes a shared function (a clash with move 31) is in its gate. No wait added: the clash exists only if the plan chooses to edit the recipe.
 - **O3, #224 may reach `R/wet_station_daily.R`.** Folded: batch 22 files any such defect as its own issue.
 - **O4, moves 31 and 32 read the province run move 28 replaces.** Folded as a sentence in batches 32, 36 and 37.
