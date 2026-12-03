@@ -23,7 +23,7 @@ Measured (read, not assumed):
 - [x] Count body prose with the `wordcount` chunk's logic before and after the two edits (759 before; the review measured 805 for the first draft). Trim wording to stay at 800; raise `cap` only if trimming cannot, to the measured count rounded up, saying so in the commit message. CLAUDE.md names no cap for this article, so nothing else moves.
 - [x] Respect the article's conventions: no issue pointers or dated words in prose, no footnotes; the article says "window", "migration window" and "spawning window" and the new text uses none of them (the "chinook salmon life history timing window" rule is the comparison article's).
 - [x] Render `vignettes/short-record-flow.Rmd` (`pkgload::load_all()` then `rmarkdown::render()` to a scratch `output_dir`, which the review showed works here; the bundle is unchanged; `git status` clean of strays before the commit); the chunk's `message("body prose: N words")` and every `stopifnot` pass. Strip the HTML to text before and after and diff the rendered text (not the `.Rmd`): only the two edited passages differ.
-- [ ] `/code-check branch`, then `/planning-archive` and `/gh-pr-push` (PR body `Closes #268` and `Closes #248`, outside any code span).
+- [x] `/code-check branch`, then `/planning-archive` and `/gh-pr-push` (PR body `Closes #268` and `Closes #248`, outside any code span).
 
 ## Owed at the end (reported, done after merge)
 
@@ -33,8 +33,8 @@ Measured (read, not assumed):
 
 - [x] Article renders; `wordcount` chunk passes at the stated cap (799 of 800, cap unchanged)
 - [x] Text diff of the rendered article shows only the two intended passages
-- [ ] `/code-check` clean
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (3 rounds, clean)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification: render the article before and after and diff the stripped text; read the opening of the section and the borrowing bullet as a reader who has not seen the comparison article: the test is stated before any score, and the two Maxan numbers are labelled as pattern, not level, on five years.
