@@ -8,6 +8,6 @@ Body prose 759 words before, 799 after, against the unchanged cap of 800 (the `w
 
 ## Owed
 
-- 
+- Tick move 30's box and its batch 34 line in `planning/backlog.md` (`- [ ] Carried by move 30, #268`) at the merge, as the move order's bookkeeping.
 
 Closed by: the pull request for branch 268-backlog-move-30-the-maxan-article-s-test
