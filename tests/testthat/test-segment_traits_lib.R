@@ -267,6 +267,7 @@ test_that("trait_caches() takes the cache paths and keys from the scripts that o
   key <- substr(wet:::wet_md5_text(paste(k$q_glacier, 10L, "1234", sep = "|")), 1, 10)
   expect_identical(k$gl_key, key)
   expect_match(k$q_lake, "fwa_manmade_waterbodies_poly")
+  expect_identical(k$routed_own_line_sql, "(s.blue_line_key = s.watershed_key AND s.wscode_ltree = w.wscode_ltree)")
   expect_false(dir.exists(file.path(root, "wb_small_basin")))
 })
 
@@ -324,4 +325,45 @@ test_that("a written part reads back as the frame, typed, and the same frame wri
   e$trait_part_write(y, root, "TEST")
   expect_identical(unname(tools::md5sum(p1)), m1)
   expect_error(e$trait_part_write(y, root, "OTHR"))
+})
+
+test_that("the upload guard's file list is what the build runs and reads", {
+  e <- trait_lib()
+  d <- testthat::test_path("..", "..")
+  scripts <- c("scripts/segment_traits.R", "scripts/segment_traits_lib.R")
+  sourced <- unique(unlist(lapply(scripts, function(f) {
+    l <- readLines(file.path(d, f))
+    sub('^.*source\\("([^"]+)"\\).*$', "\\1", grep('^[^#]*source\\("scripts/', l, value = TRUE))
+  })))
+  taken <- file.path("scripts", names(e$trait_taken))
+  ns <- asNamespace("wet")
+  fns <- Filter(function(n) is.function(get(n, ns)), ls(ns, all.names = TRUE))
+  # wet functions the running scripts call, and those the taken assignments call
+  run_code <- lapply(unique(c(scripts, sourced)), function(f) parse(file.path(d, f), keep.source = TRUE))
+  taken_code <- unlist(lapply(names(e$trait_taken), function(f) {
+    ex <- parse(file.path(d, "scripts", f), keep.source = FALSE)
+    Filter(function(x) is.call(x) && identical(x[[1]], as.name("<-")) && is.name(x[[2]]) &&
+             as.character(x[[2]]) %in% e$trait_taken[[f]], as.list(ex))
+  }))
+  names_in <- function(x) {
+    if (is.expression(x)) {
+      pd <- getParseData(x)
+      return(pd$text[pd$token %in% c("SYMBOL_FUNCTION_CALL", "SYMBOL")])
+    }
+    all.names(x)
+  }
+  called <- unique(intersect(c(unlist(lapply(run_code, names_in)), unlist(lapply(taken_code, all.names))), fns))
+  seen <- character()
+  while (length(called <- setdiff(called, seen))) {
+    seen <- c(seen, called)
+    called <- unique(unlist(lapply(called, function(n) intersect(all.names(body(get(n, ns))), fns))))
+  }
+  files <- unique(vapply(seen, function(n) {
+    sf <- utils::getSrcFilename(get(n, ns), full.names = FALSE)
+    if (length(sf)) file.path("R", sf) else NA_character_
+  }, ""))
+  files <- files[!is.na(files)]
+  derived <- sort(unique(c(scripts, sourced, taken, files,
+                           if ("wet_receipt_write" %in% seen) "inst/receipt/catchment_fwa_v1.yaml")))
+  expect_setequal(e$trait_code_files, derived)
 })

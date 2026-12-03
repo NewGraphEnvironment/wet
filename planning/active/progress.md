@@ -75,3 +75,9 @@ mandate; the merge stays with me.
 - wet#274 filed for the loader (no time column), placed nowhere in the backlog; here only a test that `wet_db_load()` refuses the tree before fetching
 - `inst/receipt/catchment_fwa_v1.yaml` (parsed by `crate::crt_receipt_keys()`); `trait_conform()`, `trait_part_write()`, `trait_part_key()`, `trait_arrow_types` in the library
 - `R/wet_segment_traits.R`: the reader and `wet_traits_example()`, which lays out the bundled `inst/extdata/traits_example.csv` (from `data-raw/traits_example_data.R`, through `trait_conform()`) as a tree in a temporary directory; tests 81 (library) and 28 (reader) pass, none skipped; `_pkgdown.yml` entry, `check_pkgdown()` clean
+
+## Phase 3, 2026-12-03
+
+- crate review round 1 (`review-crate-r1.md`): six findings, all folded at crate 41d06d6 (the coverage mask is the water balance's, stopping at the BC border; which means are normals; partial rows' means NA at coverage 0; own at 95 %; the snow cap; the registry row held to the YAML's order), and the same wording in wet's reader and library
+- `scripts/segment_traits.R`: BUILD and PUBLISH on `scripts/air_publish.R`'s pattern; the manifest written as `manifest.pending.json` and moved into place only when no report line fails; checks read the parts back; the own-line rule taken from `scripts/pcic_routed_lib.R` by `tb_take()` (`trait_taken`)
+- `trait_code_files`, held by a test that derives it from the scripts' calls, the sourced scripts and the `tb_take()` files and assignments; the test found three files the first list lacked

@@ -148,19 +148,50 @@ trait_rows <- function(seg, poly) {
   x
 }
 
-# ---- the caches: taken from the scripts that own them -------------------------------------------
+# ---- definitions taken from the scripts that own them ---------------------------------------------
 # The glacier query, its table check and cache key from scripts/wb_small_basin.R, the lake
-# query's from scripts/temp_baseline_traits.R, evaluated with conn and their directories preset
-# under `root` (the data root). Runs the two table-check queries; never the intersections.
+# query's from scripts/temp_baseline_traits.R, and the own-line rule from
+# scripts/pcic_routed_lib.R, each evaluated by tb_take() (not copied).
+trait_taken <- list(
+  "wb_small_basin.R" = c("q_glacier", "gl_table", "gl_key", "f_gl"),
+  "temp_baseline_traits.R" = c("q_lake", "lk_table", "lk_key", "f_lk"),
+  "pcic_routed_lib.R" = "routed_own_line_sql"
+)
+
+# The cache paths and keys, with conn and their directories preset under `root` (the data
+# root), and the own-line rule. Runs the two table-check queries; never the intersections.
 trait_caches <- function(conn, root, scripts = "scripts") {
   e <- new.env()
   e$conn <- conn
   e$gl_dir <- file.path(root, "wb_small_basin")
   e$out_dir <- file.path(root, "temp_baseline")
-  tb_take(file.path(scripts, "wb_small_basin.R"), c("q_glacier", "gl_table", "gl_key", "f_gl"), e)
-  tb_take(file.path(scripts, "temp_baseline_traits.R"), c("q_lake", "lk_table", "lk_key", "f_lk"), e)
+  for (f in names(trait_taken)) tb_take(file.path(scripts, f), trait_taken[[f]], e)
   e
 }
+
+# The one complete province run under `wb_root` (<data root>/wb), as wb_key_dir() finds it
+# under data/wb.
+trait_run_dir <- function(wb_root) {
+  keys <- list.dirs(wb_root, recursive = FALSE, full.names = TRUE)
+  keys <- keys[file.exists(file.path(keys, "upstream", "_complete"))]
+  if (length(keys) != 1L) {
+    stop("expected one complete province run under ", wb_root, ", found ", length(keys), call. = FALSE)
+  }
+  keys
+}
+
+# The files whose change since the build's commit stales a built tree: what the build and its
+# checks run, the scripts tb_take() reads from, and the receipt declaration.
+# tests/testthat/test-segment_traits_lib.R derives the same list from the calls the scripts
+# make, so a new dependency fails that test rather than passing the upload's guard.
+trait_code_files <- c(
+  "scripts/segment_traits.R", "scripts/segment_traits_lib.R", "scripts/temp_baseline_lib.R",
+  "scripts/wb_small_basin.R", "scripts/temp_baseline_traits.R", "scripts/pcic_routed_lib.R",
+  "R/wet_catalog.R", "R/wet_climr_normals.R", "R/wet_cv_folds.R", "R/wet_db_load.R", "R/wet_segment_monthly.R",
+  "R/wet_segment_traits.R", "R/wet_upstream_sums.R", "R/wet_ws_fetch.R",
+  "R/wet_donor_mean.R", "R/wet_temp_fill.R",  # called by scripts/temp_baseline_lib.R, which the build sources whole
+  "inst/receipt/catchment_fwa_v1.yaml"
+)
 
 # ---- the checks: each returns compared, differing, the largest difference ------------------------
 trait_check_line <- function(name, x) {
@@ -256,6 +287,24 @@ trait_orphans <- function(cache, col, ids) {
   w <- cache[cache[[col]] > 0, ]
   list(compared = nrow(w), differing = as.integer(sum(!w$watershed_feature_id %in% ids)))
 }
+
+# ---- the source's description and citation, for the manifest ----------------------------------------
+trait_source_description <- paste(
+  "Eight catchment traits for each BC Freshwater Atlas stream segment, read at the fundamental watershed",
+  "polygon the Freshwater Atlas's stream-to-watershed lookup gives it, over everything upstream of that",
+  "polygon's outlet: upstream means of elevation (Copernicus GLO-90 DEM), BC Albers easting and northing,",
+  "and the 1981-2010 ERA5-Land 50 % snowmelt day and peak snow water equivalent, over the part of the",
+  "upstream area on wet's water balance analysis mask; log10 of the upstream area; and Freshwater Atlas",
+  "glacier and lake and reservoir area as shares of it. The recipe is the one wet's whole-station temperature",
+  "baseline uses at its stations, and the build holds the traits equal to that baseline's at every one.",
+  "Each segment's midpoint is the point a prediction is made at."
+)
+trait_source_citation <- paste(
+  "Province of British Columbia. Freshwater Atlas (fwapg, Simon Norris). European Space Agency (2021),",
+  "Copernicus Global Digital Elevation Model GLO-90, https://doi.org/10.5270/ESA-c5d3d65. Munoz-Sabater,",
+  "J., et al. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for land applications. Earth",
+  "System Science Data, 13, 4349-4383, https://doi.org/10.5194/essd-13-4349-2021 (CC BY 4.0)."
+)
 
 # ---- the stored shape ------------------------------------------------------------------------------
 # Each column's parquet type: the crate schema says integer, string, double.
