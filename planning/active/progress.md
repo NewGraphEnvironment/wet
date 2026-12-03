@@ -61,3 +61,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-03 (resumed on m1, worktree wet-270)
+
+- Merged origin/main (v0.7.3; no plan file changed beyond the release bump, a CLAUDE.md sync and backlog ticks: the plan stands)
+- #270's body holds the owner's answers, all seven (a); recorded under "Decided at the gate"; member check `FREE #249`
+- `scripts/segment_traits_lib.R`: `trait_ws()`, `trait_status()`, `trait_rows()`, `trait_own_line()`, `trait_caches()`, `trait_tol` / `trait_equal()`, the checks (`trait_check_frame()`, `trait_check_pairwise()`, `trait_check_status()`, `trait_orphans()`); `tests/testthat/test-segment_traits_lib.R` on a made-up twelve-polygon basin with one irregular polygon, expected sums from the brute-force oracle; each check shown red on a mutated copy
+- Traced on the fixture: an irregular polygon (W 100.600000, L 100.300000) is upstream, under FWA_Upstream, only of the basin's outlet and itself, not of either branch it names

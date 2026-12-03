@@ -1,0 +1,270 @@
+# scripts/segment_traits_lib.R (#249, move 32): the eight catchment traits for every polygon of a
+# basin, each segment's status and the checks that do not pass through the code that made the
+# traits, on a made-up basin. scripts/ is not shipped to R CMD check, so these run under
+# devtools::test() only. Expected upstream sums come from the brute-force oracle in
+# helper-fwa-upstream.R, never from trait_ws().
+
+trait_lib <- function() {
+  d <- testthat::test_path("..", "..", "scripts")
+  testthat::skip_if_not(dir.exists(d), "scripts/ is not in the installed package")
+  e <- new.env()
+  sys.source(file.path(d, "temp_baseline_lib.R"), envir = e)
+  sys.source(file.path(d, "segment_traits_lib.R"), envir = e)
+  e
+}
+
+# A basin of twelve polygons: a main stem (100) with three tributaries, two of them with their
+# own tributary, and one irregular polygon (12: local code 100.300000, not under its watershed
+# code 100.600000). Glacier on some, lakes on others, polygon 9 with neither upstream, polygon 7
+# partly outside BC, polygon 11 with no covered area upstream (its means NA).
+fixture_basin <- function() {
+  ws <- data.frame(
+    watershed_feature_id = 1:12,
+    wscode = c("100", "100", "100", "100.300000", "100.300000", "100.300000.500000", "100.600000",
+               "100.600000", "100.600000.400000", "100", "100.800000", "100.600000"),
+    localcode = c("100", "100.300000", "100.600000", "100.300000", "100.300000.500000", "100.300000.500000",
+                  "100.600000", "100.600000.400000", "100.600000.400000", "100.800000", "100.800000",
+                  "100.300000"),
+    area_m2 = c(5e6, 4e6, 3e6, 2e6, 2.5e6, 1e6, 3.5e6, 1.5e6, 0.75e6, 2e6, 1.25e6, 0.5e6)
+  )
+  b <- brute_upstream(ws, "area_m2")
+  up <- ws
+  up$upstream_area_m2 <- b$sums
+  up$elev <- seq(500, 1600, by = 100)
+  up$e_km <- seq(1000, 1011)
+  up$n_km <- seq(600, 611)
+  up$snowmelt_doy_50 <- seq(120, 175, by = 5)
+  up$swe_max <- seq(50, 600, by = 50)
+  up$bc_fraction <- c(rep(1, 6), 0.9, rep(1, 5))
+  up$coverage <- 1
+  up[11, c("elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max")] <- NA
+  up$coverage[11] <- 0
+  gl <- data.frame(watershed_feature_id = c(6L, 9L, 11L, 12L, 4L), glacier_m2 = c(4e5, 0, 2e5, 1e5, 0))
+  lk <- data.frame(watershed_feature_id = c(2L, 5L, 8L, 12L), lake_m2 = c(3e5, 1e5, 2.5e5, 5e4))
+  gl <- cbind(gl, ws[match(gl$watershed_feature_id, ws$watershed_feature_id), c("wscode", "localcode")])
+  lk <- cbind(lk, ws[match(lk$watershed_feature_id, ws$watershed_feature_id), c("wscode", "localcode")])
+  list(ws = ws, up = up, pairs = b$pairs, gl = gl, lk = lk)
+}
+
+# Segments: on their polygon's own line, a side channel (another blue line), a connector in
+# another stream's polygon (another code), and one with no lookup row.
+fixture_segments <- function(fx) {
+  data.frame(
+    linear_feature_id = c(101L, 102L, 103L, 104L, 105L, 106L, 107L, 108L),
+    watershed_group_code = "TEST",
+    watershed_feature_id = c(1L, 6L, 7L, 11L, 3L, 9L, 9L, NA),
+    blue_line_key = c(1L, 6L, 7L, 11L, 99L, 9L, 9L, 8L),
+    watershed_key = c(1L, 6L, 7L, 11L, 3L, 9L, 9L, 8L),
+    wscode = c("100", "100.300000.500000", "100.600000", "100.800000", "100", "100.600000.400000",
+               "100.600000", "100.600000"),
+    point_x = -120 - (1:8) / 100, point_y = 50 + (1:8) / 100
+  )
+}
+
+fixture_rows <- function(e, fx) {
+  poly <- e$trait_ws(fx$up, fx$gl, fx$lk, fx$pairs)
+  seg <- fixture_segments(fx)
+  seg$own_line <- e$trait_own_line(seg$blue_line_key, seg$watershed_key, seg$wscode,
+                                   poly$wscode[match(seg$watershed_feature_id, poly$watershed_feature_id)])
+  e$trait_rows(seg, poly)
+}
+
+test_that("the library's trait names are the baseline's, in its order", {
+  e <- trait_lib()
+  expect_identical(e$trait_names, e$tb_traits)
+  expect_identical(e$trait_cols, c("linear_feature_id", "watershed_group_code", "watershed_feature_id",
+                                   "trait_status", "point_x", "point_y", e$tb_traits, "bc_fraction",
+                                   "coverage"))
+})
+
+test_that("trait_ws() gives cover from the oracle's upstream sums, irregular polygons included", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  poly <- e$trait_ws(fx$up, fx$gl, fx$lk, fx$pairs)
+  expect_identical(poly$watershed_feature_id, fx$up$watershed_feature_id)
+  g <- fx$ws
+  g$glacier_m2 <- 0
+  g$glacier_m2[match(fx$gl$watershed_feature_id, g$watershed_feature_id)] <- fx$gl$glacier_m2
+  g$lake_m2 <- 0
+  g$lake_m2[match(fx$lk$watershed_feature_id, g$watershed_feature_id)] <- fx$lk$lake_m2
+  expect_equal(poly$glacier, brute_upstream(g, "glacier_m2")$sums / fx$up$upstream_area_m2, tolerance = 1e-12)
+  expect_equal(poly$lake_cover, brute_upstream(g, "lake_m2")$sums / fx$up$upstream_area_m2, tolerance = 1e-12)
+  # the irregular polygon is counted where FWA_Upstream counts it: at the outlet, not under either branch
+  expect_equal(poly$glacier[1], sum(fx$gl$glacier_m2) / fx$up$upstream_area_m2[1], tolerance = 1e-12)
+  expect_identical(poly$glacier[poly$watershed_feature_id == 7L], 0)
+  expect_identical(poly$glacier[poly$watershed_feature_id == 9L], 0)
+  expect_identical(poly$log_area, log10(fx$up$upstream_area_m2 / 1e6))
+  for (k in c("elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max", "bc_fraction", "coverage")) {
+    expect_identical(poly[[k]], fx$up[[k]])
+  }
+  expect_identical(names(poly), c("watershed_feature_id", "wscode", "localcode", "upstream_area_m2",
+                                  e$trait_names, "bc_fraction", "coverage"))
+})
+
+test_that("trait_ws() refuses a cache row whose codes are not its polygon's, and pairs from elsewhere", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  bad <- fx$gl
+  bad$wscode[1] <- "100.900000"
+  expect_error(e$trait_ws(fx$up, bad, fx$lk, fx$pairs), "codes")
+  expect_error(e$trait_ws(fx$up, fx$gl, fx$lk, fx$pairs[0, ]), "irregular")
+  dup <- fx$up[c(1, 1:12), ]
+  expect_error(e$trait_ws(dup, fx$gl, fx$lk, fx$pairs), "unique")
+})
+
+test_that("trait_status() takes the first rule a row meets, and nulls only where it says", {
+  e <- trait_lib()
+  x <- data.frame(watershed_feature_id = c(NA, 1, 1, 1, 1, 1), own_line = c(NA, FALSE, TRUE, TRUE, TRUE, FALSE),
+                  bc_fraction = c(NA, 0.5, 0.9, 1, 1, 1), coverage = c(NA, 1, 1, 1, 1, 1))
+  for (k in e$trait_names) x[[k]] <- c(NA, NaN, 1, Inf, 1, 1)
+  # row 2 is off its line, partial and has a NaN: off its line comes first
+  expect_identical(e$trait_status(x), c("no_watershed", "other_line", "partial", "no_value", "own", "other_line"))
+  expect_identical(e$trait_statuses, c("no_watershed", "other_line", "partial", "no_value", "own"))
+  # a coverage under the bar is partial too, and an NA share is never read as inside
+  y <- x[5, ]
+  y$coverage <- 0.94
+  expect_identical(e$trait_status(y), "partial")
+  y$coverage <- NA
+  expect_identical(e$trait_status(y), "partial")
+})
+
+test_that("trait_rows() joins segments to their polygon's traits and nulls the segments with none", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  r <- fixture_rows(e, fx)
+  expect_identical(names(r), e$trait_cols)
+  expect_identical(r$linear_feature_id, sort(fixture_segments(fx)$linear_feature_id))
+  # 104's polygon has no covered area upstream: partial comes before no_value
+  expect_identical(r$trait_status, c("own", "own", "partial", "partial", "other_line", "own", "other_line",
+                                     "no_watershed"))
+  nw <- r$trait_status == "no_watershed"
+  expect_true(all(is.na(as.matrix(r[nw, c("watershed_feature_id", e$trait_names, "bc_fraction", "coverage")]))))
+  # an other_line row keeps the traits of the polygon it reads
+  expect_identical(r$elev[r$linear_feature_id == 105L], 700)
+})
+
+test_that("trait_tol is equality at zero and a relative bar otherwise", {
+  e <- trait_lib()
+  expect_true(e$trait_equal(0, 0, "cover"))
+  expect_false(e$trait_equal(0, 1e-300, "cover"))
+  expect_true(e$trait_equal(0.25, 0.25 * (1 + 1e-10), "cover"))
+  expect_false(e$trait_equal(0.25, 0.25 * (1 + 1e-8), "cover"))
+  expect_true(e$trait_equal(2.5, 2.5 + 1e-13, "log_area"))
+  expect_false(e$trait_equal(2.5, 2.5 + 1e-10, "log_area"))
+  expect_true(e$trait_equal(700, 700, "mean"))
+  expect_false(e$trait_equal(700, 700 + 1e-12, "mean"))
+  expect_false(e$trait_equal(NA, 1, "mean"))
+  expect_true(e$trait_equal(NA_real_, NA_real_, "mean"))
+})
+
+# A frame on the fixture: two stations whose traits are computed as the frame script computes
+# them (the pairwise sum over the cache), one of them with no glacier upstream.
+fixture_frame <- function(e, fx) {
+  poly <- fx$up
+  st <- poly[poly$watershed_feature_id %in% c(1L, 9L), ]
+  cover <- function(w, col) {
+    w <- w[w[[col]] > 0, ]
+    vapply(seq_len(nrow(st)), function(i) {
+      sum(w[[col]][wet:::wet_fwa_upstream(st$wscode[i], st$localcode[i], w$wscode, w$localcode)])
+    }, numeric(1)) / st$upstream_area_m2
+  }
+  st$log_area <- log10(st$upstream_area_m2 / 1e6)
+  st$glacier <- cover(fx$gl, "glacier_m2")
+  st$lake_cover <- cover(fx$lk, "lake_m2")
+  st$linear_feature_id <- c(101L, 106L)
+  st$station_number <- c("00AA001", "00AA002")
+  st
+}
+
+test_that("trait_check_frame() passes on the recipe and fails on a moved trait, a zero pair included", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  r <- fixture_rows(e, fx)
+  st <- fixture_frame(e, fx)
+  expect_identical(st$glacier[2], 0)
+  ok <- e$trait_check_frame(st, r)
+  expect_identical(ok$differing, 0L)
+  expect_identical(ok$compared, 2L * 9L)
+  r2 <- r
+  r2$lake_cover[r2$linear_feature_id == 101L] <- r2$lake_cover[r2$linear_feature_id == 101L] * (1 + 1e-6)
+  expect_identical(e$trait_check_frame(st, r2)$differing, 1L)
+  r3 <- r
+  r3$glacier[r3$linear_feature_id == 106L] <- 1e-12
+  expect_identical(e$trait_check_frame(st, r3)$differing, 1L)
+  r4 <- r
+  r4$watershed_feature_id[r4$linear_feature_id == 106L] <- 8L
+  expect_identical(e$trait_check_frame(st, r4)$differing, 1L)
+  r5 <- r[r$linear_feature_id != 101L, ]
+  expect_identical(e$trait_check_frame(st, r5)$differing, 9L)
+})
+
+test_that("trait_check_pairwise() holds the range sums to the pairwise sum, and fails without the irregular pairs", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  poly <- e$trait_ws(fx$up, fx$gl, fx$lk, fx$pairs)
+  ok <- e$trait_check_pairwise(poly, fx$gl, fx$lk, fx$pairs, n = 5)
+  expect_identical(ok$differing, 0L)
+  # every polygon with an irregular polygon upstream other than itself is in the sample
+  irr_a <- unique(fx$pairs$watershed_feature_id[fx$pairs$watershed_feature_id != fx$pairs$id_up])
+  expect_true(all(irr_a %in% ok$ids))
+  # traits made without the irregular pairs: polygon 12's glacier and lake drop out of 1
+  bad <- suppressWarnings(e$trait_ws(fx$up, fx$gl, fx$lk, NULL))
+  expect_gt(e$trait_check_pairwise(bad, fx$gl, fx$lk, fx$pairs, n = 5)$differing, 0L)
+  # the sample is seeded: the same ids twice
+  expect_identical(e$trait_check_pairwise(poly, fx$gl, fx$lk, fx$pairs, n = 5)$ids, ok$ids)
+})
+
+test_that("trait_check_status() recomputes each status from columns fetched apart and fails on a swap", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  r <- fixture_rows(e, fx)
+  seg <- fixture_segments(fx)
+  apart <- data.frame(linear_feature_id = seg$linear_feature_id, lut_watershed_feature_id = seg$watershed_feature_id,
+                      blue_line_key = seg$blue_line_key, watershed_key = seg$watershed_key, wscode = seg$wscode)
+  codes <- fx$up[c("watershed_feature_id", "wscode")]
+  ok <- e$trait_check_status(r, apart, codes)
+  expect_identical(ok$compared, nrow(r))
+  expect_identical(ok$differing, 0L)
+  r2 <- r
+  r2$trait_status[r2$linear_feature_id == 101L] <- "other_line"
+  expect_identical(e$trait_check_status(r2, apart, codes)$differing, 1L)
+  r3 <- r
+  r3$trait_status[r3$linear_feature_id == 105L] <- "own"
+  expect_identical(e$trait_check_status(r3, apart, codes)$differing, 1L)
+  r4 <- r
+  r4$watershed_feature_id[r4$linear_feature_id == 102L] <- 5L
+  expect_identical(e$trait_check_status(r4, apart, codes)$differing, 1L)
+  expect_identical(e$trait_check_status(r[-1, ], apart, codes)$differing, 1L)
+})
+
+test_that("trait_orphans() counts cache area on polygons in no basin of the run", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  expect_identical(e$trait_orphans(fx$gl, "glacier_m2", fx$up$watershed_feature_id)$differing, 0L)
+  extra <- rbind(fx$gl, data.frame(watershed_feature_id = 99L, glacier_m2 = 1, wscode = "200", localcode = "200"))
+  expect_identical(e$trait_orphans(extra, "glacier_m2", fx$up$watershed_feature_id)$differing, 1L)
+  zero <- rbind(fx$gl, data.frame(watershed_feature_id = 99L, glacier_m2 = 0, wscode = "200", localcode = "200"))
+  expect_identical(e$trait_orphans(zero, "glacier_m2", fx$up$watershed_feature_id)$differing, 0L)
+})
+
+test_that("trait_caches() takes the cache paths and keys from the scripts that own them, under the root", {
+  e <- trait_lib()
+  root <- withr::local_tempdir()
+  testthat::local_mocked_bindings(
+    dbGetQuery = function(conn, statement, ...) {
+      if (grepl("fwa_glaciers_poly", statement) && !grepl("JOIN", statement)) {
+        return(data.frame(n = 10L, m2 = 1234.4))
+      }
+      data.frame(tbl = c("fwa_lakes_poly", "fwa_manmade_waterbodies_poly"), n = c(5L, 2L), m2 = c(10.2, 3.7))
+    },
+    .package = "DBI"
+  )
+  k <- e$trait_caches(conn = NULL, root = root, scripts = testthat::test_path("..", "..", "scripts"))
+  expect_identical(dirname(k$f_gl), file.path(root, "wb_small_basin"))
+  expect_identical(dirname(k$f_lk), file.path(root, "temp_baseline"))
+  expect_identical(k$f_gl, file.path(root, "wb_small_basin", sprintf("glacier_ws_%s.rds", k$gl_key)))
+  key <- substr(wet:::wet_md5_text(paste(k$q_glacier, 10L, "1234", sep = "|")), 1, 10)
+  expect_identical(k$gl_key, key)
+  expect_match(k$q_lake, "fwa_manmade_waterbodies_poly")
+  expect_false(dir.exists(file.path(root, "wb_small_basin")))
+})
