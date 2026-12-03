@@ -1,5 +1,18 @@
 # Changelog
 
+## wet 0.7.3
+
+- No change to the package’s functions. The Maxan Creek article
+  (`vignettes/short-record-flow.Rmd`) now opens its section on how five
+  summers can say anything with the test both routes were put through:
+  years of a gauge’s record are hidden, predicted from other gauges and
+  compared with what the gauge measured. It also says that its scores,
+  the medians over the left-out gauges and the 0.92 and 0.59 on Maxan’s
+  own five summers alike, compare the year-to-year pattern of
+  departures, each series centred on its own mean, not the level of flow
+  ([\#268](https://github.com/NewGraphEnvironment/wet/issues/268),
+  [\#248](https://github.com/NewGraphEnvironment/wet/issues/248)).
+
 ## wet 0.7.2
 
 - No change to the package’s functions. The water balance’s two
