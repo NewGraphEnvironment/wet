@@ -134,7 +134,7 @@ Every answer is the recommended option, so the draft stands as parked.
 
 - [x] Step 8 on this branch, never main: `prwaits` and `unwait`, commit "Backlog pass: 5 moves, 6 batches, 0 closures"
 - [x] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #255` outside any code span
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #255` outside any code span
 
 ## What the Plan review changed
 
@@ -147,4 +147,4 @@ See `planning/active/review-plan.md`: #76 back to Singles (the owner's 2026-10-2
 - [x] Every open move ticks cleanly on a copy (step 7)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion

@@ -1,0 +1,11 @@
+## Outcome
+
+The backlog sweep of 2026-11-28, run as planned work: parked on 2026-12-02 with the report as its plan, answered at the plan gate on 2026-12-03 (all five open decisions as recommended), then built. `planning/backlog.md` again places every open issue: moves 19, 21 and 22 ticked for their merged PRs, batch 29 ticked by hand (PR #250 did #233; #232 waits on the province and is a single), #247 folded into move 20, #261 kept as move 12's one member, and five new moves (28 to 32) with six batches (32 to 37), filed as umbrellas #266 to #270, plus the research issue #265 placed in batch 33. The bodies of #236, #239 and #242 were edited to match, #223 got the edit PR #254 owed, and #189's stranded claim was released. No closures. What the review taught: a backlog's claims about what a move reads, edits or waits on drift when they are copied from another list (the plan report, a file's name, an issue's prose) rather than taken from the code that decides them, and the parser cannot see that drift, because a coupling like the publish guard's is not a shared path.
+
+## Measurement
+
+- Frozen set: 40 open issues, re-listed at the go with no difference; all 40 placed (17 batched in open moves, 6 open umbrellas, 16 singles, #255 on the Verified line).
+- `lanes` over the file: five clashes (12/28, 12/29, 20/23, 20/31, 23/31), each settled in `waits on`; every open move ticks cleanly on a copy; every model cell in the rubric.
+- `/code-check branch`: four rounds. Round 1 found a private repository named in the plan review record. Round 2 found five claims short of the tree (what `scripts/scenario_basis.R` reads, which file is the publish guard and what it compares, the rule #245 is scored under, a gate the Order row widened, and waits on move 28 that the Moves table does not have). Round 3 found two defects inside round 2's own fixes (an incomplete list of moves the guard reaches, a column list missing two columns). Round 4 enumerated all 154 such claims in the added backlog lines and the nine issue bodies, and one was false (#239's pointer to #249 on multi-outlet basins, a misreading of PR #254's owed item). The loop ended on that enumeration (`review-verdict.md`).
+
+Closed by: the pull request for branch 255-backlog-sweep-2026-11-28
