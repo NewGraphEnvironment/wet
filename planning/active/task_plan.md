@@ -71,7 +71,7 @@ No plan gate in this pane: this park was dispatched by a running coordinator, so
 ## Batch 22, Phase 3: #222, describe the edges, then register the rule
 
 - [x] `scripts/temp_edge_screen.R`, rule-free and descriptive: on the archive as read by Phase 1's reader (the pinned cache of Phase 5), every run of 3 or more missing days inside each fitted station's record; for the last observed day before and the first after, the one-day change in departure from open-loop air2stream (t−1 to t, and t to t+1) in the station's own spread, against the same for days not beside a gap; the peers' change on those days; the distribution by station and pool; 08EE012's 24 August 2020 listed with its values. Report `data/checks/temp_edge_screen.txt`, byte-identical on a rerun from its cache. Under decision 1(y), stop here until the owner sets the constants.
-- [ ] Write `scripts/temp_edge_rule.R` from the owner's answers to decisions 1 and 2: the form and constants, the reference flagger, and `te_verdict()`; `tests/testthat/test-temp_edge_rule.R` tests the verdicts on constructed scores and the flagger on constructed series. Commit it alone, its header saying only that it is registered in a commit of its own; that sha goes in `scripts/temp_fill_validate.R` as `rule_commit`.
+- [x] Write `scripts/temp_edge_rule.R` from the owner's answers to decisions 1 and 2: the form and constants, the reference flagger, and `te_verdict()`; `tests/testthat/test-temp_edge_rule.R` tests the verdicts on constructed scores and the flagger on constructed series. Commit it alone, its header saying only that it is registered in a commit of its own; that sha goes in `scripts/temp_fill_validate.R` as `rule_commit`.
 
 ## Batch 22, Phase 4: #222, the screen in `wet_temp_fill()`
 
