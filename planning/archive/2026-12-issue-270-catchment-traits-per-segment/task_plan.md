@@ -94,8 +94,8 @@ Needs open decisions 1 to 4.
 
 - [x] `lintr::lint_package()` compared with `origin/main` per file, linter and line; `devtools::test()`; `devtools::document()`; `pkgdown::check_pkgdown()`; `devtools::check()` (the review: a tarball path over 100 bytes shows only there)
 - [x] `/code-check branch`, at least three rounds, ending on an enumeration of each fact held in two places (the column list in the schema, the library's types, the reader and the example tree; the status set; the tolerance) with what holds each equal
-- [ ] `/planning-archive`, the README carrying `## Measurement` and `## Evidence` (`data/logs/270/segment_traits_*`)
-- [ ] `/gh-pr-push`: the body carries `Closes #270`, `Bump: minor` on its own line, and, by decision 7, that it waits on the owner for anonymous reads on the prefix and the upload, with the one command and what its first line must read
+- [x] `/planning-archive`, the README carrying `## Measurement` and `## Evidence` (`data/logs/270/segment_traits_*`)
+- [x] `/gh-pr-push`: the body carries `Closes #270`, `Bump: minor` on its own line, and, by decision 7, that it waits on the owner for anonymous reads on the prefix and the upload, with the one command and what its first line must read
 
 ## Owed at the end (reported, done after merge)
 
@@ -107,7 +107,7 @@ Needs open decisions 1 to 4.
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
