@@ -212,20 +212,21 @@ orph_lk <- trait_orphans(lk, "lake_m2", poly$watershed_feature_id)
 
 # ---- the segments, one watershed group at a time ---------------------------------------------------
 # One row per segment, its lookup polygon, the own-line rule and the midpoint along the line in BC
-# Albers, then to degrees (the air tree's SQL). Ordered by the key's index, with no other sort or
-# aggregate in the database (its temporary space has run out on one before).
+# Albers, then to degrees by the pinned datum step (trait_point_pipeline). Ordered by the key's
+# index, with no other sort or aggregate in the database (its temporary space has run out on one before).
 q_seg <- sprintf("
   SELECT s.linear_feature_id::double precision AS linear_feature_id, s.watershed_group_code,
          l.watershed_feature_id::double precision AS watershed_feature_id,
          %s AS own_line,
          s.geom IS NULL OR ST_IsEmpty(s.geom) AS empty,
-         ST_X(ST_Transform(ST_LineInterpolatePoint(ST_Force2D(s.geom), 0.5), 4326)) AS point_x,
-         ST_Y(ST_Transform(ST_LineInterpolatePoint(ST_Force2D(s.geom), 0.5), 4326)) AS point_y
+         ST_X(ST_TransformPipeline(ST_LineInterpolatePoint(ST_Force2D(s.geom), 0.5), %s, 4326)) AS point_x,
+         ST_Y(ST_TransformPipeline(ST_LineInterpolatePoint(ST_Force2D(s.geom), 0.5), %s, 4326)) AS point_y
   FROM whse_basemapping.fwa_stream_networks_sp s
   LEFT JOIN whse_basemapping.fwa_streams_watersheds_lut l ON l.linear_feature_id = s.linear_feature_id
   LEFT JOIN whse_basemapping.fwa_watersheds_poly w ON w.watershed_feature_id = l.watershed_feature_id
   WHERE s.watershed_group_code = $1
-  ORDER BY s.linear_feature_id", k$routed_own_line_sql)
+  ORDER BY s.linear_feature_id", k$routed_own_line_sql, DBI::dbQuoteString(conn, trait_point_pipeline),
+  DBI::dbQuoteString(conn, trait_point_pipeline))
 unlink(file.path(root, trait_unit), recursive = TRUE)
 stopifnot(!dir.exists(file.path(root, trait_unit)))
 built <- vector("list", nrow(grp))
@@ -337,7 +338,8 @@ geo <- DBI::dbGetQuery(conn, sprintf(
 DBI::dbDisconnect(conn)
 sfc <- sf::st_as_sfc(structure(geo$wkb, class = "WKB"), crs = 3005)
 if (!all(sf::st_geometry_type(sfc) == "LINESTRING")) stop("a sampled segment is not one line")
-mid <- sf::st_coordinates(sf::st_transform(sf::st_line_sample(sfc, sample = 0.5), 4326))
+mid <- sf::st_coordinates(sf::st_transform(sf::st_line_sample(sfc, sample = 0.5), "EPSG:4326",
+                                            pipeline = trait_point_pipeline))
 stopifnot(nrow(mid) == length(sfc))
 ref <- back[match(geo$linear_feature_id, back$linear_feature_id), c("point_x", "point_y")]
 d_pt <- pmax(abs(mid[, "X"] - ref$point_x), abs(mid[, "Y"] - ref$point_y))
@@ -383,7 +385,7 @@ rep <- c(
   if (tree_same_build) {
     sprintf("main-flow tree no_watershed %s and other_line %s, measured apart %s and %s -> %s",
             cnt(tree_have[[1]]), cnt(tree_have[[2]]), cnt(tree_measured[[1]]), cnt(tree_measured[[2]]),
-            pf(identical(unname(tree_have), unname(tree_measured))))
+            pf(all(tree_have == tree_measured)))
   } else {
     sprintf("main-flow tree holds %s rows, not the 4,510,368 measured apart: no_watershed %s (measured %s), other_line %s (measured %s)",
             cnt(nrow(tree)), cnt(tree_have[[1]]), cnt(tree_measured[[1]]), cnt(tree_have[[2]]), cnt(tree_measured[[2]]))

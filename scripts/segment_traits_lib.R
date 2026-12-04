@@ -15,7 +15,13 @@ trait_url <- sprintf("https://%s.s3.us-west-2.amazonaws.com/%s/manifest.json", t
 trait_scenario <- "historical"
 trait_forcing <- "ERA5-Land"
 trait_source <- "wet_upstream"
-trait_point <- "midpoint along the line, half its length in BC Albers, as WGS 84 degrees"
+trait_point <- "midpoint along the line, half its length in BC Albers, to WGS 84 degrees by EPSG:1188 (no shift)"
+# The datum step from BC Albers to degrees, pinned: left to PROJ, PostGIS applies the US
+# Washington-Oregon HARN grid (when the database image ships it) to points whose area meets that
+# grid's, about 2 % of segments south of 49.46 N, moving them up to 2.3e-5 degrees, and sf, without
+# the grid, does not. EPSG:1188 (NAD83 to WGS 84 (1), no shift) is what both choose elsewhere.
+trait_point_pipeline <- paste("+proj=pipeline +step +inv +proj=aea +lat_0=45 +lon_0=-126 +lat_1=50 +lat_2=58.5",
+                              "+x_0=1000000 +y_0=0 +ellps=GRS80 +step +proj=unitconvert +xy_in=rad +xy_out=deg")
 
 # The traits, under the frame's names and in its order (tb_traits), and the published columns.
 trait_names <- c("elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max", "log_area", "glacier", "lake_cover")
