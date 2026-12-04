@@ -73,7 +73,15 @@ Searched open issues and PRs: crate (catchment, segment_traits), fresh (catchmen
 - Move 28 (#266): Phase 5 under way on its branch.
 - Move 32 (#270): Phase 4 in progress on its branch.
 
+## At the resume, 2026-12-04 UTC
+
+- Main moved after the park: move 20's PR #278 merged (05:17Z), ticking move 20 and batch 22 in `planning/backlog.md` and editing `scripts/temperature_bayesian_alignment_check.R` (the edge screen's row and its two figures from the validation rerun). The draft took main's tick; batch 36 still lists the check, whose figures #276's rescore moves again. Nothing else the plan names moved.
+- Step 5's re-list against the 45 frozen: `GO-CLOSED` #222, #224, #236, #247 (all by PR #278), written under `## Closed and transferred` as closed since the report; `GO-NEW` #279 (filed 04:53Z, link's minimal network), left for the next pass and named on the new `**Verified:**` line; no `GO-MERGED`. Coverage: all 45 placed (#275 exempt).
+- #269's body now holds the owner's answers to move 31's plan gate (2026-12-04): decision 1 (a) cuts move 31 into three PRs, batch 35 on its branch, then #276 and #253 each their own. That agrees with folding #276 into batch 36; batch 36's section now says so in one sentence.
+- The public scan flagged the tracked path `data/checks/air_publish_2025.txt` (class `project_repo`, a `<word>_<year>` pattern): a false positive, reworded as "its build report" so the scan reads clean.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `public_leak_scan`: `project_repo` on `data/checks/air_publish_2025.txt` | A tracked path, not a repo; reworded in words |

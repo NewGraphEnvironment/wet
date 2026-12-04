@@ -80,9 +80,9 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
-- [ ] `/backlog-sweep` step 5: the re-list against the frozen set, each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` applied as that step says (move 20's PR #278 may have merged by then: its members leave batch 22 only as closures, and a ticked move 20 is `/gh-pr-merge`'s, not this pass's); then `planning/backlog.md` written from `planning/active/backlog_draft.md`, with `#9001` left as the stand-in until step 7; the coverage check with `SWEEP_ISSUE=275`
-- [ ] `/backlog-sweep` step 6: copy `planning/active/umbrella_33.md` to `$GD/umbrella_33.md` after the go stamp, `UMBRELLAS=1`; scan `planning/backlog.md`, that draft, and the four body edits above (each written to a scratch file and scanned with `public_leak_scan`)
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
+- [x] `/backlog-sweep` step 5: the re-list against the frozen set, each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` applied as that step says (move 20's PR #278 may have merged by then: its members leave batch 22 only as closures, and a ticked move 20 is `/gh-pr-merge`'s, not this pass's); then `planning/backlog.md` written from `planning/active/backlog_draft.md`, with `#9001` left as the stand-in until step 7; the coverage check with `SWEEP_ISSUE=275`
+- [x] `/backlog-sweep` step 6: copy `planning/active/umbrella_33.md` to `$GD/umbrella_33.md` after the go stamp, `UMBRELLAS=1`; scan `planning/backlog.md`, that draft, and the four body edits above (each written to a scratch file and scanned with `public_leak_scan`)
 
 ## Phase 2: File and edit
 

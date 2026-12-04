@@ -70,19 +70,19 @@ which batch 37's dataset ID meets · #255
 not place (#274, filed by move 32; #276 and #277, filed by move 20) and its comments · each premise read against the
 tree at 7af3553 (#274: `wet_timebase()` in `R/wet_segment_monthly.R` stops on any timebase but `monthly` and `daily`;
 #276: `scripts/temp_baseline_lib.R`'s `tb_code_files` names `R/wet_temp_fill.R` and `scripts/temp_fill_validate.R`,
-which move 20's open pull request (PR #278) edits, and the baseline scripts and `scripts/temp_fill_parity.R` read the
+which move 20's pull request (PR #278) edits, and the baseline scripts and `scripts/temp_fill_parity.R` read the
 October caches by name; #277: the live test in `tests/testthat/test-wet_station_daily.R` reads 08EE013, Buck Creek, not
 08EE004 as its body says, and expects all three sources) · the open moves' branches: move 26's claim names the branch
-of its first pull request, merged on 2026-11-28 (PR #250), and batch 30 has no branch yet; moves 20, 28 and 32 are in
+of its first pull request, merged on 2026-11-28 (PR #250), and batch 30 has no branch yet; moves 28 and 32 are in
 flight, and move 20's pull request edits `R/wet_temp_fill.R`, which move 32's catchment build guards, so that build runs
-after it merges · the air temperature tree is built and not uploaded (`data/checks/air_publish_2025.txt` cannot read its live
+after it merges (it merged on 2026-12-04, before this pass was written, closing #222, #224, #236 and #247) · the air temperature tree is built and not uploaded (its build report cannot read its live
 manifest), which #274's edit to `R/wet_db_load.R` meets · the research check, `research_check.sh` (six files flagged:
 `water_balance_method.md`, by words alone, was consolidated by move 12 and verified 2026-12-03; `runoff_prior_art.md`, by
 age, is #265's in batch 33; `chinook_sites.md`, `discharge_publish.md`, `station_sources.md` and
 `temperature_bayesian_alignment.md`, by words alone, as the last pass found: no issue for those five) · open issues and
 pull requests across the organisation on catchment traits, the database loader, the temperature baseline and ECCC's
 real-time feed: none outside this repository bears on the three; the network check move 23 waits on and cd's cell
-elevation (#246) are both still open · #275
+elevation (#246) are both still open · #279, filed since the report, is left for the next pass · #275
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
@@ -121,7 +121,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 17 | #210 | 19: provincial station records, current copy and Hakai's early years (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/234 | B | — | opus |
 | - [x] 18 | #211 | 20: natural non-HYDAT stations as donors (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/229 | D | — | fable then opus |
 | - [x] 19 | #235 | 21: small-stream logger records (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/256 | G | — | opus |
-| - [ ] 20 | #236 | 22: the temperature reader and the fill (3 issues) | open | G | 19 | opus |
+| - [x] 20 | #236 | 22: the temperature reader and the fill (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/278 | G | 19 | opus |
 | - [x] 21 | #237 | 23: daily air temperature at every segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/259 | H | — | fable then opus |
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31 | fable then opus |
@@ -487,7 +487,7 @@ catalogue that refuses automated clients is read at all.
 
 ### 22. The temperature reader and the fill
 
-- [ ] Carried by move 20, #236
+- [x] Carried by move 20, #236 (merged in https://github.com/NewGraphEnvironment/wet/pull/278)
 
 #224 makes two reads of the archive identical; #222 screens the days beside a gap before the fit and the fill, under a rule
 registered before it is applied. #224 goes first, so the validation rerun compares exactly. #247 corrects the edge of cd's
@@ -698,6 +698,7 @@ recovery report names has changed. It was filed by move 20 and joins a move othe
 series, so it can ship ahead of batch 35's hand fetch. The baseline scripts it edits, and the frame it rebuilds, are what
 move 32's catchment build reads and guards, so landing it before that tree's upload refuses the upload. The rescore moves
 figures the Bayesian alignment check holds, which reruns and writes a new dated log.
+Move 31's plan gate (2026-12-04) cut the move into three pull requests: batch 35 on move 31's branch, then #276 and #253, each its own pull request naming move 31.
 #253 scores the whole-station temperature baseline on the logger sites as a second pool beside the gauges, under a rule
 registered before any score, as the baseline's was. It reads batch 35's series, so its pool can hold the Nechako and Upper
 Bulkley sites, and the fits move 20 changes. A change to the baseline's scripts stales the recovery report, which reruns
@@ -777,6 +778,10 @@ lands after both the air and the catchment trees' uploads, or reruns both builds
 
 ## Closed and transferred
 
+- #236: closed since the report, by move 20's pull request (PR #278), which carried batch 22.
+- #224: closed since the report, by PR #278 (batch 22): two reads of the archive are identical.
+- #222: closed since the report, by PR #278 (batch 22): the days beside a gap are screened under a registered rule.
+- #247: closed since the report, by PR #278 (batch 22): the cube's edge corrected in the fill's notes.
 - #213: closed by its own pull request (PR #231), the whole-station baseline; #223 carries the kriging split from it.
 - #3: superseded by #57 and #99, which publish monthly and daily flow per segment; its remaining caveat is carried by #162 in batch 6.
 - #37: done: the repo is public. The remaining deprecation of the ngr copy of the daily flow reader belongs in ngr.
