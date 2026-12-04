@@ -2,7 +2,7 @@
 
 **Verified:** 2026-12-04 (the province build, its checks and the mutation table) · **Issues:** #249 (the product), from move 32 (#270); crate#86 (the schema, released in crate 0.24.0); #274 (`wet_db_load()` for a dataset with no time column); #283 (the air tree's point, pinned the same way) · **Produced by:** `scripts/segment_traits.R` → `data/checks/segment_traits_768876badf.txt`; `tests/testthat/test-segment_traits_lib.R` and `test-wet_segment_traits.R` on made-up basins and the bundled example; the midpoint diagnosis, the mutation table and the shared-polygon counts in `planning/archive/2026-12-issue-270-*/findings.md`; run logs `data/logs/270/segment_traits_*`
 
-**Status:** built for the province at wet d577d6da (twice, byte-identical), every check passing; not yet published: `catchment/*` needs anonymous reads opened on the bucket before the upload.
+**Status:** built for the province at wet 930a3e36 (twice, byte-identical; the parts equal every earlier build's, md5 e03da9dd), every check passing; not yet published: `catchment/*` needs anonymous reads opened on the bucket before the upload.
 
 ## What it is
 
@@ -50,6 +50,7 @@ Every check reads the parts as written, not the frames handed to the writer, and
 - **Every segment is accounted for:** the row count equals the stream table's, every main-flow tree segment has a row, and no key repeats.
 - **A status is what its rule says:** recomputed for all 4,907,441 rows by the rule stated a second time in the check, from the segment's watershed group, blue line, watershed key and code, fetched apart from the build's query, and the polygon's code and two shares from the province run's upstream files, and, for `no_value`, the published traits themselves; each row's stored shares are held to those files too.
 - **The point is the midpoint:** recomputed with sf at 2,000 seeded segments under the same datum step (largest difference 9.2e-14 degrees).
+- **The parts agree with themselves:** each polygon carries one set of traits over every segment that reads it, and one segment from every part read through `wet_segment_traits()` equals the part as read back. Neither reads a source outside the parts: they test the join and the reader, not the values.
 - **The build repeats:** two builds at one commit gave byte-identical parts and reports.
 
 They do not prove the traits right as traits. The station check and the product read one province run, so a fault in that run's means is in both. The frame's stations are 209 year-round gauges, mostly on rivers; the pairwise check covers cover, not the five means or log area, away from them. And the traits are a polygon's, so a segment partway up a long polygon gets the polygon outlet's upstream area, not its own.
