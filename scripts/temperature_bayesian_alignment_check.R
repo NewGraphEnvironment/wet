@@ -73,6 +73,7 @@ choices <- list(
   peer_clip            = c("R/wet_temp_fill.R", "lim <- 4 * first[[k]]$par[[\"sigma\"]]"),
   peer_mean            = c("R/wet_temp_fill.R", "ebar <- ifelse(cnt > 0, rowSums(m, na.rm = TRUE) / pmax(cnt, 1), 0)"),
   peer_threshold       = c("R/wet_temp_fill.R", "if (sum(cnt > 0 & !is.na(z$y)) < 180) ebar <- NULL"),
+  edge_screen          = c("R/wet_temp_fill.R", "e[e$z > wet_screen_k & e$n_peers > 0 & e$peer_z < wet_screen_j, , drop = FALSE]"),
   plugin_interval      = c("R/wet_temp_fill.R", "half <- stats::qnorm(1 - (1 - level) / 2) * sqrt(st$var)"),
   interval_floor       = c("R/wet_temp_fill.R", "data.frame(date = st$date, t_mean_c = pmax(est, 0), t_lo_c = pmax(est - half, 0),"),
   observed_untouched   = c("R/wet_temp_fill.R", "ts$t_lo_c <- ts$t_mean_c"),
@@ -129,7 +130,8 @@ registry <- c(
   pool = "pool_by_hand", from = "fill_range", to = "fill_range", min_days = "min_days",
   obs_sd = "obs_sd_fixed", level = "plugin_interval",
   value = "gsdd_daily_mean", by = "gsdd_daily_mean", start_date = "gsdd_season", end_date = "gsdd_season",
-  wet_air_gap = "air_gap", r2 = "obs_sd_fixed", tb_k = "donor_k", tb_level = "interval_level",
+  wet_air_gap = "air_gap", r2 = "obs_sd_fixed", screen = "edge_screen", wet_fill_gap = "edge_screen",
+  wet_screen_k = "edge_screen", wet_screen_j = "edge_screen", tb_k = "donor_k", tb_level = "interval_level",
   tb_close = "rule_close", tb_displace = "rule_displace", tb_digits = "rule_tie", min_frac = "kept_stations",
   stuck_sd = "truth_stuck", n_sim = "sim_size", n_e2e = "sim_size", seed = "sim_size",
   share = "sim_known_values", z_max = "leak_check"
@@ -138,7 +140,8 @@ registry <- c(
 registry_values <- c(
   pool = "NULL", from = "NULL", to = "NULL", min_days = "365", obs_sd = "0.1", level = "0.95",
   value = "\"t_mean_c\"", by = "\"station_number\"", start_date = "as.Date(\"1972-03-01\")",
-  end_date = "as.Date(\"1972-11-30\")", wet_air_gap = "3", r2 = "0.1^2", tb_k = "5", tb_level = "0.9",
+  end_date = "as.Date(\"1972-11-30\")", wet_air_gap = "3", r2 = "0.1^2", screen = "TRUE", wet_fill_gap = "3",
+  wet_screen_k = "4", wet_screen_j = "1", tb_k = "5", tb_level = "0.9",
   tb_close = "50", tb_displace = "10", tb_digits = "1", min_frac = "0.95", stuck_sd = "0.1", n_sim = "1600",
   n_e2e = "5", seed = "213", share = "c(traits = 0.5, network = 0.25, noise = 0.25)", z_max = "3"
 )
@@ -148,8 +151,8 @@ fig <- function(text, source, literal) list(text = text, source = source, litera
 figures <- list(
   fig("89 to 94 %", "R/wet_temp_fill.R", "The interval covered 89-94 % of held-out days at a nominal 95 %."),
   fig("nominal 95 %", "R/wet_temp_fill.R", "The interval covered 89-94 % of held-out days at a nominal 95 %."),
-  fig("130.4 \u00B0C-days", "data/checks/temp_fill_validate.txt", "season 897      -0.165             0.828    897        130.43        128.74"),
-  fig("128.7 \u00B0C-days", "data/checks/temp_fill_validate.txt", "season 897      -0.165             0.828    897        130.43        128.74"),
+  fig("130.3 \u00B0C-days", "data/checks/temp_fill_validate.txt", "season 903      -0.164             0.833    903        130.26        128.85"),
+  fig("128.8 \u00B0C-days", "data/checks/temp_fill_validate.txt", "season 903      -0.164             0.833    903        130.26        128.85"),
   fig("about 11 \u00B0C-days", "research/station_temperature_fill.md", "So the benchmark here is in-sample by about 11 \u00B0C-days."),
   fig("correlated at \u22120.49", "research/station_temperature_fill.md", "(correlation \u22120.49)"),
   fig("87 to 94 %", "research/station_temperature_fill.md", "87 to 94 % of the time at a nominal 90 %"),

@@ -1,0 +1,71 @@
+Days beside a gap in the water-temperature archive (#222), archive read 20261203
+wet 0.7.3, cd 0.6.13; inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
+stations in the archive with air 302; fitted (>= 365 observed days with air) 255
+gaps of >= 3 missing days inside a fitted station's record: 1244 at 170 stations
+edges with a testable change: 2064 (1026 before a gap, 1038 after)
+
+z: a one-day change in departure from open-loop air2stream, in the station's own spread
+(scaled MAD of its changes that touch no edge). Share of changes beyond each z:
+             days      n   z>2    z>3    z>4     z>6
+ not beside a gap 523221 0.131 0.0547 0.0267 0.00924
+     before a gap   1026 0.176 0.1023 0.0614 0.03021
+      after a gap   1038 0.161 0.0790 0.0482 0.02119
+
+Edges by their own z, and how far the pool's peers moved on the same two days
+(peer_median: median over edges of the peers' median z):
+  own    n no_peer peer_median peers_steady_lt1 peers_moved_ge1
+  z<2 1716      66       0.612             1227             423
+  2-4  235      12       0.881              124              99
+  4-6   60       1       1.085               25              34
+ z>=6   53       3       0.618               38              12
+
+By WSC sub-drainage:
+ pool stations edges z_ge4 z_ge4_peers_lt1 z_ge4_no_peer
+  07E        8   127    11               5             0
+  07F        8    93     3               0             0
+  08C        4    61     9               2             3
+  08D        3    60     7               6             0
+  08E       17   247     6               4             0
+  08F        9   147     8               4             0
+  08G        9   111     3               3             0
+  08H       19   182     3               3             0
+  08J        9   163    22              12             0
+  08K        8   161     9               4             0
+  08L       18   153     1               0             0
+  08M       24   254    23              16             0
+  08N       28   232     7               4             0
+  08O        3    43     0               0             0
+  09A        1    10     0               0             0
+  10A        1     2     0               0             0
+  10D        1    18     1               0             1
+
+Stations with an edge at z >= 4: 47 of 170 with a testable edge; the 15 with most:
+ station_number z_ge4 edges
+        08JC002    15    70
+        08MC018     8    47
+        08DB001     6    25
+        08FA007     6    44
+        07EA005     5    25
+        08MF005     5    44
+        07EB002     4    25
+        08CG001     4    26
+        08KH006     4    26
+        08CD001     3     7
+        08GD004     3    43
+        08JB003     3    26
+        08MF075     3     8
+        08CE001     2    26
+        08EC013     2    13
+
+08EE012 (Simpson Creek at the mouth), the gap of 25 August - 22 September 2020:
+ station_number       date   side        end change spread      z n_peers peer_z
+        08EE012 2020-08-24 before 2020-08-24  6.026  0.243 24.763      16  0.558
+        08EE012 2020-09-23  after 2020-09-24 -0.202  0.243  0.828      16  0.854
+
+its days as read:
+       date t_mean_c t_min_c t_max_c n_hours
+ 2020-08-21     9.84    9.51    10.2      24
+ 2020-08-22     9.36    8.80    10.0      24
+ 2020-08-23     9.56    8.86    13.8      24
+ 2020-08-24    15.54   12.37    17.4      21
+

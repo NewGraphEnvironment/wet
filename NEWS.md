@@ -1,6 +1,11 @@
 # wet (development version)
 
 * Eight catchment traits on every Freshwater Atlas stream segment (#249): `wet_segment_traits()` reads, for any segment, the traits the whole-station temperature baseline predicts from (upstream mean elevation, easting, northing, snowmelt date and peak snow water equivalent; log upstream area; glacier and lake cover), computed as they are at the stations, at the fundamental watershed the Freshwater Atlas gives the segment, with the segment's midpoint as the point a prediction is made at, from a new tree, `catchment/fwa/v1`. A segment whose traits cannot stand as its own is flagged, not dropped: no watershed, another line's watershed, or an upstream area partly outside BC. `scripts/segment_traits.R` builds and checks the tree; at the baseline's 209 stations its traits equal the station recipe's. The upload waits on anonymous reads for the new prefix.
+# wet 0.8.0
+
+* `wet_temp_daily()` returns the same numbers on every read: it now takes its hourly and daily means as ordered sums, which made a whole read of the archive about twice as slow (17 to 35 s) and every file built on the daily means comparable by checksum (#224).
+* `wet_temp_fill()` gains `screen`, on by default: the last observed day before a gap, or the first after it, is left out of the fit and filled with the gap when its departure from air2stream jumps beyond 4 of the station's own spread while the pool's peers hold steady (a station that would be left too short to fit keeps its days), so a logger lifted out of the stream no longer sets where the fill begins. What it drops is listed in the attribute `screened`. The rule was registered in `scripts/temp_edge_rule.R` before it was scored; on the fill's held-out validation it moved no shape's mean daily error by more than 0.004 °C or its GSDD error by more than 0.22 °C-days, and on the archive it drops 63 days at 29 of 255 stations (#222). `screen = FALSE` gives the previous fill exactly.
+* The fill's validation reads the archive once on a pinned date, keeps the Petitot River now that cd's daily cube reaches 60.05° N (#247), and is rerun: 1,005 station-years at 258 stations. The temperature article's year at Simpson Creek is the screened fill, and its bundle rebuilds byte for byte (#236).
 
 # wet 0.7.3
 
