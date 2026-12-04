@@ -272,8 +272,8 @@ The software, each cited:
   2025](#ref-base)).
 
 The data were bundled at `wet` commit `f9ddd319`; this build ran on
-`wet` 0.8.0, `cd` 0.6.13 (commit 939b6f5) and `gq` 0.25.1 (commit
-c3ee6a6). To cite `wet`:
+`wet` 0.8.0, `cd` 0.6.13 (commit a51e34b) and `gq` 0.25.1 (commit
+771003b). To cite `wet`:
 
 Irvine A (2026). *wet: Stream Flow and Water Temperature for the BC
 Freshwater Atlas*. New Graph Environment Ltd.

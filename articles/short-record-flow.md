@@ -133,22 +133,22 @@ notes](https://github.com/NewGraphEnvironment/wet/blob/main/research/station_flo
   <https://github.com/NewGraphEnvironment/wet>.
 - `cd` 0.6.13,
   [doi:10.5281/zenodo.23264994](https://doi.org/10.5281/zenodo.23264994),
-  commit `939b6f5`. Irvine A (2026). *cd: How far any BC watershed’s
+  commit `a51e34b`. Irvine A (2026). *cd: How far any BC watershed’s
   climate has shifted from your chosen baseline*. New Graph Environment
   Ltd. <doi:10.5281/zenodo.23264994>
   <https://doi.org/10.5281/zenodo.23264994>. Version 0.6.13,
   <https://github.com/NewGraphEnvironment/cd>.
-- `ggplot2` 4.0.4. Wickham H (2016). *ggplot2: Elegant Graphics for Data
+- `ggplot2` 4.0.5. Wickham H (2016). *ggplot2: Elegant Graphics for Data
   Analysis*. Springer-Verlag New York. ISBN 978-3-319-24277-4.
   <https://ggplot2.tidyverse.org>.
 - `gq` 0.25.1,
   [doi:10.5281/zenodo.23524719](https://doi.org/10.5281/zenodo.23524719),
-  commit `c3ee6a6`. Irvine A (2026). *gq: One Set of Map Styles for
+  commit `771003b`. Irvine A (2026). *gq: One Set of Map Styles for
   QGIS, Report Figures and Web Maps*. New Graph Environment
   Ltd. <doi:10.5281/zenodo.23524719>
   <https://doi.org/10.5281/zenodo.23524719>. Version 0.25.1,
   <https://github.com/NewGraphEnvironment/gq>.
-- `sf` 1.1-3,
+- `sf` 1.1-4,
   [doi:10.1201/9780429459016](https://doi.org/10.1201/9780429459016).
   Pebesma E, Bivand R (2023). *Spatial Data Science: With applications
   in R*. Chapman and Hall/CRC. <doi:10.1201/9780429459016>
