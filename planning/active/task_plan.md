@@ -22,7 +22,7 @@ Read on 2026-12-04 at `72ce51af` (v0.8.0, move 20 merged). The plan review of th
 
 ## Decided at the gate
 
-No plan gate was held in this pane (parked for the coordinator's plan gate, 2026-12-04). The owner's decisions from earlier moves, then the mechanism decisions this plan makes; the forks that are the owner's are under `## Open decisions`.
+No plan gate was held in this pane (parked for the coordinator's plan gate, 2026-12-04). The owner's decisions from earlier moves, then the mechanism decisions this plan makes; the owner's answers to the plan's forks are under `## Answered at the plan gate`.
 
 Already decided by the owner:
 
@@ -40,44 +40,47 @@ Decided by this plan (mechanism), each with its reason:
 6. **No logger phase edits a file `tb_code_files` names.** Every such edit belongs to the gauge rerun (Phase 4), before its recovery run. The logger code that calls the lib lives in the logger lib; what both frames compute is made top-level functions of `scripts/temp_baseline_traits.R` (not in `tb_code_files`) that the logger script takes with `tb_take()`. A logger phase that finds it needs a `tb_code_files` edit stops and writes it under `## Open decisions`.
 7. **Upstream means the cut lacks** are cut from the full province run by the recipe in `planning/archive/2026-11-issue-213-temp-baseline-whole-station/progress.md` (its Phase 2 notes); the build does the cut where it can reach that run and otherwise reports the list and stops that phase.
 
-## Open decisions
+## Answered at the plan gate
 
-For the owner. The recommended option is first. A phase that needs one reads the answer in #269's body (its last `### Answered at the plan gate`); with no answer there, that phase is not built, the build goes on with what does not depend on it, and a recommended option is never taken as answered.
+Answered by the owner in #269's body ("### Answered at the plan gate, 2026-12-04"), each as option (a):
 
-1. **How the move is cut, needed before Phase 4.** The review found this is three pull requests' work, and the owner's fetch sits in the middle of it. (a) Three pull requests: this branch carries batch 35 (#251: Phases 0 to 3); the gauge baseline's rerun is built under #276 as its own pull request, which can start now; #253 follows both as its own pull request naming move 31. Phases 4 to 7 below are then written into #276's and #253's bodies, not built here. (b) One pull request, as the backlog had it: Phases 0 to 7, this move carrying #276's baseline half and #276 keeping the Skeena comparison. (c) One pull request with the cheapest rerun: only the recovery is rerun, on October's frame and caches, and the loggers are scored against gauge figures #276 will later move.
-2. **The logger pool's thresholds, needed before Phase 5 registers the rule.** The draft is in Phase 5. (a) As drafted: the gauge rule's 10 and 50 °C-days read on the logger pool; the gauge score "holds on small streams" when the absolute difference between the baseline's logger-pool and gauge-pool statistics is at most 50 °C-days in both pools; no verdict under 10 scored sites; a site placed on the nearest stream with no name match enters like any other. (b) The same with other numbers, or with the four nearest-stream sites left out (say which). With about 20 sites the statistic's own sampling error is unmeasured, so the report prints a bootstrap interval beside the difference, deciding nothing.
-3. **The pool: the Nechako alone or with the Upper Bulkley sites, needed before Phase 6.** (a) Both, scored once, after the Upper Bulkley series is in. (b) The Nechako alone now; the Upper Bulkley sites enter in a later run under the same rule.
-4. **A site code with characters outside `0-9A-Z`, needed before Phase 2's registry and only if the files hold one.** The id is stored. (a) `station_number` drops those characters (`UB-12a` becomes `UBR_UB12A`), `code` keeps the published form, and two sites that then collide stop the pin. (b) Stop when the codes are known and ask with them on the page.
+8. **How the move is cut: three pull requests.** This branch carries batch 35 (#251: Phases 0 to 3); the gauge baseline's rerun is built under #276 as its own pull request; #253 follows both as its own pull request naming move 31. Phases 4 to 7 are written into #276's and #253's bodies ("Owed at the end"), not built here.
+9. **The logger pool's thresholds: as drafted** in Phase 5 (the gauge rule's 10 and 50 °C-days on the logger pool; transfer holds when the absolute difference between the logger-pool and gauge-pool statistics is at most 50 °C-days in both pools; no verdict under 10 scored sites; nearest-stream sites enter like any other; a bootstrap interval printed beside the difference, deciding nothing).
+10. **The pool: both series, scored once**, after the Upper Bulkley series is in.
+11. **A site code with characters outside `0-9A-Z`:** `station_number` drops those characters (`UB-12a` becomes `UBR_UB12A`), `code` keeps the published form, and two sites that then collide stop the pin.
+
+A fork met during the build is written under a new `## Open decisions` heading here.
 
 ## Build order
 
-- Under decision 1 (a): Phases 0, 1, 2, 3, then the pull request. Phases 4 to 7 are not built; "Owed at the end" writes them into #276 and #253.
-- Under 1 (b) or (c): Phases 0, 1, 4, 5, then 2 when the fetch is in the cache, then 6, 3 and 7. Under 3 (b), Phase 6 does not wait for Phase 2.
+- Under decision 8 (a): Phases 0, 1, 2, 3, then the pull request. Phases 4 to 7 are not built; "Owed at the end" writes them into #276 and #253.
+- Under 8 (b) or (c): Phases 0, 1, 4, 5, then 2 when the fetch is in the cache, then 6, 3 and 7. Under 10 (b), Phase 6 does not wait for Phase 2.
 - **While the fetch is not in the cache**, build every phase the order allows that does not read it. When none is left: commit, push, write the command into #269's body under "Owed by the owner", report it, and stop. The build restarts from `progress.md`'s resume block once `<cache>/temp_loggers/ubr/<yyyymmdd>/_complete` exists.
 
 ## Phase 0: The worktree's inputs
 
-- [ ] Link the worktree's `data/temp_fill`, `data/temp_baseline`, `data/wb` and `data/wb_small_basin` to the checkout that holds them, as #213's archived progress notes did (the scripts read `data/` by name, not `WET_DATA_ROOT`); logs go to `data/logs/269/`
-- [ ] Assert the two pinned caches' md5s are the ones line 3 of `data/checks/temp_fill_validate.txt` names, and that the installed cd is the version in the air cache's name (`fill_inputs()` recomputes the air for every station, silently, when it is not)
-- [ ] Probe the database with `DBI::dbConnect(..., connect_timeout = 10)`; it must hold the main-flow tree table (`scripts/temp_loggers.R place` refuses without it)
+Under decision 8 (a) this branch builds no baseline phase, so the links to `data/temp_fill`, `data/temp_baseline`, `data/wb`, `data/wb_small_basin` and the pinned caches' md5 check belong to the gauge rerun and are written into #276's plan with Phase 4.
+
+- [x] Logs go to `data/logs/269/` in this worktree (moved to the main checkout before the worktree is removed)
+- [x] Probe the database with `DBI::dbConnect(..., connect_timeout = 10)`; it must hold the main-flow tree table (`scripts/temp_loggers.R place` refuses without it)
 
 ## Phase 1: The fetch script, and its command to the owner (batch 35)
 
 Nothing here reads an Upper Bulkley file or sends a request.
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 269 269-backlog-move-31-the-upper-bulkley-logger --batch 35` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
-- [ ] `data-raw/temp_loggers_ubr.R`, mode `fetch`, in base R, curl and jsonlite, with no `devtools::load_all()`. Constants at the top: the catalogue's host, the dataset's name (`upper-bulkley-water-temperature-monitoring-data`), a 10 s delay, user agent `wet`. In order:
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 269 269-backlog-move-31-the-upper-bulkley-logger --batch 35` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
+- [x] `data-raw/temp_loggers_ubr.R`, mode `fetch`, in base R, curl and jsonlite, with no `devtools::load_all()`. Constants at the top: the catalogue's host, the dataset's name (`upper-bulkley-water-temperature-monitoring-data`), a 10 s delay, user agent `wet`. In order:
   - the one function that sends a request refuses when `CLAUDECODE` or `AI_AGENT` is set, saying a person runs it from their own shell;
   - the version is an unfinished fetch's directory when one exists (no `_complete` in it), else today's UTC date; a finished fetch of any date stops the run (the files are fetched once);
-  - read `/robots.txt` and keep it; stop unless its `User-agent: *` group allows each path before that path is requested, and wait its `Crawl-delay` when that is longer than 10 s;
+  - read `/robots.txt` and keep it; stop unless the group that applies to user agent `wet` (that group when the file names it, else `User-agent: *`) allows each path before that path is requested, and wait its `Crawl-delay` when that is longer than 10 s;
   - the listing: `/api/3/action/package_show?id=<name>` where robots allows it, kept as `package_show.json`; where it does not, the dataset's own page (`/dataset/<name>`), kept as `dataset.html`, its resource links taken from it; where neither is allowed, stop having requested only robots.txt, and say so;
   - from the listing, before any download: the resource table (name, URL, id), a resource on another host listed and not requested, and a stop when two resources would land under one file name;
   - download each resource once into `<cache>/temp_loggers/ubr/<version>/`, to a partial file moved into place; a file already there is not requested again, so a run cut short resumes; record the effective URL after redirects and refuse one off the catalogue's host;
   - stop on any HTTP status but 200, read from `curl::curl_fetch_disk()`;
   - log every request (UTC time, URL, effective URL, status, bytes, md5) to `<WET_DATA_ROOT>/logs/269/ubr_fetch.tsv` and to `fetch_log.tsv` beside the files; write `_complete` last;
   - print `FETCH run: <n> resources listed` first and `FETCH done: <n> files in <dir>` last
-- [ ] The functions take the downloader as an argument, so tests pass a fake that writes a file and returns a status (libcurl reports status 0 for a `file://` URL, measured, so no test can pass through the real one). Tests in `tests/testthat/test-temp_loggers_ubr.R`, skipped where `data-raw/` is absent: an off-host resource is listed and not requested; a name clash stops before the first download; a robots file that disallows the API falls back to the page, and one that disallows both stops; a resumed run requests only the missing file and keeps the first run's version across a date change; a non-200 stops; an off-host redirect is refused; the real request function refuses under either agent variable
-- [ ] Mode with no argument stops with "run `fetch` first" while the cache holds no finished fetch (Phase 2 writes the rest)
+- [x] The functions take the downloader as an argument, so tests pass a fake that writes a file and returns a status (libcurl reports status 0 for a `file://` URL, measured, so no test can pass through the real one). Tests in `tests/testthat/test-temp_loggers_ubr.R`, skipped where `data-raw/` is absent: an off-host resource is listed and not requested; a name clash stops before the first download; a robots file that disallows the API falls back to the page, and one that disallows both stops; a resumed run requests only the missing file and keeps the first run's version across a date change; a non-200 stops; an off-host redirect is refused; the real request function refuses under either agent variable
+- [x] Mode with no argument stops with "run `fetch` first" while the cache holds no finished fetch (Phase 2 writes the rest)
 - [ ] `/code-check`, commit, push. Write the command into #269's body under "Owed by the owner" as `cd <the wet checkout> && Rscript data-raw/temp_loggers_ubr.R fetch`, with its expected first line and what to send back (its last line); the build's report gives the same command with the checkout's absolute path
 
 ## Phase 2: The Upper Bulkley series from the cache (batch 35)
@@ -86,7 +89,7 @@ Starts when `<cache>/temp_loggers/ubr/<version>/_complete` exists.
 
 - [ ] Before building: the batch 35 re-check of Phase 1, run again
 - [ ] Look before writing: the listing, each file's header and first rows, the site coordinates file, any readme. Write what was found into `findings.md` (files, columns, site codes, time step, time format, flags, years) before any code reads it
-- [ ] The site id, by Open decision 4 where a code holds a character outside `0-9A-Z`; `wet_logger_sites()`'s id check changes with it (it compares `station_number` with the code as the rule makes it). Files with no site code at all stop this phase with the question under `## Open decisions` (an invented code is the owner's)
+- [ ] The site id, by decision 11 where a code holds a character outside `0-9A-Z`; `wet_logger_sites()`'s id check changes with it (it compares `station_number` with the code as the rule makes it). Files with no site code at all stop this phase with the question under `## Open decisions` (an invented code is the owner's)
 - [ ] The readings' clock, from evidence written into the report: what the files, the listing or the program's data report state; whether an hour is stamped twice or missing at the clock changes; and the hour of the daily maximum on open-water days against the ECCC archive's at the Upper Bulkley's stations. `clock_offset` is the fixed UTC offset that evidence gives. Stamps in daylight time, or an offset that changes between deployments, fit neither the registry (one offset a site) nor the reader (it refuses a repeated timestamp): stop this phase and write what was found under `## Open decisions`
 - [ ] `R/wet_logger_daily.R`: `wet_logger_manifest()` holds a `fetch = TRUE` URL to `/records/<version>/` as now and accepts any `https` URL on a `fetch = FALSE` row; a registry `member` with no `/` is a top-level file read as it is. The Nechako manifests and registry still pass, unchanged
 - [ ] `wet_logger_read()`: a second format, told by its header; a file in neither is still refused. Where one file holds every site, the reader takes the site's code and `wet_logger_daily()` reads the file once per call. The holder's flags, if any, are read into `flag` and `pass` and reported beside the rules, not used in their place
@@ -103,26 +106,26 @@ Starts when `<cache>/temp_loggers/ubr/<version>/_complete` exists.
 - [ ] `NEWS.md`: one bullet under the development heading; no version change
 - [ ] #251's body edited to what was built; #269's body gains the plan's decisions
 
-## Phase 4: The gauge baseline on the pinned caches (batch 36; under decision 1 (a), #276's)
+## Phase 4: The gauge baseline on the pinned caches (batch 36; under decision 8 (a), #276's)
 
 Every edit to a file `tb_code_files` names is here, and is code-checked, before the recovery run. Each report is committed before the next step reads it.
 
 - [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 269 269-backlog-move-31-the-upper-bulkley-logger --batch 36` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
-- [ ] Read Open decision 1's answer. Read #276's state (its `in-flight` label, an open pull request naming it); held by another session, write that under `## Open decisions` and build nothing of this phase. Under (c), only the recovery checkbox below is built, on the frame and caches as they stand
+- [ ] Read decision 8's answer. Read #276's state (its `in-flight` label, an open pull request naming it); held by another session, write that under `## Open decisions` and build nothing of this phase. Under (c), only the recovery checkbox below is built, on the frame and caches as they stand
 - [ ] `scripts/temp_baseline_traits.R`, `scripts/temp_baseline_recover.R` and `scripts/temp_baseline.R` read the validation's pinned caches: `fill_inputs` and `fill_read_date` taken together from `scripts/temp_fill_validate.R` with `tb_take()` (each is assigned once at its top level; the default argument resolves when both are in one environment), and `validate_scores_<date>.rds` for the hidden-season context (it still holds `shape`, `method` and `gsdd_err`). After it `grep -n "2002_2025.rds\|validate_scores.rds" scripts/temp_baseline*.R` prints nothing. The comment at `scripts/temp_fill_validate.R` that says the October caches stay is corrected in this same step, never later (the file is in `tb_code_files`)
 - [ ] `scripts/temp_baseline_traits.R`: what a logger frame also needs becomes top-level functions assigned once (the upstream-means read with its "watersheds needed" stop, the cover sum, the truth-year filter with `stuck_sd` left where it is). Unchanged: `q_lake`'s text byte for byte (it is in `lk_key`), `lk_table`, `lk_key` and `f_lk` as single top-level assignments with `conn` and `out_dir` their only free variables, `tb_frame_read(dir = )`, and the frame's `stations` columns and `provenance`
 - [ ] `scripts/temp_baseline_lib.R`: the "recovery first" block of `scripts/temp_baseline.R` as one function, unchanged in what it refuses, called there. The lib still names no wet object from an R file outside `tb_code_files` (the existing test in `tests/testthat/test-temp_baseline_lib.R` goes red if it does; adding a file to the list to quiet it is the wrong fix). A test derives `tb_code_files` from what `scripts/temp_baseline.R` and `scripts/temp_baseline_recover.R` source and take
 - [ ] `devtools::test()`; `/code-check` on this phase's diff; commit
-- [ ] The watersheds: run the frame script to its stop, add the placed logger sites' watersheds (their placement segments through the stream-to-watershed lookup), and cut the union from the full province run (decision 7). Under 3 (a) the Upper Bulkley sites need a second cut after Phase 2
+- [ ] The watersheds: run the frame script to its stop, add the placed logger sites' watersheds (their placement segments through the stream-to-watershed lookup), and cut the union from the full province run (decision 7). Under 10 (a) the Upper Bulkley sites need a second cut after Phase 2
 - [ ] `Rscript scripts/temp_baseline_traits.R`. Check: at every station in both the old frame (`edfbc29809`) and the new, the eight traits, the segment and the fold are identical; the new frame report names the same province run, HYDAT release, glacier cache and lake cache; stations gained or lost are listed with the reason. A difference in any of the first set stops the build with what differs under `## Open decisions`. Commit `data/checks/temp_baseline_frame.txt`
 - [ ] `Rscript scripts/temp_baseline_recover.R`. It is a simulation on a new frame, so PASS twice is an outcome, not a given: a FAIL stops the build with the report committed and the question under `## Open decisions`; `seed`, `n_sim` and `z_max` are never changed to get a PASS. Commit `data/checks/temp_baseline_recover.txt`
 - [ ] `Rscript scripts/temp_baseline.R`, twice, the second run byte-identical. Commit `data/checks/temp_baseline.txt`; write what moved against October's report (baseline regression, not close), and why, into `findings.md`
 
-## Phase 5: The logger pool's rule, registered before any logger score (batch 36; under 1 (a), #253's)
+## Phase 5: The logger pool's rule, registered before any logger score (batch 36; under 8 (a), #253's)
 
 A commit of its own: the rule's header and its functions, with no script able to score. Its sha is written into the header in the next commit, as #213's was.
 
-- [ ] Before building: the batch 36 re-check of Phase 4, run again; read Open decision 2's answer, and write the thresholds below as answered, with the date
+- [ ] Before building: the batch 36 re-check of Phase 4, run again; read decision 9's answer, and write the thresholds below as answered, with the date
 - [ ] `scripts/temp_baseline_loggers.R`: the header that registers the rule, and a body (under `if (sys.nframe() == 0L)`) that stops with "not built" until Phase 6. The rule, as drafted:
   - **Sites.** Every site of every series in `wet_logger_versions` that its placement file places, on the placement's `linear_feature_id`, less a site within 0.5 km of an ECCC water temperature station the gauge frame keeps (that place is already scored as the gauge), kept as a gauge is: its segment has a fundamental watershed, at least 95 % of the basin is inside BC and on the trait grids, every trait is present, it has enough record for `wet:::wet_fill_prepare()` to fit it (365 kept days with air), and at least one truth year. A logger has no drainage area to hold its placement to; the leg that placed it is reported. Every other site is listed with its reason.
   - **Truth.** The gauge frame's truth-year filter on the site's kept days (1 March to 30 November observed, no gap longer than 2 days, the season's daily means not stuck). A season that needs its shoulders filled is not a truth year.
@@ -137,9 +140,9 @@ A commit of its own: the rule's header and its functions, with no script able to
   - it restates no constant the scope already holds (`stuck_sd`, `min_frac`, `r2`, `seed`, `n_sim`): each is taken from where it is assigned
 - [ ] `/code-check` on the diff; the registering commit; then the commit that writes its sha into the header
 
-## Phase 6: The logger frame and its scores (batch 36; under 1 (a), #253's)
+## Phase 6: The logger frame and its scores (batch 36; under 8 (a), #253's)
 
-- [ ] Before building: the batch 36 re-check, run again; read Open decision 3's answer. Under (a) this phase waits for Phase 2
+- [ ] Before building: the batch 36 re-check, run again; read decision 10's answer. Under (a) this phase waits for Phase 2
 - [ ] `scripts/temp_baseline_loggers.R`, the body, in the rule's order:
   - the recovery guard of Phase 4 (the recovery report is HEAD's copy, PASS twice, names the code as loaded and the gauge frame);
   - sites from the registries and placement files; water through `wet_temp_daily()` over the gauges' window; air from `cd::cd_extract_daily()` at the registry's coordinates; both cached under `data/temp_baseline/` by a key over the registries, manifests, placement files, `R/wet_logger_daily.R` and cd's version;
@@ -152,7 +155,7 @@ A commit of its own: the rule's header and its functions, with no script able to
 - [ ] The real run, twice, byte-identical; commit the report. A site-year left out is counted in it
 - [ ] Hold three of the report's numbers to another path: one site's benchmark GSDD error from an open-loop run of the parameters `wet_temp_fill()`'s own fit reports for it, against `wet_temp_gsdd()` of its observed days; one site's leak-free training set listed by hand from the frame; the transfer difference recomputed from the two tracked reports
 
-## Phase 7: What is known about the baseline (batch 36; under 1 (a), split between #276 and #253)
+## Phase 7: What is known about the baseline (batch 36; under 8 (a), split between #276 and #253)
 
 - [ ] `research/station_temperature_fill.md`, "A station with no record": the gauge figures from the rerun reports, and the logger pool under its own heading (the rule and where it is registered, sites kept and dropped, scores, the transfer outcome, what it does and does not show: the sites are in two basins, and a truth year needs a complete season). The header's Verified line and issues; no section left describing the October run
 - [ ] The alignment check: update every `file:line` anchor the edits moved; a `choices` entry with its anchor and a row for each new constant; both logger files and the logger lib in `scope`; the script's `figures` literals taken from the rerun `data/checks/temp_baseline.txt`. Then `Rscript scripts/temperature_bayesian_alignment_check.R` where the books and `pdftotext` are, passing with the quotes checked, and again with `MD=research/temperature_network_model.md`; commit its dated report
@@ -162,8 +165,8 @@ A commit of its own: the rule's header and its functions, with no script able to
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Under decision 1 (a): write Phases 4 and 7's gauge half into #276's body and Phases 5, 6 and 7's logger half into #253's as `## Plan`, with decisions 4 to 7 above and Open decisions 2 and 3; `planning/backlog.md` says batch 36 is carried by those two issues, by the split rule in its header
-- [ ] Under 1 (b): after the merge, mark the baseline half done in #276's body by hand and leave it open for the Skeena comparison
+- [ ] Under decision 8 (a): write Phases 4 and 7's gauge half into #276's body and Phases 5, 6 and 7's logger half into #253's as `## Plan`, with decisions 4 to 7 above and decisions 9 and 10; `planning/backlog.md` says batch 36 is carried by those two issues, by the split rule in its header
+- [ ] Under 8 (b): after the merge, mark the baseline half done in #276's body by hand and leave it open for the Skeena comparison
 - [ ] Tell move 32's session (or its pull request) when the gauge frame's key changes and `scripts/temp_baseline_traits.R` moves, so its frame check and upload guard are rerun on the merged tree
 - [ ] The segment-temperature article still says small-stream loggers are not in wet; its wording is the owner's, so it is reported, not edited
 - [ ] Before the worktree is removed, move `data/logs/269/` and the new caches under `data/temp_baseline/` into the main checkout's `data/`

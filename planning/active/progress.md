@@ -7,6 +7,15 @@
 - Scaffolded PWF baseline from issue #269 with the drafted phases
 - Next: parked 2026-12-04; paste the block under ### Resume into a fresh session
 
+## Phase 0 and Phase 1, 2026-12-04 (resumed)
+
+- Resumed from the parked baseline; nothing the plan names moved on `origin/main`
+- #269's body answers decisions 1 to 4, all (a): recorded as decisions 8 to 11; this branch builds Phases 0 to 3, and Phases 4 to 7 go to #276 and #253
+- Phase 0: the database holds the main-flow tree; logs under `data/logs/269/`
+- Phase 1: `data-raw/temp_loggers_ubr.R` (mode `fetch`, a stub pin mode) and `tests/testthat/test-temp_loggers_ubr.R`; the `/code-check` rounds' fixes (case-folded names, failed requests logged, no `_complete` with nothing fetched, redirects followed hop by hop under host and robots checks, hosts compared alone); every guard shown to go red with its defect restored (`findings.md`)
+- `/code-check` on Phase 1's staged diff: 10 rounds (`review-round1.md` to `review-round10.md`), past the usual five because rounds 2 and 4 to 9 each found a defect inside the previous round's fix. One mechanism (named in round 3): a guard checked the script's own text form while the effect landed on another system's canonical form. It ended on the enumeration in `findings.md`, with the two whitelists rounds 6 to 8 showed were needed. Round 10 found no code defect and two wrong lines in the enumeration, corrected and checked by hand
+- Next: the owner runs the fetch (command in #269's body under "Owed by the owner"); Phase 2 starts once `<cache>/temp_loggers/ubr/<yyyymmdd>/_complete` exists
+
 ### Resume
 
 ```

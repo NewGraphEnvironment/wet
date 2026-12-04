@@ -58,6 +58,16 @@ One, 2026-12-04: the dispatch claim (`in-flight`). It asks for nothing.
 - `scripts/temperature_bayesian_alignment_check.R`: `scope` holds the five baseline files; every top-level numeric constant in scope needs a registry row.
 - `vignettes/articles/segment-temperature.Rmd` line 326 says small-stream loggers are not in wet yet; the Nechako series has been since move 19. Its wording is the owner's; reported, not in this move.
 
+## At the resume (2026-12-04)
+
+- Nothing the plan names moved on `origin/main` since the park (every `git diff --name-only` printed nothing); the branch was current.
+- #269's body (author OWNER) answers all four open decisions with (a); recorded as decisions 8 to 11 in `task_plan.md`.
+- The catalogue is the Skeena Salmon Data Catalogue, a CKAN site (`research/station_sources.md` names its host), so its listing is CKAN's `package_show`.
+- Phase 0 under decision 8 (a): the database holds `whse_basemapping.fwa_stream_networks_mainflow_tree` (4,510,368 rows, read 2026-12-04); the baseline's links and pinned-cache checks go to #276 with Phase 4.
+- The batch 35 members check printed `FREE #251`.
+- No Upper Bulkley file is in wet's cache (`temp_loggers/` holds `nhg` only), so the build stops after Phase 1 for the owner's fetch.
+- Under an agent, `fetch` mode would have made an empty version directory in the cache before `ubr_request()` refused, which would then have fixed the owner's version to that day; the script now refuses before it touches the cache, and `ubr_request()` refuses again.
+
 ## What is not known until the owner's fetch
 
 The Upper Bulkley dataset's file names, sizes, columns, site codes, time step, time format, flags, years and clock. #251's body says: an aggregated CSV of about 56 MB, the same by site, the raw files, a site coordinates CSV, and the program's 2016–21 data report; hourly, from 2016; Open Data Commons PDDL.
@@ -68,8 +78,88 @@ The Upper Bulkley dataset's file names, sizes, columns, site codes, time step, t
 
 | guard | defect restored | went red? |
 |---|---|---|
+| the request refuses under an agent (`ubr_request()`) | the `ubr_agent_refuse()` call removed | yes: "the real request function refuses under either agent variable" |
+| a file-name clash stops before the first download | the duplicate check made `FALSE` | yes: "a name clash stops before the first download" |
+| an off-host redirect is refused | the effective-host check made `FALSE` | yes: "a redirect off the catalogue's host is refused" |
+| an off-host resource is listed and not requested | `on_host` forced `TRUE` | yes: "a resource on another host is listed and not requested" |
+| any status but 200 stops | the status check made `FALSE` | yes: the resume test and "a status other than 200 stops" |
+| a resumed run keeps its first version | the version always today | yes: the resume test |
+| a disallowed resource path stops before any download | the robots check on resources made `FALSE` | yes: "a disallowed resource path stops before the first download" |
+| robots that disallow the API fall back to the page | the listing always the API | yes: the fallback test |
+| (the test's own `expect_message()` reads later messages) | its regexp changed to one no message matches | yes: the off-host test |
+| names that differ only in case clash (round 1) | the comparison made exact | yes: the case test |
+| one of the fetch's own names, in another case, is refused (round 1) | the own-name check made exact | yes: the case test |
+| a request that fails in transit is logged (round 1) | its log row removed | yes: the transit test |
+| no `_complete` when nothing on the host is fetched (round 1) | the empty check made `FALSE` | yes: the nothing-to-fetch test |
+| a page link neither root-relative nor absolute stops (round 1) | the check made `FALSE` | yes: the unresolved-link test |
+| a byte-order mark before robots.txt's first line (round 1) | both strips removed (either alone covers both forms in a UTF-8 locale) | yes: the robots test; R 4.5's `readLines()` already drops a file's BOM, so the test passes the vector |
+| each redirect hop is held to robots.txt before it is requested (round 2) | the hop's robots check made `FALSE` | yes: the redirect test |
+| each redirect hop is held to the catalogue's host before it is requested (round 2) | the hop's host check made `FALSE` | yes: the redirect test |
+| at most 5 redirects (round 2) | the cap raised to 50 | yes: the redirect test |
+| a same-host resource listed over http is fetched, over https (round 2) | the upgrade removed | yes: the host test |
+| hosts compare without the default port and case (round 2) | `:443` kept; case kept | yes: the host test, each |
+| dot segments refused in the canonical form (round 3) | the pattern made never to match | yes: the canonical-form test |
+| encoded slash or backslash refused (round 3) | the pattern made never to match | yes: the canonical-form test |
+| userinfo and a trailing-dot host refused (round 3) | the host pattern made `.` | yes: the canonical-form test |
+| `/` before a query-only path (round 3) | removed | yes: the canonical-form test |
+| root- and scheme-relative listing URLs resolved (round 3) | the root-relative branch removed | yes: three tests |
+| printable-ASCII file names (round 3) | the check removed | yes: the ASCII test |
+| a redirect's Location in the canonical form (round 3) | `ubr_location()` taking a Location as given | yes: the redirect and canonical-form tests |
+| characters outside RFC 3986's set refused (round 4) | the character check made `FALSE` | yes: both canonical-form tests |
+| an encoded unreserved character refused (round 4) | that check made `FALSE` | yes: both canonical-form tests |
+| hex upper-cased in the canonical form (round 4) | removed | yes: both canonical-form tests |
+| robots rules brought into the canonical form (round 4) | removed | yes: the libcurl/robots test |
+| HTML character references decoded in page links (round 4) | the decoding removed | yes: the HTML test |
+| robots.txt read again on every run (round 4) | the removal of the kept copy dropped | yes: the resume test |
+| every HTML reference read, in one pass (round 5) | a second pass; the first reference only | yes: the HTML test, each |
+| a robots rule decoded once, a bare `%` literal (round 5) | the bare `%` kept bare | yes: the libcurl/robots test |
+| an on-host URL out of the canonical form stops (round 5) | the check dropped | yes: three tests |
+| a URL naming no host stops (round 5) | the check dropped | yes: two tests |
+| userinfo and a trailing dot do not hide the catalogue's host (round 5) | each strip removed | yes: the host-listing test, each |
+| another host's URL is not held to the strict form (round 5) | the strict form required of every row | yes: the host-listing test |
+| the catalogue's host name on another port or scheme stops (round 6) | the stop dropped | yes: the host-listing test |
+| a URL libcurl cannot parse stops unless it plainly names another host (round 6) | the stop dropped | yes: two tests |
+| libcurl's trailing-dot host is the catalogue's (round 6) | the dot kept | yes: the host-listing test |
+| only the default port is the catalogue (round 6) | the port ignored | yes: the host-listing test |
+| an empty or zero-padded port refused in the canonical form (round 6) | any digits accepted | yes: the host-listing test |
+| another host's row only where the authority is a plain host name (rounds 7, 8) | round 6's lenient rule; userinfo allowed | yes: the host-listing test, each |
+| a row neither on the host nor plainly another's stops (round 8) | the stop dropped | yes: two tests |
+| the canonical form tests its input's bytes before folding case (round 9) | the byte test removed | yes: the host-listing test |
+| the plain-host test reads the authority's bytes before folding case (round 9) | the test made on the folded authority | yes: the host-listing test |
+| `ubr_curl_parts()` gives no host for a non-ASCII one (round 9) | the byte test removed | yes: the host-listing test |
+
+## /code-check on Phase 1: the mechanism and its enumeration
+
+Rounds 1 to 9 kept finding one mechanism (round 3 named it): each guard checked the script's own text form of a thing while the effect landed on another system's canonical form of it (libcurl's parse and normalised path, a redirect's target, APFS's folded file names, CKAN's relative URLs, a browser's reading of HTML references, RFC 9309's comparison). Rounds 2 and 4 to 9 each found a defect inside the previous round's fix, so a clean round does not end the loop; the end is this enumeration, taken from `data-raw/temp_loggers_ubr.R` at round 9's fixes, and the rule each row now follows: what is requested is decided by libcurl's own reading and sent only in a form every reader agrees on (the canonical form), and a row is skipped as another host's only in a form every reader agrees on (a plain host name); every other form stops. Rounds 6 to 8 showed that a blacklist of parser quirks does not converge, so both are whitelists, and each tests the bytes as written (round 9: `tolower()` maps U+0130 and U+212A to ASCII letters, so a test after folding case let a non-ASCII host through).
+
+| member of the set | where | in which form | covered |
+|---|---|---|---|
+| the downloader is called | one site, inside `request()` | `request()` refuses a URL that is not `ubr_url_canon()` of itself | yes, by construction (with the table's canonicalisation removed, this is what stops the run: shown by hand) |
+| `request()` is called | one site, in `get()`, per hop | the URL `get()` was given, or a hop's canonical Location | yes |
+| `get()`: robots.txt | a constant URL, requested again on every run, a resume included | canonical; no robots check (always allowed, accepted) | yes (round 4: a resume had reused a copy of any age) |
+| `get()`: package_show, the dataset page | constant URLs | robots on the constant path | yes |
+| the dataset page's links | `ubr_resources_html()` | HTML character references decoded in one left-to-right pass, every reference read (any it does not read stops) | yes (rounds 4, 5) |
+| which resources are on the host | `ubr_resource_table()` | after resolving a root- or scheme-relative URL: on the host when libcurl would reach it there (`ubr_on_host()`: the catalogue's host, over http(s), on the default port); another host's only when the whole authority is a plain host name (letters, digits, dots, hyphens, an optional port: no userinfo, backslash, percent, space or non-ASCII, on which libcurl, browsers and Python's `urlsplit` disagree) other than the catalogue's, and then listed as listed and never put through the strict form; a link of another scheme (`ftp://`) whose authority is a plain other host is listed the same way, never requested; every other row stops (the catalogue's host name on another port or scheme, an unparseable or ambiguous authority, a link with no `scheme://` authority, such as `mailto:` or a bare path) | yes (rounds 5 to 8) |
+| what an on-host resource is requested as | `ubr_resource_table()` | `ubr_url_canon()`, which refuses any character libcurl would encode or reject, any `%XX` a server decodes into another path, dot segments, encoded slashes, userinfo, a trailing-dot host, an empty or zero-padded port; one it refuses stops; over https | yes (rounds 3, 4, 6) |
+| robots on each resource | `ubr_resource_check()` | the canonical URL's path, each rule brought into that form in one pass (RFC 9309, 2.2.2; a bare `%` is `%25`) | yes (rounds 3, 4, 5) |
+| a redirect hop | `get()` | the Location in the canonical form (`ubr_location()`), then `ubr_on_host()` (libcurl's parse) and robots before it is requested | yes (rounds 2, 3, 6) |
+| the final 200's host | `get()` | `ubr_on_host()` on the URL libcurl reports | yes (round 6) |
+| file-name comparisons | clash, own names, the resume skip | printable ASCII only, compared case-folded: on ASCII, case is all the filesystem folds | yes (rounds 1, 3) |
+| `_complete` | one site, after the loop over every on-host resource | each either returns its own file (names unique as folded), renames its 200 body, or stops | yes; another host's resource absent by design; an HTML link the download pattern misses is not listed (`dataset.html` is kept, and the pin reads the listing) |
+
+Every text transform in the script, from `grep -n "tolower\|toupper\|trimws\|curl_unescape"` at round 9's fixes (checked against the code in round 10), and why a decision after it holds:
+- `ubr_url_canon()`: folds scheme and authority only after its byte-level ASCII test refused anything else.
+- the table's plain-host test: reads the authority's bytes; `tolower(auth)` is computed for every row (R's `&` does not short-circuit) but decides only where the byte test passed.
+- `ubr_curl_parts()`: no host for a non-ASCII one; its scheme fold is on libcurl's ASCII scheme.
+- `ubr_url_parts()`: its scheme and host folds read only the catalogue's constant URL and canonical output, both ASCII.
+- the robots rule hex fold (`toupper`): on hex digits.
+- the file names: `curl_unescape()` gives the name, `tolower()` folds it before the printable-ASCII byte test, and the fold is used only where that test passes (the two are combined with `|`, so a non-ASCII name is refused either way); a name that is not valid UTF-8 (`%FF`) makes `tolower()` stop the run, before any download, with R's own message.
+- robots.txt: the directive-key and agent-name folds (`trimws`, `tolower`) decide only which line is a Disallow and which group applies; a non-ASCII key read as `disallow` only refuses more, and `wet` and `*` contain neither letter `tolower()` maps.
+
+Two mutations stay green and are equivalent, not unguarded: classifying the table by the lenient host instead of libcurl's is still caught by the same-host-name stop, which is libcurl's; and a redirect hop's URL is canonical, where the lenient and libcurl hosts agree (round 6 checked that).
 
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| The first plan edit replaced from the first `## Open decisions` in the file, a mention inside a sentence, and deleted decisions 1 to 7 (round 1) | Rebuilt from HEAD, matching the heading at the start of a line |
