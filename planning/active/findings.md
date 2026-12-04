@@ -80,6 +80,7 @@ Searched open issues and PRs: crate (catchment, segment_traits), fresh (catchmen
 - #269's body now holds the owner's answers to move 31's plan gate (2026-12-04): decision 1 (a) cuts move 31 into three PRs, batch 35 on its branch, then #276 and #253 each their own. That agrees with folding #276 into batch 36; batch 36's section now says so in one sentence.
 - The public scan flagged the tracked path `data/checks/air_publish_2025.txt` (class `project_repo`, a `<word>_<year>` pattern): a false positive, reworded as "its build report" so the scan reads clean.
 - Code-check round 1: the research check, rerun on the merged tree, flags seven files, not six: `station_temperature_fill.md` (3,641 words by the check, 2,951 and OK at 7af3553) grew past the word limit in move 20's PR, which verified it on 2026-12-03. No research issue is filed for it, since the go covered none; the `**Verified:**` block names it for the next pass. The air build's `air_code_files` names `R/wet_db_load.R` and `R/wet_catalog.R` only, not `R/wet_segment_monthly.R`; batch 38's prose, the plan and #280's body said three.
+- Code-check round 3 named the mechanism (sentences drafted on the plan session's artifacts, left in present tense beside the resume's newer facts) and enumerated 72 claims across the branch's backlog lines and the five edited bodies; six were wrong or stale (the #276 fork the owner had answered in #269, the two scripts move 32's build guards, "as its body says"), all corrected in the file and in #269's body.
 
 ## Errors Encountered
 

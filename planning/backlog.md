@@ -72,7 +72,7 @@ tree at 7af3553 (#274: `wet_timebase()` in `R/wet_segment_monthly.R` stops on an
 #276: `scripts/temp_baseline_lib.R`'s `tb_code_files` names `R/wet_temp_fill.R` and `scripts/temp_fill_validate.R`,
 which move 20's pull request (PR #278) edits, and the baseline scripts and `scripts/temp_fill_parity.R` read the
 October caches by name; #277: the live test in `tests/testthat/test-wet_station_daily.R` reads 08EE013, Buck Creek, not
-08EE004 as its body says, and expects all three sources) · the open moves' branches: move 26's claim names the branch
+08EE004 as its body said, and expects all three sources) · the open moves' branches: move 26's claim names the branch
 of its first pull request, merged on 2026-11-28 (PR #250), and batch 30 has no branch yet; moves 28 and 32 are in
 flight, and move 20's pull request edits `R/wet_temp_fill.R`, which move 32's catchment build guards, so that build runs
 after it merges (it merged on 2026-12-04, before this pass was written, closing #222, #224, #236 and #247) · the air temperature tree is built and not uploaded (its build report cannot read its live
@@ -180,7 +180,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 33 | #267 | GEOGLOWS at the gauges, the terra wording, the prior-art file re-read: #244, #258, #265 | 3 | the crosswalk's eligibility rule and its tests, registered before any flow is read, as an amendment to the registered rule; GEOGLOWS in the existing script or its own; the attribution its licence asks for | — | one runoff products report, rebuilt once on the fit move 28 ships |
 | 34 | #268 | the Maxan article's test said plainly: #248 | 1 | — | likely | one article edit, no rerun |
 | 35 | #269 | the Upper Bulkley logger series: #251 | 1 | the owner runs the one fetch by hand; the site ids | — | the series reuses move 19's pinned manifest, registry, logger QA and placement |
-| 36 | #269 | the baseline rerun on the screened fill, and on the logger pool: #276, #253 | 2 | the gauge pool rescored under the rule as registered, or under a dated amendment, before the logger pool's rule is written; #276 shipped ahead of batch 35's hand fetch or with it; landing after the catchment tree's upload or rerunning its BUILD; the logger pool's rule, registered before any score; which sites enter; how a seasonal record is scored; the Nechako alone or with the Upper Bulkley sites | — | one frame, one recovery rerun and one scoring on the fits move 20 changes serve both pools, and the Skeena comparison reads the same fill |
+| 36 | #269 | the baseline rerun on the screened fill, and on the logger pool: #276, #253 | 2 | the gauge pool rescored under the rule as registered, or under a dated amendment, before the logger pool's rule is written; #276 its own pull request, which can start now (move 31's plan gate, 2026-12-04); landing after the catchment tree's upload or rerunning its BUILD; the logger pool's rule, registered before any score; which sites enter; how a seasonal record is scored; the Nechako alone or with the Upper Bulkley sites | — | one frame, one recovery rerun and one scoring on the fits move 20 changes serve both pools, and the Skeena comparison reads the same fill |
 | 37 | #270 | catchment traits per segment: #249 | 1 | stored data, the owner's: the dataset's ID, keys and schema; the point a prediction is made at | — | the station recipe run once over every segment, checked at the stations |
 | 38 | #280 | the catchment traits in Postgres: #274 | 1 | stored data, the owner's: the table's key; whether it lands after the air and catchment trees' uploads or reruns both builds | — | one change to the loader's timebase and id column, tested on move 32's example tree |
 
@@ -697,8 +697,8 @@ Gate: the owner runs the fetch; the site ids under move 19's rule.
 read, the pinned validation caches), pointing the baseline scripts and `scripts/temp_fill_parity.R` at the validation's
 caches, and reruns the Skeena comparison; until it does, `scripts/temp_baseline.R` refuses to score, because the code its
 recovery report names has changed. It was filed by move 20 and joins a move other than that one. It reads no logger
-series, so it can ship ahead of batch 35's hand fetch. The baseline scripts it edits, and the frame it rebuilds, are what
-move 32's catchment build reads and guards, so landing it before that tree's upload refuses the upload. The rescore moves
+series, so it can ship ahead of batch 35's hand fetch. Two of the scripts it edits (`scripts/temp_baseline_traits.R`,
+`scripts/temp_baseline_lib.R`), and the frame it rebuilds, are what move 32's catchment build reads and guards, so landing it before that tree's upload refuses the upload. The rescore moves
 figures the Bayesian alignment check holds, which reruns and writes a new dated log.
 Move 31's plan gate (2026-12-04) cut the move into three pull requests: batch 35 on move 31's branch, then #276 and #253, each its own pull request naming move 31.
 #253 scores the whole-station temperature baseline on the logger sites as a second pool beside the gauges, under a rule
@@ -710,9 +710,9 @@ and if 28 has merged first the frame is built where its run is.
 **Touches:** `scripts/temp_baseline_traits.R`, `scripts/temp_baseline.R`, `scripts/temp_baseline_lib.R`, `scripts/temp_baseline_rule.R`, `scripts/temp_baseline_recover.R`, `scripts/temp_fill_parity.R`, `scripts/temperature_bayesian_alignment_check.R`, `tests/testthat/test-temp_baseline_rule.R`, `tests/testthat/test-temp_baseline_lib.R`, `data/checks/temp_baseline_frame.txt`, `data/checks/temp_baseline_recover.txt`, `data/checks/temp_baseline.txt`, `data/checks/temp_fill_skeena_parity.txt`, `research/station_temperature_fill.md`, `research/temperature_bayesian_alignment.md`, and the alignment check's new dated log under the checks folder
 
 Gate: the gauge pool rescored under the rule as registered (#276), or under a dated Amendment 3 since the truth years come
-from another archive, before the logger pool's rule is written; #276 shipped first, ahead of batch 35's hand fetch, or with
-it (if `R/wet_temp_daily.R` joins the recovery's code list, batch 35's edit to it stales the recovery again, so batch 35
-goes first then); landing after the catchment tree's upload or rerunning its BUILD; the logger pool's rule, registered
+from another archive, before the logger pool's rule is written; #276 its own pull request, which can start
+now (move 31's plan gate, 2026-12-04; if `R/wet_temp_daily.R` joins the recovery's code list, batch 35's edit to it
+stales the recovery again); landing after the catchment tree's upload or rerunning its BUILD; the logger pool's rule, registered
 before any score; which logger sites enter (placed sites only, a site beside a gauge counted once); how a
 seasonal record is scored; the Nechako alone or with the Upper Bulkley sites.
 
