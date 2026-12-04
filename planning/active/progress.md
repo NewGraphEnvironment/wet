@@ -41,7 +41,9 @@
 - Member re-check: FREE #263, FREE #44. Main had moved: move 20 (#236, the temperature reader and the fill) and the backlog sweep (#275) merged at 05072d96; their code changes (`R/wet_temp_daily.R`, `R/wet_temp_fill.R`, four temperature scripts, `DESCRIPTION` 0.8.0) touch neither `code_files` nor the scoring files, and no output, segment or publish script calls them, so nothing reruns: merged at 87aa0663, before any table. The BUILD guards the segment and daily reports' commits only, so `wb_output.R` and the routed comparison stand.
 - m4 disk: 71 GB free against about 71 GB for the segment table (1.3 GB as the old run's), the daily table (38 GB) and a separate publish tree (32 GB), with another session's build writing there. The owner approved deleting `data/wb/_pre163` (43 GB, run 92b893c4da); 105 GB free after.
 - `scripts/segment_output.R` (18:44-18:57 UTC at 87aa0663, `data/logs/266/phase5b.log`): segment counts unchanged; picked routed 3,213,337 to 3,219,925 (70.9 % to 71.0 %), balance under the cut 163,700 to 157,112.
-- Then: `scripts/wb_refit_accept.R --changes`, `scripts/segment_daily_output.R` (about 2 h), the BUILD (about 3 h 20 min), each report committed before the next step reads it (task_plan Phase 5).
+- `scripts/wb_refit_accept.R --changes` (21:41-21:45 UTC, `data/logs/266/refit_changes.log`): 2,590,572 of 3,223,412 watersheds with a value changed (80.4 %; median +1.86 mm, median absolute 13.44 mm); the major rivers' ratios within 0.02 of the old; month-0 pick moved at 10,656 of 4,532,843 segments (8,622 to routed, 2,034 to the balance).
+- `scripts/segment_daily_output.R` started 21:40 UTC at fd6df743 (`phase5c.sh`, 4 h deadline, `data/logs/266/phase5c.log`).
+- Then: `scripts/segment_daily_output.R` (about 2 h), the BUILD (about 3 h 20 min), each report committed before the next step reads it (task_plan Phase 5).
 
 ### Resume
 
