@@ -409,9 +409,11 @@ sources <- list(
                              "CGIAR actual evapotranspiration floored by Fu-Budyko, fitted at HYDAT gauges,",
                              "accumulated upstream over FWA fundamental watersheds.",
                              # the zone adjustment's shares, blended across zone lines (#263)
-                             sprintf(paste("Its per-zone adjustment is blended across hydrologic zone lines,",
-                                           "each zone's share falling off linearly over a band %g km wide."),
-                                     wet:::wet_zone_band_km),
+                             sprintf(paste("Its per-zone adjustment is blended across hydrologic zone lines:",
+                                           "each zone's weight falls off linearly from 1 at its edge to 0 at %g km",
+                                           "beyond it, a transition %g km wide across a line, and a cell's share of",
+                                           "each zone is that zone's weight over the sum of weights."),
+                                     wet:::wet_zone_band_km / 2, wet:::wet_zone_band_km),
                              # how the monthly shares are made (#102), and the snow predictors they use,
                              # when the fit ships them (#16)
                              paste("Daily values lay each published month on a within-month shape, the",
