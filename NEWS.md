@@ -1,4 +1,4 @@
-# wet (development version)
+# wet 0.8.0
 
 * `wet_temp_daily()` returns the same numbers on every read: it now takes its hourly and daily means as ordered sums, which made a whole read of the archive about twice as slow (17 to 35 s) and every file built on the daily means comparable by checksum (#224).
 * `wet_temp_fill()` gains `screen`, on by default: the last observed day before a gap, or the first after it, is left out of the fit and filled with the gap when its departure from air2stream jumps beyond 4 of the station's own spread while the pool's peers hold steady (a station that would be left too short to fit keeps its days), so a logger lifted out of the stream no longer sets where the fill begins. What it drops is listed in the attribute `screened`. The rule was registered in `scripts/temp_edge_rule.R` before it was scored; on the fill's held-out validation it moved no shape's mean daily error by more than 0.004 °C or its GSDD error by more than 0.22 °C-days, and on the archive it drops 63 days at 29 of 255 stations (#222). `screen = FALSE` gives the previous fill exactly.
