@@ -168,6 +168,16 @@ Found by backlog move 21 (#237).
 - The screen on the 08E pool drops 4 days: 08EE012 2020-08-24 (z 24.8, 16 peers at 0.56), and not 23 Aug or 23 Sep; 08EC013 2021-10-31 (z 13.9) and 2023-10-26 (z 8.2); 08EF005 2020-03-13 (z 4.4). 08EE012's fill on 24–27 Aug 2020 goes from 15.5, 14.6, 14.2, 13.8 °C to 9.5, 9.5, 9.5, 9.3 °C.
 - Mutation runs: the package's peer median replaced by a mean fails the reference-flagger agreement; the spread taken over every change (edges included) passed every test until a direct check of the spread's definition was added, which then fails.
 
+## The fill's validation with and without the screen (2026-12-04 00:01–00:23 UTC, 21.2 min on 8 workers; log `data/logs/236/20261204_temp_fill_validate.log`)
+
+- 1,005 truth station-years at 258 stations (October: 999 at 257; 10DA001 now has air), 4,020 jobs, 3,787 scored, no errors.
+- Verdict: SHIPS. d_rmse (screen − noscreen, mean daily RMSE °C): season −0.001, shoulders 0.000, gap30 +0.003, gap7 +0.004; d_gsdd (GSDD MAE °C-days): −0.217, −0.131, +0.174, +0.031. All within 0.01 °C and 1 °C-day.
+- Whole-record drops: 63 days at 29 of 255 fitted stations (08JC002 9; 08DB001, 08MC018 6).
+- Cost at the holdouts' own edges (real readings dropped beside hidden days): season 7 station-years (MAE of the fill against the reading 1.90 °C), shoulders 34 (35 days, 1.43), gap30 27 (1.14), gap7 27 (1.15).
+- #40's pre-registered rule: FAIL, as in October (GSDD 130.26 vs open 128.85).
+- `full` in the report is the screened fill; `noscreen` the other arm, so `data-raw/temperature_vignette_data.R`'s single `full` match holds.
+- Decision 3: filed #276 (rerun the baseline, recovery, frame, Skeena parity on the screened fill and pinned caches), left out of `planning/backlog.md`.
+
 ## Errors Encountered
 
 | Error | Resolution |

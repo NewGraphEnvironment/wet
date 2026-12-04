@@ -151,8 +151,8 @@ fig <- function(text, source, literal) list(text = text, source = source, litera
 figures <- list(
   fig("89 to 94 %", "R/wet_temp_fill.R", "The interval covered 89-94 % of held-out days at a nominal 95 %."),
   fig("nominal 95 %", "R/wet_temp_fill.R", "The interval covered 89-94 % of held-out days at a nominal 95 %."),
-  fig("130.4 \u00B0C-days", "data/checks/temp_fill_validate.txt", "season 897      -0.165             0.828    897        130.43        128.74"),
-  fig("128.7 \u00B0C-days", "data/checks/temp_fill_validate.txt", "season 897      -0.165             0.828    897        130.43        128.74"),
+  fig("130.3 \u00B0C-days", "data/checks/temp_fill_validate.txt", "season 903      -0.164             0.833    903        130.26        128.85"),
+  fig("128.8 \u00B0C-days", "data/checks/temp_fill_validate.txt", "season 903      -0.164             0.833    903        130.26        128.85"),
   fig("about 11 \u00B0C-days", "research/station_temperature_fill.md", "So the benchmark here is in-sample by about 11 \u00B0C-days."),
   fig("correlated at \u22120.49", "research/station_temperature_fill.md", "(correlation \u22120.49)"),
   fig("87 to 94 %", "research/station_temperature_fill.md", "87 to 94 % of the time at a nominal 90 %"),
