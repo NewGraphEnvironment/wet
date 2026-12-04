@@ -413,9 +413,11 @@ test_that("the picked year is filled where the station has no day, and its degre
   expect_equal(sum(in_gap), v$pick$gap_days)
   expect_false(anyNA(y$t_mean_c[in_win]))
   expect_true(all(y$filled[in_gap]))
-  # the days filled in the window are the days the candidate table counts as not observed
+  # the days filled in the window are the days the candidate table counts as not observed, and
+  # the one observed day the screen dropped
   row <- v$candidates[v$candidates$picked, ]
-  expect_equal(sum(y$filled[in_win]), sum(in_win) - row$observed)
+  expect_equal(sum(y$filled[in_win]), sum(in_win) - row$observed + 1)
+  expect_true(y$filled[y$date == v$edge$date])
   # an observed day is its own interval; a filled day lies inside one
   obs <- in_win & !y$filled
   expect_equal(y$t_lo_c[obs], y$t_mean_c[obs])
@@ -431,24 +433,31 @@ test_that("the picked year is filled where the station has no day, and its degre
   expect_true(any(v$season$start <= v$pick$gap_start & v$season$end >= v$pick$gap_end))
 })
 
-test_that("the fill with the day before the gap hidden is a comparison beside the pick", {
+test_that("the screen drops the day before the gap, and the fill without it is a comparison", {
   v <- readRDS(vignette_data("temperature_values.rds"))
   y <- v$year
   in_gap <- y$date >= v$pick$gap_start & y$date <= v$pick$gap_end
   expect_equal(v$edge$date, v$pick$gap_start - 1)
-  expect_false(y$filled[y$date == v$edge$date])
+  expect_identical(v$edge$side, "before")
+  expect_gt(v$edge$z, 4)
+  expect_lt(v$edge$peer_z, 1)
+  expect_gt(v$edge$n_peers, 0)
+  # filled with the screen, the reading kept without it
+  expect_true(y$filled[y$date == v$edge$date])
+  expect_equal(y$t_noscreen_c[y$date == v$edge$date], v$edge$t_mean_c)
+  expect_equal(v$edge$t_noscreen_c, v$edge$t_mean_c)
   expect_equal(sum(y$t_mean_c[in_gap]), v$edge$gap_filled)
-  expect_equal(sum(y$t_edge_c[in_gap]), v$edge$gap_edge)
+  expect_equal(sum(y$t_noscreen_c[in_gap]), v$edge$gap_noscreen)
   expect_equal(sum(y$s_open_c[in_gap]), v$edge$gap_open)
-  # the reading hidden and the one before it are the year's own days
-  expect_equal(v$edge$t_mean_c, y$t_mean_c[y$date == v$edge$date])
+  # the reading before it is the year's own observed day
   expect_equal(v$edge$t_before_c, y$t_mean_c[y$date == v$edge$date - 1])
-  # with the reading hidden the season keeps its dates, and its degree days are the second
-  # fill's daily means summed over it
+  expect_false(y$filled[y$date == v$edge$date - 1])
+  # without the screen the season keeps its dates, and its degree days are that fill's daily means
+  # summed over it: more than the screened year's
   in_season <- y$date >= v$season$start & y$date <= v$season$end
   expect_equal(nrow(v$season), 1L)
-  expect_equal(sum(y$t_edge_c[in_season]), v$edge$gsdd, tolerance = 1e-10)
-  expect_lt(v$edge$gsdd, v$gsdd$filled)
+  expect_equal(sum(y$t_noscreen_c[in_season]), v$edge$gsdd, tolerance = 1e-10)
+  expect_gt(v$edge$gsdd, v$gsdd$filled)
 })
 
 test_that("the temperature map draws the values bundle's stations on the whole of the basin's tree", {

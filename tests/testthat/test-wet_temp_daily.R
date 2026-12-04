@@ -1,17 +1,26 @@
-# A local stand-in for the water-temp-bc archive: one parquet file whose Date is
+# A local stand-in for the water-temp-bc archive: parquet files whose Date is
 # a real TIMESTAMP WITH TIME ZONE, as in canonical/. `utc` is a character UTC
-# time ("2020-07-01 08:00"). The readers then run their own SQL on it.
-local_temp_archive <- function(rows, env = parent.frame()) {
+# time ("2020-07-01 08:00"), or `sec` seconds from the epoch. The readers then
+# run their own SQL on it. `files` > 1 deals the rows out to that many files
+# in turn, each written in row groups of `row_group` rows, so one hour's
+# readings sit in several files and duckdb aggregates them in parallel.
+local_temp_archive <- function(rows, env = parent.frame(), files = 1, row_group = 122880) {
   skip_if_not_installed("duckdb")
   dir <- withr::local_tempdir(.local_envir = env)
   con <- DBI::dbConnect(duckdb::duckdb())
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  rows$sec <- as.numeric(as.POSIXct(rows$utc, tz = "UTC"))
+  if (is.null(rows$sec)) rows$sec <- as.numeric(as.POSIXct(rows$utc, tz = "UTC"))
   rows$utc <- NULL
-  duckdb::duckdb_register(con, "rows", rows)
-  DBI::dbExecute(con, sprintf(
-    "COPY (SELECT STATION_NUMBER, to_timestamp(sec) AS Date, Value, Approval FROM rows)
-     TO %s (FORMAT parquet)", DBI::dbQuoteString(con, file.path(dir, "part-0.parquet"))))
+  part <- seq_len(nrow(rows)) %% files
+  for (k in sort(unique(part))) {
+    duckdb::duckdb_register(con, "rows", rows[part == k, ])
+    f <- DBI::dbQuoteString(con, file.path(dir, sprintf("part-%d.parquet", k)))
+    DBI::dbExecute(con, sprintf(paste(
+      "COPY (SELECT STATION_NUMBER, to_timestamp(sec) AS Date, Value, Approval FROM rows)",
+      "TO %s (FORMAT parquet, ROW_GROUP_SIZE %d)"
+    ), f, as.integer(row_group)))
+    duckdb::duckdb_unregister(con, "rows")
+  }
   withr::local_options(wet.temp_root = dir, .local_envir = env)
   invisible(dir)
 }
@@ -114,6 +123,25 @@ test_that("the daily mean weights hours, not readings", {
   expect_identical(d$n_hours, 24L)
   expect_equal(d$t_mean_c, (20 + 23 * 8) / 24)
   expect_equal(d$t_max_c, 20)
+})
+
+test_that("two reads of the same archive are identical, to the last bit", {
+  # duckdb sums in parallel in no fixed order and a float sum depends on its
+  # order, so a plain avg() returned a different last bit on most reads of an
+  # archive this size (#224). How many threads reach it depends on the cores.
+  skip_on_cran()
+  local_offsets()
+  set.seed(224)
+  n <- 60 * 24 * 60
+  rows <- data.frame(
+    STATION_NUMBER = "08AA001",
+    sec = as.numeric(as.POSIXct("2020-06-01 08:00", tz = "UTC")) + (seq_len(n) - 1) * 60,
+    Value = round(stats::runif(n, 5, 15), 3) / 3, Approval = "Provisional/Provisoire"
+  )
+  local_temp_archive(rows, files = 8, row_group = 2048)
+  first <- wet_temp_daily("08AA001")
+  expect_equal(nrow(first), 60)
+  for (i in 1:7) expect_identical(wet_temp_daily("08AA001"), first)
 })
 
 test_that("an hour counts with one valid reading, and :02 stamps stay in their hour", {

@@ -16,11 +16,12 @@
 #     `run_days` and `run_edge` are each year's runs of missing days in the
 #     window and whether each touches an end of it, so the pick can be
 #     recomputed from the table
-#   - year: the picked year by day: `t_mean_c` (observed or filled), `filled`,
-#     the fill's interval, air temperature, open-loop air2stream (`s_open_c`),
-#     and `t_edge_c`, the same fill made with the last observed day before the
-#     gap hidden (a comparison, not the pick: `edge` says which day and what
-#     it does to the year's degree days)
+#   - year: the picked year by day: `t_mean_c` (observed or filled, as
+#     wet_temp_fill() fills it with its screen), `filled`, the fill's interval,
+#     air temperature, open-loop air2stream (`s_open_c`), and `t_noscreen_c`,
+#     the same fill with screen = FALSE (a comparison, not the pick: `edge`
+#     says which day the screen dropped, its test, and what keeping it does
+#     to the year's degree days)
 #   - season, gsdd: the growing season gsdd::gss() finds and its degree days,
 #     filled and unfilled
 #   - fit: the station's row of wet_temp_fill()'s fit
@@ -163,6 +164,7 @@ stopifnot(setequal(unique(air$id), pool_st), inherits(air$date, "Date"))
 pool <- stats::setNames(substr(pool_st, 1, 3), pool_st)
 fill <- wet_temp_fill(water, air, pool = pool)
 fit <- attr(fill, "fit")
+screened <- attr(fill, "screened")
 
 # ---- the candidate table (rule 2) -------------------------------------------------------------
 runs_of <- function(dates, year) {
@@ -279,15 +281,25 @@ a <- as_$value[match(rec, as_$date)]
 stopifnot(!anyNA(a))
 f1 <- fit[fit$station_number == s, ]
 s_open <- wet:::wet_a2s_run(f1$a1, f1$a2, f1$a3, a)
+# the screen's dropped days are not fitted
+drop_s <- screened$date[screened$station_number == s]
 obs <- ws$t_mean_c[match(rec, ws$date)]
+obs[rec %in% drop_s] <- NA
 stopifnot(isTRUE(all.equal(sqrt(mean((s_open - obs)^2, na.rm = TRUE)), f1$rmse_open, tolerance = 1e-10)))
 year$s_open_c <- s_open[match(days, rec)]
-# every day of the window has a value, and the filled days are the days the station lacks:
-# the gap, and the runs of a day or two the rule allows beside it
+# every day of the window has a value, and the filled days are the days the station lacks (the
+# gap, and the runs of a day or two the rule allows beside it) and the day the screen dropped:
+# in the picked year, the gap's first edge alone
 in_gap <- days >= pick$gap_start & days <= pick$gap_end
 in_win <- days >= as.Date(paste0(y, "-", window[1])) & days <= as.Date(paste0(y, "-", window[2]))
-stopifnot(!anyNA(year$t_mean_c[in_win]), all(year$filled[in_gap]),
-          identical(year$filled[in_win], !days[in_win] %in% ws$date))
+edge_day <- pick$gap_start - 1
+drop_y <- drop_s[format(drop_s, "%Y") == as.character(y)]
+if (length(drop_y) != 1 || drop_y != edge_day) {
+  stop("the screen does not drop exactly the day before the picked gap, ", format(edge_day),
+       ", in ", y, ": the article is written around that day", call. = FALSE)
+}
+stopifnot(edge_day %in% ws$date, !anyNA(year$t_mean_c[in_win]), all(year$filled[in_gap]),
+          identical(year$filled[in_win], !days[in_win] %in% ws$date | days[in_win] == edge_day))
 
 season <- seasons_of(s, y)
 gsdd_filled <- value_of(fill_gsdd, s, y)
@@ -321,23 +333,24 @@ if (!(is.data.frame(recipe) && nrow(recipe) == 1 &&
 message("recipe: returns ", pick$station_number, " ", pick$year, " as bundled (", round(recipe$value, 1),
         " degree days)")
 
-# ---- the same fill with the day before the gap hidden -----------------------------------------
-# A comparison, not the pick: the fill restarts from every observed day, so the last one before
-# a gap sets where the fill begins. Hiding it shows what that one reading carries into the year.
-edge_day <- max(ws$date[ws$date < pick$gap_start])
-stopifnot(edge_day == pick$gap_start - 1)
-fill_edge <- wet_temp_fill(water[!(water$station_number == s & water$date == edge_day), ], air, pool = pool)
-fe <- fill_edge[fill_edge$station_number == s, ]
-year$t_edge_c <- fe$t_mean_c[match(days, fe$date)]
-# away from the hidden day and the gap the two fills hold the same observed days
-stopifnot(isTRUE(all.equal(year$t_edge_c[in_win & !year$filled & days != edge_day],
-                           year$t_mean_c[in_win & !year$filled & days != edge_day])))
+# ---- the screen at the gap, and the fill without it -------------------------------------------
+# A comparison, not the pick: the fill restarts from every observed day, so the last one before a
+# gap sets where it begins. The screen drops that day at the picked gap (a sensor leaving the
+# water); the same fill with screen = FALSE shows what the reading carries into the year.
+fill_off <- wet_temp_fill(water, air, pool = pool, screen = FALSE)
+fo <- fill_off[fill_off$station_number == s, ]
+year$t_noscreen_c <- fo$t_mean_c[match(days, fo$date)]
+# away from the dropped day and the gap the two fills hold the same observed days
+stopifnot(identical(year$t_noscreen_c[in_win & !year$filled], year$t_mean_c[in_win & !year$filled]),
+          identical(fo$filled[match(days, fo$date)][in_win], !days[in_win] %in% ws$date))
 gap_sum <- function(col) sum(year[[col]][in_gap])
-edge <- list(date = edge_day, t_mean_c = year$t_mean_c[days == edge_day],
-             t_before_c = year$t_mean_c[days == edge_day - 1],
-             gsdd = value_of(wet_temp_gsdd(fe), s, y),
-             gap_filled = gap_sum("t_mean_c"), gap_edge = gap_sum("t_edge_c"), gap_open = gap_sum("s_open_c"))
-stopifnot(!is.na(edge$gsdd))
+sc1 <- screened[screened$station_number == s & screened$date == edge_day, ]
+edge <- list(date = edge_day, t_mean_c = ws$t_mean_c[ws$date == edge_day],
+             t_before_c = ws$t_mean_c[ws$date == edge_day - 1], side = sc1$side, z = sc1$z,
+             n_peers = sc1$n_peers, peer_z = sc1$peer_z, t_noscreen_c = year$t_noscreen_c[days == edge_day],
+             gsdd = value_of(wet_temp_gsdd(fo), s, y), gap_filled = gap_sum("t_mean_c"),
+             gap_noscreen = gap_sum("t_noscreen_c"), gap_open = gap_sum("s_open_c"))
+stopifnot(!is.na(edge$gsdd), length(edge$t_before_c) == 1, identical(edge$side, "before"))
 
 # ---- the stations of the basin ----------------------------------------------------------------
 i <- match(basin_st, st$station_number)
@@ -384,16 +397,14 @@ values <- list(
                     gsdd = as.character(utils::packageVersion("gsdd")))
 )
 # A rerun that changes no value keeps the committed file: the commit, the day the archive was
-# read and the versions it ran on aside. "No value" is to all.equal()'s default tolerance
-# (1.5e-8, relative), not to the last bit: two reads of the same archive by wet_temp_daily()
-# differ in the last bits of about half the daily means (7e-15 at most, measured 2026-11-25:
-# duckdb averages in parallel, in no fixed order; #224), and the fit carries that through.
+# read and the versions it ran on aside, every value identical to the last bit (two reads of the
+# archive by wet_temp_daily() are identical since #224).
 same <- function(a, b) {
   drop <- function(x) {
     x$provenance[c("commit", "retrieved", "cd", "gsdd")] <- NULL
     x
   }
-  isTRUE(all.equal(drop(a), drop(b)))
+  identical(drop(a), drop(b))
 }
 if (file.exists(out) && same(values, readRDS(out))) {
   message(basename(out), ": no value changed, left as it is")

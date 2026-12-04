@@ -66,6 +66,26 @@ logger temperatures and per-segment traits: cd's cell
 elevation (which #246 waits on) is open in cd, and crate has an open rename of the source family its schema IDs carry,
 which batch 37's dataset ID meets · #255
 
+**Verified:** 2026-12-04 against 45 open issues · **Produced by:** a read of every open issue the file did
+not place (#274, filed by move 32; #276 and #277, filed by move 20) and its comments · each premise read against the
+tree at 7af3553 (#274: `wet_timebase()` in `R/wet_segment_monthly.R` stops on any timebase but `monthly` and `daily`;
+#276: `scripts/temp_baseline_lib.R`'s `tb_code_files` names `R/wet_temp_fill.R` and `scripts/temp_fill_validate.R`,
+which move 20's pull request (PR #278) edits, and the baseline scripts and `scripts/temp_fill_parity.R` read the
+October caches by name; #277: the live test in `tests/testthat/test-wet_station_daily.R` reads 08EE013, Buck Creek, not
+08EE004 as its body said, and expects all three sources) · the open moves' branches: move 26's claim names the branch
+of its first pull request, merged on 2026-11-28 (PR #250), and batch 30 has no branch yet; moves 28 and 32 are in
+flight, and move 20's pull request edits `R/wet_temp_fill.R`, which move 32's catchment build guards, so that build runs
+after it merges (it merged on 2026-12-04, before this pass was written, closing #222, #224, #236 and #247) · the air temperature tree is built and not uploaded (its build report cannot read its live
+manifest), which #274's edit to `R/wet_db_load.R` meets · the research check, `research_check.sh` (seven files flagged:
+`water_balance_method.md`, by words alone, was consolidated by move 12 and verified 2026-12-03; `runoff_prior_art.md`, by
+age, is #265's in batch 33; `chinook_sites.md`, `discharge_publish.md`, `station_sources.md` and
+`temperature_bayesian_alignment.md`, by words alone, as the last pass found: no issue for those five; and, after move 20's merge,
+`station_temperature_fill.md`, by words alone, grown by that pull request and verified by it on 2026-12-03: no issue
+filed, since the owner's go covered none, left for the next pass) · open issues and
+pull requests across the organisation on catchment traits, the database loader, the temperature baseline and ECCC's
+real-time feed: none outside this repository bears on the three; the network check move 23 waits on and cd's cell
+elevation (#246) are both still open · #279, filed since the report, is left for the next pass · #275
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -103,19 +123,20 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 17 | #210 | 19: provincial station records, current copy and Hakai's early years (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/234 | B | — | opus |
 | - [x] 18 | #211 | 20: natural non-HYDAT stations as donors (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/229 | D | — | fable then opus |
 | - [x] 19 | #235 | 21: small-stream logger records (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/256 | G | — | opus |
-| - [ ] 20 | #236 | 22: the temperature reader and the fill (3 issues) | open | G | 19 | opus |
+| - [x] 20 | #236 | 22: the temperature reader and the fill (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/278 | G | 19 | opus |
 | - [x] 21 | #237 | 23: daily air temperature at every segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/259 | H | — | fable then opus |
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31 | fable then opus |
 | - [ ] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | — | opus |
 | - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24 | sonnet |
-| - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site (1 issue) | open | B | 17 | opus |
+| - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | open | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [ ] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | open | D | 12 | fable then opus |
 | - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
-| - [ ] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline on the logger pool (2 issues) | open | G | 20 | fable then opus |
+| - [ ] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | open | G | 20 | fable then opus |
 | - [ ] 32 | #270 | 37: catchment traits per segment (1 issue) | open | N | — | fable then opus |
+| - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32 | opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -153,14 +174,15 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 27 | #241 | the registered scenario checks, and the research file re-read: #4, #205 | 2 | a failed Fraser check returns to the owner; the scenario build is filed as its own issue | — | both read paths PCIC's robots.txt disallows, so one logged session under PCIC's answer serves both |
 | 28 | #209 | the term check under the current PCIC fetch: #226 | 1 | none beyond #226's order | — | the small-basin check the candidates are read beside cannot run until this cache is rekeyed; same machine, same fit |
 | 29 | #242 | a newer provincial pin, and Hakai's other four watersheds: #232, #233 | 2 | the snapshot date; the check that the new copy's early 2021 is the portal's | — | one registry rebuild and one regulation rerun; both split from move 17 |
-| 30 | #242 | a HYDAT gauge continued by the provincial station at its site: #227 | 1 | the owner's: provincial days under the HYDAT number, or a helper; a same-flow check first | — | extends the chaining rule moves 13 and 17 settle; the newer pin adds the years it carries |
+| 30 | #242 | a HYDAT gauge continued by the provincial station at its site, the live chaining test: #227, #277 | 2 | the owner's: provincial days under the HYDAT number, or a helper; a same-flow check first | — | extends the chaining rule moves 13 and 17 settle, and both edit the station-flow test file |
 | 31 | #243 | the runoff products no report covers yet: #225 | 1 | the metric and gauge set, registered before any number; questions for the Province go through the owner | — | one gauge set, one metric and one disagreement log serve three products |
 | 32 | #266 | ship zone-line blending, the refit and republish: #263, #44 | 2 | how a refit on the same HYDAT release is accepted; the band; how move 16's registered record stays reproducible once its helpers move; the chinook sites bundle and site reports rebuilt or left on the old build; the upload, the owner's | — | one province run, rescore, refit, outputs and publish ships the candidate move 16's rule passed |
 | 33 | #267 | GEOGLOWS at the gauges, the terra wording, the prior-art file re-read: #244, #258, #265 | 3 | the crosswalk's eligibility rule and its tests, registered before any flow is read, as an amendment to the registered rule; GEOGLOWS in the existing script or its own; the attribution its licence asks for | — | one runoff products report, rebuilt once on the fit move 28 ships |
 | 34 | #268 | the Maxan article's test said plainly: #248 | 1 | — | likely | one article edit, no rerun |
 | 35 | #269 | the Upper Bulkley logger series: #251 | 1 | the owner runs the one fetch by hand; the site ids | — | the series reuses move 19's pinned manifest, registry, logger QA and placement |
-| 36 | #269 | the baseline on the logger pool: #253 | 1 | the rule, registered before any score; which sites enter; how a seasonal record is scored; the Nechako alone or with the Upper Bulkley sites | — | scores the pool batch 35 completes, on the fits move 20 changes, with one recovery rerun |
+| 36 | #269 | the baseline rerun on the screened fill, and on the logger pool: #276, #253 | 2 | the gauge pool rescored under the rule as registered, or under a dated amendment, before the logger pool's rule is written; #276 its own pull request, which can start now (move 31's plan gate, 2026-12-04); landing after the catchment tree's upload or rerunning its BUILD; the logger pool's rule, registered before any score; which sites enter; how a seasonal record is scored; the Nechako alone or with the Upper Bulkley sites | — | one frame, one recovery rerun and one scoring on the fits move 20 changes serve both pools, and the Skeena comparison reads the same fill |
 | 37 | #270 | catchment traits per segment: #249 | 1 | stored data, the owner's: the dataset's ID, keys and schema; the point a prediction is made at | — | the station recipe run once over every segment, checked at the stations |
+| 38 | #280 | the catchment traits in Postgres: #274 | 1 | stored data, the owner's: the table's key; whether it lands after the air and catchment trees' uploads or reruns both builds | — | one change to the loader's timebase and id column, tested on move 32's example tree |
 
 ### 1. Province inputs and run comparison
 
@@ -467,7 +489,7 @@ catalogue that refuses automated clients is read at all.
 
 ### 22. The temperature reader and the fill
 
-- [ ] Carried by move 20, #236
+- [x] Carried by move 20, #236 (merged in https://github.com/NewGraphEnvironment/wet/pull/278)
 
 #224 makes two reads of the archive identical; #222 screens the days beside a gap before the fit and the fill, under a rule
 registered before it is applied. #224 goes first, so the validation rerun compares exactly. #247 corrects the edge of cd's
@@ -515,7 +537,8 @@ through the owner.
 #223 runs kriging on the stream network on #213's holdout under #213's registered rule, which says what the network adds
 beyond catchment traits. It builds the two things nothing builds yet: stations placed on the network, and an SSN object per
 basin. Waits on the network check on every watershed group that holds a temperature station, on move 20, which changes
-the fits it reads, and on move 31, which edits the baseline's scripts and adds the logger pool it can be scored on too.
+the fits it reads, and on move 31, which reruns the baseline's recovery and scores on the screened fill (#276), the path this kriging is
+scored through, and adds the logger pool it can be scored on too.
 
 **Touches:** `scripts/temp_baseline.R`, `research/station_temperature_fill.md`, and a new build script and a check report (named at the plan gate)
 
@@ -573,11 +596,16 @@ move 17, which this move waits on.
 Gate: the snapshot date; the check on the picked stations that the new copy's January to September 2021 is the portal's;
 whether the regulation rule's version moves when a third registry is hashed.
 
-### 30. A HYDAT gauge continued by the provincial station at its site
+### 30. A HYDAT gauge continued by the provincial station at its site, and the live chaining test
 
 - [ ] Carried by move 26, #242
 
 #227: at two sites a natural HYDAT gauge with a 1981–2010 baseline gains recent years from the provincial station there.
+#277: the live test of the HYDAT, provisional and real-time chain (Buck Creek, 08EE013) fails on a day ECCC's real-time feed
+holds nothing past the provisional archive; it asserts the chaining property instead and skips the real-time expectation,
+saying why, on such a day (its `max(d$date)` expectation too), with an offline test on stand-in sources that still fails
+when a source repeats or skips days. Found during move 20, which does not
+touch station flow; it joins here because #227 edits the same test file.
 
 **Touches:** `R/wet_station_daily.R`, `R/wet_station_list.R`, `inst/extdata/station_sources/`, `tests/testthat/test-wet_station_daily.R`, `research/station_sources.md`
 
@@ -661,20 +689,32 @@ Data Commons PDDL, as the second logger series: a script the owner runs once by 
 
 Gate: the owner runs the fetch; the site ids under move 19's rule.
 
-### 36. The baseline on the logger pool
+### 36. The baseline rerun on the screened fill, and on the logger pool
 
 - [ ] Carried by move 31, #269
 
+#276 reruns the baseline's frame, recovery and scores on the fill move 20 ships (screened days beside a gap, an ordered
+read, the pinned validation caches), pointing the baseline scripts and `scripts/temp_fill_parity.R` at the validation's
+caches, and reruns the Skeena comparison; until it does, `scripts/temp_baseline.R` refuses to score, because the code its
+recovery report names has changed. It was filed by move 20 and joins a move other than that one. It reads no logger
+series, so it can ship ahead of batch 35's hand fetch. Two of the scripts it edits (`scripts/temp_baseline_traits.R`,
+`scripts/temp_baseline_lib.R`), and the frame it rebuilds, are what move 32's catchment build reads and guards, so landing it before that tree's upload refuses the upload. The rescore moves
+figures the Bayesian alignment check holds, which reruns and writes a new dated log.
+Move 31's plan gate (2026-12-04) cut the move into three pull requests: batch 35 on move 31's branch, then #276 and #253, each its own pull request naming move 31.
 #253 scores the whole-station temperature baseline on the logger sites as a second pool beside the gauges, under a rule
 registered before any score, as the baseline's was. It reads batch 35's series, so its pool can hold the Nechako and Upper
 Bulkley sites, and the fits move 20 changes. A change to the baseline's scripts stales the recovery report, which reruns
 first; the Bayesian alignment check reruns on the rows it moves. The traits come from the province run the frame names; the traits it reads (elevation, position, snow, area, glacier and lake cover) are not zone layers, so it does not wait on move 28,
 and if 28 has merged first the frame is built where its run is.
 
-**Touches:** `scripts/temp_baseline_traits.R`, `scripts/temp_baseline.R`, `scripts/temp_baseline_lib.R`, `scripts/temp_baseline_rule.R`, `tests/testthat/test-temp_baseline_rule.R`, `data/checks/temp_baseline_frame.txt`, `data/checks/temp_baseline_recover.txt`, `data/checks/temp_baseline.txt`, `research/station_temperature_fill.md`, `research/temperature_bayesian_alignment.md`
+**Touches:** `scripts/temp_baseline_traits.R`, `scripts/temp_baseline.R`, `scripts/temp_baseline_lib.R`, `scripts/temp_baseline_rule.R`, `scripts/temp_baseline_recover.R`, `scripts/temp_fill_parity.R`, `scripts/temperature_bayesian_alignment_check.R`, `tests/testthat/test-temp_baseline_rule.R`, `tests/testthat/test-temp_baseline_lib.R`, `data/checks/temp_baseline_frame.txt`, `data/checks/temp_baseline_recover.txt`, `data/checks/temp_baseline.txt`, `data/checks/temp_fill_skeena_parity.txt`, `research/station_temperature_fill.md`, `research/temperature_bayesian_alignment.md`, and the alignment check's new dated log under the checks folder
 
-Gate: the rule, registered before any score; which logger sites enter (placed sites only, a site beside a gauge counted
-once); how a seasonal record is scored; the Nechako alone or with the Upper Bulkley sites.
+Gate: the gauge pool rescored under the rule as registered (#276), or under a dated Amendment 3 since the truth years come
+from another archive, before the logger pool's rule is written; #276 its own pull request, which can start
+now (move 31's plan gate, 2026-12-04; if `R/wet_temp_daily.R` joins the recovery's code list, batch 35's edit to it
+stales the recovery again); landing after the catchment tree's upload or rerunning its BUILD; the logger pool's rule, registered
+before any score; which logger sites enter (placed sites only, a site beside a gauge counted once); how a
+seasonal record is scored; the Nechako alone or with the Upper Bulkley sites.
 
 ### 37. Catchment traits per segment
 
@@ -686,11 +726,33 @@ frame's, lists the segments with none and why, and publishes the rows as wet's p
 province run's upstream means, so it runs where the full run is, on move 28's run if that has merged and the
 shipped run otherwise; the traits it reads (elevation, position, snow, area, glacier and lake cover) are not zone layers, so it does not wait on move 28.
 
-**Touches:** a new `scripts/segment_traits.R`, `inst/receipt/`, `research/temperature_network_model.md`, and the reader, the catalog and loader changes and the check report a new published tree needs (named at the plan gate)
+**Touches:** a new `scripts/segment_traits.R`, `inst/receipt/`, `research/temperature_network_model.md`, and the reader and the check report a new published tree needs (named at the plan gate; the loader is #274's, batch 38)
 
 Gate (stored data, the owner's): the dataset's ID, keys and schema, with crate's open rename of its source family in view;
 the point a prediction is made at (the segment's downstream end or its midpoint); whether the station recipe in
 `scripts/temp_baseline_traits.R` is called as it stands or made a shared function, which would clash with move 31.
+
+### 38. The catchment traits in Postgres
+
+- [ ] Carried by move 33, #280
+
+#274 lets `wet_db_load()` load `catchment/fwa/v1/segment_traits`, a dataset with no time column and two id columns, into
+its own schema (`catchment.fwa_v1_segment_traits`, as `wet_dataset_table()` derives it, with each loaded part recorded in
+`catchment.wet_load`): one named no-time case in `wet_timebase()` keyed on the unit word `segment_traits` (the tests rename
+the dataset's first part), its stop kept for every other word; a load with no time term; the id column named for the
+dataset; and a test on move 32's example tree. The loader is called `wet_db_load(conn, catalog, dataset, ...)`, and a second
+load of the same parts replaces them, leaving the row count and the load table's rows unchanged. Move 32's test that the
+loader refuses this dataset flips, its roxygen ("published discharge", a key with a time column) is rewritten, and the
+sentence move 32 writes in `CLAUDE.md` saying the loader does not load it yet is corrected. Filed by move 32, which
+publishes the dataset and its reader, so it joins a move other than that one and waits on it. `R/wet_db_load.R`
+and `R/wet_catalog.R` are in the air temperature build's code list, and all three are in move 32's catchment build's,
+so an edit to them refuses either tree's upload while it is built and not uploaded. All three are on the
+discharge publish guard's exclusions, so this move rebuilds no segment table.
+
+**Touches:** `R/wet_db_load.R`, `R/wet_segment_monthly.R`, `tests/testthat/test-wet_db_load.R`, `tests/testthat/test-wet_segment_traits.R`, `man/wet_db_load.Rd`
+
+Gate (stored data, the owner's): the table's key (proposed: scenario, forcing, source and `linear_feature_id`); whether it
+lands after both the air and the catchment trees' uploads, or reruns both builds with it.
 
 ## Singles
 
@@ -705,7 +767,7 @@ the point a prediction is made at (the segment's downstream end or its midpoint)
 - #124: CABIN; stands alone.
 - #137: the chinook section in the Maxan article; waits on knowledge's per-stream salmon records table. The article is unlisted on the site but linked from the comparison article.
 - #140: BC Hydro data, by request only.
-- #214: the stream temperature roadmap; open while its items are, and worked through moves 19 to 24, 31 and 32.
+- #214: the stream temperature roadmap; open while its items are, and worked through moves 19 to 24 and 31 to 33.
 - #215: small-stream logger records; move 19 loaded the first series and move 31 is to load the second; it stays open for
   the series not yet read.
 - #217: what we can bring to a network model; the file is written (move 22), and it stays open until a reader outside our
@@ -718,6 +780,10 @@ the point a prediction is made at (the segment's downstream end or its midpoint)
 
 ## Closed and transferred
 
+- #236: closed since the report, by move 20's pull request (PR #278), which carried batch 22.
+- #224: closed since the report, by PR #278 (batch 22): two reads of the archive are identical.
+- #222: closed since the report, by PR #278 (batch 22): the days beside a gap are screened under a registered rule.
+- #247: closed since the report, by PR #278 (batch 22): the cube's edge corrected in the fill's notes.
 - #213: closed by its own pull request (PR #231), the whole-station baseline; #223 carries the kriging split from it.
 - #3: superseded by #57 and #99, which publish monthly and daily flow per segment; its remaining caveat is carried by #162 in batch 6.
 - #37: done: the repo is public. The remaining deprecation of the ngr copy of the daily flow reader belongs in ngr.

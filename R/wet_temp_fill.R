@@ -40,18 +40,43 @@
 #' the open-loop squared error, then \eqn{\rho}, \eqn{b} and the daily noise
 #' \eqn{\sigma} by maximum likelihood. The peer errors come from a first fit
 #' of every station with \eqn{b = 0}, so no station's error depends on its own
-#' data. The fit uses every observed day with air temperature, whatever `from`
+#' data, except through the screen below, where a peer's dropped days depend on
+#' the stations around it. The fit uses every observed day with air temperature, whatever `from`
 #' and `to` say. Separating \eqn{S} from \eqn{u} is what makes a long gap
 #' work: fitted as one recursion by its one-step likelihood, air2stream takes
 #' too much persistence and drifts over a season (`research/station_temperature_fill.md`).
 #'
+#' @section Days beside a gap:
+#' Because the fill restarts from every observed day, the day before a gap sets
+#' where the fill begins, and a reading that is not water there (a logger
+#' lifted out of the stream, which a range of plausible readings cannot catch
+#' in summer) is carried into the gap. With `screen = TRUE` such days are
+#' dropped before the fit. A gap is a run of at least 3 missing days inside a
+#' station's record, and only its two edges are tested: the last observed day
+#' before it, by the change in departure from \eqn{S} into it from the day
+#' before, and the first observed day after it, by the change out of it into
+#' the next day. An edge is dropped when that change is beyond 4 times the
+#' station's own spread (the scaled median absolute deviation of its other
+#' one-day changes) while the pool's peers observed on the same two days moved
+#' by a median of less than 1 of their own spreads. A station with no peer
+#' observed on those days keeps the day, and so does a station the drop would
+#' leave with fewer than `min_days`. The flags come once from every station's
+#' first fit; the flagged stations are then fitted again without those days,
+#' and each dropped day is filled as part of its gap where `from` and `to`
+#' reach it, and returned as read where they do not. The rule was registered before it was scored, in
+#' `scripts/temp_edge_rule.R`, and its effect on the held-out skill is in
+#' `research/station_temperature_fill.md`. Filling a screened result again
+#' need not return it unchanged: the filled days are dropped first, so a
+#' dropped day's neighbour becomes an edge and is tested in its turn.
+#'
 #' @section Skill:
-#' Held out at 999 station-years of ECCC gauges (`research/station_temperature_fill.md`),
-#' mean daily error was 0.48 °C on 7-day gaps, 0.76 °C on 30-day gaps and 0.84 °C
+#' Held out at 1,005 station-years of ECCC gauges (`research/station_temperature_fill.md`),
+#' mean daily error was 0.49 °C on 7-day gaps, 0.77 °C on 30-day gaps and 0.84 °C
 #' on a seasonal logger's missing spring and autumn, against 1.31, 1.43 and 1.14 °C
 #' for open-loop air2stream. Over a whole missing season the daily error was
 #' 1.12 against 1.29 °C, but GSDD was no better (mean absolute error 130 against
 #' 129 °C-days). The interval covered 89-94 % of held-out days at a nominal 95 %.
+#' The screen moved none of these by more than 0.01 °C or 0.22 °C-days.
 #'
 #' @section Air temperature and days:
 #' `air` is the output of `cd::cd_extract_daily()`, which samples ERA5-Land on
@@ -85,6 +110,9 @@
 #'   fitted. A station with fewer is returned unfilled, with a warning.
 #' @param obs_sd Measurement error of an observed daily mean, °C.
 #' @param level Coverage of the interval on filled days.
+#' @param screen Drop a day beside a gap whose departure jumps while the pool's
+#'   peers hold steady (see "Days beside a gap"). `FALSE` fills every observed
+#'   day as it is.
 #' @return A data frame with the columns of `temp`, plus `filled` (`TRUE` on a
 #'   filled day), `t_lo_c` and `t_hi_c` (the interval, equal to `t_mean_c` on
 #'   an observed day), one row per station-day, ordered by station and date.
@@ -96,7 +124,11 @@
 #'   sum such as GSDD. The attribute `fit` holds one row per fitted station:
 #'   `a1`, `a2`, `a3` (open-loop air2stream), `rmse_open` (its in-sample error,
 #'   °C), `rho`, `b`, `sigma` (the departure), `n_obs` (observed days used) and
-#'   `loglik`.
+#'   `loglik`, counted over the days kept after the screen. With `screen = TRUE`
+#'   the attribute `screened` lists the days dropped: `station_number`, `date`,
+#'   `t_mean_c` (as read), `side` (`"before"` or `"after"` its gap), `z` (its
+#'   change in its station's spreads), `n_peers` and `peer_z` (the peers'
+#'   median change in theirs); zero rows when none was.
 #' @references Toffolon, M. and Piccolroaz, S. 2015. A hybrid model for river
 #'   water temperature as a function of air temperature and discharge.
 #'   Environmental Research Letters 10: 114011. doi:10.1088/1748-9326/10/11/114011.
@@ -127,7 +159,7 @@
 #' lines(f$date[i], f$t_hi_c[i], col = "blue", lty = 2)
 #' @export
 wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_days = 365,
-                          obs_sd = 0.1, level = 0.95) {
+                          obs_sd = 0.1, level = 0.95, screen = TRUE) {
   if (!is.data.frame(temp) || !all(c("station_number", "date", "t_mean_c") %in% names(temp))) {
     stop("`temp` must be a data frame with station_number, date and t_mean_c", call. = FALSE)
   }
@@ -147,6 +179,9 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
   if (!is.numeric(level) || length(level) != 1 || !is.finite(level) || level <= 0 || level >= 1) {
     stop("`level` must be one number between 0 and 1", call. = FALSE)
   }
+  if (!is.logical(screen) || length(screen) != 1 || is.na(screen)) {
+    stop("`screen` must be TRUE or FALSE", call. = FALSE)
+  }
   if (!is.null(pool) && (!is.character(pool) || is.null(names(pool)) || anyNA(pool))) {
     stop("`pool` must be a character vector of groups named by station_number", call. = FALSE)
   }
@@ -160,6 +195,13 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
   }
   r2 <- obs_sd^2
   prep <- wet_fill_prepare(temp, air, pool, from, to, min_days, r2)
+  # every observed row is returned: a screened day is left out of the fit, and comes back filled
+  # where the fill reaches it and as read where `from` and `to` do not
+  temp_in <- temp
+  if (screen) {
+    sc <- wet_fill_screen(prep, temp, air, pool, from, to, min_days, r2)
+    prep <- sc$prep
+  }
   if (length(prep$short)) {
     warning("too few observed days with air temperature to fill: ",
             paste(prep$short, collapse = ", "), call. = FALSE)
@@ -172,7 +214,7 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
   out <- list()
   fits <- list()
   for (s in prep$stations) {
-    obs <- wet_fill_observed(temp[temp$station_number == s, ])
+    obs <- wet_fill_observed(temp_in[temp_in$station_number == s, ])
     if (!s %in% prep$fit_st) {
       out[[s]] <- obs
       next
@@ -180,6 +222,7 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
     st <- wet_fill_station(prep, s, r2)
     fits[[s]] <- st$fit
     gap <- is.na(st$y) & st$fill
+    obs <- obs[!obs$date %in% st$date[gap], ]
     v <- wet_fill_values(st, level)
     filled <- data.frame(station_number = rep(s, sum(gap)), date = st$date[gap],
                          t_mean_c = v$t_mean_c[gap])
@@ -191,7 +234,7 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
   }
   res <- do.call(rbind, out)
   if (is.null(res)) {
-    res <- wet_fill_observed(temp[0, ])
+    res <- wet_fill_observed(temp_in[0, ])
   }
   res <- res[order(res$station_number, res$date), ]
   rownames(res) <- NULL
@@ -203,6 +246,7 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
   }
   rownames(fit) <- NULL
   attr(res, "fit") <- fit
+  if (screen) attr(res, "screened") <- sc$screened
   res
 }
 
@@ -326,8 +370,122 @@ wet_fill_values <- function(st, level) {
              t_hi_c = pmax(est + half, 0))
 }
 
+# A gap in a record is a run of at least this many missing days.
+wet_fill_gap <- 3
+
+# The days beside a gap in each fitted station's record, and the one-day change
+# in departure from open-loop air2stream that tests each: the change into the
+# last observed day before a gap (t-1 to t) and out of the first observed day
+# after it (t to t+1), so both days of a change are observed. A gap is a run of
+# at least `gap` missing days between a station's first and last observed day,
+# never on the fill's calendar beyond them. A station's spread is the scaled
+# median absolute deviation of its one-day changes that touch no day beside a
+# gap, from the departures themselves (not the clipped peer errors). Each
+# change is set against that spread (`z`), and against the same for the other
+# fitted stations of the pool observed on both days (`n_peers`, `peer_z`, the
+# median of theirs). Returns `edges`, one row per testable day and side, and
+# `other`, the standardised changes the spreads were taken over.
+wet_fill_edges <- function(prep, gap = wet_fill_gap) {
+  fit_st <- prep$fit_st
+  per <- lapply(fit_st, function(s) {
+    d <- prep$dep[[s]]
+    date <- prep$series[[s]]$date
+    n <- length(d)
+    ch <- c(NA_real_, diff(d))
+    obs <- which(!is.na(d))
+    before <- after <- integer()
+    if (length(obs) >= 2) {
+      r <- rle(!is.na(d[obs[1]:obs[length(obs)]]))
+      ends <- cumsum(r$lengths) + obs[1] - 1
+      starts <- ends - r$lengths + 1
+      g <- which(!r$values & r$lengths >= gap)
+      before <- starts[g] - 1
+      after <- ends[g] + 1
+    }
+    beside <- seq_len(n) %in% c(before, after)
+    ok <- !is.na(ch) & !beside & !c(FALSE, beside[-n])
+    spread <- if (sum(ok) >= 2) stats::mad(ch[ok]) else NA_real_
+    # each test's change ends on day e: t for a day before a gap, t + 1 after
+    e <- c(before, after + 1L)
+    t <- c(before, after)
+    side <- rep(c("before", "after"), c(length(before), length(after)))
+    keep <- e <= n
+    list(spread = spread,
+         ch = stats::setNames(ch, as.character(as.integer(date))),
+         edges = data.frame(station_number = rep(s, sum(keep)), date = date[t[keep]],
+                            side = side[keep], end = date[e[keep]], change = ch[e[keep]]),
+         other = data.frame(station_number = rep(s, sum(ok)), date = date[ok], z = abs(ch[ok]) / spread))
+  })
+  names(per) <- fit_st
+  spread <- vapply(per, function(x) x$spread, numeric(1))
+  edges <- do.call(rbind, c(list(data.frame(station_number = character(), date = as.Date(character()),
+                                            side = character(), end = as.Date(character()),
+                                            change = numeric())), lapply(per, function(x) x$edges)))
+  edges <- edges[!is.na(edges$change), ]
+  edges$spread <- unname(spread[edges$station_number])
+  edges$z <- abs(edges$change) / edges$spread
+  edges <- edges[is.finite(edges$z), ]
+  usable <- fit_st[is.finite(spread) & spread > 0]
+  peer <- lapply(seq_len(nrow(edges)), function(i) {
+    s <- edges$station_number[i]
+    pe <- setdiff(usable[prep$group[usable] == prep$group[[s]]], s)
+    key <- as.character(as.integer(edges$end[i]))
+    v <- vapply(pe, function(p) unname(per[[p]]$ch[key]), numeric(1)) / spread[pe]
+    v <- abs(v[!is.na(v)])
+    c(length(v), if (length(v)) stats::median(v) else NA_real_)
+  })
+  edges$n_peers <- as.integer(vapply(peer, `[`, numeric(1), 1))
+  edges$peer_z <- vapply(peer, `[`, numeric(1), 2)
+  edges <- edges[order(edges$station_number, edges$date, edges$side, method = "radix"), ]
+  rownames(edges) <- NULL
+  other <- do.call(rbind, lapply(per, function(x) x$other))
+  other <- other[is.finite(other$z), ]
+  rownames(other) <- NULL
+  list(edges = edges, other = other, spread = spread)
+}
+
+# The screen (scripts/temp_edge_rule.R, registered before the screen was
+# scored, #222): a day beside a gap is dropped when its change in departure is
+# beyond wet_screen_k of its station's spread while the median of its peers'
+# is below wet_screen_j of theirs. A day with no peer is kept.
+wet_screen_k <- 4
+wet_screen_j <- 1
+
+# The days the screen drops, from a preparation's first fits: wet_fill_edges()'s
+# rows that pass the test.
+wet_fill_flags <- function(prep) {
+  e <- wet_fill_edges(prep)$edges
+  e[e$z > wet_screen_k & e$n_peers > 0 & e$peer_z < wet_screen_j, , drop = FALSE]
+}
+
+# Run the screen once: the flagged days are dropped from `temp` and their
+# stations prepared again without them; nothing iterates. A station the drop
+# would leave short of `min_days` keeps its days, unscreened, so the screen
+# never turns a filled station into an unfilled one. Returns the preparation
+# and `screened`, one row per dropped day with its value as read and its test.
+# wet_temp_fill() returns every observed row; the preparation decides which
+# days the fit sees and which are filled.
+wet_fill_screen <- function(prep, temp, air, pool, from, to, min_days, r2) {
+  fl <- wet_fill_flags(prep)
+  fl$t_mean_c <- temp$t_mean_c[match(paste(fl$station_number, as.integer(fl$date)),
+                                     paste(temp$station_number, as.integer(temp$date)))]
+  for (s in unique(fl$station_number)) {
+    drop <- temp$station_number == s & temp$date %in% fl$date[fl$station_number == s]
+    one <- wet_fill_prepare(temp[temp$station_number == s & !drop, ], air, pool, from, to, min_days, r2)
+    if (!s %in% one$fit_st) {
+      fl <- fl[fl$station_number != s, , drop = FALSE]
+      next
+    }
+    prep <- wet_fill_swap(prep, one, s)
+  }
+  screened <- fl[c("station_number", "date", "t_mean_c", "side", "z", "n_peers", "peer_z")]
+  rownames(screened) <- NULL
+  list(prep = prep, screened = screened)
+}
+
 # A prepared pool with station s's entries taken from `one`, a preparation of
-# s alone (for held-out scoring: peers' entries depend only on their own data).
+# s alone: after the screen drops some of its days, and for held-out scoring
+# (peers' entries depend only on their own data, up to the screen).
 wet_fill_swap <- function(prep, one, s) {
   for (k in c("series", "n_obs")) prep[[k]][s] <- one[[k]][s]
   for (k in c("open", "dep", "first", "err")) prep[[k]][s] <- one[[k]][s]
