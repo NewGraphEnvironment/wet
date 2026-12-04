@@ -77,6 +77,8 @@ The fill restarts from every observed day, so the last one before a gap sets whe
 
 **Left stale.** The whole-station baseline below, its recovery and scores, and the Skeena comparison were run on the fill before the screen and on the October read of the archive; they are rerun in #276.
 
+
+The peer test assumes the pool's peers share the day's weather. With few peers whose day-to-day noise is their own, the median of their z can reach 1 by chance: in a constructed test, two peers with independent noise gave a median z of 1.15, so a planted jump at the station was kept. A pool of loosely coupled stations keeps more edges than one of close neighbours.
 ## GSDD against the Skeena network model
 
 `hill_etal2025Spatialstream`: 17 stations, 2015–2024, a weekly Stan network model whose GSDD holds each day at its week's predicted mean and runs `gsdd_vctr(complete = TRUE)` on each calendar year. The comparison runs in steps that change one thing at a time:
