@@ -52,6 +52,15 @@
 # 24 August 2020 at z 24.8 with 16 peers at a median 0.56), and the October
 # validation (data/checks/temp_fill_validate.txt at 2026-10-07). Not known: any
 # screened fill or score.
+#
+# Amendment 1 (2026-12-04, from code review, after the first scored run at
+# 332557c7). A station the drop would leave with fewer observed days than the
+# fill needs (wet_temp_fill()'s `min_days`) keeps its days, unscreened, so the
+# screen never turns a fitted station into an unfitted one and never removes a
+# reading from the output. te_flag_reference() flags before this exemption.
+# Verdict as registered, before the amendment: SHIPS on every shape; on the
+# archive the exemption fires at no station's whole record (the smallest margin
+# above 365 days among the flagged stations is 79 days).
 
 te_gap <- 3
 te_k <- 4
