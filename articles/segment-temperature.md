@@ -41,9 +41,10 @@ has no readings, so open-loop is where it starts.
 
 ![Two stacked charts of Simpson Creek in 2020. The top chart shows daily
 water temperature rising from near zero in winter to a summer peak, with
-a gap in late August and September filled by a modelled line, and a
-second line for what air temperature alone predicts. The bottom chart
-shows degree days climbing to 1,460 by the end of the growing
+a gap in late August and September filled by a modelled line, one high
+reading just before the gap marked as dropped, and a second line for
+what air temperature alone predicts. The bottom chart shows degree days
+climbing to 1,393 by the end of the growing
 season.](segment-temperature_files/figure-html/year-1.png)
 
 Simpson Creek at its mouth in 2020. Top: each day’s mean water
@@ -52,15 +53,16 @@ across the gap from 25 August to 22 September (orange), with the fill’s
 95% interval (pale band); and what air temperature alone gives through
 air2stream, the open-loop line (blue). Bottom: degree days adding up
 through the growing season, 28 April to 22 October (shaded in both
-panels), to 1,460; the stretch that rests on filled days is orange. The
+panels), to 1,393; the stretch that rests on filled days is orange. The
 last reading before the gap, 15.5 °C after 9.6 °C the day before, is
-most likely a sensor leaving the water, and the fill starts from it.
+most likely a sensor leaving the water: the method drops it (open
+circle) and fills it with the gap.
 
-The fill restarts from every reading, so a bad one is carried into it.
-Here the last reading before the gap is about 6 °C above the day before
-while the air barely warmed. The figure shows the year as the method
-gives it; hiding that one reading lowers the total from 1,460 to 1,393
-degree days.
+The fill restarts from every reading, so a bad one would be carried into
+it. Here the last reading before the gap is about 6 °C above the day
+before while the air and nearby stations held steady, so the method
+drops it; kept, it would raise the total from 1,393 to 1,460 degree
+days.
 
 ## Where do we have temperature, and where not?
 
@@ -189,8 +191,8 @@ what the neighbours are worth.
   test measures.
 - **Small streams.** Most reaches are small streams and few stations sit
   on one, as in the basin above, so the test says least about them.
-- **Readings that are not water.** Nothing screens yet for one like the
-  first figure’s.
+- **Readings that are not water.** Only one beside a gap, where nearby
+  stations held steady, is dropped.
 - **The thresholds.** They exist for cutthroat trout in high-elevation
   Colorado streams, where 900 to 1,200 degree days gave the best
   recruitment and under 800 was unsuitable ([Coleman and Fausch
@@ -227,9 +229,9 @@ gsdd[gsdd$station_number == "08EE012" & gsdd$year == 2020, ]
 
 ## Software and citation
 
-Water temperature was read from the archive on 25 November 2026, for
+Water temperature was read from the archive on 3 December 2026, for
 2002-01-01 to 2025-12-31; station coordinates and areas are HYDAT’s,
-release 2026-07-17; and the data were built at commit 36700ca2.
+release 2026-07-17; and the data were built at commit 0a556a82.
 
 The software, each cited:
 
@@ -261,7 +263,7 @@ The software, each cited:
 
 This build ran on `wet` 0.7.3, `cd` 0.6.13 (commit 939b6f5) and `gq`
 0.25.1 (commit c3ee6a6); the data were built with `cd` 0.6.13 and `gsdd`
-0.3.0.9009. To cite `wet`:
+0.3.0.9007. To cite `wet`:
 
 Irvine A (2026). *wet: Stream Flow and Water Temperature for the BC
 Freshwater Atlas*. New Graph Environment Ltd.

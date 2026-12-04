@@ -79,7 +79,8 @@ enough for <code><a href="wet_temp_gsdd.html">wet_temp_gsdd()</a></code>.</p>
 <span>  to <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  min_days <span class="op">=</span> <span class="fl">365</span>,</span>
 <span>  obs_sd <span class="op">=</span> <span class="fl">0.1</span>,</span>
-<span>  level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  screen <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -130,6 +131,12 @@ fitted. A station with fewer is returned unfilled, with a warning.</p></dd>
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
 <dd><p>Coverage of the interval on filled days.</p></dd>
 
+
+<dt id="arg-screen">screen<a class="anchor" aria-label="anchor" href="#arg-screen"></a></dt>
+<dd><p>Drop a day beside a gap whose departure jumps while the pool's
+peers hold steady (see "Days beside a gap"). <code>FALSE</code> fills every observed
+day as it is.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -144,7 +151,11 @@ The interval is per day: summing <code>t_lo_c</code> or <code>t_hi_c</code> does
 sum such as GSDD. The attribute <code>fit</code> holds one row per fitted station:
 <code>a1</code>, <code>a2</code>, <code>a3</code> (open-loop air2stream), <code>rmse_open</code> (its in-sample error,
 °C), <code>rho</code>, <code>b</code>, <code>sigma</code> (the departure), <code>n_obs</code> (observed days used) and
-<code>loglik</code>.</p>
+<code>loglik</code>, counted over the days kept after the screen. With <code>screen = TRUE</code>
+the attribute <code>screened</code> lists the days dropped: <code>station_number</code>, <code>date</code>,
+<code>t_mean_c</code> (as read), <code>side</code> (<code>"before"</code> or <code>"after"</code> its gap), <code>z</code> (its
+change in its station's spreads), <code>n_peers</code> and <code>peer_z</code> (the peers'
+median change in theirs); zero rows when none was.</p>
     </div>
     <div class="section level2">
     <h2 id="how-a-gap-is-filled">How a gap is filled<a class="anchor" aria-label="anchor" href="#how-a-gap-is-filled"></a></h2>
@@ -175,21 +186,49 @@ peer's \(\sigma\) (a logger out of the water) is clipped.</p></li>
 the open-loop squared error, then \(\rho\), \(b\) and the daily noise
 \(\sigma\) by maximum likelihood. The peer errors come from a first fit
 of every station with \(b = 0\), so no station's error depends on its own
-data. The fit uses every observed day with air temperature, whatever <code>from</code>
+data, except through the screen below, where a peer's dropped days depend on
+the stations around it. The fit uses every observed day with air temperature, whatever <code>from</code>
 and <code>to</code> say. Separating \(S\) from \(u\) is what makes a long gap
 work: fitted as one recursion by its one-step likelihood, air2stream takes
 too much persistence and drifts over a season (<code>research/station_temperature_fill.md</code>).</p>
     </div>
     <div class="section level2">
+    <h2 id="days-beside-a-gap">Days beside a gap<a class="anchor" aria-label="anchor" href="#days-beside-a-gap"></a></h2>
+
+
+<p>Because the fill restarts from every observed day, the day before a gap sets
+where the fill begins, and a reading that is not water there (a logger
+lifted out of the stream, which a range of plausible readings cannot catch
+in summer) is carried into the gap. With <code>screen = TRUE</code> such days are
+dropped before the fit. A gap is a run of at least 3 missing days inside a
+station's record, and only its two edges are tested: the last observed day
+before it, by the change in departure from \(S\) into it from the day
+before, and the first observed day after it, by the change out of it into
+the next day. An edge is dropped when that change is beyond 4 times the
+station's own spread (the scaled median absolute deviation of its other
+one-day changes) while the pool's peers observed on the same two days moved
+by a median of less than 1 of their own spreads. A station with no peer
+observed on those days keeps the day, and so does a station the drop would
+leave with fewer than <code>min_days</code>. The flags come once from every station's
+first fit; the flagged stations are then fitted again without those days,
+and each dropped day is filled as part of its gap where <code>from</code> and <code>to</code>
+reach it, and returned as read where they do not. The rule was registered before it was scored, in
+<code>scripts/temp_edge_rule.R</code>, and its effect on the held-out skill is in
+<code>research/station_temperature_fill.md</code>. Filling a screened result again
+need not return it unchanged: the filled days are dropped first, so a
+dropped day's neighbour becomes an edge and is tested in its turn.</p>
+    </div>
+    <div class="section level2">
     <h2 id="skill">Skill<a class="anchor" aria-label="anchor" href="#skill"></a></h2>
 
 
-<p>Held out at 999 station-years of ECCC gauges (<code>research/station_temperature_fill.md</code>),
-mean daily error was 0.48 °C on 7-day gaps, 0.76 °C on 30-day gaps and 0.84 °C
+<p>Held out at 1,005 station-years of ECCC gauges (<code>research/station_temperature_fill.md</code>),
+mean daily error was 0.49 °C on 7-day gaps, 0.77 °C on 30-day gaps and 0.84 °C
 on a seasonal logger's missing spring and autumn, against 1.31, 1.43 and 1.14 °C
 for open-loop air2stream. Over a whole missing season the daily error was
 1.12 against 1.29 °C, but GSDD was no better (mean absolute error 130 against
-129 °C-days). The interval covered 89-94 % of held-out days at a nominal 95 %.</p>
+129 °C-days). The interval covered 89-94 % of held-out days at a nominal 95 %.
+The screen moved none of these by more than 0.01 °C or 0.22 °C-days.</p>
     </div>
     <div class="section level2">
     <h2 id="air-temperature-and-days">Air temperature and days<a class="anchor" aria-label="anchor" href="#air-temperature-and-days"></a></h2>

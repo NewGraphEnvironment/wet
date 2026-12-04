@@ -106,23 +106,24 @@ temperature alone, uncorrected, the model is called
 <strong>open-loop</strong>. A reach with no station has no readings, so
 open-loop is where it starts.</p>
 <div class="figure">
-<img src="segment-temperature_files/figure-html/year-1.png" class="r-plt" alt="Two stacked charts of Simpson Creek in 2020. The top chart shows daily water temperature rising from near zero in winter to a summer peak, with a gap in late August and September filled by a modelled line, and a second line for what air temperature alone predicts. The bottom chart shows degree days climbing to 1,460 by the end of the growing season." width="100%"><p class="caption">
+<img src="segment-temperature_files/figure-html/year-1.png" class="r-plt" alt="Two stacked charts of Simpson Creek in 2020. The top chart shows daily water temperature rising from near zero in winter to a summer peak, with a gap in late August and September filled by a modelled line, one high reading just before the gap marked as dropped, and a second line for what air temperature alone predicts. The bottom chart shows degree days climbing to 1,393 by the end of the growing season." width="100%"><p class="caption">
 Simpson Creek at its mouth in 2020. Top: each day’s mean water
 temperature as the station recorded it (black); the 29 days filled
 across the gap from 25 August to 22 September (orange), with the fill’s
 95% interval (pale band); and what air temperature alone gives through
 air2stream, the open-loop line (blue). Bottom: degree days adding up
 through the growing season, 28 April to 22 October (shaded in both
-panels), to 1,460; the stretch that rests on filled days is orange. The
+panels), to 1,393; the stretch that rests on filled days is orange. The
 last reading before the gap, 15.5 °C after 9.6 °C the day before, is
-most likely a sensor leaving the water, and the fill starts from it.
+most likely a sensor leaving the water: the method drops it (open
+circle) and fills it with the gap.
 </p>
 </div>
-<p>The fill restarts from every reading, so a bad one is carried into
-it. Here the last reading before the gap is about 6 °C above the day
-before while the air barely warmed. The figure shows the year as the
-method gives it; hiding that one reading lowers the total from 1,460 to
-1,393 degree days.</p>
+<p>The fill restarts from every reading, so a bad one would be carried
+into it. Here the last reading before the gap is about 6 °C above the
+day before while the air and nearby stations held steady, so the method
+drops it; kept, it would raise the total from 1,393 to 1,460 degree
+days.</p>
 </div>
 <div class="section level2">
 <h2 id="where-do-we-have-temperature-and-where-not">Where do we have temperature, and where not?<a class="anchor" aria-label="anchor" href="#where-do-we-have-temperature-and-where-not"></a>
@@ -251,8 +252,8 @@ what the test measures.</li>
 few stations sit on one, as in the basin above, so the test says least
 about them.</li>
 <li>
-<strong>Readings that are not water.</strong> Nothing screens yet
-for one like the first figure’s.</li>
+<strong>Readings that are not water.</strong> Only one beside a gap,
+where nearby stations held steady, is dropped.</li>
 <li>
 <strong>The thresholds.</strong> They exist for cutthroat trout in
 high-elevation Colorado streams, where 900 to 1,200 degree days gave the
@@ -290,9 +291,9 @@ recipe reads them all.</p>
 <div class="section level2">
 <h2 id="software-and-citation">Software and citation<a class="anchor" aria-label="anchor" href="#software-and-citation"></a>
 </h2>
-<p>Water temperature was read from the archive on 25 November 2026, for
+<p>Water temperature was read from the archive on 3 December 2026, for
 2002-01-01 to 2025-12-31; station coordinates and areas are HYDAT’s,
-release 2026-07-17; and the data were built at commit 36700ca2.</p>
+release 2026-07-17; and the data were built at commit 0a556a82.</p>
 <p>The software, each cited:</p>
 <ul>
 <li>
@@ -329,7 +330,7 @@ render the article, all in R <span class="citation">(<a href="#ref-base">R Core 
 </ul>
 <p>This build ran on <code>wet</code> 0.7.3, <code>cd</code> 0.6.13
 (commit 939b6f5) and <code>gq</code> 0.25.1 (commit c3ee6a6); the data
-were built with <code>cd</code> 0.6.13 and <code>gsdd</code> 0.3.0.9009.
+were built with <code>cd</code> 0.6.13 and <code>gsdd</code> 0.3.0.9007.
 To cite <code>wet</code>:</p>
 <p>Irvine A (2026). <em>wet: Stream Flow and Water Temperature for the
 BC Freshwater Atlas</em>. New Graph Environment Ltd. <a href="doi:10.5281/zenodo.23305781" class="uri">doi:10.5281/zenodo.23305781</a> <a href="https://doi.org/10.5281/zenodo.23305781" class="external-link uri">https://doi.org/10.5281/zenodo.23305781</a>. Version 0.7.3,
