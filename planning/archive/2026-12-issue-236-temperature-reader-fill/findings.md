@@ -132,13 +132,13 @@ Found by backlog move 21 (#237).
 - The article's bundle was built on another machine (its caches are there only); the rebuild re-reads the archive anyway, so it runs on the machine with the validation's caches.
 - Probe, 2026-12-03 (duckdb 1.5.6, in-memory table of 4,000,000 rows in 2,000 groups, values `runif()/3`): `avg(v)` grouped gave non-identical results across 5 reads; `avg(v ORDER BY k)` gave identical results in all 5, and `EXPLAIN` keeps the order key as an argument (`avg(#1, #2)`). So duckdb 1.5.6 does not drop the `ORDER BY` here, and a fixture of that size does reach the parallel nondeterminism. Phase 1 still times all three candidates on the whole archive.
 
-## #247, the cube's edge (read 2026-12-03, cd 0.6.13, on m1)
+## #247, the cube's edge (read 2026-12-03, cd 0.6.13)
 
 - `tmean_daily_2025.tif` from cd's cache: extent −140.05 to −113.95 °E, 47.95 to 60.05 °N, 121 × 261 cells at 0.1°, 365 bands (2025-01-01 to 2025-12-31). cd checks every year's cube is on the 2002 template's grid, so this is the extent the validation reads.
 - `cd_extract_daily()` for a point at 60.2 °N: warning "Outside the daily cube's extent (-140.05 to -113.95 E, 47.95 to 60.05 N): north. Their values are NA.", rows returned with `value` and `cell` NA. No abort.
 - Against the October caches (`data/temp_fill/water_2002_2025.rds`, 303 stations; air 301): only 10DA001 (Petitot River below Highway 77, 59.98856 °N) lies above 59.9 °N, and it was dropped as outside. It holds six truth station-years (2015, 2018, 2019, 2023, 2024, 2025: 1 Mar and 30 Nov observed, no gap over 2 days), so the rerun adds it. 08NHX18, the other station without air, is not in `tidyhydat::allstations` (no coordinates), unrelated to the cube.
 
-## #224, the reader (measured 2026-12-03 UTC on m1: 10 cores, duckdb 1.5.6 at 10 threads; logs `data/logs/236/20261203_reader_*`)
+## #224, the reader (measured 2026-12-03 UTC: 10 cores, duckdb 1.5.6 at 10 threads; logs `data/logs/236/20261203_reader_*`)
 
 - The archive as read: 344 stations (`SELECT DISTINCT` over `canonical/Parameter=5/`, 12 files, 76 MB), 2002-01-01 to 2025-12-31, 541,664 station-days.
 - **Before:** two reads 10.5 and 11.1 s; `t_mean_c` differed on 278,684 station-days, largest 1.42e-14 °C; `t_min_c`, `t_max_c`, `n_hours`, `final` identical. At 08E: 24,346 of 47,430 station-days, 25 stations (the issue had 22,201).

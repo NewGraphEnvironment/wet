@@ -103,14 +103,14 @@ No plan gate in this pane: this park was dispatched by a running coordinator, so
 - [x] `CLAUDE.md`: the "Gap-filled water temperature and GSDD (#40)" paragraph names the screen, `scripts/temp_edge_rule.R` and `scripts/temp_edge_screen.R`; the segment-temperature paragraph's sentences on the 67 °C-day reading and on `all.equal()`'s tolerance say what the bundle does now; the validation's new cache names.
 - [x] Per decision 3: file the follow-up issue naming move 20 (left out of `planning/backlog.md`), or build it here.
 - [x] `NOT_CRAN=true` `devtools::test()`, `lintr` per file against `origin/main`, `pkgdown::check_pkgdown()`. (one live failure outside the branch: Buck Creek's real-time days, the feed returned none past the provisional archive)
-- [ ] Move `data/logs/236/` and any cache written in the worktree into the main checkout's `data/`.
+- [x] Move `data/logs/236/` and any cache written in the worktree into the main checkout's `data/`.
 
 ## Validation
 
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion; the archive README carries Measurement (read times and differing days before and after, the screen's counts, the paired scores) and Evidence (`data/logs/236/` prefix)
+- [x] `/planning-archive` on completion; the archive README carries Measurement (read times and differing days before and after, the screen's counts, the paired scores) and Evidence (`data/logs/236/` prefix)
 - [ ] `/gh-pr-push`; the PR body closes #224, #222, #247 and #236 (one PR for the move), or #224 and #247 only under the split above
 
 How each change is proved:

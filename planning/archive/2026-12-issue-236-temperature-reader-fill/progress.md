@@ -63,13 +63,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 mandate; the merge stays with me.
 ```
 
-## Session 2026-12-03 (resume, m1)
+## Session 2026-12-03 (resume)
 
 - Resumed in worktree `wet-236`; merged origin/main (CLAUDE.md, NEWS.md and research/README.md moved, none in a way the plan touches). Owner's three plan-gate answers recorded from the issue; the no-peer arm asked and answered (a1).
 - Phase 2 (#247): cube extent read and the validation's air step rewritten (0f73cca9).
 - Phase 1 (#224): whole-archive measurements, ordered aggregates applied, the repeat-read test with its mutation run, the research note.
 
-## Session 2026-12-04 (m1, worktree wet-236): where the build stands
+## Session 2026-12-04: where the build stands
 
 - Phases 1–6 done and committed; Phase 7 notes done; decision 3 filed as #276; the screen ships (`screen = TRUE`).
 - `/code-check branch` in progress. Round 1 (3 findings, fixed in 239dde4b), round 2 (3 findings, 2 inside round 1's fixes, fixed in 13848cfd), round 3 spawned 00:56 UTC, findings to `planning/active/review-round3.md`. Because a round found a defect inside a fix, only an enumeration ends the loop.
