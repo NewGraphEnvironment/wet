@@ -342,8 +342,10 @@ test_that("the upload guard's file list is what the build runs and reads", {
   run_code <- lapply(unique(c(scripts, sourced)), function(f) parse(file.path(d, f), keep.source = TRUE))
   taken_code <- unlist(lapply(names(e$trait_taken), function(f) {
     ex <- parse(file.path(d, "scripts", f), keep.source = FALSE)
-    Filter(function(x) is.call(x) && identical(x[[1]], as.name("<-")) && is.name(x[[2]]) &&
-             as.character(x[[2]]) %in% e$trait_taken[[f]], as.list(ex))
+    Filter(function(x) {
+      is.call(x) && identical(x[[1]], as.name("<-")) && is.name(x[[2]]) &&
+        as.character(x[[2]]) %in% e$trait_taken[[f]]
+    }, as.list(ex))
   }))
   names_in <- function(x) {
     if (is.expression(x)) {
