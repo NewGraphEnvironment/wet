@@ -42,12 +42,22 @@
 #   air_2002_2025_<date>_cd<v>.rds cd::cd_extract_daily() tmean at tidyhydat coordinates
 # Output: data/checks/temp_fill_validate.txt, data/temp_fill/validate_scores_<date>.rds
 
+# the code that is scored is the commit's: no uncommitted or untracked change under R/ or scripts/,
+# checked before anything is loaded, after the workers load, and before each write
+code_commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
+code_same <- function() {
+  identical(system2("git", c("rev-parse", "HEAD"), stdout = TRUE), code_commit) &&
+    !length(system2("git", c("status", "--porcelain", "--untracked-files=normal", "--", "R", "scripts"),
+                    stdout = TRUE))
+}
+if (!code_same()) stop("commit R/ and scripts/ first: the report names the commit it scored", call. = FALSE)
 pkgload::load_all(".", quiet = TRUE)
 options(width = 160)
 stopifnot(utils::packageVersion("cd") >= "0.6.13", requireNamespace("gsdd", quietly = TRUE))
 # ---- the screen's rule as registered -----------------------------------------
 rule_file <- "scripts/temp_edge_rule.R"
-rule_commit <- "e9ed8b02650d00a9c5fb7ab601475818bf551431"
+# registered at e9ed8b02; Amendment 1 (a station the drop would leave short keeps its days) at:
+rule_commit <- "147e69e157821f48501ec53cdf35abec7d7fbef5"
 # a file held to the commit that registered it, by md5
 held_md5 <- function(file, commit) {
   tmp <- tempfile()
@@ -62,13 +72,6 @@ held_md5 <- function(file, commit) {
   now
 }
 rule_md5 <- held_md5(rule_file, rule_commit)
-# the code that is scored is the commit's: no uncommitted change under R/ or scripts/
-code_commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
-code_same <- function() {
-  identical(system2("git", c("rev-parse", "HEAD"), stdout = TRUE), code_commit) &&
-    !length(system2("git", c("status", "--porcelain", "--", "R", "scripts"), stdout = TRUE))
-}
-if (!code_same()) stop("commit R/ and scripts/ first: the report names the commit it scored", call. = FALSE)
 te <- new.env()
 sys.source(rule_file, envir = te)
 stopifnot(identical(wet_fill_gap, te$te_gap), identical(wet_screen_k, te$te_k),
@@ -164,9 +167,9 @@ message("prepared ", length(full_prep$fit_st), " stations in ",
 # the preparation with each flagged station fitted again without its days.
 # refit() keeps each station's preparation by the days it drops, per process.
 flag_set <- function(fl, p) sort(fl$date[fl$station_number == p])
-refit <- local({
+prep_without <- local({
   cache <- new.env()
-  function(prep, p, drop) {
+  function(p, drop) {
     key <- paste(p, paste(as.integer(drop), collapse = ","))
     one <- cache[[key]]
     if (is.null(one)) {
@@ -174,11 +177,15 @@ refit <- local({
       one <- wet_fill_prepare(x, air_by[[p]], pool[p], NULL, NULL, 365, r2)
       assign(key, one, envir = cache)
     }
-    # as wet_fill_screen(): a station the drop would leave short keeps its days, unscreened
-    if (!p %in% one$fit_st) return(wet_fill_swap(prep, full_prep, p))
-    wet_fill_swap(prep, one, p)
+    one
   }
 })
+# as wet_fill_screen(): a station the drop would leave short keeps its days, unscreened
+exempt <- function(p, drop) !p %in% prep_without(p, drop)$fit_st
+refit <- function(prep, p, drop) {
+  if (exempt(p, drop)) return(wet_fill_swap(prep, full_prep, p))
+  wet_fill_swap(prep, prep_without(p, drop), p)
+}
 full_flags <- wet_fill_flags(full_prep)
 # the package's flags on the real archive are the registered rule's reference flagger's
 ref_dep <- lapply(full_prep$fit_st, function(p) data.frame(date = full_prep$series[[p]]$date, dep = full_prep$dep[[p]]))
@@ -190,7 +197,11 @@ if (!identical(ours, ref_flags)) stop("the package's screen and the rule's refer
 message("the package's flags equal the rule's reference flagger's: ", nrow(ref_flags), " days")
 screen_prep <- full_prep
 for (p in unique(full_flags$station_number)) screen_prep <- refit(screen_prep, p, flag_set(full_flags, p))
-message("screened ", nrow(full_flags), " days at ", length(unique(full_flags$station_number)), " stations")
+# the days the screen drops: the flags, less any station the exemption keeps
+exempt_full <- Filter(function(p) exempt(p, flag_set(full_flags, p)), unique(full_flags$station_number))
+applied <- full_flags[!full_flags$station_number %in% exempt_full, ]
+margin <- min(full_prep$n_obs[unique(applied$station_number)] - 365)
+message("screened ", nrow(applied), " days at ", length(unique(applied$station_number)), " stations")
 
 score_one <- function(i, shape) {
   s <- ty$station_number[i]
@@ -213,14 +224,19 @@ score_one <- function(i, shape) {
   sub$fit_st <- intersect(prep$fit_st, grp)
   fl <- wet_fill_flags(sub)
   sp <- screen_prep
+  n_exempt <- 0L
   for (p in setdiff(intersect(full_prep$fit_st, grp), s)) {
-    if (!identical(flag_set(fl, p), flag_set(full_flags, p))) sp <- refit(sp, p, flag_set(fl, p))
+    if (!identical(flag_set(fl, p), flag_set(full_flags, p))) {
+      sp <- refit(sp, p, flag_set(fl, p))
+      n_exempt <- n_exempt + (length(flag_set(fl, p)) > 0 && exempt(p, flag_set(fl, p)))
+    }
   }
   drop_s <- flag_set(fl, s)
   keep_s <- keep[!keep$date %in% drop_s, ]
   p1s <- wet_fill_prepare(keep_s, air_by[[s]], pool[s], min(x$date), max(x$date), 365, r2)
   # as wet_fill_screen(): a station the drop would leave short keeps its days
   if (!s %in% p1s$fit_st) {
+    n_exempt <- n_exempt + 1L
     drop_s <- drop_s[0]
     keep_s <- keep
     p1s <- p1
@@ -264,6 +280,7 @@ score_one <- function(i, shape) {
                month_bias = I(list(tapply(est[[m]] - tr$t_mean_c, format(tr$date, "%m"), mean))),
                n_drop = if (m == "screen") length(drop_s) else NA_integer_,
                n_drop_beside = if (m == "screen") sum(beside) else NA_integer_,
+               n_exempt = if (m == "screen") n_exempt else NA_integer_,
                drop_err = I(list(if (m == "screen") {
                  vs$t_mean_c[ks][beside] - keep$t_mean_c[match(drop_s[beside], keep$date)]
                } else {
@@ -282,6 +299,7 @@ invisible(parallel::clusterEvalQ(cl, pkgload::load_all(root, quiet = TRUE)))
 if (!code_same()) stop("R/ or scripts/ moved while the run started: run it again", call. = FALSE)
 parallel::clusterExport(cl, c("water", "air_by", "pool", "ty", "shapes", "hidden_days", "gsdd_year",
                               "r2", "full_prep", "screen_prep", "full_flags", "flag_set", "refit",
+                              "prep_without", "exempt",
                               "score_one", "jobs"))
 t0 <- Sys.time()
 res <- parallel::parLapply(cl, seq_len(nrow(jobs)), function(j) {
@@ -350,17 +368,21 @@ lines <- c(lines, "## With and without the screen (te_verdict(): mean daily RMSE
                    if (ship) "SHIPS, screen = TRUE by default" else "DOES NOT SHIP, screen = FALSE by default"),
            "")
 # the screen's drops: on real gaps, and its cost on the holdouts' clean edges
-by_st <- if (nrow(full_flags)) {
-  b <- as.data.frame(table(station_number = full_flags$station_number), stringsAsFactors = FALSE)
+by_st <- if (nrow(applied)) {
+  b <- as.data.frame(table(station_number = applied$station_number), stringsAsFactors = FALSE)
   names(b)[2] <- "days"
-  b$before <- as.integer(tapply(full_flags$side == "before", full_flags$station_number, sum)[b$station_number])
+  b$before <- as.integer(tapply(applied$side == "before", applied$station_number, sum)[b$station_number])
   b$after <- b$days - b$before
   b[order(b$station_number), ]
 } else {
   data.frame()
 }
 lines <- c(lines, sprintf(paste("## Days the screen drops from the stations' whole records: %d at %d of %d",
-                                "fitted stations"), nrow(full_flags), nrow(by_st), length(full_prep$fit_st)),
+                                "fitted stations"), nrow(applied), nrow(by_st), length(full_prep$fit_st)),
+           sprintf(paste("Amendment 1 keeps the days of a station the drop would leave short: at %d whole records",
+                         "(smallest margin above 365 days among the stations screened: %d); at %d of the %d",
+                         "screened-arm holdouts, for the held-out station or a peer whose flags changed"),
+                   length(exempt_full), margin, sum(sc$n_exempt > 0, na.rm = TRUE), sum(!is.na(sc$n_exempt))),
            fmt(by_st), "")
 sm <- sc[sc$method == (if (ship) "full" else "screened"), ]
 cost <- do.call(rbind, lapply(names(shapes), function(sh) {
