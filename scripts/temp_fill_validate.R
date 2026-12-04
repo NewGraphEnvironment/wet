@@ -62,6 +62,11 @@ held_md5 <- function(file, commit) {
   now
 }
 rule_md5 <- held_md5(rule_file, rule_commit)
+# the code that is scored is the commit's: no uncommitted change under R/ or scripts/
+code_commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
+if (length(system2("git", c("status", "--porcelain", "--", "R", "scripts"), stdout = TRUE))) {
+  stop("commit R/ and scripts/ first: the report names the commit it scored", call. = FALSE)
+}
 te <- new.env()
 sys.source(rule_file, envir = te)
 stopifnot(identical(wet_fill_gap, te$te_gap), identical(wet_screen_k, te$te_k),
@@ -167,10 +172,20 @@ refit <- local({
       one <- wet_fill_prepare(x, air_by[[p]], pool[p], NULL, NULL, 365, r2)
       assign(key, one, envir = cache)
     }
+    # as wet_fill_screen(): a station the drop would leave short keeps its days
+    if (!p %in% one$fit_st) return(prep)
     wet_fill_swap(prep, one, p)
   }
 })
 full_flags <- wet_fill_flags(full_prep)
+# the package's flags on the real archive are the registered rule's reference flagger's
+ref_dep <- lapply(full_prep$fit_st, function(p) data.frame(date = full_prep$series[[p]]$date, dep = full_prep$dep[[p]]))
+names(ref_dep) <- full_prep$fit_st
+ref_flags <- te$te_flag_reference(ref_dep, pool)
+ours <- full_flags[c("station_number", "date", "side")]
+rownames(ours) <- NULL
+if (!identical(ours, ref_flags)) stop("the package's screen and the rule's reference flagger disagree on the archive")
+message("the package's flags equal the rule's reference flagger's: ", nrow(ref_flags), " days")
 screen_prep <- full_prep
 for (p in unique(full_flags$station_number)) screen_prep <- refit(screen_prep, p, flag_set(full_flags, p))
 message("screened ", nrow(full_flags), " days at ", length(unique(full_flags$station_number)), " stations")
@@ -202,7 +217,12 @@ score_one <- function(i, shape) {
   drop_s <- flag_set(fl, s)
   keep_s <- keep[!keep$date %in% drop_s, ]
   p1s <- wet_fill_prepare(keep_s, air_by[[s]], pool[s], min(x$date), max(x$date), 365, r2)
-  if (!s %in% p1s$fit_st) return(NULL)
+  # as wet_fill_screen(): a station the drop would leave short keeps its days
+  if (!s %in% p1s$fit_st) {
+    drop_s <- drop_s[0]
+    keep_s <- keep
+    p1s <- p1
+  }
   scr <- wet_fill_station(wet_fill_swap(sp, p1s, s), s, r2)
   # smooth, full and screen are what wet_temp_fill() returns without and with
   # the screen; open and forward are the baselines, floored the same way
@@ -294,7 +314,9 @@ lines <- c(sprintf("wet_temp_fill() held-out validation (#40, #222), %s", format
            sprintf("jobs %d, scored %d, errors %d, %.1f min", nrow(jobs),
                    nrow(unique(sc[c("station_number", "year", "shape")])), length(errs),
                    as.numeric(elapsed, units = "mins")),
-           sprintf("screen rule: %s at %s (md5 %s)", rule_file, rule_commit, rule_md5),
+           sprintf("screen rule: %s at %s (md5 %s); scored at %s, the package's flags equal the rule's",
+                   rule_file, rule_commit, rule_md5, code_commit),
+           sprintf("reference flagger's on the archive (%d days)", nrow(ref_flags)),
            sprintf("`full` is the fill as wet_temp_fill() ships it: %s; `%s` is the other arm",
                    if (ship) "with the screen" else "without the screen", other), "",
            "## Since the October run (2026-10-07: wet 0.2.5, cd 0.6.1, 999 station-years at 257 stations)",

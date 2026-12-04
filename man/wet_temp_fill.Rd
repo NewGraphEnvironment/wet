@@ -132,9 +132,9 @@ the next day. An edge is dropped when that change is beyond 4 times the
 station's own spread (the scaled median absolute deviation of its other
 one-day changes) while the pool's peers observed on the same two days moved
 by a median of less than 1 of their own spreads. A station with no peer
-observed on those days keeps the day. The flags come once from every
-station's first fit; the flagged stations are then fitted again without
-those days, and each dropped day is filled as part of its gap where \code{from}
+observed on those days keeps the day, and so does a station the drop would
+leave with fewer than \code{min_days}. The flags come once from every station's
+first fit; the flagged stations are then fitted again without those days, and each dropped day is filled as part of its gap where \code{from}
 and \code{to} reach it. The rule was registered before it was scored, in
 \code{scripts/temp_edge_rule.R}, and its effect on the held-out skill is in
 \code{research/station_temperature_fill.md}. Filling a screened result again
@@ -150,7 +150,7 @@ on a seasonal logger's missing spring and autumn, against 1.31, 1.43 and 1.14 °
 for open-loop air2stream. Over a whole missing season the daily error was
 1.12 against 1.29 °C, but GSDD was no better (mean absolute error 130 against
 129 °C-days). The interval covered 89-94 \% of held-out days at a nominal 95 \%.
-The screen moved none of these by more than 0.01 °C or 0.2 °C-days.
+The screen moved none of these by more than 0.01 °C or 0.22 °C-days.
 }
 
 \section{Air temperature and days}{

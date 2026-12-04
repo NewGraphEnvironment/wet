@@ -358,6 +358,20 @@ test_that("the package's screen flags what the registered rule's reference flagg
   expect_false(isTRUE(all.equal(ed$spread[["08AA001"]], stats::mad(ch[!is.na(ch)]))))
 })
 
+test_that("a station the screen would leave short of min_days keeps its days", {
+  s <- screen_pool()
+  t1 <- bump(s$temp, "08AA001", "2019-08-01", 5)
+  t1 <- t1[!hide(t1, "08AA001", "2019-08-02", "2019-08-20"), ]
+  n1 <- sum(t1$station_number == "08AA001")
+  f <- wet_temp_fill(t1, s$air, min_days = n1)
+  expect_equal(nrow(attr(f, "screened")), 0)
+  d <- f[f$station_number == "08AA001" & f$date == as.Date("2019-08-01"), ]
+  expect_equal(nrow(d), 1)
+  expect_false(d$filled)
+  expect_equal(sum(!f$filled[f$station_number == "08AA001"]), n1)
+  expect_true("08AA001" %in% attr(f, "fit")$station_number)
+})
+
 test_that("screen = FALSE never screens and returns no screened attribute", {
   s <- screen_pool()
   t1 <- bump(s$temp, "08AA001", "2019-08-01", 5)

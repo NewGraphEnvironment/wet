@@ -59,9 +59,9 @@
 #' station's own spread (the scaled median absolute deviation of its other
 #' one-day changes) while the pool's peers observed on the same two days moved
 #' by a median of less than 1 of their own spreads. A station with no peer
-#' observed on those days keeps the day. The flags come once from every
-#' station's first fit; the flagged stations are then fitted again without
-#' those days, and each dropped day is filled as part of its gap where `from`
+#' observed on those days keeps the day, and so does a station the drop would
+#' leave with fewer than `min_days`. The flags come once from every station's
+#' first fit; the flagged stations are then fitted again without those days, and each dropped day is filled as part of its gap where `from`
 #' and `to` reach it. The rule was registered before it was scored, in
 #' `scripts/temp_edge_rule.R`, and its effect on the held-out skill is in
 #' `research/station_temperature_fill.md`. Filling a screened result again
@@ -75,7 +75,7 @@
 #' for open-loop air2stream. Over a whole missing season the daily error was
 #' 1.12 against 1.29 °C, but GSDD was no better (mean absolute error 130 against
 #' 129 °C-days). The interval covered 89-94 % of held-out days at a nominal 95 %.
-#' The screen moved none of these by more than 0.01 °C or 0.2 °C-days.
+#' The screen moved none of these by more than 0.01 °C or 0.22 °C-days.
 #'
 #' @section Air temperature and days:
 #' `air` is the output of `cd::cd_extract_daily()`, which samples ERA5-Land on
@@ -455,21 +455,27 @@ wet_fill_flags <- function(prep) {
 }
 
 # Run the screen once: the flagged days are dropped from `temp` and their
-# stations prepared again without them; nothing iterates. Returns the
-# preparation, `temp` without the dropped days, and `screened`, one row per
-# dropped day with its value as read and its test.
+# stations prepared again without them; nothing iterates. A station the drop
+# would leave short of `min_days` keeps its days, unscreened, so the screen
+# never turns a filled station into an unfilled one. Returns the preparation,
+# `temp` without the dropped days, and `screened`, one row per dropped day with
+# its value as read and its test.
 wet_fill_screen <- function(prep, temp, air, pool, from, to, min_days, r2) {
   fl <- wet_fill_flags(prep)
-  val <- temp$t_mean_c[match(paste(fl$station_number, as.integer(fl$date)),
-                             paste(temp$station_number, as.integer(temp$date)))]
-  screened <- data.frame(station_number = fl$station_number, date = fl$date, t_mean_c = val,
-                         side = fl$side, z = fl$z, n_peers = fl$n_peers, peer_z = fl$peer_z)
-  rownames(screened) <- NULL
+  fl$t_mean_c <- temp$t_mean_c[match(paste(fl$station_number, as.integer(fl$date)),
+                                     paste(temp$station_number, as.integer(temp$date)))]
   for (s in unique(fl$station_number)) {
-    temp <- temp[!(temp$station_number == s & temp$date %in% fl$date[fl$station_number == s]), ]
-    one <- wet_fill_prepare(temp[temp$station_number == s, ], air, pool, from, to, min_days, r2)
+    drop <- temp$station_number == s & temp$date %in% fl$date[fl$station_number == s]
+    one <- wet_fill_prepare(temp[temp$station_number == s & !drop, ], air, pool, from, to, min_days, r2)
+    if (!s %in% one$fit_st) {
+      fl <- fl[fl$station_number != s, , drop = FALSE]
+      next
+    }
+    temp <- temp[!drop, ]
     prep <- wet_fill_swap(prep, one, s)
   }
+  screened <- fl[c("station_number", "date", "t_mean_c", "side", "z", "n_peers", "peer_z")]
+  rownames(screened) <- NULL
   list(prep = prep, temp = temp, screened = screened)
 }
 
@@ -478,15 +484,8 @@ wet_fill_screen <- function(prep, temp, air, pool, from, to, min_days, r2) {
 # (peers' entries depend only on their own data, up to the screen).
 wet_fill_swap <- function(prep, one, s) {
   for (k in c("series", "n_obs")) prep[[k]][s] <- one[[k]][s]
-  if (s %in% one$fit_st) {
-    for (k in c("open", "dep", "first", "err")) prep[[k]][s] <- one[[k]][s]
-    if (!s %in% prep$fit_st) prep$fit_st <- c(prep$fit_st, s)
-  } else {
-    # too few observed days left, as after the screen drops some
-    for (k in c("open", "dep", "first", "err")) prep[[k]][[s]] <- NULL
-    prep$fit_st <- setdiff(prep$fit_st, s)
-    prep$short <- union(prep$short, intersect(s, one$short))
-  }
+  for (k in c("open", "dep", "first", "err")) prep[[k]][s] <- one[[k]][s]
+  if (!s %in% prep$fit_st) prep$fit_st <- c(prep$fit_st, s)
   prep
 }
 
