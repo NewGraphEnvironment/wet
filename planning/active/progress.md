@@ -32,6 +32,12 @@
 - `scripts/wb_refit_accept.R` (00:13 UTC): VERDICT ships. R1 (c) prints as the candidates' 20 km line in every field (headwater 30.57, nested 17.80, small 40.42, small median +16.5 %, step 6.27 mm against the shipped fit's 147.65 mm over 21,739 pairs, gate arm headwater); R2 cfu and none; R3 headwater MAE 30.72 to 30.57 over 238 gauges. The scoring md5 of both fits is df3280b5…: no scoring file moved.
 - `scripts/wb_shape_daily.R cfu` (00:14-00:15 UTC): ships donor again, medians unchanged (flat 0.8994, spline 0.9768, donor 0.9824, basis 0.9796); only the run line and the window table's balance column moved. `scripts/wb_share_donor.R`: the breakdown rewritten. `fits.rds`: `share_method` donor, `share_spec` snow, as the old fit; `gate_arm` headwater (the old fit's margin).
 
+## Phase 5, 2026-12-04 (m4, in progress)
+
+- Main had not moved (no merge). `phase5a.sh` (00:17-00:27 UTC, `data/logs/266/phase5a.log`): `scripts/wb_output.R` (4 min), the grid check `data/logs/266/grid_check.R`, `scripts/pcic_routed_compare.R` with `WET_FWAPG_COMMIT=5d50cc1` (5.5 min). Their two reports are written on m4 and not yet committed (`data/checks/wb_output_20260717.txt`, `pcic_routed_compare_20260717.txt`): next, read the routed report's fingerprint line against the committed one, then commit both from m4.
+- Grid check: over 2,442,250 cells the NA pattern is equal and `runoff_annual.tif` meets the raw balance plus move 16's `width_adj()` adjustment, floored, to 4.87e-4 mm (3.4e-6 relative); the check's bar of 1e-6 relative calls it DIFFERS. Not yet attributed. Candidate, unverified: terra's 4-byte temporary files in `wb_output.R`'s 29-zone sum. To settle: rebuild the grid as `wb_output.R` does with `terra::terraOptions(datatype = "FLT8S")` (or `todisk = FALSE`) and compare again; if the difference drops to float32 rounding (under about 1e-7 relative), the grid is the fit's and the bar was set for the wrong arithmetic.
+- Then: `scripts/segment_output.R`, `scripts/wb_refit_accept.R --changes`, `scripts/segment_daily_output.R` (about 2 h), the BUILD (about 3 h 20 min), each report committed before the next step reads it (task_plan Phase 5).
+
 ### Resume
 
 ```
