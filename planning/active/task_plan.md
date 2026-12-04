@@ -58,7 +58,7 @@ None (see "Decided at the gate").
 
 ### Umbrella to file
 
-Title: **Backlog move 33: The catchment traits in Postgres**. Body: `planning/active/umbrella_33.md`, as filed.
+Title: **Backlog move 33: The catchment traits in Postgres**, filed as #280. Body: `planning/active/umbrella_33.md`, as filed.
 
 ### Umbrella bodies to edit
 
@@ -86,13 +86,13 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 2: File and edit
 
-- [ ] Step 7: file move 33's umbrella (title above, body from the scanned draft, `--body-file`), then replace `#9001` with its number in the Moves row, the `## Order` row and batch 38's carry line
-- [ ] Edit #242's and #269's bodies as "Umbrella bodies to edit" says (`gh issue view N --json body -q .body` into a file, revise, `gh issue edit N --body-file`), then read each back and run `members_check.sh --list --repo NewGraphEnvironment/wet` on it: #277 under batch 30, #276 under batch 36
-- [ ] The tick check on a copy, `lanes` on the file (expect move 33 FREE against all, lane O, `waits on` 32), and the model check (expect no word outside the rubric)
-- [ ] Correct #274's and #277's bodies as "Member bodies to correct" says (same route, each text scanned with `public_leak_scan` first)
-- [ ] No closure comments: the report proposes none
-- [ ] Step 8 on this branch: `prwaits`/`unwait` for any merged PR the file waits on; commit `planning/backlog.md` alone (`Backlog pass: 1 move, 1 batch, 0 closures`); never the default branch
-- [ ] Remove `planning/active/backlog_draft.md` and `planning/active/umbrella_33.md` in that commit or the next: the file and the issue are their record
+- [x] Step 7: file move 33's umbrella (title above, body from the scanned draft, `--body-file`), then replace `#9001` with its number in the Moves row, the `## Order` row and batch 38's carry line
+- [x] Edit #242's and #269's bodies as "Umbrella bodies to edit" says (`gh issue view N --json body -q .body` into a file, revise, `gh issue edit N --body-file`), then read each back and run `members_check.sh --list --repo NewGraphEnvironment/wet` on it: #277 under batch 30, #276 under batch 36
+- [x] The tick check on a copy, `lanes` on the file (expect move 33 FREE against all, lane O, `waits on` 32), and the model check (expect no word outside the rubric)
+- [x] Correct #274's and #277's bodies as "Member bodies to correct" says (same route, each text scanned with `public_leak_scan` first)
+- [x] No closure comments: the report proposes none
+- [x] Step 8 on this branch: `prwaits`/`unwait` for any merged PR the file waits on; commit `planning/backlog.md` alone (`Backlog pass: 1 move, 1 batch, 0 closures`); never the default branch
+- [x] Remove `planning/active/backlog_draft.md` and `planning/active/umbrella_33.md` in that commit or the next: the file and the issue are their record
 
 ## Phase 3: Close out
 

@@ -57,3 +57,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-04 (resume and build)
+
+- Resumed in worktree wet-275; merged origin/main (move 20's PR #278 had merged). Only `planning/backlog.md` and `scripts/temperature_bayesian_alignment_check.R` moved among the plan's files: the draft took main's tick of move 20; batch 36 already lists the check
+- Phase 1: frozen set from findings, step 5 re-list (`GO-CLOSED` #222, #224, #236, #247 written as closed since the report; `GO-NEW` #279 left for the next pass), coverage 45/45, public scan clean after one false positive was reworded (7eaa12f)
+- Phase 2: filed move 33's umbrella as #280; edited #242 (batch 30 gains #277) and #269 (batch 36 gains #276), `members_check.sh --list` reads each under its batch; corrected #274's and #277's bodies; tick check clean, `lanes` move 33 FREE against all, model check clean; no closures; committed the backlog alone (90ed163)
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
