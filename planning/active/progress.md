@@ -24,6 +24,13 @@
 - Full run 23:43-23:58 UTC (14.6 min: 244 groups sampled, then the accumulation, under a concurrent build of another move on the same machine); new run key 042b51cc4a. The smoke and full logs, in that order, are `data/checks/wb_province_run.txt`.
 - `scripts/wb_refit_accept.R --run` (00:00 UTC, log `data/logs/266/refit_accept_run.log`): 246 groups in the new run, 236 sampled by move 16, none without zone columns in either run; `zone_dist.tif` identical to move 16's `dist_41251c5931.tif`; largest difference from move 16's 20 km shares 0; largest difference of a row's zone sums from the old run's 3.64e-12; every other value identical; R1 (a) and (b) hold.
 
+## Phase 4, 2026-12-04 (m4)
+
+- `pooled_variant.txt` carried from the old fit (md5 994d6a7e…, equal); the old fit holds no `aet_decision.txt`, so none carried.
+- Pass A (00:01-00:08 UTC, `data/logs/266/refit_a.log`): ten variants scored (about 16 s each); `scripts/wb_aet_compare.R` picked cfu (3.5 min); `scripts/wb_validate.R cfu`; `scripts/wb_pooled_test.R` fixed `none` again (decision gauges: other 76.3 %, none 46.2 %), `pooled_variant.txt` unchanged, so the comparison was not run again.
+- Pass B (00:08-00:11 UTC, `refit_b.log`): ten variants and cfu again under the test. cfu's headwater gate passes (30.57 % against raw 30.69 %; the old fit kept its adjustment by the margin arm, 30.72 % against 30.69 %); fu35 keeps it by the nested arm.
+- `scripts/wb_refit_accept.R` (00:13 UTC): VERDICT ships. R1 (c) prints as the candidates' 20 km line in every field (headwater 30.57, nested 17.80, small 40.42, small median +16.5 %, step 6.27 mm against the shipped fit's 147.65 mm over 21,739 pairs, gate arm headwater); R2 cfu and none; R3 headwater MAE 30.72 to 30.57 over 238 gauges. The scoring md5 of both fits is df3280b5…: no scoring file moved.
+
 ### Resume
 
 ```
