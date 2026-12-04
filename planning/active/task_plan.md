@@ -84,11 +84,11 @@ Needs open decisions 1 to 4.
 
 ## Phase 5: What is known, written down
 
-- [ ] `research/catchment_traits_segments.md`, new, with its header line: what the product is, the recipe and why it reads a polygon, the status counts for all segments and for the tree, how many tree segments share a polygon with another, what the checks prove and what they do not (both sides read one province run; the frame's stations are few and are gauges on rivers), the alternative not taken (sums down the tree), size and time; a row in `research/README.md`
-- [ ] `research/temperature_network_model.md`: the rows "One prediction site per segment" and "Catchment traits per segment" move to in place, naming the dataset and the reader; "Where results would live" names the third tree; its Verified date
-- [ ] `CLAUDE.md`: a paragraph for the tree beside the air one (scripts, library, reader, report, receipt, schemas), saying `wet_db_load()` does not load it yet
-- [ ] `NEWS.md`: one bullet under a development heading, no version change
-- [ ] #249's body edited to what was built (the recipe as a polygon's traits, the row set and statuses decided, the dataset ID), and #270's body gains the plan's decisions
+- [x] `research/catchment_traits_segments.md`, new, with its header line: what the product is, the recipe and why it reads a polygon, the status counts for all segments and for the tree, how many tree segments share a polygon with another, what the checks prove and what they do not (both sides read one province run; the frame's stations are few and are gauges on rivers), the alternative not taken (sums down the tree), size and time; a row in `research/README.md`
+- [x] `research/temperature_network_model.md`: the rows "One prediction site per segment" and "Catchment traits per segment" move to in place, naming the dataset and the reader; "Where results would live" names the third tree; its Verified date
+- [x] `CLAUDE.md`: a paragraph for the tree beside the air one (scripts, library, reader, report, receipt, schemas), saying `wet_db_load()` does not load it yet
+- [x] `NEWS.md`: one bullet under a development heading, no version change
+- [x] #249's body edited to what was built (the recipe as a polygon's traits, the row set and statuses decided, the dataset ID), and #270's body gains the plan's decisions
 
 ## Phase 6: Review, archive, pull request
 
