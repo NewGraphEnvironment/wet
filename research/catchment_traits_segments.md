@@ -43,16 +43,16 @@ Every segment off the main-flow tree is `no_watershed` or `other_line`. On the t
 
 ## What the checks prove, and what they do not
 
-Every check reads the parts as written, not the frames handed to the writer, and none passes through the code that made them. Each was run again on a copy with one mutation and turned red there (the table is in the archive's findings):
+Every check reads the parts as written, not the frames handed to the writer, and compares them with a source apart from the code that made them, except where a bullet says what it shares. Each was run again on a copy with one mutation and turned red there (the table is in the archive's findings):
 
 - **The recipe is the stations':** at the frame's 209 kept stations, the polygon and the eight traits read through `wet_segment_traits()` equal the frame's (the five means identical, log area within a relative 1e-12 and cover within 1e-9; largest difference 1.1e-14).
-- **The accumulation is right where no station sits:** glacier and lake cover by the stations' pairwise sum at a seeded sample of polygons in every basin, irregular ones included (15,084 values, largest difference 1.1e-14).
+- **The accumulation is right where no station sits:** glacier and lake cover by the stations' pairwise sum at a seeded sample of polygons in every basin, over the codes and upstream area read again from the province run's files (15,084 values, largest difference 1.1e-14). The sample adds the polygons with an irregular polygon upstream as `wet_upstream_irregular()` names them, the same pairs the build summed with, so a pair that function missed is reached only by the random draws.
 - **Every segment is accounted for:** the row count equals the stream table's, every main-flow tree segment has a row, and no key repeats.
 - **A status is what its rule says:** recomputed for all 4,907,441 rows by the rule stated a second time in the check, from the segment's watershed group, blue line, watershed key and code, fetched apart from the build's query, and the polygon's code and two shares from the province run's upstream files; each row's stored shares are held to those too.
 - **The point is the midpoint:** recomputed with sf at 2,000 seeded segments under the same datum step (largest difference 9.2e-14 degrees).
 - **The build repeats:** two builds at one commit gave byte-identical parts and reports.
 
-They do not prove the traits right as traits. The station check and the product read one province run, so a fault in that run's means is in both. The frame's stations are 209 year-round gauges, mostly on rivers; the pairwise check covers cover, not the five means, away from them. And the traits are a polygon's, so a segment partway up a long polygon gets the polygon outlet's upstream area, not its own.
+They do not prove the traits right as traits. The station check and the product read one province run, so a fault in that run's means is in both. The frame's stations are 209 year-round gauges, mostly on rivers; the pairwise check covers cover, not the five means or log area, away from them. And the traits are a polygon's, so a segment partway up a long polygon gets the polygon outlet's upstream area, not its own.
 
 ## The alternative not taken
 

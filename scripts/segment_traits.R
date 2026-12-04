@@ -269,9 +269,12 @@ apart <- do.call(rbind, lapply(part_groups, function(g) {
     WHERE s.watershed_group_code = $1
     ORDER BY s.linear_feature_id", params = list(g))
 }))
+# the polygons' codes, shares and upstream area read again from the province run's files, not
+# taken from the in-memory polygon table the parts were made from
 codes_up <- do.call(rbind, lapply(codes, function(cd) {
-  readRDS(file.path(run_dir, "upstream", paste0(cd, ".rds")))[c("watershed_feature_id", "wscode", "bc_fraction",
-                                                                 "coverage")]
+  u <- readRDS(file.path(run_dir, "upstream", paste0(cd, ".rds")))
+  data.frame(u[c("watershed_feature_id", "wscode", "localcode", "upstream_area_m2", "bc_fraction", "coverage")],
+             basin = cd, stringsAsFactors = FALSE)
 }))
 chk_status <- trait_check_status(back, apart, codes_up)
 
@@ -314,10 +317,11 @@ chk_one <- list(compared = nrow(first),
                 differing = sum(vapply(seq_len(nrow(first)), function(i) {
                   !isTRUE(all.equal(one[i, ], first[i, ], check.attributes = FALSE, tolerance = 0))
                 }, logical(1))))
-# cover by the stations' pairwise sum in every basin, at polygons read back from the parts
+# cover by the stations' pairwise sum in every basin, at polygons read back from the parts, over
+# the upstream files' codes and area; the irregular polygons sampled are those the build's pairs name
 read_poly <- back[!is.na(back$watershed_feature_id), c("watershed_feature_id", "glacier", "lake_cover")]
 read_poly <- read_poly[!duplicated(read_poly$watershed_feature_id), ]
-read_poly <- merge(read_poly, poly[c("watershed_feature_id", "wscode", "localcode", "upstream_area_m2", "basin")],
+read_poly <- merge(read_poly, codes_up[c("watershed_feature_id", "wscode", "localcode", "upstream_area_m2", "basin")],
                    by = "watershed_feature_id")
 pw <- lapply(codes, function(cd) {
   x <- read_poly[read_poly$basin == cd, ]
@@ -411,7 +415,7 @@ rep <- c(
   "## The frame's kept stations by status",
   sprintf("%-14s %d", names(frame_status), as.vector(frame_status)),
   "",
-  "## Checks (none passes through the code that made the parts)",
+  "## Checks (each reads the written parts; research/catchment_traits_segments.md says what each shares with the build)",
   trait_check_line("frame stations: polygon and eight traits read through wet_segment_traits(), at trait_tol", chk_frame),
   trait_check_line("status and shares of every row, by the rule restated, from the lookup and the upstream files", chk_status),
   trait_check_line("glacier and lake cover by the stations' pairwise sum, seeded sample in every basin", chk_pair),
