@@ -1,6 +1,6 @@
 # Catchment traits on Freshwater Atlas segments (catchment/fwa/v1), built by scripts/segment_traits.R
 
-wet commit d577d6da (d577d6da1c341c1ed1779c3100c991ccb66cc39b); crate 0.24.0; fwapg 5d50cc1
+wet commit 930a3e36 (930a3e36a07cfbbcd6ce700484fdf05ebf381f69); crate 0.24.0; fwapg 5d50cc1
 province run 768876badf; the frame's 768876badf -> pass
 frame edfbc29809 (209 kept stations); glacier cache glacier_ws_a2874d628d.rds; lake cache lake_ws_37795e2f7b.rds (the frame's)
 point: midpoint along the line, half its length in BC Albers, to WGS 84 degrees by EPSG:1188 (no shift); partial under 0.95 of the upstream area inside BC or on the analysis mask
@@ -285,11 +285,11 @@ partial        0
 no_value       0
 own            206
 
-## Checks (none passes through the code that made the parts)
+## Checks (each reads the written parts; research/catchment_traits_segments.md says what each shares with the build)
 frame stations: polygon and eight traits read through wet_segment_traits(), at trait_tol: compared 1881, differing 0, largest difference 1.09137e-14 -> pass
-status of every row, recomputed from columns fetched apart: compared 4907441, differing 0, largest difference - -> pass
+status and shares of every row, by the rule restated, from the lookup and the upstream files: compared 4907441, differing 0, largest difference - -> pass
 glacier and lake cover by the stations' pairwise sum, seeded sample in every basin: compared 15084, differing 0, largest difference 1.14744e-14 -> pass
-polygons read by several segments carry one set of traits: compared 3047592, differing 0, largest difference - -> pass
+each polygon carries one set of traits over every segment that reads it: compared 3047592, differing 0, largest difference - -> pass
 one segment from every part, through wet_segment_traits(): compared 246, differing 0, largest difference - -> pass
 midpoint recomputed with sf at a seeded sample, within 1e-7 degrees: compared 2000, differing 0, largest difference 9.23706e-14 -> pass
 

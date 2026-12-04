@@ -135,3 +135,7 @@ Each check run on the built tree as read back and on a copy with one mutation:
 - main-flow tree segments with a polygon: 4,507,427, reading 3,046,602 distinct polygons; 2,187,565 of them (48.5 %) share their polygon with another tree segment; 726,740 polygons are read by more than one tree segment, at most 387 segments on one
 - all segments with a polygon: 4,538,224 (the lookup's row count), 3,047,592 distinct polygons
 - the reader on the local tree: one segment 0.022 s; BULK's 32,472 segments 0.166 s, none missing
+
+### The final builds, after the code-check rounds (2026-12-04)
+
+Builds 4 and 5 at 930a3e36 (22:49:09–22:54:42 and 22:54:42–23:00:11 UTC, 5 min 33 s and 5 min 29 s), the report restored to its committed copy between them: every line passes, reports byte-identical, parts md5 `e03da9dd748252dabf0fa53fac9da59c`, the same as every earlier build. Against the d577d6da report only the commit line and the reworded check lines differ; every value is unchanged, the pairwise check's included now that it reads codes and area from the upstream files. Logs `data/logs/270/segment_traits_build{4,5}_20261204.log`.

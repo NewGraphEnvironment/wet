@@ -93,3 +93,10 @@ mandate; the merge stays with me.
 - Build 1 passed every line; the cover-above-1 line reworded to print the excess (d577d6da); builds 2 and 3 at d577d6da byte-identical, parts md5 e03da9dd; report committed (a7a79106)
 - Mutation table: every check reads 0 on the tree and turns red on its mutation (findings.md); reader 0.022 s for one segment, 0.166 s for BULK
 - Next: Phase 5 (research file, network-model rows, CLAUDE.md, NEWS, issue bodies), then Phase 6
+
+## Phase 6, 2026-12-04
+
+- Merged origin/main (move 20, v0.8.0; R/wet_temp_fill.R, in trait_code_files, changed, so the tree was rebuilt after the review)
+- lintr against origin/main: 4 new, 1 fixed (brace); 3 left of the object_usage class main carries 35 of in tests; devtools::test() 0 failed, 0 errors, 5 skipped; document, check_pkgdown clean; devtools::check() 0 errors, 0 warnings, 1 NOTE (Rd widths in files this branch does not touch)
+- /code-check branch, five rounds (findings: frame report missing from the upload guard; status check calling trait_status(); inside that fix, its shares read from the parts; the pairwise check's area and codes from the producer's table; claims), the enumeration over the row set and the 16 columns at round 5
+- Builds 4 and 5 at 930a3e36: byte-identical, parts md5 e03da9dd, report committed
