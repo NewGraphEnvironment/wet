@@ -32,7 +32,7 @@ No plan gate ran in this pane: the plan was parked for the coordinator's plan ga
 - **`scripts/discharge_publish_own.R` gains no entry.** `R/wet_zone_soft.R` is read by the tables, so it stays off the list; the files move 15 listed need no entry because every table is rebuilt here after the last code commit.
 - **Code is reviewed before any run.** Phases 1 and 2 are code-checked per commit, with the three-round floor, before Phase 3. A fix to a hashed file after a run reruns everything from that run.
 - **No comment on the issue asks for anything.** Its one comment is the claim notice.
-- **m4's disk (the owner, asked 2026-12-03 when the resume found m4 at 57 GB free).** The owner approved deleting `fit_20260717/_pre208` under run 768876badf in m4's main checkout (40 GB, the segment tables #208 set aside, md5-identical to the current ones by #208's archive README) at the Phase 3 preflight, so the worktree builds its own publish tree and the main checkout's local copy of the live tree is left alone. `_pre163` and `wb_old` stay.
+- **m4's disk (the owner, asked 2026-12-03 when the resume found m4 at 57 GB free).** The owner approved deleting `fit_20260717/_pre208` under run 768876badf in m4's main checkout (40 GB, the segment tables #208 set aside, md5-identical to the current ones by #208's archive README) at the Phase 3 preflight, so the worktree builds its own publish tree and the main checkout's local copy of the live tree is left alone. `_pre163` and `wb_old` stay. At Phase 5 (2026-12-04), with 71 GB free against about 71 GB for the segment, daily and publish trees and another session's build writing on m4, the owner approved deleting `data/wb/_pre163` (43 GB, run 92b893c4da, the #76 run #163 replaced); 105 GB free after.
 
 - **Answered at the plan gate (the owner, issue body `### Answered at the plan gate, 2026-12-03`, read 2026-12-03).** (1) How a refit on the same HYDAT release is accepted: registered rules only, no new threshold (R1, R2, R3 below). (2) The band: 20 km. (3) The chinook sites bundle and the Gosnell site reports: rebuilt on the new build, in split issue (a). (4) How move 16's record stays reproducible: the two helpers move to `R/wet_zone_soft.R` as internal `wet_zone_dist()` and `wet_zone_soft()`, bodies unchanged, the record reproduced at tag `zone-candidates-record`. The four decisions as the plan put them:
 
@@ -102,11 +102,11 @@ Purpose: every decision made again on the new run, and the acceptance report. Re
 
 Purpose: the product built from the accepted fit, each report committed before the step that reads it. Same machine, `WET_HYDAT_RELEASE=20260717 WET_FWAPG_COMMIT=5d50cc1`. Review: the grid check, and where the comparisons with the old fit are kept.
 
-- [ ] Before building: the member re-check, again
-- [ ] `git fetch`; if `origin/main` holds commits touching `R/` or `scripts/` outside `publish_own`, merge it now, before any table, and apply Phase 2's rerun rule to what it brings (a `code_files` change reruns from Phase 3, a scoring file from Phase 4)
+- [x] Before building: the member re-check, again
+- [x] `git fetch`; if `origin/main` holds commits touching `R/` or `scripts/` outside `publish_own`, merge it now, before any table, and apply Phase 2's rerun rule to what it brings (a `code_files` change reruns from Phase 3, a scoring file from Phase 4)
 - [x] `scripts/wb_output.R`; commit its report. `runoff_annual.tif` equals the raw balance plus the acceptance report's adjustment, floored as the script floors it, cell for cell (the one check on the edited grid code)
 - [x] `scripts/pcic_routed_compare.R`; its routed fingerprint line must equal the committed report's; commit
-- [ ] `scripts/segment_output.R`; commit its report
+- [x] `scripts/segment_output.R`; commit its report
 - [ ] `scripts/wb_refit_accept.R --changes`; commit `data/checks/wb_refit_changes_20260717.txt`
 - [ ] `scripts/segment_daily_output.R` (about 2 h; one background job with a deadline, its end read from the report and the job's own log, not the wrapper); commit its report
 - [ ] `scripts/discharge_publish.R` BUILD (about 3 h 20 min, the same way); every check passes with 0 values differing; record how many parts are byte-identical to the live manifest's (the routed parts where no pick moved are expected to be); commit `data/checks/discharge_publish_20260717.txt`. Upload nothing
