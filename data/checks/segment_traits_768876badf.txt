@@ -1,0 +1,300 @@
+# Catchment traits on Freshwater Atlas segments (catchment/fwa/v1), built by scripts/segment_traits.R
+
+wet commit d577d6da (d577d6da1c341c1ed1779c3100c991ccb66cc39b); crate 0.24.0; fwapg 5d50cc1
+province run 768876badf; the frame's 768876badf -> pass
+frame edfbc29809 (209 kept stations); glacier cache glacier_ws_a2874d628d.rds; lake cache lake_ws_37795e2f7b.rds (the frame's)
+point: midpoint along the line, half its length in BC Albers, to WGS 84 degrees by EPSG:1188 (no shift); partial under 0.95 of the upstream area inside BC or on the analysis mask
+
+## Polygons
+polygons with traits: 3,245,453 in 24 basins of the province run
+irregular pairs fetched: 2,299,068
+polygons with glacier or lake cover above 1: 94; largest glacier 1 + 8.88e-15, largest lake cover 1 + 2.22e-15
+glacier cache rows with area on a polygon in no basin of the run: compared 55631, differing 0, largest difference - -> pass
+lake cache rows with area on a polygon in no basin of the run: compared 355916, differing 0, largest difference - -> pass
+
+## Segments
+segments read: 4,907,441; fwa_stream_networks_sp count(*): 4,907,441; none twice -> pass
+main-flow tree segments with a row: 4,510,368 of 4,510,368 in fwa_stream_networks_mainflow_tree -> pass
+main-flow tree no_watershed 2,941 and other_line 65,634, measured apart 2,941 and 65,634 -> pass
+
+status          all segments   main-flow tree
+no_watershed         369,217            2,941
+other_line            96,431           65,634
+partial               60,872           60,872
+no_value                   0                0
+own                4,380,921        4,380,921
+
+## Main-flow tree segments by the tree's source class
+              no_watershed   other_line      partial     no_value          own
+followed                 4          173            0            0            0
+mainflow             2,353        7,598       60,872            0    4,380,921
+reattached             584       57,863            0            0            0
+
+## Segments by watershed group (no_watershed, other_line, partial, no_value, own)
+ADMS 1,071 76 0 0 10,373
+ALBN 1,248 150 313 0 15,408
+ATLL 953 861 120 0 26,467
+ATNA 1,755 119 0 0 16,810
+BABL 1,194 262 0 0 23,910
+BABR 2,237 237 0 0 23,943
+BARR 1,990 551 248 0 14,393
+BBAR 707 50 0 0 18,337
+BEAV 3,333 678 984 0 20,746
+BELA 1,391 381 31 0 12,797
+BIGC 2,992 61 0 0 7,241
+BLAR 3,082 31 0 0 13,710
+BLUR 1,163 171 0 0 11,933
+BONP 969 51 0 0 17,714
+BOWR 1,342 203 0 0 14,250
+BRID 1,306 85 0 0 5,982
+BRKS 184 29 364 0 12,115
+BULK 2,435 300 0 0 29,737
+BULL 369 44 126 0 12,547
+CAMB 403 43 2 0 8,441
+CANO 77 440 88 0 8,824
+CARP 397 79 0 0 13,798
+CARR 665 146 0 0 13,243
+CHES 647 15 0 0 7,662
+CHIL 1,185 4 0 0 7,811
+CHIR 1,870 151 0 0 13,059
+CHUK 886 233 0 0 12,204
+CHWK 32 254 717 0 4,763
+CLAY 702 171 579 0 15,660
+CLRH 1,401 466 582 0 23,220
+CLWR 1,123 181 0 0 21,132
+COAL 1,798 672 537 0 33,180
+COLR 371 1,418 0 0 25,477
+COMX 602 203 170 0 7,926
+COTR 667 578 0 0 19,902
+COWN 713 66 67 0 9,601
+CRKD 835 44 0 0 16,747
+CRYL 948 161 0 0 8,760
+DEAD 614 4 0 0 9,554
+DEAL 1,396 184 0 0 21,748
+DEAR 1,727 277 0 0 14,118
+DOGC 942 15 0 0 10,206
+DRIR 732 397 0 0 9,045
+DUNC 652 143 0 0 21,832
+DUNE 1,980 521 333 0 20,885
+ELKR 1,112 259 1,641 0 21,717
+EUCH 1,012 0 0 0 6,457
+EUCL 3,100 12 0 0 11,962
+FINA 1,188 313 0 0 22,332
+FINL 2,740 703 0 0 33,349
+FIRE 2,705 472 0 0 26,774
+FONT 3,790 205 1,301 0 15,688
+FOXR 2,058 464 0 0 25,222
+FRAN 1,790 138 0 0 29,983
+FRCN 480 106 0 0 19,867
+FROG 2,176 409 0 0 27,518
+GATA 1,595 461 0 0 21,193
+GLAR 664 189 239 0 12,772
+GOLD 991 85 263 0 12,326
+GRAI 5,055 445 1,251 0 30,186
+GRNL 2,982 67 0 0 7,609
+GUIC 553 30 0 0 6,232
+HARR 782 227 0 0 10,837
+HAYR 1,510 11 708 0 4,942
+HERR 1,970 482 0 0 13,734
+HOLB 87 18 449 0 6,264
+HOMA 565 5,196 18 0 32,021
+HORS 1,380 85 0 0 10,958
+INGR 2,334 604 0 0 22,105
+INKR 4,593 1,733 552 0 32,943
+ISKR 1,802 441 0 0 21,431
+JENR 504 90 0 0 10,601
+JERV 251 283 263 0 16,969
+KAHN 1,448 30 364 0 10,816
+KAKC 980 106 0 0 10,032
+KCHL 4,347 44 11 0 14,719
+KEEC 2,378 39 3,170 0 8,936
+KETL 1,129 741 332 0 25,216
+KHOR 475 2,608 238 0 22,650
+KHTZ 646 192 814 0 20,085
+KINR 1,165 305 0 0 13,516
+KISK 2,177 11 0 0 12,716
+KISP 1,184 136 0 0 23,334
+KITL 3,019 983 87 0 27,938
+KITR 1,838 593 213 0 23,709
+KLAR 1,512 306 0 0 21,991
+KLIN 3,503 1,044 28 0 32,516
+KLUM 2,045 461 0 0 24,257
+KNIG 1,696 489 1,071 0 29,593
+KOTL 813 247 513 0 24,004
+KOTR 805 142 918 0 27,670
+KSHR 1,331 392 536 0 20,942
+KTSU 2,536 14 1,064 0 12,058
+KUMR 769 60 1,675 0 20,448
+KUSR 1,930 541 698 0 17,331
+LARL 202 238 367 0 22,006
+LBIR 1,755 703 0 0 19,022
+LBTN 5,051 35 849 0 21,480
+LCHL 1,950 78 0 0 14,544
+LCHR 4,557 152 0 0 16,279
+LDEN 3,015 129 0 0 21,719
+LEUT 1,581 184 0 0 6,771
+LFRA 1,837 510 109 0 17,535
+LFRT 934 52 0 0 13,604
+LHAF 2,159 562 0 0 23,584
+LIAR 2,155 566 718 0 50,037
+LILL 440 1,937 0 0 25,022
+LISR 2,915 918 443 0 15,853
+LKEC 1,655 391 0 0 25,041
+LKEL 164 8 0 0 2,210
+LMUS 1,288 2,408 0 0 18,170
+LNAR 1,072 2,285 14 0 25,719
+LNIC 974 137 0 0 14,856
+LNRS 731 11 0 0 9,599
+LNTH 1,473 241 0 0 22,547
+LOMI 1,460 279 0 0 15,438
+LPCE 2,771 498 398 0 7,638
+LPET 900 28 394 0 8,259
+LPRO 899 65 0 0 6,312
+LRAN 1,418 152 74 0 16,565
+LRDO 706 87 912 0 16,199
+LSAL 855 109 0 0 9,177
+LSIK 3,011 122 0 0 16,358
+LSKE 3,155 1,128 126 0 27,980
+LSTR 5,285 1,581 513 0 17,065
+LTRE 171 31 0 0 8,449
+MAHD 1,072 70 0 0 18,642
+MBNK 471 9 6,967 0 723
+MCGR 3,794 838 0 0 18,363
+MDEA 624 1,479 0 0 17,786
+MESC 2,137 539 0 0 13,056
+MESI 1,450 203 0 0 13,864
+MFRA 1,621 46 0 0 6,996
+MFRT 2,076 73 0 0 10,263
+MIDR 203 4 0 0 7,519
+MILL 1,622 19 74 0 7,236
+MMUS 3,630 1,313 0 0 35,687
+MORI 242 55 2,310 0 16,650
+MORK 2,577 343 331 0 39,835
+MORR 2,681 394 0 0 21,824
+MPRO 1,550 278 0 0 10,568
+MSKE 581 988 0 0 24,503
+MSTR 2,429 578 0 0 30,683
+MURR 1,681 322 0 0 27,137
+MURT 771 98 0 0 14,274
+MUSK 191 19 0 0 6,648
+NAHR 2,771 200 0 0 20,371
+NAKR 1,151 467 0 0 23,676
+NARC 1,758 52 0 0 14,418
+NASC 1,547 365 1,618 0 25,258
+NASR 756 317 0 0 17,812
+NATR 1,521 91 0 0 27,686
+NAZR 3,469 19 0 0 18,183
+NBNK 1,187 23 472 0 3,334
+NECL 1,426 117 2,409 0 20,198
+NECR 1,651 124 0 0 21,074
+NEVI 100 4 430 0 7,801
+NICL 923 25 0 0 10,605
+NIEL 678 180 1,035 0 22,677
+NIMP 512 70 71 0 11,598
+OKAN 1,281 303 17 0 18,528
+OSPK 1,219 363 0 0 20,556
+OWIK 2,221 716 451 0 45,705
+PARA 899 298 0 0 13,191
+PARK 718 21 115 0 3,795
+PARS 1,925 292 0 0 34,998
+PCEA 525 171 0 0 31,078
+PINE 2,955 492 0 0 36,236
+PITR 1,018 167 0 0 13,034
+PORI 144 19 893 0 4,147
+QUES 764 669 0 0 22,974
+REVL 122 768 0 0 21,256
+SAHD 873 28 39 0 5,864
+SAHT 3,619 69 0 0 14,354
+SAJR 3,735 50 0 0 7,313
+SALM 625 40 129 0 7,893
+SALR 384 43 0 0 8,957
+SANJ 334 43 123 0 15,445
+SETN 788 320 0 0 64,975
+SEYM 888 749 1,166 0 17,904
+SHEK 2,621 13 1,089 0 5,909
+SHER 2,586 784 0 0 22,860
+SHUL 952 131 0 0 11,992
+SIML 675 849 1,297 0 26,965
+SKGT 21 88 261 0 6,565
+SLOC 283 197 0 0 14,988
+SMAR 409 1,760 0 0 22,356
+SMOK 1,123 1,154 769 0 28,367
+SPAT 1,975 189 0 0 18,215
+SQAM 1,871 429 113 0 23,130
+STHM 653 142 0 0 13,352
+STIR 67 929 0 0 14,048
+STUL 367 11 0 0 13,068
+STUR 885 62 0 0 11,150
+SUST 256 775 0 0 16,133
+SWIR 1,315 114 502 0 15,409
+TABR 285 254 0 0 8,965
+TAHR 1,047 84 0 0 9,223
+TAHS 343 58 308 0 6,861
+TAKL 626 21 0 0 12,525
+TASR 2,138 175 0 0 13,002
+TATR 2,362 2,159 1,509 0 26,980
+TAYR 545 98 0 0 10,319
+TESR 1,192 295 205 0 17,338
+THOM 739 115 0 0 16,073
+TOAD 4,829 1,478 0 0 54,109
+TOBA 2,187 525 423 0 31,059
+TOOD 1,867 588 0 0 36,413
+TSAY 1,492 551 263 0 19,461
+TSEA 855 27 355 0 8,996
+TSIT 529 90 82 0 9,592
+TURN 1,800 393 0 0 29,705
+TUTR 539 2,249 770 0 27,255
+TUYR 832 931 0 0 21,330
+TWAC 1,132 195 0 0 9,177
+UARL 244 600 0 0 23,003
+UBIR 1,248 294 0 0 13,594
+UBTN 1,749 31 0 0 19,118
+UCHR 3,091 66 0 0 15,230
+UDEN 7,140 45 0 0 18,496
+UEUT 3,199 192 0 0 20,132
+UFRA 2,099 410 1,597 0 28,515
+UFRT 3,140 100 1 0 16,060
+UHAF 223 4,698 0 0 23,693
+UISR 1,844 268 0 0 25,604
+UJER 668 152 0 0 13,586
+UKEC 2,545 473 0 0 13,314
+ULRD 2,090 488 986 0 33,154
+UMUS 2,769 883 0 0 26,657
+UNAR 1,812 191 0 0 25,106
+UNRS 1,536 400 0 0 23,578
+UNTH 1,453 296 0 0 22,514
+UNUR 1,076 486 362 0 11,734
+UOMI 560 421 0 0 14,493
+UPCE 3,091 402 0 0 17,486
+UPET 801 11 1,055 0 3,678
+UPRO 2,001 639 0 0 20,592
+USHU 849 145 0 0 13,293
+USIK 2,304 456 0 0 31,686
+USKE 1,809 242 0 0 21,407
+USTK 2,311 446 0 0 19,632
+UTRE 174 7 0 0 5,525
+VICT 350 2 174 0 1,621
+WILL 873 95 0 0 13,184
+WORC 631 117 1,506 0 17,954
+ZYMO 1,129 276 0 0 18,523
+
+## The frame's kept stations by status
+no_watershed   0
+other_line     3
+partial        0
+no_value       0
+own            206
+
+## Checks (none passes through the code that made the parts)
+frame stations: polygon and eight traits read through wet_segment_traits(), at trait_tol: compared 1881, differing 0, largest difference 1.09137e-14 -> pass
+status of every row, recomputed from columns fetched apart: compared 4907441, differing 0, largest difference - -> pass
+glacier and lake cover by the stations' pairwise sum, seeded sample in every basin: compared 15084, differing 0, largest difference 1.14744e-14 -> pass
+polygons read by several segments carry one set of traits: compared 3047592, differing 0, largest difference - -> pass
+one segment from every part, through wet_segment_traits(): compared 246, differing 0, largest difference - -> pass
+midpoint recomputed with sf at a seeded sample, within 1e-7 degrees: compared 2000, differing 0, largest difference 9.23706e-14 -> pass
+
+catchment/fwa/v1/segment_traits: 246 parts, 4,907,441 rows, 326,710,801 bytes
+tree parts md5 e03da9dd748252dabf0fa53fac9da59c
+
+## The live build
+could not read https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json
