@@ -270,7 +270,8 @@ apart <- do.call(rbind, lapply(part_groups, function(g) {
     ORDER BY s.linear_feature_id", params = list(g))
 }))
 codes_up <- do.call(rbind, lapply(codes, function(cd) {
-  readRDS(file.path(run_dir, "upstream", paste0(cd, ".rds")))[c("watershed_feature_id", "wscode")]
+  readRDS(file.path(run_dir, "upstream", paste0(cd, ".rds")))[c("watershed_feature_id", "wscode", "bc_fraction",
+                                                                 "coverage")]
 }))
 chk_status <- trait_check_status(back, apart, codes_up)
 
@@ -311,7 +312,7 @@ first <- back[!duplicated(back$watershed_group_code), ]
 one <- wet_segment_traits(first$linear_feature_id, groups = part_groups, catalog = cat_local)
 chk_one <- list(compared = nrow(first),
                 differing = sum(vapply(seq_len(nrow(first)), function(i) {
-                  !isTRUE(all.equal(one[i, ], first[i, ], check.attributes = FALSE))
+                  !isTRUE(all.equal(one[i, ], first[i, ], check.attributes = FALSE, tolerance = 0))
                 }, logical(1))))
 # cover by the stations' pairwise sum in every basin, at polygons read back from the parts
 read_poly <- back[!is.na(back$watershed_feature_id), c("watershed_feature_id", "glacier", "lake_cover")]
@@ -412,7 +413,7 @@ rep <- c(
   "",
   "## Checks (none passes through the code that made the parts)",
   trait_check_line("frame stations: polygon and eight traits read through wet_segment_traits(), at trait_tol", chk_frame),
-  trait_check_line("status of every row, by the rule restated, from columns fetched apart", chk_status),
+  trait_check_line("status and shares of every row, by the rule restated, from the lookup and the upstream files", chk_status),
   trait_check_line("glacier and lake cover by the stations' pairwise sum, seeded sample in every basin", chk_pair),
   trait_check_line("each polygon carries one set of traits over every segment that reads it", chk_shared),
   trait_check_line("one segment from every part, through wet_segment_traits()", chk_one),

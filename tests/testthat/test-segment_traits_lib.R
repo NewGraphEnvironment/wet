@@ -222,7 +222,7 @@ test_that("trait_check_status() recomputes each status from columns fetched apar
   seg <- fixture_segments(fx)
   apart <- data.frame(linear_feature_id = seg$linear_feature_id, lut_watershed_feature_id = seg$watershed_feature_id,
                       blue_line_key = seg$blue_line_key, watershed_key = seg$watershed_key, wscode = seg$wscode)
-  codes <- fx$up[c("watershed_feature_id", "wscode")]
+  codes <- fx$up[c("watershed_feature_id", "wscode", "bc_fraction", "coverage")]
   ok <- e$trait_check_status(r, apart, codes)
   expect_identical(ok$compared, nrow(r))
   expect_identical(ok$differing, 0L)
@@ -243,6 +243,18 @@ test_that("trait_check_status() recomputes each status from columns fetched apar
   r5 <- fixture_rows(e2, fx)
   expect_false(identical(r5$trait_status, r$trait_status))
   expect_gt(e2$trait_check_status(r5, apart, codes)$differing, 0L)
+  # a fault in the shares the build passed through: bc_fraction taken from coverage moves the
+  # stored status with it, and the check, reading the shares from the upstream files, sees both
+  e3 <- trait_lib()
+  ws3 <- e3$trait_ws
+  e3$trait_ws <- function(...) {
+    p <- ws3(...)
+    p$bc_fraction <- p$coverage
+    p
+  }
+  r6 <- fixture_rows(e3, fx)
+  expect_false(identical(r6$trait_status, r$trait_status))
+  expect_gt(e3$trait_check_status(r6, apart, codes)$differing, 0L)
 })
 
 test_that("trait_orphans() counts cache area on polygons in no basin of the run", {
