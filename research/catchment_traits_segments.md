@@ -48,7 +48,7 @@ Every check reads the parts as written, not the frames handed to the writer, and
 - **The recipe is the stations':** at the frame's 209 kept stations, the polygon and the eight traits read through `wet_segment_traits()` equal the frame's (the five means identical, log area within a relative 1e-12 and cover within 1e-9; largest difference 1.1e-14).
 - **The accumulation is right where no station sits:** glacier and lake cover by the stations' pairwise sum at a seeded sample of polygons in every basin, irregular ones included (15,084 values, largest difference 1.1e-14).
 - **Every segment is accounted for:** the row count equals the stream table's, every main-flow tree segment has a row, and no key repeats.
-- **A status is what its rule says:** recomputed for all 4,907,441 rows from the segment's blue line, watershed key and code, fetched apart from the build's query, and the polygon's code from the upstream files.
+- **A status is what its rule says:** recomputed for all 4,907,441 rows by the rule stated a second time in the check, from the segment's blue line, watershed key and code, fetched apart from the build's query, and the polygon's code from the upstream files.
 - **The point is the midpoint:** recomputed with sf at 2,000 seeded segments under the same datum step (largest difference 9.2e-14 degrees).
 - **The build repeats:** two builds at one commit gave byte-identical parts and reports.
 

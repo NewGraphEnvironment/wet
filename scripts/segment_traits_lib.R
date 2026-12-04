@@ -265,7 +265,8 @@ trait_check_pairwise <- function(x, gl, lk, pairs, n = trait_pair_n, seed = trai
   list(compared = 2L * nrow(x), differing = bad, largest = largest, ids = pick)
 }
 
-# Every row's status recomputed from columns fetched apart from the build's query: `apart`
+# Every row's status recomputed, by the rule stated again here, from columns fetched apart from
+# the build's query: `apart`
 # (linear_feature_id, lut_watershed_feature_id, blue_line_key, watershed_key, wscode: the
 # segment's), `codes` (watershed_feature_id, wscode: the polygon's, from the upstream files).
 # A row differs if its polygon is not the lookup's or its status is not the rule's; a segment
@@ -278,11 +279,16 @@ trait_check_status <- function(rows, apart, codes) {
   same_ws <- (is.na(r$watershed_feature_id) & is.na(a$lut_watershed_feature_id)) |
     (!is.na(r$watershed_feature_id) & !is.na(a$lut_watershed_feature_id) &
        r$watershed_feature_id == a$lut_watershed_feature_id)
-  x <- r
-  x$watershed_feature_id <- a$lut_watershed_feature_id
-  x$own_line <- trait_own_line(a$blue_line_key, a$watershed_key, a$wscode,
-                               codes$wscode[match(a$lut_watershed_feature_id, codes$watershed_feature_id)])
-  want <- trait_status(x)
+  own <- trait_own_line(a$blue_line_key, a$watershed_key, a$wscode,
+                        codes$wscode[match(a$lut_watershed_feature_id, codes$watershed_feature_id)])
+  # the rule restated apart from trait_status(), lowest precedence first, with its bar written out
+  # (decision 2 at #270's plan gate), so a fault in the rule the build applied shows here
+  want <- rep("own", nrow(r))
+  want[Reduce(`|`, lapply(trait_names, function(k) !is.finite(r[[k]])))] <- "no_value"
+  short <- function(v) is.na(v) | !(v >= 0.95)
+  want[short(r$bc_fraction) | short(r$coverage)] <- "partial"
+  want[is.na(own) | !own] <- "other_line"
+  want[is.na(a$lut_watershed_feature_id)] <- "no_watershed"
   bad <- sum(!same_ws | want != r$trait_status) + sum(!have) +
     sum(!rows$linear_feature_id %in% apart$linear_feature_id)
   list(compared = nrow(apart), differing = as.integer(bad))

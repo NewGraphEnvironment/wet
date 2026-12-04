@@ -249,7 +249,9 @@ back <- do.call(rbind, lapply(part_groups, function(g) {
 }))
 back$linear_feature_id <- as.integer(back$linear_feature_id)
 back$watershed_feature_id <- as.integer(back$watershed_feature_id)
-if (!isTRUE(all.equal(back, built, check.attributes = FALSE))) stop("the parts do not read back as written")
+if (!isTRUE(all.equal(back, built, check.attributes = FALSE, tolerance = 0))) {
+  stop("the parts do not read back as written")
+}
 rm(built)
 stamp("segments: ", cnt(nrow(back)), " in ", length(part_groups), " groups")
 
@@ -410,9 +412,9 @@ rep <- c(
   "",
   "## Checks (none passes through the code that made the parts)",
   trait_check_line("frame stations: polygon and eight traits read through wet_segment_traits(), at trait_tol", chk_frame),
-  trait_check_line("status of every row, recomputed from columns fetched apart", chk_status),
+  trait_check_line("status of every row, by the rule restated, from columns fetched apart", chk_status),
   trait_check_line("glacier and lake cover by the stations' pairwise sum, seeded sample in every basin", chk_pair),
-  trait_check_line("polygons read by several segments carry one set of traits", chk_shared),
+  trait_check_line("each polygon carries one set of traits over every segment that reads it", chk_shared),
   trait_check_line("one segment from every part, through wet_segment_traits()", chk_one),
   trait_check_line("midpoint recomputed with sf at a seeded sample, within 1e-7 degrees", chk_point),
   "",

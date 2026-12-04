@@ -236,6 +236,13 @@ test_that("trait_check_status() recomputes each status from columns fetched apar
   r4$watershed_feature_id[r4$linear_feature_id == 102L] <- 5L
   expect_identical(e$trait_check_status(r4, apart, codes)$differing, 1L)
   expect_identical(e$trait_check_status(r[-1, ], apart, codes)$differing, 1L)
+  # a fault in the rule the build applies, present where the check runs too: the check states the
+  # rule apart, so rows written under a lowered bar still differ
+  e2 <- trait_lib()
+  e2$trait_min_frac <- 0.5
+  r5 <- fixture_rows(e2, fx)
+  expect_false(identical(r5$trait_status, r$trait_status))
+  expect_gt(e2$trait_check_status(r5, apart, codes)$differing, 0L)
 })
 
 test_that("trait_orphans() counts cache area on polygons in no basin of the run", {
