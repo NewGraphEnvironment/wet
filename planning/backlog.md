@@ -103,7 +103,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 17 | #210 | 19: provincial station records, current copy and Hakai's early years (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/234 | B | — | opus |
 | - [x] 18 | #211 | 20: natural non-HYDAT stations as donors (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/229 | D | — | fable then opus |
 | - [x] 19 | #235 | 21: small-stream logger records (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/256 | G | — | opus |
-| - [ ] 20 | #236 | 22: the temperature reader and the fill (3 issues) | open | G | 19 | opus |
+| - [x] 20 | #236 | 22: the temperature reader and the fill (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/278 | G | 19 | opus |
 | - [x] 21 | #237 | 23: daily air temperature at every segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/259 | H | — | fable then opus |
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31 | fable then opus |
@@ -467,7 +467,7 @@ catalogue that refuses automated clients is read at all.
 
 ### 22. The temperature reader and the fill
 
-- [ ] Carried by move 20, #236
+- [x] Carried by move 20, #236 (merged in https://github.com/NewGraphEnvironment/wet/pull/278)
 
 #224 makes two reads of the archive identical; #222 screens the days beside a gap before the fit and the fill, under a rule
 registered before it is applied. #224 goes first, so the validation rerun compares exactly. #247 corrects the edge of cd's
