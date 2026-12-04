@@ -99,9 +99,9 @@ No plan gate in this pane: this park was dispatched by a running coordinator, so
 
 ## Batch 22, Phase 7: notes, and what is left
 
-- [ ] `research/station_temperature_fill.md`: what the screen does and costs (the "Not done" bullet on screening goes), what this leaves stale (the parity section, the whole-station figures); **Verified** and **Produced by** carry the new reports and the rule's commit. `research/temperature_network_model.md`'s row on the filled series. `research/README.md` if a row changes.
-- [ ] `CLAUDE.md`: the "Gap-filled water temperature and GSDD (#40)" paragraph names the screen, `scripts/temp_edge_rule.R` and `scripts/temp_edge_screen.R`; the segment-temperature paragraph's sentences on the 67 °C-day reading and on `all.equal()`'s tolerance say what the bundle does now; the validation's new cache names.
-- [ ] Per decision 3: file the follow-up issue naming move 20 (left out of `planning/backlog.md`), or build it here.
+- [x] `research/station_temperature_fill.md`: what the screen does and costs (the "Not done" bullet on screening goes), what this leaves stale (the parity section, the whole-station figures); **Verified** and **Produced by** carry the new reports and the rule's commit. `research/temperature_network_model.md`'s row on the filled series. `research/README.md` if a row changes.
+- [x] `CLAUDE.md`: the "Gap-filled water temperature and GSDD (#40)" paragraph names the screen, `scripts/temp_edge_rule.R` and `scripts/temp_edge_screen.R`; the segment-temperature paragraph's sentences on the 67 °C-day reading and on `all.equal()`'s tolerance say what the bundle does now; the validation's new cache names.
+- [x] Per decision 3: file the follow-up issue naming move 20 (left out of `planning/backlog.md`), or build it here.
 - [ ] `NOT_CRAN=true` `devtools::test()`, `lintr` per file against `origin/main`, `pkgdown::check_pkgdown()`.
 - [ ] Move `data/logs/236/` and any cache written in the worktree into the main checkout's `data/`.
 
