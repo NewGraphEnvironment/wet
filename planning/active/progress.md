@@ -45,6 +45,10 @@
 - `scripts/segment_daily_output.R` started 21:40 UTC at fd6df743 (`phase5c.sh`, 4 h deadline, `data/logs/266/phase5c.log`).
 - Then: `scripts/segment_daily_output.R` (about 2 h), the BUILD (about 3 h 20 min), each report committed before the next step reads it (task_plan Phase 5).
 
+## Phase 6, 2026-12-04 (m4 for the map, m1 for the documents; while the daily table runs)
+
+- `scripts/wb_map.R` (21:42 UTC, `data/logs/266/wb_map.log`): `research/wb_runoff_annual.png` redrawn, the same layout and legend as the old map (old copy `data/logs/266/wb_runoff_annual_old.png`). At province scale the two read alike; the steps are local. `data/logs/266/map_steps.R` picks the three 1-degree blocks where the mean absolute difference between horizontal neighbours across a zone line fell most (64 blocks with at least 60 such pairs) and draws both grids there with the zone lines (`map_steps.png`): 738 to 48 mm, 685 to 77 mm, 435 to 29 mm. In the shipped grid the colour class changes along the line; in the blended grid the gradient runs through it.
+
 ### Resume
 
 ```
