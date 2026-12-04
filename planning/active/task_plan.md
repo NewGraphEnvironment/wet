@@ -90,12 +90,12 @@ No plan gate in this pane: this park was dispatched by a running coordinator, so
 
 ## Batch 22, Phase 6: the article's bundle, exactly
 
-- [ ] `data-raw/temperature_vignette_data.R`: `same()` compares exactly (`identical()` once the provenance fields are dropped) and its #224 comment goes; with the screen shipped, the comparison flips and its guards follow: `rmse_open` recomputed over the kept days (:283), `identical(year$filled[in_win], ...)`, the edge block (:327-339: `edge_day`, `fill_edge`, the observed-days comparison, `t_mean_c`, `t_before_c`, `gap_*`), `edge` allowing several days.
-- [ ] `tests/testthat/test-vignette_data.R`: filled days against `observed` (:418), the edge tests (:438-451, `edge$gsdd` against `gsdd$filled` flips direction).
-- [ ] Commit, then with the `WET_PG*` variables set for fwapg and HYDAT 20260717: remove `data/temperature_vignette/`'s caches, run the script, commit the bundle. If the pick is no longer 08EE012 2020, stop: write the new pick under `## Open decisions` (the article is written around Simpson Creek) and build nothing more of this phase.
-- [ ] Remove the water cache again and rerun: "no value changed, left as it is", by `identical()`. Both runs logged under `data/logs/236/`.
-- [ ] `vignettes/articles/segment-temperature.Rmd`: :76 (`filled` against `in_gap`), :97 (the order of `gap_open`, `gap_edge`, `gap_filled`), :135 `dd_fill`, the caption :136-142 ("the fill starts from it"), the edge prose :203-205 and its guards (`jump`, `edge_cost`), :546 ("Nothing screens yet"), and the validation guards :111 and :484 against the new report; within the 1,200-word cap. Render the article and read the figure.
-- [ ] If any station's `fitted` changed, rerun `data-raw/temperature_vignette_map.R` (it reads `values$stations$fitted`, held by `tests/testthat/test-vignette_data.R:468`).
+- [x] `data-raw/temperature_vignette_data.R`: `same()` compares exactly (`identical()` once the provenance fields are dropped) and its #224 comment goes; with the screen shipped, the comparison flips and its guards follow: `rmse_open` recomputed over the kept days (:283), `identical(year$filled[in_win], ...)`, the edge block (:327-339: `edge_day`, `fill_edge`, the observed-days comparison, `t_mean_c`, `t_before_c`, `gap_*`), `edge` allowing several days.
+- [x] `tests/testthat/test-vignette_data.R`: filled days against `observed` (:418), the edge tests (:438-451, `edge$gsdd` against `gsdd$filled` flips direction).
+- [x] Commit, then with the `WET_PG*` variables set for fwapg and HYDAT 20260717: remove `data/temperature_vignette/`'s caches, run the script, commit the bundle. If the pick is no longer 08EE012 2020, stop: write the new pick under `## Open decisions` (the article is written around Simpson Creek) and build nothing more of this phase.
+- [x] Remove the water cache again and rerun: "no value changed, left as it is", by `identical()`. Both runs logged under `data/logs/236/`.
+- [x] `vignettes/articles/segment-temperature.Rmd`: :76 (`filled` against `in_gap`), :97 (the order of `gap_open`, `gap_edge`, `gap_filled`), :135 `dd_fill`, the caption :136-142 ("the fill starts from it"), the edge prose :203-205 and its guards (`jump`, `edge_cost`), :546 ("Nothing screens yet"), and the validation guards :111 and :484 against the new report; within the 1,200-word cap. Render the article and read the figure.
+- [x] If any station's `fitted` changed, rerun `data-raw/temperature_vignette_map.R` (it reads `values$stations$fitted`, held by `tests/testthat/test-vignette_data.R:468`).
 
 ## Batch 22, Phase 7: notes, and what is left
 

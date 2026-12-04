@@ -178,7 +178,16 @@ Found by backlog move 21 (#237).
 - `full` in the report is the screened fill; `noscreen` the other arm, so `data-raw/temperature_vignette_data.R`'s single `full` match holds.
 - Decision 3: filed #276 (rerun the baseline, recovery, frame, Skeena parity on the screened fill and pinned caches), left out of `planning/backlog.md`.
 
+## The article's bundle, exactly (2026-12-04 00:29–00:40 UTC; logs `data/logs/236/20261204_temperature_vignette_data_*`)
+
+- Cold run (caches absent, fwapg on the local host, HYDAT 20260717): pick unchanged, 08EE012 2020, 29 days from 25 August; the recipe returns it; the screen drops exactly 24 August 2020 in that year (z 24.8, 16 peers at 0.558). Degree days 1,393.4 with the screen, 1,460 without (67 °C-days); gap sums: open-loop 245, screened fill 260, unscreened 321.
+- First attempt stopped at the drop check: `identical()` on two `Date`s, one stored as integer and one as double, is FALSE; compared by value since.
+- Water cache removed, rebuilt from a fresh read: "no value changed, left as it is" under `identical()`, the file byte-for-byte the committed one.
+- Against main's bundle: stations (and `fitted`) identical, pick identical, so the map bundle needs no rerun; the candidate table's `gsdd_filled` moves (mean relative 8.9e-4) as the screen touches other years.
+- Article body: 1,215 words before, 1,216 after by the same count (prose only, chunks out); the figure gains an open circle for the dropped reading (registry class `dropped` in `inst/cartography/wet_temperature.csv`), the caption and alt text name it. Rendered from a scratch install of the branch and the figure read.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| bundle script: "the screen does not drop exactly the day before the picked gap" though it did | `identical()` on Dates of different storage type; compare by value |
