@@ -1,3 +1,9 @@
+# wet (development version)
+
+* `wet_temp_daily()` returns the same numbers on every read: it now takes its hourly and daily means as ordered sums, which made a whole read of the archive about twice as slow (17 to 35 s) and every file built on the daily means comparable by checksum (#224).
+* `wet_temp_fill()` gains `screen`, on by default: the last observed day before a gap, or the first after it, is left out of the fit and filled with the gap when its departure from air2stream jumps beyond 4 of the station's own spread while the pool's peers hold steady (a station that would be left too short to fit keeps its days), so a logger lifted out of the stream no longer sets where the fill begins. What it drops is listed in the attribute `screened`. The rule was registered in `scripts/temp_edge_rule.R` before it was scored; on the fill's held-out validation it moved no shape's mean daily error by more than 0.004 °C or its GSDD error by more than 0.22 °C-days, and on the archive it drops 63 days at 29 of 255 stations (#222). `screen = FALSE` gives the previous fill exactly.
+* The fill's validation reads the archive once on a pinned date, keeps the Petitot River now that cd's daily cube reaches 60.05° N (#247), and is rerun: 1,005 station-years at 258 stations. The temperature article's year at Simpson Creek is the screened fill, and its bundle rebuilds byte for byte (#236).
+
 # wet 0.7.3
 
 * No change to the package's functions. The Maxan Creek article (`vignettes/short-record-flow.Rmd`) now opens its section on how five summers can say anything with the test both routes were put through: years of a gauge's record are hidden, predicted from other gauges and compared with what the gauge measured. It also says that its scores, the medians over the left-out gauges and the 0.92 and 0.59 on Maxan's own five summers alike, compare the year-to-year pattern of departures, each series centred on its own mean, not the level of flow (#268, #248).
