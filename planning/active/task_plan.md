@@ -96,14 +96,14 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 3: Close out
 
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #275` outside any code span (no other closure)
 
 ## Validation
 
-- [ ] Tests pass (no code changes; `planning/` only)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no code changes; `planning/` only)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the coverage check places all 45 frozen issues (#275 exempt); `backlog_moves.sh tick` on a copy ticks every open move cleanly; `lanes` prints no CLASH the report did not name; `members_check.sh --list` on #242, #269 and the new umbrella lists each new member under its batch; the public-text scan is clean on the file and every body.
