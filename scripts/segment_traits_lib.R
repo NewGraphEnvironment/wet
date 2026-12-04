@@ -267,8 +267,8 @@ trait_check_pairwise <- function(x, gl, lk, pairs, n = trait_pair_n, seed = trai
 
 # Every row's status recomputed, by the rule stated again here, from columns fetched apart from
 # the build's query: `apart`
-# (linear_feature_id, lut_watershed_feature_id, blue_line_key, watershed_key, wscode: the
-# segment's), `codes` (watershed_feature_id, wscode, bc_fraction, coverage: the polygon's, from
+# (linear_feature_id, watershed_group_code, lut_watershed_feature_id, blue_line_key, watershed_key,
+# wscode: the segment's), `codes` (watershed_feature_id, wscode, bc_fraction, coverage: the polygon's, from
 # the upstream files). The rule's traits (for no_value) are the published ones.
 # A row differs if its polygon is not the lookup's or its status is not the rule's; a segment
 # with no row, or a row with no segment, differs too.
@@ -280,7 +280,8 @@ trait_check_status <- function(rows, apart, codes) {
   same_ws <- (is.na(r$watershed_feature_id) & is.na(a$lut_watershed_feature_id)) |
     (!is.na(r$watershed_feature_id) & !is.na(a$lut_watershed_feature_id) &
        r$watershed_feature_id == a$lut_watershed_feature_id)
-  stopifnot(all(c("watershed_feature_id", "wscode", "bc_fraction", "coverage") %in% names(codes)))
+  stopifnot(all(c("watershed_feature_id", "wscode", "bc_fraction", "coverage") %in% names(codes)),
+            "watershed_group_code" %in% names(apart))
   j <- match(a$lut_watershed_feature_id, codes$watershed_feature_id)
   own <- trait_own_line(a$blue_line_key, a$watershed_key, a$wscode, codes$wscode[j])
   # the shares from the upstream files, not the parts: a row differs if it stores others
@@ -295,7 +296,8 @@ trait_check_status <- function(rows, apart, codes) {
   want[short(bcf) | short(cov)] <- "partial"
   want[is.na(own) | !own] <- "other_line"
   want[is.na(a$lut_watershed_feature_id)] <- "no_watershed"
-  bad <- sum(!same_ws | want != r$trait_status | !same(bcf, r$bc_fraction) | !same(cov, r$coverage)) + sum(!have) +
+  bad <- sum(!same_ws | want != r$trait_status | !same(bcf, r$bc_fraction) | !same(cov, r$coverage) |
+               !same(a$watershed_group_code, r$watershed_group_code)) + sum(!have) +
     sum(!rows$linear_feature_id %in% apart$linear_feature_id)
   list(compared = nrow(apart), differing = as.integer(bad))
 }

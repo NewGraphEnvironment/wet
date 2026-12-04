@@ -220,7 +220,8 @@ test_that("trait_check_status() recomputes each status from columns fetched apar
   fx <- fixture_basin()
   r <- fixture_rows(e, fx)
   seg <- fixture_segments(fx)
-  apart <- data.frame(linear_feature_id = seg$linear_feature_id, lut_watershed_feature_id = seg$watershed_feature_id,
+  apart <- data.frame(linear_feature_id = seg$linear_feature_id, watershed_group_code = seg$watershed_group_code,
+                      lut_watershed_feature_id = seg$watershed_feature_id,
                       blue_line_key = seg$blue_line_key, watershed_key = seg$watershed_key, wscode = seg$wscode)
   codes <- fx$up[c("watershed_feature_id", "wscode", "bc_fraction", "coverage")]
   ok <- e$trait_check_status(r, apart, codes)
@@ -236,6 +237,9 @@ test_that("trait_check_status() recomputes each status from columns fetched apar
   r4$watershed_feature_id[r4$linear_feature_id == 102L] <- 5L
   expect_identical(e$trait_check_status(r4, apart, codes)$differing, 1L)
   expect_identical(e$trait_check_status(r[-1, ], apart, codes)$differing, 1L)
+  r7 <- r
+  r7$watershed_group_code[1] <- "OTHR"
+  expect_identical(e$trait_check_status(r7, apart, codes)$differing, 1L)
   # a fault in the rule the build applies, present where the check runs too: the check states the
   # rule apart, so rows written under a lowered bar still differ
   e2 <- trait_lib()

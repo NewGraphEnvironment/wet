@@ -260,7 +260,7 @@ stamp("segments: ", cnt(nrow(back)), " in ", length(part_groups), " groups")
 # the polygons' codes from the province run's files
 apart <- do.call(rbind, lapply(part_groups, function(g) {
   DBI::dbGetQuery(conn, "
-    SELECT s.linear_feature_id::double precision AS linear_feature_id,
+    SELECT s.linear_feature_id::double precision AS linear_feature_id, s.watershed_group_code,
            l.watershed_feature_id::double precision AS lut_watershed_feature_id,
            s.blue_line_key::double precision AS blue_line_key, s.watershed_key::double precision AS watershed_key,
            s.wscode_ltree::text AS wscode
