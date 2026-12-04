@@ -14,10 +14,11 @@ local_temp_archive <- function(rows, env = parent.frame(), files = 1, row_group 
   part <- seq_len(nrow(rows)) %% files
   for (k in sort(unique(part))) {
     duckdb::duckdb_register(con, "rows", rows[part == k, ])
-    DBI::dbExecute(con, sprintf(
-      "COPY (SELECT STATION_NUMBER, to_timestamp(sec) AS Date, Value, Approval FROM rows)
-       TO %s (FORMAT parquet, ROW_GROUP_SIZE %d)",
-      DBI::dbQuoteString(con, file.path(dir, sprintf("part-%d.parquet", k))), as.integer(row_group)))
+    f <- DBI::dbQuoteString(con, file.path(dir, sprintf("part-%d.parquet", k)))
+    DBI::dbExecute(con, sprintf(paste(
+      "COPY (SELECT STATION_NUMBER, to_timestamp(sec) AS Date, Value, Approval FROM rows)",
+      "TO %s (FORMAT parquet, ROW_GROUP_SIZE %d)"
+    ), f, as.integer(row_group)))
     duckdb::duckdb_unregister(con, "rows")
   }
   withr::local_options(wet.temp_root = dir, .local_envir = env)
@@ -132,11 +133,12 @@ test_that("two reads of the same archive are identical, to the last bit", {
   local_offsets()
   set.seed(224)
   n <- 60 * 24 * 60
-  local_temp_archive(data.frame(
+  rows <- data.frame(
     STATION_NUMBER = "08AA001",
     sec = as.numeric(as.POSIXct("2020-06-01 08:00", tz = "UTC")) + (seq_len(n) - 1) * 60,
-    Value = round(stats::runif(n, 5, 15), 3) / 3, Approval = "Provisional/Provisoire"),
-    files = 8, row_group = 2048)
+    Value = round(stats::runif(n, 5, 15), 3) / 3, Approval = "Provisional/Provisoire"
+  )
+  local_temp_archive(rows, files = 8, row_group = 2048)
   first <- wet_temp_daily("08AA001")
   expect_equal(nrow(first), 60)
   for (i in 1:7) expect_identical(wet_temp_daily("08AA001"), first)

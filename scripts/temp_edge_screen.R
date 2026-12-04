@@ -37,7 +37,8 @@ share_over <- function(z) vapply(cuts, function(k) mean(z > k), numeric(1))
 dist <- rbind(
   data.frame(days = "not beside a gap", n = nrow(o), t(share_over(o$z))),
   data.frame(days = "before a gap", n = sum(e$side == "before"), t(share_over(e$z[e$side == "before"]))),
-  data.frame(days = "after a gap", n = sum(e$side == "after"), t(share_over(e$z[e$side == "after"]))))
+  data.frame(days = "after a gap", n = sum(e$side == "after"), t(share_over(e$z[e$side == "after"])))
+)
 names(dist)[3:6] <- paste0("z>", cuts)
 
 # gaps per station, counted on the record whatever an edge's test needs
@@ -87,7 +88,9 @@ bs <- if (nrow(big)) {
   t1 <- as.data.frame(table(station_number = big$station_number), stringsAsFactors = FALSE)
   t1$edges <- as.integer(table(e$station_number)[t1$station_number])
   t1[order(-t1$Freq, t1$station_number), ]
-} else data.frame()
+} else {
+  data.frame()
+}
 names(bs)[names(bs) == "Freq"] <- "z_ge4"
 lines <- c(lines, sprintf("Stations with an edge at z >= 4: %d of %d with a testable edge; the 15 with most:",
                           nrow(bs), length(unique(e$station_number))),

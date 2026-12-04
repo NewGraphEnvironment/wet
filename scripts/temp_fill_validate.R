@@ -329,7 +329,9 @@ by_st <- if (nrow(full_flags)) {
   b$before <- as.integer(tapply(full_flags$side == "before", full_flags$station_number, sum)[b$station_number])
   b$after <- b$days - b$before
   b[order(b$station_number), ]
-} else data.frame()
+} else {
+  data.frame()
+}
 lines <- c(lines, sprintf(paste("## Days the screen drops from the stations' whole records: %d at %d of %d",
                                 "fitted stations"), nrow(full_flags), nrow(by_st), length(full_prep$fit_st)),
            fmt(by_st), "")
