@@ -82,9 +82,14 @@ mandate; the merge stays with me.
 - `scripts/segment_traits.R`: BUILD and PUBLISH on `scripts/air_publish.R`'s pattern; the manifest written as `manifest.pending.json` and moved into place only when no report line fails; checks read the parts back; the own-line rule taken from `scripts/pcic_routed_lib.R` by `tb_take()` (`trait_taken`)
 - `trait_code_files`, held by a test that derives it from the scripts' calls, the sourced scripts and the `tb_take()` files and assignments; the test found three files the first list lacked
 
-## Phase 4 (in progress), 2026-12-03
+## Phase 4, 2026-12-03 to 2026-12-04
 
 - The owner chose to have crate#86 merged here: merged, branch deleted, released crate v0.24.0 (tag and GitHub release https://github.com/NewGraphEnvironment/crate/releases/tag/v0.24.0); crate's post-merge CI on the release commit not yet watched
 - The build's machine prepared: a worktree of this branch, the frame and lake cache copied beside the glacier cache, fwapg holding the tree (4,510,368), streams (4,907,441) and lookup (4,538,224); `WET_FWAPG_COMMIT=5d50cc1`
 - Smoke build (findings.md): passes the frame and pairwise checks; two report lines fail, one a comparison bug, one the midpoint sample (open)
 - Next: fix the tree-count line; diagnose the midpoint gap; install crate 0.24.0 where the build runs; move the smoke report aside; run the real BUILD twice per Phase 4
+- 2026-12-04: member re-check `FREE #249`; crate 0.24.0 installed where the build runs
+- Fixed the tree-count line (`==`); diagnosed the midpoint gap as PostGIS's HARN grid south of 49.46 N; the owner chose to pin EPSG:1188's no-shift step (`trait_point_pipeline`), the air tree's point filed as #283 (2386fba4)
+- Build 1 passed every line; the cover-above-1 line reworded to print the excess (d577d6da); builds 2 and 3 at d577d6da byte-identical, parts md5 e03da9dd; report committed (a7a79106)
+- Mutation table: every check reads 0 on the tree and turns red on its mutation (findings.md); reader 0.022 s for one segment, 0.166 s for BULK
+- Next: Phase 5 (research file, network-model rows, CLAUDE.md, NEWS, issue bodies), then Phase 6

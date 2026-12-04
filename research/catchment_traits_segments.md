@@ -1,0 +1,63 @@
+# Catchment traits on every stream segment
+
+**Verified:** 2026-12-04 (the province build, its checks and the mutation table) · **Issues:** #249 (the product), from move 32 (#270); crate#86 (the schema, released in crate 0.24.0); #274 (`wet_db_load()` for a dataset with no time column); #283 (the air tree's point, pinned the same way) · **Produced by:** `scripts/segment_traits.R` → `data/checks/segment_traits_768876badf.txt`; `tests/testthat/test-segment_traits_lib.R` and `test-wet_segment_traits.R` on made-up basins and the bundled example; the midpoint diagnosis, the mutation table and the shared-polygon counts in `planning/archive/2026-12-issue-270-*/findings.md`; run logs `data/logs/270/segment_traits_*`
+
+**Status:** built for the province at wet d577d6da (twice, byte-identical), every check passing; not yet published: `catchment/*` needs anonymous reads opened on the bucket before the upload.
+
+## What it is
+
+The whole-station temperature baseline (#213, `research/station_temperature_fill.md`) predicts a station's air2stream parameters from eight catchment traits. To run a model like it at a reach with no station, the same traits must exist there, computed the same way, with a point to predict at. wet publishes them for every Freshwater Atlas segment as one tree, `catchment/fwa/v1`, with one dataset, `segment_traits`: one row per segment of `whse_basemapping.fwa_stream_networks_sp` (4,907,441, not only the main-flow tree's 4,510,368), one part per watershed group (246), read with `wet_segment_traits(segments, groups)`.
+
+Each row carries the segment, its watershed group, the polygon its traits were read at (`watershed_feature_id`), a status, the point, the eight traits under the frame's names, and the two shares that say how much of the upstream area the means saw:
+
+| column | what it is |
+|---|---|
+| `elev`, `e_km`, `n_km` | mean elevation (m, GLO-90) and mean easting and northing (km, BC Albers) upstream |
+| `snowmelt_doy_50`, `swe_max` | mean day of year by which half the snow has melted, and mean peak snow water equivalent (mm, capped at 3,000), upstream, from ERA5-Land 1981–2010 normals |
+| `log_area` | log10 of the upstream area in km², accumulated over the fundamental watershed polygons |
+| `glacier`, `lake_cover` | glacier, and lake and reservoir, area upstream over the upstream area |
+| `bc_fraction`, `coverage` | the shares of the upstream area inside BC and on the water balance's analysis mask, which stops at the border |
+| `point_x`, `point_y` | the segment's midpoint, WGS 84 degrees |
+
+## The recipe, and why it reads a polygon
+
+At a station, `wet_station_snap()` gives the fundamental watershed polygon that `fwa_streams_watersheds_lut` holds for the station's segment, and `scripts/temp_baseline_traits.R` reads the province run's upstream means at that polygon and sums glacier and lake area over the polygons upstream of it. So the station recipe is a polygon's traits, computed at the polygon's outlet, and the product does the same at every segment: the segment's polygon from the same lookup, then that polygon's eight traits. Segments that share a polygon share their traits whatever point is published: 2,187,565 of the main-flow tree's 4,507,427 segments with a polygon (48.5 %) share it with another tree segment, at most 387 on one polygon.
+
+The five means come from the province run's upstream files unchanged. Glacier and lake cover are summed over every polygon upstream with `wet_upstream_sums()`, the range sums over watershed codes the province run accumulates with, and its irregular pairs (`wet_upstream_irregular()`), over the province run's upstream area; the stations' own loop, one pairwise test per polygon, does not scale to 3.2 million polygons. Cover is published as computed: 94 polygons exceed 1, by float rounding alone (the largest by 8.9e-15).
+
+The point is the midpoint along the segment's line, at half its length in BC Albers, taken to degrees by EPSG:1188, which takes NAD83 as WGS 84 with no shift. The step is pinned because, left to PROJ, the database's PostGIS applies the US Washington–Oregon HARN grid (shipped with its proj-data) to points whose area meets that grid's: about 2 % of segments, all south of 49.46° N, moved by up to 2.3e-5 degrees (about 2 m), while sf, without the grid, does not. The air tree's points still take that step unpinned (#283).
+
+## Which rows stand as their own
+
+`trait_status` is the first rule a segment meets:
+
+| status | rule | traits | all segments | main-flow tree |
+|---|---|---|---:|---:|
+| `no_watershed` | no lookup row | null | 369,217 | 2,941 |
+| `other_line` | the lookup polygon is another line's: side channels, and connectors in another stream's polygon | kept, flagged | 96,431 | 65,634 |
+| `partial` | `bc_fraction` or `coverage` under 0.95 | as computed | 60,872 | 60,872 |
+| `no_value` | a trait not finite | as computed | 0 | 0 |
+| `own` | none of the above | as computed | 4,380,921 | 4,380,921 |
+
+Every segment off the main-flow tree is `no_watershed` or `other_line`. On the tree, the `no_watershed` and `other_line` counts equal the ones measured on the database before the build (2,941 and 65,634). Of the frame's 209 kept stations, 206 are `own` and 3 `other_line`.
+
+## What the checks prove, and what they do not
+
+Every check reads the parts as written, not the frames handed to the writer, and none passes through the code that made them. Each was run again on a copy with one mutation and turned red there (the table is in the archive's findings):
+
+- **The recipe is the stations':** at the frame's 209 kept stations, the polygon and the eight traits read through `wet_segment_traits()` equal the frame's (the five means identical, log area within a relative 1e-12 and cover within 1e-9; largest difference 1.1e-14).
+- **The accumulation is right where no station sits:** glacier and lake cover by the stations' pairwise sum at a seeded sample of polygons in every basin, irregular ones included (15,084 values, largest difference 1.1e-14).
+- **Every segment is accounted for:** the row count equals the stream table's, every main-flow tree segment has a row, and no key repeats.
+- **A status is what its rule says:** recomputed for all 4,907,441 rows from the segment's blue line, watershed key and code, fetched apart from the build's query, and the polygon's code from the upstream files.
+- **The point is the midpoint:** recomputed with sf at 2,000 seeded segments under the same datum step (largest difference 9.2e-14 degrees).
+- **The build repeats:** two builds at one commit gave byte-identical parts and reports.
+
+They do not prove the traits right as traits. The station check and the product read one province run, so a fault in that run's means is in both. The frame's stations are 209 year-round gauges, mostly on rivers; the pairwise check covers cover, not the five means, away from them. And the traits are a polygon's, so a segment partway up a long polygon gets the polygon outlet's upstream area, not its own.
+
+## The alternative not taken
+
+Summing traits down the main-flow tree, segment by segment, would give each segment its own upstream area and cover a segment with no lookup row. It would also be a second recipe, so a model fitted on the stations' traits would be run on traits computed another way. The polygon recipe is the stations' own, so the product inherits the frame's numbers exactly where the two meet.
+
+## Size and time
+
+246 parts, 4,907,441 rows, 327 MB. A build on the machine with the full province run takes about 6 min (one at 7 min 41 s, two at 5 min 50 s); on a local copy the reader takes 0.02 s for one segment and 0.17 s for a watershed group of 32,472 segments. Its time over HTTPS is measured once the tree is uploaded.

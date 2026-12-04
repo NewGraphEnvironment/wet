@@ -74,13 +74,13 @@ Needs open decisions 1 to 4.
 
 ## Phase 4: The province build, where the full province run is
 
-- [ ] Before building: the member re-check of Phase 1, again; and the installed crate is a release that holds the schema. If it is not released, write that under `## Open decisions` as waiting on the owner's crate release and stop: #249's report waits on it
-- [ ] Commit first, then touch nothing the run reads while it runs. Where the run is: one complete province run, the frame file the tracked frame report names and both cache files under the data root, an fwapg holding the main-flow tree and the lookup, room on the database's volume; the run's key recorded beside the frame's (`768876badf`)
-- [ ] BUILD, its log under `data/logs/270/` in the main checkout, timed with `date -u` at start and end
-- [ ] A second BUILD at the same HEAD, with the first report moved aside uncommitted (an untracked report under `data/checks/` trips the dirty guard, and a commit between the builds would move the commit line): the parts' digest and the report byte for byte the first's; then the report is committed
-- [ ] Each check run on a mutated copy of the built parts turns red, each mutation chosen so the check named is the one tested (a trait moved at one frame station's segment; a status swapped from `own` to `other_line`; a point moved at a sampled segment; a row dropped), the table kept in `findings.md`
-- [ ] Every line of the report reads `pass`
-- [ ] The reader on the built tree: one segment, and a whole watershed group, each timed
+- [x] Before building: the member re-check of Phase 1, again; and the installed crate is a release that holds the schema. If it is not released, write that under `## Open decisions` as waiting on the owner's crate release and stop: #249's report waits on it
+- [x] Commit first, then touch nothing the run reads while it runs. Where the run is: one complete province run, the frame file the tracked frame report names and both cache files under the data root, an fwapg holding the main-flow tree and the lookup, room on the database's volume; the run's key recorded beside the frame's (`768876badf`)
+- [x] BUILD, its log under `data/logs/270/` in the main checkout, timed with `date -u` at start and end
+- [x] A second BUILD at the same HEAD, with the first report moved aside uncommitted (an untracked report under `data/checks/` trips the dirty guard, and a commit between the builds would move the commit line): the parts' digest and the report byte for byte the first's; then the report is committed
+- [x] Each check run on a mutated copy of the built parts turns red, each mutation chosen so the check named is the one tested (a trait moved at one frame station's segment; a status swapped from `own` to `other_line`; a point moved at a sampled segment; a row dropped), the table kept in `findings.md`
+- [x] Every line of the report reads `pass`
+- [x] The reader on the built tree: one segment, and a whole watershed group, each timed
 
 ## Phase 5: What is known, written down
 

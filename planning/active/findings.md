@@ -92,6 +92,8 @@ So 4,441,793 (98.48 %) would read their own polygon's traits, 65,634 another lin
 
 | Error | Resolution |
 |-------|------------|
+| Midpoint check: 45 of 2,000 differ by up to 1.9e-5 degrees | PostGIS's PROJ applies the US HARN grid south of 49.46 N; the no-shift datum step pinned in both (above) |
+| Tree-count line FAIL with equal counts | `identical()` on integer vs double sums; compared with `==` |
 
 ## Smoke build, 2026-12-03 (a scratch copy with the released-schema check removed, on the unreleased crate branch; never published)
 
@@ -101,4 +103,35 @@ Run where the full province run is, log under `data/logs/270/segment_traits_smok
 - status recomputed apart: 4,907,441 rows, differing 0; pairwise cover: 15,084, differing 0, largest 1.15e-14; shared polygons: 3,047,592, differing 0; one segment per part: 246, differing 0
 - all segments: no_watershed 369,217, other_line 96,431, partial 60,872, no_value 0, own 4,380,921; main-flow tree: 2,941 / 65,634 / 60,872 / 0 / 4,380,921; 94 polygons with cover above 1
 - **FAIL 1, a bug in the report line:** the tree counts equal the measured 2,941 and 65,634, but `identical()` compares integer sums with doubles. Fix: `all(tree_have == tree_measured)`.
-- **FAIL 2, open:** the midpoint by sf against the parts differs at 45 of 2,000 sampled segments, by up to 1.88e-5 degrees. A probe over BULK's first 3,000 segments found the Albers interpolation equal to 2.3e-10 m and the reprojection to 8.5e-14 degrees, so the gap lies elsewhere. Suspect: PostGIS's PROJ (7.2.1) and sf's (9.5.1) choosing different NAD83 to WGS 84 operations in some area. Next: list the 45 ids and groups, compare in BC Albers without the transform; if only the transform differs, check the point in Albers, or pin the pipeline.
+- **FAIL 2, diagnosed 2026-12-04 ("The midpoint gap", below):** the midpoint by sf against the parts differs at 45 of 2,000 sampled segments, by up to 1.88e-5 degrees. A probe over BULK's first 3,000 segments found the Albers interpolation equal to 2.3e-10 m and the reprojection to 8.5e-14 degrees, so the gap lies elsewhere. Suspect: PostGIS's PROJ (7.2.1) and sf's (9.5.1) choosing different NAD83 to WGS 84 operations in some area. Next: list the 45 ids and groups, compare in BC Albers without the transform; if only the transform differs, check the point in Albers, or pin the pipeline.
+
+## The midpoint gap, diagnosed 2026-12-04
+
+The smoke build's 45 of 2,000 differing points are the datum step, not the midpoint. Over a 24,443-segment sample (`TABLESAMPLE SYSTEM (0.5) REPEATABLE (249)`), the Albers midpoint from PostGIS (`ST_LineInterpolatePoint`) and from sf (`st_line_sample(sample = 0.5)`) agree to 2.3e-10 m everywhere; transforming PostGIS's own Albers point with sf differs by more than 1e-7 degrees at 463 segments (1.9 %), up to 2.27e-5 degrees, all with latitude 48.42–49.46 and longitude −124.79 to −116.13 (17 groups, SANJ, SIML, COWN, LFRA most). The database image's PROJ 7.2.1 holds the US HARN grids (`WO`, Washington–Oregon, among them) and applies NAD83 → NAD83(HARN) → WGS 84 to points whose area meets that grid's; sf's PROJ 9.5.1 has no such grid and, like PostGIS everywhere else, applies EPSG:1188 (NAD83 to WGS 84 (1), no shift). At one differing point PostGIS's `ST_TransformPipeline` with the no-shift pipeline returns sf's value. The owner chose to pin the no-shift step in this tree (`trait_point_pipeline`, both in the build's SQL and in the sf check) and file the air tree's point as #283.
+
+## The province build, 2026-12-04
+
+On the machine with the full province run (run `768876badf`, fwapg 5d50cc1, crate 0.24.0), logs `data/logs/270/segment_traits_build{1,2,3}_20261204.log` in that machine's main checkout:
+
+- build 1 at 2386fba4 (21:40:54–21:48:35 UTC, 7 min 41 s): every line passes; the cover-above-1 line read "largest 1", so it was reworded to the excess (1 + 8.88e-15 glacier, 1 + 2.22e-15 lake: the 94 polygons exceed 1 by float rounding alone) and the build rerun
+- builds 2 and 3 at d577d6da (21:49:28–21:55:19 and 21:55:19–22:01:07, 5 min 51 s and 5 min 48 s), the first report moved aside uncommitted: reports byte-identical, parts md5 `e03da9dd748252dabf0fa53fac9da59c` in both (and in build 1); 246 parts, 4,907,441 rows, 326,710,801 bytes
+- the midpoint check under the pinned step: 2,000 compared, largest 9.2e-14 degrees
+
+### Each check on a mutated copy (`data/logs/270/segment_traits_mutate_20261204.log`)
+
+Each check run on the built tree as read back and on a copy with one mutation:
+
+| check | mutation | built tree | mutated copy |
+|---|---|---|---|
+| frame stations, eight traits at trait_tol | `elev` + 1 m at station segment 68051401 (INGR), in a copy of its part, read through `wet_segment_traits()` | differing 0 of 1,881 | differing 1 of 1,881 |
+| status of every row, recomputed apart | `own` -> `other_line` at segment 700243210 | differing 0 of 4,907,441 | differing 1 of 4,907,441 |
+| midpoint by sf at the seeded sample, within 1e-7 degrees | `point_y` + 1e-6 degrees at sampled segment 2012515 | differing 0 of 2,000 | differing 1 of 2,000 |
+| segments read against the stream table's count, none twice | segment 700243210 dropped | differing 0 of 4,907,441 | differing 1 of 4,907,441 |
+| status of every row, recomputed apart (the same drop) | segment 700243210 dropped | differing 0 of 4,907,441 | differing 1 of 4,907,441 |
+| glacier and lake cover by the pairwise sum (basin 100) | `lake_cover` + 1e-6 at sampled polygon 7524306 | differing 0 of 800 | differing 1 of 800 |
+
+### Facts from the built tree (`data/logs/270/segment_traits_facts_20261204.log`)
+
+- main-flow tree segments with a polygon: 4,507,427, reading 3,046,602 distinct polygons; 2,187,565 of them (48.5 %) share their polygon with another tree segment; 726,740 polygons are read by more than one tree segment, at most 387 segments on one
+- all segments with a polygon: 4,538,224 (the lookup's row count), 3,047,592 distinct polygons
+- the reader on the local tree: one segment 0.022 s; BULK's 32,472 segments 0.166 s, none missing

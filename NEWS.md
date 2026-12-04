@@ -1,3 +1,7 @@
+# wet (development version)
+
+* Eight catchment traits on every Freshwater Atlas stream segment (#249): `wet_segment_traits()` reads, for any segment, the traits the whole-station temperature baseline predicts from (upstream mean elevation, easting, northing, snowmelt date and peak snow water equivalent; log upstream area; glacier and lake cover), computed as they are at the stations, at the fundamental watershed the Freshwater Atlas gives the segment, with the segment's midpoint as the point a prediction is made at, from a new tree, `catchment/fwa/v1`. A segment whose traits cannot stand as its own is flagged, not dropped: no watershed, another line's watershed, or an upstream area partly outside BC. `scripts/segment_traits.R` builds and checks the tree; at the baseline's 209 stations its traits equal the station recipe's. The upload waits on anonymous reads for the new prefix.
+
 # wet 0.7.3
 
 * No change to the package's functions. The Maxan Creek article (`vignettes/short-record-flow.Rmd`) now opens its section on how five summers can say anything with the test both routes were put through: years of a gauge's record are hidden, predicted from other gauges and compared with what the gauge measured. It also says that its scores, the medians over the left-out gauges and the 0.92 and 0.59 on Maxan's own five summers alike, compare the year-to-year pattern of departures, each series centred on its own mean, not the level of flow (#268, #248).
