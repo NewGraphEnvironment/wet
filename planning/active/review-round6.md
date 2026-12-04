@@ -29,3 +29,8 @@ Read: `git diff 06a23448..HEAD -- . ':(exclude)planning'` (4 files), `scripts/se
 
 - **[severity: fragile]** `research/catchment_traits_segments.md:5` — The Status line still reads "built for the province at wet d577d6da (twice, byte-identical), every check passing", while the file's own "Produced by" names `data/checks/segment_traits_768876badf.txt`, which f2a492d3 replaced with the report from builds 4 and 5 at 930a3e36 (line 3). A reader following the pointer finds a different commit from the one the Status names. The values did not move (parts md5 `e03da9dd…` both times, per `planning/active/findings.md`'s new section), so only the commit and the build pair are stale. Name 930a3e36 (builds 4 and 5, byte-identical) in the Status.
   - **Rule:** code-check.md, The probe is broken before the world is ("Write the numbers last, against the final tree, and re-measure when a fix lands after the prose"); code-check.md, Written data outlives the fix ("When a derived value changes, enumerate every artifact quoting it")
+
+## Triage (the session)
+
+- Finding 1: fixed in research/catchment_traits_segments.md (a bullet for the two self-consistency checks, so the opening's "except where a bullet says what it shares" holds). The comment at scripts/segment_traits.R:14-15 and :259 and the report heading point to that file for what each check shares, and now resolve; they are accepted as worded, since any edit to scripts/segment_traits.R stales the built tree (it is in trait_code_files) and would need two more builds.
+- Finding 2: fixed (Status names 930a3e36).
