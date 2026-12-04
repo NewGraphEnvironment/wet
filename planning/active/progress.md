@@ -48,6 +48,8 @@
 ## Phase 6, 2026-12-04 (m4 for the map, m1 for the documents; while the daily table runs)
 
 - `scripts/wb_map.R` (21:42 UTC, `data/logs/266/wb_map.log`): `research/wb_runoff_annual.png` redrawn, the same layout and legend as the old map (old copy `data/logs/266/wb_runoff_annual_old.png`). At province scale the two read alike; the steps are local. `data/logs/266/map_steps.R` picks the three 1-degree blocks where the mean absolute difference between horizontal neighbours across a zone line fell most (64 blocks with at least 60 such pairs) and draws both grids there with the zone lines (`map_steps.png`): 738 to 48 mm, 685 to 77 mm, 435 to 29 mm. In the shipped grid the colour class changes along the line; in the blended grid the gradient runs through it.
+- `CLAUDE.md`, `NEWS.md`, `research/monthly_error.md` and its README row (c7030205). Split issues filed: (a) #284, the article bundles, the Gosnell reports, the three reports reading the live build, the group rebuilds and the segment-discharge gate check (it waits on the upload); (b) #285, the diagnostics reading the fit before blending and the `zp<k>` reword.
+- `research/water_balance_method.md` section 0's figures handed to one subagent (21:46 UTC), confined to that file and `planning/active/claims-wbm.md`, its evidence list.
 
 ### Resume
 
