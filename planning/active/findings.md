@@ -39,6 +39,10 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - The merge commit of move 16 (045eb580) is where the path log reads db2992e5, the candidates report's code commit; at 07ac2218 it reads 8ea48962 (the release commit).
 - 31 tracked reports under `data/checks/` name run 768876badf or its scoring md5 (`grep -l`), the chain's among them.
 
+## The grid check's bar (Phase 5, 2026-12-04)
+
+`runoff_annual.tif` against the raw balance plus move 16's `width_adj()`, floored: 4.87e-4 mm, 3.4e-6 relative, against a bar of 1e-6. terra stores intermediate rasters as 4-byte floats by default; with `terraOptions(datatype = "FLT8S")` the same arithmetic meets the reference to 9.1e-13 mm, and the tif equals that arithmetic rounded to 4 bytes exactly. The relative error peaks where raw and the adjustment cancel (167 mm and -166 mm to 1.01 mm). The grid is the fit's.
+
 ## Errors Encountered
 
 | Error | Resolution |

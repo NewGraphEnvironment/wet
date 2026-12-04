@@ -104,8 +104,8 @@ Purpose: the product built from the accepted fit, each report committed before t
 
 - [ ] Before building: the member re-check, again
 - [ ] `git fetch`; if `origin/main` holds commits touching `R/` or `scripts/` outside `publish_own`, merge it now, before any table, and apply Phase 2's rerun rule to what it brings (a `code_files` change reruns from Phase 3, a scoring file from Phase 4)
-- [ ] `scripts/wb_output.R`; commit its report. `runoff_annual.tif` equals the raw balance plus the acceptance report's adjustment, floored as the script floors it, cell for cell (the one check on the edited grid code)
-- [ ] `scripts/pcic_routed_compare.R`; its routed fingerprint line must equal the committed report's; commit
+- [x] `scripts/wb_output.R`; commit its report. `runoff_annual.tif` equals the raw balance plus the acceptance report's adjustment, floored as the script floors it, cell for cell (the one check on the edited grid code)
+- [x] `scripts/pcic_routed_compare.R`; its routed fingerprint line must equal the committed report's; commit
 - [ ] `scripts/segment_output.R`; commit its report
 - [ ] `scripts/wb_refit_accept.R --changes`; commit `data/checks/wb_refit_changes_20260717.txt`
 - [ ] `scripts/segment_daily_output.R` (about 2 h; one background job with a deadline, its end read from the report and the job's own log, not the wrapper); commit its report
