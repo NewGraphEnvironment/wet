@@ -81,7 +81,7 @@ Nothing here reads an Upper Bulkley file or sends a request.
   - print `FETCH run: <n> resources listed` first and `FETCH done: <n> files in <dir>` last
 - [x] The functions take the downloader as an argument, so tests pass a fake that writes a file and returns a status (libcurl reports status 0 for a `file://` URL, measured, so no test can pass through the real one). Tests in `tests/testthat/test-temp_loggers_ubr.R`, skipped where `data-raw/` is absent: an off-host resource is listed and not requested; a name clash stops before the first download; a robots file that disallows the API falls back to the page, and one that disallows both stops; a resumed run requests only the missing file and keeps the first run's version across a date change; a non-200 stops; an off-host redirect is refused; the real request function refuses under either agent variable
 - [x] Mode with no argument stops with "run `fetch` first" while the cache holds no finished fetch (Phase 2 writes the rest)
-- [ ] `/code-check`, commit, push. Write the command into #269's body under "Owed by the owner" as `cd <the wet checkout> && Rscript data-raw/temp_loggers_ubr.R fetch`, with its expected first line and what to send back (its last line); the build's report gives the same command with the checkout's absolute path
+- [x] `/code-check`, commit, push. Write the command into #269's body under "Owed by the owner" as `cd <the wet checkout> && Rscript data-raw/temp_loggers_ubr.R fetch`, with its expected first line and what to send back (its last line); the build's report gives the same command with the checkout's absolute path
 
 ## Phase 2: The Upper Bulkley series from the cache (batch 35)
 

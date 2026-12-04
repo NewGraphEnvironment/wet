@@ -162,4 +162,5 @@ Two mutations stay green and are equivalent, not unguarded: classifying the tabl
 
 | Error | Resolution |
 |-------|------------|
+| At 13:46 UTC GitHub's API rate limit was spent; `gh api ... --jq .body > file` wrote the 403's JSON into the file, the append went after it, and `gh issue edit --body-file` (output sent to `/dev/null`) succeeded, replacing #269's body with that text | Restored at 13:53 from the body's own last revision (12:56 UTC, read through GraphQL `userContentEdits`), not the copy read at 12:28, which two later edits had moved; read back identical. A body read now goes to a file whose exit status is checked before any edit |
 | The first plan edit replaced from the first `## Open decisions` in the file, a mention inside a sentence, and deleted decisions 1 to 7 (round 1) | Rebuilt from HEAD, matching the heading at the start of a line |
