@@ -10,8 +10,9 @@
 # upstream area, glacier and lake cover summed over FWA_Upstream by wet_upstream_sums() with each
 # basin's irregular pairs), gives every segment of whse_basemapping.fwa_stream_networks_sp the
 # polygon fwa_streams_watersheds_lut gives it, its status (scripts/segment_traits_lib.R) and its
-# midpoint (the air tree's SQL), conforms every part to its crate schema, checks the parts read
-# back from disk without the code that made them, and writes
+# midpoint (the air tree's SQL with the datum step pinned, trait_point_pipeline), conforms every
+# part to its crate schema, checks the parts read back from disk against sources apart from the
+# code that made them (research/catchment_traits_segments.md says what each check shares), and writes
 #   <WET_DATA_ROOT>/publish/catchment/fwa/v1/segment_traits/scenario=/forcing=/source=/part-<GROUP>.parquet
 #   <WET_DATA_ROOT>/publish/catchment/fwa/v1/receipt.json, manifest.json
 # plus the tracked report data/checks/segment_traits_<province run key>.txt, which holds no time,
@@ -255,9 +256,9 @@ if (!isTRUE(all.equal(back, built, check.attributes = FALSE, tolerance = 0))) {
 rm(built)
 stamp("segments: ", cnt(nrow(back)), " in ", length(part_groups), " groups")
 
-# ---- the checks, none through the code that made the parts ------------------------------------------
+# ---- the checks, on the parts as read back, against sources apart from the build -------------------
 # the segments' own columns and their lookup polygon, fetched apart from the build's query, and
-# the polygons' codes from the province run's files
+# the polygons' codes, shares and area read again from the province run's files
 apart <- do.call(rbind, lapply(part_groups, function(g) {
   DBI::dbGetQuery(conn, "
     SELECT s.linear_feature_id::double precision AS linear_feature_id, s.watershed_group_code,

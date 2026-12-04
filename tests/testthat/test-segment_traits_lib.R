@@ -1,6 +1,6 @@
 # scripts/segment_traits_lib.R (#249, move 32): the eight catchment traits for every polygon of a
-# basin, each segment's status and the checks that do not pass through the code that made the
-# traits, on a made-up basin. scripts/ is not shipped to R CMD check, so these run under
+# basin, each segment's status and the checks that hold them to sources apart from the code that
+# made them, on a made-up basin. scripts/ is not shipped to R CMD check, so these run under
 # devtools::test() only. Expected upstream sums come from the brute-force oracle in
 # helper-fwa-upstream.R, never from trait_ws().
 
