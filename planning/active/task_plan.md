@@ -108,8 +108,8 @@ No plan gate in this pane: this park was dispatched by a running coordinator, so
 ## Validation
 
 - [x] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion; the archive README carries Measurement (read times and differing days before and after, the screen's counts, the paired scores) and Evidence (`data/logs/236/` prefix)
 - [ ] `/gh-pr-push`; the PR body closes #224, #222, #247 and #236 (one PR for the move), or #224 and #247 only under the split above
 
