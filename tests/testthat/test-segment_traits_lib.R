@@ -365,7 +365,10 @@ test_that("the upload guard's file list is what the build runs and reads", {
     if (length(sf)) file.path("R", sf) else NA_character_
   }, ""))
   files <- files[!is.na(files)]
+  # tracked inputs a script function reads: the frame report behind tb_frame_read()
+  run_names <- unique(unlist(lapply(run_code, names_in)))
   derived <- sort(unique(c(scripts, sourced, taken, files,
-                           if ("wet_receipt_write" %in% seen) "inst/receipt/catchment_fwa_v1.yaml")))
+                           if ("wet_receipt_write" %in% seen) "inst/receipt/catchment_fwa_v1.yaml",
+                           if ("tb_frame_read" %in% run_names) e$tb_frame_report)))
   expect_setequal(e$trait_code_files, derived)
 })

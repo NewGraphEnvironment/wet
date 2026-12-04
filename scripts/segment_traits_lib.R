@@ -187,7 +187,8 @@ trait_run_dir <- function(wb_root) {
 }
 
 # The files whose change since the build's commit stales a built tree: what the build and its
-# checks run, the scripts tb_take() reads from, and the receipt declaration.
+# checks run, the scripts tb_take() reads from, the receipt declaration, and the tracked frame
+# report tb_frame_read() takes the frame's key from (tb_frame_report).
 # tests/testthat/test-segment_traits_lib.R derives the same list from the calls the scripts
 # make, so a new dependency fails that test rather than passing the upload's guard.
 trait_code_files <- c(
@@ -196,7 +197,7 @@ trait_code_files <- c(
   "R/wet_catalog.R", "R/wet_climr_normals.R", "R/wet_cv_folds.R", "R/wet_db_load.R", "R/wet_segment_monthly.R",
   "R/wet_segment_traits.R", "R/wet_upstream_sums.R", "R/wet_ws_fetch.R",
   "R/wet_donor_mean.R", "R/wet_temp_fill.R",  # called by scripts/temp_baseline_lib.R, which the build sources whole
-  "inst/receipt/catchment_fwa_v1.yaml"
+  "inst/receipt/catchment_fwa_v1.yaml", "data/checks/temp_baseline_frame.txt"
 )
 
 # ---- the checks: each returns compared, differing, the largest difference ------------------------
