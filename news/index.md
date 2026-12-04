@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.8.0
 
 - [`wet_temp_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_temp_daily.md)
   returns the same numbers on every read: it now takes its hourly and
