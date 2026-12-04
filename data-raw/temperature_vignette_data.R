@@ -293,7 +293,8 @@ year$s_open_c <- s_open[match(days, rec)]
 in_gap <- days >= pick$gap_start & days <= pick$gap_end
 in_win <- days >= as.Date(paste0(y, "-", window[1])) & days <= as.Date(paste0(y, "-", window[2]))
 edge_day <- pick$gap_start - 1
-if (!identical(drop_s[format(drop_s, "%Y") == as.character(y)], edge_day)) {
+drop_y <- drop_s[format(drop_s, "%Y") == as.character(y)]
+if (length(drop_y) != 1 || drop_y != edge_day) {
   stop("the screen does not drop exactly the day before the picked gap, ", format(edge_day),
        ", in ", y, ": the article is written around that day", call. = FALSE)
 }
