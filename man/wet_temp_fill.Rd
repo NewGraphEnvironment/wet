@@ -12,7 +12,8 @@ wet_temp_fill(
   to = NULL,
   min_days = 365,
   obs_sd = 0.1,
-  level = 0.95
+  level = 0.95,
+  screen = TRUE
 )
 }
 \arguments{
@@ -45,6 +46,10 @@ fitted. A station with fewer is returned unfilled, with a warning.}
 \item{obs_sd}{Measurement error of an observed daily mean, °C.}
 
 \item{level}{Coverage of the interval on filled days.}
+
+\item{screen}{Drop a day beside a gap whose departure jumps while the pool's
+peers hold steady (see "Days beside a gap"). \code{FALSE} fills every observed
+day as it is.}
 }
 \value{
 A data frame with the columns of \code{temp}, plus \code{filled} (\code{TRUE} on a
@@ -58,7 +63,11 @@ The interval is per day: summing \code{t_lo_c} or \code{t_hi_c} does not bound a
 sum such as GSDD. The attribute \code{fit} holds one row per fitted station:
 \code{a1}, \code{a2}, \code{a3} (open-loop air2stream), \code{rmse_open} (its in-sample error,
 °C), \code{rho}, \code{b}, \code{sigma} (the departure), \code{n_obs} (observed days used) and
-\code{loglik}.
+\code{loglik}, counted over the days kept after the screen. With \code{screen = TRUE}
+the attribute \code{screened} lists the days dropped: \code{station_number}, \code{date},
+\code{t_mean_c} (as read), \code{side} (\code{"before"} or \code{"after"} its gap), \code{z} (its
+change in its station's spreads), \code{n_peers} and \code{peer_z} (the peers'
+median change in theirs); zero rows when none was.
 }
 \description{
 Fills the missing days in daily water-temperature series, one station at a
@@ -102,20 +111,47 @@ Each station is fitted alone: \eqn{a_1, a_2, a_3} with \code{\link[stats:optim]{
 the open-loop squared error, then \eqn{\rho}, \eqn{b} and the daily noise
 \eqn{\sigma} by maximum likelihood. The peer errors come from a first fit
 of every station with \eqn{b = 0}, so no station's error depends on its own
-data. The fit uses every observed day with air temperature, whatever \code{from}
+data, except through the screen below, where a peer's dropped days depend on
+the stations around it. The fit uses every observed day with air temperature, whatever \code{from}
 and \code{to} say. Separating \eqn{S} from \eqn{u} is what makes a long gap
 work: fitted as one recursion by its one-step likelihood, air2stream takes
 too much persistence and drifts over a season (\code{research/station_temperature_fill.md}).
 }
 
+\section{Days beside a gap}{
+
+Because the fill restarts from every observed day, the day before a gap sets
+where the fill begins, and a reading that is not water there (a logger
+lifted out of the stream, which a range of plausible readings cannot catch
+in summer) is carried into the gap. With \code{screen = TRUE} such days are
+dropped before the fit. A gap is a run of at least 3 missing days inside a
+station's record, and only its two edges are tested: the last observed day
+before it, by the change in departure from \eqn{S} into it from the day
+before, and the first observed day after it, by the change out of it into
+the next day. An edge is dropped when that change is beyond 4 times the
+station's own spread (the scaled median absolute deviation of its other
+one-day changes) while the pool's peers observed on the same two days moved
+by a median of less than 1 of their own spreads. A station with no peer
+observed on those days keeps the day, and so does a station the drop would
+leave with fewer than \code{min_days}. The flags come once from every station's
+first fit; the flagged stations are then fitted again without those days,
+and each dropped day is filled as part of its gap where \code{from} and \code{to}
+reach it, and returned as read where they do not. The rule was registered before it was scored, in
+\code{scripts/temp_edge_rule.R}, and its effect on the held-out skill is in
+\code{research/station_temperature_fill.md}. Filling a screened result again
+need not return it unchanged: the filled days are dropped first, so a
+dropped day's neighbour becomes an edge and is tested in its turn.
+}
+
 \section{Skill}{
 
-Held out at 999 station-years of ECCC gauges (\code{research/station_temperature_fill.md}),
-mean daily error was 0.48 °C on 7-day gaps, 0.76 °C on 30-day gaps and 0.84 °C
+Held out at 1,005 station-years of ECCC gauges (\code{research/station_temperature_fill.md}),
+mean daily error was 0.49 °C on 7-day gaps, 0.77 °C on 30-day gaps and 0.84 °C
 on a seasonal logger's missing spring and autumn, against 1.31, 1.43 and 1.14 °C
 for open-loop air2stream. Over a whole missing season the daily error was
 1.12 against 1.29 °C, but GSDD was no better (mean absolute error 130 against
 129 °C-days). The interval covered 89-94 \% of held-out days at a nominal 95 \%.
+The screen moved none of these by more than 0.01 °C or 0.22 °C-days.
 }
 
 \section{Air temperature and days}{

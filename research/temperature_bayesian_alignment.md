@@ -1,6 +1,6 @@
 # How the water-temperature baseline stands against Bayesian practice
 
-**Verified:** 2026-11-27 · **Issues:** #218 (this review), read beside #217's file on a network model; it reads what #40 (the gap fill) and #213 (the whole-station baseline) built, for the roadmap #214 · **Produced by:** the code at this commit, read line by line; the `statistics` store (McElreath 2020 and Gelman et al. 2013, searched through cred); every quote that cites a page checked on that page, every choice held to its line, every formal and numeric constant in scope to its value, and every number written with a unit or a sign to its source by `scripts/temperature_bayesian_alignment_check.R` (log `data/checks/temperature_bayesian_alignment_*.txt`) · **Status:** review complete; nothing was refitted and no figure is new.
+**Verified:** 2026-11-27; the screen's row and the fill's figures 2026-12-03 · **Issues:** #218 (this review); #222 for the screen beside a gap, read beside #217's file on a network model; it reads what #40 (the gap fill) and #213 (the whole-station baseline) built, for the roadmap #214 · **Produced by:** the code at this commit, read line by line; the `statistics` store (McElreath 2020 and Gelman et al. 2013, searched through cred); every quote that cites a page checked on that page, every choice held to its line, every formal and numeric constant in scope to its value, and every number written with a unit or a sign to its source by `scripts/temperature_bayesian_alignment_check.R` (log `data/checks/temperature_bayesian_alignment_*.txt`) · **Status:** review complete; nothing was refitted and no figure is new.
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman et al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones. Quotes are short and only where a passage decides a row; each carries its citekey, the form the check reads. The method's numbers are in `research/station_temperature_fill.md` and the tracked reports it names; this file quotes only the ones a row turns on.
 
@@ -68,7 +68,7 @@ Two extensions matter here. When a unit has several parameters, their correlatio
 
 *The principle.* An input measured with error, treated as exact, biases what is fitted from it, in no fixed direction: "But you can't safely assume that measurement error makes estimates conservative" (mcelreath2020StatisticalRethinking, p. 494). Extreme values are better met by a likelihood with thicker tails than by cutting them: "A common and useful kind of robust regression is to replace the Gaussian model with a thicker-tailed distribution" (mcelreath2020StatisticalRethinking, p. 233). A value at a physical bound is censored, and BDA3's worked case gives the measured values their density and the bounded ones a probability: "the contributions to the likelihood from the 91 numerical measurements are normal densities" (gelman_etal2013Bayesiandata, p. 226). Which data were collected, and why, is part of the model when it bears on the answer; BDA3 calls this "ignorability, which is crucial in setting up models that correctly account for data collection" (gelman_etal2013Bayesiandata, p. 199).
 
-*Where the code stands.* Air temperature is ERA5-Land at the station's point, taken as exact (`air_exact`), interpolated across gaps of up to three days (`air_gap`), and on a day at a fixed UTC−8 while the water's day follows the station's own offset, an hour apart in the Peace and parts of the Kootenays (`air_day_offset`). The observed daily mean carries a fixed error of 0.1 °C in the smoother (`obs_sd_fixed`), not one estimated. The departure's errors are Gaussian (`gaussian_error`), and a peer's error beyond four of its own noise is clipped (`peer_clip`) rather than down-weighted by a thicker tail. The ice floor holds air2stream's state at 0 °C (`ice_floor`): a physical bound inside the process, not a censored observation, and the same floor clamps the interval. On selection, a station is fitted only with a year of observed days (`min_days`); the truth seasons are those observed from 1 March to 30 November with no gap over two days (`truth_complete`), less a season whose daily means barely vary, under 0.1 degC (`truth_stuck`); and the kept stations snap to the FWA with at least 95 % of the basin inside BC and on the trait grids (`kept_stations`).
+*Where the code stands.* Air temperature is ERA5-Land at the station's point, taken as exact (`air_exact`), interpolated across gaps of up to three days (`air_gap`), and on a day at a fixed UTC−8 while the water's day follows the station's own offset, an hour apart in the Peace and parts of the Kootenays (`air_day_offset`). The observed daily mean carries a fixed error of 0.1 °C in the smoother (`obs_sd_fixed`), not one estimated. The departure's errors are Gaussian (`gaussian_error`), and a peer's error beyond four of its own noise is clipped (`peer_clip`) rather than down-weighted by a thicker tail. A day beside a gap whose departure jumps beyond four of the station's own spread while its peers hold steady is dropped before the fit (`edge_screen`): a hard rule, where the books would give such a reading a likelihood that allows it to be wrong. The ice floor holds air2stream's state at 0 °C (`ice_floor`): a physical bound inside the process, not a censored observation, and the same floor clamps the interval. On selection, a station is fitted only with a year of observed days (`min_days`); the truth seasons are those observed from 1 March to 30 November with no gap over two days (`truth_complete`), less a season whose daily means barely vary, under 0.1 degC (`truth_stuck`); and the kept stations snap to the FWA with at least 95 % of the basin inside BC and on the trait grids (`kept_stations`).
 
 *What it costs.* None of the air's error is in any interval, and its effect on the fitted parameters is not measured. The results do not separate the hour's offset from anything else; the fill's whole-season GSDD losses are concentrated in the Peace among other places, which is consistent with it and does not show it. The selection makes the truth set year-round river gauges, so the baseline's scores describe stations like those, and small seasonal streams are not in it (`research/station_temperature_fill.md`, Limits).
 
@@ -78,7 +78,7 @@ Two extensions matter here. When a unit has several parameters, their correlatio
 
 *Where the code stands.* `wet_temp_gsdd()` takes the point series and sums it over the season gsdd defines, above 5 °C and stays there to below 4 °C on a 7-day mean between March and November (`gsdd_season`, inherited from gsdd 0.3.0.9007), from the daily mean (`gsdd_daily_mean`). It says outright that a fill's daily interval does not carry into GSDD (`gsdd_no_interval`). The validation's truth GSDD interpolates gaps of one or two days (`gsdd_year_interp`).
 
-*What it costs.* Every GSDD in wet, filled or predicted, is a point value. For a whole missing season the fill's GSDD error was 130.4 °C-days against 128.7 °C-days for open-loop air2stream, so the fill is closer day by day without being closer on GSDD, and nothing in its output warns a reader of that.
+*What it costs.* Every GSDD in wet, filled or predicted, is a point value. For a whole missing season the fill's GSDD error was 130.3 °C-days against 128.8 °C-days for open-loop air2stream, so the fill is closer day by day without being closer on GSDD, and nothing in its output warns a reader of that.
 
 ## Choices
 
@@ -86,36 +86,37 @@ Each row is a choice the code makes, with the line that makes it (held there by 
 
 | id | where | the choice | verdict |
 |---|---|---|---|
-| `each_station_alone` | `R/wet_temp_fill.R:274` | each station's three parameters fitted from its own record alone | differs |
-| `open_loop_lsq` | `R/wet_temp_fill.R:382` | air2stream fitted by least squares on its open-loop error, with no prior | differs |
-| `two_starts` | `R/wet_temp_fill.R:386` | two starting response rates, the better fit kept; no check of convergence | differs |
-| `ice_floor` | `R/wet_temp_fill.R:369` | the model's state held at zero, for ice | differs by design |
-| `air_exact` | `R/wet_temp_fill.R:262` | air temperature at the station's point taken as exact | differs |
-| `air_gap` | `R/wet_temp_fill.R:207` | air interpolated linearly across gaps of up to three days | outside the books |
-| `air_day_offset` | `R/wet_temp_fill.R:60` | air on a fixed UTC−8 day, an hour off at stations on UTC−7 | outside the books |
-| `min_days` | `R/wet_temp_fill.R:268` | a station fitted only with a year of observed days with air | differs by design |
-| `fill_range` | `R/wet_temp_fill.R:264` | which days are filled, while the fit uses every observed day | outside the books |
-| `pool_by_hand` | `R/wet_temp_fill.R:240` | the stations sharing errors set by hand, the WSC sub-drainage | differs |
-| `ar1_kalman` | `R/wet_temp_fill.R:430` | the departure an AR(1) process, filtered and smoothed | outside the books |
-| `stationary_start` | `R/wet_temp_fill.R:425` | the smoother started from the AR(1)'s stationary spread | outside the books |
-| `obs_sd_fixed` | `R/wet_temp_fill.R:440` | the observed daily mean's error fixed, not estimated | differs |
-| `gaussian_error` | `R/wet_temp_fill.R:445` | Gaussian errors in the departure's likelihood, no thick tails | differs |
-| `departure_ml` | `R/wet_temp_fill.R:411` | the departure's persistence, peer weight and noise by maximum likelihood | differs |
-| `departure_caps` | `R/wet_temp_fill.R:420` | hard caps on persistence and noise in place of a prior | differs |
-| `peers_first_fit` | `R/wet_temp_fill.R:276` | peers' errors from a first fit without peers, so none uses its own data | outside the books |
-| `peer_clip` | `R/wet_temp_fill.R:281` | a peer's error clipped at four of its own noise | differs |
-| `peer_mean` | `R/wet_temp_fill.R:301` | the peers' errors averaged with equal weight | differs |
-| `peer_threshold` | `R/wet_temp_fill.R:303` | the peer weight fitted only past a fixed count of days, else none | differs |
-| `plugin_interval` | `R/wet_temp_fill.R:321` | the fill's interval from the smoother at the fitted settings | differs |
-| `interval_floor` | `R/wet_temp_fill.R:322` | the fill and its interval clamped at zero | differs |
-| `observed_untouched` | `R/wet_temp_fill.R:338` | observed days returned as read, with an interval of zero width | differs |
+| `each_station_alone` | `R/wet_temp_fill.R:321` | each station's three parameters fitted from its own record alone | differs |
+| `open_loop_lsq` | `R/wet_temp_fill.R:543` | air2stream fitted by least squares on its open-loop error, with no prior | differs |
+| `two_starts` | `R/wet_temp_fill.R:547` | two starting response rates, the better fit kept; no check of convergence | differs |
+| `ice_floor` | `R/wet_temp_fill.R:530` | the model's state held at zero, for ice | differs by design |
+| `air_exact` | `R/wet_temp_fill.R:309` | air temperature at the station's point taken as exact | differs |
+| `air_gap` | `R/wet_temp_fill.R:254` | air interpolated linearly across gaps of up to three days | outside the books |
+| `air_day_offset` | `R/wet_temp_fill.R:85` | air on a fixed UTC−8 day, an hour off at stations on UTC−7 | outside the books |
+| `min_days` | `R/wet_temp_fill.R:315` | a station fitted only with a year of observed days with air | differs by design |
+| `fill_range` | `R/wet_temp_fill.R:311` | which days are filled, while the fit uses every observed day | outside the books |
+| `pool_by_hand` | `R/wet_temp_fill.R:287` | the stations sharing errors set by hand, the WSC sub-drainage | differs |
+| `ar1_kalman` | `R/wet_temp_fill.R:591` | the departure an AR(1) process, filtered and smoothed | outside the books |
+| `stationary_start` | `R/wet_temp_fill.R:586` | the smoother started from the AR(1)'s stationary spread | outside the books |
+| `obs_sd_fixed` | `R/wet_temp_fill.R:601` | the observed daily mean's error fixed, not estimated | differs |
+| `gaussian_error` | `R/wet_temp_fill.R:606` | Gaussian errors in the departure's likelihood, no thick tails | differs |
+| `departure_ml` | `R/wet_temp_fill.R:572` | the departure's persistence, peer weight and noise by maximum likelihood | differs |
+| `departure_caps` | `R/wet_temp_fill.R:581` | hard caps on persistence and noise in place of a prior | differs |
+| `peers_first_fit` | `R/wet_temp_fill.R:323` | peers' errors from a first fit without peers, so none uses its own data | outside the books |
+| `peer_clip` | `R/wet_temp_fill.R:328` | a peer's error clipped at four of its own noise | differs |
+| `peer_mean` | `R/wet_temp_fill.R:348` | the peers' errors averaged with equal weight | differs |
+| `peer_threshold` | `R/wet_temp_fill.R:350` | the peer weight fitted only past a fixed count of days, else none | differs |
+| `edge_screen` | `R/wet_temp_fill.R:458` | a day beside a gap dropped before the fit when its departure jumps beyond four of the station's spread while its peers hold steady | differs |
+| `plugin_interval` | `R/wet_temp_fill.R:368` | the fill's interval from the smoother at the fitted settings | differs |
+| `interval_floor` | `R/wet_temp_fill.R:369` | the fill and its interval clamped at zero | differs |
+| `observed_untouched` | `R/wet_temp_fill.R:499` | observed days returned as read, with an interval of zero width | differs |
 | `gsdd_season` | `R/wet_temp_gsdd.R:79` | gsdd's season rule and window, inherited | outside the books |
 | `gsdd_daily_mean` | `R/wet_temp_gsdd.R:53` | degree days from the daily mean, one series per station | outside the books |
 | `gsdd_no_interval` | `R/wet_temp_gsdd.R:34` | no interval carried into GSDD | differs |
-| `fill_holdout` | `scripts/temp_fill_validate.R:90` | the fill tested by hiding days of a station, its peers left in | aligned |
-| `fill_rule` | `scripts/temp_fill_validate.R:218` | the fill's rule, registered before its first run | outside the books |
-| `truth_complete` | `scripts/temp_fill_validate.R:84` | truth seasons observed throughout, no gap over two days | differs by design |
-| `gsdd_year_interp` | `scripts/temp_fill_validate.R:103` | the truth's gaps of one or two days interpolated | outside the books |
+| `fill_holdout` | `scripts/temp_fill_validate.R:143` | the fill tested by hiding days of a station, its peers left in | aligned |
+| `fill_rule` | `scripts/temp_fill_validate.R:427` | the fill's rule, registered before its first run | outside the books |
+| `truth_complete` | `scripts/temp_fill_validate.R:137` | truth seasons observed throughout, no gap over two days | differs by design |
+| `gsdd_year_interp` | `scripts/temp_fill_validate.R:156` | the truth's gaps of one or two days interpolated | outside the books |
 | `truth_stuck` | `scripts/temp_baseline_traits.R:68` | a season whose readings barely vary dropped as a stuck sensor | differs by design |
 | `kept_stations` | `scripts/temp_baseline_traits.R:46` | stations kept only when snapped and almost wholly inside BC and the grids | differs by design |
 | `trait_set` | `scripts/temp_baseline_lib.R:29` | the eight catchment traits | outside the books |

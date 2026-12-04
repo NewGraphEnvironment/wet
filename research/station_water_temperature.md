@@ -1,6 +1,6 @@
 # Water temperature at hydrometric stations: the archive, the daily rule and the baseline
 
-**Verified:** 2026-10-06; "Logger records" 2026-11-27 · **Issues:** #36 (from #25; uses water-temp-bc#19's canonical store); #235 and #215 for the loggers · **Produced by:** `scripts/temp_coverage.R` → `data/checks/temp_coverage_report.txt` and `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, archive as of its 2026-10-01 rewrite; design probes in `planning/archive/2026-10-issue-36-*/`; for the loggers `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` and `scripts/temp_loggers.R` → `data/checks/temp_loggers_nhg_15053907.txt`
+**Verified:** 2026-10-06; "Logger records" 2026-11-27; "duckdb note" 2026-12-03 · **Issues:** #36 (from #25; uses water-temp-bc#19's canonical store); #235 and #215 for the loggers; #224 for the repeatable read · **Produced by:** `scripts/temp_coverage.R` → `data/checks/temp_coverage_report.txt` and `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, archive as of its 2026-10-01 rewrite; design probes in `planning/archive/2026-10-issue-36-*/`; for the loggers `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` and `scripts/temp_loggers.R` → `data/checks/temp_loggers_nhg_15053907.txt`
 
 ## The archive
 
@@ -87,7 +87,7 @@ From `data/checks/temp_loggers_nhg_15053907.txt`. Both records stamp readings in
 
 ## duckdb note
 
-**Two reads of the same archive differ in the last bits of the daily mean** (measured 2026-11-25, #220): of 47,430 station-days at the 25 stations of sub-drainage 08E, 2002–2025, `t_mean_c` differed on 22,201, by 7.1e-15 °C at most, while `t_min_c`, `t_max_c` and `n_hours` were identical. The mean is duckdb's `avg()` over hourly means of `avg()` over readings, taken in parallel in no fixed order. A file built from the daily means is therefore compared with a tolerance, not a checksum, until the order is fixed (#224).
+**Two reads of the same archive are identical** since #224. Before it, duckdb's `avg()` over hourly means of `avg()` over readings ran in parallel in no fixed order, and a float sum depends on its order: two reads of the whole archive (344 stations, 2002–2025, 541,664 station-days; 2026-12-03, duckdb 1.5.6, 10 threads) differed in `t_mean_c` on 278,684 station-days, by 1.4e-14 °C at most (24,346 of the 47,430 at sub-drainage 08E; 22,201 when #220 first measured it on 2026-11-25), while `t_min_c`, `t_max_c` and `n_hours` were identical. Both means are now ordered aggregates, `avg(v ORDER BY sec, v)` over an hour's readings and `avg(v_mean ORDER BY hh)` over a day's hours, and three reads of the whole archive were identical. Of the three fixes tried (`data/logs/236/`), ordered aggregates and hourly means summed in R both took a median 32 s over three interleaved reads and a single thread 49 s; against the unordered read, interleaved over four rounds, the ordered read takes a median 35 s and the unordered one 17 s. A file built from the daily means can now be compared with a checksum.
 
 In the R client, duckdb 1.5.2 and 1.5.6, `epoch()` on a `TIMESTAMPTZ` autoloads the icu extension, and the query that triggers that autoload binds its arithmetic unreliably. Measured 2026-10-06, `epoch(TIMESTAMPTZ '2020-01-01 00:00:00+00') + 1.5` in 15 fresh R processes on 1.5.6:
 
