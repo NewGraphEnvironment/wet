@@ -44,12 +44,17 @@
 
 # the code that is scored is the commit's: no uncommitted or untracked change under R/ or scripts/,
 # checked before anything is loaded, after the workers load, and before each write
-code_commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
-code_same <- function() {
-  identical(system2("git", c("rev-parse", "HEAD"), stdout = TRUE), code_commit) &&
-    !length(system2("git", c("status", "--porcelain", "--untracked-files=normal", "--", "R", "scripts"),
-                    stdout = TRUE))
+# git's own failure reads as a change, never as a clean tree; ignored files count, as load_all() reads them
+git_out <- function(...) {
+  x <- suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = FALSE))
+  if (!is.null(attr(x, "status"))) stop("git ", paste(c(...), collapse = " "), " failed", call. = FALSE)
+  x
 }
+code_same <- function() {
+  identical(git_out("rev-parse", "HEAD"), code_commit) &&
+    !length(git_out("status", "--porcelain", "--untracked-files=normal", "--ignored=matching", "--", "R", "scripts"))
+}
+code_commit <- git_out("rev-parse", "HEAD")
 if (!code_same()) stop("commit R/ and scripts/ first: the report names the commit it scored", call. = FALSE)
 pkgload::load_all(".", quiet = TRUE)
 options(width = 160)
@@ -200,7 +205,14 @@ for (p in unique(full_flags$station_number)) screen_prep <- refit(screen_prep, p
 # the days the screen drops: the flags, less any station the exemption keeps
 exempt_full <- Filter(function(p) exempt(p, flag_set(full_flags, p)), unique(full_flags$station_number))
 applied <- full_flags[!full_flags$station_number %in% exempt_full, ]
-margin <- min(full_prep$n_obs[unique(applied$station_number)] - 365)
+# the margin wet_fill_screen() tests: observed days left after the drop, above min_days
+margin <- if (nrow(applied)) {
+  min(vapply(unique(applied$station_number), function(p) {
+    prep_without(p, flag_set(applied, p))$n_obs[[p]] - 365
+  }, numeric(1)))
+} else {
+  NA_real_
+}
 message("screened ", nrow(applied), " days at ", length(unique(applied$station_number)), " stations")
 
 score_one <- function(i, shape) {
@@ -380,7 +392,7 @@ by_st <- if (nrow(applied)) {
 lines <- c(lines, sprintf(paste("## Days the screen drops from the stations' whole records: %d at %d of %d",
                                 "fitted stations"), nrow(applied), nrow(by_st), length(full_prep$fit_st)),
            sprintf(paste("Amendment 1 keeps the days of a station the drop would leave short: at %d whole records",
-                         "(smallest margin above 365 days among the stations screened: %d); at %d of the %d",
+                         "(smallest margin above 365 days left after the drop among the stations screened: %s); at %d of the %d",
                          "screened-arm holdouts, for the held-out station or a peer whose flags changed"),
                    length(exempt_full), margin, sum(sc$n_exempt > 0, na.rm = TRUE), sum(!is.na(sc$n_exempt))),
            fmt(by_st), "")
