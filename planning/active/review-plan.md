@@ -29,7 +29,7 @@ A Plan agent reviewed the plan, the draft file, the umbrella body, the bodies of
 ## Declined
 
 15. **`water_balance_method.md` at 13,544 words.** The flag stands as measured. The sweep files no consolidation issue a day after move 12's consolidation, and says plainly in "Decided at the gate" that the owner can overrule this.
-- **Public text: older `**Verified:**` blocks name soul's `research_check.sh`.** This predates this pass, and this pass's new block does not name it. Phase 1's scan decides whether it counts.
+- **Public text: older `**Verified:**` blocks name soul's `research_check.sh`.** This predates this pass; the new block names it too, as the earlier ones do (corrected at code-check round 1). Phase 1's scan decides whether it counts.
 
 ## Confirmed as stated
 

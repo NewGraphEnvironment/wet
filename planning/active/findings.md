@@ -79,6 +79,7 @@ Searched open issues and PRs: crate (catchment, segment_traits), fresh (catchmen
 - Step 5's re-list against the 45 frozen: `GO-CLOSED` #222, #224, #236, #247 (all by PR #278), written under `## Closed and transferred` as closed since the report; `GO-NEW` #279 (filed 04:53Z, link's minimal network), left for the next pass and named on the new `**Verified:**` line; no `GO-MERGED`. Coverage: all 45 placed (#275 exempt).
 - #269's body now holds the owner's answers to move 31's plan gate (2026-12-04): decision 1 (a) cuts move 31 into three PRs, batch 35 on its branch, then #276 and #253 each their own. That agrees with folding #276 into batch 36; batch 36's section now says so in one sentence.
 - The public scan flagged the tracked path `data/checks/air_publish_2025.txt` (class `project_repo`, a `<word>_<year>` pattern): a false positive, reworded as "its build report" so the scan reads clean.
+- Code-check round 1: the research check, rerun on the merged tree, flags seven files, not six: `station_temperature_fill.md` (3,641 words, 3,127 at 7af3553) grew past the word limit in move 20's PR, which verified it on 2026-12-03. No research issue is filed for it, since the go covered none; the `**Verified:**` block names it for the next pass. The air build's `air_code_files` names `R/wet_db_load.R` and `R/wet_catalog.R` only, not `R/wet_segment_monthly.R`; batch 38's prose, the plan and #280's body said three.
 
 ## Errors Encountered
 

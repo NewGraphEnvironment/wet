@@ -66,7 +66,7 @@ logger temperatures and per-segment traits: cd's cell
 elevation (which #246 waits on) is open in cd, and crate has an open rename of the source family its schema IDs carry,
 which batch 37's dataset ID meets · #255
 
-**Verified:** 2026-12-03 against 45 open issues · **Produced by:** a read of every open issue the file did
+**Verified:** 2026-12-04 against 45 open issues · **Produced by:** a read of every open issue the file did
 not place (#274, filed by move 32; #276 and #277, filed by move 20) and its comments · each premise read against the
 tree at 7af3553 (#274: `wet_timebase()` in `R/wet_segment_monthly.R` stops on any timebase but `monthly` and `daily`;
 #276: `scripts/temp_baseline_lib.R`'s `tb_code_files` names `R/wet_temp_fill.R` and `scripts/temp_fill_validate.R`,
@@ -76,10 +76,12 @@ October caches by name; #277: the live test in `tests/testthat/test-wet_station_
 of its first pull request, merged on 2026-11-28 (PR #250), and batch 30 has no branch yet; moves 28 and 32 are in
 flight, and move 20's pull request edits `R/wet_temp_fill.R`, which move 32's catchment build guards, so that build runs
 after it merges (it merged on 2026-12-04, before this pass was written, closing #222, #224, #236 and #247) · the air temperature tree is built and not uploaded (its build report cannot read its live
-manifest), which #274's edit to `R/wet_db_load.R` meets · the research check, `research_check.sh` (six files flagged:
+manifest), which #274's edit to `R/wet_db_load.R` meets · the research check, `research_check.sh` (seven files flagged:
 `water_balance_method.md`, by words alone, was consolidated by move 12 and verified 2026-12-03; `runoff_prior_art.md`, by
 age, is #265's in batch 33; `chinook_sites.md`, `discharge_publish.md`, `station_sources.md` and
-`temperature_bayesian_alignment.md`, by words alone, as the last pass found: no issue for those five) · open issues and
+`temperature_bayesian_alignment.md`, by words alone, as the last pass found: no issue for those five; and, after move 20's merge,
+`station_temperature_fill.md`, by words alone, grown by that pull request and verified by it on 2026-12-03: no issue
+filed, since the owner's go covered none, left for the next pass) · open issues and
 pull requests across the organisation on catchment traits, the database loader, the temperature baseline and ECCC's
 real-time feed: none outside this repository bears on the three; the network check move 23 waits on and cd's cell
 elevation (#246) are both still open · #279, filed since the report, is left for the next pass · #275
@@ -602,7 +604,7 @@ whether the regulation rule's version moves when a third registry is hashed.
 #277: the live test of the HYDAT, provisional and real-time chain (Buck Creek, 08EE013) fails on a day ECCC's real-time feed
 holds nothing past the provisional archive; it asserts the chaining property instead and skips the real-time expectation,
 saying why, on such a day (its `max(d$date)` expectation too), with an offline test on stand-in sources that still fails
-when a source repeats or skips days. Its body names 08EE004; the test reads 08EE013. Found during move 20, which does not
+when a source repeats or skips days. Found during move 20, which does not
 touch station flow; it joins here because #227 edits the same test file.
 
 **Touches:** `R/wet_station_daily.R`, `R/wet_station_list.R`, `inst/extdata/station_sources/`, `tests/testthat/test-wet_station_daily.R`, `research/station_sources.md`
@@ -742,9 +744,9 @@ dataset; and a test on move 32's example tree. The loader is called `wet_db_load
 load of the same parts replaces them, leaving the row count and the load table's rows unchanged. Move 32's test that the
 loader refuses this dataset flips, its roxygen ("published discharge", a key with a time column) is rewritten, and the
 sentence move 32 writes in `CLAUDE.md` saying the loader does not load it yet is corrected. Filed by move 32, which
-publishes the dataset and its reader, so it joins a move other than that one and waits on it. `R/wet_db_load.R`,
-`R/wet_segment_monthly.R` and `R/wet_catalog.R` are in both the air temperature build's and move 32's catchment build's
-code lists, so an edit to them refuses either tree's upload while it is built and not uploaded. All three are on the
+publishes the dataset and its reader, so it joins a move other than that one and waits on it. `R/wet_db_load.R`
+and `R/wet_catalog.R` are in the air temperature build's code list, and all three are in move 32's catchment build's,
+so an edit to them refuses either tree's upload while it is built and not uploaded. All three are on the
 discharge publish guard's exclusions, so this move rebuilds no segment table.
 
 **Touches:** `R/wet_db_load.R`, `R/wet_segment_monthly.R`, `tests/testthat/test-wet_db_load.R`, `tests/testthat/test-wet_segment_traits.R`, `man/wet_db_load.Rd`
