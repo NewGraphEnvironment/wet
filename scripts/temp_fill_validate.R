@@ -64,9 +64,11 @@ held_md5 <- function(file, commit) {
 rule_md5 <- held_md5(rule_file, rule_commit)
 # the code that is scored is the commit's: no uncommitted change under R/ or scripts/
 code_commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
-if (length(system2("git", c("status", "--porcelain", "--", "R", "scripts"), stdout = TRUE))) {
-  stop("commit R/ and scripts/ first: the report names the commit it scored", call. = FALSE)
+code_same <- function() {
+  identical(system2("git", c("rev-parse", "HEAD"), stdout = TRUE), code_commit) &&
+    !length(system2("git", c("status", "--porcelain", "--", "R", "scripts"), stdout = TRUE))
 }
+if (!code_same()) stop("commit R/ and scripts/ first: the report names the commit it scored", call. = FALSE)
 te <- new.env()
 sys.source(rule_file, envir = te)
 stopifnot(identical(wet_fill_gap, te$te_gap), identical(wet_screen_k, te$te_k),
@@ -172,8 +174,8 @@ refit <- local({
       one <- wet_fill_prepare(x, air_by[[p]], pool[p], NULL, NULL, 365, r2)
       assign(key, one, envir = cache)
     }
-    # as wet_fill_screen(): a station the drop would leave short keeps its days
-    if (!p %in% one$fit_st) return(prep)
+    # as wet_fill_screen(): a station the drop would leave short keeps its days, unscreened
+    if (!p %in% one$fit_st) return(wet_fill_swap(prep, full_prep, p))
     wet_fill_swap(prep, one, p)
   }
 })
@@ -276,6 +278,8 @@ cl <- parallel::makeCluster(max(1, parallel::detectCores() - 2))
 root <- normalizePath(".")
 parallel::clusterExport(cl, "root")
 invisible(parallel::clusterEvalQ(cl, pkgload::load_all(root, quiet = TRUE)))
+# the workers loaded the commit the run started from
+if (!code_same()) stop("R/ or scripts/ moved while the run started: run it again", call. = FALSE)
 parallel::clusterExport(cl, c("water", "air_by", "pool", "ty", "shapes", "hidden_days", "gsdd_year",
                               "r2", "full_prep", "screen_prep", "full_flags", "flag_set", "refit",
                               "score_one", "jobs"))
@@ -299,6 +303,7 @@ ship <- attr(verdict, "ship")
 sc$method[sc$method == "full"] <- if (ship) "noscreen" else "full"
 sc$method[sc$method == "screen"] <- if (ship) "full" else "screened"
 other <- if (ship) "noscreen" else "screened"
+if (!code_same()) stop("R/ or scripts/ moved during the run: nothing written, run it again", call. = FALSE)
 saveRDS(sc, file.path(dir, sprintf("validate_scores_%s.rds", fill_read_date)))
 
 # Report
@@ -431,6 +436,7 @@ if (length(errs)) {
   lines <- c(lines, "## Errors", vapply(errs, function(e) paste(e$station_number, e$year, e$shape, e$error),
                                         character(1)))
 }
+if (!code_same()) stop("R/ or scripts/ moved during the run: nothing written, run it again", call. = FALSE)
 fs::dir_create("data/checks")
 writeLines(lines, "data/checks/temp_fill_validate.txt")
 cat(lines, sep = "\n")

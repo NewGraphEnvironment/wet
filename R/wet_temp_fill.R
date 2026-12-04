@@ -61,8 +61,9 @@
 #' by a median of less than 1 of their own spreads. A station with no peer
 #' observed on those days keeps the day, and so does a station the drop would
 #' leave with fewer than `min_days`. The flags come once from every station's
-#' first fit; the flagged stations are then fitted again without those days, and each dropped day is filled as part of its gap where `from`
-#' and `to` reach it. The rule was registered before it was scored, in
+#' first fit; the flagged stations are then fitted again without those days,
+#' and each dropped day is filled as part of its gap where `from` and `to`
+#' reach it, and returned as read where they do not. The rule was registered before it was scored, in
 #' `scripts/temp_edge_rule.R`, and its effect on the held-out skill is in
 #' `research/station_temperature_fill.md`. Filling a screened result again
 #' need not return it unchanged: the filled days are dropped first, so a
@@ -194,10 +195,12 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
   }
   r2 <- obs_sd^2
   prep <- wet_fill_prepare(temp, air, pool, from, to, min_days, r2)
+  # every observed row is returned: a screened day is left out of the fit, and comes back filled
+  # where the fill reaches it and as read where `from` and `to` do not
+  temp_in <- temp
   if (screen) {
     sc <- wet_fill_screen(prep, temp, air, pool, from, to, min_days, r2)
     prep <- sc$prep
-    temp <- sc$temp
   }
   if (length(prep$short)) {
     warning("too few observed days with air temperature to fill: ",
@@ -211,7 +214,7 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
   out <- list()
   fits <- list()
   for (s in prep$stations) {
-    obs <- wet_fill_observed(temp[temp$station_number == s, ])
+    obs <- wet_fill_observed(temp_in[temp_in$station_number == s, ])
     if (!s %in% prep$fit_st) {
       out[[s]] <- obs
       next
@@ -219,6 +222,7 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
     st <- wet_fill_station(prep, s, r2)
     fits[[s]] <- st$fit
     gap <- is.na(st$y) & st$fill
+    obs <- obs[!obs$date %in% st$date[gap], ]
     v <- wet_fill_values(st, level)
     filled <- data.frame(station_number = rep(s, sum(gap)), date = st$date[gap],
                          t_mean_c = v$t_mean_c[gap])
@@ -230,7 +234,7 @@ wet_temp_fill <- function(temp, air, pool = NULL, from = NULL, to = NULL, min_da
   }
   res <- do.call(rbind, out)
   if (is.null(res)) {
-    res <- wet_fill_observed(temp[0, ])
+    res <- wet_fill_observed(temp_in[0, ])
   }
   res <- res[order(res$station_number, res$date), ]
   rownames(res) <- NULL
@@ -457,9 +461,10 @@ wet_fill_flags <- function(prep) {
 # Run the screen once: the flagged days are dropped from `temp` and their
 # stations prepared again without them; nothing iterates. A station the drop
 # would leave short of `min_days` keeps its days, unscreened, so the screen
-# never turns a filled station into an unfilled one. Returns the preparation,
-# `temp` without the dropped days, and `screened`, one row per dropped day with
-# its value as read and its test.
+# never turns a filled station into an unfilled one. Returns the preparation
+# and `screened`, one row per dropped day with its value as read and its test.
+# wet_temp_fill() returns every observed row; the preparation decides which
+# days the fit sees and which are filled.
 wet_fill_screen <- function(prep, temp, air, pool, from, to, min_days, r2) {
   fl <- wet_fill_flags(prep)
   fl$t_mean_c <- temp$t_mean_c[match(paste(fl$station_number, as.integer(fl$date)),
@@ -471,12 +476,11 @@ wet_fill_screen <- function(prep, temp, air, pool, from, to, min_days, r2) {
       fl <- fl[fl$station_number != s, , drop = FALSE]
       next
     }
-    temp <- temp[!drop, ]
     prep <- wet_fill_swap(prep, one, s)
   }
   screened <- fl[c("station_number", "date", "t_mean_c", "side", "z", "n_peers", "peer_z")]
   rownames(screened) <- NULL
-  list(prep = prep, temp = temp, screened = screened)
+  list(prep = prep, screened = screened)
 }
 
 # A prepared pool with station s's entries taken from `one`, a preparation of

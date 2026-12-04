@@ -372,6 +372,22 @@ test_that("a station the screen would leave short of min_days keeps its days", {
   expect_true("08AA001" %in% attr(f, "fit")$station_number)
 })
 
+test_that("a screened day outside from and to is left out of the fit and returned as read", {
+  s <- screen_pool()
+  t1 <- bump(s$temp, "08AA001", "2019-08-01", 5)
+  t1 <- t1[!hide(t1, "08AA001", "2019-08-02", "2019-08-20"), ]
+  inside <- wet_temp_fill(t1, s$air)
+  late <- wet_temp_fill(t1, s$air, from = "2019-09-01", to = "2019-11-30")
+  expect_equal(attr(late, "screened"), attr(inside, "screened"))
+  expect_equal(attr(late, "fit"), attr(inside, "fit"))
+  d <- late[late$station_number == "08AA001" & late$date == as.Date("2019-08-01"), ]
+  expect_equal(nrow(d), 1)
+  expect_false(d$filled)
+  expect_equal(d$t_mean_c, t1$t_mean_c[t1$station_number == "08AA001" & t1$date == as.Date("2019-08-01")])
+  # every observed row comes back
+  expect_equal(sum(!late$filled), nrow(t1))
+})
+
 test_that("screen = FALSE never screens and returns no screened attribute", {
   s <- screen_pool()
   t1 <- bump(s$temp, "08AA001", "2019-08-01", 5)

@@ -134,8 +134,9 @@ one-day changes) while the pool's peers observed on the same two days moved
 by a median of less than 1 of their own spreads. A station with no peer
 observed on those days keeps the day, and so does a station the drop would
 leave with fewer than \code{min_days}. The flags come once from every station's
-first fit; the flagged stations are then fitted again without those days, and each dropped day is filled as part of its gap where \code{from}
-and \code{to} reach it. The rule was registered before it was scored, in
+first fit; the flagged stations are then fitted again without those days,
+and each dropped day is filled as part of its gap where \code{from} and \code{to}
+reach it, and returned as read where they do not. The rule was registered before it was scored, in
 \code{scripts/temp_edge_rule.R}, and its effect on the held-out skill is in
 \code{research/station_temperature_fill.md}. Filling a screened result again
 need not return it unchanged: the filled days are dropped first, so a
