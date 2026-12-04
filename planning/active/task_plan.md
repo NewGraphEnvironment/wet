@@ -96,7 +96,7 @@ Purpose: every decision made again on the new run, and the acceptance report. Re
 - [x] Stop, building nothing further, and write it under "Open decisions", if the comparison writes no `aet_winner.txt` for cfu ("DECISION TO USER") or the pooled-zone test does not fix `none`
 - [x] After the test, always: `scripts/wb_validate.R <variant>` for all ten again and `scripts/wb_validate.R cfu` (each validation report quotes the test's outcome, `scripts/wb_validate.R:105,306-308`, and is short a sentence without it); `scripts/wb_aet_compare.R` again before them only if `pooled_variant.txt`'s md5 moved. Commit the tracked reports of the last pass
 - [x] `scripts/wb_refit_accept.R` in full: commit `data/checks/wb_refit_accept_20260717.txt`. On any verdict but "ships", stop as above, with the differing lines
-- [ ] `scripts/wb_shape_daily.R cfu` and `scripts/wb_share_donor.R`; commit their reports; record whether the daily shape's pick and the shares' (`donor`; the snow predictors, from `fits.rds$share_spec`) came out as shipped, and stop as above if either moved
+- [x] `scripts/wb_shape_daily.R cfu` and `scripts/wb_share_donor.R`; commit their reports; record whether the daily shape's pick and the shares' (`donor`; the snow predictors, from `fits.rds$share_spec`) came out as shipped, and stop as above if either moved
 
 ## Phase 5: Outputs, segment tables and the publish BUILD
 

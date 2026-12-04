@@ -30,6 +30,7 @@
 - Pass A (00:01-00:08 UTC, `data/logs/266/refit_a.log`): ten variants scored (about 16 s each); `scripts/wb_aet_compare.R` picked cfu (3.5 min); `scripts/wb_validate.R cfu`; `scripts/wb_pooled_test.R` fixed `none` again (decision gauges: other 76.3 %, none 46.2 %), `pooled_variant.txt` unchanged, so the comparison was not run again.
 - Pass B (00:08-00:11 UTC, `refit_b.log`): ten variants and cfu again under the test. cfu's headwater gate passes (30.57 % against raw 30.69 %; the old fit kept its adjustment by the margin arm, 30.72 % against 30.69 %); fu35 keeps it by the nested arm.
 - `scripts/wb_refit_accept.R` (00:13 UTC): VERDICT ships. R1 (c) prints as the candidates' 20 km line in every field (headwater 30.57, nested 17.80, small 40.42, small median +16.5 %, step 6.27 mm against the shipped fit's 147.65 mm over 21,739 pairs, gate arm headwater); R2 cfu and none; R3 headwater MAE 30.72 to 30.57 over 238 gauges. The scoring md5 of both fits is df3280b5…: no scoring file moved.
+- `scripts/wb_shape_daily.R cfu` (00:14-00:15 UTC): ships donor again, medians unchanged (flat 0.8994, spline 0.9768, donor 0.9824, basis 0.9796); only the run line and the window table's balance column moved. `scripts/wb_share_donor.R`: the breakdown rewritten. `fits.rds`: `share_method` donor, `share_spec` snow, as the old fit; `gate_arm` headwater (the old fit's margin).
 
 ### Resume
 
