@@ -17,6 +17,13 @@
 - Toy runs of `scripts/wb_refit_accept.R --run` in throwaway worktrees: a clean pair and a difference within tolerance pass; nine planted run defects, a changed distance file, a wrong stamp, the wrong cache, an extra sample, an untracked script and an edited rule are each refused or fail.
 - Full suite at Phase 2 before the review fixes: 4,416 passed, 1 failed (the live ECCC test). Six review agents so far (rounds 1 to 6), past the five the conventions name: rounds 4 to 6 each found real defects in the acceptance script.
 
+## Phase 3, 2026-12-03 (m4, worktree wet-266 at 2830e93a)
+
+- Preflight (from 23:37 UTC): branch pushed at 2830e93a, members FREE; m4 worktree `wet-266` clean at that commit, its own `data/wb/` holding only `stations_20260717.rds` (md5 e0f7d84a…, equal to the main checkout's), the inputs linked from the main checkout; the old run 768876badf complete with `fit_20260717/` and no `aet_decision.txt`; all 246 of its samples carry zone columns; move 16's caches present (`dist_41251c5931.tif`, 236 samples under `sample/98058241c3/`, `upstream/b6c9c70a39/`); the ten groups move 16 did not sample: KEEC KTSU LRDO MBNK NAHR NAKR NBNK PORI SHER SKGT. `_pre208` deleted after its names and sizes matched the current tables and #208's before and after md5 lists were equal; 99 GB free after. fwapg answers on 5432 with both PCIC runs; HYDAT 20260717 in the cache; R 4.5.2, terra 1.9.46, GDAL 3.8.5, sf 1.1.2.
+- Smoke test (23:38-23:42 UTC, run key 042b51cc4a): layers 1.5 min, distances 2.3 min, two groups 12 s. BULK (20,970 polygons, 10 zone columns) and SALR (4,587, 4): largest difference from move 16's 20 km columns 0, zone column sets equal, every other column identical to the old run's; `zone_dist.tif` identical to move 16's `dist_41251c5931.tif` layer by layer; `layers.tif` values identical to the old run's.
+- Full run 23:43-23:58 UTC (14.6 min: 244 groups sampled, then the accumulation, under a concurrent build of another move on the same machine); new run key 042b51cc4a. The smoke and full logs, in that order, are `data/checks/wb_province_run.txt`.
+- `scripts/wb_refit_accept.R --run` (00:00 UTC, log `data/logs/266/refit_accept_run.log`): 246 groups in the new run, 236 sampled by move 16, none without zone columns in either run; `zone_dist.tif` identical to move 16's `dist_41251c5931.tif`; largest difference from move 16's 20 km shares 0; largest difference of a row's zone sums from the old run's 3.64e-12; every other value identical; R1 (a) and (b) hold.
+
 ### Resume
 
 ```
