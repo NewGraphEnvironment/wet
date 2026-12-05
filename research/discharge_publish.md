@@ -21,7 +21,7 @@ The sources, as the manifest's `sources` entries record them:
 - **`pcic_routed`:** `pcic.discharge_monthly`, run PNWNAmet historical 1981–2010, built by fwapg at 5d50cc1 (40,524,444 rows over 3,377,037 segments, total 179,854,603.510890 m³/s). That is fwapg#24's rebuild, which places the Nechako Reservoir.
 - **`wet_balance`:** the fit of release 20260717 on province run `768876badf` (the zone adjustment as a per-zone indicator; the blended refit on `042b51cc4a` is built, not yet live, below), with `cfu` actual evapotranspiration, which the BUILD refuses to change until the manifest's `wet_balance` description, the README and this file are rewritten for the new one (#85).
 
-A BUILD took 2 h 59 min on the live build, comparing 15,040,448,264 values (2026-11-15). A PUBLISH uploads only the parts whose live ETag is not already their md5.
+A BUILD took 2 h 59 min on the live build, comparing 15,040,448,264 values (2026-11-15). A PUBLISH uploads only the parts whose live ETag is not already their md5. It runs from a commit holding the BUILD's report, which it reads at HEAD, and refuses when any file under `R/` or `scripts/` changed since the build's commit (no exclusions), so a branch's upload runs before `main` is merged into it.
 
 ### Built, not yet live: the blended balance
 
