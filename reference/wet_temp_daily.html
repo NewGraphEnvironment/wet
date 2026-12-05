@@ -85,7 +85,7 @@ it feeds <code><a href="wet_window_stats.html">wet_window_stats()</a></code> wit
 <dl><dt id="arg-stations">stations<a class="anchor" aria-label="anchor" href="#arg-stations"></a></dt>
 <dd><p>Character vector of station numbers: HYDAT numbers
 (<code>"08EE013"</code>) as water-temp-bc archives them, or logger ids
-(<code>"NHG_01FW007"</code>).</p></dd>
+(<code>"NHG_01FW007"</code>, <code>"UBR_FOXYCR"</code>).</p></dd>
 
 
 <dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
@@ -104,7 +104,7 @@ for the day to count.</p></dd>
 
 <dt id="arg-sources">sources<a class="anchor" aria-label="anchor" href="#arg-sources"></a></dt>
 <dd><p>Which sources to read: <code>"provisional"</code>, the ECCC archive,
-and the logger series codes (<code>"nhg"</code>). An id whose source is not named
+and the logger series codes (<code>"nhg"</code>, <code>"ubr"</code>). An id whose source is not named
 returns no days.</p></dd>
 
 </dl></div>
@@ -115,7 +115,7 @@ station and date: the shape of <code><a href="wet_station_daily.html">wet_statio
 columns in place of <code>q_m3s</code>, and no <code>symbol</code>. There is no ice flag, so
 <code><a href="wet_window_stats.html">wet_window_stats()</a></code> reports <code>frac_ice</code> as <code>NA</code>, unknown, not zero.
 <code>source</code> is <code>"provisional"</code>, the water-temp-bc archive, as in
-<code><a href="wet_station_daily.html">wet_station_daily()</a></code>, or a logger day's series code (<code>"nhg"</code>), whose
+<code><a href="wet_station_daily.html">wet_station_daily()</a></code>, or a logger day's series code (<code>"nhg"</code>, <code>"ubr"</code>), whose
 <code>status</code> is <code>"provisional"</code>. <code>status</code> is <code>"approved"</code> only when every reading
 that day is final. No reading in the archive was final on 2026-10-06:
 its approvals are ECCC's codes <code>1</code> and <code>4</code>, whose meanings were never
@@ -150,14 +150,23 @@ returned so a caller can be stricter.</p></li>
 
 
 <p>An id listed in a logger registry is read from that series' pinned files
-instead of the ECCC archive; every other id goes to the archive. The first
-series is UNBC's Northern Hydrometeorology Group's Nechako loggers (32
-sites, 2019-2024, 15-minute readings, CC BY 4.0, Zenodo record 15053907),
-ids <code>"NHG_&lt;site code&gt;"</code>. List a series' sites, with coordinates, credit and
-the sub-drainage that pools a logger with its ECCC neighbours in
-<code><a href="wet_temp_fill.html">wet_temp_fill()</a></code>, from its registry:
-<code>read.csv(system.file("extdata", "temp_loggers", "nhg_15053907_sites.csv", package = "wet"))</code>. The files are fetched once per machine into
-<code>tools::R_user_dir("wet", "cache")</code> and held to their published checksums.</p>
+instead of the ECCC archive; every other id goes to the archive. Two series:</p><ul><li><p><code>"nhg"</code>, UNBC's Northern Hydrometeorology Group's Nechako loggers
+(32 sites, 2019-2024, 15-minute readings, CC BY 4.0, Zenodo record
+15053907), ids <code>"NHG_&lt;site code&gt;"</code>;</p></li>
+<li><p><code>"ubr"</code>, Fisheries and Oceans Canada's Upper Bulkley River loggers
+(18 sites, 2016-2025, hourly readings, ODC PDDL, on the Skeena Salmon
+Data Catalogue), ids <code>"UBR_&lt;site alias&gt;"</code> with characters outside
+0-9A-Z dropped (<code>"UBR_FOXYCR"</code>).</p></li>
+</ul><p>List a series' sites, with coordinates, credit and the sub-drainage that
+pools a logger with its ECCC neighbours in <code><a href="wet_temp_fill.html">wet_temp_fill()</a></code>, from its
+registry: <code>read.csv(system.file("extdata", "temp_loggers", "nhg_15053907_sites.csv", package = "wet"))</code>. The Nechako files are fetched
+once per machine into <code>tools::R_user_dir("wet", "cache")</code> and held to their
+published checksums. The Upper Bulkley catalogue refuses automated agents,
+so wet never fetches those files: they are copied into the same cache by
+hand (<code>data-raw/temp_loggers_ubr.R</code>), and a missing one is reported, not
+requested. Their stamps keep each deployment's own clock (Pacific local time
+or a fixed offset), which a tracked clock table puts in UTC; a reading whose
+clock could not be settled is left out.</p>
 <p>Logger days follow the steps above (with the readings' own clock), and three
 more rules screen what a gauge does not need screening for, in this order:
 runs of identical hourly means above 0.5 degrees C lasting more than 154
