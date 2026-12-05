@@ -435,6 +435,13 @@ raw_file <- function(e, start, n, kind = "gmt", stated = "-8", local = FALSE, t 
   list(file = file, site = "s", kind = kind, stated = stated, time = time, t = rep_len(t, length(time)))
 }
 
+test_that("a clock carrying a name is read by its value", {
+  e <- ubr_lib()
+  t <- as.POSIXct("2020-07-01 12:00", tz = "UTC")
+  expect_equal(e$ubr_to_utc(t, c(some_file.csv = "local")), as.numeric(t) + 7 * 3600)
+  expect_equal(e$ubr_to_utc(t, c(some_file.csv = "-8")), as.numeric(t) + 8 * 3600)
+})
+
 test_that("the pin's Pacific daylight time is the package's", {
   e <- ubr_lib()
   h <- seq(as.POSIXct("2016-01-01", tz = "UTC"), as.POSIXct("2025-12-31 23:30", tz = "UTC"), by = 1800)
