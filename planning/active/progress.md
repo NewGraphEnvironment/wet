@@ -87,3 +87,10 @@ mandate; the merge stays with me.
 - Full suite before the merge: 728 tests, 0 failed, 5 skipped (`data/logs/269/devtools_test.log`); lints on the touched files equal main's but for two installed-package false positives in the test helper (`wet_logger_id` exists in the source namespace)
 - Merged origin/main (v0.9.0, move 32) cleanly; NEWS bullet under a new development heading; CLAUDE.md's logger paragraph; research "The Upper Bulkley loggers"; #251's body says what was built (its first paragraph was dropped by a bad line cut and restored at once)
 - Next: /code-check branch, then the owed items, /planning-archive, /gh-pr-push
+
+## /code-check branch, 2026-12-05 (in flight)
+
+- Full suite on the merged tree: 751 tests, 0 failed, 5 skipped (`data/logs/269/devtools_test_merged.log`)
+- Phase 2's guard mutations in `findings.md`; #276 and #253 carry batch 36's phases under `## Plan`; `planning/backlog.md` says so
+- Round 1 of `/code-check branch` spawned 03:12 UTC, findings to `planning/active/review-round1.md` (checklist, diff and changed files built under the session scratchpad, base origin/main 283b6655); Phase 1's staged rounds renamed `review-phase1-round*.md`
+- Next: triage round 1, fix and commit, rounds 2 and 3 (more while a round finds a defect inside a fix), the verdict block, `/planning-archive` (move `data/logs/269/` to the main checkout's `data/logs/` before the worktree goes), `/gh-pr-push`; report the segment-temperature article's line on loggers (owner's wording)
