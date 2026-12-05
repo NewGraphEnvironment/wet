@@ -51,6 +51,10 @@ Answered by the owner in #269's body ("### Answered at the plan gate, 2026-12-04
 
 A fork met during the build is written under a new `## Open decisions` heading here.
 
+## Open decisions
+
+12. **The Upper Bulkley clock changes between deployments within a site, needed before the rest of Phase 2** (found 2026-12-04, `findings.md`, "The clock"). The raw files state UTC-7 or UTC-8 per deployment (36 and 29 of 96, 3 Water Survey exports at UTC-8, 28 state none); the aggregated hourly file keeps every stamp as written; the gauge test confirms the UTC-7 deployments are an hour ahead. One `clock_offset` per site cannot hold it, so the registry and reader change shape either way.
+
 ## Build order
 
 - Under decision 8 (a): Phases 0, 1, 2, 3, then the pull request. Phases 4 to 7 are not built; "Owed at the end" writes them into #276 and #253.

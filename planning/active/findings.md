@@ -68,6 +68,28 @@ One, 2026-12-04: the dispatch claim (`in-flight`). It asks for nothing.
 - No Upper Bulkley file is in wet's cache (`temp_loggers/` holds `nhg` only), so the build stops after Phase 1 for the owner's fetch.
 - Under an agent, `fetch` mode would have made an empty version directory in the cache before `ubr_request()` refused, which would then have fixed the owner's version to that day; the script now refuses before it touches the cache, and `ubr_request()` refuses again.
 
+## The Upper Bulkley files (the owner's fetch, 2026-12-04)
+
+Fetched 2026-12-04 17:08 to 17:10 UTC by the owner's run: robots.txt and CKAN's `package_show` (the API path is allowed to every agent but those robots.txt names; its `*` group carries `Content-Signal: search=yes,ai-train=no,use=reference`), then 12 resources, every request 200, about 10 s apart, `_complete` written; version `20261204`. Two listed resources are links to other hosts (the dashboard, the map portal) and were not requested.
+
+- **Holder and licence** (from the listing): "Upper Bulkley Water Temperature Monitoring Data and Reports", Fisheries and Oceans Canada Pacific Region, author Westcott, B.; ODC PDDL; listing modified 2026-10-06.
+- **Files:** the aggregated hourly CSV (`ubr_water_temp_all_sites_2017-2025.csv`, 56 MB: `"",Date_time,Temperature_Celsius,Site`, 889,718 rows, 18 sites, 2016-07-21 18:00 to 2025-12-31 23:00, 145,653 NA temperatures); the same by site (a zip of 18 CSVs, `Date_time,Temperature_Celsius`, with a Read.Me); daily maximum and MWMT, aggregated and by site; the raw files in their original format (a zip, 96 current files by site plus "Older Versions"); air temperature at three sites (xlsx); the site coordinates (an xlsx though listed as CSV: `STATION_NA, EASTING, NORTHING, LATITUDE, LONGITUDE, ORGANIZATI, TYPE_OF_MO, SSDC_URL, Key, Alias, Aspect, Elev_m, Start Date, End Date, Status`, 18 sites); the 2016-21 data report and its appendices (PDF); a station map (JPEG); deployment and tracking forms (zip).
+- **Site codes:** the files' `Site` is the coordinates file's `Alias` (`buck-cr-above-bessemer`); `Key` is a number 1 to 18. Under decision 11 (a) the id is `UBR_<alias without characters outside 0-9A-Z>` (`UBR_BUCKCRABOVEBESSEMER`), `code` the alias.
+- **Step:** hourly; one site (`ubr-below-bulkley-lk`) stamps on the half hour from 2018-06-24 to 2020-10-25 (20,493 rows).
+- **Two sites are Water Survey gauges' own sensors:** at `bulkley-river-near-houston` 93 % of readings equal 08EE003's in the ECCC archive to 3 decimals at the same Pacific standard hour, and at `buck-cr-at-houston` 56 % equal 08EE013's (all of them from 2021).
+
+### The clock
+
+The by-site Read.Me (Skeena Knowledge Trust, 2022-12-15): "These date-times were recorded in GMT-7:00 or UTC-8:00 (local time)."
+
+- The aggregated file is a regular grid (no stamp repeated, 02:00 present on spring-forward Sundays), built with lubridate and filled with NA, so the grid cannot tell the clock.
+- **The aggregated file keeps each raw file's stamps as written:** in every raw CSV deployment that overlaps it, 100 % of readings are equal at the same stamp, and 2 % to 54 % at a stamp an hour either way.
+- **The raw files state their offset per deployment, and it changes within a site:** of the 96 current raw files, 36 state `GMT-07:00`, 17 `GMT-08:00`, 12 `PST`, 3 are Water Survey exports with no zone (equal to the gauge at UTC-8), and 28 state none (mostly the 2022-25 xlsx). At most sites the 2016-17 deployment is `GMT-08:00` and 2017-20 are `GMT-07:00`. There are overlapping and duplicate files (`_error`, `_corrected`, `Book1.csv`, `2021-25` beside `2022-24`).
+- **The stated `GMT-07:00` is real:** against 08EE013 by summer (May to September), `buck-cr-at-houston` lines up best one hour ahead of Pacific standard time in 2018, 2019 and 2020 (its `GMT-07:00` deployments) and at the same hour, equal to the gauge, in 2021, 2022 and 2025; `bulkley-river-near-houston` (the gauge's own export) is equal at the same hour from 2018 on.
+- **So no one `clock_offset` per site fits.** The plan's Phase 2 stops here (an offset that changes between deployments); the fork is under `task_plan.md`'s `## Open decisions`.
+
+Measured with scratch probes over the cache only (the archive's hours from move 19's cache, `eccc_hours.rds`, read 2026-11-27); no request.
+
 ## What is not known until the owner's fetch
 
 The Upper Bulkley dataset's file names, sizes, columns, site codes, time step, time format, flags, years and clock. #251's body says: an aggregated CSV of about 56 MB, the same by site, the raw files, a site coordinates CSV, and the program's 2016–21 data report; hourly, from 2016; Open Data Commons PDDL.
