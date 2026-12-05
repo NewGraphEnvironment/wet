@@ -27,7 +27,7 @@ A BUILD took 2 h 59 min on the live build, comparing 15,040,448,264 values (2026
 
 On 2026-12-04 and 05 (UTC) the balance was refit with its zone adjustment blended across hydrologic zone lines over a 20 km band (#263; `research/water_balance_method.md`, section 0), on province run `042b51cc4a`, and the segment table (87aa0663), the daily table (fd6df743) and a BUILD (wet a1f0a66c, crate 0.24.0) were made from it with nothing uploaded. The live manifest and receipt still name a0318b7; the upload is owed. The tracked build report (`data/checks/discharge_publish_20260717.txt`) is this BUILD, and its live-build line is its own.
 
-- **The tree:** 512 parts, 33.35 GB, parts digest `7282f2f303c3cdaa9e08cb494e5a7bd1`; `fit/` holds the refit's `fits.rds` and 246 group samples (1.46 GB). The row counts per dataset are the live build's.
+- **The tree:** 512 parts, 33.35 GB, parts digest `7282f2f303c3cdaa9e08cb494e5a7bd1`; `fit/` holds the refit's `fits.rds` and 246 group samples (1.46 GB). Its row counts per dataset equal the live build's, in the table above.
 - **The checks:** every one passes, every value check with 0 differing over 15,040,448,264 values (the table below). The BUILD took 3 h 43 min, beside another job on the same machine.
 - **Against the live build:** 130 of the 512 parts are byte-identical. They are 105 `pcic_routed` parts (96 daily, 9 monthly) whose segments' `pick` did not move, and 25 `wet_balance` parts (17 daily, 4 segment monthly, 4 watershed); the other 382 differ.
 - **The default pick** moves at 10,656 of 4,532,843 segments, 8,622 of them to routed PCIC (`data/checks/wb_refit_changes_20260717.txt`): 3,219,925 routed and 1,312,918 balance in the new tree.
