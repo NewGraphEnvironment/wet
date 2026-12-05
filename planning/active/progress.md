@@ -42,7 +42,7 @@
 - m4 disk: 71 GB free against about 71 GB for the segment table (1.3 GB as the old run's), the daily table (38 GB) and a separate publish tree (32 GB), with another session's build writing there. The owner approved deleting `data/wb/_pre163` (43 GB, run 92b893c4da); 105 GB free after.
 - `scripts/segment_output.R` (18:44-18:57 UTC at 87aa0663, `data/logs/266/phase5b.log`): segment counts unchanged; picked routed 3,213,337 to 3,219,925 (70.9 % to 71.0 %), balance under the cut 163,700 to 157,112.
 - `scripts/wb_refit_accept.R --changes` (21:41-21:45 UTC, `data/logs/266/refit_changes.log`): 2,590,572 of 3,223,412 watersheds with a value changed (80.4 %; median +1.86 mm, median absolute 13.44 mm); the major rivers' ratios within 0.02 of the old; month-0 pick moved at 10,656 of 4,532,843 segments (8,622 to routed, 2,034 to the balance).
-- `scripts/segment_daily_output.R` started 21:40 UTC at fd6df743 (`phase5c.sh`, 4 h deadline, `data/logs/266/phase5c.log`).
+- `scripts/segment_daily_output.R` (21:40-00:02 UTC at fd6df743, 142 min, `data/logs/266/phase5c.log`, EXIT=0): 246 group files, 39 GB (58 GB while its pieces were assembled; m4 fell to 33 GB free, 56 GB after). Its checks pass as before: the months rebuilt from the days to 1.17e-15, the balance's days summed to their months to 1.34e-15.
 - Then: `scripts/segment_daily_output.R` (about 2 h), the BUILD (about 3 h 20 min), each report committed before the next step reads it (task_plan Phase 5).
 
 ## Phase 6, 2026-12-04 (m4 for the map, m1 for the documents; while the daily table runs)
