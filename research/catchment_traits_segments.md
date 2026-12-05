@@ -1,12 +1,14 @@
 # Catchment traits on every stream segment
 
-**Verified:** 2026-12-04 (the province build, its checks and the mutation table) · **Issues:** #249 (the product), from move 32 (#270); crate#86 (the schema, released in crate 0.24.0); #274 (`wet_db_load()` for a dataset with no time column); #283 (the air tree's point, pinned the same way) · **Produced by:** `scripts/segment_traits.R` → `data/checks/segment_traits_768876badf.txt`; `tests/testthat/test-segment_traits_lib.R` and `test-wet_segment_traits.R` on made-up basins and the bundled example; the midpoint diagnosis, the mutation table and the shared-polygon counts in `planning/archive/2026-12-issue-270-*/findings.md`; run logs `data/logs/270/segment_traits_*`
+**Verified:** 2026-12-04 (the province build, its checks and the mutation table) · **Issues:** #249 (the product), from move 32 (#270); crate#86 (the schema, released in crate 0.24.0); #274 (`wet_db_load()` loads it into Postgres, 2026-12-05, move 33, #280); #283 (the air tree's point, pinned the same way) · **Produced by:** `scripts/segment_traits.R` → `data/checks/segment_traits_768876badf.txt`; `tests/testthat/test-segment_traits_lib.R` and `test-wet_segment_traits.R` on made-up basins and the bundled example; the midpoint diagnosis, the mutation table and the shared-polygon counts in `planning/archive/2026-12-issue-270-*/findings.md`; run logs `data/logs/270/segment_traits_*`
 
 **Status:** built for the province at wet 930a3e36 (twice, byte-identical; the parts equal every earlier build's, md5 e03da9dd), every check passing; not yet published: `catchment/*` needs anonymous reads opened on the bucket before the upload.
 
 ## What it is
 
 The whole-station temperature baseline (#213, `research/station_temperature_fill.md`) predicts a station's air2stream parameters from eight catchment traits. To run a model like it at a reach with no station, the same traits must exist there, computed the same way, with a point to predict at. wet publishes them for every Freshwater Atlas segment as one tree, `catchment/fwa/v1`, with one dataset, `segment_traits`: one row per segment of `whse_basemapping.fwa_stream_networks_sp` (4,907,441, not only the main-flow tree's 4,510,368), one part per watershed group (246), read with `wet_segment_traits(segments, groups)`.
+
+From Postgres (2026-12-05, #274): `wet_db_load(conn, catalog, "catchment/fwa/v1/segment_traits", groups = )` writes the named groups' parts (or every part, with `groups = NULL`) to `catchment.fwa_v1_segment_traits`, keyed on `(scenario, forcing, source, linear_feature_id)`, with each loaded part in `catchment.wet_load`, so SQL readers join the traits by segment. A load replaces the scenario's rows, so a group load holds only those groups. Tested on the bundled example tree; the province tree has not been loaded, since it is not yet uploaded.
 
 Each row carries the segment, its watershed group, the polygon its traits were read at (`watershed_feature_id`), a status, the point, the eight traits under the frame's names, and the two shares that say how much of the upstream area the means saw:
 

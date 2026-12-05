@@ -4,7 +4,7 @@ template:
 
 reference:
 - title: Published discharge
-  desc: Read the per-segment and per-watershed discharge wet publishes.
+  desc: Read the per-segment and per-watershed discharge wet publishes, and load it, or the catchment traits, into Postgres.
   contents:
   - wet_catalog
   - wet_db_load

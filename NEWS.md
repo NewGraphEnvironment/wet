@@ -1,3 +1,7 @@
+# wet (development version)
+
+* `wet_db_load()` loads the catchment traits (`catchment/fwa/v1/segment_traits`) into Postgres, as `catchment.fwa_v1_segment_traits` keyed on scenario, forcing, source and segment, each loaded part recorded in `catchment.wet_load`, so SQL readers can join the traits by segment; a load for some watershed groups holds only those groups (#274). The discharge tables load as before.
+
 # wet 0.10.0
 
 * `wet_temp_daily()` reads a second small-stream logger series, Fisheries and Oceans Canada's Upper Bulkley River loggers (18 sites, 2016-2025, hourly, ODC PDDL), as ids `"UBR_<site alias>"` with `sources = "ubr"` (#251). Their files are copied into wet's cache by hand, since the catalogue refuses automated agents, and wet never requests them. Their stamps follow each deployment's own clock, Pacific local time or a fixed offset, so a tracked clock table puts every reading in UTC; the 4,650 of 744,065 readings whose clock no rule settles, whose local stamp falls in the hour a clock change skips or repeats, or that land on one instant with another reading, are left out.
