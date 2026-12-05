@@ -125,7 +125,7 @@ Purpose: what a reader is told matches what was built; the pieces left out are f
 - [x] File split issue (b), "Diagnostics that read the fit before blending (from move 28)": `scripts/wb_small_basin.R` (it refuses a fit whose medians it does not reproduce), `scripts/wb_term_diagnose.R`, `scripts/wb_gauge_diversion.R`, `scripts/wally_compare.R`, `scripts/wb_share_snow.R` (its guard against the fit set aside before the snow layers), each with what its research statement says today and its date; and the reword of `wet_wb_fit()`'s `zp<k>` documentation, with the rescore it forces
 - [x] Edit #263's and #44's bodies to say what was built, what the acceptance report reads, and that the upload is owed
 - [x] `/code-check branch` over the reports and documents committed since Phase 2, ending on a claim-by-evidence list for every number the documents state
-- [ ] `/planning-archive` (its README's Measurement and Evidence sections: the run parity, the acceptance lines, the tables' and BUILD's times and counts, the wrong turns), then `/gh-pr-push`
+- [x] `/planning-archive` (its README's Measurement and Evidence sections: the run parity, the acceptance lines, the tables' and BUILD's times and counts, the wrong turns), then `/gh-pr-push`
 
 ## Owed at the end (reported, done after merge)
 
@@ -139,8 +139,8 @@ Purpose: what a reader is told matches what was built; the pieces left out are f
 
 - [x] Tests pass
 - [x] `/code-check` clean (each commit of Phases 1 and 2 before any run; once over the branch after Phase 6)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
