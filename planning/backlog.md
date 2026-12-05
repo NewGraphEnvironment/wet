@@ -135,7 +135,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
 | - [ ] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | open | G | 20 | fable then opus |
-| - [ ] 32 | #270 | 37: catchment traits per segment (1 issue) | open | N | — | fable then opus |
+| - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
 | - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32 | opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
@@ -718,7 +718,7 @@ seasonal record is scored; the Nechako alone or with the Upper Bulkley sites.
 
 ### 37. Catchment traits per segment
 
-- [ ] Carried by move 32, #270
+- [x] Carried by move 32, #270 (merged in https://github.com/NewGraphEnvironment/wet/pull/287)
 
 #249 computes the baseline's eight catchment traits upstream of every segment of the main-flow tree by the station recipe,
 with the point a prediction is made at, shows at every station of the holdout frame that the segment's traits equal the
