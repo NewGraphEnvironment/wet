@@ -63,9 +63,7 @@ test_that("the reader's columns are the build's, and the example tree is the bun
   expect_equal(x, csv, ignore_attr = TRUE)
 })
 
-test_that("wet_db_load() refuses the catchment tree before any part is fetched (#274 loads it)", {
-  cat <- traits_catalog()
-  cache <- withr::local_tempdir()
-  expect_error(wet_db_load(NULL, cat, "catchment/fwa/v1/segment_traits", cache_dir = cache), "timebase")
-  expect_length(list.files(cache, recursive = TRUE), 0L)
+test_that("wet_db_load() takes the catchment tree, a dataset with no time column (#274)", {
+  expect_identical(wet_timebase("catchment/fwa/v1/segment_traits"), list(col = NA_character_, values = NULL))
+  expect_identical(wet_dataset_id_col("catchment/fwa/v1/segment_traits"), "linear_feature_id")
 })

@@ -1,34 +1,40 @@
-#' Load one scenario of published discharge into Postgres
+#' Load one scenario of a published dataset into Postgres
 #'
 #' Fetches the parts of one dataset and scenario listed by [wet_catalog()],
 #' checks each against the manifest's size and md5, and writes them to the
 #' Postgres table the dataset ID names: `discharge/fwa/v1/segment_monthly`
-#' becomes `discharge.fwa_v1_segment_monthly`. The scenario's rows already in
-#' the table are replaced, in one transaction, so a reload never duplicates
-#' and a failed load leaves the table as it was.
+#' becomes `discharge.fwa_v1_segment_monthly`, and the catchment traits,
+#' `catchment/fwa/v1/segment_traits`, become `catchment.fwa_v1_segment_traits`.
+#' The scenario's rows already in the table are replaced, in one transaction,
+#' so a reload never duplicates and a failed load leaves the table as it was.
 #'
 #' A load with `months`, `doys`, `groups` or `pick_only` set still replaces
 #' the whole scenario, so it leaves only that subset for every reader of the
-#' table; the table comment records it. The daily dataset
+#' table; the table comment records it. A load of the catchment traits with
+#' `groups` holds only those groups. The daily dataset
 #' (`discharge/fwa/v1/segment_daily`, about 2.9 billion rows) is meant to be
 #' loaded for the groups a job needs: its parts hold one watershed group each,
-#' and only the named groups' parts are fetched.
+#' and only the named groups' parts are fetched; the catchment traits' parts
+#' do too.
 #'
 #' The table holds the files' columns plus `scenario`, `forcing` and
 #' `source`. Where the dataset has `pick`, the load is refused unless each
 #' feature and month (or day) has at most one picked row in the scenario. On
 #' the first load it is created with a primary key on
-#' `(scenario, forcing, source, <id>, <month or doy>, period)`, an index on the
-#' feature ID and, where a monthly dataset has `pick`, a partial index on
-#' `(scenario, <id>)` for the annual default, which fresh's join reads.
-#' fresh then joins the default annual flow per segment with
+#' `(scenario, forcing, source, <id>, <month or doy>, period)`, or on
+#' `(scenario, forcing, source, linear_feature_id)` for the catchment traits,
+#' which have no time column; `<id>` is `linear_feature_id` for a segment
+#' dataset and `watershed_feature_id` for a watershed one. It also gets an
+#' index on the feature ID and, where a monthly dataset has `pick`, a partial
+#' index on `(scenario, <id>)` for the annual default, which fresh's join
+#' reads. fresh then joins the default annual flow per segment with
 #' `frs_col_join(from = "(select linear_feature_id, q_m3s as mad_m3s from
 #' discharge.fwa_v1_segment_monthly where scenario = 'historical' and
 #' month = 0 and pick)")`.
 #'
 #' @section Which parts a table holds:
 #' Each load also writes one row per part it loaded to `<schema>.wet_load`
-#' (`discharge.wet_load`), replacing the dataset and scenario's rows in the
+#' (`discharge.wet_load`, `catchment.wet_load`), replacing the dataset and scenario's rows in the
 #' same transaction as the data: `dataset`, `scenario`, `key`, `md5`, `rows`,
 #' `subset` (the filter of a partial load, `NULL` for a full one), `manifest`,
 #' `built` and `wet_commit` (the build the parts came from), `recipe_id` (its
@@ -40,12 +46,13 @@
 #'
 #' @param conn A [DBI::DBIConnection-class] to Postgres (RPostgres).
 #' @param catalog The parts, from [wet_catalog()].
-#' @param dataset Dataset ID, e.g. `"discharge/fwa/v1/segment_monthly"`.
+#' @param dataset Dataset ID, e.g. `"discharge/fwa/v1/segment_monthly"` or
+#'   `"catchment/fwa/v1/segment_traits"`.
 #' @param scenario Scenario to load, e.g. `"historical"`.
 #' @param months Months to keep, from `0` (annual) to `12`, for a monthly
-#'   dataset.
+#'   dataset. Ignored for a dataset with no time column.
 #' @param doys Days of the common year to keep, `1` to `365`, for a daily
-#'   dataset.
+#'   dataset. Ignored for a dataset with no time column.
 #' @param groups `NULL`, or the watershed group codes to keep.
 #' @param pick_only Keep only the default source's rows (`pick`), about half
 #'   the segment table. Datasets without `pick` refuse it.
@@ -62,6 +69,9 @@
 #'   from discharge.fwa_v1_segment_monthly
 #'   where scenario = 'historical' and month = 0 and pick
 #'   limit 5")
+#' # the catchment traits of two watershed groups
+#' traits <- wet_catalog("https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json")
+#' wet_db_load(conn, traits, "catchment/fwa/v1/segment_traits", groups = c("BULK", "MORR"))
 #' }
 #' @export
 wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_monthly",
@@ -83,7 +93,9 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
          call. = FALSE)
   }
   tb <- wet_timebase(dataset)
-  keep <- if (tb$col == "month") months else doys
+  id_col <- wet_dataset_id_col(dataset)
+  # a dataset with no time column ignores months and doys
+  keep <- if (is.na(tb$col)) NULL else if (tb$col == "month") months else doys
   parts <- catalog[catalog$dataset == dataset & catalog$scenario == scenario, , drop = FALSE]
   if (!nrow(parts)) {
     have <- unique(paste(catalog$dataset, catalog$scenario))
@@ -105,14 +117,17 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
   cols <- DBI::dbGetQuery(duck, "SELECT * FROM read_parquet(?, hive_partitioning = false) LIMIT 0",
                           params = list(paths[1]))
   if (pick_only && !"pick" %in% names(cols)) stop(dataset, " has no `pick` column", call. = FALSE)
-  id_col <- grep("_feature_id$", names(cols), value = TRUE)
-  if (length(id_col) != 1L) stop(dataset, ": expected one *_feature_id column", call. = FALSE)
+  if (!id_col %in% names(cols)) stop(dataset, ": the parts have no ", id_col, " column", call. = FALSE)
   template <- cbind(data.frame(scenario = character(), forcing = character(), source = character()), cols)
 
-  where <- sprintf("%s IN (%s)%s%s", tb$col, paste(as.integer(keep), collapse = ", "),
-                   if (pick_only) " AND pick" else "",
-                   if (is.null(groups)) "" else sprintf(" AND watershed_group_code IN (%s)",
-                                                        paste0("'", gsub("'", "''", groups), "'", collapse = ", ")))
+  # the time term stays in for a timed dataset whatever `keep` is, so a
+  # group-only load records the subset it always has
+  where <- paste(c(
+    if (!is.na(tb$col)) sprintf("%s IN (%s)", tb$col, paste(as.integer(keep), collapse = ", ")),
+    if (pick_only) "pick",
+    if (!is.null(groups)) sprintf("watershed_group_code IN (%s)",
+                                  paste0("'", gsub("'", "''", groups), "'", collapse = ", "))
+  ), collapse = " AND ")
   id <- DBI::Id(schema = tbl[["schema"]], table = tbl[["table"]])
   qid <- DBI::dbQuoteIdentifier(conn, id)
   loaded <- DBI::dbWithTransaction(conn, {
@@ -131,7 +146,8 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
     DBI::dbExecute(conn, paste("DELETE FROM", qid, "WHERE scenario = $1"), params = list(scenario))
     n <- numeric(nrow(parts))
     for (i in seq_len(nrow(parts))) {
-      res <- DBI::dbSendQuery(duck, sprintf("SELECT * FROM read_parquet(?, hive_partitioning = false) WHERE %s", where),
+      res <- DBI::dbSendQuery(duck, paste0("SELECT * FROM read_parquet(?, hive_partitioning = false)",
+                                           if (nzchar(where)) paste0(" WHERE ", where)),
                               params = list(paths[i]))
       while (!DBI::dbHasCompleted(res)) {
         chunk <- DBI::dbFetch(res, n = 1e6)
@@ -170,7 +186,7 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
       }
     }
     if (created) {
-      key_cols <- c("scenario", "forcing", "source", id_col, tb$col, "period")
+      key_cols <- c("scenario", "forcing", "source", id_col, if (!is.na(tb$col)) c(tb$col, "period"))
       DBI::dbExecute(conn, sprintf("ALTER TABLE %s ADD PRIMARY KEY (%s)", qid,
                                    paste(DBI::dbQuoteIdentifier(conn, key_cols), collapse = ", ")))
       DBI::dbExecute(conn, sprintf("CREATE INDEX ON %s (%s)", qid, DBI::dbQuoteIdentifier(conn, id_col)))
@@ -248,6 +264,17 @@ wet_load_record <- function(conn, schema, dataset, scenario, parts, rows, subset
                                           rec$manifest, format(rec$built, "%Y-%m-%d %H:%M:%S+00", tz = "UTC"),
                                           rec$wet_commit, rec$recipe_id))
   invisible(nrow(rec))
+}
+
+# The feature ID column of a dataset, from its unit's first word: a segment
+# dataset is keyed on linear_feature_id even where its parts also carry the
+# segment's watershed_feature_id, as the catchment traits do (#274).
+wet_dataset_id_col <- function(dataset) {
+  unit <- sub("_.*$", "", sub("^.*/", "", dataset))
+  switch(unit,
+         segment = "linear_feature_id",
+         watershed = "watershed_feature_id",
+         stop("no feature ID column for the ", unit, " unit of ", dataset, call. = FALSE))
 }
 
 # "discharge/fwa/v1/segment_monthly" -> schema "discharge", table "fwa_v1_segment_monthly"

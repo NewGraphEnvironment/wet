@@ -76,6 +76,120 @@ test_that("the watershed dataset loads, and pick_only is refused there", {
   expect_error(wet_db_load(conn, cat, ds, pick_only = TRUE, cache_dir = withr::local_tempdir()), "no `pick`")
 })
 
+# The catchment example tree (#274), its variable renamed to a throwaway
+# schema in the same way.
+local_traits_catalog <- function(conn, env = parent.frame()) {
+  skip_if_not_installed("duckdb")
+  cat <- wet_catalog(wet_traits_example(file.path(withr::local_tempdir(.local_envir = env), "tree")))
+  digits <- as.integer(strsplit(as.character(Sys.getpid()), "")[[1]])
+  schema <- paste0("wet_test_", paste(letters[digits + 1L], collapse = ""))
+  cat$dataset <- sub("^catchment/", paste0(schema, "/"), cat$dataset)
+  withr::defer(DBI::dbExecute(conn, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", schema)), envir = env)
+  cat
+}
+
+# The example's rows, read as wet_traits_example() reads them
+traits_example_rows <- function(groups) {
+  ints <- c("linear_feature_id", "watershed_feature_id")
+  chrs <- c("watershed_group_code", "trait_status")
+  cls <- ifelse(wet_traits_cols %in% ints, "integer", ifelse(wet_traits_cols %in% chrs, "character", "numeric"))
+  x <- utils::read.csv(system.file("extdata", "traits_example.csv", package = "wet"),
+                       colClasses = stats::setNames(cls, wet_traits_cols), na.strings = "NA")
+  x <- x[x$watershed_group_code %in% groups, , drop = FALSE]
+  x <- x[order(x$linear_feature_id), , drop = FALSE]
+  rownames(x) <- NULL
+  x
+}
+
+test_that("the catchment traits load by group, keyed without a time column, and a reload replaces them (#274)", {
+  conn <- local_fwapg()
+  cat <- local_traits_catalog(conn)
+  ds <- unique(cat$dataset)
+  expect_length(ds, 1L)
+  schema <- sub("/.*", "", ds)
+  tbl <- paste0(schema, ".fwa_v1_segment_traits")
+  load_tbl <- paste0(schema, ".wet_load")
+  cache <- withr::local_tempdir()
+  rows <- function() {
+    x <- DBI::dbGetQuery(conn, paste("SELECT * FROM", tbl, "ORDER BY linear_feature_id"))
+    x <- x[wet_traits_cols]
+    rownames(x) <- NULL
+    x
+  }
+  loads <- function() {
+    x <- DBI::dbGetQuery(conn, paste("SELECT * FROM", load_tbl, "ORDER BY key"))
+    x[setdiff(names(x), "loaded_at")]
+  }
+
+  out <- wet_db_load(conn, cat, ds, groups = "AAAA", cache_dir = cache)
+  expect_identical(out$rows, 3)
+  expect_identical(rows(), traits_example_rows("AAAA"))
+  x <- DBI::dbGetQuery(conn, paste("SELECT DISTINCT scenario, forcing, source FROM", tbl))
+  expect_identical(x, data.frame(scenario = "historical", forcing = "ERA5-Land", source = "wet_upstream"))
+  key <- DBI::dbGetQuery(conn, sprintf("SELECT a.attname FROM pg_index i
+    JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+    WHERE i.indrelid = '%s'::regclass AND i.indisprimary", tbl))$attname
+  expect_setequal(key, c("scenario", "forcing", "source", "linear_feature_id"))
+  rec <- loads()
+  part <- cat[cat$code == "AAAA", ]
+  expect_identical(rec$key, part$key)
+  expect_identical(rec$md5, part$md5)
+  expect_identical(rec$subset, "watershed_group_code IN ('AAAA')")
+  expect_identical(rec$dataset, ds)
+
+  # the same load again replaces the rows and the record
+  wet_db_load(conn, cat, ds, groups = "AAAA", cache_dir = cache)
+  expect_identical(rows(), traits_example_rows("AAAA"))
+  expect_identical(loads(), rec)
+
+  # a whole load holds both groups, segment 6's NAs included; months are ignored
+  wet_db_load(conn, cat, ds, months = 0, cache_dir = cache)
+  expect_identical(rows(), traits_example_rows(c("AAAA", "BBBB")))
+  rec <- loads()
+  expect_identical(rec$key, sort(cat$key))
+  expect_true(all(is.na(rec$subset)))
+  expect_false(grepl("subset", DBI::dbGetQuery(conn, sprintf("SELECT obj_description('%s'::regclass) AS d", tbl))$d))
+
+  expect_error(wet_db_load(conn, cat, ds, pick_only = TRUE, cache_dir = cache), "no `pick`")
+})
+
+test_that("a group-only discharge load records its month term and group, word for word", {
+  conn <- local_fwapg()
+  cat <- local_load_catalog(conn)
+  ds <- grep("segment_monthly$", unique(cat$dataset), value = TRUE)
+  tbl <- paste0(sub("/.*", "", ds), ".fwa_v1_segment_monthly")
+  wet_db_load(conn, cat, ds, groups = "SALR", cache_dir = withr::local_tempdir())
+  subset <- paste0("month IN (", paste(0:12, collapse = ", "), ") AND watershed_group_code IN ('SALR')")
+  x <- DBI::dbGetQuery(conn, paste0("SELECT DISTINCT subset FROM ", sub("/.*", "", ds), ".wet_load"))
+  expect_identical(x$subset, subset)
+  d <- DBI::dbGetQuery(conn, sprintf("SELECT obj_description('%s'::regclass) AS d", tbl))$d
+  expect_true(endsWith(d, paste0("; subset ", subset)))
+})
+
+test_that("a dataset's time column and feature ID column come from its unit (#274)", {
+  for (ds in c("catchment/fwa/v1/segment_traits", "wet_test_x/fwa/v1/segment_traits")) {
+    expect_identical(wet_timebase(ds)$col, NA_character_)
+  }
+  expect_identical(wet_timebase("discharge/fwa/v1/segment_monthly"), list(col = "month", values = 0:12))
+  expect_identical(wet_timebase("discharge/fwa/v1/segment_daily"), list(col = "doy", values = 1:365))
+  expect_error(wet_timebase("discharge/fwa/v1/segment_weekly"), "timebase")
+  expect_error(wet_timebase("catchment/fwa/v1/watershed_traits"), "timebase")
+  expect_identical(wet_dataset_id_col("catchment/fwa/v1/segment_traits"), "linear_feature_id")
+  expect_identical(wet_dataset_id_col("discharge/fwa/v1/segment_monthly"), "linear_feature_id")
+  expect_identical(wet_dataset_id_col("discharge/fwa/v1/watershed_monthly"), "watershed_feature_id")
+  expect_error(wet_dataset_id_col("discharge/fwa/v1/basin_monthly"), "feature ID")
+})
+
+test_that("parts without the dataset's feature ID column are refused before the database is used (#274)", {
+  root <- local_discharge_tree()
+  cat <- wet_catalog(file.path(root, "manifest.json"))
+  cat <- cat[!endsWith(cat$dataset, "/segment_monthly"), ]
+  ws <- endsWith(cat$dataset, "/watershed_monthly")
+  cat$dataset[ws] <- sub("watershed_monthly$", "segment_monthly", cat$dataset[ws])
+  expect_error(wet_db_load(NULL, cat, "discharge/fwa/v1/segment_monthly", cache_dir = withr::local_tempdir()),
+               "linear_feature_id")
+})
+
 test_that("arguments are checked before anything is written", {
   expect_error(wet_dataset_table("discharge/fwa/segment_monthly"), "dataset ID")
   expect_identical(wet_dataset_table("discharge/fwa/v1/segment_monthly"),

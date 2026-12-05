@@ -60,3 +60,18 @@ Filed by move 32 (#270), which publishes `catchment/fwa/v1/segment_traits` and i
 
 | Error | Resolution |
 |-------|------------|
+
+## Guard mutations (2026-12-05, Phase 1)
+
+Each mutation applied to the branch's code, `test-wet_db_load.R` run in full with fwapg reachable, the files restored and checked with `cmp` after:
+
+| mutation | red |
+|---|---|
+| 1 no-time case keyed on the last word `traits` | the unit test (`watershed_traits` admitted) |
+| 2 keyed on the full ID `catchment/fwa/v1/segment_traits` | the unit test (`wet_test_x/`) and the live traits load |
+| 3 the id column found by pattern again | the live traits load (two id columns) and the missing-column test |
+| 4 the time term only when `keep` is partial | the group-only discharge subset, word for word |
+| 5 `keep <- months` for a no-time dataset | the live traits load (whole load's subset `NA`) |
+| 6 the missing-id stop removed | the missing-column test |
+
+`diff` in this shell is a wrapper over `git diff`; compare with `cmp`.
