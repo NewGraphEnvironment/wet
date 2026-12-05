@@ -542,8 +542,8 @@ ubr_fetched <- function(root = ubr_cache_root()) {
 #
 # The pin reads the cache only. The series is read from the holder's aggregated hourly file,
 # whose stamps keep each raw file's wall clock as written; the raw files (the zip of the
-# programme's original logger exports) say which clock each run of stamps is on. Decision 12 of
-# #269 and its correction, findings in research/station_water_temperature.md.
+# programme's original logger exports) say which clock each run of stamps is on: decision 12 of
+# issue 269 and its correction, findings in research/station_water_temperature.md.
 
 # Files of the raw zip the clock is built from: the current exports of each site folder
 # ("<Key>-<alias>/"), not the holder's "Older Versions", the operating system's own files,
@@ -696,7 +696,9 @@ ubr_file_clock <- function(f) {
     return(list(clock = NA_character_, evidence = paste0("stamps: ", tag, "; no fixed offset stated")))
   }
   if (f$kind == "local") return(list(clock = "local", evidence = "stated local time; no clock change spanned"))
-  if (f$kind %in% c("pst", "wsc")) return(list(clock = "-8", evidence = paste("stated", f$kind, "-8; no clock change spanned")))
+  if (f$kind %in% c("pst", "wsc")) {
+    return(list(clock = "-8", evidence = paste("stated", f$kind, "-8; no clock change spanned")))
+  }
   if (f$kind == "gmt") {
     lo <- unique(stats::na.omit(ubr_local_offset(f$time)))
     if (length(lo) == 1L && lo == as.numeric(f$stated)) {
@@ -870,8 +872,10 @@ ubr_pin <- function(out_dir = file.path("inst", "extdata", "temp_loggers")) {
   if (!setequal(codes, sl$Alias) || !setequal(unique(raw_site), codes)) {
     stop("the aggregated file's sites, the site list's aliases and the raw folders differ", call. = FALSE)
   }
-  ids <- stats::setNames(wet_logger_id(ubr_series, codes), codes)
-  if (anyDuplicated(ids)) stop("two site codes give one id: ", paste(ids[duplicated(ids)], collapse = ", "), call. = FALSE)
+  ids <- stats::setNames(wet:::wet_logger_id(ubr_series, codes), codes)
+  if (anyDuplicated(ids)) {
+    stop("two site codes give one id: ", paste(ids[duplicated(ids)], collapse = ", "), call. = FALSE)
+  }
 
   # the clock, site by site
   rows <- list()
@@ -910,11 +914,12 @@ ubr_pin <- function(out_dir = file.path("inst", "extdata", "temp_loggers")) {
   }
   bex <- file.path(ex, "bysite")
   utils::unzip(file.path(dir, ubr_bysite_zip), files = by, exdir = bex)
-  mem <- rbind(
-    data.frame(file = paste0(ubr_raw_zip, "/", inner), bytes = file.size(file.path(ex, inner)),
-               md5 = unname(tools::md5sum(file.path(ex, inner))), url = NA_character_, fetch = NA),
-    data.frame(file = paste0(ubr_bysite_zip, "/", by), bytes = file.size(file.path(bex, by)),
-               md5 = unname(tools::md5sum(file.path(bex, by))), url = NA_character_, fetch = NA))
+  member_rows <- function(zip, names, root) {
+    p <- file.path(root, names)
+    data.frame(file = paste0(zip, "/", names), bytes = file.size(p), md5 = unname(tools::md5sum(p)),
+               url = NA_character_, fetch = NA)
+  }
+  mem <- rbind(member_rows(ubr_raw_zip, inner, ex), member_rows(ubr_bysite_zip, by, bex))
   man <- rbind(data.frame(file = files$file, bytes = files$bytes, md5 = files$md5, url = files$url, fetch = FALSE), mem)
   man <- man[order(man$file, method = "radix"), ]
   man_path <- file.path(out_dir, sprintf("%s_%s.csv", ubr_series, version))
@@ -935,10 +940,10 @@ ubr_pin <- function(out_dir = file.path("inst", "extdata", "temp_loggers")) {
   span <- lapply(codes, function(cd) as.Date(range(utc$time[utc$site == cd]), tz = "UTC"))
   s$first_reading <- as.Date(vapply(span, function(r) as.numeric(r[1]), 0), origin = "1970-01-01")
   s$last_reading <- as.Date(vapply(span, function(r) as.numeric(r[2]), 0), origin = "1970-01-01")
-  hy <- hydat_stations(wb_hydat(ubr_hydat_release))
+  hy <- hydat_stations(wb_hydat(ubr_hydat_release))  # nolint: object_usage_linter. (sourced by the main block)
   nearest <- function(lon, lat, ref) {
-    xr <- albers(ref$lon, ref$lat)
-    xs <- albers(lon, lat)
+    xr <- albers(ref$lon, ref$lat)  # nolint: object_usage_linter.
+    xs <- albers(lon, lat)  # nolint: object_usage_linter.
     j <- vapply(seq_along(lon), function(i) which.min((xr[, 1] - xs[i, 1])^2 + (xr[, 2] - xs[i, 2])^2), 0L)
     list(id = ref$station_number[j], km = sqrt((xr[j, 1] - xs[, 1])^2 + (xr[j, 2] - xs[, 2])^2))
   }
@@ -1005,7 +1010,8 @@ ubr_backup <- function(dir = ubr_fetched()) {
     aws("s3api", "put-object", "--bucket", "fresh-bc", "--key", key, "--body", file.path(dir, files$file[i]),
         "--content-md5", b64)
     aws("s3api", "put-object", "--bucket", "fresh-bc", "--key", paste0(key, ".md5"), "--body", md5_file)
-    head <- jsonlite::fromJSON(paste(aws("s3api", "head-object", "--bucket", "fresh-bc", "--key", key), collapse = "\n"))
+    head <- aws("s3api", "head-object", "--bucket", "fresh-bc", "--key", key)
+    head <- jsonlite::fromJSON(paste(head, collapse = "\n"))
     if (!isTRUE(head$ContentLength == files$bytes[i]) || !identical(gsub('"', "", head$ETag), files$md5[i])) {
       stop("the backup of ", key, " does not hold its size and md5", call. = FALSE)
     }
@@ -1021,8 +1027,8 @@ if (sys.nframe() == 0L) {
     ubr_fetch(log_path = file.path(data_root, "logs", "269", "ubr_fetch.tsv"))
   } else if (!length(args)) {
     devtools::load_all(quiet = TRUE)
-    source("scripts/station_sources_lib.R")  # albers(), hydat_stations()
-    source("scripts/wb_fit_lib.R")  # wb_hydat()
+    source("scripts/station_sources_lib.R")  # for albers and hydat_stations
+    source("scripts/wb_fit_lib.R")  # for wb_hydat
     ubr_pin()
     if (identical(Sys.getenv("WET_BACKUP"), "1")) ubr_backup()
   } else {

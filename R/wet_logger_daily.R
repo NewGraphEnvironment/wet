@@ -251,7 +251,9 @@ wet_logger_clock_table <- function(series, version = wet_logger_versions[[series
   if (!nrow(k) || anyNA(k) || anyNA(f) || anyNA(t) || any(nchar(k$from) != 19L | nchar(k$to) != 19L) || any(f > t)) {
     bad("holds a row with a missing field, a stamp not YYYY-MM-DD HH:MM:SS, or `from` after `to`")
   }
-  if (!all(k$clock == "local" | grepl("^-?[0-9]{1,2}$", k$clock))) bad("holds a clock that is not \"local\" or an offset")
+  if (!all(k$clock == "local" | grepl("^-?[0-9]{1,2}$", k$clock))) {
+    bad("holds a clock that is not \"local\" or an offset")
+  }
   if (!is.null(sites) && !all(k$station_number %in% sites)) bad("names a site its registry does not hold")
   o <- order(k$station_number, f, method = "radix")
   k <- k[o, ]

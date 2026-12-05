@@ -222,8 +222,10 @@ test_that("a clock table is held to its shape", {
 })
 
 test_that("the clock table puts each reading in UTC, and drops what it cannot place", {
-  k <- data.frame(station_number = "TSU_SITEA", from = c("2020-01-01 00:00:00", "2020-06-01 00:00:00", "2020-10-31 00:00:00"),
-                  to = c("2020-01-01 23:00:00", "2020-06-01 23:00:00", "2020-11-01 23:00:00"), clock = c("-8", "-7", "local"))
+  k <- data.frame(station_number = "TSU_SITEA",
+                  from = c("2020-01-01 00:00:00", "2020-06-01 00:00:00", "2020-10-31 00:00:00"),
+                  to = c("2020-01-01 23:00:00", "2020-06-01 23:00:00", "2020-11-01 23:00:00"),
+                  clock = c("-8", "-7", "local"))
   k$from_t <- as.POSIXct(k$from, tz = "UTC")
   k$to_t <- as.POSIXct(k$to, tz = "UTC")
   stamp <- c("2020-01-01 10:00:00", "2020-06-01 10:00:00", "2020-10-31 10:00:00", "2020-11-01 01:00:00",
@@ -236,8 +238,10 @@ test_that("the clock table puts each reading in UTC, and drops what it cannot pl
 })
 
 test_that("sites sharing one file are read once and each put on its own clock", {
-  rd <- rbind(ubr_readings("site-a", "2020-07-01 00:00", 24 * 6, t = 10), ubr_readings("site-b", "2020-07-01 00:00", 24 * 6, t = 12))
-  k <- data.frame(code = c("site-a", "site-b"), from = "2020-07-01 00:00:00", to = "2020-07-06 23:00:00", clock = c("-8", "-7"))
+  rd <- rbind(ubr_readings("site-a", "2020-07-01 00:00", 24 * 6, t = 10),
+              ubr_readings("site-b", "2020-07-01 00:00", 24 * 6, t = 12))
+  k <- data.frame(code = c("site-a", "site-b"), from = "2020-07-01 00:00:00", to = "2020-07-06 23:00:00",
+                  clock = c("-8", "-7"))
   fx <- ubr_fixture(rd, k)
   local_logger_fixture(fx)
   reads <- 0L

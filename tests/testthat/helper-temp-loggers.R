@@ -73,8 +73,8 @@ ubr_fixture <- function(readings, clock, dir = withr::local_tempdir(.local_envir
                     eccc_km = 5, first_reading = "2020-01-01", last_reading = "2020-12-31", licence = "ODC PDDL",
                     credit = "test", prior_record = NA, prior_code = NA, prior_member = NA)
   utils::write.csv(reg, file.path(ext, "tsu_2_sites.csv"), row.names = FALSE, na = "")
-  k <- data.frame(station_number = wet_logger_id("tsu", clock$code), from = clock$from, to = clock$to,
-                  clock = clock$clock, file = "raw.csv", evidence = "test")
+  k <- data.frame(station_number = wet_logger_id("tsu", clock$code), from = clock$from,
+                  to = clock$to, clock = clock$clock, file = "raw.csv", evidence = "test")
   utils::write.csv(k, file.path(ext, "tsu_2_clock.csv"), row.names = FALSE, na = "")
   list(dir = dir, ext = ext, cache = file.path(dir, "cache"), file = f, manifest = man, registry = reg, clock = k,
        versions = c(tsu = "2"))

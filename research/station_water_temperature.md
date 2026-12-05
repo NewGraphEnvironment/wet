@@ -1,6 +1,6 @@
 # Water temperature at hydrometric stations: the archive, the daily rule and the baseline
 
-**Verified:** 2026-10-06; "Logger records" 2026-11-27; "duckdb note" 2026-12-03 · **Issues:** #36 (from #25; uses water-temp-bc#19's canonical store); #235 and #215 for the loggers; #224 for the repeatable read · **Produced by:** `scripts/temp_coverage.R` → `data/checks/temp_coverage_report.txt` and `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, archive as of its 2026-10-01 rewrite; design probes in `planning/archive/2026-10-issue-36-*/`; for the loggers `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` and `scripts/temp_loggers.R` → `data/checks/temp_loggers_nhg_15053907.txt`
+**Verified:** 2026-10-06; "Logger records" 2026-11-27, "The Upper Bulkley loggers" 2026-12-04; "duckdb note" 2026-12-03 · **Issues:** #36 (from #25; uses water-temp-bc#19's canonical store); #235 and #215 for the loggers, #251 and #269 for the Upper Bulkley series; #224 for the repeatable read · **Produced by:** `scripts/temp_coverage.R` → `data/checks/temp_coverage_report.txt` and `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, archive as of its 2026-10-01 rewrite; design probes in `planning/archive/2026-10-issue-36-*/`; for the loggers `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` and `scripts/temp_loggers.R` → `data/checks/temp_loggers_nhg_15053907.txt` and `data/checks/temp_loggers_ubr_20261204.txt`, the Upper Bulkley pin `data-raw/temp_loggers_ubr.R` (run logs `data/logs/269/`)
 
 ## The archive
 
@@ -57,15 +57,15 @@ Each dropped day is counted by reason in the series' check report. Where a serie
 
 ### The series
 
-What is known of each small-stream logger series, from what its holder publishes (2026-11-27):
+What is known of each small-stream logger series, from what its holder publishes (2026-11-27; the Upper Bulkley row 2026-12-04):
 
 | series | holder | licence | sites | years | step | read? |
 |---|---|---|---|---|---|---|
 | Nechako, Zenodo 10.5281/zenodo.15053907 | UNBC Northern Hydrometeorology Group | CC BY 4.0 | 32 | 2019-06-27 to 2024-12-15 | 15 min | yes: `"nhg"`, ids `NHG_<site code>` |
 | Nechako, Zenodo 10.5281/zenodo.6426024 | the same | CC BY 4.0 | 24, all in the record above | 2019–2021 | 15 min | pinned and compared only |
-| Upper Bulkley River monitoring, Skeena Salmon Data Catalogue | DFO Pacific Region | ODC PDDL | not counted | from 2016 | hourly | not yet: the catalogue's robots.txt refuses AI agents by name, so it is fetched once by hand and pinned without fetching (#251) |
+| Upper Bulkley River monitoring, Skeena Salmon Data Catalogue | DFO Pacific Region (author Westcott, B.) | ODC PDDL | 18 (one a groundwater side channel) | 2016-07-21 to 2025-12-31 | hourly (one site on the half hour 2018–2020, one every 12 hours) | yes: `"ubr"`, ids `UBR_<site alias>` with characters outside 0-9A-Z dropped; the catalogue's robots.txt refuses AI agents by name, so a person fetched it once (2026-12-04) and it is pinned without fetching |
 | Upper Bulkley dashboard, Tableau Public | Skeena Knowledge Trust | none stated | — | — | — | no: a view of the monitoring program above, read from the program's own files instead |
-| Morice temperature monitoring, Skeena Salmon Data Catalogue | Morice Water Monitoring Trust | CC non-commercial | 7 | July–September 2023 | — | not yet, with the Upper Bulkley files (#252) |
+| Morice temperature monitoring, Skeena Salmon Data Catalogue | Morice Water Monitoring Trust | CC non-commercial | 7 | July–September 2023 | — | not yet (#252) |
 | Weigert Creek (Elk River) | — | — | — | — | — | no published record found; the Elk River Alliance publishes tributary loggers on the Columbia Basin Water Hub, with no Weigert site among those read |
 | Skeena logger networks (Pacific Salmon Commission, Skeena Fisheries Commission, Gitksan Watershed Authorities) | as named | — | — | — | — | not published; not read |
 
@@ -78,6 +78,26 @@ From `data/checks/temp_loggers_nhg_15053907.txt`. Both records stamp readings in
 - 28 sites sit on the Freshwater Atlas, 24 on their named stream and 4 on the nearest stream within 100 m, all on the main-flow tree. The four lake sites are not placed.
 - Two sites sit beside ECCC temperature stations, Skins Lake Spillway 0.46 km from 08JA023 and Nadina Lake 0.50 km from 08JB007, so a pool that takes both counts each place twice.
 - A logger pools in `wet_temp_fill()` with its sub-drainage, the nearest HYDAT station's: 08J at 29 sites, 08K at the three on the lower Nechako near Prince George.
+
+### The Upper Bulkley loggers
+
+From `data/checks/temp_loggers_ubr_20261204.txt` and the pin's run logs (`data/logs/269/`). wet reads the holder's aggregated hourly file (`ubr_water_temp_all_sites_2017-2025.csv`: 744,065 readings with a value at 18 sites), which equals the holder's by-site hourly files at every reading. The holder publishes no quality flags.
+
+**The clock changes between deployments, so a clock table places each reading.** The aggregated file keeps each raw export's stamps as written (on the autumn change it keeps the first of the two 01:00 readings; the spring 02:00 is blank). The raw exports are on three clocks:
+
+- **Pacific local time** (PST in winter, PDT in summer) for most: their stamps skip 02:00 on the spring-forward Sunday and stamp 01:00 twice on the fall-back Sunday. Of the 46 HOBOware exports with a `GMT-07:00` or `GMT-08:00` header that span a clock change, 38 do so, every `GMT-08:00` one among them: the header gives the offset in force when the file was exported, not the clock of its stamps. Against the Water Survey's sensor at Buck Creek at Houston (08EE013), those summers sit an hour ahead of standard time, as PDT does.
+- **Fixed UTC-7** for the other 8, the 2019-20 season's exports, whose stamps neither skip nor repeat across both changes.
+- **Fixed UTC-8** for the Water Survey's exports and the HOBOconnect `(PST)` exports.
+
+The pin (`data-raw/temp_loggers_ubr.R`) settles each of the 95 current raw exports in this order: its stamps at the clock changes it spans; the offset it states, where it spans none and that offset reads the same as Pacific time over its span, or where it is a Water Survey or `(PST)` export; then the clock under which its readings equal an overlapping settled export's at the same instant. Each aggregated reading takes the clock of the export it came from, where two exports with different clocks cover it, the one holding its value; the runs become `inst/extdata/temp_loggers/ubr_20261204_clock.csv` (123 runs: 78 local, 18 at UTC-7, 27 at UTC-8). wet then puts each reading in UTC, with Pacific daylight time by the 2007 rule written out in the code, so a newer time-zone database cannot move a reading.
+
+- 739,559 readings placed. Left out: 4,447 at Bulkley River below McQuarrie Creek, April to October 2021, from an export that states `GMT-08:00`, spans no clock change and overlaps its neighbour at one reading; and 59 at a local run's skipped or repeated hour.
+- **Unresolved:** at Maxan Creek below Foxy Creek, two exports hold the same summer 2021 readings an hour apart, which no pair of standard clocks gives. The aggregated file follows the later export, read as local time; if that export's 2021 stamps are wrong, that summer's day boundary there is an hour off.
+- 31,176 site-days with a valid reading, 30,699 kept: 430 dropped by the hour rule (337 at the groundwater side channel, read every 12 hours), 47 as deployment ends, none as stuck runs or air days.
+- 34 complete growing seasons at 11 sites, and 19 more that need only their shoulders filled, at 10 sites. All 18 sites hold 365 kept days.
+- 17 sites sit on their named stream on the Freshwater Atlas, all on the main-flow tree; the groundwater side channel is not placed.
+- Two sites are the Water Survey's own sensors: Bulkley River near Houston, 0.02 km from 08EE003 (93 % of its readings equal the ECCC archive's), and Buck Creek at Houston, 0.42 km from 08EE013 (from 2021). A pool that takes them with the archive counts each place twice.
+- Every site pools with sub-drainage 08E, the nearest HYDAT station's.
 
 ## Not yet done
 
