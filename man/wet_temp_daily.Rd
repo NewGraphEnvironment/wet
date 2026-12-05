@@ -16,7 +16,7 @@ wet_temp_daily(
 \arguments{
 \item{stations}{Character vector of station numbers: HYDAT numbers
 (\code{"08EE013"}) as water-temp-bc archives them, or logger ids
-(\code{"NHG_01FW007"}).}
+(\code{"NHG_01FW007"}, \code{"UBR_FOXYCR"}).}
 
 \item{from, to}{Optional first and last date (a \code{Date} or a string
 \code{as.Date()} reads). \code{NULL} means no bound.}
@@ -27,7 +27,7 @@ wet_temp_daily(
 for the day to count.}
 
 \item{sources}{Which sources to read: \code{"provisional"}, the ECCC archive,
-and the logger series codes (\code{"nhg"}). An id whose source is not named
+and the logger series codes (\code{"nhg"}, \code{"ubr"}). An id whose source is not named
 returns no days.}
 }
 \value{
@@ -36,7 +36,7 @@ station and date: the shape of \code{\link[=wet_station_daily]{wet_station_daily
 columns in place of \code{q_m3s}, and no \code{symbol}. There is no ice flag, so
 \code{\link[=wet_window_stats]{wet_window_stats()}} reports \code{frac_ice} as \code{NA}, unknown, not zero.
 \code{source} is \code{"provisional"}, the water-temp-bc archive, as in
-\code{\link[=wet_station_daily]{wet_station_daily()}}, or a logger day's series code (\code{"nhg"}), whose
+\code{\link[=wet_station_daily]{wet_station_daily()}}, or a logger day's series code (\code{"nhg"}, \code{"ubr"}), whose
 \code{status} is \code{"provisional"}. \code{status} is \code{"approved"} only when every reading
 that day is final. No reading in the archive was final on 2026-10-06:
 its approvals are ECCC's codes \code{1} and \code{4}, whose meanings were never
@@ -80,14 +80,26 @@ returned so a caller can be stricter.
 \section{Logger records}{
 
 An id listed in a logger registry is read from that series' pinned files
-instead of the ECCC archive; every other id goes to the archive. The first
-series is UNBC's Northern Hydrometeorology Group's Nechako loggers (32
-sites, 2019-2024, 15-minute readings, CC BY 4.0, Zenodo record 15053907),
-ids \code{"NHG_<site code>"}. List a series' sites, with coordinates, credit and
-the sub-drainage that pools a logger with its ECCC neighbours in
-\code{\link[=wet_temp_fill]{wet_temp_fill()}}, from its registry:
-\code{read.csv(system.file("extdata", "temp_loggers", "nhg_15053907_sites.csv", package = "wet"))}. The files are fetched once per machine into
-\code{tools::R_user_dir("wet", "cache")} and held to their published checksums.
+instead of the ECCC archive; every other id goes to the archive. Two series:
+\itemize{
+\item \code{"nhg"}, UNBC's Northern Hydrometeorology Group's Nechako loggers
+(32 sites, 2019-2024, 15-minute readings, CC BY 4.0, Zenodo record
+15053907), ids \code{"NHG_<site code>"};
+\item \code{"ubr"}, Fisheries and Oceans Canada's Upper Bulkley River loggers
+(18 sites, 2016-2025, hourly readings, ODC PDDL, on the Skeena Salmon
+Data Catalogue), ids \code{"UBR_<site alias>"} with characters outside
+0-9A-Z dropped (\code{"UBR_FOXYCR"}).
+}
+List a series' sites, with coordinates, credit and the sub-drainage that
+pools a logger with its ECCC neighbours in \code{\link[=wet_temp_fill]{wet_temp_fill()}}, from its
+registry: \code{read.csv(system.file("extdata", "temp_loggers", "nhg_15053907_sites.csv", package = "wet"))}. The Nechako files are fetched
+once per machine into \code{tools::R_user_dir("wet", "cache")} and held to their
+published checksums. The Upper Bulkley catalogue refuses automated agents,
+so wet never fetches those files: they are copied into the same cache by
+hand (\code{data-raw/temp_loggers_ubr.R}), and a missing one is reported, not
+requested. Their stamps keep each deployment's own clock (Pacific local time
+or a fixed offset), which a tracked clock table puts in UTC; a reading whose
+clock could not be settled is left out.
 
 Logger days follow the steps above (with the readings' own clock), and three
 more rules screen what a gauge does not need screening for, in this order:
