@@ -169,9 +169,9 @@ A commit of its own: the rule's header and its functions, with no script able to
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Under decision 8 (a): write Phases 4 and 7's gauge half into #276's body and Phases 5, 6 and 7's logger half into #253's as `## Plan`, with decisions 4 to 7 above and decisions 9 and 10; `planning/backlog.md` says batch 36 is carried by those two issues, by the split rule in its header
+- [x] Under decision 8 (a): write Phases 4 and 7's gauge half into #276's body and Phases 5, 6 and 7's logger half into #253's as `## Plan`, with decisions 4 to 7 above and decisions 9 and 10; `planning/backlog.md` says batch 36 is carried by those two issues, by the split rule in its header
 - [ ] Under 8 (b): after the merge, mark the baseline half done in #276's body by hand and leave it open for the Skeena comparison
-- [ ] Tell move 32's session (or its pull request) when the gauge frame's key changes and `scripts/temp_baseline_traits.R` moves, so its frame check and upload guard are rerun on the merged tree
+- [x] Tell move 32's session (or its pull request) when the gauge frame's key changes and `scripts/temp_baseline_traits.R` moves, so its frame check and upload guard are rerun on the merged tree (move 32 merged as v0.9.0 before this branch's PR, so the note is in #276's `## Plan`, where the change will happen)
 - [ ] The segment-temperature article still says small-stream loggers are not in wet; its wording is the owner's, so it is reported, not edited
 - [ ] Before the worktree is removed, move `data/logs/269/` and the new caches under `data/temp_baseline/` into the main checkout's `data/`
 
