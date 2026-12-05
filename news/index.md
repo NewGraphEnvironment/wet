@@ -1,5 +1,23 @@
 # Changelog
 
+## wet (development version)
+
+- Eight catchment traits on every Freshwater Atlas stream segment
+  ([\#249](https://github.com/NewGraphEnvironment/wet/issues/249)):
+  [`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.md)
+  reads, for any segment, the traits the whole-station temperature
+  baseline predicts from (upstream mean elevation, easting, northing,
+  snowmelt date and peak snow water equivalent; log upstream area;
+  glacier and lake cover), computed as they are at the stations, at the
+  fundamental watershed the Freshwater Atlas gives the segment, with the
+  segment’s midpoint as the point a prediction is made at, from a new
+  tree, `catchment/fwa/v1`. A segment whose traits cannot stand as its
+  own is flagged, not dropped: no watershed, another line’s watershed,
+  or an upstream area partly outside BC or off the grid the means are
+  taken over. `scripts/segment_traits.R` builds and checks the tree; at
+  the baseline’s 209 stations its traits equal the station recipe’s. The
+  upload waits on anonymous reads for the new prefix.
+
 ## wet 0.8.0
 
 - [`wet_temp_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_temp_daily.md)

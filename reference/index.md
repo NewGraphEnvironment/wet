@@ -58,6 +58,14 @@ ERA5-Land wet publishes.
 - [`wet_air_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_air_daily.md)
   : Daily air temperature on FWA segments
 
+## Catchment traits
+
+Elevation, position, snow, area, glacier and lake cover upstream of
+every stream segment, with the point a prediction is made at.
+
+- [`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.md)
+  : Catchment traits on FWA segments
+
 ## Date windows
 
 Define month-day windows, and take mean flow or per-year statistics of

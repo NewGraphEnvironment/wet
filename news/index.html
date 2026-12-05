@@ -41,6 +41,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<ul><li>Eight catchment traits on every Freshwater Atlas stream segment (<a href="https://github.com/NewGraphEnvironment/wet/issues/249" class="external-link">#249</a>): <code><a href="../reference/wet_segment_traits.html">wet_segment_traits()</a></code> reads, for any segment, the traits the whole-station temperature baseline predicts from (upstream mean elevation, easting, northing, snowmelt date and peak snow water equivalent; log upstream area; glacier and lake cover), computed as they are at the stations, at the fundamental watershed the Freshwater Atlas gives the segment, with the segment’s midpoint as the point a prediction is made at, from a new tree, <code>catchment/fwa/v1</code>. A segment whose traits cannot stand as its own is flagged, not dropped: no watershed, another line’s watershed, or an upstream area partly outside BC or off the grid the means are taken over. <code>scripts/segment_traits.R</code> builds and checks the tree; at the baseline’s 209 stations its traits equal the station recipe’s. The upload waits on anonymous reads for the new prefix.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.0" id="wet-080">wet 0.8.0<a class="anchor" aria-label="anchor" href="#wet-080"></a></h2>
 <ul><li>
 <code><a href="../reference/wet_temp_daily.html">wet_temp_daily()</a></code> returns the same numbers on every read: it now takes its hourly and daily means as ordered sums, which made a whole read of the archive about twice as slow (17 to 35 s) and every file built on the daily means comparable by checksum (<a href="https://github.com/NewGraphEnvironment/wet/issues/224" class="external-link">#224</a>).</li>
