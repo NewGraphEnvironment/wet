@@ -134,7 +134,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | open | D | 12 | fable then opus |
 | - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
-| - [ ] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | open | G | 20 | fable then opus |
+| - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
 | - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
 | - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32 | opus |
 
@@ -678,7 +678,7 @@ Gate: none.
 
 ### 35. The Upper Bulkley logger series
 
-- [ ] Carried by move 31, #269
+- [x] Carried by move 31, #269 (merged in https://github.com/NewGraphEnvironment/wet/pull/289)
 
 #251 adds the Upper Bulkley River water temperature monitoring program's hourly logger records, published under the Open
 Data Commons PDDL, as the second logger series: a script the owner runs once by hand fetches the files, which are pinned with
@@ -691,7 +691,7 @@ Gate: the owner runs the fetch; the site ids under move 19's rule.
 
 ### 36. The baseline rerun on the screened fill, and on the logger pool
 
-- [ ] Carried by move 31, #269
+- [x] Carried by #276 and #253, each its own pull request naming move 31 (#269), their phases written into their bodies under `## Plan` when move 31's first pull request (batch 35) was built, 2026-12-04 (merged in https://github.com/NewGraphEnvironment/wet/pull/289)
 
 #276 reruns the baseline's frame, recovery and scores on the fill move 20 ships (screened days beside a gap, an ordered
 read, the pinned validation caches), pointing the baseline scripts and `scripts/temp_fill_parity.R` at the validation's
