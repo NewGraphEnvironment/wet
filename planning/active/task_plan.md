@@ -49,11 +49,10 @@ Answered by the owner in #269's body ("### Answered at the plan gate, 2026-12-04
 10. **The pool: both series, scored once**, after the Upper Bulkley series is in.
 11. **A site code with characters outside `0-9A-Z`:** `station_number` drops those characters (`UB-12a` becomes `UBR_UB12A`), `code` keeps the published form, and two sites that then collide stop the pin.
 
+12. **The Upper Bulkley clock, which changes between deployments within a site: a clock table** (asked 2026-12-04 during Phase 2, answered the same day; `findings.md`, "The clock"). wet reads the holder's aggregated hourly file with a tracked per-site, per-period offset table built from each raw file's stated zone over its dates; a period whose file states no zone is tested against neighbouring stamped deployments and the Houston gauges and left out where the test does not settle it. The registry keeps one row per site; the clock table is a new tracked file beside it. Options declined: the raw files read per deployment, the whole series read as UTC-8 with the error reported, and only the proven UTC-8 periods.
+
 A fork met during the build is written under a new `## Open decisions` heading here.
 
-## Open decisions
-
-12. **The Upper Bulkley clock changes between deployments within a site, needed before the rest of Phase 2** (found 2026-12-04, `findings.md`, "The clock"). The raw files state UTC-7 or UTC-8 per deployment (36 and 29 of 96, 3 Water Survey exports at UTC-8, 28 state none); the aggregated hourly file keeps every stamp as written; the gauge test confirms the UTC-7 deployments are an hour ahead. One `clock_offset` per site cannot hold it, so the registry and reader change shape either way.
 
 ## Build order
 

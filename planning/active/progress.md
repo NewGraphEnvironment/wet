@@ -73,3 +73,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 2 started, 2026-12-04
+
+- The owner's fetch ran (12 files, version `20261204`); the files, codes and clock read from the cache only (`findings.md`, "The Upper Bulkley files")
+- The clock changes between deployments within a site: asked as decision 12, answered "a clock table" the same day, written into `task_plan.md` and #269's body
+- A raw-file reader prototype reads 94 of the 95 current raw files and states a zone for most; the per-period offset table is being built from it
+- Next: the clock table's rule and its gauge test, then the pin, manifest and registry
