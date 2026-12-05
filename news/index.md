@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.9.0
 
 - Eight catchment traits on every Freshwater Atlas stream segment
   ([\#249](https://github.com/NewGraphEnvironment/wet/issues/249)):
