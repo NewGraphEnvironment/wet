@@ -191,3 +191,22 @@ Two mutations stay green and are equivalent, not unguarded: classifying the tabl
 |-------|------------|
 | At 13:46 UTC GitHub's API rate limit was spent; `gh api ... --jq .body > file` wrote the 403's JSON into the file, the append went after it, and `gh issue edit --body-file` (output sent to `/dev/null`) succeeded, replacing #269's body with that text | Restored at 13:53 from the body's own last revision (12:56 UTC, read through GraphQL `userContentEdits`), not the copy read at 12:28, which two later edits had moved; read back identical. A body read now goes to a file whose exit status is checked before any edit |
 | The first plan edit replaced from the first `## Open decisions` in the file, a mention inside a sentence, and deleted decisions 1 to 7 (round 1) | Rebuilt from HEAD, matching the heading at the start of a line |
+
+## Phase 2's guards, each with its defect restored (2026-12-04)
+
+In a detached copy of the branch, one mutation at a time, the named test file run with `NOT_CRAN=true`:
+
+| guard | mutation | failures |
+|---|---|---|
+| id drops non-ASCII before upper-casing | `gsub()` after `toupper()` | 1 |
+| reader refuses a stamp of the wrong length | length check removed | 1 (after the trailing-`Z` case was added) |
+| clock table refuses overlapping runs | check removed | 1 |
+| manifest takes https only | check removed | 1 |
+| record rule only on fetched rows | applied to every top-level row | 6 |
+| local run's repeated hour dropped | `"repeated"` never set | 2 |
+| years outside 2007-2025 refused | check off | 1 |
+| shared file cut to the site's code | cut removed | 1 (after the no-clock-table test was added; with a clock table the id map drops other sites' readings too) |
+| a clock carrying a name read by value | `identical()` back | 1 (after the direct test was added; `ubr_assign()` builds unnamed clocks) |
+| neighbour rule's minimum and margin | `eq >= 1` | 1 |
+| skip or repeat means local | rule off | 1 |
+| an open file blocks the readings it holds | `any(open[j])` removed | 0: equivalent, an open file's instant is NA, so the disagreement branch takes the reading to the value check |
