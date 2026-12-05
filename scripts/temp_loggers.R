@@ -1,7 +1,7 @@
 # Small-stream logger records: each site on the network, and the series' check report (#235, #215)
 #
-#   Rscript scripts/temp_loggers.R place [nhg]   # once, with fwapg: writes the placement file
-#   Rscript scripts/temp_loggers.R [nhg]         # the report, from the cache and the tracked files
+#   Rscript scripts/temp_loggers.R place [nhg|ubr]   # once, with fwapg: writes the placement file
+#   Rscript scripts/temp_loggers.R [nhg|ubr]         # the report, from the cache and the tracked files
 #
 # place: every registry site snapped with fwa_indexpoint() (rg_snap_tolerance_m, 1000 m, and
 #   rg_snap_candidates, 5, from scripts/station_regulation_rule.R) and picked by rg_snap_pick():
@@ -18,8 +18,11 @@
 # report: reads the series through wet's own reader, the placement file (never the database)
 #   and the earlier record, and writes data/checks/temp_loggers_<series>_<version>.txt:
 #   - the manifests and the files and members read, with md5s; sites, readings and days;
-#   - days dropped by each logger rule, and the holder's own flags beside them;
-#   - the two records compared on the readings and days they share;
+#   - days dropped by each logger rule, and the holder's own flags beside them, where it publishes any;
+#   - a series with an earlier record (the registry's prior_record): the two records compared on the
+#     readings and days they share;
+#   - a series with a clock table: its runs by clock, the readings it puts in UTC and the readings
+#     it leaves out, and the holder's by-site hourly files compared with the file wet reads;
 #   - placement, and the sites within 0.5 km of an ECCC water temperature station;
 #   - per site, complete growing seasons (a wet_temp_gsdd() value), seasons that need only their
 #     shoulders filled (every missing day of 1 March-30 November in 1 March-15 May or
@@ -35,7 +38,6 @@ args <- commandArgs(trailingOnly = TRUE)
 place <- length(args) && args[1] == "place"
 series <- if (length(args) > place) args[place + 1] else "nhg"
 version <- wet_logger_versions[[series]]
-prior <- "6426024"
 out_dir <- file.path("inst", "extdata", "temp_loggers")
 reg_path <- file.path(out_dir, sprintf("%s_%s_sites.csv", series, version))
 place_path <- file.path(out_dir, sprintf("%s_%s_placement.csv", series, version))
@@ -44,6 +46,12 @@ nearest_m <- 100
 same_site_km <- 0.5
 reg <- wet_logger_sites(series, version)
 reg_md5 <- unname(tools::md5sum(reg_path))
+prior <- unique(stats::na.omit(reg$prior_record))  # the earlier record the registry names, if any
+stopifnot(length(prior) <= 1L)
+has_earlier <- length(prior) == 1L
+clock_path <- wet_logger_path(sprintf("%s_%s_clock.csv", series, version))
+w_site <- max(12L, nchar(reg$station_number))  # the site column's width
+site_fmt <- function(x) formatC(x, width = -w_site)
 
 # ---- placement --------------------------------------------------------------------------------
 if (place) {
@@ -126,11 +134,10 @@ if (!all(pl$registry_md5 == reg_md5) || !setequal(pl$station_number, reg$station
   stop(place_path, " was not written from the current registry: run `Rscript scripts/temp_loggers.R place` again")
 }
 man <- wet_logger_manifest(series, version)
-man_p <- wet_logger_manifest(series, prior)
+if (has_earlier) man_p <- wet_logger_manifest(series, prior)
 ex <- tempfile("loggers_")
-paths <- wet_logger_members(series, version, reg$member, exdir = ex)
 
-reads <- lapply(paths, wet_logger_read)
+reads <- wet_logger_site_readings(series, reg)
 days <- lapply(seq_len(nrow(reg)), function(i) {
   wet_logger_days(reads[[i]], reg$clock_offset[i], reg$day_offset[i])
 })
@@ -153,8 +160,8 @@ prior_read <- function(p) {
   out
 }
 has_prior <- which(!is.na(reg$prior_member))
-ppaths <- wet_logger_members(series, prior, reg$prior_member[has_prior], exdir = file.path(ex, "prior"))
-cmp <- do.call(rbind, lapply(seq_along(has_prior), function(k) {
+if (has_earlier) ppaths <- wet_logger_members(series, prior, reg$prior_member[has_prior], exdir = file.path(ex, "prior"))
+cmp <- if (has_earlier) do.call(rbind, lapply(seq_along(has_prior), function(k) {
   i <- has_prior[k]
   a <- reads[[i]]
   b <- prior_read(ppaths[k])
@@ -179,6 +186,37 @@ cmp <- do.call(rbind, lapply(seq_along(has_prior), function(k) {
              prior_days = nrow(db), shared_days = length(sd), only_prior_days = length(setdiff(db$date, da$date)),
              max_day_diff = if (length(sd)) max(abs(diff_d)) else NA_real_)
 }))
+
+# the clock table: readings as written against those it puts in UTC, and the by-site files
+if (nzchar(clock_path)) {
+  ck <- wet_logger_clock_table(series, version, reg$station_number)
+  raw <- wet_logger_site_readings(series, reg, clock = FALSE)
+  raw_n <- vapply(raw, function(r) sum(!is.na(r$t)), 0)
+  # a reading left out: in no run, or in a local run at a skipped or repeated hour
+  no_run <- vapply(seq_len(nrow(reg)), function(i) {
+    r <- raw[[i]][!is.na(raw[[i]]$t), ]
+    j <- which(ck$station_number == reg$station_number[i])  # runs never overlap, in order of `from`
+    p <- findInterval(as.numeric(r$time), as.numeric(ck$from_t[j]))
+    inside <- p > 0
+    inside[inside] <- as.numeric(r$time[inside]) <= as.numeric(ck$to_t[j][p[inside]])
+    sum(!inside)
+  }, 0)
+  utc_n <- vapply(reads, function(r) sum(!is.na(r$t)), 0)
+  by <- man$file[startsWith(man$file, "hourly-water-temp.-data-by-site-2016-2025.zip/") & grepl("[.]csv$", man$file)]
+  bpaths <- wet_logger_members(series, version, by, exdir = file.path(ex, "bysite"))
+  bsite <- sub("_[0-9]{4}-[0-9]{4}[.]csv$", "", basename(by))
+  bycmp <- do.call(rbind, lapply(seq_len(nrow(reg)), function(i) {
+    b <- utils::read.csv(bpaths[bsite == reg$code[i]], colClasses = "character", na.strings = character())
+    stopifnot(identical(names(b), c("Date_time", "Temperature_Celsius")))
+    bt <- as.POSIXct(b$Date_time, format = "%Y-%m-%d %H:%M:%S", tz = "UTC")
+    bv <- suppressWarnings(as.numeric(b$Temperature_Celsius))
+    a <- raw[[i]]
+    m <- match(as.numeric(a$time), as.numeric(bt))
+    both <- !is.na(m) & !is.na(a$t) & !is.na(bv[m])
+    data.frame(agg = sum(!is.na(a$t)), by = sum(!is.na(bv)), shared = sum(both),
+               equal = sum(abs(a$t[both] - bv[m[both]]) < 0.0005))
+  }))
+}
 
 # seasons
 season <- function(d, sid) {
@@ -213,16 +251,20 @@ near_eccc <- reg[reg$eccc_km <= same_site_km, ]
 site_rows <- vapply(seq_len(nrow(reg)), function(i) {
   s <- seasons[[i]]
   d <- days[[i]]
-  sprintf("  %-12s %-44s %3s %4d %6s %5d %5d %5d %5d %5d %6d %4d %4d %3s",
-          reg$station_number[i], substr(reg$name[i], 1, 44), reg$subdrainage[i], sum(is.na(d$drop)),
+  sprintf("  %s %-44s %3s %4d %6s %5d %5d %5d %5d %5d %6d %4d %4d %3s",
+          site_fmt(reg$station_number[i]), substr(reg$name[i], 1, 44), reg$subdrainage[i], sum(is.na(d$drop)),
           fmt(nrow(d)), sum(d$drop %in% "stuck"), sum(d$drop %in% "hours"), sum(d$drop %in% "deployment"),
           sum(d$drop %in% "air"), sum(d$drop %in% "air" & d$n_flagged > 0), nrow(s), sum(s$complete), sum(s$shoulders),
           if (sum(is.na(d$drop)) >= 365) "yes" else "no")
 }, "")
 tot_s <- do.call(rbind, seasons)
 lines <- c(
-  sprintf("Logger series %s, record %s (earlier record %s compared). wet's reader, logger rules registered in", series,
-          version, prior),
+  if (has_earlier) {
+    sprintf("Logger series %s, record %s (earlier record %s compared). wet's reader, logger rules registered in",
+            series, version, prior)
+  } else {
+    sprintf("Logger series %s, version %s. wet's reader, logger rules registered in", series, version)
+  },
   "research/station_water_temperature.md (\"Logger records\"); placement from the tracked file, not the database.",
   "",
   "## Pinned files",
@@ -230,10 +272,15 @@ lines <- c(
           unname(tools::md5sum(wet_logger_path(sprintf("%s_%s.csv", series, version))))),
   md5_line(man[is.na(man$fetch) == FALSE, ]),
   sprintf("  and %d zip members, each held to its md5", sum(is.na(man$fetch))),
-  sprintf("Manifest %s (md5 %s):", basename(wet_logger_path(sprintf("%s_%s.csv", series, prior))),
-          unname(tools::md5sum(wet_logger_path(sprintf("%s_%s.csv", series, prior))))),
-  md5_line(man_p[is.na(man_p$fetch) == FALSE, ]),
-  sprintf("  and %d zip members, each held to its md5", sum(is.na(man_p$fetch))),
+  if (has_earlier) {
+    c(sprintf("Manifest %s (md5 %s):", basename(wet_logger_path(sprintf("%s_%s.csv", series, prior))),
+              unname(tools::md5sum(wet_logger_path(sprintf("%s_%s.csv", series, prior))))),
+      md5_line(man_p[is.na(man_p$fetch) == FALSE, ]),
+      sprintf("  and %d zip members, each held to its md5", sum(is.na(man_p$fetch))))
+  },
+  if (nzchar(clock_path)) {
+    sprintf("Clock table %s (md5 %s): %d runs.", basename(clock_path), unname(tools::md5sum(clock_path)), nrow(ck))
+  },
   sprintf("Registry %s (md5 %s): %d sites.", basename(reg_path), reg_md5, nrow(reg)),
   "",
   "## Readings and days",
@@ -245,12 +292,17 @@ lines <- c(
   sprintf("%s kept.", fmt(sum(is.na(alld$drop)))),
   "Days dropped, by the first rule that dropped each:",
   sprintf("  %-11s %7s", reasons, fmt(by_reason)),
-  "The holder's flags on the readings (P passed, A averaged from passing sensors, B icing, S spike or dewatering,",
-  "E outside sensor limits, M missing, V site visit, C averaged from failing sensors; NHG's ReadMe):",
-  sprintf("  %-2s %10s", names(flags), fmt(as.integer(flags))),
-  "Days with at least one valid reading the holder did not pass, by our outcome (their flags are not used):",
-  sprintf("  %-11s %7s", c(reasons, "kept"), fmt(flagged_by)),
+  if (length(flags)) {
+    c("The holder's flags on the readings (P passed, A averaged from passing sensors, B icing, S spike or dewatering,",
+      "E outside sensor limits, M missing, V site visit, C averaged from failing sensors; NHG's ReadMe):",
+      sprintf("  %-2s %10s", names(flags), fmt(as.integer(flags))),
+      "Days with at least one valid reading the holder did not pass, by our outcome (their flags are not used):",
+      sprintf("  %-11s %7s", c(reasons, "kept"), fmt(flagged_by)))
+  } else {
+    "The holder publishes no flags on the readings: each reading counts as passed."
+  },
   "",
+  if (has_earlier) c(
   sprintf("## The two records compared (%d sites in both)", nrow(cmp)),
   "The earlier record's readings (times stamped twice left out: the earlier files repeat an hour at clock changes),",
   "those at a UTC time the later record holds, and how many are equal to 0.005 degC at the same time and with the",
@@ -266,7 +318,29 @@ lines <- c(
           fmt(sum(cmp$prior_readings)), fmt(sum(cmp$shared)), fmt(sum(cmp$equal)), fmt(sum(cmp$equal_minus1h)),
           fmt(sum(cmp$equal_plus1h))),
   sprintf("  hour forward); %d earlier days the later record does not keep.", sum(cmp$only_prior_days)),
-  "",
+  ""),
+  if (nzchar(clock_path)) c(
+    "## The clock",
+    "The file wet reads keeps each reading's stamp as written, and the stamps' clock changes between the holder's",
+    "deployments: the clock table puts each reading in UTC from the clock of the raw export it came from (Pacific",
+    "local time, or a fixed offset), settled from the export's own stamps at the clock changes first, its stated zone",
+    "second and readings it shares with an overlapping export third (data-raw/temp_loggers_ubr.R). Runs and their",
+    "readings, by clock:",
+    sprintf("  %-6s %4d runs", names(table(ck$clock)), as.integer(table(ck$clock))),
+    sprintf(paste("Readings with a value: %s as written; %s put in UTC; %s in no run (no export with a settled clock",
+                  "holds them); %s at a local run's skipped or repeated hour."),
+            fmt(sum(raw_n)), fmt(sum(utc_n)), fmt(sum(no_run)), fmt(sum(raw_n) - sum(utc_n) - sum(no_run))),
+    sprintf("  %s %8s %8s %8s %8s", site_fmt("site"), "written", "in_utc", "no_run", "skip_rep"),
+    sprintf("  %s %8s %8s %8s %8s", site_fmt(reg$station_number), fmt(raw_n), fmt(utc_n), fmt(no_run),
+            fmt(raw_n - utc_n - no_run)),
+    "The holder's by-site hourly files against the file wet reads: readings with a value in each, those at a stamp",
+    "both hold, and how many of those are equal to 0.0005 degC.",
+    sprintf("  %s %8s %8s %8s %8s", site_fmt("site"), "read", "by_site", "shared", "equal"),
+    sprintf("  %s %8s %8s %8s %8s", site_fmt(reg$station_number), fmt(bycmp$agg), fmt(bycmp$by), fmt(bycmp$shared),
+            fmt(bycmp$equal)),
+    sprintf("  all: %s read, %s by site, %s shared, %s equal.", fmt(sum(bycmp$agg)), fmt(sum(bycmp$by)),
+            fmt(sum(bycmp$shared)), fmt(sum(bycmp$equal))),
+    ""),
   "## Placement",
   sprintf("From %s (main-flow tree of %s rows when placed): %d of %d sites placed; by leg: %s.", basename(place_path),
           fmt(pl$tree_rows[1]), sum(pl$placed), nrow(pl),
@@ -274,9 +348,9 @@ lines <- c(
   sprintf("On the tree: %s.", paste(sprintf("%s %d", names(table(pl$tree_leg)), as.integer(table(pl$tree_leg))),
                                     collapse = ", ")),
   if (any(!pl$placed)) sprintf("  unplaced: %s (%s)", pl$station_number[!pl$placed], pl$reason[!pl$placed]),
-  sprintf("  %-12s %-8s %7s  %-30s %10s %11s %4s %-14s", "site", "leg", "dist_m", "stream", "blue_line",
+  sprintf("  %s %-8s %7s  %-30s %10s %11s %4s %-14s", site_fmt("site"), "leg", "dist_m", "stream", "blue_line",
           "measure_m", "wsg", "tree"),
-  sprintf("  %-12s %-8s %7s  %-30s %10s %11s %4s %-14s", pl$station_number, ifelse(is.na(pl$leg), "-", pl$leg),
+  sprintf("  %s %-8s %7s  %-30s %10s %11s %4s %-14s", site_fmt(pl$station_number), ifelse(is.na(pl$leg), "-", pl$leg),
           ifelse(is.na(pl$distance_m), "-", sprintf("%.1f", pl$distance_m)),
           substr(ifelse(is.na(pl$gnis_name), "(unnamed)", pl$gnis_name), 1, 30),
           ifelse(is.na(pl$blue_line_key), "-", pl$blue_line_key),
@@ -292,7 +366,7 @@ lines <- c(
   "Kept days; days read; dropped by stuck, hours, deployment and air (air with a holder flag); years with any day;",
   "complete growing seasons (a wet_temp_gsdd() value, which needs 1 March-30 November all but unbroken); seasons that",
   "need only their shoulders filled; and whether the kept days reach wet_temp_fill()'s min_days = 365.",
-  sprintf("  %-12s %-44s %3s %4s %6s %5s %5s %5s %5s %5s %6s %4s %4s %3s", "site", "name", "sub", "kept", "read",
+  sprintf("  %s %-44s %3s %4s %6s %5s %5s %5s %5s %5s %6s %4s %4s %3s", site_fmt("site"), "name", "sub", "kept", "read",
           "stuck", "hours", "deplo", "air", "air_f", "years", "full", "shld", "365"),
   site_rows,
   sprintf(paste("  all: %d sites, %d site-years, %d complete growing seasons at %d sites, %d needing only shoulders",

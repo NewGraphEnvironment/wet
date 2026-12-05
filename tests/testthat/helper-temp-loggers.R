@@ -49,12 +49,44 @@ logger_fixture <- function(readings, dir = withr::local_tempdir(.local_envir = p
   list(dir = dir, ext = ext, cache = cache, zip = zip, manifest = man, registry = reg)
 }
 
+# A logger series "tsu" at version "2" in the Upper Bulkley's layout (#251): one top-level file
+# holding every site ("", Date_time, Temperature_Celsius, Site), pinned with fetch = FALSE, a
+# registry with clock_offset 0, and a clock table. `readings` holds code, time (POSIXct, the stamp
+# as written) and t; `clock` the table's rows (code, from, to, clock).
+ubr_fixture <- function(readings, clock, dir = withr::local_tempdir(.local_envir = parent.frame())) {
+  ext <- file.path(dir, "extdata")
+  rec <- file.path(dir, "cache", "temp_loggers", "tsu", "2")
+  dir.create(ext, recursive = TRUE)
+  dir.create(rec, recursive = TRUE)
+  f <- file.path(rec, "all_sites.csv")
+  x <- data.frame(seq_len(nrow(readings)), format(readings$time, "%Y-%m-%d %H:%M:%S", tz = "UTC"),
+                  ifelse(is.na(readings$t), "NA", format(readings$t)), readings$code)
+  names(x) <- c("", "Date_time", "Temperature_Celsius", "Site")
+  utils::write.csv(x, f, row.names = FALSE)
+  man <- data.frame(file = "all_sites.csv", bytes = file.size(f), md5 = unname(tools::md5sum(f)),
+                    url = "https://example.test/dataset/x/download/all_sites.csv", fetch = FALSE)
+  utils::write.csv(man, file.path(ext, "tsu_2.csv"), row.names = FALSE, na = "")
+  codes <- sort(unique(readings$code), method = "radix")
+  reg <- data.frame(station_number = wet_logger_id("tsu", codes), code = codes, record = "2", member = "all_sites.csv",
+                    name = paste("Site", codes), lon = -126, lat = 54.4, elevation_m = 700, clock_offset = 0,
+                    day_offset = -8, subdrainage = "08E", nearest_hydat = "08EE003", nearest_eccc = "08EE003",
+                    eccc_km = 5, first_reading = "2020-01-01", last_reading = "2020-12-31", licence = "ODC PDDL",
+                    credit = "test", prior_record = NA, prior_code = NA, prior_member = NA)
+  utils::write.csv(reg, file.path(ext, "tsu_2_sites.csv"), row.names = FALSE, na = "")
+  k <- data.frame(station_number = wet_logger_id("tsu", clock$code), from = clock$from, to = clock$to,
+                  clock = clock$clock, file = "raw.csv", evidence = "test")
+  utils::write.csv(k, file.path(ext, "tsu_2_clock.csv"), row.names = FALSE, na = "")
+  list(dir = dir, ext = ext, cache = file.path(dir, "cache"), file = f, manifest = man, registry = reg, clock = k,
+       versions = c(tsu = "2"))
+}
+
 # Points wet's logger lookups at the fixture, and makes the network fail.
 local_logger_fixture <- function(fx, env = parent.frame()) {
+  versions <- if (is.null(fx$versions)) c(tst = "1") else fx$versions
   local_mocked_bindings(wet_logger_path = function(f) {
     p <- file.path(fx$ext, f)
     if (file.exists(p)) p else ""
-  }, wet_logger_versions = c(tst = "1"), wet_logger_cache = function() fx$cache, .env = env)
+  }, wet_logger_versions = versions, wet_logger_cache = function() fx$cache, .env = env)
   local_mocked_bindings(curl_download = function(...) stop("network"), curl_fetch_disk = function(...) stop("network"),
                         .package = "curl", .env = env)
 }

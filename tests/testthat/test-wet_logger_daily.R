@@ -123,6 +123,169 @@ test_that("the shipped Nechako manifests and registry pass their own checks", {
   expect_true(all(stats::na.omit(s$prior_member) %in% wet_logger_manifest("nhg", "6426024")$file))
 })
 
+# ---- the Upper Bulkley layout: one file for every site, a clock table (#251) ----------------
+
+ubr_readings <- function(code, start, n, t = 5, step = 60) {
+  data.frame(code = code, time = as.POSIXct(start, tz = "UTC") + (seq_len(n) - 1) * step * 60, t = rep_len(t, n))
+}
+
+test_that("a fetch = FALSE file may sit at any https URL; a fetched one must name its record", {
+  fx <- ubr_fixture(ubr_readings("site-a", "2020-07-01 00:00", 3),
+                    data.frame(code = "site-a", from = "2020-07-01 00:00:00", to = "2020-07-01 02:00:00", clock = "-8"))
+  local_logger_fixture(fx)
+  expect_equal(wet_logger_manifest("tsu", "2")$fetch, FALSE)
+  path <- file.path(fx$ext, "tsu_2.csv")
+  bad <- function(man) {
+    utils::write.csv(man, path, row.names = FALSE, na = "")
+    expect_error(wet_logger_manifest("tsu", "2"), "is not a list of files")
+  }
+  bad(transform(fx$manifest, fetch = TRUE))
+  bad(transform(fx$manifest, url = "http://example.test/all_sites.csv"))
+  bad(transform(fx$manifest, url = "ftp://example.test/all_sites.csv"))
+})
+
+test_that("a missing fetch = FALSE file is never requested and names its backup", {
+  fx <- ubr_fixture(ubr_readings("site-a", "2020-07-01 00:00", 3),
+                    data.frame(code = "site-a", from = "2020-07-01 00:00:00", to = "2020-07-01 02:00:00", clock = "-8"))
+  local_logger_fixture(fx)
+  unlink(fx$file)
+  expect_error(wet_logger_daily("TSU_SITEA"), class = "wet_logger_unavailable")
+  expect_error(wet_logger_daily("TSU_SITEA"), "s3://fresh-bc/temp_loggers/tsu/2/")
+})
+
+test_that("an id drops the characters of a code outside 0-9A-Z, before upper-casing", {
+  expect_equal(wet_logger_id("ubr", c("buck-cr-above-bessemer", "01FW007", "a b_c.1")),
+               c("UBR_BUCKCRABOVEBESSEMER", "UBR_01FW007", "UBR_ABC1"))
+  # toupper() maps the dotless i and the Kelvin sign to ASCII letters; they are dropped first
+  expect_equal(wet_logger_id("ubr", "aıbK"), "UBR_AB")
+  fx <- ubr_fixture(ubr_readings("site-a", "2020-07-01 00:00", 3),
+                    data.frame(code = "site-a", from = "2020-07-01 00:00:00", to = "2020-07-01 02:00:00", clock = "-8"))
+  local_logger_fixture(fx)
+  expect_equal(wet_logger_sites("tsu")$station_number, "TSU_SITEA")
+  utils::write.csv(transform(fx$registry, station_number = "TSU_SITE-A"), file.path(fx$ext, "tsu_2_sites.csv"),
+                   row.names = FALSE, na = "")
+  expect_error(wet_logger_sites("tsu"), "does not hold one row per site")
+})
+
+test_that("the aggregated format is read by its header, every site in one file", {
+  f <- withr::local_tempfile(fileext = ".csv")
+  head <- "\"\",\"Date_time\",\"Temperature_Celsius\",\"Site\""
+  writeLines(c(head, "\"1\",\"2020-07-01 00:00:00\",5.5,\"a\"", "\"2\",\"2020-07-01 00:00:00\",NA,\"b\""), f)
+  r <- wet_logger_read(f)
+  expect_equal(r$site, c("a", "b"))
+  expect_equal(r$t, c(5.5, NA))
+  expect_true(all(r$pass))
+  expect_true(all(is.na(r$flag)))
+  writeLines(c(head, "\"1\",\"2020-07-01 00:00\",5.5,\"a\""), f)
+  expect_error(wet_logger_read(f), "not YYYY-MM-DD HH:MM:SS")
+  writeLines(c(head, "\"1\",\"2020-07-01 00:00:00\",5.5,\"a\"", "\"2\",\"2020-07-01 00:00:00\",6,\"a\""), f)
+  expect_error(wet_logger_read(f), "two readings at .* for a")
+  writeLines(c(head, "\"1\",\"2020-07-01 00:00:00\",5.5,\"\""), f)
+  expect_error(wet_logger_read(f), "no site code")
+  writeLines(c("\"\",\"Site\",\"Temperature_Celsius\",\"Date_time\"", "\"1\",\"a\",5.5,\"2020-07-01 00:00:00\""), f)
+  expect_error(wet_logger_read(f), "not a logger file in a format wet reads")
+})
+
+test_that("Pacific daylight time follows the 2007 rule, and agrees with the time zone database", {
+  s <- as.POSIXct(c("2020-03-08 01:59:00", "2020-03-08 02:00:00", "2020-03-08 02:59:00", "2020-03-08 03:00:00",
+                    "2020-11-01 00:59:00", "2020-11-01 01:00:00", "2020-11-01 01:59:00", "2020-11-01 02:00:00"),
+                  tz = "UTC")
+  expect_equal(wet_logger_pacific(s), c("std", "skipped", "skipped", "dst", "dst", "repeated", "repeated", "std"))
+  expect_error(wet_logger_pacific(as.POSIXct("2006-07-01", tz = "UTC")), "outside 2007-2025")
+  expect_error(wet_logger_pacific(as.POSIXct("2026-07-01", tz = "UTC")), "outside 2007-2025")
+  # every hour of 2016-2025 that a wall clock showed once, against the tz database (as of these years)
+  h <- seq(as.POSIXct("2016-01-01", tz = "UTC"), as.POSIXct("2025-12-31 23:00", tz = "UTC"), by = 3600)
+  p <- wet_logger_pacific(h)
+  once <- p %in% c("dst", "std")
+  db <- as.numeric(format(as.POSIXct(format(h[once], "%Y-%m-%d %H:%M:%S"), tz = "America/Vancouver"), "%z")) / 100
+  expect_equal(ifelse(p[once] == "dst", -7, -8), db)
+})
+
+test_that("a clock table is held to its shape", {
+  k <- data.frame(code = c("site-a", "site-a"), from = c("2020-07-01 00:00:00", "2020-07-02 00:00:00"),
+                  to = c("2020-07-01 23:00:00", "2020-07-03 00:00:00"), clock = c("-8", "local"))
+  fx <- ubr_fixture(ubr_readings("site-a", "2020-07-01 00:00", 3), k)
+  local_logger_fixture(fx)
+  expect_equal(nrow(wet_logger_clock_table("tsu", "2", "TSU_SITEA")), 2L)
+  path <- file.path(fx$ext, "tsu_2_clock.csv")
+  bad <- function(x, why) {
+    utils::write.csv(x, path, row.names = FALSE, na = "")
+    expect_error(wet_logger_clock_table("tsu", "2", "TSU_SITEA"), why)
+  }
+  bad(transform(fx$clock, to = c("2020-07-02 00:00:00", fx$clock$to[2])), "overlapping rows")
+  bad(transform(fx$clock, clock = c("-8", "PDT")), "not \"local\" or an offset")
+  bad(transform(fx$clock, from = c("2020-07-01 00:00", fx$clock$from[2])), "not YYYY-MM-DD HH:MM:SS")
+  bad(transform(fx$clock, from = c("2020-07-02 00:00:00", fx$clock$from[2])), "`from` after `to`")
+  bad(transform(fx$clock, station_number = c("TSU_OTHER", "TSU_SITEA")), "names a site its registry does not hold")
+  bad(fx$clock[, -6], "does not have the columns")
+  expect_null(wet_logger_clock_table("tsu", "3"))
+})
+
+test_that("the clock table puts each reading in UTC, and drops what it cannot place", {
+  k <- data.frame(station_number = "TSU_SITEA", from = c("2020-01-01 00:00:00", "2020-06-01 00:00:00", "2020-10-31 00:00:00"),
+                  to = c("2020-01-01 23:00:00", "2020-06-01 23:00:00", "2020-11-01 23:00:00"), clock = c("-8", "-7", "local"))
+  k$from_t <- as.POSIXct(k$from, tz = "UTC")
+  k$to_t <- as.POSIXct(k$to, tz = "UTC")
+  stamp <- c("2020-01-01 10:00:00", "2020-06-01 10:00:00", "2020-10-31 10:00:00", "2020-11-01 01:00:00",
+             "2020-11-01 03:00:00", "2020-05-01 10:00:00")
+  r <- data.frame(site = "a", time = as.POSIXct(stamp, tz = "UTC"), t = 1:6, flag = NA, pass = TRUE)
+  out <- wet_logger_clock(r, k, c(a = "TSU_SITEA"))
+  expect_equal(out$t, c(1, 2, 3, 5))  # the repeated 01:00 and a stamp in no row are dropped
+  expect_equal(format(out$time, "%Y-%m-%d %H:%M", tz = "UTC"),
+               c("2020-01-01 18:00", "2020-06-01 17:00", "2020-10-31 17:00", "2020-11-01 11:00"))
+})
+
+test_that("sites sharing one file are read once and each put on its own clock", {
+  rd <- rbind(ubr_readings("site-a", "2020-07-01 00:00", 24 * 6, t = 10), ubr_readings("site-b", "2020-07-01 00:00", 24 * 6, t = 12))
+  k <- data.frame(code = c("site-a", "site-b"), from = "2020-07-01 00:00:00", to = "2020-07-06 23:00:00", clock = c("-8", "-7"))
+  fx <- ubr_fixture(rd, k)
+  local_logger_fixture(fx)
+  reads <- 0L
+  real <- wet_logger_read
+  local_mocked_bindings(wet_logger_read = function(path) {
+    reads <<- reads + 1L
+    real(path)
+  })
+  d <- wet_logger_daily(c("TSU_SITEA", "TSU_SITEB"))
+  expect_equal(reads, 1L)
+  expect_setequal(unique(d$station_number), c("TSU_SITEA", "TSU_SITEB"))
+  expect_true(all(d$t_mean_c[d$station_number == "TSU_SITEA"] == 10))
+  expect_true(all(d$t_mean_c[d$station_number == "TSU_SITEB"] == 12))
+  expect_equal(unique(d$source), "tsu")
+  # site-b's stamps are an hour ahead of standard time, so its first reading falls on 30 June
+  # (local standard), whose day is the deployment end it loses, and it keeps 1 July whole
+  a <- d$date[d$station_number == "TSU_SITEA"]
+  b <- d$date[d$station_number == "TSU_SITEB"]
+  expect_equal(setdiff(b, a), as.Date("2020-07-01"))
+  expect_equal(setdiff(a, b), as.Date(character()))
+})
+
+test_that("the shipped Upper Bulkley manifest, registry and clock table pass their own checks", {
+  man <- wet_logger_manifest("ubr", "20261204")
+  top <- man[!grepl("/", man$file, fixed = TRUE), ]
+  expect_true(all(top$fetch == FALSE))
+  expect_true(all(grepl("^https://data[.]skeenasalmon[.]info/dataset/", top$url)))
+  s <- wet_logger_sites("ubr")
+  expect_true(all(s$member %in% top$file))
+  expect_true(all(s$clock_offset == 0))
+  expect_identical(s$station_number, wet_logger_id("ubr", s$code))
+  expect_false(any(grepl(wet_hydat_number, s$station_number)))
+  k <- wet_logger_clock_table("ubr", "20261204", s$station_number)
+  expect_true(all(k$clock %in% c("local", "-7", "-8")))
+  expect_true(all(unlist(strsplit(k$file, " | ", fixed = TRUE)) %in%
+                    sub("^[^/]+/", "", man$file[grepl("/", man$file, fixed = TRUE)])))
+  expect_false(anyDuplicated(wet_logger_registry()$station_number) > 0)
+})
+
+test_that("a live Upper Bulkley site is read through wet_temp_daily()", {
+  f <- file.path(wet_logger_cache(), "temp_loggers", "ubr", "20261204", "ubr_water_temp_all_sites_2017-2025.csv")
+  skip_if_not(file.exists(f), "the Upper Bulkley files are not in this machine's cache")
+  d <- wet_temp_daily("UBR_FOXYCR", sources = "ubr")
+  expect_gt(nrow(d), 1000)
+  expect_equal(unique(d$source), "ubr")
+  expect_true(all(d$n_hours >= 20))
+})
+
 # ---- readings to days (#235) ----------------------------------------------------------------
 
 # 15-minute readings from local standard midnight of `day` (UTC-8) for `days` days: `base`

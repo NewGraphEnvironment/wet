@@ -44,9 +44,33 @@
 # The first line printed is `FETCH run: <n> resources listed`, the last
 # `FETCH done: <n> files in <dir>`.
 #
-# With no argument the script pins from the cache and requests nothing. When
-# this file is sys.source()d (tests/testthat/test-temp_loggers_ubr.R), only the
-# functions are defined.
+# With no argument the script pins from the cache and requests nothing from the
+# catalogue (it reads the ECCC water temperature archive's station list from its
+# public bucket, as the Nechako pin does). In order:
+#   1. Every file the fetch logged with status 200 is held to its logged bytes
+#      and md5.
+#   2. The clock table, ubr_<version>_clock.csv (decision 12 of #269, as
+#      corrected in the build): each current raw export (the raw zip's site
+#      folders, not "Older Versions") gets a clock from its own stamps first
+#      (skipped and repeated hours at the clock changes mean Pacific local time;
+#      a change spanned with neither, the fixed offset it states), from its
+#      stated zone second, and from readings equal to an overlapping settled
+#      file's third; each reading of the aggregated hourly file then takes the
+#      clock of the raw file that covers its stamp (where covering files' clocks
+#      disagree, of the one holding its value), and runs of one clock become rows.
+#      A reading with no settled clock is in no row, and wet drops it.
+#   3. The manifest ubr_<version>.csv (every file fetch = FALSE, its URL as
+#      fetched; the raw members the clock was read from; the by-site hourly
+#      files scripts/temp_loggers.R compares with the aggregated one) and the registry
+#      ubr_<version>_sites.csv (the Nechako registry's columns; clock_offset 0,
+#      since the clock table puts readings in UTC), refusing an id shaped like a
+#      HYDAT number or held by the ECCC archive.
+#   4. With WET_BACKUP=1, the files are backed up to
+#      s3://fresh-bc/temp_loggers/ubr/<version>/, each object held to its size
+#      and md5.
+# The first line printed is `PIN run: <n> files of <version> held to the fetch
+# log`. When this file is sys.source()d (tests/testthat/test-temp_loggers_ubr.R),
+# only the functions are defined.
 
 ubr_host <- "https://data.skeenasalmon.info"
 ubr_dataset <- "upper-bulkley-water-temperature-monitoring-data"
@@ -514,6 +538,481 @@ ubr_fetched <- function(root = ubr_cache_root()) {
   file.path(root, d)
 }
 
+# ---- the pin: the holder's raw files and the clock table ------------------------------------
+#
+# The pin reads the cache only. The series is read from the holder's aggregated hourly file,
+# whose stamps keep each raw file's wall clock as written; the raw files (the zip of the
+# programme's original logger exports) say which clock each run of stamps is on. Decision 12 of
+# #269 and its correction, findings in research/station_water_temperature.md.
+
+# Files of the raw zip the clock is built from: the current exports of each site folder
+# ("<Key>-<alias>/"), not the holder's "Older Versions", the operating system's own files,
+# Excel lock files, or anything but CSV and XLSX.
+ubr_raw_members <- function(names) {
+  keep <- grepl("[.](csv|xlsx)$", names, ignore.case = TRUE) &
+    !grepl("(^|/)(__MACOSX|Older Versions)(/|$)", names) & !grepl("(^|/)[~.][^/]*$", names)
+  names[keep]
+}
+
+ubr_num <- function(v) suppressWarnings(as.numeric(v))
+
+# Stamps written as text, in the file's dominant format (the one that parses the most of them);
+# rows a spreadsheet turned into dates with day and month swapped (days 1 to 12: YYYY-DD-MM H:MM)
+# are read back; rows in any other format are NA. NA throughout when no format reads half.
+ubr_text_time <- function(s) {
+  s <- gsub("[\u00a0[:space:]]+", " ", trimws(s))
+  s <- sub("([0-9])(AM|PM)$", "\\1 \\2", s)
+  fm <- c("%y-%m-%d %I:%M:%S %p", "%y-%m-%d %H:%M:%S", "%m/%d/%y %I:%M:%S %p", "%m/%d/%y %H:%M:%S",
+          "%d-%m-%Y %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%m/%d/%Y %H:%M", "%m-%d-%Y %H:%M:%S")
+  filled <- !is.na(s) & nzchar(s)
+  tt <- lapply(fm, function(f) as.POSIXct(s, format = f, tz = "UTC"))
+  n <- vapply(tt, function(t) sum(!is.na(t[filled])), 0)
+  if (!sum(filled) || max(n) < 0.5 * sum(filled)) return(as.POSIXct(rep(NA_real_, length(s)), tz = "UTC"))
+  out <- tt[[which.max(n)]]
+  sw <- is.na(out) & filled & grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{1,2}:[0-9]{2}$", s)
+  out[sw] <- as.POSIXct(s[sw], format = "%Y-%d-%m %H:%M", tz = "UTC")
+  out
+}
+
+ubr_serial_time <- function(v) as.POSIXct(round(ubr_num(v) * 86400), origin = "1899-12-30", tz = "UTC")
+
+# The zone a file states, from its header text: list(kind, clock), kind "gmt" (HOBOware's
+# "Date Time, GMT-07:00": the offset when the file was exported, not necessarily the clock),
+# "pst" (HOBOconnect's "(PST)"), "local" (HOBOconnect's "(PST/PDT)" or "(PDT)"), "wsc" (a Water
+# Survey export: Pacific standard time) or "none"; clock the offset it names ("-7"), "local" or NA.
+ubr_zone <- function(txt, wsc = FALSE) {
+  txt <- paste(txt[!is.na(txt)], collapse = " ")
+  g <- regmatches(txt, regexpr("GMT[-+][0-9]{2}:[0-9]{2}", txt))
+  if (length(g)) return(list(kind = "gmt", clock = as.character(as.integer(substr(g, 4, 6)))))
+  if (grepl("\\((PST/PDT|PDT)\\)", txt)) return(list(kind = "local", clock = "local"))
+  if (grepl("\\(PST\\)", txt)) return(list(kind = "pst", clock = "-8"))
+  if (wsc) return(list(kind = "wsc", clock = "-8"))
+  list(kind = "none", clock = NA_character_)
+}
+
+# One raw file: list(file, site, kind, stated, time, t), `time` every parsed stamp as written (UTC
+# digits), `t` its reading (NA kept, since the clock is read from the stamps). The header row is
+# the first with a cell starting "Date"; a Water Survey export (08EE or WSC in its first rows or
+# sheet name) may have none, its stamps then in the first column. Stops on a file with neither.
+ubr_raw_read <- function(path, member = basename(path)) {
+  if (grepl("[.]csv$", path, ignore.case = TRUE)) {
+    x <- utils::read.csv(path, header = FALSE, colClasses = "character", check.names = FALSE, fill = TRUE,
+                         encoding = "UTF-8", col.names = paste0("V", 1:60), na.strings = character())
+    sheets <- character()
+  } else {
+    sheets <- readxl::excel_sheets(path)
+    x <- as.data.frame(suppressMessages(readxl::read_excel(path, sheet = 1, col_names = FALSE, col_types = "text")))
+  }
+  x[] <- lapply(x, function(v) trimws(sub("^\ufeff", "", v)))
+  wsc <- any(grepl("08EE|WSC", c(unlist(x[seq_len(min(2L, nrow(x))), ]), sheets)))
+  hi <- which(apply(x, 1, function(r) any(grepl("^Date", r))))[1]
+  if (is.na(hi)) {
+    if (!wsc) stop(member, ": no date header", call. = FALSE)
+    hi <- 0L
+  }
+  body <- x[(hi + 1):nrow(x), , drop = FALSE]
+  dc <- if (hi > 0) which(grepl("^Date", unlist(x[hi, ])))[1] else 1L
+  dv <- body[[dc]]
+  dv[is.na(dv)] <- ""
+  serial <- mean(grepl("^[0-9]+([.][0-9]+)?$", dv[nzchar(dv)])) > 0.95
+  tt <- if (serial) ubr_serial_time(dv) else ubr_text_time(dv)
+  v <- ubr_num(body[[dc + 1L]])
+  side <- if (length(sheets) > 1L) {
+    unlist(lapply(sheets[-1], function(sh) {
+      unlist(suppressMessages(readxl::read_excel(path, sheet = sh, col_names = FALSE, n_max = 3, col_types = "text")))
+    }))
+  }
+  z <- ubr_zone(c(unlist(x[seq_len(max(1L, hi)), ]), side), wsc)
+  ok <- !is.na(tt)
+  list(file = member, site = NA_character_, kind = z$kind, stated = z$clock, time = tt[ok], t = v[ok])
+}
+
+# The second Sunday of March and first Sunday of November, as days since 1970.
+ubr_change_days <- function(y) {
+  sunday <- function(m, k) {
+    first <- as.Date(sprintf("%d-%02d-01", y, m))
+    first + (7L - as.integer(format(first, "%u"))) %% 7L + 7L * (k - 1L)
+  }
+  list(spring = as.numeric(sunday(3L, 2L)), autumn = as.numeric(sunday(11L, 1L)))
+}
+
+# What a file's stamps do at the clock changes they span (a change day with stamps in at least
+# 20 distinct hours): c(spanned, skips, repeats). A skip is a spring day with stamps at 01:00 and
+# 03:00 and none at 02:00; a repeat an autumn day with more stamps at 01:00 than at 03:00.
+ubr_changes <- function(time) {
+  out <- c(spanned = 0, skips = 0, repeats = 0)
+  if (!length(time)) return(out)
+  d <- as.numeric(time) %/% 86400
+  h <- (as.numeric(time) %% 86400) %/% 3600
+  for (y in sort(unique(as.integer(format(time, "%Y", tz = "UTC"))))) {
+    cd <- ubr_change_days(y)
+    for (w in c("spring", "autumn")) {
+      i <- d == cd[[w]]
+      if (length(unique(h[i])) < 20L) next
+      out["spanned"] <- out["spanned"] + 1
+      if (w == "spring" && any(h[i] == 1) && any(h[i] == 3) && !any(h[i] == 2)) out["skips"] <- out["skips"] + 1
+      if (w == "autumn" && sum(h[i] == 1) > sum(h[i] == 3)) out["repeats"] <- out["repeats"] + 1
+    }
+  }
+  out
+}
+
+# Pacific local offset of wall-clock stamps by the 2007 rule (-7 or -8; NA in the skipped and
+# repeated hours), as wet:::wet_logger_pacific() reads them.
+ubr_local_offset <- function(time) {
+  y <- as.integer(format(time, "%Y", tz = "UTC"))
+  s <- as.numeric(time)
+  off <- rep(-8, length(s))
+  for (yy in unique(y)) {
+    cd <- ubr_change_days(yy)
+    i <- y == yy
+    sp <- cd$spring * 86400
+    au <- cd$autumn * 86400
+    off[i & s >= sp + 3 * 3600 & s < au + 3600] <- -7
+    off[i & ((s >= sp + 2 * 3600 & s < sp + 3 * 3600) | (s >= au + 3600 & s < au + 2 * 3600))] <- NA
+  }
+  off
+}
+
+# Stamps as written to UTC seconds under a clock ("local" or an offset); NA where a local stamp
+# was skipped or repeated.
+ubr_to_utc <- function(time, clock) {
+  stopifnot(length(clock) == 1L, !is.na(clock))
+  # by value: a clock taken from a named vector keeps its name, which identical() would see
+  off <- if (clock[[1]] == "local") ubr_local_offset(time) else rep(as.numeric(clock[[1]]), length(time))
+  as.numeric(time) - off * 3600
+}
+
+# A file's clock from its own stamps and its stated zone, rules 1 to 3 (decision 12 as corrected):
+# list(clock, evidence), clock NA where these rules leave it open.
+ubr_file_clock <- function(f) {
+  ch <- ubr_changes(f$time)
+  tag <- sprintf("%d clock changes spanned, %d skipped, %d repeated", ch[["spanned"]], ch[["skips"]], ch[["repeats"]])
+  if (ch[["skips"]] + ch[["repeats"]] > 0) return(list(clock = "local", evidence = paste0("stamps: ", tag)))
+  if (ch[["spanned"]] > 0) {
+    if (f$kind %in% c("gmt", "pst", "wsc")) {
+      return(list(clock = f$stated, evidence = paste0("stamps: ", tag, "; stated ", f$kind, " ", f$stated)))
+    }
+    return(list(clock = NA_character_, evidence = paste0("stamps: ", tag, "; no fixed offset stated")))
+  }
+  if (f$kind == "local") return(list(clock = "local", evidence = "stated local time; no clock change spanned"))
+  if (f$kind %in% c("pst", "wsc")) return(list(clock = "-8", evidence = paste("stated", f$kind, "-8; no clock change spanned")))
+  if (f$kind == "gmt") {
+    lo <- unique(stats::na.omit(ubr_local_offset(f$time)))
+    if (length(lo) == 1L && lo == as.numeric(f$stated)) {
+      return(list(clock = f$stated, evidence = paste("stated gmt", f$stated, "equals Pacific time over the file")))
+    }
+  }
+  list(clock = NA_character_, evidence = "no clock change spanned; no zone that settles it")
+}
+
+# Rule 4: an open file takes the clock under which its readings equal an overlapping settled
+# file's at the same instant (to the minute, within 0.0015 degC): the candidate with the most
+# equal readings, if at least `min_equal` and at least three times every candidate that puts the
+# file's stamps at other instants. Candidates: -7, -8 and local, or only the fixed ones where the
+# file spans a clock change without skipping or repeating. list(clock, evidence).
+ubr_neighbour_clock <- function(f, settled, min_equal = 24) {
+  ch <- ubr_changes(f$time)
+  cand <- if (ch[["spanned"]] > 0) c("-7", "-8") else c("-7", "-8", "local")
+  eq <- stats::setNames(numeric(length(cand)), cand)
+  over <- eq
+  for (g in settled) {
+    gu <- round(ubr_to_utc(g$time, g$clock) / 60)
+    for (c in cand) {
+      u <- round(ubr_to_utc(f$time, c) / 60)
+      m <- match(u, gu)
+      ok <- !is.na(m) & !is.na(f$t) & !is.na(g$t[m])
+      over[c] <- over[c] + sum(ok)
+      eq[c] <- eq[c] + sum(abs(f$t[ok] - g$t[m[ok]]) < 0.0015)
+    }
+  }
+  best <- names(eq)[which.max(eq)]
+  same <- vapply(cand, function(c) isTRUE(all.equal(ubr_to_utc(f$time, c), ubr_to_utc(f$time, best))), TRUE)
+  rival <- if (any(!same)) max(eq[!same]) else 0
+  tag <- paste(sprintf("%s %d of %d", cand, eq, over), collapse = ", ")
+  if (eq[best] >= min_equal && eq[best] >= 3 * rival) {
+    best <- cand[same][1]  # a fixed offset before local where both read the same
+    return(list(clock = best, evidence = paste0("readings equal an overlapping file's: ", tag)))
+  }
+  list(clock = NA_character_, evidence = paste0("not settled by overlapping files: ", tag))
+}
+
+# The clock of every raw file of one site: rules 1 to 3, then rule 4 against the files they
+# settled. Returns the files with $clock and $evidence set.
+ubr_site_clocks <- function(files) {
+  for (i in seq_along(files)) files[[i]][c("clock", "evidence")] <- ubr_file_clock(files[[i]])
+  open <- which(vapply(files, function(f) is.na(f$clock), TRUE))
+  settled <- files[!is.na(vapply(files, function(f) f$clock, ""))]
+  for (i in open) {
+    f <- files[[i]]
+    lim <- range(as.numeric(f$time)) + c(-1, 1) * 86400
+    nb <- Filter(function(g) length(g$time) && max(as.numeric(g$time)) >= lim[1] && min(as.numeric(g$time)) <= lim[2],
+                 settled)
+    files[[i]][c("clock", "evidence")] <- if (length(nb)) {
+      ubr_neighbour_clock(f, nb)
+    } else {
+      list(clock = NA_character_, evidence = paste(f$evidence, "; no overlapping settled file"))
+    }
+  }
+  files
+}
+
+# Each of one site's aggregated readings (`a`: time as written, t) given the clock of the raw
+# file it came from: the files whose stamps reach within an hour of it; where those files'
+# clocks put it at different instants, or one of them has no clock, only the files holding its
+# value within that hour. It gets no clock where those still disagree, where one of them has no
+# clock, where no file covers it, or where its file is local and the stamp skipped or repeated.
+# data.frame(time, clock, file), one row per reading.
+ubr_assign <- function(a, files) {
+  n <- nrow(a)
+  s <- as.numeric(a$time)
+  fc <- vapply(files, function(f) if (is.na(f$clock)) NA_character_ else f$clock, "", USE.NAMES = FALSE)
+  fn <- vapply(files, function(f) f$file, "", USE.NAMES = FALSE)
+  use <- which(vapply(files, function(f) length(f$time) > 0, TRUE))
+  clock <- rep(NA_character_, n)
+  file <- rep(NA_character_, n)
+  if (!length(use)) return(data.frame(time = a$time, clock = clock, file = file))
+  cov <- matrix(vapply(use, function(k) {
+    r <- range(as.numeric(files[[k]]$time))
+    s >= r[1] - 3600 & s <= r[2] + 3600
+  }, logical(n)), nrow = n)
+  inst <- matrix(vapply(use, function(k) {
+    if (is.na(fc[k])) rep(NA_real_, n) else ubr_to_utc(a$time, fc[k])
+  }, numeric(n)), nrow = n)
+  open <- is.na(fc[use])
+  holds <- function(k, i) {
+    f <- files[[k]]
+    w <- abs(as.numeric(f$time) - s[i]) < 3600
+    any(abs(f$t[w] - a$t[i]) < 0.0015, na.rm = TRUE)
+  }
+  nc <- rowSums(cov)
+  one <- which(nc == 1L)
+  k1 <- max.col(cov[one, , drop = FALSE], ties.method = "first")
+  ok <- !is.na(inst[cbind(one, k1)])  # an open file's reading, or a local stamp skipped or repeated
+  clock[one[ok]] <- fc[use[k1[ok]]]
+  file[one[ok]] <- fn[use[k1[ok]]]
+  for (i in which(nc > 1L)) {
+    j <- which(cov[i, ])
+    if (any(open[j]) || length(unique(inst[i, j])) > 1L) {
+      # the files that hold this reading's value decide; an open one among them leaves it unknown
+      j <- j[vapply(use[j], holds, TRUE, i = i)]
+      if (!length(j) || any(open[j])) next
+    }
+    u <- inst[i, j]
+    if (anyNA(u) || length(unique(u)) > 1L) next
+    clock[i] <- fc[use[j[1]]]
+    file[i] <- paste(sort(unique(fn[use[j]]), method = "radix"), collapse = " | ")
+  }
+  data.frame(time = a$time, clock = clock, file = file)
+}
+
+# The clock table's rows for one site: runs of consecutive readings sharing a clock and files.
+ubr_clock_rows <- function(station, asg, evidence) {
+  asg <- asg[!is.na(asg$clock), ]
+  if (!nrow(asg)) return(NULL)
+  asg <- asg[order(asg$time, method = "radix"), ]
+  key <- paste(asg$clock, asg$file)
+  run <- cumsum(c(TRUE, key[-1] != key[-length(key)]))
+  first <- !duplicated(run)
+  last <- !duplicated(run, fromLast = TRUE)
+  data.frame(station_number = station, from = format(asg$time[first], "%Y-%m-%d %H:%M:%S", tz = "UTC"),
+             to = format(asg$time[last], "%Y-%m-%d %H:%M:%S", tz = "UTC"), clock = asg$clock[first],
+             file = asg$file[first], evidence = unname(evidence[sub(" [|] .*$", "", asg$file[first])]))
+}
+
+ubr_aggregated <- "ubr_water_temp_all_sites_2017-2025.csv"
+ubr_raw_zip <- "ubr-water-temp-raw-data-files-2016-2025.zip"
+ubr_bysite_zip <- "hourly-water-temp.-data-by-site-2016-2025.zip"
+ubr_sites_file <- "ubr_watertemp_monitoring_sites_march2025.xlsx"
+ubr_hydat_release <- "20260717"
+
+# The resources the fetch logged (status 200, not the fetch's own files): data.frame(file, bytes,
+# md5, url), each cached file held to its logged bytes and md5.
+ubr_logged_files <- function(dir) {
+  log <- utils::read.delim(file.path(dir, "fetch_log.tsv"), colClasses = "character", na.strings = "",
+                           quote = "", comment.char = "")
+  stopifnot(identical(names(log), ubr_log_cols))
+  log <- log[log$status == "200", ]
+  log$file <- utils::URLdecode(basename(sub("[?#].*$", "", log$effective_url)))
+  log <- log[!log$file %in% c(ubr_own_files, "package_show"), ]
+  stopifnot(nrow(log) > 0L, !anyDuplicated(log$file))
+  out <- data.frame(file = log$file, bytes = as.numeric(log$bytes), md5 = log$md5, url = log$effective_url)
+  for (i in seq_len(nrow(out))) wet:::wet_bcenv_check(file.path(dir, out$file[i]), out$bytes[i], out$md5[i])
+  out[order(out$file, method = "radix"), ]
+}
+
+# The pin: manifest, clock table and registry under inst/extdata/temp_loggers/, from the cache.
+ubr_pin <- function(out_dir = file.path("inst", "extdata", "temp_loggers")) {
+  dir <- ubr_fetched()
+  version <- basename(dir)
+  files <- ubr_logged_files(dir)
+  message("PIN run: ", nrow(files), " files of ", version, " held to the fetch log")
+  listing <- jsonlite::fromJSON(file.path(dir, "package_show.json"))$result
+  licence <- listing$license_title
+  credit <- sprintf(paste("%s %s. %s; Skeena Salmon Data Catalogue (%s), read %s,",
+                          "%s/dataset/%s"), listing$author, listing$title, listing$organization$title, licence,
+                    format(as.Date(version, "%Y%m%d")), ubr_host, ubr_dataset)
+
+  # the raw files the clock is built from
+  ex <- tempfile("ubr_")
+  on.exit(unlink(ex, recursive = TRUE), add = TRUE)
+  inner <- ubr_raw_members(utils::unzip(file.path(dir, ubr_raw_zip), list = TRUE)$Name)
+  utils::unzip(file.path(dir, ubr_raw_zip), files = inner, exdir = ex)
+  folder <- sub("/.*$", "", inner)
+  stopifnot(grepl("^[0-9]+-[a-z0-9-]+$", folder), grepl("^[^/]+/[^/]+$", inner))
+  raw_site <- sub("^[0-9]+-", "", folder)
+
+  # the series as read, and the sites
+  agg <- wet:::wet_logger_read(file.path(dir, ubr_aggregated))
+  sl <- as.data.frame(readxl::read_excel(file.path(dir, ubr_sites_file)))
+  stopifnot(all(c("STATION_NA", "Alias", "LATITUDE", "LONGITUDE", "Elev_m") %in% names(sl)))
+  codes <- sort(unique(agg$site), method = "radix")
+  if (!setequal(codes, sl$Alias) || !setequal(unique(raw_site), codes)) {
+    stop("the aggregated file's sites, the site list's aliases and the raw folders differ", call. = FALSE)
+  }
+  ids <- stats::setNames(wet_logger_id(ubr_series, codes), codes)
+  if (anyDuplicated(ids)) stop("two site codes give one id: ", paste(ids[duplicated(ids)], collapse = ", "), call. = FALSE)
+
+  # the clock, site by site
+  rows <- list()
+  read <- list()
+  evid <- list()
+  skipped <- character()
+  for (k in codes) {
+    fs <- list()
+    for (m in inner[raw_site == k]) {
+      f <- tryCatch(ubr_raw_read(file.path(ex, m), m), error = function(e) conditionMessage(e))
+      if (is.character(f)) {
+        skipped <- c(skipped, f)
+        next
+      }
+      f$site <- k
+      fs[[m]] <- f
+    }
+    fs <- ubr_site_clocks(fs)
+    read[[k]] <- fs
+    ev <- vapply(fs, function(f) f$evidence, "")
+    names(ev) <- vapply(fs, function(f) f$file, "")
+    evid[[k]] <- ev
+    a <- agg[agg$site == k & !is.na(agg$t), ]
+    rows[[k]] <- ubr_clock_rows(ids[[k]], ubr_assign(a, fs), ev)
+  }
+  clock <- do.call(rbind, unname(rows))
+  clock <- clock[order(clock$station_number, clock$from, method = "radix"), ]
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+
+  # the manifest: the holder's files, then the raw members the clock was read from and the by-site
+  # hourly files the report compares with the aggregated file
+  by <- utils::unzip(file.path(dir, ubr_bysite_zip), list = TRUE)$Name
+  by <- by[grepl("^[a-z0-9-]+_[0-9]{4}-[0-9]{4}[.]csv$", by)]
+  if (!setequal(sub("_[0-9]{4}-[0-9]{4}[.]csv$", "", by), codes)) {
+    stop("the by-site hourly files are not one per site", call. = FALSE)
+  }
+  bex <- file.path(ex, "bysite")
+  utils::unzip(file.path(dir, ubr_bysite_zip), files = by, exdir = bex)
+  mem <- rbind(
+    data.frame(file = paste0(ubr_raw_zip, "/", inner), bytes = file.size(file.path(ex, inner)),
+               md5 = unname(tools::md5sum(file.path(ex, inner))), url = NA_character_, fetch = NA),
+    data.frame(file = paste0(ubr_bysite_zip, "/", by), bytes = file.size(file.path(bex, by)),
+               md5 = unname(tools::md5sum(file.path(bex, by))), url = NA_character_, fetch = NA))
+  man <- rbind(data.frame(file = files$file, bytes = files$bytes, md5 = files$md5, url = files$url, fetch = FALSE), mem)
+  man <- man[order(man$file, method = "radix"), ]
+  man_path <- file.path(out_dir, sprintf("%s_%s.csv", ubr_series, version))
+  utils::write.csv(man, man_path, row.names = FALSE, na = "", fileEncoding = "UTF-8")
+  clock_path <- file.path(out_dir, sprintf("%s_%s_clock.csv", ubr_series, version))
+  utils::write.csv(clock, clock_path, row.names = FALSE, na = "", fileEncoding = "UTF-8")
+
+  # the registry
+  s <- data.frame(code = codes, station_number = unname(ids))
+  i <- match(codes, sl$Alias)
+  s$name <- sl$STATION_NA[i]
+  s$lon <- as.numeric(sl$LONGITUDE[i])
+  s$lat <- as.numeric(sl$LATITUDE[i])
+  s$elevation_m <- as.numeric(sl$Elev_m[i])
+  stopifnot(!anyNA(s[c("name", "lon", "lat", "elevation_m")]))
+  k <- wet:::wet_logger_clock_table(ubr_series, version, s$station_number)
+  utc <- wet:::wet_logger_clock(agg[!is.na(agg$t), ], k, ids)
+  span <- lapply(codes, function(cd) as.Date(range(utc$time[utc$site == cd]), tz = "UTC"))
+  s$first_reading <- as.Date(vapply(span, function(r) as.numeric(r[1]), 0), origin = "1970-01-01")
+  s$last_reading <- as.Date(vapply(span, function(r) as.numeric(r[2]), 0), origin = "1970-01-01")
+  hy <- hydat_stations(wb_hydat(ubr_hydat_release))
+  nearest <- function(lon, lat, ref) {
+    xr <- albers(ref$lon, ref$lat)
+    xs <- albers(lon, lat)
+    j <- vapply(seq_along(lon), function(i) which.min((xr[, 1] - xs[i, 1])^2 + (xr[, 2] - xs[i, 2])^2), 0L)
+    list(id = ref$station_number[j], km = sqrt((xr[j, 1] - xs[, 1])^2 + (xr[j, 2] - xs[, 2])^2))
+  }
+  nh <- nearest(s$lon, s$lat, hy)
+  s$nearest_hydat <- nh$id
+  s$subdrainage <- substr(nh$id, 1, 3)
+  a <- tidyhydat::allstations
+  s$day_offset <- as.numeric(a$standard_offset[match(s$nearest_hydat, a$STATION_NUMBER)])
+  stopifnot(!anyNA(s$day_offset))
+  con <- DBI::dbConnect(duckdb::duckdb())
+  invisible(DBI::dbExecute(con, "INSTALL httpfs; LOAD httpfs;"))
+  invisible(DBI::dbExecute(con, "CREATE SECRET wet_anon (TYPE s3, PROVIDER config, REGION 'us-west-2')"))
+  archive <- DBI::dbGetQuery(con, paste0("SELECT DISTINCT STATION_NUMBER s FROM read_parquet(",
+                                         "'s3://water-temp-bc/data/canonical/Parameter=5/*.parquet') ORDER BY s"))$s
+  DBI::dbDisconnect(con, shutdown = TRUE)
+  bad <- s$station_number[grepl(wet:::wet_hydat_number, s$station_number) | s$station_number %in% archive]
+  if (length(bad)) stop("ids shaped like HYDAT's or held by the ECCC archive: ", paste(bad, collapse = ", "),
+                        call. = FALSE)
+  ne <- nearest(s$lon, s$lat, hy[hy$station_number %in% archive, ])
+  s$nearest_eccc <- ne$id
+  s$eccc_km <- round(ne$km, 2)
+  reg <- data.frame(station_number = s$station_number, code = s$code, record = version, member = ubr_aggregated,
+                    name = s$name, lon = s$lon, lat = s$lat, elevation_m = s$elevation_m, clock_offset = 0,
+                    day_offset = s$day_offset, subdrainage = s$subdrainage, nearest_hydat = s$nearest_hydat,
+                    nearest_eccc = s$nearest_eccc, eccc_km = s$eccc_km, first_reading = s$first_reading,
+                    last_reading = s$last_reading, licence = licence, credit = credit, prior_record = NA_character_,
+                    prior_code = NA_character_, prior_member = NA_character_)
+  reg <- reg[order(reg$station_number, method = "radix"), ]
+  reg_path <- file.path(out_dir, sprintf("%s_%s_sites.csv", ubr_series, version))
+  utils::write.csv(reg, reg_path, row.names = FALSE, na = "", fileEncoding = "UTF-8")
+
+  # what each check holds, read back through wet's own readers
+  invisible(wet:::wet_logger_manifest(ubr_series, version))
+  invisible(wet:::wet_logger_clock_table(ubr_series, version, reg$station_number))
+  message("wrote ", man_path, ": ", nrow(files), " files, ", length(inner), " raw members, ", length(by),
+          " by-site hourly files")
+  message("wrote ", clock_path, ": ", nrow(clock), " runs; readings ", nrow(utc), " of ", sum(!is.na(agg$t)),
+          " put in UTC")
+  if (length(skipped)) message("raw files not read: ", paste(skipped, collapse = "; "))
+  for (cd in codes) {
+    fs <- read[[cd]]
+    for (f in fs) message(sprintf("  %-30s %-45s %-6s %s", cd, f$file, f$clock, f$evidence))
+  }
+  message("wrote ", reg_path, ": ", nrow(reg), " sites")
+  invisible(list(manifest = man, clock = clock, registry = reg))
+}
+
+# The private backup of the holder's files, each object held to its size and md5 (as the Nechako
+# pin's): s3://fresh-bc/temp_loggers/ubr/<version>/<file> and <file>.md5.
+ubr_backup <- function(dir = ubr_fetched()) {
+  files <- ubr_logged_files(dir)
+  version <- basename(dir)
+  aws <- function(...) {
+    out <- suppressWarnings(system2("aws", shQuote(c(...)), stdout = TRUE, stderr = TRUE))
+    if (!is.null(attr(out, "status"))) stop("aws ", paste(c(...), collapse = " "), ": ", paste(out, collapse = "\n"),
+                                            call. = FALSE)
+    out
+  }
+  for (i in seq_len(nrow(files))) {
+    key <- sprintf("temp_loggers/%s/%s/%s", ubr_series, version, files$file[i])
+    md5_file <- tempfile(fileext = ".md5")
+    writeLines(sprintf("%s  %s", files$md5[i], files$file[i]), md5_file)
+    b64 <- jsonlite::base64_enc(as.raw(strtoi(substring(files$md5[i], seq(1, 31, 2), seq(2, 32, 2)), 16L)))
+    aws("s3api", "put-object", "--bucket", "fresh-bc", "--key", key, "--body", file.path(dir, files$file[i]),
+        "--content-md5", b64)
+    aws("s3api", "put-object", "--bucket", "fresh-bc", "--key", paste0(key, ".md5"), "--body", md5_file)
+    head <- jsonlite::fromJSON(paste(aws("s3api", "head-object", "--bucket", "fresh-bc", "--key", key), collapse = "\n"))
+    if (!isTRUE(head$ContentLength == files$bytes[i]) || !identical(gsub('"', "", head$ETag), files$md5[i])) {
+      stop("the backup of ", key, " does not hold its size and md5", call. = FALSE)
+    }
+  }
+  message("backed up ", nrow(files), " files to s3://fresh-bc/temp_loggers/", ubr_series, "/", version, "/")
+}
+
 if (sys.nframe() == 0L) {
   args <- commandArgs(trailingOnly = TRUE)
   if (identical(args, "fetch")) {
@@ -521,8 +1020,11 @@ if (sys.nframe() == 0L) {
     data_root <- Sys.getenv("WET_DATA_ROOT", "data")
     ubr_fetch(log_path = file.path(data_root, "logs", "269", "ubr_fetch.tsv"))
   } else if (!length(args)) {
-    dir <- ubr_fetched()
-    stop("the pin from ", dir, " is not built yet (#251)", call. = FALSE)
+    devtools::load_all(quiet = TRUE)
+    source("scripts/station_sources_lib.R")  # albers(), hydat_stations()
+    source("scripts/wb_fit_lib.R")  # wb_hydat()
+    ubr_pin()
+    if (identical(Sys.getenv("WET_BACKUP"), "1")) ubr_backup()
   } else {
     stop("usage: Rscript data-raw/temp_loggers_ubr.R [fetch]", call. = FALSE)
   }

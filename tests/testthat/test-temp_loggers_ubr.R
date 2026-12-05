@@ -413,3 +413,116 @@ test_that("the real request function refuses under either agent variable", {
     expect_error(e$ubr_agent_refuse(), v)
   }
 })
+
+# ---- the pin's clock (decision 12 of #269) ---------------------------------------------------
+
+# A raw file as ubr_raw_read() returns it: hourly stamps (as written) from `start` for `n` hours,
+# with the clock change hours of a local-time export removed or doubled when `local`.
+raw_file <- function(e, start, n, kind = "gmt", stated = "-8", local = FALSE, t = NULL, file = "f.csv") {
+  time <- as.POSIXct(start, tz = "UTC") + (seq_len(n) - 1) * 3600
+  if (local) {
+    off <- e$ubr_local_offset(time)
+    utc <- as.numeric(time) - ifelse(is.na(off), -8, off) * 3600
+    # a local export: every instant once, stamped with the wall clock of its own moment
+    inst <- seq(min(utc), max(utc), by = 3600)
+    wall <- inst + ifelse(inst >= sapply(as.integer(format(as.POSIXct(inst, origin = "1970-01-01", tz = "UTC"), "%Y")),
+                                         function(y) e$ubr_change_days(y)$spring * 86400 + 10 * 3600) &
+                            inst < sapply(as.integer(format(as.POSIXct(inst, origin = "1970-01-01", tz = "UTC"), "%Y")),
+                                          function(y) e$ubr_change_days(y)$autumn * 86400 + 9 * 3600), -7, -8) * 3600
+    time <- as.POSIXct(wall, origin = "1970-01-01", tz = "UTC")
+  }
+  if (is.null(t)) t <- round(5 + sin(seq_along(time) / 3), 3)
+  list(file = file, site = "s", kind = kind, stated = stated, time = time, t = rep_len(t, length(time)))
+}
+
+test_that("the pin's Pacific daylight time is the package's", {
+  e <- ubr_lib()
+  h <- seq(as.POSIXct("2016-01-01", tz = "UTC"), as.POSIXct("2025-12-31 23:30", tz = "UTC"), by = 1800)
+  p <- wet:::wet_logger_pacific(h)
+  expect_equal(e$ubr_local_offset(h), ifelse(p == "dst", -7, ifelse(p == "std", -8, NA_real_)))
+})
+
+test_that("a file whose stamps skip and repeat at the clock changes is local", {
+  e <- ubr_lib()
+  f <- raw_file(e, "2018-01-01 00:00", 24 * 365, local = TRUE)
+  ch <- e$ubr_changes(f$time)
+  expect_equal(unname(ch), c(2, 1, 1))
+  expect_equal(e$ubr_file_clock(f)$clock, "local")
+  # a gauge-style file: every hour once across both changes is fixed, at the offset it states
+  g <- raw_file(e, "2018-01-01 00:00", 24 * 365, kind = "gmt", stated = "-7")
+  expect_equal(unname(e$ubr_changes(g$time)), c(2, 0, 0))
+  expect_equal(e$ubr_file_clock(g)$clock, "-7")
+  expect_equal(e$ubr_file_clock(modifyList(g, list(kind = "wsc", stated = "-8")))$clock, "-8")
+  expect_true(is.na(e$ubr_file_clock(modifyList(g, list(kind = "none", stated = NA_character_)))$clock))
+})
+
+test_that("a file spanning no clock change settles only where its zone reads the same either way", {
+  e <- ubr_lib()
+  summer <- raw_file(e, "2018-05-01 00:00", 24 * 60, kind = "gmt", stated = "-7")
+  expect_equal(e$ubr_file_clock(summer)$clock, "-7")
+  # HOBOware's GMT-08:00 in summer could be a fixed clock or the export's offset: left open
+  expect_true(is.na(e$ubr_file_clock(modifyList(summer, list(stated = "-8")))$clock))
+  expect_equal(e$ubr_file_clock(modifyList(summer, list(kind = "pst", stated = "-8")))$clock, "-8")
+  expect_equal(e$ubr_file_clock(modifyList(summer, list(kind = "local", stated = "local")))$clock, "local")
+})
+
+test_that("an open file takes the clock under which it matches an overlapping settled file", {
+  e <- ubr_lib()
+  ref <- raw_file(e, "2018-05-01 00:00", 24 * 30, kind = "pst", stated = "-8", file = "ref.csv")
+  ref$clock <- "-8"
+  # the same readings stamped an hour later: UTC-7
+  f <- modifyList(ref, list(time = ref$time + 3600, kind = "none", stated = NA_character_, file = "f.csv"))
+  r <- e$ubr_neighbour_clock(f, list(ref))
+  expect_equal(r$clock, "-7")
+  f8 <- modifyList(f, list(time = ref$time))
+  expect_equal(e$ubr_neighbour_clock(f8, list(ref))$clock, "-8")
+  # too few equal readings, or a rival as good: open
+  short <- modifyList(f8, list(time = f8$time[1:10], t = f8$t[1:10]))
+  expect_true(is.na(e$ubr_neighbour_clock(short, list(ref))$clock))
+  flat <- modifyList(f8, list(t = rep(0.024, length(f8$t))))
+  ref_flat <- modifyList(ref, list(t = rep(0.024, length(ref$t))))
+  expect_true(is.na(e$ubr_neighbour_clock(flat, list(ref_flat))$clock))
+})
+
+test_that("each aggregated reading takes its own file's clock; disagreement and open files drop it", {
+  e <- ubr_lib()
+  a1 <- raw_file(e, "2018-06-01 00:00", 48, kind = "pst", stated = "-8", t = 1, file = "a.csv")
+  a1$clock <- "-8"
+  b1 <- raw_file(e, "2018-06-02 12:00", 48, kind = "gmt", stated = "-7", t = 2, file = "b.csv")
+  b1$clock <- "-7"
+  agg <- data.frame(time = c(a1$time, b1$time[13:48]), t = c(a1$t, b1$t[13:48]))
+  out <- e$ubr_assign(agg, list(a1, b1))
+  # the overlap (2 June 12:00 to 23:00) is held by both files at different instants: each reading
+  # goes to the file holding its value
+  expect_true(all(out$clock[1:48] == "-8"))
+  expect_true(all(out$clock[49:84] == "-7"))
+  # a value both files hold, at instants that differ, is dropped
+  b2 <- modifyList(b1, list(t = rep(1, 48)))
+  out2 <- e$ubr_assign(agg, list(a1, b2))
+  expect_true(all(is.na(out2$clock[37:48])))
+  # an open file holding the value makes the reading unknown; one not holding it does not
+  b3 <- modifyList(b2, list(clock = NA_character_))
+  out3 <- e$ubr_assign(agg, list(a1, b3))
+  expect_true(all(is.na(out3$clock[37:48])))
+  expect_true(all(is.na(out3$clock[49:84])))
+  b4 <- modifyList(b1, list(clock = NA_character_))
+  out4 <- e$ubr_assign(agg, list(a1, b4))
+  expect_true(all(out4$clock[1:48] == "-8"))
+  rows <- e$ubr_clock_rows("UBR_S", out, c(a.csv = "ea", b.csv = "eb"))
+  expect_equal(rows$clock, c("-8", "-7"))
+  expect_equal(rows$evidence, c("ea", "eb"))
+})
+
+test_that("stamps a spreadsheet swapped are read back, and junk files are left out", {
+  e <- ubr_lib()
+  s <- c("10/28/19 03:00:00  PM", "10/28/19 04:00:00  PM", "2019-01-11 0:00", "11/13/19 12:00:00  AM")
+  expect_equal(format(e$ubr_text_time(s), "%Y-%m-%d %H:%M"),
+               c("2019-10-28 15:00", "2019-10-28 16:00", "2019-11-01 00:00", "2019-11-13 00:00"))
+  expect_equal(e$ubr_zone("Date Time, GMT-07:00"), list(kind = "gmt", clock = "-7"))
+  expect_equal(e$ubr_zone("Date-Time (PST/PDT)"), list(kind = "local", clock = "local"))
+  expect_equal(e$ubr_zone("Date-Time (PST)"), list(kind = "pst", clock = "-8"))
+  expect_equal(e$ubr_zone("Value", wsc = TRUE), list(kind = "wsc", clock = "-8"))
+  expect_equal(e$ubr_raw_members(c("1-a/a_2016-17.csv", "1-a/Older Versions/a_2015.csv", "1-a/.DS_Store",
+                                   "__MACOSX/1-a/._a.csv", "1-a/~$a.xlsx", "1-a/a_2020-21.xlsx", "1-a/notes.txt")),
+               c("1-a/a_2016-17.csv", "1-a/a_2020-21.xlsx"))
+})
