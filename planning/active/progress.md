@@ -58,3 +58,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phases 1 and 2, 2026-12-05
+
+- Resumed in worktree wet-286, merged origin/main (move 32, v0.9.0); the moved files changed batch 41's wording and #249's placement only
+- Completed: frozen set refreshed, step 5's re-list (#270 closed), the pass written, coverage clean (47/47), five bodies drafted and scanned, the owner's yes to the revised bodies, umbrellas #291–#293 filed, #280 and #267 edited, tick, lanes and model checks clean
+- Commits: the pass (this commit)
+- Next: Phase 3, `/code-check branch`, archive, PR

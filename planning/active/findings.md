@@ -19,6 +19,13 @@ Start it with `/planning-init <this issue> park review`.
 - Other repos: link's move 12 (in flight) and knowledge's retune bear on #279; nothing open outside this repository on the air tree's datum step or zone blending (org searches "air_temperature fwa", "datum pipeline", "zone blending").
 - Open PRs in wet: none. Open moves' claims: #242, #266, #269, #270 carry `in-flight`; #267 and #280 do not.
 
+## At the go (2026-12-05)
+
+- Step 5's re-list: 46 open against 47 frozen; `GO-CLOSED: #270` (move 32's PR #287 merged after the park, v0.9.0); no `GO-NEW`, no `GO-MERGED`. #249 stays open in ticked batch 37 until the owner uploads `catchment/fwa/v1` (PR #287's body), so the coverage check counted it unplaced: placed as a single (mechanism, decided here).
+- The parked draft applied to the moved file as a patch; one hunk failed only on move 32's now-ticked row and was applied by hand.
+- Step 6's scan flagged `data/checks/air_publish_2025.txt` and `air_station_check_2025.txt` as a project slug (`<words>_20NN`); both are written in words in batch 41's Touches and #280's body (no other open move touches them, so `lanes` loses nothing). The revised bodies were shown to the owner and approved.
+- Step 7: move 34 #291, move 35 #292, move 36 #293; #280 retitled and edited, #267 edited. Tick check clean on a copy; `lanes` prints only the report's clashes (24–34, 25–34, 28–34, 28–35, 29–34) and the older 23–31; model check clean. Step 8: no move waits on a PR.
+
 ## Frozen set
 
 #4

@@ -18,6 +18,7 @@ No plan gate in this pane: the coordinator's plan gate holds this plan for the o
 - **No research issue this pass.** The research check flags the same seven files as the last pass: `runoff_prior_art.md` by age is #265's (batch 33); the other six by words alone are each organised by topic around the current state and verified since 2026-11-27. `station_temperature_fill.md`, the one the last pass left for this one, has topical sections ("The method", "Held-out skill at the stations", "Days beside a gap", ...), was verified on 2026-12-03, and batch 36 rewrites its baseline section, so a consolidation now would be rewritten by that move.
 - **This pass's text names the internal repository and its scripts nowhere** (#282's subject): the new `**Verified:**` paragraph says "the research check", and this sweep's archive README (Phase 3) describes each check by what it does.
 
+- **The go, 2026-12-05** (the owner's resume instruction, then their yes to the revised bodies through AskUserQuestion): move 32 merged after the park (PR #287), so the pass records #270 as closed and places #249 (left open in ticked batch 37 until the owner uploads `catchment/fwa/v1`) as a single; batch 41 and #280 say move 32 landed the constant, and the gate notes an edit to `scripts/segment_traits_lib.R` refuses the catchment tree's upload; batch 41's two air check reports are named in words, because the public-text scanner reads `<words>_2025` as a project slug. Umbrellas filed: move 34 #291, move 35 #292, move 36 #293.
 - **What the Plan review changed** (`review-plan.md`): the draft in `findings.md` is copied whole (it was cut off); moves 24, 25 and 29 wait on move 34; batch 40's and batch 39's Touches gained the research files and `CLAUDE.md` their reruns move; batch 41's gained the air research file; batch 43's counts and gate; the runoff products ask written into batch 33; batch 27's bundle line corrected.
 
 ## The report (what the owner says yes or no to)
@@ -78,14 +79,14 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Frozen set and the go's re-list
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `backlog_frozen.txt` in the git directory every time, replacing whatever file is there, and refuse when that section is missing or empty
-- [ ] `/backlog-sweep` step 5 (the go's re-list: apply each `GO-CLOSED`, leave each `GO-NEW` for the next pass unless it is one of this pass's own titles, name each `GO-MERGED`), then write the pass into `planning/backlog.md` from `findings.md`'s "Draft of the pass" (its six parts: the paragraph, the rows, the Order rows, batch 27's and batch 33's corrected lines, the five sections), with the coverage check (`SWEEP_ISSUE=286`)
-- [ ] Step 6: draft the three new umbrella bodies, #280's revised body and #267's revised body to the git directory's `umbrella_*.md` after the go stamp (`UMBRELLAS=5`), and scan them with `planning/backlog.md`; a body the scan rewrites is shown to the owner again before it is filed
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `backlog_frozen.txt` in the git directory every time, replacing whatever file is there, and refuse when that section is missing or empty
+- [x] `/backlog-sweep` step 5 (the go's re-list: apply each `GO-CLOSED`, leave each `GO-NEW` for the next pass unless it is one of this pass's own titles, name each `GO-MERGED`), then write the pass into `planning/backlog.md` from `findings.md`'s "Draft of the pass" (its six parts: the paragraph, the rows, the Order rows, batch 27's and batch 33's corrected lines, the five sections), with the coverage check (`SWEEP_ISSUE=286`)
+- [x] Step 6: draft the three new umbrella bodies, #280's revised body and #267's revised body to the git directory's `umbrella_*.md` after the go stamp (`UMBRELLAS=5`), and scan them with `planning/backlog.md`; a body the scan rewrites is shown to the owner again before it is filed
 
 ## Phase 2: Umbrellas and the file's numbers
 
-- [ ] Step 7: file the three umbrellas (titles and bodies from `findings.md`), edit #280's body and title for batch 41 and add #267's one sentence; write the new umbrella numbers in place of #9001, #9002 and #9003 in the Moves table, the `## Order` rows and the batch sections; run the tick check on a copy, then `lanes` and the model check. No closures are agreed, so nothing is commented or closed
-- [ ] Step 8 on this branch, never the default branch: open any move whose PR merged (`prwaits`), commit `planning/backlog.md` ("Backlog pass 2026-12-04: 3 moves, 5 batches, 0 closures"), push the branch
+- [x] Step 7: file the three umbrellas (titles and bodies from `findings.md`), edit #280's body and title for batch 41 and add #267's one sentence; write the new umbrella numbers in place of #9001, #9002 and #9003 in the Moves table, the `## Order` rows and the batch sections; run the tick check on a copy, then `lanes` and the model check. No closures are agreed, so nothing is commented or closed
+- [x] Step 8 on this branch, never the default branch: open any move whose PR merged (`prwaits`), commit `planning/backlog.md` ("Backlog pass 2026-12-04: 3 moves, 5 batches, 0 closures"), push the branch
 
 ## Phase 3: Review and PR
 
