@@ -47,3 +47,24 @@ Population: every line of section 0 of `research/water_balance_method.md` (lines
 | me 35 | wb_small_basin | "Every other figure in this bullet and the two above is the fit before blending" |
 
 Nothing sits above its source of truth: every row is true, or false in a file this branch cannot edit without rerunning what it keys (rows 14-18), each filed in #285 or held by a registered rule.
+
+## Round 9 and the issue bodies
+
+Round 9 found the same mechanism in a population the enumeration above left out: issue bodies (#263's "What passed" still called the share linear), and a new instance of a third fact, how the upload must be run (#263's owed line and the plan said "from the BUILD's commit"; `scripts/discharge_publish.R:94` reads the report at HEAD and `publish_report_check()` refuses one that does not name the build, so it runs from a commit holding the BUILD's report with `R/` and `scripts/` unchanged since a1f0a66c). Population added: the bodies of #266, #263, #44, #284 and #285, grepped for `fall(s|ing)? off|zp<k>|zone shares?|linear|WET_PUBLISH|upload|commit|shipped fit|live build`.
+
+| Place | States | Verdict |
+|---|---|---|
+| #263 "What passed" | weight 1 at the edge to 0 at half the band beyond, share the weight over the sum | true (fixed round 9) |
+| #263 "Built in #266", the fit | weight to 0 at 10 km beyond, shares the weights over their sum | true |
+| #263 owed line | from a commit holding the BUILD's report, `R/` and `scripts/` unchanged since a1f0a66c | true (fixed round 9) |
+| #263 gate decisions | nested closer to "the indicator fit's (the fit before blending)" | true (fixed after round 9) |
+| #263 line 3, move-15 section | move 16 changed nothing the then-shipped fit is made from; move 15's BUILD | history, true as dated |
+| #44 design item 2 | shares that fall off with distance across a band | true (not called linear) |
+| #44 "Built in #266" | the step figures and the acceptance report | true |
+| #284, all mentions | waits on the upload; the bundles read the live build | true |
+| #285 wording section | weight linear, share the weight over the sum, 0.5 on the line | true |
+| #285 `zp<k>` | P weighted by the zone's blended share | true |
+| #266 | the batch text written before the plan | history |
+| task_plan.md owed upload line | a commit holding the BUILD's report | true (fixed round 9) |
+
+research/discharge_publish.md's three dated lines round 9 found (the #208 rerun compared to live, "the last build", the Evidence digest) are fixed and are statements about which build a fact belongs to: fact 2 above, extended to that file, whose every remaining mention of a build names it (a0318b7 / 2ee50dc4 live, a1f0a66c blended).

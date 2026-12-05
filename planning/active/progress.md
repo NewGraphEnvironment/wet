@@ -53,6 +53,8 @@
 - `research/water_balance_method.md` section 0: the subagent re-read 209 figures (87 moved, 88 unchanged, 3 clauses reworded, 29 from reports not rerun, 1 unsourced; `planning/active/claims-wbm.md`). Checked: the three rewordings against the routed report and the acceptance report, the skill table row by row against `wb_validation`, the own-zone and pooled split. The unsourced dry-interior MAE computed from `cv_aet-cfu.rds` (the same code gives the old fit's 42.8 % and 92.8 %): 43.5 %, zone 24 93.7 %. Then the opening, item 9, the zone-steps bullet, the same-release acceptance rule, the follow-ups and the header; #89's 0.9 points kept as what was seen; the gate's main-stem record, the snow table and the small-basin paragraph marked as the fit before blending.
 - After the BUILD: `research/discharge_publish.md` (built, not yet live), its README row, section 0's rerun list (the daily table and the BUILD); #263's and #44's bodies say what was built, what the acceptance report reads, and that the upload is owed. The reports not rerun are named in section 0's opening and go in the PR body.
 
+- Full suite on m1 at 45240c80 (03:51-03:55 UTC): 4,504 passed, 0 failed, 5 skipped (the live snap tests that skip on an fwapg older than its `fwa_indexpoint()` migration).
+
 ### Resume
 
 ```

@@ -21,7 +21,7 @@ The sources, as the manifest's `sources` entries record them:
 - **`pcic_routed`:** `pcic.discharge_monthly`, run PNWNAmet historical 1981–2010, built by fwapg at 5d50cc1 (40,524,444 rows over 3,377,037 segments, total 179,854,603.510890 m³/s). That is fwapg#24's rebuild, which places the Nechako Reservoir.
 - **`wet_balance`:** the fit of release 20260717 on province run `768876badf` (the zone adjustment as a per-zone indicator; the blended refit on `042b51cc4a` is built, not yet live, below), with `cfu` actual evapotranspiration, which the BUILD refuses to change until the manifest's `wet_balance` description, the README and this file are rewritten for the new one (#85).
 
-A BUILD took 2 h 59 min on the last build, comparing 15,040,448,264 values (2026-11-15). A PUBLISH uploads only the parts whose live ETag is not already their md5.
+A BUILD took 2 h 59 min on the live build, comparing 15,040,448,264 values (2026-11-15). A PUBLISH uploads only the parts whose live ETag is not already their md5.
 
 ### Built, not yet live: the blended balance (#266)
 
@@ -33,7 +33,7 @@ On 2026-12-04 and 05 (UTC) the balance was refit with its zone adjustment blende
 - **The default pick** moves at 10,656 of 4,532,843 segments, 8,622 of them to routed PCIC (`data/checks/wb_refit_changes_20260717.txt`): 3,219,925 routed and 1,312,918 balance in the new tree.
 - **The `wet_balance` description** in the new manifest says the adjustment is blended across zone lines and gives the band; `fit/`'s says the samples' zone shares, and those shares times annual P, are blended.
 
-Before it (2026-11-27 and 28), the chain was rerun at 0.7.0 with nothing uploaded (#208): every segment table file and all 512 parts came out byte-identical to live, and all 760 files the live manifest lists matched its size and md5 by anonymous `wet_catalog_verify()`.
+Before it (2026-11-27 and 28), the chain was rerun at 0.7.0 with nothing uploaded (#208): every segment table file came out byte-identical to the one before it and all 512 parts byte-identical to live, and all 760 files the live manifest lists matched its size and md5 by anonymous `wet_catalog_verify()`.
 
 ## Naming: one identifier per dataset
 
@@ -168,5 +168,5 @@ In the live build that subquery selects 4,532,843 rows (3,213,337 routed, 1,319,
   - `/outlets` lists 68,716 outlets.
   - `/outlets/4008184/timeseries` lists 19 series per variable: one `historical` (PNWNAmet, 1950–2012) and 9 GCMs × `historical, ssp245` and `historical, ssp585` (1950–2100). The GCMs are CNRM-ESM2-1, FGOALS-g3, IPSL-CM6A-LR, MIROC-ES2L, MPI-ESM1-2-HR, MRI-ESM2-0, NorESM2-LM, TaiESM1 and UKESM1-0-LL.
 - **fresh-bc policy** (`aws s3api get-bucket-policy`, 2026-10-12): anonymous GetObject on `bcfishpass/*`, `bcgw/*` and `fwapg/extras/*`. `discharge/*` was added on 2026-10-13 (GetObject only, no ListBucket); an unsigned GET of a probe returned 200 (#7 comment). Default encryption is SSE-S3 (`get-bucket-encryption`: AES256, 2026-10-12), so a single-PUT part's ETag is its md5, which `wet_catalog_verify()` relies on.
-- **The live build** (2026-11-27, unsigned): the manifest's parts digest equals the report's, and `receipt.json` answers with the 153,211 bytes and md5 the manifest names.
+- **The live build** (2026-11-27, unsigned): the manifest's parts digest equals the report's as it then stood (#208's BUILD; the tracked report is now the blended BUILD, whose live-build line still names that digest), and `receipt.json` answers with the 153,211 bytes and md5 the manifest names.
 - **Drainage codes:** `split_part(fwa_watershed_code, '-', 1)` over `whse_basemapping.fwa_stream_networks_sp` in the local fwapg.

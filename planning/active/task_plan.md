@@ -129,7 +129,7 @@ Purpose: what a reader is told matches what was built; the pieces left out are f
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] The upload, the owner's: from the branch's worktree on the machine with the full province run, at the BUILD's commit, `WET_PUBLISH=1` with the BUILD's environment (the first output line must read `PUBLISH run`); recommended before the merge, so the report it rewrites is committed to the branch. After it, `wet_catalog_verify()` over the live manifest
+- [ ] The upload, the owner's: from the branch's worktree on the machine with the full province run, at a commit holding the BUILD's report (5b45fbe6 or later; `R/` and `scripts/` unchanged since the BUILD's a1f0a66c, since PUBLISH reads the report at HEAD), `WET_PUBLISH=1` with the BUILD's environment (the first output line must read `PUBLISH run`); recommended before the merge, so the report it rewrites is committed to the branch. After it, `wet_catalog_verify()` over the live manifest
 - [ ] Once the upload has run: mark #263 and #44 done by hand, and start split issue (a)
 - [ ] On the machine with the full province run, before the worktree is removed: move the old run to `data/wb/_pre266/768876badf` in the main checkout and the new run into `data/wb/`; move `data/logs/266/` into the main checkout's `data/logs/`; move the publish tree if the upload ran from the worktree
 - [ ] Refresh the reduced bundle of the shipped fit on the machine that holds one, and reload the `discharge` tables from the new build where they are loaded
@@ -137,7 +137,7 @@ Purpose: what a reader is told matches what was built; the pieces left out are f
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] `/code-check` clean (each commit of Phases 1 and 2 before any run; once over the branch after Phase 6)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
