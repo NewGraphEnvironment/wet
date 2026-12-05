@@ -1,0 +1,26 @@
+# The receipt declaration for a published catchment traits build,
+# s3://fresh-bc/catchment/fwa/v1/ (#249, #270): what only wet knows about the build's
+# receipt. crate::crt_receipt_keys() reads it; R/wet_catalog.R's wet_receipt_write() hands
+# crate::crt_receipt_write() the values (scripts/segment_traits.R).
+#
+# Inputs, each one version_id string: province_run, the key of the water balance's province
+# run whose upstream means the five averaged traits are (data/wb/<key>/); fwapg, the fwapg
+# commit whose Freshwater Atlas the segments, the lookup and the polygons came from
+# (WET_FWAPG_COMMIT), with the stream table's and the lookup's row counts; glacier and
+# lake, the cache files of glacier and of lake and reservoir area per fundamental watershed,
+# named by their keys (scripts/wb_small_basin.R's and scripts/temp_baseline_traits.R's
+# queries). Settings: the crate release whose schema the parts were conformed to, the point
+# of a segment a prediction is made at, and the share of the upstream area inside BC and on
+# the grids under which a segment is partial. The parts' bytes are hashed as files; no table
+# is fingerprinted, and so no tolerance is declared: a rerun on the same inputs and software
+# writes identical parts.
+receipt_keys: 1
+output: catchment/fwa/v1
+recipe:
+  settings: [crate_version, point, min_frac]
+  inputs: [province_run, fwapg, glacier, lake]
+  seed: false
+result:
+  summary:
+    parts: {}
+    rows_segment_traits: {}
