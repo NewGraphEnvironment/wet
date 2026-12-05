@@ -324,6 +324,11 @@ wet_logger_clock <- function(r, k, ids) {
   keep <- !is.na(off)
   r <- r[keep, ]
   r$time <- r$time - off[keep] * 3600
+  dup <- duplicated(data.frame(r$site, r$time))
+  if (any(dup)) {
+    stop("the clock table puts two readings of ", r$site[dup][1], " at ", format(r$time[dup][1], tz = "UTC"),
+         " UTC", call. = FALSE)
+  }
   rownames(r) <- NULL
   r
 }

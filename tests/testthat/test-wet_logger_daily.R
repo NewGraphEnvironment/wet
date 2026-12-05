@@ -238,6 +238,13 @@ test_that("the clock table puts each reading in UTC, and drops what it cannot pl
   expect_equal(out$t, c(1, 2, 3, 5))  # the repeated 01:00 and a stamp in no row are dropped
   expect_equal(format(out$time, "%Y-%m-%d %H:%M", tz = "UTC"),
                c("2020-01-01 18:00", "2020-06-01 17:00", "2020-10-31 17:00", "2020-11-01 11:00"))
+  # two stamps an hour apart on clocks an hour apart land on one instant: refused
+  kd <- data.frame(station_number = "TSU_SITEA", from = c("2020-06-01 10:00:00", "2020-06-01 11:00:00"),
+                   to = c("2020-06-01 10:00:00", "2020-06-01 11:00:00"), clock = c("-8", "-7"))
+  kd$from_t <- as.POSIXct(kd$from, tz = "UTC")
+  kd$to_t <- as.POSIXct(kd$to, tz = "UTC")
+  rd <- data.frame(site = "a", time = kd$from_t, t = 1:2, flag = NA, pass = TRUE)
+  expect_error(wet_logger_clock(rd, kd, c(a = "TSU_SITEA")), "two readings of a at 2020-06-01 18:00:00")
 })
 
 test_that("sites sharing one file are read once and each put on its own clock", {

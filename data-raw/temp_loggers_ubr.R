@@ -726,7 +726,7 @@ ubr_neighbour_clock <- function(f, settled, min_equal = 24) {
     gu <- round(ubr_to_utc(g$time, g$clock) / 60)
     for (c in cand) {
       u <- round(ubr_to_utc(f$time, c) / 60)
-      m <- match(u, gu)
+      m <- match(u, gu, incomparables = NA)  # a skipped or repeated hour is NA on both sides
       ok <- !is.na(m) & !is.na(f$t) & !is.na(g$t[m])
       over[c] <- over[c] + sum(ok)
       eq[c] <- eq[c] + sum(abs(f$t[ok] - g$t[m[ok]]) < 0.0015)
@@ -892,6 +892,7 @@ ubr_pin <- function(out_dir = file.path("inst", "extdata", "temp_loggers")) {
   read <- list()
   evid <- list()
   skipped <- character()
+  twins <- integer()
   for (k in codes) {
     fs <- list()
     for (m in inner[raw_site == k]) {
@@ -910,6 +911,16 @@ ubr_pin <- function(out_dir = file.path("inst", "extdata", "temp_loggers")) {
     evid[[k]] <- ev
     a <- agg[agg$site == k & !is.na(agg$t), ]
     asg <- ubr_assign(a, fs)
+    # two readings the clocks put at one instant (the holder merged overlapping exports by their
+    # stamps as written) are both refused: which logger the hour belongs to is not known
+    u <- rep(NA_real_, nrow(asg))
+    for (cl in unique(stats::na.omit(asg$clock))) {
+      w <- which(asg$clock %in% cl)
+      u[w] <- ubr_to_utc(asg$time[w], cl)
+    }
+    twin <- !is.na(u) & (duplicated(u) | duplicated(u, fromLast = TRUE))
+    asg$clock[twin] <- NA
+    twins <- c(twins, stats::setNames(sum(twin), k))
     rows[[k]] <- ubr_clock_rows(ids[[k]], asg, ev)
     # every reading the assignment refused lies outside the site's rows, every other inside one
     r <- rows[[k]]
@@ -1005,6 +1016,8 @@ ubr_pin <- function(out_dir = file.path("inst", "extdata", "temp_loggers")) {
   message("wrote ", clock_path, ": ", nrow(clock), " runs; readings ", nrow(utc), " of ", sum(!is.na(agg$t)),
           " put in UTC")
   if (length(skipped)) message("raw files not read: ", paste(skipped, collapse = "; "))
+  message("readings refused because another reading of the site lands on the same instant: ",
+          paste(sprintf("%s %d", names(twins)[twins > 0], twins[twins > 0]), collapse = ", "))
   for (cd in codes) {
     fs <- read[[cd]]
     for (f in fs) message(sprintf("  %-30s %-45s %-6s %s", cd, f$file, f$clock, f$evidence))
