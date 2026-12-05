@@ -45,8 +45,8 @@ No plan gate ran in this pane: a running coordinator dispatched this park, and t
 ## Validation
 
 - [x] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the no-time case and the id column by the database-free tests in `test-wet_segment_traits.R`; the load, the replace on reload and the load record by the live test on the example tree; the discharge load unchanged by the existing `test-wet_db_load.R` tests, which hold the subset strings, the key and the comment word for word; each new guard by restoring the defect it rejects and watching its test go red.

@@ -57,3 +57,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-05 (resumed)
+
+- Resumed headless from the park; origin/main merged (9d58cbce); the owner's answers in #280's body recorded as decisions 1 (a) and 2 (a); the batch members check printed `FREE #274`.
+- Completed: tests first (red on the change's absence), `wet_timebase()`'s no-time case, `wet_dataset_id_col()`, the filter from its terms, the key without a time column; roxygen and `man/wet_db_load.Rd`; six guard mutations, each red (findings); CLAUDE.md, both research files, `_pkgdown.yml`, NEWS; the full suite with fwapg (755 tests, 0 failed), `check_pkgdown()`, lints.
+- `/code-check branch`: rounds 1 to 3 clean, no defect inside a fix; verdict at 55429a44.
+- Commits: adca9e09, 24077c3a, 65ad1278, 55429a44
+- Next: archive, PR; the merge waits on both trees' uploads (decision 2 a).
