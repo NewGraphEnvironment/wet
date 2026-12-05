@@ -36,7 +36,7 @@ No plan gate ran in this pane: a running coordinator dispatched this park, and t
 - [x] Prove the guards fire, each restored after (review G4): (1) key the no-time case on the last word alone (`traits`): the `watershed_traits` expectation goes red; (2) key it on the full ID `catchment/fwa/v1/segment_traits`: the `wet_test_x/` expectation goes red; (3) restore the pattern match for the id column: the live traits load fails on two id columns; (4) include the time term only when `keep` is partial: the exact group-only discharge subset goes red; (5) set `keep <- months` for a no-time dataset: the whole traits load's subset `NA` goes red; (6) remove the missing-id stop: the missing-column test goes red.
 - [x] Docs that state the loader's scope (review S2): the `CLAUDE.md` catchment paragraph's "`wet_db_load()` does not load it yet (#274)" corrected (it loads it into `catchment.fwa_v1_segment_traits`, the load record in `catchment.wet_load`, a group load holding only those groups); `CLAUDE.md`'s Publishing paragraph checked and left (it stays accurate); `research/catchment_traits_segments.md` gains a sentence on reading the traits from Postgres (none exists today: only the header's Issues line and the Status line name the loader), the header's Issues line updated and the section dated; `research/discharge_publish.md`'s Postgres section (lines 136-150) gains one dated sentence (a dataset without a time column is keyed without it, in its own schema's `wet_load`); `_pkgdown.yml` files `wet_db_load` under "Published discharge": left there, the section's `desc` saying the loader also loads the catchment traits; grep `research/`, `vignettes/` and `README*` for any other sentence limiting the loader to datasets with a time column (the review found none).
 - [x] NEWS bullet under `# wet (development version)`.
-- [ ] Verify: `devtools::test()` in full with fwapg reachable (`WET_PGHOST=127.0.0.1`), the live load tests run, not skipped (read the skip count); `lintr` compared per file, linter and line against a worktree of `origin/main`, no new lint; `devtools::document()` clean.
+- [x] Verify: `devtools::test()` in full with fwapg reachable (`WET_PGHOST=127.0.0.1`), the live load tests run, not skipped (read the skip count); `lintr` compared per file, linter and line against a worktree of `origin/main`, no new lint; `devtools::document()` clean.
 
 ## Owed at the end (reported, done after merge)
 
@@ -44,7 +44,7 @@ No plan gate ran in this pane: a running coordinator dispatched this park, and t
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

@@ -79,7 +79,7 @@ test_that("the watershed dataset loads, and pick_only is refused there", {
 # The catchment example tree (#274), its variable renamed to a throwaway
 # schema in the same way.
 local_traits_catalog <- function(conn, env = parent.frame()) {
-  skip_if_not_installed("duckdb")
+  testthat::skip_if_not_installed("duckdb")
   cat <- wet_catalog(wet_traits_example(file.path(withr::local_tempdir(.local_envir = env), "tree")))
   digits <- as.integer(strsplit(as.character(Sys.getpid()), "")[[1]])
   schema <- paste0("wet_test_", paste(letters[digits + 1L], collapse = ""))

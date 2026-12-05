@@ -75,3 +75,9 @@ Each mutation applied to the branch's code, `test-wet_db_load.R` run in full wit
 | 6 the missing-id stop removed | the missing-column test |
 
 `diff` in this shell is a wrapper over `git diff`; compare with `cmp`.
+
+## Verification (2026-12-05)
+
+- `devtools::test()` in full, `NOT_CRAN=true`, fwapg at 127.0.0.1: 755 tests, 0 failed, 5 skipped (none in `test-wet_db_load.R` or `test-wet_segment_traits.R`, whose 16 and 6 tests all ran).
+- `pkgdown::check_pkgdown()`: no problems. `devtools::document()`: only `wet_db_load.Rd` rewritten.
+- lintr on the four changed files, against a worktree of origin/main, by file, linter and source line: the branch adds three `object_usage_linter` hits in `test-wet_db_load.R` on `wet_traits_cols` and `wet_traits_example`, which the installed wet (0.7.3) lacks, the same class main already carries in `test-wet_segment_traits.R`; a fourth, on a bare `skip_if_not_installed()` in a helper, fixed with `testthat::`.
