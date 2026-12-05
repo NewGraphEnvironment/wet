@@ -23,7 +23,7 @@ The sources, as the manifest's `sources` entries record them:
 
 A BUILD took 2 h 59 min on the live build, comparing 15,040,448,264 values (2026-11-15). A PUBLISH uploads only the parts whose live ETag is not already their md5.
 
-### Built, not yet live: the blended balance (#266)
+### Built, not yet live: the blended balance
 
 On 2026-12-04 and 05 (UTC) the balance was refit with its zone adjustment blended across hydrologic zone lines over a 20 km band (#263; `research/water_balance_method.md`, section 0), on province run `042b51cc4a`, and the segment table (87aa0663), the daily table (fd6df743) and a BUILD (wet a1f0a66c, crate 0.24.0) were made from it with nothing uploaded. The live manifest and receipt still name a0318b7; the upload is owed. The tracked build report (`data/checks/discharge_publish_20260717.txt`) is this BUILD, and its live-build line is its own.
 
