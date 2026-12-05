@@ -112,6 +112,8 @@ Starts when `<cache>/temp_loggers/ubr/<version>/_complete` exists.
 
 ## Phase 4: The gauge baseline on the pinned caches (batch 36; under decision 8 (a), #276's)
 
+**Not built on this branch:** under decision 8 (a) this phase is written into #276's body under `## Plan`, and its boxes stay open here as the record of what was carried.
+
 Every edit to a file `tb_code_files` names is here, and is code-checked, before the recovery run. Each report is committed before the next step reads it.
 
 - [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 269 269-backlog-move-31-the-upper-bulkley-logger --batch 36` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
@@ -126,6 +128,8 @@ Every edit to a file `tb_code_files` names is here, and is code-checked, before 
 - [ ] `Rscript scripts/temp_baseline.R`, twice, the second run byte-identical. Commit `data/checks/temp_baseline.txt`; write what moved against October's report (baseline regression, not close), and why, into `findings.md`
 
 ## Phase 5: The logger pool's rule, registered before any logger score (batch 36; under 8 (a), #253's)
+
+**Not built on this branch:** under decision 8 (a) this phase is written into #253's body under `## Plan`, and its boxes stay open here as the record of what was carried.
 
 A commit of its own: the rule's header and its functions, with no script able to score. Its sha is written into the header in the next commit, as #213's was.
 
@@ -146,6 +150,8 @@ A commit of its own: the rule's header and its functions, with no script able to
 
 ## Phase 6: The logger frame and its scores (batch 36; under 8 (a), #253's)
 
+**Not built on this branch:** under decision 8 (a) this phase is written into #253's body under `## Plan`, and its boxes stay open here as the record of what was carried.
+
 - [ ] Before building: the batch 36 re-check, run again; read decision 10's answer. Under (a) this phase waits for Phase 2
 - [ ] `scripts/temp_baseline_loggers.R`, the body, in the rule's order:
   - the recovery guard of Phase 4 (the recovery report is HEAD's copy, PASS twice, names the code as loaded and the gauge frame);
@@ -161,6 +167,8 @@ A commit of its own: the rule's header and its functions, with no script able to
 
 ## Phase 7: What is known about the baseline (batch 36; under 8 (a), split between #276 and #253)
 
+**Not built on this branch:** under decision 8 (a) this phase is written into #276 (gauge half) and #253 (logger half)'s body under `## Plan`, and its boxes stay open here as the record of what was carried.
+
 - [ ] `research/station_temperature_fill.md`, "A station with no record": the gauge figures from the rerun reports, and the logger pool under its own heading (the rule and where it is registered, sites kept and dropped, scores, the transfer outcome, what it does and does not show: the sites are in two basins, and a truth year needs a complete season). The header's Verified line and issues; no section left describing the October run
 - [ ] The alignment check: update every `file:line` anchor the edits moved; a `choices` entry with its anchor and a row for each new constant; both logger files and the logger lib in `scope`; the script's `figures` literals taken from the rerun `data/checks/temp_baseline.txt`. Then `Rscript scripts/temperature_bayesian_alignment_check.R` where the books and `pdftotext` are, passing with the quotes checked, and again with `MD=research/temperature_network_model.md`; commit its dated report
 - [ ] `research/temperature_network_model.md` and `research/README.md`: any sentence that names the baseline's figures or the logger series, found by grepping for the old values (the frame key, 209, 889, 293.9, 298.0, "32 sites")
@@ -170,16 +178,16 @@ A commit of its own: the rule's header and its functions, with no script able to
 ## Owed at the end (reported, done after merge)
 
 - [x] Under decision 8 (a): write Phases 4 and 7's gauge half into #276's body and Phases 5, 6 and 7's logger half into #253's as `## Plan`, with decisions 4 to 7 above and decisions 9 and 10; `planning/backlog.md` says batch 36 is carried by those two issues, by the split rule in its header
-- [ ] Under 8 (b): after the merge, mark the baseline half done in #276's body by hand and leave it open for the Skeena comparison
+- [x] (not applicable: decision 8 was answered (a)) Under 8 (b): after the merge, mark the baseline half done in #276's body by hand and leave it open for the Skeena comparison
 - [x] Tell move 32's session (or its pull request) when the gauge frame's key changes and `scripts/temp_baseline_traits.R` moves, so its frame check and upload guard are rerun on the merged tree (move 32 merged as v0.9.0 before this branch's PR, so the note is in #276's `## Plan`, where the change will happen)
-- [ ] The segment-temperature article still says small-stream loggers are not in wet; its wording is the owner's, so it is reported, not edited
+- [x] The segment-temperature article still says small-stream loggers are not in wet; its wording is the owner's, so it is reported, not edited
 - [ ] Before the worktree is removed, move `data/logs/269/` and the new caches under `data/temp_baseline/` into the main checkout's `data/`
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:
