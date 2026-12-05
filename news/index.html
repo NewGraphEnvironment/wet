@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wet</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.10.0" id="wet-0100">wet 0.10.0<a class="anchor" aria-label="anchor" href="#wet-0100"></a></h2>
 <ul><li>
 <code><a href="../reference/wet_temp_daily.html">wet_temp_daily()</a></code> reads a second small-stream logger series, Fisheries and Oceans Canada’s Upper Bulkley River loggers (18 sites, 2016-2025, hourly, ODC PDDL), as ids <code>"UBR_&lt;site alias&gt;"</code> with <code>sources = "ubr"</code> (<a href="https://github.com/NewGraphEnvironment/wet/issues/251" class="external-link">#251</a>). Their files are copied into wet’s cache by hand, since the catalogue refuses automated agents, and wet never requests them. Their stamps follow each deployment’s own clock, Pacific local time or a fixed offset, so a tracked clock table puts every reading in UTC; the 4,650 of 744,065 readings whose clock no rule settles, whose local stamp falls in the hour a clock change skips or repeats, or that land on one instant with another reading, are left out.</li>
 </ul></div>

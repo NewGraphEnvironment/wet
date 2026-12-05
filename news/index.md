@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.10.0
 
 - [`wet_temp_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_temp_daily.md)
   reads a second small-stream logger series, Fisheries and Oceans
