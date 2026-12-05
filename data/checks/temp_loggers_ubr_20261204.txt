@@ -15,15 +15,15 @@ Manifest ubr_20261204.csv (md5 fd15562fa6be2441f19331bb7c9ee255):
   ubr_watertemp_monitoring_sites_march2025.xlsx                                11,755  74ad1a278d82655bd836e95a3eaebb1d  no fetch
   ubrwatertemperaturedatasummary2016-21_final.pdf                           1,243,313  77e3f6bc095cce3348f69cf4ebd8b02c  no fetch
   and 114 zip members, each held to its md5
-Clock table ubr_20261204_clock.csv (md5 1c530d5930870e3dbca3fc28218873ac): 123 runs.
+Clock table ubr_20261204_clock.csv (md5 b0a1c733af91a26605fa5106ab9f2262): 310 runs.
 Registry ubr_20261204_sites.csv (md5 e79f30f000c8f72f980ffd9b5e484724): 18 sites.
 
 ## Readings and days
-739,559 readings with a value at 18 sites, 2016-07-22 01:00 to 2026-01-01 07:00 (UTC); 31,176 local standard days with a valid reading,
-30,699 kept.
+739,419 readings with a value at 18 sites, 2016-07-22 01:00 to 2026-01-01 07:00 (UTC); 31,176 local standard days with a valid reading,
+30,697 kept.
 Days dropped, by the first rule that dropped each:
   stuck             0
-  hours           430
+  hours           432
   deployment       47
   air               0
 The holder publishes no flags on the readings: each reading counts as passed.
@@ -35,28 +35,28 @@ local time, or a fixed offset), settled from the export's own stamps at the cloc
 second and readings it shares with an overlapping export third (data-raw/temp_loggers_ubr.R). Runs and their
 readings, by clock:
   -7       18 runs
-  -8       27 runs
-  local    78 runs
-Readings with a value: 744,065 as written; 739,559 put in UTC; 4,447 in no run (no export with a settled clock holds them); 59 at a local run's skipped or repeated hour.
+  -8       38 runs
+  local   254 runs
+Readings with a value: 744,065 as written; 739,419 put in UTC; 4,646 in no run (an export no rule settles holds them, overlapping exports disagree, or a local export's hour was skipped or repeated); 0 at a local run's skipped or repeated hour.
   site                            written   in_utc   no_run skip_rep
   UBR_BUCKCRABOVEBESSEMER          17,533   17,533        0        0
-  UBR_BUCKCRABOVEBRIDGE1           42,859   42,857        0        2
-  UBR_BUCKCRATHOUSTON              59,546   59,545        0        1
-  UBR_BUCKCRBELOWBESSEMER          19,944   19,943        0        1
+  UBR_BUCKCRABOVEBRIDGE1           42,859   42,845       14        0
+  UBR_BUCKCRATHOUSTON              59,546   59,545        1        0
+  UBR_BUCKCRBELOWBESSEMER          19,944   19,943        1        0
   UBR_BUCKCRBELOWBRIDGE1            8,943    8,943        0        0
-  UBR_BUCKCRNEARGOOSLY              9,930    9,929        0        1
+  UBR_BUCKCRNEARGOOSLY              9,930    9,929        1        0
   UBR_BULKLEYRIVERABOVEMCQUARRIE   14,329   14,329        0        0
-  UBR_BULKLEYRIVERBELOWMCQUARRIE   24,203   19,754    4,447        2
+  UBR_BULKLEYRIVERBELOWMCQUARRIE   24,203   19,754    4,449        0
   UBR_BULKLEYRIVERNEARHOUSTON      57,037   57,037        0        0
-  UBR_CROWCREEKABOVEMAXAN          71,634   71,623        0       11
-  UBR_FOXYCR                       61,750   61,741        0        9
-  UBR_GROUNDWATERSIDECHANNEL       12,293   12,292        0        1
-  UBR_MAXANCRBELOWFOXY             57,081   57,076        0        5
-  UBR_MCQUARRIEABOVENORTHROAD      71,290   71,284        0        6
-  UBR_MCQUARRIECKABOVEHWY16        23,703   23,701        0        2
-  UBR_MORICERIVERATWALCOTT         49,072   49,069        0        3
-  UBR_RICHFIELDCR                  73,954   73,947        0        7
-  UBR_UBRBELOWBULKLEYLK            68,964   68,956        0        8
+  UBR_CROWCREEKABOVEMAXAN          71,634   71,623       11        0
+  UBR_FOXYCR                       61,750   61,741        9        0
+  UBR_GROUNDWATERSIDECHANNEL       12,293   12,292        1        0
+  UBR_MAXANCRBELOWFOXY             57,081   56,948      133        0
+  UBR_MCQUARRIEABOVENORTHROAD      71,290   71,284        6        0
+  UBR_MCQUARRIECKABOVEHWY16        23,703   23,701        2        0
+  UBR_MORICERIVERATWALCOTT         49,072   49,069        3        0
+  UBR_RICHFIELDCR                  73,954   73,947        7        0
+  UBR_UBRBELOWBULKLEYLK            68,964   68,956        8        0
 The holder's by-site hourly files against the file wet reads: readings with a value in each, those at a stamp
 both hold, and how many of those are equal to 0.0005 degC.
   site                               read  by_site   shared    equal
@@ -122,7 +122,7 @@ need only their shoulders filled; and whether the kept days reach wet_temp_fill(
   UBR_CROWCREEKABOVEMAXAN        Crow Ck Above Maxan FSR                      08E 2981  2,988     0     5     2     0     0      9    4    3 yes
   UBR_FOXYCR                     Foxy Ck Above Maxan FSR                      08E 2569  2,575     0     3     3     0     0      9    5    0 yes
   UBR_GROUNDWATERSIDECHANNEL     Groundwater Side Channel                     08E  482    820     0   337     1     0     0      2    0    1 yes
-  UBR_MAXANCRBELOWFOXY           Maxan Ck Below Foxy Ck                       08E 2369  2,382     0     8     5     0     0      8    3    3 yes
+  UBR_MAXANCRBELOWFOXY           Maxan Ck Below Foxy Ck                       08E 2367  2,382     0    10     5     0     0      8    3    3 yes
   UBR_MCQUARRIEABOVENORTHROAD    McQuarrie Creek Above North Rd               08E 2967  2,973     0     4     2     0     0      9    5    3 yes
   UBR_MCQUARRIECKABOVEHWY16      McQuarrie Creek Above Hwy 16                 08E  984    990     0     5     1     0     0      3    0    1 yes
   UBR_MORICERIVERATWALCOTT       Morice River at Walcott FSR                  08E 2036  2,050     0     9     5     0     0      7    0    0 yes

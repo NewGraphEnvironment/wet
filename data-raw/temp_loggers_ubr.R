@@ -560,6 +560,10 @@ ubr_num <- function(v) suppressWarnings(as.numeric(v))
 # rows a spreadsheet turned into dates with day and month swapped (days 1 to 12: YYYY-DD-MM H:MM)
 # are read back; rows in any other format are NA. NA throughout when no format reads half.
 ubr_text_time <- function(s) {
+  # %p reads AM and PM by the locale's names: the C locale's, whatever the session's
+  old <- Sys.getlocale("LC_TIME")
+  on.exit(Sys.setlocale("LC_TIME", old), add = TRUE)
+  Sys.setlocale("LC_TIME", "C")
   s <- gsub("[\u00a0[:space:]]+", " ", trimws(s))
   s <- sub("([0-9])(AM|PM)$", "\\1 \\2", s)
   fm <- c("%y-%m-%d %I:%M:%S %p", "%y-%m-%d %H:%M:%S", "%m/%d/%y %I:%M:%S %p", "%m/%d/%y %H:%M:%S",
@@ -809,12 +813,18 @@ ubr_assign <- function(a, files) {
 }
 
 # The clock table's rows for one site: runs of consecutive readings sharing a clock and files.
+# Runs are cut over every reading, a reading with no clock among them, and only then are the
+# runs without a clock dropped, so a refused reading between two of one clock stays out of every
+# row (a run spans every stamp from its first to its last).
 ubr_clock_rows <- function(station, asg, evidence) {
-  asg <- asg[!is.na(asg$clock), ]
   if (!nrow(asg)) return(NULL)
   asg <- asg[order(asg$time, method = "radix"), ]
   key <- paste(asg$clock, asg$file)
   run <- cumsum(c(TRUE, key[-1] != key[-length(key)]))
+  keep <- !is.na(asg$clock)
+  asg <- asg[keep, ]
+  run <- run[keep]
+  if (!nrow(asg)) return(NULL)
   first <- !duplicated(run)
   last <- !duplicated(run, fromLast = TRUE)
   data.frame(station_number = station, from = format(asg$time[first], "%Y-%m-%d %H:%M:%S", tz = "UTC"),
@@ -899,7 +909,19 @@ ubr_pin <- function(out_dir = file.path("inst", "extdata", "temp_loggers")) {
     names(ev) <- vapply(fs, function(f) f$file, "")
     evid[[k]] <- ev
     a <- agg[agg$site == k & !is.na(agg$t), ]
-    rows[[k]] <- ubr_clock_rows(ids[[k]], ubr_assign(a, fs), ev)
+    asg <- ubr_assign(a, fs)
+    rows[[k]] <- ubr_clock_rows(ids[[k]], asg, ev)
+    # every reading the assignment refused lies outside the site's rows, every other inside one
+    r <- rows[[k]]
+    inside <- if (is.null(r)) rep(FALSE, nrow(asg)) else {
+      p <- findInterval(as.numeric(asg$time), as.numeric(as.POSIXct(r$from, tz = "UTC")))
+      ok <- p > 0
+      ok[ok] <- as.numeric(asg$time[ok]) <= as.numeric(as.POSIXct(r$to[p[ok]], tz = "UTC"))
+      ok
+    }
+    if (!identical(inside, !is.na(asg$clock))) {
+      stop("the clock table's rows for ", k, " do not hold exactly the readings given a clock", call. = FALSE)
+    }
   }
   clock <- do.call(rbind, unname(rows))
   clock <- clock[order(clock$station_number, clock$from, method = "radix"), ]

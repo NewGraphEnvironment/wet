@@ -519,6 +519,13 @@ test_that("each aggregated reading takes its own file's clock; disagreement and 
   local_a <- modifyList(a1, list(clock = "local"))
   named <- e$ubr_assign(agg[1:24, ], list(a.csv = local_a))
   expect_true(all(named$clock == "local"))
+  # a refused reading between two readings of one clock splits their run and is in no row
+  gap <- out
+  gap$clock[10] <- NA
+  gr <- e$ubr_clock_rows("UBR_S", gap, c(a.csv = "ea", b.csv = "eb"))
+  expect_equal(nrow(gr), 3L)
+  expect_equal(gr$to[1], format(gap$time[9], "%Y-%m-%d %H:%M:%S"))
+  expect_equal(gr$from[2], format(gap$time[11], "%Y-%m-%d %H:%M:%S"))
   rows <- e$ubr_clock_rows("UBR_S", out, c(a.csv = "ea", b.csv = "eb"))
   expect_equal(rows$clock, c("-8", "-7"))
   expect_equal(rows$evidence, c("ea", "eb"))
@@ -526,6 +533,11 @@ test_that("each aggregated reading takes its own file's clock; disagreement and 
 
 test_that("stamps a spreadsheet swapped are read back, and junk files are left out", {
   e <- ubr_lib()
+  # AM and PM are read in the C locale whatever the session's
+  withr::with_locale(c(LC_TIME = "ru_RU.UTF-8"), {
+    expect_equal(format(e$ubr_text_time(c("10/28/19 03:00:00 PM", "10/28/19 04:00:00 AM")), "%H:%M"),
+                 c("15:00", "04:00"))
+  })
   s <- c("10/28/19 03:00:00  PM", "10/28/19 04:00:00  PM", "2019-01-11 0:00", "11/13/19 12:00:00  AM")
   expect_equal(format(e$ubr_text_time(s), "%Y-%m-%d %H:%M"),
                c("2019-10-28 15:00", "2019-10-28 16:00", "2019-11-01 00:00", "2019-11-13 00:00"))

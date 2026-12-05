@@ -1,6 +1,6 @@
 # wet (development version)
 
-* `wet_temp_daily()` reads a second small-stream logger series, Fisheries and Oceans Canada's Upper Bulkley River loggers (18 sites, 2016-2025, hourly, ODC PDDL), as ids `"UBR_<site alias>"` with `sources = "ubr"` (#251). Their files are copied into wet's cache by hand, since the catalogue refuses automated agents, and wet never requests them. Their stamps follow each deployment's own clock, Pacific local time or a fixed offset, so a tracked clock table puts every reading in UTC; the 4,506 of 744,065 readings whose clock could not be settled are left out.
+* `wet_temp_daily()` reads a second small-stream logger series, Fisheries and Oceans Canada's Upper Bulkley River loggers (18 sites, 2016-2025, hourly, ODC PDDL), as ids `"UBR_<site alias>"` with `sources = "ubr"` (#251). Their files are copied into wet's cache by hand, since the catalogue refuses automated agents, and wet never requests them. Their stamps follow each deployment's own clock, Pacific local time or a fixed offset, so a tracked clock table puts every reading in UTC; the 4,646 of 744,065 readings whose clock could not be settled are left out.
 
 # wet 0.9.0
 
