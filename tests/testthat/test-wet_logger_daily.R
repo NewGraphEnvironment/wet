@@ -178,6 +178,9 @@ test_that("the aggregated format is read by its header, every site in one file",
   expect_true(all(is.na(r$flag)))
   writeLines(c(head, "\"1\",\"2020-07-01 00:00\",5.5,\"a\""), f)
   expect_error(wet_logger_read(f), "not YYYY-MM-DD HH:MM:SS")
+  # as.POSIXct() ignores trailing characters; the reader does not
+  writeLines(c(head, "\"1\",\"2020-07-01 00:00:00Z\",5.5,\"a\""), f)
+  expect_error(wet_logger_read(f), "not YYYY-MM-DD HH:MM:SS")
   writeLines(c(head, "\"1\",\"2020-07-01 00:00:00\",5.5,\"a\"", "\"2\",\"2020-07-01 00:00:00\",6,\"a\""), f)
   expect_error(wet_logger_read(f), "two readings at .* for a")
   writeLines(c(head, "\"1\",\"2020-07-01 00:00:00\",5.5,\"\""), f)

@@ -508,6 +508,10 @@ test_that("each aggregated reading takes its own file's clock; disagreement and 
   b4 <- modifyList(b1, list(clock = NA_character_))
   out4 <- e$ubr_assign(agg, list(a1, b4))
   expect_true(all(out4$clock[1:48] == "-8"))
+  # the pin passes the files as a named list: a clock taken from it keeps its name
+  local_a <- modifyList(a1, list(clock = "local"))
+  named <- e$ubr_assign(agg[1:24, ], list(a.csv = local_a))
+  expect_true(all(named$clock == "local"))
   rows <- e$ubr_clock_rows("UBR_S", out, c(a.csv = "ea", b.csv = "eb"))
   expect_equal(rows$clock, c("-8", "-7"))
   expect_equal(rows$evidence, c("ea", "eb"))
