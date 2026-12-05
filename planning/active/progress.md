@@ -81,3 +81,9 @@ mandate; the merge stays with me.
 - A raw-file reader prototype reads 94 of the 95 current raw files and states a zone for most; the per-period offset table is being built from it
 - Next: the clock table's rule and its gauge test, then the pin, manifest and registry
 - Phase 2 built: the reader takes the aggregated format and a clock table (`wet_logger_clock_table()`, `wet_logger_clock()`, `wet_logger_pacific()`), shared files are read once (`wet_logger_site_readings()`), ids drop characters outside 0-9A-Z (`wet_logger_id()`), `fetch = FALSE` rows take any https URL; the pin writes the manifest, clock table and registry (`data/logs/269/ubr_pin_4.log`); placement 17 of 18 by name; the report runs twice byte-identical and the Nechako report is unchanged; the files are backed up to the private bucket (`data/logs/269/ubr_backup.log`)
+
+## Phase 3, 2026-12-04
+
+- Full suite before the merge: 728 tests, 0 failed, 5 skipped (`data/logs/269/devtools_test.log`); lints on the touched files equal main's but for two installed-package false positives in the test helper (`wet_logger_id` exists in the source namespace)
+- Merged origin/main (v0.9.0, move 32) cleanly; NEWS bullet under a new development heading; CLAUDE.md's logger paragraph; research "The Upper Bulkley loggers"; #251's body says what was built (its first paragraph was dropped by a bad line cut and restored at once)
+- Next: /code-check branch, then the owed items, /planning-archive, /gh-pr-push

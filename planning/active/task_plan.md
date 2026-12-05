@@ -101,14 +101,14 @@ Starts when `<cache>/temp_loggers/ubr/<version>/_complete` exists.
 - [x] **One commit** holds `ubr` in `wet_logger_versions`, its manifest and its registry: with the entry and no files, every `wet_temp_daily()` call stops. No test runs between
 - [x] `scripts/temp_loggers.R`: the series-specific parts keyed on the series (an earlier record and its manifest, a flag legend, the clock's label), so `place ubr` and the `ubr` report run and `Rscript scripts/temp_loggers.R nhg` leaves `data/checks/temp_loggers_nhg_15053907.txt` byte for byte. Then `Rscript scripts/temp_loggers.R place ubr` and `Rscript scripts/temp_loggers.R ubr`, twice, the second run byte-identical. Where by-site and aggregated files both exist, the report says how their readings compare
 - [x] Tests (`tests/testthat/test-wet_logger_daily.R`, `helper-temp-loggers.R`): a `fetch = FALSE` file missing from the cache raises `wet_logger_unavailable` naming the backup, with the downloader mocked to `stop()`; a top-level member; the second format read, refused when its header moves, and split by site; ids unique across series; `wet_temp_daily(sources = "ubr")` routes a `UBR_` id. Live tests skip where the cache holds no Upper Bulkley file
-- [ ] `R/wet_temp_daily.R` roxygen (the series, `sources`), `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::test()`, lintr against a worktree of `origin/main`
+- [x] `R/wet_temp_daily.R` roxygen (the series, `sources`), `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::test()`, lintr against a worktree of `origin/main`
 
 ## Phase 3: What is known about the series (batch 35)
 
-- [ ] `research/station_water_temperature.md`: the Upper Bulkley row (holder, licence, sites, years, step, read as `"ubr"`), a short "The Upper Bulkley loggers" subsection from the report (clock and its evidence, days kept and dropped by rule, placement, sites beside gauges, seasons), the header's Verified line and issues
-- [ ] `CLAUDE.md`, "Small-stream logger records": the second series, `fetch = FALSE`, the fetch mode and who runs it, the report
-- [ ] `NEWS.md`: one bullet under the development heading; no version change
-- [ ] #251's body edited to what was built; #269's body gains the plan's decisions
+- [x] `research/station_water_temperature.md`: the Upper Bulkley row (holder, licence, sites, years, step, read as `"ubr"`), a short "The Upper Bulkley loggers" subsection from the report (clock and its evidence, days kept and dropped by rule, placement, sites beside gauges, seasons), the header's Verified line and issues
+- [x] `CLAUDE.md`, "Small-stream logger records": the second series, `fetch = FALSE`, the fetch mode and who runs it, the report
+- [x] `NEWS.md`: one bullet under the development heading; no version change
+- [x] #251's body edited to what was built; #269's body gains the plan's decisions
 
 ## Phase 4: The gauge baseline on the pinned caches (batch 36; under decision 8 (a), #276's)
 
