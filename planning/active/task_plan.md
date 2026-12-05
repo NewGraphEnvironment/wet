@@ -124,7 +124,7 @@ Purpose: what a reader is told matches what was built; the pieces left out are f
 - [x] File split issue (a), "Article bundles, site reports and group rebuild reports on the blended build (from move 28)": `inst/vignette-data/segment_values.rds`, `segment_map.rds`, `monthly_values.rds`, `chinook_sites_values.rds`; the Gosnell reports under decision 3's answer; `data/checks/gauge_monthly_compare_20260717.txt`, `pcic_coverage_20260717.txt` and `channel_scale_pilot_20260717.txt` (rerun, or named as records of the build they read); the three `segment_group` reports, BULK and SALR with `WET_WB_RESAMPLE=1` and their "resampled: identical()" line (the first run of the edited sampler copy) and 0 differing rows; `vignettes/segment-discharge.Rmd:938`, which stops unless the gate kept the adjustment by its margin arm (the refit's arm is expected to be `headwater`), with the article's sentences on the gate, and the word caps; it waits on the upload; its body carries its gate decisions and phases
 - [x] File split issue (b), "Diagnostics that read the fit before blending (from move 28)": `scripts/wb_small_basin.R` (it refuses a fit whose medians it does not reproduce), `scripts/wb_term_diagnose.R`, `scripts/wb_gauge_diversion.R`, `scripts/wally_compare.R`, `scripts/wb_share_snow.R` (its guard against the fit set aside before the snow layers), each with what its research statement says today and its date; and the reword of `wet_wb_fit()`'s `zp<k>` documentation, with the rescore it forces
 - [x] Edit #263's and #44's bodies to say what was built, what the acceptance report reads, and that the upload is owed
-- [ ] `/code-check branch` over the reports and documents committed since Phase 2, ending on a claim-by-evidence list for every number the documents state
+- [x] `/code-check branch` over the reports and documents committed since Phase 2, ending on a claim-by-evidence list for every number the documents state
 - [ ] `/planning-archive` (its README's Measurement and Evidence sections: the run parity, the acceptance lines, the tables' and BUILD's times and counts, the wrong turns), then `/gh-pr-push`
 
 ## Owed at the end (reported, done after merge)
@@ -138,7 +138,7 @@ Purpose: what a reader is told matches what was built; the pieces left out are f
 ## Validation
 
 - [x] Tests pass
-- [ ] `/code-check` clean (each commit of Phases 1 and 2 before any run; once over the branch after Phase 6)
+- [x] `/code-check` clean (each commit of Phases 1 and 2 before any run; once over the branch after Phase 6)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

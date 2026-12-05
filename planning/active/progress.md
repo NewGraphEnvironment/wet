@@ -55,6 +55,8 @@
 
 - Full suite on m1 at 45240c80 (03:51-03:55 UTC): 4,504 passed, 0 failed, 5 skipped (the live snap tests that skip on an fwapg older than its `fwa_indexpoint()` migration).
 
+- `/code-check branch` over the reports and documents since Phase 2 (rounds 7-9; rounds 1-6 were Phase 2's code). Round 7: 7 findings (the share is not linear; the snow block and the gauge comparison resting on reports not rerun; the map figures' source; the plateau report; #285's scope). Round 8: 5, two inside round 7's fixes, so the loop ended on an enumeration (`review-enumeration-docs.md`): every copy of how the blend works and what `zp<k>` holds, and every line naming a report not rerun. Round 9, over the post-BUILD edits: 5 (the upload must run from a commit holding the BUILD's report, since PUBLISH reads it at HEAD; #263 still called the share linear; three dated lines in `research/discharge_publish.md`); the enumeration extended to the issue bodies. Verdict: enumeration, 9 rounds, reviewed 157aacd9. Nine review agents in all on this branch, past the five the conventions name: rounds 4-9 each found real defects.
+
 ### Resume
 
 ```
