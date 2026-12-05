@@ -109,7 +109,7 @@ Purpose: the product built from the accepted fit, each report committed before t
 - [x] `scripts/segment_output.R`; commit its report
 - [x] `scripts/wb_refit_accept.R --changes`; commit `data/checks/wb_refit_changes_20260717.txt`
 - [x] `scripts/segment_daily_output.R` (about 2 h; one background job with a deadline, its end read from the report and the job's own log, not the wrapper); commit its report
-- [ ] `scripts/discharge_publish.R` BUILD (about 3 h 20 min, the same way); every check passes with 0 values differing; record how many parts are byte-identical to the live manifest's (the routed parts where no pick moved are expected to be); commit `data/checks/discharge_publish_20260717.txt`. Upload nothing
+- [x] `scripts/discharge_publish.R` BUILD (about 3 h 20 min, the same way); every check passes with 0 values differing; record how many parts are byte-identical to the live manifest's (the routed parts where no pick moved are expected to be); commit `data/checks/discharge_publish_20260717.txt`. Upload nothing
 
 ## Phase 6: The map, the research files, and the split issues
 
