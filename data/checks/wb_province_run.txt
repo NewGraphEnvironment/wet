@@ -1,31 +1,39 @@
-17:12:56 run key e675918817
+16:38:07 run key 042b51cc4a
 |---------|---------|---------|---------|=========================================                                          [1] TRUE
 [1] TRUE
-17:14:26 layers data/wb/e675918817/layers.tif
-17:14:28 246 groups, 246 to sample with 4 workers
-17:22:17 sampling done
-17:23:43 100: 644710 watersheds in 79 s
-17:25:19 200: 930163 watersheds in 96 s
-17:25:51 300: 307101 watersheds in 33 s
-17:26:09 400: 189441 watersheds in 18 s
-17:26:18 500: 98095 watersheds in 9 s
-17:26:36 600: 201372 watersheds in 18 s
-17:26:42 700: 70044 watersheds in 6 s
-17:26:50 800: 90774 watersheds in 8 s
-17:27:05 900: 151321 watersheds in 14 s
-17:27:06 905: 11974 watersheds in 1 s
-17:27:30 910: 230418 watersheds in 24 s
-17:27:38 915: 94810 watersheds in 8 s
-17:27:42 920: 49325 watersheds in 4 s
-17:27:42 925: 1049 watersheds in 0 s
-17:27:49 930: 73956 watersheds in 7 s
-17:27:50 935: 7484 watersheds in 1 s
-17:27:52 940: 22691 watersheds in 2 s
-17:27:52 945: 1602 watersheds in 0 s
-17:27:53 950: 15843 watersheds in 1 s
-17:27:54 955: 6544 watersheds in 0 s
-17:27:55 960: 20210 watersheds in 2 s
-17:27:56 970: 6501 watersheds in 1 s
-17:27:58 990: 19965 watersheds in 2 s
-17:27:58 999: 60 watersheds in 0 s
-17:27:58 accumulation done
+16:39:40 layers data/wb/042b51cc4a/layers.tif
+16:39:40 distances to each zone, capped at 25 km
+16:42:00 zone distances data/wb/042b51cc4a/zone_dist.tif
+16:42:02 2 groups, 2 to sample with 4 workers
+16:42:14 sampling done
+16:42:14 WET_WB_GROUPS set: stopping before accumulation
+16:43:45 run key 042b51cc4a
+16:43:45 layers data/wb/042b51cc4a/layers.tif
+16:43:45 zone distances data/wb/042b51cc4a/zone_dist.tif
+16:43:47 246 groups, 244 to sample with 4 workers
+16:52:35 sampling done
+16:54:04 100: 644710 watersheds in 82 s
+16:55:38 200: 930163 watersheds in 94 s
+16:56:12 300: 307101 watersheds in 34 s
+16:56:29 400: 189441 watersheds in 18 s
+16:56:39 500: 98095 watersheds in 9 s
+16:56:56 600: 201372 watersheds in 18 s
+16:57:02 700: 70044 watersheds in 6 s
+16:57:10 800: 90774 watersheds in 7 s
+16:57:24 900: 151321 watersheds in 14 s
+16:57:25 905: 11974 watersheds in 1 s
+16:57:49 910: 230418 watersheds in 23 s
+16:57:57 915: 94810 watersheds in 8 s
+16:58:01 920: 49325 watersheds in 4 s
+16:58:02 925: 1049 watersheds in 0 s
+16:58:08 930: 73956 watersheds in 7 s
+16:58:09 935: 7484 watersheds in 1 s
+16:58:11 940: 22691 watersheds in 2 s
+16:58:11 945: 1602 watersheds in 0 s
+16:58:13 950: 15843 watersheds in 1 s
+16:58:13 955: 6544 watersheds in 0 s
+16:58:15 960: 20210 watersheds in 2 s
+16:58:16 970: 6501 watersheds in 1 s
+16:58:17 990: 19965 watersheds in 2 s
+16:58:18 999: 60 watersheds in 1 s
+16:58:18 accumulation done

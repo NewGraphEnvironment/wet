@@ -8,6 +8,15 @@
 # inputs (gitignored):
 #   data/wb/<key>/sample/<WSG>.rds   per-polygon layer means and cover
 #   data/wb/<key>/upstream/<CODE>.rds upstream means for every watershed
+#   data/wb/<key>/zone_dist.tif        each hydrologic zone's distance, km (#263)
+# Zone shares are blended across a band at zone lines (#263, #44): each zone's
+# share falls off linearly over wet_zone_band_km at its edges, from the
+# distances in zone_dist.tif (wet_zone_dist() on the unmasked zone raster,
+# capped at wet_zone_cap_km, 8-byte floats), computed per group's crop by
+# wet_zone_soft() and masked to the analysis mask, as move 16 scored them
+# (scripts/wb_zone_candidates.R). The columns keep their names, z<k> (share)
+# and zp<k> (share * p_yr). scripts/segment_group.R holds a copy of
+# sample_group(), held equal by tests/testthat/test-sample_group_copy.R.
 # The run log (stdout/stderr, e.g. data/wb/province_run.log) is gitignored;
 # scripts/wb_validate.R's report is the tracked record.
 # Connection from WET_PG* env vars.
@@ -53,7 +62,7 @@ code_files <- c("scripts/wb_province.R", "R/wet_ws_sample.R", "R/wet_upstream_me
                 "R/wet_upstream_sums.R", "R/wet_ws_fetch.R", "R/wet_climr_normals.R",
                 "R/wet_pet_hargreaves.R", "R/wet_aet_budyko.R", "R/wet_aet_landcover.R",
                 "R/wet_terraclimate_aet.R", "R/wet_landcover_nrcan.R", "R/wet_mod16_aet.R",
-                "R/wet_snow_normals.R", "R/wet_mm_to_m3s.R",
+                "R/wet_snow_normals.R", "R/wet_mm_to_m3s.R", "R/wet_zone_soft.R",
                 "inst/extdata/chapman_table3.csv")
 # a missing file would hash as NA and leave the key unchanged
 if (!all(file.exists(code_files))) stop("missing: ", paste(code_files[!file.exists(code_files)], collapse = ", "))
@@ -176,6 +185,25 @@ if (!file.exists(lay_file)) {
 }
 stamp("layers ", lay_file)
 
+# each zone's distance, from the unmasked zone raster, for the blended shares (#263),
+# with the band, cap and share code beside it (zone_dist.txt, read by later scripts)
+dist_file <- file.path(out_dir, "zone_dist.tif")
+dist_stamp <- file.path(out_dir, "zone_dist.txt")
+if (!file.exists(dist_file)) {
+  hz <- terra::rast(f_in[["hz"]])
+  stopifnot(terra::compareGeom(hz, terra::rast(lay_file)))
+  stamp("distances to each zone, capped at ", wet:::wet_zone_cap_km, " km")
+  tmp <- tempfile(fileext = ".tif", tmpdir = out_dir)
+  wet:::wet_zone_dist(hz, wet:::wet_zone_cap_km, filename = tmp)  # written as 8-byte floats
+  if (!file.rename(tmp, dist_file)) stop("could not move ", tmp, " to ", dist_file)
+  writeLines(wet:::wet_zone_stamp(), dist_stamp)
+}
+if (!file.exists(dist_stamp) || !identical(readLines(dist_stamp), wet:::wet_zone_stamp())) {
+  stop(dist_stamp, " is missing or names other shares than this tree's wet:::wet_zone_stamp(): the run under ",
+       out_dir, " was made with other zone shares; set it aside and run again")
+}
+stamp("zone distances ", dist_file)
+
 # ---- sampling, one watershed group at a time, in parallel --------------------------------
 conn <- pg()
 groups <- DBI::dbGetQuery(conn, "
@@ -192,7 +220,7 @@ if (length(only)) groups <- groups[groups$wsg %in% only, ]
 todo <- groups[!file.exists(file.path(out_dir, "sample", paste0(groups$wsg, ".rds"))), ]
 stamp(nrow(groups), " groups, ", nrow(todo), " to sample with ", workers, " workers")
 
-sample_group <- function(g, lay_file, bc_file, out_dir, pg) {
+sample_group <- function(g, lay_file, bc_file, dist_file, out_dir, pg) {
   terra::setGDALconfig("GDAL_CACHEMAX", "256")
   conn <- pg()
   on.exit(DBI::dbDisconnect(conn), add = TRUE)
@@ -200,14 +228,21 @@ sample_group <- function(g, lay_file, bc_file, out_dir, pg) {
   ws <- wet_ws_geom(conn, g$wsg)
   e <- terra::ext(g$xmin - 0.05, g$xmax + 0.05, g$ymin - 0.05, g$ymax + 0.05)
   lay <- terra::crop(terra::rast(lay_file), e, snap = "out")
-  zones <- sort(unique(stats::na.omit(terra::values(lay[["zone"]], mat = FALSE))))
   base <- lay[[setdiff(names(lay), "zone")]]
-  zl <- lapply(zones, function(z) {
-    i <- terra::ifel(lay[["zone"]] == z, 1, 0)
-    x <- c(i, i * lay[["p_yr"]])
-    names(x) <- c(sprintf("z%02d", z), sprintf("zp%02d", z))
-    x
-  })
+  # blended zone shares (#263): every zone with weight in the crop, masked to the
+  # analysis mask, zp = share * p_yr. A crop with no cell on the mask has no
+  # zone, as the indicator had none, and samples the base layers alone.
+  bad <- is.na(lay[["p_yr"]])
+  zl <- NULL
+  if (isTRUE(unlist(terra::global(!bad, "max")) > 0)) {
+    dist <- terra::crop(terra::rast(dist_file), e, snap = "out")
+    sh <- terra::mask(wet:::wet_zone_soft(dist, wet:::wet_zone_band_km), bad, maskvalues = TRUE)
+    off <- unlist(terra::global(is.na(sh) != bad, "sum"))
+    if (any(off > 0)) stop(g$wsg, ": zone shares off the analysis mask at ", max(off), " cells")
+    zp <- sh * lay[["p_yr"]]
+    names(zp) <- sub("^z", "zp", names(sh))
+    zl <- lapply(seq_len(terra::nlyr(sh)), function(i) c(sh[[i]], zp[[i]]))
+  }
   st <- if (length(zl)) c(base, terra::rast(zl)) else base
   v <- wet_ws_sample(st, ws, "area")
   inbc <- wet_ws_sample(terra::crop(terra::rast(bc_file), e, snap = "out"), ws, "area")
@@ -231,7 +266,8 @@ if (nrow(todo)) {
   # largest groups first, so the tail is short
   todo <- todo[order(-(todo$xmax - todo$xmin) * (todo$ymax - todo$ymin)), ]
   msgs <- parallel::clusterApplyLB(cl, split(todo, seq_len(nrow(todo))), sample_group,
-                                   lay_file = lay_file, bc_file = bc_file, out_dir = out_dir, pg = pg)
+                                   lay_file = lay_file, bc_file = bc_file, dist_file = dist_file,
+                                   out_dir = out_dir, pg = pg)
   parallel::stopCluster(cl)
   writeLines(unlist(msgs), file.path(out_dir, "sample_times.txt"))
 }

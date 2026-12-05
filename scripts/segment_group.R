@@ -163,6 +163,7 @@ if (from_pub) {
 aet <- fits$aet
 lay_file <- file.path(key_dir, "layers.tif")
 bc_file <- file.path(key_dir, "in_bc.tif")
+dist_file <- file.path(key_dir, "zone_dist.tif")
 # a deliberate break writes beside the group's real build, never over it
 out_dir <- file.path(fit_dir, "group", wsg)
 if (length(drop_groups)) out_dir <- file.path(out_dir, paste0("drop-", paste(drop_groups, collapse = "-")))
@@ -238,15 +239,17 @@ stamp("published: ", nrow(pub_ws), " watershed rows, ", nrow(pub_b), " balance a
 
 # ---- samples ------------------------------------------------------------------------------------------
 # wb_province.R's extent query and sample_group(), copied verbatim (the
-# province key hashes that script, so it is not edited to share them); the
-# copy writes under this group's directory
+# province key hashes that script, so it is not edited to share them; since
+# #263 a test, test-sample_group_copy.R, holds the two functions' bodies
+# equal); the copy writes under this group's directory, and reads the
+# run's zone_dist.tif for the blended zone shares
 ext <- timed("extents", DBI::dbGetQuery(conn, "
   SELECT watershed_group_code wsg,
          ST_XMin(e) xmin, ST_YMin(e) ymin, ST_XMax(e) xmax, ST_YMax(e) ymax
   FROM (SELECT watershed_group_code, ST_Extent(ST_Transform(geom, 4326)) e
         FROM whse_basemapping.fwa_watershed_groups_poly GROUP BY 1) x
   ORDER BY 1"))
-sample_group <- function(g, lay_file, bc_file, out_dir, pg) {
+sample_group <- function(g, lay_file, bc_file, dist_file, out_dir, pg) {
   terra::setGDALconfig("GDAL_CACHEMAX", "256")
   conn <- pg()
   on.exit(DBI::dbDisconnect(conn), add = TRUE)
@@ -254,14 +257,21 @@ sample_group <- function(g, lay_file, bc_file, out_dir, pg) {
   ws <- wet_ws_geom(conn, g$wsg)
   e <- terra::ext(g$xmin - 0.05, g$xmax + 0.05, g$ymin - 0.05, g$ymax + 0.05)
   lay <- terra::crop(terra::rast(lay_file), e, snap = "out")
-  zones <- sort(unique(stats::na.omit(terra::values(lay[["zone"]], mat = FALSE))))
   base <- lay[[setdiff(names(lay), "zone")]]
-  zl <- lapply(zones, function(z) {
-    i <- terra::ifel(lay[["zone"]] == z, 1, 0)
-    x <- c(i, i * lay[["p_yr"]])
-    names(x) <- c(sprintf("z%02d", z), sprintf("zp%02d", z))
-    x
-  })
+  # blended zone shares (#263): every zone with weight in the crop, masked to the
+  # analysis mask, zp = share * p_yr. A crop with no cell on the mask has no
+  # zone, as the indicator had none, and samples the base layers alone.
+  bad <- is.na(lay[["p_yr"]])
+  zl <- NULL
+  if (isTRUE(unlist(terra::global(!bad, "max")) > 0)) {
+    dist <- terra::crop(terra::rast(dist_file), e, snap = "out")
+    sh <- terra::mask(wet:::wet_zone_soft(dist, wet:::wet_zone_band_km), bad, maskvalues = TRUE)
+    off <- unlist(terra::global(is.na(sh) != bad, "sum"))
+    if (any(off > 0)) stop(g$wsg, ": zone shares off the analysis mask at ", max(off), " cells")
+    zp <- sh * lay[["p_yr"]]
+    names(zp) <- sub("^z", "zp", names(sh))
+    zl <- lapply(seq_len(terra::nlyr(sh)), function(i) c(sh[[i]], zp[[i]]))
+  }
   st <- if (length(zl)) c(base, terra::rast(zl)) else base
   v <- wet_ws_sample(st, ws, "area")
   inbc <- wet_ws_sample(terra::crop(terra::rast(bc_file), e, snap = "out"), ws, "area")
@@ -289,9 +299,12 @@ if (from_pub) {
   smp_from <- ifelse(file.exists(f_prov), "province run", "sampled here")
   todo <- groups[!file.exists(f_prov)]
   if (resample) todo <- union(todo, wsg)
-  if (length(todo) && !all(file.exists(c(lay_file, bc_file)))) stop("no layers.tif or in_bc.tif in ", key_dir)
+  if (length(todo) && !all(file.exists(c(lay_file, bc_file, dist_file)))) {
+    stop("no layers.tif, in_bc.tif or zone_dist.tif in ", key_dir)
+  }
+  if (length(todo)) wb_zone_check(key_dir)  # the run's shares are this tree's (#263)
   smp_msgs <- timed("sampling", vapply(todo, function(g) {
-    sample_group(ext[ext$wsg == g, ], lay_file, bc_file, out_dir, pg)
+    sample_group(ext[ext$wsg == g, ], lay_file, bc_file, dist_file, out_dir, pg)
   }, ""))
 }
 
