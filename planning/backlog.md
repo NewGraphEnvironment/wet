@@ -691,7 +691,7 @@ Gate: the owner runs the fetch; the site ids under move 19's rule.
 
 ### 36. The baseline rerun on the screened fill, and on the logger pool
 
-- [ ] Carried by move 31, #269
+- [ ] Carried by #276 and #253, each its own pull request naming move 31 (#269), their phases written into their bodies under `## Plan` when move 31's first pull request (batch 35) was built, 2026-12-04
 
 #276 reruns the baseline's frame, recovery and scores on the fill move 20 ships (screened days beside a gap, an ordered
 read, the pinned validation caches), pointing the baseline scripts and `scripts/temp_fill_parity.R` at the validation's

@@ -1,0 +1,132 @@
+Logger series ubr, version 20261204. wet's reader, logger rules registered in
+research/station_water_temperature.md ("Logger records"); placement from the tracked file, not the database.
+
+## Pinned files
+Manifest ubr_20261204.csv (md5 fd15562fa6be2441f19331bb7c9ee255):
+  2016-21-report-appendices-combined-final_opt.pdf                         14,638,668  7bc5ca251e7fe0197538041abd0798e9  no fetch
+  air-temp-2025.xlsx                                                        2,648,077  8e5c03060d89eb757138d01a52caf014  no fetch
+  hourly-water-temp.-data-by-site-2016-2025.zip                             3,850,812  d4e332ebad0b8f9d92c619193e12c64a  no fetch
+  max-daily-temp.-and-mwmt-data-by-site-2016-2025.zip                         346,437  1d45b999b75b726e799f79a1eb6771d6  no fetch
+  temp-sensor-deployment-and-tracking-forms.zip                             2,770,756  c1dcecc8c55a3de23cca55132e29a68e  no fetch
+  ubr-water-quality-map_2022-03-17.jpeg                                       801,350  a271e48c51366d483cda73776a87d670  no fetch
+  ubr-water-temp-raw-data-files-2016-2025.zip                              20,864,987  f64598a89ed2f0f2415fb4e750dbeb4d  no fetch
+  ubr_mwmt_all_sites_2017-2025.csv                                          2,857,109  632546f726c8810bba75d6e26cdcd0d8  no fetch
+  ubr_water_temp_all_sites_2017-2025.csv                                   56,145,966  7f0ace55d84ef35e15fd729d33b4bfcf  no fetch
+  ubr_watertemp_monitoring_sites_march2025.xlsx                                11,755  74ad1a278d82655bd836e95a3eaebb1d  no fetch
+  ubrwatertemperaturedatasummary2016-21_final.pdf                           1,243,313  77e3f6bc095cce3348f69cf4ebd8b02c  no fetch
+  and 114 zip members, each held to its md5
+Clock table ubr_20261204_clock.csv (md5 8f3b36d3bf50829461fe4d283adcd9e3): 309 runs.
+Registry ubr_20261204_sites.csv (md5 e79f30f000c8f72f980ffd9b5e484724): 18 sites.
+
+## Readings and days
+739,415 readings with a value at 18 sites, 2016-07-22 01:00 to 2026-01-01 07:00 (UTC); 31,176 local standard days with a valid reading,
+30,697 kept.
+Days dropped, by the first rule that dropped each:
+  stuck             0
+  hours           432
+  deployment       47
+  air               0
+The holder publishes no flags on the readings: each reading counts as passed.
+
+## The clock
+The file wet reads keeps each reading's stamp as written, and the stamps' clock changes between the holder's
+deployments: the clock table puts each reading in UTC from the clock of the raw export it came from (Pacific
+local time, or a fixed offset), settled from the export's own stamps at the clock changes first, its stated zone
+second and readings it shares with an overlapping export third (data-raw/temp_loggers_ubr.R). Runs and their
+readings, by clock:
+  -7       17 runs
+  -8       38 runs
+  local   254 runs
+Readings with a value: 744,065 as written; 739,415 put in UTC; 4,650 in no run (an export no rule settles holds them, overlapping exports disagree, two readings land on one instant, or a local export's hour was skipped or repeated); 0 at a local run's skipped or repeated hour.
+  site                            written   in_utc   no_run skip_rep
+  UBR_BUCKCRABOVEBESSEMER          17,533   17,533        0        0
+  UBR_BUCKCRABOVEBRIDGE1           42,859   42,845       14        0
+  UBR_BUCKCRATHOUSTON              59,546   59,543        3        0
+  UBR_BUCKCRBELOWBESSEMER          19,944   19,941        3        0
+  UBR_BUCKCRBELOWBRIDGE1            8,943    8,943        0        0
+  UBR_BUCKCRNEARGOOSLY              9,930    9,929        1        0
+  UBR_BULKLEYRIVERABOVEMCQUARRIE   14,329   14,329        0        0
+  UBR_BULKLEYRIVERBELOWMCQUARRIE   24,203   19,754    4,449        0
+  UBR_BULKLEYRIVERNEARHOUSTON      57,037   57,037        0        0
+  UBR_CROWCREEKABOVEMAXAN          71,634   71,623       11        0
+  UBR_FOXYCR                       61,750   61,741        9        0
+  UBR_GROUNDWATERSIDECHANNEL       12,293   12,292        1        0
+  UBR_MAXANCRBELOWFOXY             57,081   56,948      133        0
+  UBR_MCQUARRIEABOVENORTHROAD      71,290   71,284        6        0
+  UBR_MCQUARRIECKABOVEHWY16        23,703   23,701        2        0
+  UBR_MORICERIVERATWALCOTT         49,072   49,069        3        0
+  UBR_RICHFIELDCR                  73,954   73,947        7        0
+  UBR_UBRBELOWBULKLEYLK            68,964   68,956        8        0
+The holder's by-site hourly files against the file wet reads: readings with a value in each, those at a stamp
+both hold, and how many of those are equal to 0.0005 degC.
+  site                               read  by_site   shared    equal
+  UBR_BUCKCRABOVEBESSEMER          17,533   17,533   17,533   17,533
+  UBR_BUCKCRABOVEBRIDGE1           42,859   42,859   42,859   42,859
+  UBR_BUCKCRATHOUSTON              59,546   59,546   59,546   59,546
+  UBR_BUCKCRBELOWBESSEMER          19,944   19,944   19,944   19,944
+  UBR_BUCKCRBELOWBRIDGE1            8,943    8,943    8,943    8,943
+  UBR_BUCKCRNEARGOOSLY              9,930    9,930    9,930    9,930
+  UBR_BULKLEYRIVERABOVEMCQUARRIE   14,329   14,329   14,329   14,329
+  UBR_BULKLEYRIVERBELOWMCQUARRIE   24,203   24,203   24,203   24,203
+  UBR_BULKLEYRIVERNEARHOUSTON      57,037   57,037   57,037   57,037
+  UBR_CROWCREEKABOVEMAXAN          71,634   71,634   71,634   71,634
+  UBR_FOXYCR                       61,750   61,750   61,750   61,750
+  UBR_GROUNDWATERSIDECHANNEL       12,293   12,293   12,293   12,293
+  UBR_MAXANCRBELOWFOXY             57,081   57,081   57,081   57,081
+  UBR_MCQUARRIEABOVENORTHROAD      71,290   71,290   71,290   71,290
+  UBR_MCQUARRIECKABOVEHWY16        23,703   23,703   23,703   23,703
+  UBR_MORICERIVERATWALCOTT         49,072   49,072   49,072   49,072
+  UBR_RICHFIELDCR                  73,954   73,954   73,954   73,954
+  UBR_UBRBELOWBULKLEYLK            68,964   68,964   68,964   68,964
+  all: 744,065 read, 744,065 by site, 744,065 shared, 744,065 equal.
+
+## Placement
+From ubr_20261204_placement.csv (main-flow tree of 4,510,368 rows when placed): 17 of 18 sites placed; by leg: name 17.
+On the tree: on tree 17.
+  unplaced: UBR_GROUNDWATERSIDECHANNEL (no candidate on the named stream and none within 100 m)
+  site                           leg       dist_m  stream                          blue_line   measure_m  wsg tree          
+  UBR_BUCKCRABOVEBESSEMER        name        18.5  Buck Creek                      360886221     68510.0 BULK on tree       
+  UBR_BUCKCRABOVEBRIDGE1         name        22.1  Buck Creek                      360886221     16451.3 BULK on tree       
+  UBR_BUCKCRATHOUSTON            name        15.4  Buck Creek                      360886221      1727.0 BULK on tree       
+  UBR_BUCKCRBELOWBESSEMER        name        64.9  Buck Creek                      360886221     68326.3 BULK on tree       
+  UBR_BUCKCRBELOWBRIDGE1         name         4.8  Buck Creek                      360886221     16114.4 BULK on tree       
+  UBR_BUCKCRNEARGOOSLY           name         0.4  Buck Creek                      360886221     43455.6 BULK on tree       
+  UBR_BULKLEYRIVERABOVEMCQUARRIE name        14.9  Bulkley River                   360873822    206334.1 BULK on tree       
+  UBR_BULKLEYRIVERBELOWMCQUARRIE name        18.1  Bulkley River                   360873822    202706.1 BULK on tree       
+  UBR_BULKLEYRIVERNEARHOUSTON    name        14.9  Bulkley River                   360873822    168775.8 BULK on tree       
+  UBR_CROWCREEKABOVEMAXAN        name        22.6  Crow Creek                      360886524      5363.3 BULK on tree       
+  UBR_FOXYCR                     name        11.1  Foxy Creek                      360877225      1301.5 BULK on tree       
+  UBR_GROUNDWATERSIDECHANNEL     -              -  (unnamed)                               -           -    - -             
+  UBR_MAXANCRBELOWFOXY           name        29.6  Maxan Creek                     360881038     14735.3 BULK on tree       
+  UBR_MCQUARRIEABOVENORTHROAD    name        17.3  McQuarrie Creek                 360875378     11840.0 BULK on tree       
+  UBR_MCQUARRIECKABOVEHWY16      name         5.1  McQuarrie Creek                 360875378       202.2 BULK on tree       
+  UBR_MORICERIVERATWALCOTT       name        30.4  Morice River                    360885316      4756.6 MORR on tree       
+  UBR_RICHFIELDCR                name         5.0  Richfield Creek                 360788426      1250.3 BULK on tree       
+  UBR_UBRBELOWBULKLEYLK          name         5.2  Bulkley River                   360873822    256578.6 BULK on tree       
+Sites within 0.5 km of an ECCC water temperature station (so not counted twice in a pool): UBR_BUCKCRATHOUSTON 0.42 km from 08EE013; UBR_BULKLEYRIVERNEARHOUSTON 0.02 km from 08EE003.
+
+## What can be scored, per site
+Kept days; days read; dropped by stuck, hours, deployment and air (air with a holder flag); years with any day;
+complete growing seasons (a wet_temp_gsdd() value, which needs 1 March-30 November all but unbroken); seasons that
+need only their shoulders filled; and whether the kept days reach wet_temp_fill()'s min_days = 365.
+  site                           name                                         sub kept   read stuck hours deplo   air air_f  years full shld 365
+  UBR_BUCKCRABOVEBESSEMER        Buck Creek above Bessemer Creek              08E  728    732     0     3     1     0     0      3    0    0 yes
+  UBR_BUCKCRABOVEBRIDGE1         Buck Creek Above Bridge 1                    08E 1782  1,788     0     5     1     0     0      6    2    0 yes
+  UBR_BUCKCRATHOUSTON            Buck Creek at Houston                        08E 2468  2,487     0    12     7     0     0      8    1    3 yes
+  UBR_BUCKCRBELOWBESSEMER        Buck Creek below Bessemer Creek              08E  829    833     0     3     1     0     0      4    1    0 yes
+  UBR_BUCKCRBELOWBRIDGE1         Buck Creek below Bridge 1                    08E  371    373     0     1     1     0     0      2    0    0 yes
+  UBR_BUCKCRNEARGOOSLY           Buck Creek Near Goosly FSR                   08E  412    416     0     4     0     0     0      2    0    1 yes
+  UBR_BULKLEYRIVERABOVEMCQUARRIE Bulkley River Above McQuarrie Ck             08E  591    599     0     4     4     0     0      2    0    0 yes
+  UBR_BULKLEYRIVERBELOWMCQUARRIE Bulkley River Below McQuarrie Ck             08E  813    820     0     5     2     0     0      5    1    0 yes
+  UBR_BULKLEYRIVERNEARHOUSTON    Bulkley River Near Houston                   08E 2371  2,389     0    12     6     0     0      8    2    2 yes
+  UBR_CROWCREEKABOVEMAXAN        Crow Ck Above Maxan FSR                      08E 2981  2,988     0     5     2     0     0      9    4    3 yes
+  UBR_FOXYCR                     Foxy Ck Above Maxan FSR                      08E 2569  2,575     0     3     3     0     0      9    5    0 yes
+  UBR_GROUNDWATERSIDECHANNEL     Groundwater Side Channel                     08E  482    820     0   337     1     0     0      2    0    1 yes
+  UBR_MAXANCRBELOWFOXY           Maxan Ck Below Foxy Ck                       08E 2367  2,382     0    10     5     0     0      8    3    3 yes
+  UBR_MCQUARRIEABOVENORTHROAD    McQuarrie Creek Above North Rd               08E 2967  2,973     0     4     2     0     0      9    5    3 yes
+  UBR_MCQUARRIECKABOVEHWY16      McQuarrie Creek Above Hwy 16                 08E  984    990     0     5     1     0     0      3    0    1 yes
+  UBR_MORICERIVERATWALCOTT       Morice River at Walcott FSR                  08E 2036  2,050     0     9     5     0     0      7    0    0 yes
+  UBR_RICHFIELDCR                Richfield Ck Above Hwy 16                    08E 3077  3,085     0     6     2     0     0      9    5    1 yes
+  UBR_UBRBELOWBULKLEYLK          Bulkley River Below Bulkley Lake             08E 2869  2,876     0     4     3     0     0      9    5    1 yes
+  all: 18 sites, 105 site-years, 34 complete growing seasons at 11 sites, 19 needing only shoulders at 10 sites;
+  18 sites reach 365 kept days.

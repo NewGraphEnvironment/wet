@@ -31,15 +31,27 @@
 #'
 #' @section Logger records:
 #' An id listed in a logger registry is read from that series' pinned files
-#' instead of the ECCC archive; every other id goes to the archive. The first
-#' series is UNBC's Northern Hydrometeorology Group's Nechako loggers (32
-#' sites, 2019-2024, 15-minute readings, CC BY 4.0, Zenodo record 15053907),
-#' ids `"NHG_<site code>"`. List a series' sites, with coordinates, credit and
-#' the sub-drainage that pools a logger with its ECCC neighbours in
-#' [wet_temp_fill()], from its registry:
-#' `read.csv(system.file("extdata", "temp_loggers", "nhg_15053907_sites.csv",
-#' package = "wet"))`. The files are fetched once per machine into
-#' `tools::R_user_dir("wet", "cache")` and held to their published checksums.
+#' instead of the ECCC archive; every other id goes to the archive. Two series:
+#' \itemize{
+#'   \item `"nhg"`, UNBC's Northern Hydrometeorology Group's Nechako loggers
+#'     (32 sites, 2019-2024, 15-minute readings, CC BY 4.0, Zenodo record
+#'     15053907), ids `"NHG_<site code>"`;
+#'   \item `"ubr"`, Fisheries and Oceans Canada's Upper Bulkley River loggers
+#'     (18 sites, 2016-2025, hourly readings, ODC PDDL, on the Skeena Salmon
+#'     Data Catalogue), ids `"UBR_<site alias>"` with characters outside
+#'     0-9A-Z dropped (`"UBR_FOXYCR"`).
+#' }
+#' List a series' sites, with coordinates, credit and the sub-drainage that
+#' pools a logger with its ECCC neighbours in [wet_temp_fill()], from its
+#' registry: `read.csv(system.file("extdata", "temp_loggers",
+#' "nhg_15053907_sites.csv", package = "wet"))`. The Nechako files are fetched
+#' once per machine into `tools::R_user_dir("wet", "cache")` and held to their
+#' published checksums. The Upper Bulkley catalogue refuses automated agents,
+#' so wet never fetches those files: they are copied into the same cache by
+#' hand (`data-raw/temp_loggers_ubr.R`), and a missing one is reported, not
+#' requested. Their stamps keep each deployment's own clock (Pacific local time
+#' or a fixed offset), which a tracked clock table puts in UTC; a reading whose
+#' clock could not be settled is left out.
 #'
 #' Logger days follow the steps above (with the readings' own clock), and three
 #' more rules screen what a gauge does not need screening for, in this order:
@@ -68,9 +80,9 @@
 #' @inheritParams wet_station_daily
 #' @param stations Character vector of station numbers: HYDAT numbers
 #'   (`"08EE013"`) as water-temp-bc archives them, or logger ids
-#'   (`"NHG_01FW007"`).
+#'   (`"NHG_01FW007"`, `"UBR_FOXYCR"`).
 #' @param sources Which sources to read: `"provisional"`, the ECCC archive,
-#'   and the logger series codes (`"nhg"`). An id whose source is not named
+#'   and the logger series codes (`"nhg"`, `"ubr"`). An id whose source is not named
 #'   returns no days.
 #' @param valid Plausible range of a reading, in degrees C, both ends kept.
 #' @param min_hours Hours of the day (1 to 24) that must have a valid reading
@@ -81,7 +93,7 @@
 #'   columns in place of `q_m3s`, and no `symbol`. There is no ice flag, so
 #'   [wet_window_stats()] reports `frac_ice` as `NA`, unknown, not zero.
 #'   `source` is `"provisional"`, the water-temp-bc archive, as in
-#'   [wet_station_daily()], or a logger day's series code (`"nhg"`), whose
+#'   [wet_station_daily()], or a logger day's series code (`"nhg"`, `"ubr"`), whose
 #'   `status` is `"provisional"`. `status` is `"approved"` only when every reading
 #'   that day is final. No reading in the archive was final on 2026-10-06:
 #'   its approvals are ECCC's codes `1` and `4`, whose meanings were never
