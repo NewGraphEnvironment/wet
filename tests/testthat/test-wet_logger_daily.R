@@ -267,6 +267,18 @@ test_that("sites sharing one file are read once and each put on its own clock", 
   expect_equal(setdiff(a, b), as.Date(character()))
 })
 
+test_that("a shared file is cut to each site's code where no clock table does it", {
+  rd <- rbind(ubr_readings("site-a", "2020-07-01 00:00", 24 * 4, t = 10),
+              ubr_readings("site-b", "2020-07-01 00:00", 24 * 4, t = 12))
+  fx <- ubr_fixture(rd, data.frame(code = "site-a", from = "2020-07-01 00:00:00", to = "2020-07-04 23:00:00",
+                                   clock = "-8"))
+  unlink(file.path(fx$ext, "tsu_2_clock.csv"))
+  local_logger_fixture(fx)
+  d <- wet_logger_daily(c("TSU_SITEA", "TSU_SITEB"))
+  expect_true(all(d$t_mean_c[d$station_number == "TSU_SITEA"] == 10))
+  expect_true(all(d$t_mean_c[d$station_number == "TSU_SITEB"] == 12))
+})
+
 test_that("the shipped Upper Bulkley manifest, registry and clock table pass their own checks", {
   man <- wet_logger_manifest("ubr", "20261204")
   top <- man[!grepl("/", man$file, fixed = TRUE), ]
