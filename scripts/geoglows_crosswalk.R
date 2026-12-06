@@ -34,7 +34,7 @@ source("scripts/wb_cv_lib.R")  # load_all(), cal, release, key_dir, wb_hydat(), 
 # ---- the rule as registered, and as amended -------------------------------------------------
 rule_file <- "scripts/runoff_products_rule.R"
 rule_commit <- "a5e867cfa56718631ff26dc478c843b4687cea45"   # the registration
-amend_commit <- "b43f8c1291a6831987c0fcb7dff8f7115f3c3e2e"   # Amendment 1's registration
+amend_commit <- "d8233ea3fc581fdb660575992dac1d31b9ec2fa1"   # Amendment 1's registration
 git <- function(...) {
   x <- suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = TRUE))
   if (!is.null(attr(x, "status"))) stop("git ", paste(c(...), collapse = " "), " failed: ", paste(x, collapse = " "))
