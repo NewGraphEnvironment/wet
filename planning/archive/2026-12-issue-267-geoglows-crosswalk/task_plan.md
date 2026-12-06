@@ -73,7 +73,7 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 
 - [ ] Re-read each claim tagged [S] in `research/runoff_prior_art.md` against its linked source (read date per section), each [I] against what wet now measures; mark those wet has since measured and point to where (the balance on CGIAR AET, the MOD16 challenger, climr's reference period, TerraClimate, the isolines and GEOGLOWS scored, the gauged-basin and nested-gauge practice in use).
 - [ ] Revise in place: what is known now first; section dates where only part was re-read; no claim dropped to shorten it; GEOGLOWS's row carries a "Scored:" note like its neighbours'.
-- [ ] Its row in `research/README.md`; soul's `research_check.sh` on the file; the Verified date moved only over what was re-read.
+- [ ] Its row in `research/README.md`; the research-file check on it; the Verified date moved only over what was re-read.
 
 ## Owed at the end (reported, done after merge)
 
