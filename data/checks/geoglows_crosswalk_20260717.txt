@@ -1,6 +1,6 @@
 GEOGLOWS v2 crosswalk: calibration gauges to TDX-Hydro reaches, HYDAT 20260717 (#244, #267)
 
-code commit aaadfa91; rule scripts/runoff_products_rule.R at df98a56d (registered at a5e867cf, Amendment 1 at b4f0cd48)
+code commit 9f0d38ad; rule scripts/runoff_products_rule.R at 554b1f37 (registered at a5e867cf, Amendment 1 at b43f8c12)
 gauges: 315 calibration gauges of province run 768876badf (stations and accumulated FWA areas; md5 df455356)
 rule: radius 1000 m on BC Albers from the HYDAT location; eligible within 10 % of the FWA area,
       bound included; pick by |log area ratio|, then distance, then river_id; units within 10000 m of a gauge
@@ -360,4 +360,4 @@ Processing units read: 704, 705, 706, 801, 804
   10CD004       335.2 matched               820254934   0.915      10     1
   10CD005       112.4 matched               820226703   0.950      58     1
 
-table: geoglows_xwalk_81a5a839af.rds (canonical text md5 76da1cfba7a3017512fb010efa0cbbfd)
+table: geoglows_xwalk_261e4ec9e3.rds (canonical text md5 76da1cfba7a3017512fb010efa0cbbfd)
