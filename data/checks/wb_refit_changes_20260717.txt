@@ -1,0 +1,125 @@
+# What the blended refit moved against the shipped fit (#263): HYDAT 20260717
+
+old: province run 768876badf; new: province run 042b51cc4a. Code commit 87aa0663.
+
+## Annual runoff per watershed (output/, month 0)
+watersheds: 3245453; with a value in both: 3223412; changed: 2590572 (80.4 %)
+change, mm: median +1.86, median absolute 13.44, largest absolute 1709.4
+change, % of the old value: median absolute 1.55, largest absolute 86358.5
+
+## Major rivers: modelled over observed mean annual discharge (wb_output reports)
+station     old    new
+07FD002    0.93   0.94
+08CE001    0.99   1.00
+08DB001    0.81   0.83
+08EF001    0.81   0.82
+08LF051    1.13   1.12
+08MF005    1.02   1.01
+08NE049    1.04   1.04
+
+## Segments whose month-0 pick moved
+segments picked: old 4532843, new 4532843; pick moved: 10656 (to the balance 2034, to routed PCIC 8622)
+group to_balance to_routed
+ALBN           2         0
+ATNA          24       401
+BABL           1         0
+BABR          89         0
+BARR          21         0
+BELA          12         6
+BIGC           0        46
+BONP          24       963
+BULK          27        47
+BULL          20         9
+CHIR           0       156
+CHUK          10         0
+CLAY          40         0
+CLRH           1         0
+COLR          35       141
+COTR          22         4
+COWN          17         0
+DOGC           0        25
+DUNC          15         0
+ELKR           1         0
+EUCL           0        82
+FINA           0         1
+FINL           8         8
+FIRE           4         0
+FOXR           1         0
+FRAN          42        50
+GRNL           0       359
+GUIC          46       124
+HERR           8         0
+HOMA          44        50
+INGR           5        10
+INKR          20         0
+ISKR           4         0
+KAKC          46         0
+KETL          57       123
+KHOR          56         9
+KHTZ           0        14
+KISP           6        27
+KLIN           4         9
+KOTL          89        28
+KOTR           2         0
+KSHR           1         0
+LARL          54        92
+LCHL           0        59
+LCHR           0       708
+LDEN           5         7
+LEUT           0         4
+LFRA           0         2
+LHAF           0        35
+LISR           5         0
+LNAR           0        21
+LNIC          51      1265
+LOMI           2         0
+LSTR          28         0
+MAHD          34        38
+MESC         115        64
+MFRA           0         9
+MURR          79       270
+MURT           0         1
+NARC           0         7
+NASC           6         0
+NASR           3         0
+NAZR           0        89
+NICL          34       186
+NIEL          11         0
+NIMP           0        60
+OKAN           8        35
+OSPK          19         0
+OWIK           0         1
+PCEA           6         0
+PINE           1       267
+REVL           0        13
+SAJR           0       260
+SALR           0        11
+SETN           0        83
+SEYM           2         0
+SHER          66         1
+SIML          43        44
+SMAR          28        61
+SMOK          12        37
+SPAT          28         1
+STHM           0        18
+STIR          73        45
+SUST           3         0
+TAHR          23        69
+TASR         218        25
+THOM           0        35
+TOBA           2         0
+TOOD          38         0
+TSAY           1         2
+UARL           0        17
+UCHR           0       666
+UDEN          12       979
+UEUT           8        38
+UFRA           3         2
+UHAF          88        50
+UISR          21         0
+UNRS           0        47
+UOMI           0         7
+UPCE          64       185
+USKE           0        10
+USTK           0         4
+ZYMO          36         0

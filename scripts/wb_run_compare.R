@@ -4,7 +4,12 @@
 #
 # Compares what scripts/wb_province.R writes into a run, and nothing else:
 # sample/ and upstream/ (every file), layers.tif, in_bc.tif, lc_ratios.csv
-# and ex_filled_cells.txt. A run's fits (fit_*), set-asides (_pre*) and
+# and ex_filled_cells.txt, and zone_dist.tif and zone_dist.txt (#263, the
+# zone distances the blended shares are made from, and their stamp) when both
+# runs hold them; a run made before
+# #263 has none, so one run holding it is reported, not counted as a
+# difference (the zone columns of sample/ and upstream/ then differ anyway).
+# A run's fits (fit_*), set-asides (_pre*) and
 # sample_times.txt (wall-clock timings) are not compared. Each run must be
 # complete (upstream/_complete and every part above). Every rds must be
 # identical() after readRDS, every raster's names, grid and values identical,
@@ -24,8 +29,9 @@
 runs <- commandArgs(trailingOnly = TRUE)
 if (length(runs) != 2L || !all(dir.exists(runs))) stop("name two province run directories")
 parts <- c("sample", "upstream", "layers.tif", "in_bc.tif", "lc_ratios.csv", "ex_filled_cells.txt")
+optional <- c("zone_dist.tif", "zone_dist.txt")
 files_of <- function(run) {
-  f <- unlist(lapply(parts, function(p) {
+  f <- unlist(lapply(c(parts, optional), function(p) {
     path <- file.path(run, p)
     if (dir.exists(path)) file.path(p, list.files(path, recursive = TRUE, all.files = TRUE))
     else if (file.exists(path)) p
@@ -53,8 +59,9 @@ fa <- files_of(runs[1])
 fb <- files_of(runs[2])
 problems <- character()
 note <- function(...) problems <<- c(problems, paste0(...))
-for (f in setdiff(fa, fb)) note("only in the first run: ", f)
-for (f in setdiff(fb, fa)) note("only in the second run: ", f)
+one_only <- intersect(c(setdiff(fa, fb), setdiff(fb, fa)), optional)
+for (f in setdiff(setdiff(fa, fb), optional)) note("only in the first run: ", f)
+for (f in setdiff(setdiff(fb, fa), optional)) note("only in the second run: ", f)
 
 # what differs between two values read from one rds, in a few words
 describe <- function(a, b) {
@@ -126,6 +133,7 @@ cat(sprintf("rds identical(): %d of %d (upstream watersheds in the first run: %d
             same[["rds"]], n[["rds"]], n_ws))
 cat(sprintf("rasters identical: %d of %d\n", same[["tif"]], n[["tif"]]))
 cat(sprintf("text identical: %d of %d\n", same[["text"]], n[["text"]]))
+for (f in one_only) cat(sprintf("only in the %s run, not compared: %s\n", if (f %in% fa) "first" else "second", f))
 if (length(problems)) {
   cat(sprintf("DIFFER (%d):\n", length(problems)), paste0("  ", problems, "\n"), sep = "")
   quit(status = 1)

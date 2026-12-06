@@ -19,6 +19,8 @@
 #
 #   Rscript scripts/wb_fit_accept.R <shipped release> <new release>
 #
+# A refit on the release already shipped is scripts/wb_refit_accept.R's (#263).
+#
 # #43 (20251014 -> 20260717) scored both fits with the pooled variant chosen
 # inside each fold; that report, data/checks/wb_fit_accept_20260717.txt, is
 # its record and is not rewritten. The two fits may ship different AETs: a
