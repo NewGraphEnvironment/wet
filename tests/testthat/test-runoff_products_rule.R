@@ -325,7 +325,7 @@ test_that("rp_geo_zarray and rp_geo_zattrs pin how Q is decoded", {
     x
   }
   expect_error(e$rp_geo_zarray(za, c(84, 6838900)), "shape")
-  expect_error(e$rp_geo_zarray(bad("dtype", "<f8"), c(85, 6838900)), "float32")
+  expect_error(e$rp_geo_zarray(bad("dtype", "<f8"), c(85, 6838900)), "dtype")
   expect_error(e$rp_geo_zarray(bad("order", "F"), c(85, 6838900)), "order")
   expect_error(e$rp_geo_zarray(bad("filters", list(list(id = "delta"))), c(85, 6838900)), "filters")
   expect_error(e$rp_geo_zarray(bad("compressor", list(id = "zlib")), c(85, 6838900)), "compressor")
@@ -345,4 +345,18 @@ test_that("rp_geo_zarray and rp_geo_zattrs pin how Q is decoded", {
   zd <- zt
   zd[["_ARRAY_DIMENSIONS"]] <- list("river_id", "time")
   expect_error(e$rp_geo_zattrs(zd), "dimensions")
+  # river_id: a whole-number dtype, no fill read, its own dimension and attributes
+  zr <- za
+  zr$shape <- list(6838900)
+  zr$dtype <- "<i8"
+  zr$fill_value <- NULL
+  expect_null(e$rp_geo_zarray(zr, 6838900, e$rp_geo_rid_dtype))
+  zr$dtype <- "<f8"
+  expect_error(e$rp_geo_zarray(zr, 6838900, e$rp_geo_rid_dtype), "dtype")
+  expect_error(e$rp_geo_zarray(za, c(85, 6838900), e$rp_geo_rid_dtype), "dtype")
+  rt <- list("_ARRAY_DIMENSIONS" = list("river_id"))
+  expect_true(e$rp_geo_zattrs(rt, "river_id", e$rp_geo_rid_attrs))
+  expect_error(e$rp_geo_zattrs(c(rt, scale_factor = 2), "river_id", e$rp_geo_rid_attrs), "scale_factor")
+  expect_error(e$rp_geo_zattrs(c(rt, units = "m3 s-1"), "river_id", e$rp_geo_rid_attrs), "units")
+  expect_error(e$rp_geo_zattrs(rt), "dimensions")
 })

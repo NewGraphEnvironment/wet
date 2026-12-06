@@ -209,14 +209,23 @@ rp_period_ratio <- function(ratios) {
 # GEOGLOWS's statement that its bias correction "is not currently being
 # applied to the data accessed by the end-users" (no page names the yearly
 # store). Read from retrospective/yearly-timeseries.zarr, variable Q (each
-# year's mean discharge, m3/s). Q's .zarray and .zattrs, parsed by
-# jsonlite::fromJSON(simplifyVector = FALSE), pass rp_geo_zarray() and
-# rp_geo_zattrs() in both stores, else the run stops: zarr_format 2, the shape
-# named, dtype float32 (rp_geo_dtype), order "C", no filters, compressor null
-# or blosc, chunk keys by the declared separator; dimensions ["time",
-# "river_id"] in that order, and no attribute but rp_geo_q_attrs (so no
-# scale_factor, add_offset, missing_value or _FillValue lets a decoder
-# rescale or mask a value), units "m3 s-1" where given. The run stops unless
+# year's mean discharge, m3/s). An array's .zarray and .zattrs are read from
+# its store's consolidated .zmetadata (the copy GDAL's Zarr driver decodes
+# from), parsed by jsonlite::fromJSON(simplifyVector = FALSE); for each such
+# entry of Q and river_id the standalone object (Q/.zarray, river_id/.zattrs,
+# ...) is fetched too, and the run stops if it is not in the bucket or,
+# parsed the same way, is not identical() to the entry, so the guard and the
+# decoder read one description. In both stores, before any Q chunk of either
+# store is read, the run stops unless Q's pass rp_geo_zarray() and
+# rp_geo_zattrs(): zarr_format 2, the shape named, dtype float32
+# (rp_geo_dtype), order "C", no filters, compressor null or blosc, chunk keys
+# by the declared separator; dimensions ["time", "river_id"] in that order,
+# and no attribute but rp_geo_q_attrs (so no scale_factor, add_offset,
+# missing_value or _FillValue lets a decoder rescale or mask a value), units
+# "m3 s-1" where given; and river_id's pass rp_geo_zarray(dtype =
+# rp_geo_rid_dtype) (a whole-number dtype) and rp_geo_zattrs(dims =
+# "river_id", attrs = rp_geo_rid_attrs), with every river_id chunk fetched
+# whole and present. The run stops unless
 # Q is [85, 6,838,900] and the decoded time stamps are 1 January of each year
 # 1940-2024, in order; the value at index t along Q's time dimension is
 # paired with time's stamp at index t (time read as its own array, the same
@@ -389,6 +398,8 @@ rp_geo_plumbing_p <- c(0, 0.25, 0.5, 0.75, 1)  # positions by DSContArea of the 
 rp_geo_dtype <- c("<f4", ">f4")  # Q's dtype in both stores' .zarray, else the run stops
 # the only attributes Q's .zattrs may carry, in either store
 rp_geo_q_attrs <- c("_ARRAY_DIMENSIONS", "long_name", "standard_name", "units", "aggregation_method")
+rp_geo_rid_dtype <- c("<i8", ">i8", "<i4", ">i4", "<u8", ">u8", "<u4", ">u4")  # river_id's, in both stores
+rp_geo_rid_attrs <- c("_ARRAY_DIMENSIONS", "long_name", "standard_name")       # river_id's .zattrs, at most
 # lon/lat in degrees (NAD83 or WGS 84, one datum) to BC Albers metres, no datum step
 rp_xwalk_lonlat <- "+proj=longlat +ellps=GRS80 +no_defs"
 rp_xwalk_albers <- paste("+proj=aea +lat_0=45 +lon_0=-126 +lat_1=50 +lat_2=58.5",
@@ -461,31 +472,31 @@ rp_geo_missing <- function(q, fill) {
   bad
 }
 
-# A Q .zarray as jsonlite::fromJSON(simplifyVector = FALSE) parses it: an error
+# A .zarray as jsonlite::fromJSON(simplifyVector = FALSE) parses it: an error
 # unless zarr_format 2, the shape given (NA in shape matches any length), dtype
-# in rp_geo_dtype, order "C", no filters, compressor null or blosc, and
-# dimension_separator absent, "." or "/"; returns the fill as rp_geo_fill() reads
-# it.
-rp_geo_zarray <- function(za, shape) {
-  bad <- function(what) stop("Q's .zarray: ", what, call. = FALSE)
+# in `dtype`, order "C", no filters, compressor null or blosc, and
+# dimension_separator absent, "." or "/". For Q (dtype rp_geo_dtype) returns the
+# fill as rp_geo_fill() reads it; for any other array, NULL.
+rp_geo_zarray <- function(za, shape, dtype = rp_geo_dtype) {
+  bad <- function(what) stop(".zarray: ", what, call. = FALSE)
   if (!identical(za$zarr_format, 2L)) bad("zarr_format is not 2")
   sh <- as.numeric(unlist(za$shape))
   if (length(sh) != length(shape) || any(!is.na(shape) & sh != shape)) bad("shape is not as named")
-  if (!is.character(za$dtype) || !za$dtype %in% rp_geo_dtype) bad("dtype is not float32")
+  if (!is.character(za$dtype) || !za$dtype %in% dtype) bad(paste("dtype is not", paste(dtype, collapse = ", ")))
   if (!identical(za$order, "C")) bad("order is not C")
   if (!is.null(za$filters)) bad("filters are not null")
   if (!is.null(za$compressor) && !identical(za$compressor$id, "blosc")) bad("compressor is not null or blosc")
   if (!is.null(za$dimension_separator) && !za$dimension_separator %in% c(".", "/")) bad("dimension_separator")
-  rp_geo_fill(za$fill_value)
+  if (identical(dtype, rp_geo_dtype)) rp_geo_fill(za$fill_value) else NULL
 }
 
-# Q's .zattrs as jsonlite::fromJSON(simplifyVector = FALSE) parses it: an error
-# unless its dimensions are ["time", "river_id"], it holds no attribute outside
-# rp_geo_q_attrs, and units, where given, are "m3 s-1".
-rp_geo_zattrs <- function(zt) {
-  bad <- function(what) stop("Q's .zattrs: ", what, call. = FALSE)
-  if (!all(names(zt) %in% rp_geo_q_attrs)) bad(paste("holds", paste(setdiff(names(zt), rp_geo_q_attrs), collapse = ", ")))
-  if (!identical(unlist(zt[["_ARRAY_DIMENSIONS"]]), c("time", "river_id"))) bad("dimensions are not time, river_id")
+# A .zattrs as jsonlite::fromJSON(simplifyVector = FALSE) parses it: an error
+# unless its dimensions are `dims`, it holds no attribute outside `attrs`, and
+# units, where given, are "m3 s-1". Defaults: Q's.
+rp_geo_zattrs <- function(zt, dims = c("time", "river_id"), attrs = rp_geo_q_attrs) {
+  bad <- function(what) stop(".zattrs: ", what, call. = FALSE)
+  if (!all(names(zt) %in% attrs)) bad(paste("holds", paste(setdiff(names(zt), attrs), collapse = ", ")))
+  if (!identical(unlist(zt[["_ARRAY_DIMENSIONS"]]), dims)) bad(paste("dimensions are not", paste(dims, collapse = ", ")))
   if (!is.null(zt$units) && !identical(zt$units, "m3 s-1")) bad("units are not m3 s-1")
   invisible(TRUE)
 }
