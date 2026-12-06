@@ -133,7 +133,7 @@ Steps D6-D8. Nothing new is open beyond F3, which fails toward stop.
 
 index, diff and changed files read from file
 
-/Users/airvine/Projects/repo/wet-267/planning/active/review-round9.md
+planning/active/review-round9.md
 
 ## Triage (session, 2026-12-06)
 

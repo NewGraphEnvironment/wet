@@ -56,7 +56,7 @@
   - Row 10 is consistent in prose and comment ("0 inside it").
   - `rp_xwalk_pick()` and `rp_geo_plumbing_pick()` are unchanged since round 5.
 
-/Users/airvine/Projects/repo/wet-267/planning/active/review-round6.md
+planning/active/review-round6.md
 
 ## Triage (session, 2026-12-06)
 

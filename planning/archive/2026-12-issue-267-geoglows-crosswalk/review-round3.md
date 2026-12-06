@@ -56,7 +56,7 @@ Probes, all in the detached worktree `/tmp/rv267r3`, which has since been remove
 
 - **[severity: bug]** scripts/runoff_products_rule.R:253-261 (with lines 39-41 of the registered text): the amendment scores "per hydrologic zone (cal$zone)" on the blended fit and says lines 39-58 "apply as written". Line 40-41 defines the zone as "cal$zone, the zone holding most of its basin". The two readings agreed while `z<k>` was an indicator, because the upstream mean of an indicator is the area share, so the argmax is the majority zone. On the blended fit, `cal$zone` (`scripts/wb_cv_lib.R:68`) is the argmax of the blended shares, and that need not be the majority zone.
   - Worked case: a basin 55 % in zone A, its A part all within the transition band of B, and its B part beyond 10 km of A. Blended share A is about 0.28 and B about 0.72, so `cal$zone` is B while most of the basin is in A.
-  - This was not measured: m1 holds only run 768876badf. findings.md already notes that blending changed `cal$zone`.
+  - This was not measured: the machine reviewed holds only run 768876badf. findings.md already notes that blending changed `cal$zone`.
   - Which zone a gauge enters changes the zone verdicts of GEOGLOWS and of the other two products. The text gives two binding definitions and does not say which governs.
   - Fix: say that on a blended fit the zone is `cal$zone`, the argmax of the blended shares, which need not be the zone holding most of the basin.
   - **Rule:** code-check.md "A proxy is not the property" (a name kept after the thing it named changed), and agent-operations §3, "A share is not robust to an unresolved definition until you measure the spread"

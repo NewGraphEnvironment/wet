@@ -75,7 +75,7 @@ Rows 3-21 and 23-29 are not disputed. I re-read rows 16, 17 and 21 against `rp_x
 
 index, diff and changed files read from file
 
-/Users/airvine/Projects/repo/wet-267/planning/active/review-round7.md
+planning/active/review-round7.md
 
 ## Triage (session, 2026-12-06)
 
