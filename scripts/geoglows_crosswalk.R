@@ -34,7 +34,7 @@ source("scripts/wb_cv_lib.R")  # load_all(), cal, release, key_dir, wb_hydat(), 
 # ---- the rule as registered, and as amended -------------------------------------------------
 rule_file <- "scripts/runoff_products_rule.R"
 rule_commit <- "a5e867cfa56718631ff26dc478c843b4687cea45"   # the registration
-amend_commit <- "38c4320e6dad655a3646eb917b0d0d0753083b7f"   # Amendment 1's registration
+amend_commit <- "b4f0cd4894c6abf6b9d9ebcf2906a8454b0f4c67"   # Amendment 1's registration
 git <- function(...) {
   x <- suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = TRUE))
   if (!is.null(attr(x, "status"))) stop("git ", paste(c(...), collapse = " "), " failed: ", paste(x, collapse = " "))
@@ -202,8 +202,10 @@ f_zmeta <- get_key(paste0(zs, "/.zmetadata"))
 zmeta <- rp$rp_geo_json(f_zmeta)$metadata
 # river_id's .zarray and .zattrs from .zmetadata (the copy GDAL decodes from), each
 # standalone copy fetched and required identical, then checked under the rule
-# (the store's root .zgroup and .zattrs too: GDAL opens a store by its .zgroup)
-for (k in c(".zgroup", ".zattrs", "river_id/.zarray", "river_id/.zattrs")) {
+# (the store's root .zgroup and .zattrs too: GDAL opens a store by its .zgroup; and
+# Q's, whose metadata is checked here as the scoring run checks it)
+meta_keys <- c(".zgroup", ".zattrs", "river_id/.zarray", "river_id/.zattrs", "Q/.zarray", "Q/.zattrs")
+for (k in meta_keys) {
   if (is.null(zmeta[[k]])) stop(zs, "'s .zmetadata has no ", k, call. = FALSE)
   own <- rp$rp_geo_json(get_key(paste0(zs, "/", k)))
   if (!rp$rp_geo_meta_same(own, zmeta[[k]])) stop(zs, "/", k, " differs from its .zmetadata entry", call. = FALSE)
@@ -211,8 +213,8 @@ for (k in c(".zgroup", ".zattrs", "river_id/.zarray", "river_id/.zattrs")) {
 za <- zmeta[["river_id/.zarray"]]
 invisible(rp$rp_geo_zarray(za, 6838900, rp$rp_geo_rid_dtype))
 rp$rp_geo_zattrs(zmeta[["river_id/.zattrs"]], "river_id", rp$rp_geo_rid_attrs)
-q_shape <- unlist(zmeta[["Q/.zarray"]]$shape)
-if (!identical(as.numeric(q_shape), c(85, 6838900))) stop(zs, "'s Q is not [85, 6,838,900]", call. = FALSE)
+invisible(rp$rp_geo_zarray(zmeta[["Q/.zarray"]], c(85, 6838900)))
+rp$rp_geo_zattrs(zmeta[["Q/.zattrs"]])
 rid_shape <- as.numeric(unlist(za$shape))
 rid_chunk <- as.numeric(unlist(za$chunks))
 stopifnot(length(rid_chunk) == 1, rid_chunk > 0)
@@ -321,6 +323,7 @@ xwalk_text <- function(d) {
 }
 xw_md5 <- wet:::wet_md5_text(xwalk_text(xw))
 inputs <- c(vpu_boundaries = md5(f_vpu), model_table = md5(f_mt), zmetadata = md5(f_zmeta),
+            stats::setNames(md5(file.path(mirror, zs, meta_keys)), paste0("yearly/", meta_keys)),
             river_id = chunk_digest(rid_keys),
             stats::setNames(md5(f_streams), paste0("streams_", names(f_streams))))
 xw_key <- key_of(inputs, rule_md5, md5("scripts/geoglows_crosswalk.R"), gauges_md5)
