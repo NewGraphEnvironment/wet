@@ -42,6 +42,25 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - `licenses.md`: the model is CC BY 4.0; TDX-Hydro (stream lines and catchments) CC BY-SA 4.0; ECMWF IFS and ERA5 CC BY 4.0, with five statements ECMWF requires attached to use of its product.
 - `https://geoglows-v2.s3.amazonaws.com/robots.txt`: 404.
 
+## GEOGLOWS v2's own documentation (read 2026-12-06, Phase 3)
+
+Read through a web-fetch subagent; each line quotes the page. [S] = stated on the page; untested = not stated on any page read.
+
+- **Bias correction [S]:** "This process is still in experimentation and is not currently being applied to the data accessed by the end-users." (http://training.geoglows.org/rfs/bias-correction/bias-correction/). So the served retrospective is the uncorrected simulation; SABER correction is a separate step run by GEOGLOWS's team. That `yearly-timeseries.zarr` in particular is uncorrected is inferred from this, not stated: no page read names that store.
+- **Calibration:** no page says "calibrated" or "uncalibrated". The nearest [S]: "RFS does not assimilate observed streamflow data into its initial calculation." (same page). Calibration to gauges is untested.
+- **Forcing [S]:** "The retrospective simulation is derived from ERA5 climate reanalysis data" and "provides daily average streamflow beginning on 1 January 1940" (https://registry.opendata.aws/geoglows-v2/); "Historical runoff data is provided by ERA5" (http://training.geoglows.org/rfs/model-formulation/model-formulation/). geoglows.ecmwf.int/about says a "40-year simulated historical flow", which disagrees with the 85 years the store holds (1940–2024); the store is what is read.
+- **Routing [S]:** "routed through the river network using the RAPID model", said of the forecast chain, with "ERA-5 retrospective historical data are run over the same domain" (https://geoglows.ecmwf.int/about). That the retrospective run used RAPID is inferred.
+- **Hydrography [S]:** "based on hydrography derived from TDX-Hydro digital elevation data" (http://training.geoglows.org/rfs/datasets/hydrography/). `USContArea`: "The total drainage area upstream of the most upstream point."; `DSContArea`: "The total drainage area upstream of the most downstream point." (same page; units not stated there; the model table's values are in m², by their size, read while planning).
+- **Yearly values [S]:** "Flows are reported as the average that occurred over the following interval (hour, day, month, or year)." and "All values are in cubic meters per second." (http://training.geoglows.org/rfs/datasets/retrospective/). `Q` is not defined on any page; `daily.zarr`'s own attributes call it "Discharge at catchment outlet" (read 2026-12-05).
+- **Bucket name:** the registry names `geoglows-v2-retrospective`; the bulk-download page and the bucket itself serve `s3://geoglows-v2/retrospective/`. The bucket read is `geoglows-v2`.
+- **Skill against gauges:** no numbers on any page read, and nothing on Canada or BC. The 2022 paper (doi:10.1111/jfr3.12859) answered 403; Hales et al. 2023 (doi:10.1016/j.jhydrol.2023.130279) and Sanchez Lozano et al. 2025 (doi:10.1016/j.envsoft.2024.106235) are named on http://training.geoglows.org/publications/ and were not read. GEOGLOWS's skill in BC is untested before this move.
+
+## Decisions taken at the resume (2026-12-06)
+
+- **PR 1 leaves `scripts/runoff_products_compare.R` untouched (decision 3), so it refuses the amended rule file until PR 2 moves its `rule_commit`.** The guard fails closed with its own message ("an amendment is dated in the rule file and this commit moved with it"); the tracked report stays the report its code made. Phase 3's last item (the `rule_commit` move, the byte-prefix assertion and the sanity line) moves to PR 2.
+- **The crosswalk carries no zone.** `cal$zone` is the argmax of the zone shares, which blending changed (042b51cc4a differs from 768876badf only in the zone shares), while the gauge set and `cal$area_km2` are the same in both runs. So the crosswalk table and report hold no value that moves with the fit, and the unmatched gauges by zone are reported in the compare report (PR 2), by the fit it scores. The crosswalk report gives them by reason and by area class.
+- **No BC reach is read before the registration commit:** `vpu-boundaries.gpkg` and every unit's streams are fetched after it.
+
 ## Errors Encountered
 
 | Error | Resolution |

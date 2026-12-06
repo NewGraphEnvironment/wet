@@ -81,3 +81,216 @@ test_that("rp_period_ratio needs rp_period_min gauges", {
   expect_true(is.na(e$rp_period_ratio(c(1.1, NA, 0.9))))
   expect_error(e$rp_period_ratio(c(1, 2, -1)))
 })
+
+# ---- amendment 1: GEOGLOWS v2 (#244, #267) ----------------------------------------------------
+
+test_that("the text registered at a5e867c is a byte prefix of the rule file", {
+  scripts <- testthat::test_path("..", "..", "scripts")
+  testthat::skip_if_not(dir.exists(scripts), "scripts/ is not in the installed package")
+  reg <- tempfile()
+  st <- suppressWarnings(system2("git", c("-C", scripts, "show",
+                                          "a5e867cfa56718631ff26dc478c843b4687cea45:scripts/runoff_products_rule.R"),
+                                 stdout = reg, stderr = FALSE))
+  testthat::skip_if_not(identical(st, 0L), "the registering commit is not in this clone")
+  a <- readBin(reg, "raw", file.size(reg))
+  b <- readBin(file.path(scripts, "runoff_products_rule.R"), "raw", file.size(file.path(scripts, "runoff_products_rule.R")))
+  expect_gt(length(b), length(a))
+  expect_identical(b[seq_along(a)], a)
+})
+
+test_that("rp_xwalk_eligible: within 10 % of the FWA area, the bound included", {
+  e <- rp_env()
+  expect_equal(e$rp_xwalk_eligible(c(110, 90, 100, 110.01, 89.99), 100), c(TRUE, TRUE, TRUE, FALSE, FALSE))
+  expect_equal(e$rp_xwalk_eligible(c(1100, 900), 1000), c(TRUE, TRUE))
+  expect_error(e$rp_xwalk_eligible(100, 0))
+  expect_error(e$rp_xwalk_eligible(c(100, NA), 100))
+  expect_error(e$rp_xwalk_eligible(100, c(100, 100)))
+})
+
+test_that("rp_xwalk_pick reaches each branch", {
+  e <- rp_env()
+  # no reach near the gauge at all
+  x <- e$rp_xwalk_pick(integer(), numeric(), numeric(), 100)
+  expect_equal(x$status, "no candidate")
+  expect_true(is.na(x$river_id))
+  # a reach just beyond the radius is not a candidate; exactly the radius is
+  x <- e$rp_xwalk_pick(7L, 1000.01, 100, 100)
+  expect_equal(x$status, "no candidate")
+  x <- e$rp_xwalk_pick(7L, 1000, 100, 100)
+  expect_equal(x[c("river_id", "status")], list(river_id = 7L, status = "matched"))
+  # candidates, none eligible: reported with the candidate nearest in area
+  x <- e$rp_xwalk_pick(c(1L, 2L, 3L), c(5, 50, 500), c(20, 300, 130), 100)
+  expect_equal(x$status, "no eligible reach")
+  expect_true(is.na(x$river_id))
+  expect_equal(x$ratio, 1.3)
+  expect_equal(x$dist_m, 500)
+  # one eligible among several
+  x <- e$rp_xwalk_pick(c(1L, 2L, 3L), c(5, 50, 500), c(20, 108, 130), 100)
+  expect_equal(x$river_id, 2L)
+  expect_equal(x$ratio, 1.08)
+  expect_equal(x$dist_m, 50)
+})
+
+test_that("rp_xwalk_pick: nearest in area first, then nearest in distance, then the smaller id", {
+  e <- rp_env()
+  # the reach closest in area wins over a nearer one
+  expect_equal(e$rp_xwalk_pick(c(1L, 2L), c(10, 900), c(108, 101), 100)$river_id, 2L)
+  # equal area: the nearer wins, in either order
+  expect_equal(e$rp_xwalk_pick(c(1L, 2L), c(20, 10), c(97, 97), 100)$river_id, 2L)
+  expect_equal(e$rp_xwalk_pick(c(2L, 1L), c(10, 20), c(97, 97), 100)$river_id, 2L)
+  # area is judged on the log scale: 108 (x 1.08) beats 92 (/ 1.087)
+  expect_equal(e$rp_xwalk_pick(c(1L, 2L), c(10, 20), c(92, 108), 100)$river_id, 2L)
+  # equal area and distance: the smaller id, in either order
+  expect_equal(e$rp_xwalk_pick(c(9L, 4L), c(10, 10), c(102, 102), 100)$river_id, 4L)
+  expect_equal(e$rp_xwalk_pick(c(4L, 9L), c(10, 10), c(102, 102), 100)$river_id, 4L)
+  # an ineligible reach closer in distance never wins
+  expect_equal(e$rp_xwalk_pick(c(1L, 2L), c(0, 999), c(111, 109), 100)$river_id, 2L)
+  expect_error(e$rp_xwalk_pick(c(1L, 1L), c(1, 2), c(100, 100), 100))
+  expect_error(e$rp_xwalk_pick(1L, NA, 100, 100))
+})
+
+test_that("rp_depth_mm converts m3/s over m2 to mm a year on 365.25-day years", {
+  e <- rp_env()
+  # 1 m3/s over 31.5576 km2 is 1,000 mm a year (31,557,600 s in 365.25 days)
+  expect_equal(e$rp_depth_mm(1, 31.5576e6), 1000)
+  expect_equal(e$rp_depth_mm(c(1, 2), 31.5576e6), c(1000, 2000))
+  expect_error(e$rp_depth_mm(1, 0))
+  expect_equal(e$rp_geo_years, 1981:2010)
+})
+
+test_that("nothing the amendment appends rebinds a name the registered text defines", {
+  scripts <- testthat::test_path("..", "..", "scripts")
+  testthat::skip_if_not(dir.exists(scripts), "scripts/ is not in the installed package")
+  reg <- tempfile(fileext = ".R")
+  st <- suppressWarnings(system2("git", c("-C", scripts, "show",
+                                          "a5e867cfa56718631ff26dc478c843b4687cea45:scripts/runoff_products_rule.R"),
+                                 stdout = reg, stderr = FALSE))
+  testthat::skip_if_not(identical(st, 0L), "the registering commit is not in this clone")
+  e1 <- new.env()
+  sys.source(reg, envir = e1)
+  e2 <- rp_env()
+  # what the amendment adds is new and prefixed, so it shadows nothing the registered
+  # functions read (base functions included)
+  added <- setdiff(ls(e2, all.names = TRUE), ls(e1, all.names = TRUE))
+  expect_gt(length(added), 0)
+  expect_true(all(startsWith(added, "rp_")), info = paste(added, collapse = ", "))
+  for (n in ls(e1, all.names = TRUE)) {
+    a <- get(n, e1)
+    b <- get(n, e2)
+    if (is.function(a)) {
+      # the code, and the environment it finds the constants in: the one the file was sourced into
+      expect_true(identical(a, b, ignore.environment = TRUE), info = n)
+      expect_identical(environment(b), e2, info = n)
+    } else {
+      expect_identical(b, a, info = n)
+    }
+  }
+})
+
+test_that("rp_xwalk_pick refuses a river_id that is not numeric", {
+  e <- rp_env()
+  expect_error(e$rp_xwalk_pick(c("9", "10"), c(10, 10), c(102, 102), 100))
+  expect_equal(e$rp_xwalk_pick(c(9, 10), c(10, 10), c(102, 102), 100)$river_id, 9)
+})
+
+test_that("rp_geo_mean is the unweighted mean of 1981-2010 and needs every year finite", {
+  e <- rp_env()
+  yr <- 1940:2024
+  q <- as.numeric(yr)
+  expect_equal(e$rp_geo_mean(q, yr, NULL), mean(1981:2010))
+  expect_equal(e$rp_geo_mean(rev(q), rev(yr), -9999), mean(1981:2010))
+  q2 <- q
+  q2[yr == 1995] <- NaN
+  expect_error(e$rp_geo_mean(q2, yr, NULL), "lacks")
+  expect_error(e$rp_geo_mean(q[yr != 2010], yr[yr != 2010], NULL), "lacks")
+  expect_error(e$rp_geo_mean(c(q, 1), c(yr, 1990), NULL))
+  # a raw fill value is missing, not a flow
+  q3 <- q
+  q3[yr == 2000] <- -9999
+  expect_error(e$rp_geo_mean(q3, yr, -9999), "lacks")
+  expect_equal(e$rp_geo_mean(q3, yr, NULL), mean(c(1981:1999, -9999, 2001:2010)))
+  expect_error(e$rp_geo_mean(q, yr))
+  # a NaN or infinite fill value: good data goes through, and a NaN is missing
+  expect_equal(e$rp_geo_mean(q, yr, NaN), mean(1981:2010))
+  # only a fill as rp_geo_fill() returns it: never 0, infinite or unrounded
+  expect_error(e$rp_geo_mean(q, yr, Inf), "finite negative")
+  expect_error(e$rp_geo_mean(q, yr, 0), "negative")
+  expect_error(e$rp_geo_mean(q, yr, -9999.9), "rp_geo_fill")
+  expect_error(e$rp_geo_mean(q2, yr, NaN), "lacks")
+  # a fill value as a string is refused: rp_geo_fill() reads it first
+  expect_error(e$rp_geo_mean(q3, yr, "-9999"))
+})
+
+test_that("rp_geo_plumbing_pick takes the smallest, the quartiles and the largest by area", {
+  e <- rp_env()
+  # nine reaches, areas 10..90, in scrambled order: ranks 1, 3, 5, 7, 9
+  id <- c(5, 3, 9, 1, 7, 2, 8, 4, 6)
+  expect_equal(e$rp_geo_plumbing_pick(id, id * 10), c(1, 3, 5, 7, 9))
+  # ten reaches: floor(1 + 9 p + 0.5) = 1, 3, 6, 8, 10
+  expect_equal(e$rp_geo_plumbing_pick(10:1, (10:1) * 10), c(1, 3, 6, 8, 10))
+  # eight reaches: 1 + 7 p = 1, 2.75, 4.5, 6.25, 8 rounds half up to 1, 3, 5, 6, 8
+  expect_equal(e$rp_geo_plumbing_pick(1:8, 1:8), c(1, 3, 5, 6, 8))
+  # a reach two gauges share counts once; equal areas order by river_id
+  expect_equal(e$rp_geo_plumbing_pick(c(4, 4, 2, 3), c(5, 5, 5, 1)), c(3, 2, 4))
+  # fewer than five distinct reaches: every one
+  expect_equal(e$rp_geo_plumbing_pick(c(20, 10), c(1, 2)), c(20, 10))
+  expect_error(e$rp_geo_plumbing_pick(c("1", "2"), c(1, 2)))
+})
+
+test_that("rp_xwalk_lonlat to rp_xwalk_albers is BC Albers with no datum step", {
+  testthat::skip_if_not_installed("sf")
+  e <- rp_env()
+  m <- rbind(c(-126, 45), c(-123.1, 49.3))
+  xy <- sf::sf_project(e$rp_xwalk_lonlat, e$rp_xwalk_albers, m, keep = TRUE)
+  # the projection's origin, and a point near Vancouver as projected on 2026-12-06 (sf 1.1.2, PROJ 9.5.1)
+  expect_lt(max(abs(xy[1, ] - c(1e6, 0))), 1e-6)
+  expect_lt(max(abs(xy[2, ] - c(1211046.64824, 480285.140427))), 1e-3)
+  # the same as EPSG:3005's own parameters
+  crs <- sf::st_crs(3005)$proj4string
+  for (k in c("+lat_0=45", "+lon_0=-126", "+lat_1=50", "+lat_2=58.5", "+x_0=1000000", "+y_0=0")) {
+    expect_true(grepl(k, crs, fixed = TRUE), info = k)
+    expect_true(grepl(k, e$rp_xwalk_albers, fixed = TRUE), info = k)
+  }
+})
+
+test_that("rp_geo_fill reads a Zarr v2 fill_value as one number or NULL", {
+  e <- rp_env()
+  expect_null(e$rp_geo_fill(NULL))
+  expect_identical(e$rp_geo_fill(-9999L), -9999)
+  expect_identical(e$rp_geo_fill(-32767), -32767)
+  expect_true(is.nan(e$rp_geo_fill("NaN")))
+  expect_true(is.nan(e$rp_geo_fill(NaN)))
+  # refused: a fill of 0 (a real flow), any non-negative, or infinite
+  expect_error(e$rp_geo_fill(0), "finite negative")
+  expect_error(e$rp_geo_fill(5), "finite negative")
+  expect_error(e$rp_geo_fill("Infinity"), "finite negative")
+  expect_error(e$rp_geo_fill("-Infinity"), "finite negative")
+  # rounded to float32, so two parsers one double ULP apart give one fill
+  f <- e$rp_geo_fill(-9999.9)
+  expect_identical(f, readBin(writeBin(-9999.9, raw(), size = 4), "double", size = 4))
+  expect_identical(e$rp_geo_fill(f), f)
+  a <- jsonlite::fromJSON("-3.4028234663852886e+38")
+  expect_identical(e$rp_geo_fill(a), e$rp_geo_fill(as.numeric("-3.4028234663852886e+38")))
+  # a sentinel read raw from float32 data equals it
+  raw32 <- readBin(writeBin(-9999.9, raw(), size = 4), "double", size = 4)
+  expect_true(e$rp_geo_missing(c(1, raw32), f)[2])
+  expect_error(e$rp_geo_fill("-9999.0"), "not a number")
+  expect_error(e$rp_geo_fill(c(1, 2)))
+})
+
+test_that("rp_geo_daily_mean is the mean of the 30 calendar years' daily means", {
+  e <- rp_env()
+  day <- seq(as.Date("1979-06-01"), as.Date("2012-03-01"), by = "day")
+  yr <- as.integer(format(day, "%Y"))
+  q <- as.numeric(yr) + ifelse(format(day, "%m") == "01", 100, 0)  # January runs high
+  want <- mean(vapply(1981:2010, function(y) mean(q[yr == y]), 0))
+  expect_equal(e$rp_geo_daily_mean(q, day, NULL), want)
+  expect_equal(e$rp_geo_daily_mean(rev(q), rev(day), NaN), want)
+  # the mean of the years' means, not of all days: leap years weigh no more
+  expect_false(isTRUE(all.equal(want, mean(q[yr >= 1981 & yr <= 2010]))))
+  q2 <- q
+  q2[day == as.Date("1996-02-29")] <- -1
+  expect_error(e$rp_geo_daily_mean(q2, day, -1), "lacks")
+  expect_error(e$rp_geo_daily_mean(q[day != as.Date("2010-12-31")], day[day != as.Date("2010-12-31")], NULL), "lacks")
+  expect_error(e$rp_geo_daily_mean(q, as.character(day), NULL))
+})

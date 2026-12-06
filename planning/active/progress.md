@@ -56,3 +56,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1 and Phase 3, 2026-12-06 (headless resume)
+
+- Resumed on m1 in worktree wet-267; nothing on main moved since the park; members check FREE for #244, #258, #265.
+- Read the owner's gate answers from #267 (OWNER, 2026-12-06): 1 and 2 the recommended sets, 3 two PRs. PR 1 is Phases 3–4.
+- Phase 3: GEOGLOWS's documentation read (findings.md); Amendment 1 appended after `rp_period_ratio()` with lines 1–186 byte-identical; functions `rp_xwalk_eligible()`, `rp_xwalk_pick()`, `rp_geo_fill()`, `rp_geo_missing()`, `rp_geo_mean()`, `rp_geo_daily_mean()`, `rp_geo_plumbing_pick()`, `rp_depth_mm()` and the pinned projection strings; 18 test blocks, each guard shown to fail with its bug planted.
+- Review: an independent read (30 items, all folded) and six `/code-check` rounds; rounds 2–6 each found a defect inside the previous fix, one mechanism (a named quantity passing through a step a script picks), ended on a 29-place enumeration (`review-round6.md`). Seven reviewer agents in all, over the five-per-task bound.
+- Commit: the registration (this commit).
+- Next: Phase 4, the crosswalk script, in a later run (budget).

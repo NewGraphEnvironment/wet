@@ -184,3 +184,283 @@ rp_period_ratio <- function(ratios) {
   stopifnot(all(is.finite(ratios) & ratios > 0))
   if (length(ratios) < rp_period_min) NA_real_ else stats::median(ratios)
 }
+
+# ---- amendment 1, 2026-12-06: GEOGLOWS v2 (#244, #267) -----------------------------------------
+#
+# Registered before any GEOGLOWS discharge value or any TDX-Hydro reach in BC
+# was read. The text and code above are unchanged, byte for byte (lines 1-186
+# are the file at a5e867c), and every name defined below begins rp_ and is
+# none defined above.
+# The "(none)" above was true at registration. The thresholds are the owner's
+# (2026-12-06, #267's plan gate).
+#
+# Reason: GEOGLOWS v2, a global per-reach flow product covering BC, is the
+# first of the later products "what it does not decide" names (#244). It is a
+# reach product, not a grid, so it needs a crosswalk from each gauge to one
+# reach before it can be scored. It is a reference only, as the other two.
+#
+# Versions: GEOGLOWS has no verdict under the rule as first registered, which
+# has no way to score a reach product; the report says so. On any one fit,
+# TerraClimate's and the isolines' verdicts are the same under the first
+# version and this one, so the report gives them once and says so.
+#
+# Product: GEOGLOWS v2's retrospective simulation in the public bucket
+# s3://geoglows-v2/ (model output CC BY 4.0), uncorrected, as inferred from
+# GEOGLOWS's statement that its bias correction "is not currently being
+# applied to the data accessed by the end-users" (no page names the yearly
+# store). Read from retrospective/yearly-timeseries.zarr, variable Q (each
+# year's mean discharge, m3/s). The run stops unless Q is [85, 6,838,900]
+# (time x river_id) and the decoded time stamps are 1 January of each year
+# 1940-2024, in order; a value's year is the calendar year of its stamp, the
+# start of the year it averages; stamps are read in UTC, and time's calendar
+# attribute must be absent, "standard", "gregorian" or "proleptic_gregorian"
+# (in both stores), else the run stops. Reaches are found by
+# the store's own river_id coordinate, which must hold no id twice, else the
+# run stops. Q's fill_value is read from its .zarray as rp_geo_fill() reads
+# it (a JSON number, null, or the strings "NaN", "Infinity" and "-Infinity"
+# as those numbers), parsed by jsonlite::fromJSON(), rounded to float32 (so a
+# parser's last digit cannot move it) and printed in the report. Before any Q
+# chunk is read, the run stops unless each store's fill value is null, NaN or
+# a finite negative number (rp_geo_fill() refuses any other, so a fill of 0
+# never turns a flow of 0 into a missing value). Every Q chunk holding a reach
+# the run reads must exist in the bucket (a fetch that does not answer 200
+# stops the run), so no reader supplies an absent chunk's values. A value
+# equal to a finite fill value, or one that is NA, NaN or infinite, is
+# missing. A reach's value is the unweighted mean of its 30 yearly values in
+# rp_geo_years (rp_geo_mean(): all 30 present, finite and not the fill value,
+# else the run stops), as runoff depth over the reach's own DSContArea
+# (rp_depth_mm()), so the crosswalk's area mismatch enters only through the
+# depth of the up-to-10 % of area that differs.
+#
+# Crosswalk (scripts/geoglows_crosswalk.R), per calibration gauge:
+#   - location: LATITUDE and LONGITUDE in STATIONS of HYDAT rp_release (taken
+#     as NAD83, EPSG:4269; a gauge without one stops the run), not the FWA
+#     snap; distances in metres on BC Albers
+#     (EPSG:3005's projection). The gauge and the reach lines (whose file must
+#     declare EPSG:4326, else the run stops) are projected by
+#     sf::sf_project() from rp_xwalk_lonlat to rp_xwalk_albers, longitude
+#     first: two CRSs on one unnamed GRS80 datum, so the operation is the
+#     projection alone and no PROJ, sf or GDAL version chooses a datum step.
+#     It takes NAD83 and WGS 84 as one datum (EPSG:1188's no shift, as #283
+#     pinned);
+#   - units read: the processing units of hydrography-global/vpu-boundaries.gpkg
+#     (which must declare EPSG:4326, else the run stops; projected as the
+#     lines are, below) whose polygon lies within rp_xwalk_unit_m of a gauge
+#     (the distance from the gauge to the polygon, 0 inside it), a margin ten
+#     times the radius, not every unit covering BC; a line of an unread unit
+#     is not a candidate. A unit's number <n> is its feature's value in the
+#     layer's one field named VPUCode or vpu (case aside); the run stops if
+#     the file has more than one layer, neither or both fields, a number twice,
+#     or a unit within the margin whose hydrography/vpu=<n>/streams_<n>.gpkg is
+#     not in the bucket. Each streams_<n>.gpkg read must hold one layer, else
+#     the run stops;
+#   - candidates: the lines of hydrography/vpu=<n>/streams_<n>.gpkg in those
+#     units that pass within rp_xwalk_radius_m of the location, the radius
+#     included; a candidate's river_id is its LINKNO;
+#   - area: DSContArea of tables/v2-model-table.parquet, joined by LINKNO, in
+#     m2 (km2 = DSContArea / 1e6 against A_FWA), the reach's drainage area at
+#     its outlet, where Q is reported; A_FWA is the gauge's accumulated FWA
+#     area (cal$area_km2, the area the other products and observed runoff
+#     use). The run stops if a candidate's LINKNO is missing from the model
+#     table or from the store's river_id, if the model table holds a LINKNO
+#     twice, or if a LINKNO is more than one feature across the streams files
+#     read (a reach is one line);
+#   - eligible (rp_xwalk_eligible()): |DSContArea - A_FWA| <= rp_xwalk_area *
+#     A_FWA, the bound included;
+#   - pick (rp_xwalk_pick()): the eligible reach with the smallest
+#     |log(DSContArea / A_FWA)|, then the nearest, then the smallest river_id
+#     (numeric);
+#   - a gauge with no candidate, or with candidates and none eligible, is not
+#     scored; the second is reported with the area ratio and distance of its
+#     candidate nearest in area, by the pick's order;
+#   - one reach may serve two gauges: each gauge is scored.
+#
+# Scores and verdicts: on the shipped fit the report runs on, named in it by
+# province run and scoring md5 (the blended fit, province run 042b51cc4a, when
+# this was registered), with its calibration gauges and cal$zone. On a fit
+# whose zone shares are blended (#263), "the zone holding most of its basin"
+# (line 41) is read as cal$zone computes it, for all three products: the zone
+# with the largest upstream blended share (scripts/wb_cv_lib.R, ties to the
+# first zone column); on an indicator fit the two readings are one. rp_error(),
+# rp_verdict() and rp_judge() as above, per hydrologic zone (cal$zone) and
+# province-wide, on the matched gauges, with err_period = NULL. For GEOGLOWS
+# the crosswalk replaces the coverage threshold and area-weighted basin mean
+# of lines 35-37 (a matched reach covers the gauge's basin by construction),
+# the period test and its gauges (lines 59-73) do not apply, and lines 39-58 and 75-79
+# apply as written. Of the items reported in lines 83-97, only the first
+# applies (with the balance and routed PCIC beside it); no NSE is computed.
+#
+# Reported, deciding nothing:
+#   - the unmatched gauges by zone and reason;
+#   - each matched gauge's area ratio (DSContArea / A_FWA) and distance;
+#   - per matched gauge and as each zone's median, the error over the gauge's
+#     own complete years (those behind cal$obs: each 1981-2010 year with all
+#     12 months holding at least 20 days of flow): rp_error() of the
+#     unweighted mean of the reach's yearly values over those years, as depth
+#     over DSContArea, against cal$obs (a day-weighted mean of the same years'
+#     months, so the two weight leap years slightly differently);
+#   - a plumbing check, not a finding: at the reaches rp_geo_plumbing_pick()
+#     takes from the distinct matched reaches, 100 * |y - d| / d above
+#     rp_geo_plumbing at any of them stops the run, where y is the reach's
+#     rp_geo_mean() from the yearly store and d its rp_geo_daily_mean() from
+#     retrospective/daily.zarr (the mean over rp_geo_years of each calendar
+#     year's mean of the daily values). The daily store has the yearly
+#     store's guards: the run stops unless its Q is [days, 6,838,900] with the
+#     same river_id coordinate as the yearly store's, its decoded stamps are
+#     consecutive days from 1940-01-01 at 00:00 UTC, and every day of
+#     1981-2010 at a checked reach is present and not missing by its own
+#     fill_value (no day is dropped); d of 0 or less stops it too.
+#
+# Code: the scripts applying this amendment source this file into an
+# environment of its own whose parent is the base environment
+# (sys.source(file, envir = new.env(parent = baseenv()))) and call its
+# functions and constants from there, so nothing a script defines changes
+# what they compute.
+#
+# As seen before registration. On 2026-12-05, while planning: the bucket's
+# layout (hydrography/ by processing unit, hydrography-global/,
+# retrospective/, tables/, licenses.md) and the names and sizes of the North
+# American units' files, none opened, nor vpu-boundaries.gpkg, so which units
+# cover BC was not known; the Zarr metadata of retrospective/yearly-
+# timeseries.zarr (Q's shape [85, 6,838,900], chunks 85 x 5000, float32,
+# blosc lz4; time's units "days since 1940-01-01") and of
+# retrospective/daily.zarr (long_name "Discharge at catchment outlet", mean,
+# m3 s-1; time's units "seconds since 1940-01-01"), no coordinate values
+# decoded; licenses.md (model CC BY 4.0, TDX-Hydro CC BY-SA 4.0, ECMWF IFS
+# and ERA5 CC BY 4.0 with five statements); the schema of
+# tables/v2-model-table.parquet and three rows of processing unit 102, outside
+# BC, every column, DSContArea taken to be m2 from their size. On 2026-12-06,
+# through a fetch subagent (URLs and quotes in this move's findings.md):
+# GEOGLOWS's own pages (no assimilation of observed flow, ERA5 runoff from
+# 1940, RAPID routing on TDX-Hydro, yearly values are means in m3/s); no skill
+# number on any page read; the three papers on its publications page not read
+# (doi:10.1111/jfr3.12859 answered 403). Already public: the first version's
+# report (data/checks/runoff_products_compare_20260717.txt, on province run
+# 768876badf: each gauge's observed runoff and held-out balance error, the
+# zone medians and verdicts) and research/runoff_products.md; move 28's
+# acceptance report of the blended fit
+# (data/checks/wb_refit_accept_20260717.txt, its summary scores); and
+# research/runoff_prior_art.md's GEOGLOWS row ("coarse forcing in mountains",
+# inferred). The blended fit's per-gauge held-out values were not read in
+# this move. No discharge value and no BC reach had been read.
+
+rp_geo_years <- 1981:2010
+rp_xwalk_radius_m <- 1000  # m on EPSG:3005, from the gauge's HYDAT location to a reach's line
+rp_xwalk_area <- 0.10      # |DSContArea - A_FWA| <= this * A_FWA is eligible
+rp_xwalk_unit_m <- 10 * rp_xwalk_radius_m  # m: units read, from a gauge to a unit's polygon (0 inside it)
+rp_geo_plumbing <- 0.5     # %: 100 * |yearly - daily| / daily, 1981-2010 mean, at each checked reach
+rp_geo_plumbing_p <- c(0, 0.25, 0.5, 0.75, 1)  # positions by DSContArea of the reaches checked
+# lon/lat in degrees (NAD83 or WGS 84, one datum) to BC Albers metres, no datum step
+rp_xwalk_lonlat <- "+proj=longlat +ellps=GRS80 +no_defs"
+rp_xwalk_albers <- paste("+proj=aea +lat_0=45 +lon_0=-126 +lat_1=50 +lat_2=58.5",
+                         "+x_0=1000000 +y_0=0 +ellps=GRS80 +units=m +no_defs")
+
+rp_xwalk_eligible <- function(area_reach, area_fwa) {
+  stopifnot(length(area_fwa) == 1, is.finite(area_fwa), area_fwa > 0,
+            all(is.finite(area_reach) & area_reach > 0))
+  abs(area_reach - area_fwa) <= rp_xwalk_area * area_fwa
+}
+
+# One gauge's pick among the reaches near it. river_id (numeric), dist_m,
+# area_reach: one entry per reach the script found near the gauge, in any order;
+# area_reach in the units of area_fwa. Returns river_id (NA when none), the
+# reach's area ratio and distance, and status: "matched", "no candidate" or "no
+# eligible reach"; for the last, ratio and dist_m are those of the candidate
+# first in the pick's order.
+rp_xwalk_pick <- function(river_id, dist_m, area_reach, area_fwa) {
+  stopifnot(is.numeric(river_id), length(river_id) == length(dist_m), length(dist_m) == length(area_reach),
+            !anyNA(river_id), !anyDuplicated(river_id), all(is.finite(dist_m) & dist_m >= 0))
+  none <- function(status, k = integer()) {
+    list(river_id = river_id[0][NA_integer_],
+         ratio = if (length(k)) area_reach[k] / area_fwa else NA_real_,
+         dist_m = if (length(k)) dist_m[k] else NA_real_, status = status)
+  }
+  cand <- which(dist_m <= rp_xwalk_radius_m)
+  if (!length(cand)) return(none("no candidate"))
+  off <- abs(log(area_reach[cand] / area_fwa))
+  ok <- rp_xwalk_eligible(area_reach[cand], area_fwa)
+  ord <- order(off, dist_m[cand], river_id[cand], method = "radix")
+  if (!any(ok)) return(none("no eligible reach", cand[ord[1]]))
+  k <- cand[ord[ok[ord]][1]]
+  list(river_id = river_id[k], ratio = area_reach[k] / area_fwa, dist_m = dist_m[k], status = "matched")
+}
+
+# A Zarr v2 fill_value as jsonlite::fromJSON() parses it from .zarray (a number,
+# NULL for null, or one of the strings the spec uses for non-finite floats) as one
+# number rounded to float32, or NULL; an error unless it is null, NaN or a finite
+# negative number. Idempotent: rp_geo_fill(rp_geo_fill(x)) is rp_geo_fill(x).
+rp_geo_fill <- function(x) {
+  if (is.null(x)) return(NULL)
+  stopifnot(length(x) == 1)
+  if (is.character(x)) {
+    v <- c("NaN" = NaN, "Infinity" = Inf, "-Infinity" = -Inf)[x]
+    if (is.na(names(v))) stop("fill_value ", x, " is not a number", call. = FALSE)
+    x <- unname(v)
+  }
+  stopifnot(is.numeric(x))
+  x <- as.numeric(x)
+  if (is.nan(x)) return(x)
+  if (!is.finite(x) || x >= 0) {
+    stop("fill_value ", format(x, digits = 17), " is not null, NaN or a finite negative number", call. = FALSE)
+  }
+  readBin(writeBin(x, raw(), size = 4), "double", size = 4)
+}
+
+# Missing: NA, NaN, infinite, or equal to a finite fill value (fill as
+# rp_geo_fill() returns it).
+rp_geo_missing <- function(q, fill) {
+  stopifnot(is.numeric(q), is.null(fill) || (is.numeric(fill) && length(fill) == 1))
+  if (!is.null(fill) && !identical(rp_geo_fill(fill), fill)) stop("fill is not as rp_geo_fill() returns it", call. = FALSE)
+  bad <- !is.finite(q)
+  if (!is.null(fill) && is.finite(fill)) bad <- bad | q == fill
+  bad
+}
+
+# A reach's 1981-2010 mean: the unweighted mean of its yearly values in
+# rp_geo_years, every one present once and not missing, else an error.
+rp_geo_mean <- function(q, year, fill) {
+  stopifnot(length(q) == length(year), !anyNA(year), !anyDuplicated(year))
+  i <- match(rp_geo_years, year)
+  if (anyNA(i) || any(rp_geo_missing(q[i], fill))) {
+    stop("a reach lacks a value for a year in 1981-2010", call. = FALSE)
+  }
+  mean(q[i])
+}
+
+# The daily store's 1981-2010 mean at one reach: each calendar year's mean of its
+# daily values, then the mean of the 30; every day of 1981-2010 present once and
+# not missing, else an error. day: Dates.
+rp_geo_daily_mean <- function(q, day, fill) {
+  stopifnot(inherits(day, "Date"), length(q) == length(day), !anyNA(day), !anyDuplicated(day))
+  want <- seq(as.Date(sprintf("%d-01-01", min(rp_geo_years))), as.Date(sprintf("%d-12-31", max(rp_geo_years))), by = "day")
+  i <- match(want, day)
+  if (anyNA(i) || any(rp_geo_missing(q[i], fill))) {
+    stop("a reach lacks a day in 1981-2010", call. = FALSE)
+  }
+  yr <- as.integer(format(want, "%Y"))
+  mean(vapply(rp_geo_years, function(y) mean(q[i][yr == y]), 0))
+}
+
+# The reaches the plumbing check reads: the distinct matched reaches ordered by
+# area, then river_id; at each position p in rp_geo_plumbing_p, the one at rank
+# floor(1 + (n - 1) * p + 0.5); every reach when there are fewer than
+# length(rp_geo_plumbing_p). Returns river_ids, in that order, without repeats.
+rp_geo_plumbing_pick <- function(river_id, area) {
+  stopifnot(is.numeric(river_id), length(river_id) == length(area), !anyNA(river_id),
+            all(is.finite(area) & area > 0))
+  d <- !duplicated(river_id)
+  river_id <- river_id[d]
+  area <- area[d]
+  o <- order(area, river_id, method = "radix")
+  n <- length(o)
+  if (n < length(rp_geo_plumbing_p)) return(river_id[o])
+  river_id[o][unique(floor(1 + (n - 1) * rp_geo_plumbing_p + 0.5))]
+}
+
+# Mean discharge (m3/s) over an area (m2) as runoff depth in mm per year, on
+# 365.25-day years, as observed runoff is (scripts/wb_cv_lib.R).
+rp_depth_mm <- function(q_m3s, area_m2) {
+  stopifnot(length(area_m2) == length(q_m3s) || length(area_m2) == 1,
+            all(is.finite(area_m2) & area_m2 > 0))
+  q_m3s * 365.25 * 86400 / area_m2 * 1000
+}
