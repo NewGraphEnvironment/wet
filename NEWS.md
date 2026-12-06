@@ -1,3 +1,7 @@
+# wet (development version)
+
+* `wet_db_load()` loads the catchment traits (`catchment/fwa/v1/segment_traits`) into Postgres, as `catchment.fwa_v1_segment_traits` keyed on scenario, forcing, source and segment, each loaded part recorded in `catchment.wet_load`, so SQL readers can join the traits by segment; a load for some watershed groups holds only those groups (#274). The discharge tables load as before.
+
 # wet 0.11.0
 
 * The water balance's zone adjustment is blended across hydrologic zone lines (#263, #44): each zone's adjustment now fades into its neighbour's across a 20 km band centred on the line instead of stopping at it, so the published runoff no longer steps where two zones meet. The median change in adjustment between neighbouring cells across a zone line falls from 148 mm to 6 mm, and the held-out error is within a fraction of a point of the previous fit's (headwater 30.6 % against 30.7 %, nested 17.8 % against 17.6 %). It was refitted on a new province run and accepted under a rule registered before that run (`scripts/wb_refit_accept.R`); the AET, the pooled-zone choice, the donor monthly shares and the daily shape were chosen again by their own rules and came out as before. The segment tables are rebuilt on it, moving the default `pick` at 10,656 of 4.5 million segments, most of them to routed PCIC (#266).
