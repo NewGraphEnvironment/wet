@@ -211,12 +211,17 @@ rp_period_ratio <- function(ratios) {
 # store). Read from retrospective/yearly-timeseries.zarr, variable Q (each
 # year's mean discharge, m3/s). An array's .zarray and .zattrs are read from
 # its store's consolidated .zmetadata (the copy GDAL's Zarr driver decodes
-# from), parsed by jsonlite::fromJSON(simplifyVector = FALSE); for each such
+# from), parsed by rp_geo_json() (jsonlite::fromJSON(simplifyVector = FALSE),
+# and the run stops if any JSON object in it repeats a name, where jsonlite
+# reads the first and GDAL the last); for each such
 # entry of Q and river_id the standalone object (Q/.zarray, river_id/.zattrs,
 # ...) is fetched too, and the run stops if it is not in the bucket or,
 # parsed the same way, is not identical() to the entry, so the guard and the
-# decoder read one description. In both stores, before any Q chunk of either
-# store is read, the run stops unless Q's pass rp_geo_zarray() and
+# decoder read one description. Every check of either store that reads no Q
+# value (the metadata below, time's stamps and calendar, river_id's ids and
+# their order, the daily store's stamps and river_id, the provenance md5s)
+# passes before any Q chunk of either store is read. In both stores the run
+# stops unless Q's pass rp_geo_zarray() and
 # rp_geo_zattrs(): zarr_format 2, the shape named, dtype float32
 # (rp_geo_dtype), order "C", no filters, compressor null or blosc, chunk keys
 # by the declared separator; dimensions ["time", "river_id"] in that order,
@@ -472,7 +477,24 @@ rp_geo_missing <- function(q, fill) {
   bad
 }
 
-# A .zarray as jsonlite::fromJSON(simplifyVector = FALSE) parses it: an error
+# A Zarr metadata file (.zmetadata, .zarray, .zattrs) parsed by
+# jsonlite::fromJSON(simplifyVector = FALSE); an error if any JSON object in it,
+# at any depth, repeats a name (jsonlite keeps both and $ reads the first, GDAL
+# the last).
+rp_geo_json <- function(path) {
+  x <- jsonlite::fromJSON(path, simplifyVector = FALSE)
+  walk <- function(v) {
+    if (!is.list(v)) return(invisible())
+    n <- names(v)
+    if (!is.null(n) && anyDuplicated(n[nzchar(n)])) stop(path, ": a JSON object repeats the name ",
+                                                           n[nzchar(n)][anyDuplicated(n[nzchar(n)])], call. = FALSE)
+    for (e in v) walk(e)
+  }
+  walk(x)
+  x
+}
+
+# A .zarray as rp_geo_json() parses it: an error
 # unless zarr_format 2, the shape given (NA in shape matches any length), dtype
 # in `dtype`, order "C", no filters, compressor null or blosc, and
 # dimension_separator absent, "." or "/". For Q (dtype rp_geo_dtype) returns the
@@ -490,7 +512,7 @@ rp_geo_zarray <- function(za, shape, dtype = rp_geo_dtype) {
   if (identical(dtype, rp_geo_dtype)) rp_geo_fill(za$fill_value) else NULL
 }
 
-# A .zattrs as jsonlite::fromJSON(simplifyVector = FALSE) parses it: an error
+# A .zattrs as rp_geo_json() parses it: an error
 # unless its dimensions are `dims`, it holds no attribute outside `attrs`, and
 # units, where given, are "m3 s-1". Defaults: Q's.
 rp_geo_zattrs <- function(zt, dims = c("time", "river_id"), attrs = rp_geo_q_attrs) {

@@ -312,6 +312,22 @@ test_that("rp_geo_daily_mean is the mean of the 30 calendar years' daily means",
   expect_error(e$rp_geo_daily_mean(q, day, NULL))
 })
 
+test_that("rp_geo_json refuses a JSON object that repeats a name, at any depth", {
+  e <- rp_env()
+  f <- tempfile(fileext = ".json")
+  writeLines('{"zarr_format": 2, "order": "C", "shape": [1, 2]}', f)
+  expect_identical(e$rp_geo_json(f)$order, "C")
+  writeLines('{"zarr_format": 2, "order": "C", "order": "F"}', f)
+  expect_error(e$rp_geo_json(f), "repeats the name order")
+  writeLines('{"metadata": {"Q/.zarray": {"dtype": "<f4", "dtype": "<f8"}}}', f)
+  expect_error(e$rp_geo_json(f), "repeats the name dtype")
+  writeLines('{"metadata": {"Q/.zarray": {"a": 1}, "Q/.zarray": {"a": 2}}}', f)
+  expect_error(e$rp_geo_json(f), "repeats")
+  # an array of objects with the same names is not a repeat
+  writeLines('{"filters": [{"id": "a"}, {"id": "b"}]}', f)
+  expect_length(e$rp_geo_json(f)$filters, 2)
+})
+
 test_that("rp_geo_zarray and rp_geo_zattrs pin how Q is decoded", {
   e <- rp_env()
   za <- jsonlite::fromJSON('{"zarr_format": 2, "shape": [85, 6838900], "chunks": [85, 5000], "dtype": "<f4",
