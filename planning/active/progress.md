@@ -71,4 +71,5 @@ mandate; the merge stays with me.
 - `/code-check branch` round 1: four findings, all taken (move 31's merge, batch 40's gate, batch 43's Touches, the resume block's paths)
 - Merged main twice more (move 31, v0.10.0; move 28, v0.11.0); the owner placed #276 and #253 in moves 37 (#294) and 38 (#295) and chose the order of the moves sharing `CLAUDE.md`; #263 and #44 singles; #239, #267, #291 and #293 bodies edited to the new waits
 - Round 2: five findings, all taken (#280's body restored; batch 41 to move 39, #296; batch 38's Touches and move 33's waits; batch 25; the round files' wording)
-- Next: round 3, asked for the mechanism
+- Round 3: the mechanism (each fact read once, written only where it was being edited; nothing re-derived the copies or the live claims) and an enumeration of 91 places; three findings, all taken: move 29 in flight with two pull requests, so its new waits govern the second (batch 33, the Verified paragraph, #267); batch 26, #240 and #241 name move 34; #291 and #293 name every move waiting on them
+- Next: round 4, the enumeration again

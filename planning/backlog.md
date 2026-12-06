@@ -108,7 +108,9 @@ the go (2026-12-05), move 32 had merged (PR #287): `trait_point_pipeline` is on 
 and #251 are closed, and #276 and #253, each its own pull request planned in its body, are placed in moves 37 and 38
 (the owner, 2026-12-05) · then move 28 merged (PR #288) without its upload: #266 is closed, and #263 and #44 stay open
 until the upload, so they are placed as singles · move 33 was in flight (PR #290, batch 38 alone), so batch 41 is carried
-by a move of its own, 39, and batch 38's Touches gain the three files that pull request also edits (the owner, 2026-12-06) · #286
+by a move of its own, 39, and batch 38's Touches gain the three files that pull request also edits (the owner, 2026-12-06) ·
+move 29 went in flight with two pull requests, the first editing none of the files its new waits are for, so those waits
+govern the second · #286
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
@@ -588,7 +590,7 @@ before any real score.
 
 #219 compares PCIC's channel-scale water temperature with station records wherever a station's segment holds a placed
 outlet, in daily error and in degree days, with the baseline's truth set and breakdowns. Waits on PCIC's answer on bulk
-reads.
+reads, and on move 34, whose channel-scale rerun moves `research/pcic_channel_scale.md`.
 
 **Touches:** `scripts/channel_scale_pilot.R`, `research/pcic_channel_scale.md`, and a new comparison script with its report (named at the plan gate)
 
@@ -696,6 +698,10 @@ which moves the runoff products report's code line, so one rebuild of that repor
 `research/runoff_prior_art.md`, last verified 2026-09-26, whose ranked products include GEOGLOWS. Waits on move 12, which
 revises `research/README.md` and `CLAUDE.md`, and on move 28: the report reads the shipped fit's held-out balance, so it is
 rebuilt once, on the fit move 28 ships, and all three products sit beside the same fit. It waits on move 34 too: the report holds `inst/vignette-data/monthly_values.rds` to the fit's held-out annual, which only batch 40 rebuilds on the blended fit. The rebuild also reads #285's ask for the runoff products research statement and its date (batch 39 leaves it here), and the report names it.
+Move 29 is in flight: its plan gate (2026-12-06) split it into two pull requests, the first starting then and editing
+neither `CLAUDE.md` nor `research/README.md`, the second filed as its own issue for after move 34. Its waits on moves 36, 37 and
+38 (the owner's order for the moves sharing those two files, 2026-12-06) are for that second pull request, and so is move
+33's wait on move 29.
 
 **Touches:** `scripts/runoff_products_compare.R`, `scripts/runoff_products_rule.R`, `tests/testthat/test-runoff_products_rule.R`, `research/runoff_products.md`, `research/runoff_prior_art.md`, `research/README.md`, `CLAUDE.md`, `data/checks/runoff_products_compare_20260717.txt`, a new `scripts/geoglows_crosswalk.R`
 
