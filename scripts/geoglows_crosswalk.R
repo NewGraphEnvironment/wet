@@ -197,13 +197,14 @@ f_zmeta <- get_key(paste0(zs, "/.zmetadata"))
 zmeta <- rp$rp_geo_json(f_zmeta)$metadata
 # river_id's .zarray and .zattrs from .zmetadata (the copy GDAL decodes from), each
 # standalone copy fetched and required identical, then checked under the rule
-for (k in c("river_id/.zarray", "river_id/.zattrs")) {
+# (the store's root .zgroup and .zattrs too: GDAL opens a store by its .zgroup)
+for (k in c(".zgroup", ".zattrs", "river_id/.zarray", "river_id/.zattrs")) {
   if (is.null(zmeta[[k]])) stop(zs, "'s .zmetadata has no ", k, call. = FALSE)
   own <- rp$rp_geo_json(get_key(paste0(zs, "/", k)))
   if (!rp$rp_geo_meta_same(own, zmeta[[k]])) stop(zs, "/", k, " differs from its .zmetadata entry", call. = FALSE)
 }
 za <- zmeta[["river_id/.zarray"]]
-rp$rp_geo_zarray(za, 6838900, rp$rp_geo_rid_dtype)
+invisible(rp$rp_geo_zarray(za, 6838900, rp$rp_geo_rid_dtype))
 rp$rp_geo_zattrs(zmeta[["river_id/.zattrs"]], "river_id", rp$rp_geo_rid_attrs)
 q_shape <- unlist(zmeta[["Q/.zarray"]]$shape)
 if (!identical(as.numeric(q_shape), c(85, 6838900))) stop(zs, "'s Q is not [85, 6,838,900]", call. = FALSE)
