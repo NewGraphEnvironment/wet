@@ -34,7 +34,7 @@ source("scripts/wb_cv_lib.R")  # load_all(), cal, release, key_dir, wb_hydat(), 
 # ---- the rule as registered, and as amended -------------------------------------------------
 rule_file <- "scripts/runoff_products_rule.R"
 rule_commit <- "a5e867cfa56718631ff26dc478c843b4687cea45"   # the registration
-amend_commit <- "a2984324c2c96942d62c285b42da9e3fb8762d34"   # Amendment 1's registration
+amend_commit <- "38c4320e6dad655a3646eb917b0d0d0753083b7f"   # Amendment 1's registration
 git <- function(...) {
   x <- suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = TRUE))
   if (!is.null(attr(x, "status"))) stop("git ", paste(c(...), collapse = " "), " failed: ", paste(x, collapse = " "))
@@ -124,13 +124,18 @@ one_layer <- function(f) {
   if (length(lay) != 1) stop(f, " holds ", length(lay), " layers, not one", call. = FALSE)
   lay
 }
-# lon/lat on the file's declared EPSG:4326 to BC Albers metres, every vertex by one
-# sf::sf_project() call from rp_xwalk_lonlat to rp_xwalk_albers (the amendment's
-# "location"), written back into each geometry in st_coordinates()' order
-proj_sfc <- function(g, what) {
-  if (!identical(sf::st_crs(g)$epsg, 4326L)) stop(what, " does not declare EPSG:4326", call. = FALSE)
+# A file's coordinates to BC Albers metres (the amendment's "location"): lon/lat as
+# read on a declared EPSG:4326, or by rp_xwalk_merc_lonlat() on a declared
+# EPSG:3857 (`merc`: allowed for the streams files only); then every vertex by one
+# sf::sf_project() call from rp_xwalk_lonlat to rp_xwalk_albers, written back into
+# each geometry in st_coordinates()' order
+proj_sfc <- function(g, what, merc = FALSE) {
+  epsg <- sf::st_crs(g)$epsg
+  ok <- c(4326L, if (merc) 3857L)
+  if (!isTRUE(epsg %in% ok)) stop(what, " declares neither of EPSG:", paste(ok, collapse = ", "), call. = FALSE)
   g <- sf::st_zm(g)
   xy <- sf::st_coordinates(g)[, c("X", "Y"), drop = FALSE]
+  if (epsg == 3857L) xy <- rp$rp_xwalk_merc_lonlat(xy)
   p <- sf::sf_project(rp$rp_xwalk_lonlat, rp$rp_xwalk_albers, xy, keep = FALSE, warn = FALSE)
   if (!all(is.finite(p))) stop(what, ": a vertex did not project", call. = FALSE)
   k <- 0L
@@ -259,7 +264,7 @@ for (u in units) {
   if (!"LINKNO" %in% names(s)) stop(f, " has no LINKNO", call. = FALSE)
   link <- as_id(s$LINKNO, paste(f, "LINKNO"))
   all_link[[u]] <- link
-  geo <- proj_sfc(sf::st_geometry(s), f)
+  geo <- proj_sfc(sf::st_geometry(s), f, merc = TRUE)
   # narrowed by a test that keeps every line within the radius; the distance itself is st_distance()'s
   hit <- sf::st_is_within_distance(pts, geo, rp$rp_xwalk_radius_m + 10)
   for (k in which(lengths(hit) > 0)) {
