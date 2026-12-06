@@ -217,7 +217,9 @@ rp_period_ratio <- function(ratios) {
 # reads the first and GDAL the last); for each such
 # entry of Q and river_id the standalone object (Q/.zarray, river_id/.zattrs,
 # ...) is fetched too, and the run stops if it is not in the bucket or,
-# parsed the same way, is not identical() to the entry, so the guard and the
+# parsed the same way, is not the same as the entry (rp_geo_meta_same():
+# identical() once every JSON object's names are sorted, since JSON objects
+# are unordered; arrays keep their order), so the guard and the
 # decoder read one description. Every check that reads no GEOGLOWS
 # discharge value (the metadata below, time's stamps and calendar, river_id's
 # ids and their order, the daily store's stamps and river_id, the provenance
@@ -395,7 +397,13 @@ rp_period_ratio <- function(ratios) {
 # (data/checks/wb_refit_accept_20260717.txt, its summary scores); and
 # research/runoff_prior_art.md's GEOGLOWS row ("coarse forcing in mountains",
 # inferred). The blended fit's per-gauge held-out values were not read in
-# this move. No discharge value and no BC reach had been read.
+# this move. On 2026-12-06 at 17:47 UTC the crosswalk's first run, under
+# the text registered at 885ae549, fetched the yearly store's .zmetadata and
+# river_id/.zarray (fill "NaN" and dtype "<f4" for Q, river_id "<i4" in one
+# chunk, time's calendar "proleptic_gregorian") and stopped: the two copies
+# of river_id's .zarray hold the same object with its names in another
+# order, which identical() refused; that comparison is rp_geo_meta_same()
+# since. No discharge value and no BC reach had been read.
 
 rp_geo_years <- 1981:2010
 rp_xwalk_radius_m <- 1000  # m on EPSG:3005, from the gauge's HYDAT location to a reach's line
@@ -484,6 +492,20 @@ rp_geo_missing <- function(q, fill) {
 # jsonlite::fromJSON(simplifyVector = FALSE); an error if any JSON object in it,
 # at any depth, repeats a name (jsonlite keeps both and $ reads the first, GDAL
 # the last).
+# Two parsed Zarr metadata objects are the same: identical() once the names of
+# every JSON object in each are sorted (radix); arrays (unnamed lists) keep
+# their order.
+rp_geo_meta_same <- function(a, b) {
+  canon <- function(v) {
+    if (!is.list(v)) return(v)
+    v <- lapply(v, canon)
+    n <- names(v)
+    if (!is.null(n)) v <- v[order(n, method = "radix")]
+    v
+  }
+  identical(canon(a), canon(b))
+}
+
 rp_geo_json <- function(path) {
   x <- jsonlite::fromJSON(path, simplifyVector = FALSE)
   walk <- function(v) {

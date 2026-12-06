@@ -328,6 +328,25 @@ test_that("rp_geo_json refuses a JSON object that repeats a name, at any depth",
   expect_length(e$rp_geo_json(f)$filters, 2)
 })
 
+test_that("rp_geo_meta_same compares metadata as JSON objects, names in any order", {
+  e <- rp_env()
+  f1 <- tempfile(fileext = ".json")
+  f2 <- tempfile(fileext = ".json")
+  writeLines('{"shape": [6838900], "dtype": "<i4", "compressor": {"id": "blosc", "cname": "lz4"}, "fill_value": null}', f1)
+  writeLines('{"fill_value": null, "compressor": {"cname": "lz4", "id": "blosc"}, "dtype": "<i4", "shape": [6838900]}', f2)
+  expect_true(e$rp_geo_meta_same(e$rp_geo_json(f1), e$rp_geo_json(f2)))
+  writeLines('{"shape": [6838900], "dtype": "<i8", "compressor": {"id": "blosc", "cname": "lz4"}, "fill_value": null}', f2)
+  expect_false(e$rp_geo_meta_same(e$rp_geo_json(f1), e$rp_geo_json(f2)))
+  # an array's order is its meaning
+  writeLines('{"_ARRAY_DIMENSIONS": ["time", "river_id"]}', f1)
+  writeLines('{"_ARRAY_DIMENSIONS": ["river_id", "time"]}', f2)
+  expect_false(e$rp_geo_meta_same(e$rp_geo_json(f1), e$rp_geo_json(f2)))
+  # a nested value that differs
+  writeLines('{"compressor": {"id": "blosc", "cname": "lz4"}}', f1)
+  writeLines('{"compressor": {"id": "blosc", "cname": "zstd"}}', f2)
+  expect_false(e$rp_geo_meta_same(e$rp_geo_json(f1), e$rp_geo_json(f2)))
+})
+
 test_that("rp_geo_zarray and rp_geo_zattrs pin how Q is decoded", {
   e <- rp_env()
   za <- jsonlite::fromJSON('{"zarr_format": 2, "shape": [85, 6838900], "chunks": [85, 5000], "dtype": "<f4",
