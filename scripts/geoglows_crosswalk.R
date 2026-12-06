@@ -34,7 +34,7 @@ source("scripts/wb_cv_lib.R")  # load_all(), cal, release, key_dir, wb_hydat(), 
 # ---- the rule as registered, and as amended -------------------------------------------------
 rule_file <- "scripts/runoff_products_rule.R"
 rule_commit <- "a5e867cfa56718631ff26dc478c843b4687cea45"   # the registration
-amend_commit <- "885ae549449b889b246f061971554f1d7d45b842"   # Amendment 1's registration
+amend_commit <- "a2984324c2c96942d62c285b42da9e3fb8762d34"   # Amendment 1's registration
 git <- function(...) {
   x <- suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = TRUE))
   if (!is.null(attr(x, "status"))) stop("git ", paste(c(...), collapse = " "), " failed: ", paste(x, collapse = " "))
@@ -200,7 +200,7 @@ zmeta <- rp$rp_geo_json(f_zmeta)$metadata
 for (k in c("river_id/.zarray", "river_id/.zattrs")) {
   if (is.null(zmeta[[k]])) stop(zs, "'s .zmetadata has no ", k, call. = FALSE)
   own <- rp$rp_geo_json(get_key(paste0(zs, "/", k)))
-  if (!identical(own, zmeta[[k]])) stop(zs, "/", k, " differs from its .zmetadata entry", call. = FALSE)
+  if (!rp$rp_geo_meta_same(own, zmeta[[k]])) stop(zs, "/", k, " differs from its .zmetadata entry", call. = FALSE)
 }
 za <- zmeta[["river_id/.zarray"]]
 rp$rp_geo_zarray(za, 6838900, rp$rp_geo_rid_dtype)
