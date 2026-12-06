@@ -348,7 +348,7 @@ lines <- c(
   "",
   "Inputs (s3://geoglows-v2/, md5):",
   sprintf("  %-28s %s", names(inputs), inputs),
-  sprintf("  (river_id: %d chunks of %s, the md5 of their key and md5 lines; each chunk's md5 is in logs/267)",
+  sprintf("  (river_id: %d chunk(s) of %s, the md5 of their key and md5 lines; each chunk's md5 is in logs/267)",
           length(rid_keys), zs),
   "",
   "GEOGLOWS v2 hydrography is TDX-Hydro (CC BY-SA 4.0); the GEOGLOWS v2 model output is CC BY 4.0",
@@ -361,8 +361,8 @@ lines <- c(
 tab <- table(factor(xw$status, c("matched", "no eligible reach", "no candidate")),
              factor(xw$area_class, levels(cal$area_class)))
 tab <- cbind(tab, all = rowSums(tab))
-lines <- c(lines, sprintf("  %-18s %s", "", paste(sprintf("%10s", colnames(tab)), collapse = "")))
-for (r in rownames(tab)) lines <- c(lines, sprintf("  %-18s %s", r, paste(sprintf("%10d", tab[r, ]), collapse = "")))
+lines <- c(lines, sprintf("  %-18s %s", "", paste(sprintf("%12s", colnames(tab)), collapse = "")))
+for (r in rownames(tab)) lines <- c(lines, sprintf("  %-18s %s", r, paste(sprintf("%12d", tab[r, ]), collapse = "")))
 lines <- c(lines, "",
   "2. Matched gauges: the area ratio (DSContArea / FWA area) and the distance (m), quantiles 0, 10, 25, 50, 75, 90, 100 %",
   "",
