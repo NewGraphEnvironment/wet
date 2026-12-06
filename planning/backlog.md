@@ -131,7 +131,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24 | sonnet |
 | - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | open | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
-| - [ ] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | open | D | 12 | fable then opus |
+| - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
 | - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
 | - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
@@ -626,7 +626,7 @@ Gate: the metric and gauge set, registered before any number; the questions for 
 
 ### 32. Ship zone-line blending: the refit and republish
 
-- [ ] Carried by move 28, #266
+- [x] Carried by move 28, #266 (merged in https://github.com/NewGraphEnvironment/wet/pull/288)
 
 #263 ships the candidate move 16 named under its registered rule, zone-line blending at a 20 km band: the soft shares go
 into the province run, which makes a new run key, and the whole chain follows (every AET variant rescored, the comparison,
