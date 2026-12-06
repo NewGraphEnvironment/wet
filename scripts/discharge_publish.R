@@ -185,6 +185,7 @@ for (ds in c(ds_seg, ds_ws, ds_day)) {
 }
 
 key_dir <- wb_key_dir()
+wb_zone_check(key_dir)  # the balance's description states this tree's band (#263)
 fit_dir <- wb_fit_dir(key_dir, release)
 seg_files <- list.files(file.path(fit_dir, "segment"), "\\.parquet$", full.names = TRUE)
 ws_files <- list.files(file.path(fit_dir, "output"), "\\.parquet$", full.names = TRUE)
@@ -407,6 +408,12 @@ sources <- list(
        description = paste(c("wet's open water balance (#11): climr 1981-2010 precipitation and temperature,",
                              "CGIAR actual evapotranspiration floored by Fu-Budyko, fitted at HYDAT gauges,",
                              "accumulated upstream over FWA fundamental watersheds.",
+                             # the zone adjustment's shares, blended across zone lines (#263)
+                             sprintf(paste("Its per-zone adjustment is blended across hydrologic zone lines:",
+                                           "each zone's weight falls off linearly from 1 at its edge to 0 at %g km",
+                                           "beyond it, a transition %g km wide across a line, and a cell's share of",
+                                           "each zone is that zone's weight over the sum of weights."),
+                                     wet:::wet_zone_band_km / 2, wet:::wet_zone_band_km),
                              # how the monthly shares are made (#102), and the snow predictors they use,
                              # when the fit ships them (#16)
                              paste("Daily values lay each published month on a within-month shape, the",
@@ -496,7 +503,10 @@ wet_manifest_write(root, publish_id, drainage = drainage, sources = sources,
                                 "climr 1981-2010 normals (MSWX anomalies), CGIAR actual evapotranspiration,",
                                 "Copernicus GLO-90 elevation and ERA5-Land 1981-2010 snow normals (via",
                                 "NewGraphEnvironment/cd); contains modified Copernicus Climate Change Service",
-                                "information. scripts/segment_group.R rebuilds one group's balance rows from them."),
+                                "information. The samples' hydrologic zone shares (z<k>), and those shares",
+                                "times annual P (zp<k>), are blended",
+                                sprintf("across zone lines over a band %g km wide.", wet:::wet_zone_band_km),
+                                "scripts/segment_group.R rebuilds one group's balance rows from them."),
                               citation = paste("New Graph Environment Ltd. wet: stream flow for the BC Freshwater",
                                                "Atlas. https://github.com/NewGraphEnvironment/wet"),
                               files = fit_files),

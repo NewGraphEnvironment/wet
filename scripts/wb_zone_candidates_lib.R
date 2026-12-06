@@ -1,49 +1,8 @@
 # Functions for the zone adjustment candidates (#199, scripts/wb_zone_candidates.R), under the rule
 # in scripts/wb_zone_candidates_rule.R. Sourced, not run; needs terra and wet (loaded from the source
-# tree). Tested by tests/testthat/test-wb_zone_candidates_lib.R. None is exported: if a candidate
-# ships, its issue moves what scripts/wb_province.R needs into R/.
-
-# Each zone's distance layer, in km: from every cell centre to the nearest cell centre of zone k,
-# 0 inside it, NA beyond `cap_km`. terra::distance() measures from the NA cells to the non-NA ones,
-# so each zone's target is that zone's cells with NA elsewhere. Layers named d<k> (two digits, as
-# scripts/wb_province.R names its zone columns), in zone order.
-zc_zone_dist <- function(zone, cap_km, filename = "") {
-  stopifnot(inherits(zone, "SpatRaster"), terra::nlyr(zone) == 1L, is.numeric(cap_km), length(cap_km) == 1L,
-            is.finite(cap_km), cap_km > 0)
-  zones <- sort(unique(stats::na.omit(terra::values(zone, mat = FALSE))))
-  if (!length(zones)) stop("the zone raster holds no zone", call. = FALSE)
-  if (any(zones != round(zones))) stop("zone codes must be whole numbers", call. = FALSE)
-  d <- terra::rast(lapply(zones, function(z) {
-    target <- terra::ifel(zone == z, 1, NA)
-    terra::distance(target, unit = "km", method = "haversine", maxdist = cap_km)
-  }))
-  names(d) <- sprintf("d%02d", as.integer(zones))
-  if (nzchar(filename)) d <- terra::writeRaster(d, filename, datatype = "FLT8S", overwrite = TRUE)
-  d
-}
-
-# Soft zone shares for a band `width_km` wide (the full width of the transition across a zone
-# line): weight max(0, 1 - d_k / (width_km / 2)), a distance beyond the cap (NA) weighing 0; shares
-# are the weights over their sum, NA where every weight is 0. One layer per zone with any weight
-# in `dist`, named z<k>. A width of 0 is the indicator.
-zc_zone_soft <- function(dist, width_km) {
-  stopifnot(inherits(dist, "SpatRaster"), all(grepl("^d[0-9]+$", names(dist))), is.numeric(width_km),
-            length(width_km) == 1L, is.finite(width_km), width_km >= 0)
-  half <- width_km / 2
-  w <- if (half == 0) {
-    terra::ifel(!is.na(dist) & dist == 0, 1, 0)
-  } else {
-    terra::ifel(is.na(dist), 0, terra::clamp(1 - dist / half, lower = 0, values = TRUE))
-  }
-  names(w) <- sub("^d", "z", names(dist))
-  any_w <- unlist(terra::global(w > 0, "max", na.rm = TRUE)) > 0
-  if (!any(any_w)) stop("no zone has any weight in this window", call. = FALSE)
-  w <- w[[which(any_w)]]
-  s <- sum(w)
-  sh <- terra::ifel(s > 0, w / s, NA)
-  names(sh) <- names(w)
-  sh
-}
+# tree). Tested by tests/testthat/test-wb_zone_candidates_lib.R. None is exported. Blending shipped
+# (#263): the distance and share functions it needs, zc_zone_dist() and zc_zone_soft() here until
+# then, are R/wet_zone_soft.R's wet_zone_dist() and wet_zone_soft(), bodies unchanged.
 
 # Slope in percent (rise over run) and solar exposure (a hillshade with the sun at azimuth 180 and
 # altitude 45, no cast shadows, negatives set to 0), by the rule's calls.

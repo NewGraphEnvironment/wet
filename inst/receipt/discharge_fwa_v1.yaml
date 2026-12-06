@@ -3,7 +3,7 @@
 # reads it; R/wet_catalog.R's wet_receipt_write() hands crate::crt_receipt_write() the values.
 #
 # Inputs, each one version_id string (crate takes one id per input): province_run, the
-# province run's key (768876badf); fit, "<release>/<scoring code md5>" (the fit's
+# province run's key; fit, "<release>/<scoring code md5>" (the fit's
 # fits.rds, aet_winner.txt and shape_daily.rds are all made under that release and
 # scoring code, so the shape behind the daily balance is named through it); hydat_release,
 # the HYDAT release the fit is calibrated on; pcic_routed, the routed run and its monthly

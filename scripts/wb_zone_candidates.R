@@ -4,6 +4,12 @@
 # Nothing here changes what the shipped fit is made from: a candidate that passes opens its own
 # issue for the refit and republish.
 #
+# Blending at 20 km passed and ships (#263): its two helpers moved to R/wet_zone_soft.R as
+# wet:::wet_zone_dist() and wet:::wet_zone_soft(), bodies unchanged. The report is move 16's
+# record and reproduces byte for byte at tag zone-candidates-record, on run 768876badf, with the
+# caches that run made; at a later commit the stage keys below hash R/wet_zone_soft.R, so the caches
+# rekey and are rebuilt.
+#
 #   WET_DATA_ROOT=<main checkout>/data WET_HYDAT_RELEASE=20260717 Rscript scripts/wb_zone_candidates.R [workers]
 #
 # Runs where the full province run is (data/wb/768876badf/ with layers.tif, sample/ and upstream/),
@@ -14,13 +20,14 @@
 #
 # Stages, cached under <WET_DATA_ROOT>/wb_zone_candidates/, each named for what it depends on and
 # written through a .part file:
-#   1. each zone's distance layer (km, capped at zc_cap_km), from the zone raster (zc_zone_dist());
+#   1. each zone's distance layer (km, capped at zc_cap_km), from the zone raster (wet_zone_dist());
 #   2. slope and solar exposure from the DEM, masked and filled (zc_terrain(), zc_fill_mask());
 #   3. each watershed group sampled once (wet_ws_sample(..., "area")): the indicator shares as the
-#      province run builds them, every width's soft shares (zc_zone_soft()), slope and solar;
+#      province run builds them, every width's soft shares (wet_zone_soft()), slope and solar;
 #   4. upstream means per first-level code holding a calibration gauge, as the province run
 #      accumulates.
-# Stages 1 and 2 are keyed on their input's md5, their parameters and this lib's md5; 3 on the md5s
+# Stages 1 and 2 are keyed on their input's md5, their parameters and the md5s of this lib and
+# R/wet_zone_soft.R (`lib_md5`); 3 on the md5s
 # of what it samples, the widths, the lib and the sampling code, and `sample_version`; 4 on 3's key
 # and the accumulation code. After changing stage 3 or 4's code here, bump `sample_version`. fwapg
 # and installed packages are in no key. Everything after is recomputed on every run.
@@ -110,7 +117,7 @@ pg <- function() {
                  password = Sys.getenv("WET_PGPASSWORD", "postgres"),
                  connect_timeout = 10)
 }
-lib_md5 <- md5("scripts/wb_zone_candidates_lib.R")
+lib_md5 <- md5(c("scripts/wb_zone_candidates_lib.R", "R/wet_zone_soft.R"))
 
 # ---- the shipped fit -------------------------------------------------------------------------
 cv <- readRDS(file.path(fit_dir, "cv_aet-cfu.rds"))
@@ -203,7 +210,7 @@ dist_key <- key_of(in_md5[["hz"]], zc_cap_km, lib_md5)
 f_dist <- file.path(zc_dir, sprintf("dist_%s.tif", dist_key))
 if (!file.exists(f_dist)) {
   stamp("distances to each zone, capped at ", zc_cap_km, " km")
-  save_rast(zc_zone_dist(hz, zc_cap_km), f_dist)
+  save_rast(wet:::wet_zone_dist(hz, zc_cap_km), f_dist)
 }
 dist <- terra::rast(f_dist)
 zone_codes <- as.integer(sub("^d", "", names(dist)))
@@ -265,7 +272,7 @@ sample_group <- function(g, files, widths, pg) {
   dist <- terra::crop(terra::rast(files$dist), e, snap = "out")
   # every zone with any weight in the crop, not only those whose cells are in it
   soft <- lapply(widths, function(w) {
-    sh <- terra::mask(zc_zone_soft(dist, w), bad, maskvalues = TRUE)
+    sh <- terra::mask(wet:::wet_zone_soft(dist, w), bad, maskvalues = TRUE)
     off <- unlist(terra::global(is.na(sh) != bad, "sum"))
     if (any(off > 0)) stop(g$wsg, ": width ", w, " shares off the analysis mask at ", max(off), " cells")
     k <- sub("^z", "", names(sh))
