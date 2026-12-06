@@ -211,16 +211,19 @@ rp_period_ratio <- function(ratios) {
 # store). Read from retrospective/yearly-timeseries.zarr, variable Q (each
 # year's mean discharge, m3/s). An array's .zarray and .zattrs are read from
 # its store's consolidated .zmetadata (the copy GDAL's Zarr driver decodes
-# from), parsed by rp_geo_json() (jsonlite::fromJSON(simplifyVector = FALSE),
+# from), parsed by rp_geo_json() from the fetched local copy the decoder
+# opens (jsonlite::fromJSON(simplifyVector = FALSE),
 # and the run stops if any JSON object in it repeats a name, where jsonlite
 # reads the first and GDAL the last); for each such
 # entry of Q and river_id the standalone object (Q/.zarray, river_id/.zattrs,
 # ...) is fetched too, and the run stops if it is not in the bucket or,
 # parsed the same way, is not identical() to the entry, so the guard and the
-# decoder read one description. Every check of either store that reads no Q
-# value (the metadata below, time's stamps and calendar, river_id's ids and
-# their order, the daily store's stamps and river_id, the provenance md5s)
-# passes before any Q chunk of either store is read. In both stores the run
+# decoder read one description. Every check that reads no GEOGLOWS
+# discharge value (the metadata below, time's stamps and calendar, river_id's
+# ids and their order, the daily store's stamps and river_id, the provenance
+# md5s, the crosswalk table's md5 included) passes, and every Q chunk the run
+# reads in either store has been fetched with a 200, before any Q value of
+# either store is decoded. In both stores the run
 # stops unless Q's pass rp_geo_zarray() and
 # rp_geo_zattrs(): zarr_format 2, the shape named, dtype float32
 # (rp_geo_dtype), order "C", no filters, compressor null or blosc, chunk keys
