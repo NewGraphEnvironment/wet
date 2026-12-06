@@ -14,10 +14,11 @@
 # release does not stale every fit's scores.
 
 # the fit the province output, the map and the vignette use: HYDAT 2026-07-17
-# since #43 (data/checks/wb_fit_accept_20260717.txt). Its headwater gate is a
-# 0.03-point tie: kept by a recorded override (<fit>/adjust_override.txt), the
-# user's decision of 2026-10-06, until #47's gate kept it by its own margin
-# (scripts/wb_gate_rule.R)
+# since #43 (data/checks/wb_fit_accept_20260717.txt), refitted on the same
+# release under blended zone shares since #263 (data/checks/wb_refit_accept_20260717.txt).
+# Its validation report (data/checks/wb_validation_20260717.txt) gives its
+# scores and which arm of #47's gate (scripts/wb_gate_rule.R) keeps the
+# adjustment.
 wb_shipped_release <- "20260717"
 
 # the release a script works on: WET_HYDAT_RELEASE, or the shipped one
@@ -38,6 +39,22 @@ wb_hydat <- function(release) {
          file.path(tools::R_user_dir("wet", "cache"), "hydat", release), call. = FALSE)
   }
   wet:::wet_hydat(release)
+}
+
+# The blended zone shares a run was made with (#263): scripts/wb_province.R
+# writes wet:::wet_zone_stamp() (band, cap, the share code) beside
+# zone_dist.tif. A script that rebuilds shares from the distances or states
+# the band refuses a tree whose stamp differs, since a run's key is not
+# recomputed after it is made.
+wb_zone_check <- function(key_dir) {
+  f <- file.path(key_dir, "zone_dist.txt")
+  if (!file.exists(f)) stop(key_dir, " has no zone_dist.txt: not a run made with blended zone shares", call. = FALSE)
+  if (!identical(readLines(f), wet:::wet_zone_stamp())) {
+    stop(f, " is not this tree's band, cap and share code (wet:::wet_zone_stamp()): the run was made with other ",
+         "shares; check out the code it was made with, or make a new province run (scripts/wb_province.R)",
+         call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 # the one complete province run under data/wb

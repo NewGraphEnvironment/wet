@@ -106,7 +106,8 @@ plan gate asked for #279 is in flight; both bear on batch 42, and nothing outsid
 the go (2026-12-05), move 32 had merged (PR #287): `trait_point_pipeline` is on the default branch, #270 is closed, and
 #249 stays open until its tree's upload, so it is placed as a single · in review, move 31 had merged (PR #289): #269
 and #251 are closed, and #276 and #253, each its own pull request planned in its body, are placed in moves 37 and 38
-(the owner, 2026-12-05) · #286
+(the owner, 2026-12-05) · then move 28 merged (PR #288) without its upload: #266 is closed, and #263 and #44 stay open
+until the upload, so they are placed as singles · #286
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
@@ -153,7 +154,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24, 34 | sonnet |
 | - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | open | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
-| - [ ] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | open | D | 12 | fable then opus |
+| - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
 | - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28, 34, 36, 37, 38 | opus |
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
 | - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
@@ -162,8 +163,8 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | **waiting** on the upload of move 28's publish BUILD, the owner's | D | 28, 36 | fable then opus |
 | - [ ] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | open | D | 28 | opus |
 | - [ ] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | open | P | — | sonnet |
-| - [ ] 37 | #9004 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36 | opus |
-| - [ ] 38 | #9005 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37 | opus |
+| - [ ] 37 | #294 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36 | opus |
+| - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37 | opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -215,8 +216,8 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 41 | #280 | the air tree's segment point, pinned as the catchment tree's: #283 | 1 | where the one constant both trees read lives; with batch 38, before the air tree's upload with a BUILD rerun, or after it with a republish | — | `scripts/air_publish.R` is in the air build's code list, as `R/wet_db_load.R` is, so one air BUILD rerun serves both batches |
 | 42 | #292 | mean annual discharge on link's minimal network: #279 | 1 | the owner's: a published table keyed to the minimal network's segments, a documented join onto them, or nothing in wet while knowledge rebuilds its flows by link's join; a published table waits on move 28's upload | — | one decision on where the join lives, read by knowledge's retune |
 | 43 | #293 | archived planning text that names internal tooling: #282 | 1 | the archive READMEs alone, as the issue asks, or every archived planning file, with the absolute local paths; where "keep new READMEs to that wording" is written down | — | one wording pass over the archive |
-| 44 | #9004 | the temperature baseline rerun on the screened fill: #276 | 1 | the plan in the member's body, written at move 31's plan gate; under the rule as registered, or a dated amendment since the truth years come from another archive; landing after the catchment tree's upload or rerunning its BUILD | — | `scripts/temp_baseline.R` refuses to score until the recovery reruns on the fill move 20 ships, and the kriging (#223) is scored through the same path |
-| 45 | #9005 | the temperature baseline on the logger pool: #253 | 1 | the plan in the member's body; the logger pool's rule registered before any score, in its own rule file | — | it scores the logger sites beside the gauges batch 44 rescores, so it follows it |
+| 44 | #294 | the temperature baseline rerun on the screened fill: #276 | 1 | the plan in the member's body, written at move 31's plan gate; under the rule as registered, or a dated amendment since the truth years come from another archive; landing after the catchment tree's upload or rerunning its BUILD | — | `scripts/temp_baseline.R` refuses to score until the recovery reruns on the fill move 20 ships, and the kriging (#223) is scored through the same path |
+| 45 | #295 | the temperature baseline on the logger pool: #253 | 1 | the plan in the member's body; the logger pool's rule registered before any score, in its own rule file | — | it scores the logger sites beside the gauges batch 44 rescores, so it follows it |
 
 ### 1. Province inputs and run comparison
 
@@ -661,7 +662,7 @@ Gate: the metric and gauge set, registered before any number; the questions for 
 
 ### 32. Ship zone-line blending: the refit and republish
 
-- [ ] Carried by move 28, #266
+- [x] Carried by move 28, #266 (merged in https://github.com/NewGraphEnvironment/wet/pull/288)
 
 #263 ships the candidate move 16 named under its registered rule, zone-line blending at a 20 km band: the soft shares go
 into the province run, which makes a new run key, and the whole chain follows (every AET variant rescored, the comparison,
@@ -888,7 +889,7 @@ archive READMEs to that wording" is written down (a line in `CLAUDE.md`'s workin
 
 ### 44. The temperature baseline rerun on the screened fill
 
-- [ ] Carried by move 37, #9004
+- [ ] Carried by move 37, #294
 
 #276 reruns the whole-station temperature baseline's frame, recovery and scores on the fill move 20 ships (screened days
 beside a gap, an ordered read, the pinned validation caches), pointing the baseline scripts and `scripts/temp_fill_parity.R`
@@ -908,7 +909,7 @@ since the truth years come from another archive; landing after the catchment tre
 
 ### 45. The temperature baseline on the logger pool
 
-- [ ] Carried by move 38, #9005
+- [ ] Carried by move 38, #295
 
 #253 scores the whole-station temperature baseline on the logger sites as a second pool beside the gauges, under a rule
 registered before any score in its own rule file, with its own script, lib and report, both logger series scored once
@@ -945,6 +946,8 @@ seasonal record is scored, the thresholds drafted at move 31's gate).
 - #245: the BC Water Tool's modelled estimates; waits on the Province releasing them, then scored under the rule `scripts/runoff_products_rule.R` registers.
 - #246: each cell's elevation in the air temperature lookup; waits on cd publishing the cell elevation on its daily cube's grid.
 - #252: a second Skeena logger series; held until the owner settles the issue's wording and scope.
+- #263 and #44: zone-line blending, built by move 28 (PR #288); open until the owner uploads the blended publish BUILD,
+  then marked done by hand. Move 34 waits on the same upload.
 - #249: catchment traits per segment, built by move 32 (PR #287); open until the owner uploads `catchment/fwa/v1`, once
   anonymous reads are opened on its prefix, then the reader over HTTPS is timed into the research file and the issue is
   marked done by hand. Batch 38's gate asks whether the loader lands before or after that upload.
@@ -952,6 +955,7 @@ seasonal record is scored, the thresholds drafted at move 31's gate).
 ## Closed and transferred
 
 - #270: closed since the report, by move 32's pull request (PR #287), which carried batch 37.
+- #266: closed since the report, by move 28's pull request (PR #288), which carried batch 32.
 - #269: closed since the report, by move 31's pull request (PR #289), which carried batch 35.
 - #251: closed since the report, by PR #289 (batch 35): the Upper Bulkley logger series is read through a clock table.
 - #236: closed since the report, by move 20's pull request (PR #278), which carried batch 22.

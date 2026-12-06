@@ -1,0 +1,33 @@
+# Does the blended refit on HYDAT 20260717 ship in place of the shipped fit? (#263)
+
+Rule: scripts/wb_refit_accept_rule.R as registered at 0d696b28. Code commit 472032e1.
+old: province run 768876badf, AET cfu, pooled variant none, scoring md5 df3280b5c3ff52385f631bc09d3eaadd
+new: province run 042b51cc4a, AET winner cfu, pooled-zone test none, scoring md5 df3280b5c3ff52385f631bc09d3eaadd
+
+## R1 (a), (b): the run
+groups: 246 in the new run, 236 sampled by move 16 (98058241c3); samples with no zone column: old 0, new 0
+zone_dist.tif identical to move 16's dist_41251c5931.tif: yes
+largest difference from move 16's 20 km shares: 0 (tolerance 1e-09)
+largest difference of a row's zone sums (z, zp) from the old run's: 3.64e-12 (tolerance 1e-09)
+every other value of the run identical to the old run's: yes
+
+## R1 (c): the refit's held-out scores (cv_aet-cfu.rds) against the candidates' 20 km line
+               refit   move 16
+hw             30.57     30.57
+nes            17.80     17.80
+small          40.42     40.42
+small_med     +16.5%    +16.5%
+step            6.27      6.27
+gate arm   headwater headwater
+shipped fit's step statistic on the same pairs: 147.65 mm (21739 pairs)
+
+## R2: the decisions on the new run
+AET comparison: cfu (rule: cfu)
+pooled-zone test: none (rule: none)
+
+## R3, reported: each fit as it ships, headwater gauges in both (238)
+MAE %: old 30.72, new 30.57 (-0.14); within the later-release margin of 1.0 point: yes
+
+R1: shares holds; sums holds; others holds; hw holds; nes holds; small holds; small_med holds; step holds; arm holds
+R2: aet holds; pooled holds
+VERDICT: ships

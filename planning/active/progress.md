@@ -10,13 +10,13 @@
 ### Resume
 
 ```
-Continue wet#286 from its parked PWF baseline. Repo ~/Projects/repo/wet, branch `286-backlog-sweep-2026-12-04`,
+Continue wet#286 from its parked PWF baseline. Repo `<the wet checkout>`, branch `286-backlog-sweep-2026-12-04`,
 parked 2026-12-04 by `/planning-init wet#286 park review`, branched from origin/main at 05072d9.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/wet && git fetch -q origin
+cd <the wet checkout> && git fetch -q origin
 git worktree list | grep -F '[286-backlog-sweep-2026-12-04]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
-git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../wet-286 286-backlog-sweep-2026-12-04 and cd there
+git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add <a new worktree> 286-backlog-sweep-2026-12-04 and cd there
 git checkout 286-backlog-sweep-2026-12-04   # fails: the branch is not on origin
 git pull --ff-only   # fails: this machine has commits origin lacks; resume where they were made
 git diff --name-only 05072d968f9cb7abba6109bfd198aa892fd07142 origin/main -- planning/backlog.md planning/active/task_plan.md planning/active/findings.md planning/active/progress.md planning/archive/   # plan files that moved on main since the park
@@ -65,3 +65,9 @@ mandate; the merge stays with me.
 - Completed: frozen set refreshed, step 5's re-list (#270 closed), the pass written, coverage clean (47/47), five bodies drafted and scanned, the owner's yes to the revised bodies, umbrellas #291–#293 filed, #280 and #267 edited, tick, lanes and model checks clean
 - Commits: the pass (this commit)
 - Next: Phase 3, `/code-check branch`, archive, PR
+
+## Phase 3, 2026-12-05 and 06
+
+- `/code-check branch` round 1: four findings, all taken (move 31's merge, batch 40's gate, batch 43's Touches, the resume block's paths)
+- Merged main twice more (move 31, v0.10.0; move 28, v0.11.0); the owner placed #276 and #253 in moves 37 (#294) and 38 (#295) and chose the order of the moves sharing `CLAUDE.md`; #263 and #44 singles; #239, #267, #291 and #293 bodies edited to the new waits
+- Next: round 2
