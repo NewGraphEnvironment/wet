@@ -108,7 +108,7 @@ the go (2026-12-05), move 32 had merged (PR #287): `trait_point_pipeline` is on 
 and #251 are closed, and #276 and #253, each its own pull request planned in its body, are placed in moves 37 and 38
 (the owner, 2026-12-05) · then move 28 merged (PR #288) without its upload: #266 is closed, and #263 and #44 stay open
 until the upload, so they are placed as singles · move 33 was in flight (PR #290, batch 38 alone), so batch 41 is carried
-by a move of its own, 39, and batch 38's Touches gain the three files that pull request also edits (the owner, 2026-12-06) ·
+by a move of its own, 39, and batch 38's Touches gain the files that pull request also edits, its archive among them (the owner, 2026-12-06) ·
 move 29 went in flight with two pull requests, the first editing none of the files its new waits are for, so those waits
 govern the second · #286
 
@@ -793,7 +793,7 @@ and `R/wet_catalog.R` are in the air temperature build's code list, and all thre
 so an edit to them refuses either tree's upload while it is built and not uploaded. All three are on the
 discharge publish guard's exclusions, so this move rebuilds no segment table.
 
-**Touches:** `R/wet_db_load.R`, `R/wet_segment_monthly.R`, `tests/testthat/test-wet_db_load.R`, `tests/testthat/test-wet_segment_traits.R`, `man/wet_db_load.Rd`, `CLAUDE.md`, `research/discharge_publish.md`, `research/catchment_traits_segments.md` (the last three added by the pass of 2026-12-04 from move 33's pull request, PR #290, which is built and held until both trees' uploads; move 33 waits on the other moves that edit them, and rebases)
+**Touches:** `R/wet_db_load.R`, `R/wet_segment_monthly.R`, `tests/testthat/test-wet_db_load.R`, `tests/testthat/test-wet_segment_traits.R`, `man/wet_db_load.Rd`, `CLAUDE.md`, `research/discharge_publish.md`, `research/catchment_traits_segments.md`, a new `planning/archive/2026-12-issue-280-catchment-traits-postgres/` (the last four added by the pass of 2026-12-04 from move 33's pull request, PR #290, which is built and held until both trees' uploads; move 33 waits on the other moves that edit them, and rebases)
 
 Gate (stored data, the owner's): the table's key (proposed: scenario, forcing, source and `linear_feature_id`); whether it
 lands after both the air and the catchment trees' uploads, or reruns both builds with it.
@@ -894,7 +894,9 @@ and no code.
 
 Gate: the archive READMEs alone (eight name the repository or the checker's script), as the issue asks, or every archived
 planning file (66 lines in 43 files name the repository), with the absolute local paths in 54 lines; where "keep new
-archive READMEs to that wording" is written down (a line in `CLAUDE.md`'s working conventions, or nowhere in this repo).
+archive READMEs to that wording" is written down (a line in `CLAUDE.md`'s working conventions, or nowhere in this repo). The
+archives of moves that merge after it (move 33's, built in PR #290 and held until two uploads, among them) are covered only by
+that rule, or by a later pass.
 
 ### 44. The temperature baseline rerun on the screened fill
 
@@ -904,8 +906,8 @@ archive READMEs to that wording" is written down (a line in `CLAUDE.md`'s workin
 beside a gap, an ordered read, the pinned validation caches), pointing the baseline scripts and `scripts/temp_fill_parity.R`
 at the validation's caches, and reruns the Skeena comparison; until it does, `scripts/temp_baseline.R` refuses to score,
 because the code its recovery report names has changed. Its phases are in its body under `## Plan`, written at move 31's
-plan gate (2026-12-04), which cut batch 36 into move 31's pull request and one each for this and batch 45. Split from move
-31, so it joins a move other than that one. `scripts/temp_baseline_traits.R`, `scripts/temp_baseline_lib.R` and the frame
+plan gate (2026-12-04), which cut batch 36 into move 31's pull request and one each for this and batch 45; the plan says its
+pull request names move 31, which has merged, so it names move 37. Split from move 31, so it joins a move other than that one. `scripts/temp_baseline_traits.R`, `scripts/temp_baseline_lib.R` and the frame
 it rebuilds are what the catchment build (move 32) reads and guards, so landing it before that tree's upload refuses the
 upload, and the build's frame check reruns on the merged tree. The kriging (#223, move 23) is scored through the same
 path, so move 23 waits on this move. The rescore moves figures the Bayesian alignment check holds, which reruns and writes
@@ -923,7 +925,7 @@ since the truth years come from another archive; landing after the catchment tre
 #253 scores the whole-station temperature baseline on the logger sites as a second pool beside the gauges, under a rule
 registered before any score in its own rule file, with its own script, lib and report, both logger series scored once
 (the Nechako and the Upper Bulkley, which move 31 loaded). Its phases are in its body under `## Plan`, written at move 31's
-plan gate; no phase of it edits a file the recovery's code list names, so it follows batch 44, which makes what both
+plan gate (which says its pull request names move 31, merged, so it names move 38); no phase of it edits a file the recovery's code list names, so it follows batch 44, which makes what both
 frames compute top-level functions of `scripts/temp_baseline_traits.R`. Split from move 31, so it joins a move other than
 that one. The Bayesian alignment check reruns on the rows it moves.
 
