@@ -61,7 +61,27 @@ Read through a web-fetch subagent; each line quotes the page. [S] = stated on th
 - **The crosswalk carries no zone.** `cal$zone` is the argmax of the zone shares, which blending changed (042b51cc4a differs from 768876badf only in the zone shares), while the gauge set and `cal$area_km2` are the same in both runs. So the crosswalk table and report hold no value that moves with the fit, and the unmatched gauges by zone are reported in the compare report (PR 2), by the fit it scores. The crosswalk report gives them by reason and by area class.
 - **No BC reach is read before the registration commit:** `vpu-boundaries.gpkg` and every unit's streams are fetched after it.
 
+## Phase 4: the crosswalk (2026-12-06, m1)
+
+- **The amendment's review ran on (rounds 7-11, this session):** each round found a defect inside the previous round's fix, the mechanism round 7 named (a fix registers a property of one step and assumes its neighbour reads the same thing). Rounds 8-11 walked every path from a scored or deciding number back to the bucket's bytes; round 11's re-walk left four rows, closed by the registration at 885ae549 (`review-round11.md`, "How the loop ended").
+- **Re-registrations before any discharge, forced by the crosswalk's own runs** (each records what the run read under "As seen before registration"):
+  - a2984324: run 1 stopped on river_id's two `.zarray` copies, one object with its names in another order; metadata copies are compared by `rp_geo_meta_same()` since (names sorted, arrays in order).
+  - 38c4320e: run 3 read `vpu-boundaries.gpkg` (EPSG:4326, 125 units) and stopped on `streams_704.gpkg` declaring EPSG:3857 (WGS 84 / Pseudo-Mercator), before any distance, area or pick; a streams file may now declare EPSG:3857, taken to lon/lat by `rp_xwalk_merc_lonlat()` (closed-form spherical inverse, R = 6,378,137 m; agrees with PROJ's EPSG:3857 inverse within 1e-8 degree, tested).
+  - b4f0cd48: round 12 found the scoring run's one-version hold could read the crosswalk's own mirrored copies; the scoring run now fetches `.zmetadata` and river_id afresh in the run that fetches Q chunks.
+  - b43f8c12: round 13 found Q chunks could still be read from an earlier mirror copy; every Q chunk the scoring run (or its compare run) reads is fetched in that run, and the river_id digest's form is written out. The crosswalk script names this commit as `amend_commit`.
+  - Run 2 stopped because GDAL opens a Zarr directory by its `.zgroup`, which the mirror lacked: a script fix (fetch the root `.zgroup` and `.zattrs`, each held to its `.zmetadata` entry), no rule change.
+- **The decoder [measured]:** terra links homebrew GDAL 3.13.0 (`otool -L` on terra.so: `/opt/homebrew/opt/gdal/lib/libgdal.39.dylib`), which has the Zarr driver with blosc; sf links its own GDAL 3.8.5. `gdalmdimtranslate -of netCDF -array river_id` (the same library) decoded river_id from the mirror; read with ncdf4. No package or GDAL was installed or upgraded.
+- **The yearly store's metadata [read 2026-12-06]:** `.zmetadata` (1,107 bytes): Q `<f4`, fill `"NaN"`, chunks [85, 5000], blosc lz4, `_ARRAY_DIMENSIONS` ["time", "river_id"], no other attribute; river_id `<i4`, fill null, one chunk of 6,838,900 (17.6 MB); time `<i8`, `days since 1940-01-01`, calendar `proleptic_gregorian`. Q's metadata passes `rp_geo_zarray()` and `rp_geo_zattrs()` as read (not yet checked by a script: PR 2).
+- **Units read:** 704, 705, 706, 801, 804 (within 10 km of a gauge). 706 holds no reach within 1 km of any gauge.
+- **Result [`data/checks/geoglows_crosswalk_20260717.txt`]:** 217 of 315 gauges matched, 89 with candidates and none eligible, 9 with no reach within 1 km (all under 100 km2). Matched ratios 0.902-1.099, median 1.008; distances median 37.5 m, 90th percentile 452 m; no reach serves two gauges.
+- **The area ratio runs by region [measured from the report, deciding nothing]:** median ratio of each gauge's pick or nearest-in-area candidate, by WSC sub-drainage: 07E 0.865 and 07F 0.861 (Peace: 5 matched of 28), 08C 1.183 and 08D 1.149 (Stikine and Nass: 2 of 20), 08E 1.103, 09A-10C 0.91-0.93, the Fraser and coast near 1.0-1.07 (08K-08N: 144 of 162 matched). A regional offset between TDX-Hydro's DSContArea and the FWA's accumulated area, not scatter; its cause is untested here (a candidate: how each delineates or measures area in the north). Recorded for PR 2's report and `research/runoff_products.md`.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `river_id/.zarray differs from its .zmetadata entry` (run 1) | Same object, names in another order: compare JSON objects with names sorted (`rp_geo_meta_same()`), a re-registration |
+| `gdalmdimtranslate`: mirror `not recognized as being in a supported file format` (run 2) | GDAL opens a Zarr directory by its `.zgroup`: fetch the root `.zgroup` and `.zattrs` too |
+| `streams_704.gpkg does not declare EPSG:4326` (run 3) | The streams files are EPSG:3857: `rp_xwalk_merc_lonlat()`, a re-registration |
+| A rerun "byte-identical" that never ran (run 5) | The clean-tree guard refused the uncommitted report; commit the report, then rerun and `cmp` |
+| A test of `rp_geo_zattrs()` that could not fail | `modifyList()` ignores an unnamed list (code-check-r.md): assign the element directly |

@@ -24,9 +24,7 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 - **Answered at the plan gate, 2026-12-06 (#267's body, OWNER):** 1, the crosswalk and GEOGLOWS's scoring rule: the recommended set, as one set (1 km on EPSG:3005 from the HYDAT location; within 10 % of `A_FWA` inclusive; pick by |log ratio|, then distance; depth over the reach's own `DSContArea`; 1981–2010 with the gauge's own years reported; plumbing bound 0.5 %). 2, what the tracked reports carry from TDX-Hydro: per gauge the river id, the area ratio and the annual values, with attribution; the crosswalk table stays in the untracked cache. 3, one PR or two: two PRs, the first (Phases 3–4) starting now.
 - **Decided at the resume (2026-12-06, mechanism):** PR 1 leaves `scripts/runoff_products_compare.R` untouched, so that script refuses the amended rule file until PR 2 moves its `rule_commit` (it fails closed with its own message); the `rule_commit` move, the byte-prefix assertion, the sanity line and the registered `sys.source()` into a base-parented environment go to PR 2. The crosswalk carries no zone (zones moved with blending; gauges and areas did not); the unmatched by zone go to the compare report. No BC reach was read before the registration commit.
 
-## Open decisions
-
-- **Phase 4 not built in this run (2026-12-06):** the headless run's budget ran out after the registration commit; the amendment took six review rounds, each of rounds 2–6 finding a defect inside the previous fix (all one mechanism, closed by an enumeration of 29 places in `review-round6.md`). Resume at Phase 4. Before any GEOGLOWS discharge is read, an edit to the amendment re-registers (no Amendment 2 needed); the crosswalk script must implement every stop the amendment lists (the enumeration's table is the checklist).
+- **Phase 4 built at the second resume (2026-12-06, m1):** `/code-check branch` rounds 7–11 reviewed the amendment until the walk from each scored number to the bucket's bytes left nothing open (registered at 885ae549); the crosswalk's own runs forced two re-registrations before any discharge (a2984324: metadata copies compared as JSON objects; 38c4320e: streams files on EPSG:3857), and round 12 a third (b4f0cd48: the scoring run fetches `.zmetadata` and river_id afresh). PR 1 is Phases 3–4; Phases 1 (the rebuild's prerequisites), 2 and 5–7 go to PR 2's issue, filed by this PR.
 
 ## Phase 1: Before building
 
@@ -53,14 +51,15 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 
 ## Phase 4: The crosswalk (#244)
 
-- [ ] Probe the decoder on the local mirror's `river_id` or `time` only (terra's GDAL Zarr driver with blosc); record in `findings.md`. If it cannot decode blosc, stop and ask (decided above).
-- [ ] `scripts/geoglows_crosswalk.R`: the rule guard as the compare script's (registering commit, byte prefix, md5 at the amendment's commit); the 315 calibration gauges (HYDAT 20260717 published location; accumulated FWA area, `cal$area_km2`); the units holding them; each unit's streams fetched once through `fetch()` into `raw/geoglows/`, logged to `logs/267/geoglows_fetch.tsv`; candidates, eligibility and pick by the rule's functions; the table cached under `<WET_DATA_ROOT>/runoff_products/`, keyed on the inputs' md5s, the rule's md5 and the script's, and identified by the md5 of a canonical text dump (not an RDS md5, which moves with R's version).
-- [ ] Report `data/checks/geoglows_crosswalk_20260717.txt`: inputs and md5s, the rule commit, gauges matched and not by zone and reason, the area ratio's distribution, per gauge what Open decision 2 allows, the table's text md5; byte-identical on a rerun from cache. It reads no discharge.
-- [ ] `/code-check` on the crosswalk script, then commit it and its report.
+- [x] Probe the decoder on the local mirror's `river_id` or `time` only (terra's GDAL Zarr driver with blosc); record in `findings.md`. If it cannot decode blosc, stop and ask (decided above).
+- [x] `scripts/geoglows_crosswalk.R`: the rule guard as the compare script's (registering commit, byte prefix, md5 at the amendment's commit); the 315 calibration gauges (HYDAT 20260717 published location; accumulated FWA area, `cal$area_km2`); the units holding them; each unit's streams fetched once through `fetch()` into `raw/geoglows/`, logged to `logs/267/geoglows_fetch.tsv`; candidates, eligibility and pick by the rule's functions; the table cached under `<WET_DATA_ROOT>/runoff_products/`, keyed on the inputs' md5s, the rule's md5 and the script's, and identified by the md5 of a canonical text dump (not an RDS md5, which moves with R's version).
+- [x] Report `data/checks/geoglows_crosswalk_20260717.txt`: inputs and md5s, the rule commit, gauges matched and not by zone and reason, the area ratio's distribution, per gauge what Open decision 2 allows, the table's text md5; byte-identical on a rerun from cache. It reads no discharge.
+- [x] `/code-check` on the crosswalk script, then commit it and its report.
 
 ## Phase 5: GEOGLOWS scored and the report rebuilt (#244, #258)
 
 - [ ] In `scripts/runoff_products_compare.R`: refuse when the TerraClimate or isoline raw files are missing; read the crosswalk table, held to the text md5 the committed crosswalk report names; fetch the yearly store's `Q` chunks for the matched river ids through `fetch()` (logged to `logs/267/`), index them by the store's `river_id`, take 1981–2010 from the decoded `time`; depth by `rp_depth_mm()`; the plumbing check against the daily store at a few matched reaches.
+- [ ] Two scoring-run steps from the branch review (`review-round15.md`), before any Q value is decoded: after the last Q chunk of either store, fetch the yearly `.zmetadata` and river_id chunks and the daily river_id again, and stop unless they equal the first fetch and the crosswalk report; and stop unless `cal`'s station numbers, `area_km2` and HYDAT lon/lat equal the crosswalk table's columns.
 - [ ] Add GEOGLOWS to the report's sections: inputs (store md5s and the licence lines), 2 (gauges scored and not, with reasons), 4 (annual error beside the balance and routed PCIC at the same gauges), 8 (verdicts with stability), 9 (evidence per material disagreement, or "none" in a line), 10 (per gauge); the title line; attribution per Open decision 2; the header comment names GEOGLOWS, the crosswalk and the two fetch logs.
 - [ ] Commit, then run on the blended fit from the first run's caches; `logs/243/runoff_products_fetch.tsv` gains no row; every GEOGLOWS discharge request in `logs/267/geoglows_fetch.tsv` is later than the registration commit's time. Run again and `cmp` the two reports. Commit the report.
 
@@ -84,7 +83,7 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 ## Validation
 
 - [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`): rounds 1–15, ended on an enumeration (`review-round15.md`); two scoring-run steps carried into Phase 5
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
