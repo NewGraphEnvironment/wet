@@ -34,7 +34,7 @@ source("scripts/wb_cv_lib.R")  # load_all(), cal, release, key_dir, wb_hydat(), 
 # ---- the rule as registered, and as amended -------------------------------------------------
 rule_file <- "scripts/runoff_products_rule.R"
 rule_commit <- "a5e867cfa56718631ff26dc478c843b4687cea45"   # the registration
-amend_commit <- "b4f0cd4894c6abf6b9d9ebcf2906a8454b0f4c67"   # Amendment 1's registration
+amend_commit <- "b43f8c1291a6831987c0fcb7dff8f7115f3c3e2e"   # Amendment 1's registration
 git <- function(...) {
   x <- suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = TRUE))
   if (!is.null(attr(x, "status"))) stop("git ", paste(c(...), collapse = " "), " failed: ", paste(x, collapse = " "))
@@ -190,7 +190,8 @@ gauges_text <- paste(sprintf("%s\t%.17g\t%.17g\t%.17g", g$station_number, g$area
 gauges_md5 <- wet:::wet_md5_text(gauges_text)
 
 # A store's chunks of one array, as the amendment's "Provenance" names them: the
-# md5 of one "key md5" line per chunk, keys sorted by radix, joined by newlines.
+# md5 of one line per chunk (its full bucket key, a space, its md5), each ending in
+# a newline (wet_md5_text() writes the last one), keys sorted by radix.
 chunk_digest <- function(keys) {
   keys <- sort(keys, method = "radix")
   wet:::wet_md5_text(paste(paste(keys, md5(file.path(mirror, keys))), collapse = "\n"))
