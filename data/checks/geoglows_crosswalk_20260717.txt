@@ -1,6 +1,6 @@
 GEOGLOWS v2 crosswalk: calibration gauges to TDX-Hydro reaches, HYDAT 20260717 (#244, #267)
 
-code commit b322e938; rule scripts/runoff_products_rule.R at 0a74612a (registered at a5e867cf, Amendment 1 at 38c4320e)
+code commit aaadfa91; rule scripts/runoff_products_rule.R at df98a56d (registered at a5e867cf, Amendment 1 at b4f0cd48)
 gauges: 315 calibration gauges of province run 768876badf (stations and accumulated FWA areas; md5 df455356)
 rule: radius 1000 m on BC Albers from the HYDAT location; eligible within 10 % of the FWA area,
       bound included; pick by |log area ratio|, then distance, then river_id; units within 10000 m of a gauge
@@ -9,6 +9,12 @@ Inputs (s3://geoglows-v2/, md5):
   vpu_boundaries               3a03b32d48295b78fe141b451032bb56
   model_table                  5c8e0a5f896aa470a3c6976898778ef4
   zmetadata                    4caa3f3913668fd381d8c0529d3c8a55
+  yearly/.zgroup               ffc65c0c093a84ef8f41a5f79c66c999
+  yearly/.zattrs               99914b932bd37a50b983c5e7c90ae93b
+  yearly/river_id/.zarray      bb314e9f6b6afe64bf6f2d73e741af78
+  yearly/river_id/.zattrs      aa4b58baf77f680ada17f2e9efb5c7c0
+  yearly/Q/.zarray             f72a16eb9f42f401b4fd36c809dec9c2
+  yearly/Q/.zattrs             cc0a8d0e735277f04a0d4408087cea62
   river_id                     58f186874bfbc7187bb0e0070622d720
   streams_704                  131dec6c4464e723705f02bb7c9a8522
   streams_705                  e7cf5fb5303359ed09ac0faa2932633a
@@ -354,4 +360,4 @@ Processing units read: 704, 705, 706, 801, 804
   10CD004       335.2 matched               820254934   0.915      10     1
   10CD005       112.4 matched               820226703   0.950      58     1
 
-table: geoglows_xwalk_7f6c0a5bbd.rds (canonical text md5 76da1cfba7a3017512fb010efa0cbbfd)
+table: geoglows_xwalk_81a5a839af.rds (canonical text md5 76da1cfba7a3017512fb010efa0cbbfd)
