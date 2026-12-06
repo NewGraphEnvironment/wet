@@ -261,6 +261,20 @@ test_that("rp_xwalk_lonlat to rp_xwalk_albers is BC Albers with no datum step", 
   }
 })
 
+test_that("rp_xwalk_merc_lonlat inverts EPSG:3857's spherical Mercator", {
+  e <- rp_env()
+  r <- 6378137
+  ll <- rbind(c(0, 0), c(-126, 49), c(-139.5, 60), c(-114.1, 48.3), c(180, 0))
+  fwd <- cbind(ll[, 1] * pi / 180 * r, r * log(tan(pi / 4 + ll[, 2] * pi / 360)))
+  expect_lt(max(abs(e$rp_xwalk_merc_lonlat(fwd) - ll)), 1e-9)
+  expect_equal(e$rp_xwalk_merc_lonlat(cbind(20037508.342789244, 0))[1, 1], 180, tolerance = 1e-12)
+  expect_error(e$rp_xwalk_merc_lonlat(c(1, 2)))
+  testthat::skip_if_not_installed("sf")
+  # PROJ's EPSG:3857 inverse agrees, to well under a millimetre on the ground
+  p <- sf::sf_project("EPSG:3857", "EPSG:4326", fwd[2:4, ], keep = TRUE, warn = FALSE)
+  expect_lt(max(abs(e$rp_xwalk_merc_lonlat(fwd[2:4, ]) - p)), 1e-8)
+})
+
 test_that("rp_geo_fill reads a Zarr v2 fill_value as one number, and refuses null", {
   e <- rp_env()
   expect_error(e$rp_geo_fill(NULL), "null")

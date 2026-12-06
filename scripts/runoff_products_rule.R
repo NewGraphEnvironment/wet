@@ -271,9 +271,13 @@ rp_period_ratio <- function(ratios) {
 #   - location: LATITUDE and LONGITUDE in STATIONS of HYDAT rp_release (taken
 #     as NAD83, EPSG:4269; a gauge without one stops the run), not the FWA
 #     snap; distances in metres on BC Albers
-#     (EPSG:3005's projection). The gauge and the reach lines (whose file must
-#     declare EPSG:4326, else the run stops) are projected by
-#     sf::sf_project() from rp_xwalk_lonlat to rp_xwalk_albers, longitude
+#     (EPSG:3005's projection). A streams file must declare EPSG:4326, whose
+#     coordinates are lon/lat as read, or EPSG:3857 (WGS 84 /
+#     Pseudo-Mercator), whose coordinates are taken to lon/lat by
+#     rp_xwalk_merc_lonlat() (the spherical Mercator inverse on a sphere of
+#     radius 6,378,137 m, in closed form, so no library chooses the step);
+#     any other stops the run. The gauge and the reach lines in lon/lat are
+#     projected by sf::sf_project() from rp_xwalk_lonlat to rp_xwalk_albers, longitude
 #     first: two CRSs on one unnamed GRS80 datum, so the operation is the
 #     projection alone and no PROJ, sf or GDAL version chooses a datum step.
 #     It takes NAD83 and WGS 84 as one datum (EPSG:1188's no shift, as #283
@@ -403,7 +407,13 @@ rp_period_ratio <- function(ratios) {
 # chunk, time's calendar "proleptic_gregorian") and stopped: the two copies
 # of river_id's .zarray hold the same object with its names in another
 # order, which identical() refused; that comparison is rp_geo_meta_same()
-# since. No discharge value and no BC reach had been read.
+# since. Its third run, from 17:48 UTC under the text registered at
+# a2984324, decoded river_id (one chunk), read vpu-boundaries.gpkg (one layer,
+# EPSG:4326, 125 units; within the margin of a gauge: 704, 705, 706, 801 and
+# 804), and fetched and read streams_704.gpkg, which declares EPSG:3857
+# (61,697 features, 12 fields), and stopped there, before any distance from
+# a gauge to a reach, any area or any pick was computed; the EPSG:3857 branch
+# above was added after. No discharge value had been read.
 
 rp_geo_years <- 1981:2010
 rp_xwalk_radius_m <- 1000  # m on EPSG:3005, from the gauge's HYDAT location to a reach's line
@@ -420,6 +430,15 @@ rp_geo_rid_attrs <- c("_ARRAY_DIMENSIONS", "long_name", "standard_name")       #
 rp_xwalk_lonlat <- "+proj=longlat +ellps=GRS80 +no_defs"
 rp_xwalk_albers <- paste("+proj=aea +lat_0=45 +lon_0=-126 +lat_1=50 +lat_2=58.5",
                          "+x_0=1000000 +y_0=0 +ellps=GRS80 +units=m +no_defs")
+rp_xwalk_merc_r <- 6378137  # m: EPSG:3857's sphere
+
+# EPSG:3857 metres to lon/lat in degrees: the spherical Mercator inverse,
+# lon = x / R, lat = 2 atan(exp(y / R)) - pi / 2, in radians. xy: a two-column
+# matrix, x first; returns one, longitude first.
+rp_xwalk_merc_lonlat <- function(xy) {
+  stopifnot(is.matrix(xy), ncol(xy) == 2, is.numeric(xy), all(is.finite(xy)))
+  cbind(xy[, 1] / rp_xwalk_merc_r * 180 / pi, (2 * atan(exp(xy[, 2] / rp_xwalk_merc_r)) - pi / 2) * 180 / pi)
+}
 
 rp_xwalk_eligible <- function(area_reach, area_fwa) {
   stopifnot(length(area_fwa) == 1, is.finite(area_fwa), area_fwa > 0,
