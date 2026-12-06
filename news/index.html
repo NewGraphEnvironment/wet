@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wet</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.11.0" id="wet-0110">wet 0.11.0<a class="anchor" aria-label="anchor" href="#wet-0110"></a></h2>
 <ul><li>The water balance’s zone adjustment is blended across hydrologic zone lines (<a href="https://github.com/NewGraphEnvironment/wet/issues/263" class="external-link">#263</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/44" class="external-link">#44</a>): each zone’s adjustment now fades into its neighbour’s across a 20 km band centred on the line instead of stopping at it, so the published runoff no longer steps where two zones meet. The median change in adjustment between neighbouring cells across a zone line falls from 148 mm to 6 mm, and the held-out error is within a fraction of a point of the previous fit’s (headwater 30.6 % against 30.7 %, nested 17.8 % against 17.6 %). It was refitted on a new province run and accepted under a rule registered before that run (<code>scripts/wb_refit_accept.R</code>); the AET, the pooled-zone choice, the donor monthly shares and the daily shape were chosen again by their own rules and came out as before. The segment tables are rebuilt on it, moving the default <code>pick</code> at 10,656 of 4.5 million segments, most of them to routed PCIC (<a href="https://github.com/NewGraphEnvironment/wet/issues/266" class="external-link">#266</a>).</li>
 </ul></div>
     <div class="section level2">

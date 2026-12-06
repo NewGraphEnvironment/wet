@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.11.0
 
 - The water balance’s zone adjustment is blended across hydrologic zone
   lines ([\#263](https://github.com/NewGraphEnvironment/wet/issues/263),
