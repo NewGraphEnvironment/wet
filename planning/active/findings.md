@@ -26,6 +26,11 @@ Start it with `/planning-init <this issue> park review`.
 - Step 6's scan flagged `data/checks/air_publish_2025.txt` and `air_station_check_2025.txt` as a project slug (`<words>_20NN`); both are written in words in batch 41's Touches and #280's body (no other open move touches them, so `lanes` loses nothing). The revised bodies were shown to the owner and approved.
 - Step 7: move 34 #291, move 35 #292, move 36 #293; #280 retitled and edited, #267 edited. Tick check clean on a copy; `lanes` prints only the report's clashes (24–34, 25–34, 28–34, 28–35, 29–34) and the older 23–31; model check clean. Step 8: no move waits on a PR.
 
+## In review (2026-12-05 and 06)
+
+- The pass's text scan, run over the plan files too, reads `air_publish_2025.txt`, `air_station_check_2025.txt` and the branch name `286-backlog-sweep-2026-12-04` as a project slug (`<words>-20NN`); each is this repository's own file or branch, so those hits are false positives, and the backlog file and every umbrella body scan clean.
+- Errors: an issue body edited from a copy fetched hours earlier overwrote a section another session had written in between (#280, restored from its edit history). A body is re-read just before each edit.
+
 ## Frozen set
 
 #4

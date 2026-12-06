@@ -107,7 +107,8 @@ the go (2026-12-05), move 32 had merged (PR #287): `trait_point_pipeline` is on 
 #249 stays open until its tree's upload, so it is placed as a single · in review, move 31 had merged (PR #289): #269
 and #251 are closed, and #276 and #253, each its own pull request planned in its body, are placed in moves 37 and 38
 (the owner, 2026-12-05) · then move 28 merged (PR #288) without its upload: #266 is closed, and #263 and #44 stay open
-until the upload, so they are placed as singles · #286
+until the upload, so they are placed as singles · move 33 was in flight (PR #290, batch 38 alone), so batch 41 is carried
+by a move of its own, 39, and batch 38's Touches gain the three files that pull request also edits (the owner, 2026-12-06) · #286
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
@@ -159,12 +160,13 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
 | - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
 | - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
-| - [ ] 33 | #280 | 38, 41: the catchment traits in Postgres, the air tree's segment point (2 issues) | open | O | 32 | opus |
+| - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32, 29, 34, 35, 36, 37, 38 | opus |
 | - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | **waiting** on the upload of move 28's publish BUILD, the owner's | D | 28, 36 | fable then opus |
 | - [ ] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | open | D | 28 | opus |
 | - [ ] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | open | P | — | sonnet |
 | - [ ] 37 | #294 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36 | opus |
 | - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37 | opus |
+| - [ ] 39 | #296 | 41: the air tree's segment point (1 issue) | open | Q | — | opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -213,7 +215,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 38 | #280 | the catchment traits in Postgres: #274 | 1 | stored data, the owner's: the table's key; whether it lands after the air and catchment trees' uploads or reruns both builds | — | one change to the loader's timebase and id column, tested on move 32's example tree |
 | 39 | #291 | diagnostics on the blended fit: #285 | 1 | each registered check rerun on a later fit as registered or under a dated amendment; `scripts/wb_share_snow.R`'s guard rethought or the script kept as #16's record; the two wording edits filed as their own issue, to ride the next province run and rescore | — | the diagnostics `research/` cites read the fit move 28 replaced; one machine and one fit serve all of them |
 | 40 | #291 | bundles and reports on the blended build: #284 | 1 | the three reports rerun, or each named as the record of the build it read; the segment-discharge article's sentences on the gate | — | everything here reads the live build, so one pass after the upload, and it shares `research/monthly_error.md` with batch 39, whose WALLY rerun reads its monthly bundle |
-| 41 | #280 | the air tree's segment point, pinned as the catchment tree's: #283 | 1 | where the one constant both trees read lives; with batch 38, before the air tree's upload with a BUILD rerun, or after it with a republish | — | `scripts/air_publish.R` is in the air build's code list, as `R/wet_db_load.R` is, so one air BUILD rerun serves both batches |
+| 41 | #296 | the air tree's segment point, pinned as the catchment tree's: #283 | 1 | where the one constant both trees read lives; before the air tree's upload with a BUILD rerun, or after it with a republish | — | `scripts/air_publish.R` is in the air build's code list, so the edit meets the air tree built and not uploaded |
 | 42 | #292 | mean annual discharge on link's minimal network: #279 | 1 | the owner's: a published table keyed to the minimal network's segments, a documented join onto them, or nothing in wet while knowledge rebuilds its flows by link's join; a published table waits on move 28's upload | — | one decision on where the join lives, read by knowledge's retune |
 | 43 | #293 | archived planning text that names internal tooling: #282 | 1 | the archive READMEs alone, as the issue asks, or every archived planning file, with the absolute local paths; where "keep new READMEs to that wording" is written down | — | one wording pass over the archive |
 | 44 | #294 | the temperature baseline rerun on the screened fill: #276 | 1 | the plan in the member's body, written at move 31's plan gate; under the rule as registered, or a dated amendment since the truth years come from another archive; landing after the catchment tree's upload or rerunning its BUILD | — | `scripts/temp_baseline.R` refuses to score until the recovery reruns on the fill move 20 ships, and the kriging (#223) is scored through the same path |
@@ -572,8 +574,8 @@ through the owner.
 #223 runs kriging on the stream network on #213's holdout under #213's registered rule, which says what the network adds
 beyond catchment traits. It builds the two things nothing builds yet: stations placed on the network, and an SSN object per
 basin. Waits on the network check on every watershed group that holds a temperature station, on move 20, which changes
-the fits it reads, and on move 31, which reruns the baseline's recovery and scores on the screened fill (#276), the path this kriging is
-scored through, and adds the logger pool it can be scored on too.
+the fits it reads, and on moves 37 and 38, which rerun the baseline's recovery and scores on the screened fill (#276), the path this
+kriging is scored through, and score it on the logger pool (#253); move 31 split them out when it merged.
 
 **Touches:** `scripts/temp_baseline.R`, `research/station_temperature_fill.md`, and a new build script and a check report (named at the plan gate)
 
@@ -785,7 +787,7 @@ and `R/wet_catalog.R` are in the air temperature build's code list, and all thre
 so an edit to them refuses either tree's upload while it is built and not uploaded. All three are on the
 discharge publish guard's exclusions, so this move rebuilds no segment table.
 
-**Touches:** `R/wet_db_load.R`, `R/wet_segment_monthly.R`, `tests/testthat/test-wet_db_load.R`, `tests/testthat/test-wet_segment_traits.R`, `man/wet_db_load.Rd`
+**Touches:** `R/wet_db_load.R`, `R/wet_segment_monthly.R`, `tests/testthat/test-wet_db_load.R`, `tests/testthat/test-wet_segment_traits.R`, `man/wet_db_load.Rd`, `CLAUDE.md`, `research/discharge_publish.md`, `research/catchment_traits_segments.md` (the last three added by the pass of 2026-12-04 from move 33's pull request, PR #290, which is built and held until both trees' uploads; move 33 waits on the other moves that edit them, and rebases)
 
 Gate (stored data, the owner's): the table's key (proposed: scenario, forcing, source and `linear_feature_id`); whether it
 lands after both the air and the catchment trees' uploads, or reruns both builds with it.
@@ -840,20 +842,21 @@ upload is the owner's, and the move waits on it.
 
 ### 41. The air tree's segment point, pinned as the catchment tree's
 
-- [ ] Carried by move 33, #280
+- [ ] Carried by move 39, #296
 
 #283 makes each air tree segment's point (the midpoint that picks its ERA5-Land cell) with the datum step pinned, as move
 32's catchment tree does, through one constant both trees read, so one segment has one point on any database whatever grids
 its PROJ ships. Today `ST_Transform(..., 4326)` applies the US Washington–Oregon HARN grid where the database holds it, about
 2 % of segments, all south of 49.46° N, moved by up to about 2 m. `scripts/air_publish.R` is in the air build's code list,
-so the edit refuses the upload of the tree already built, as batch 38's edit to `R/wet_db_load.R` does: one air BUILD rerun,
-or one republish after the upload, serves both, and its report counts the segments whose cell moves. Move 32 landed the constant
-(PR #287). Filed by move 32, so it joins a move other than that one.
+so the edit refuses the upload of the tree already built: one air BUILD rerun before the upload, or one republish after it,
+and its report counts the segments whose cell moves. Move 32 landed the constant (PR #287). Filed by move 32, so it joins a
+move other than that one; it was first folded into move 33, which was already built (PR #290, batch 38 alone, merged only
+after both trees' uploads, the owner's decision at its gate), so it is a move of its own.
 
 **Touches:** `scripts/air_publish.R`, `scripts/air_publish_lib.R`, `tests/testthat/test-air_publish_lib.R`, `scripts/segment_traits_lib.R`, `research/air_temperature_segments.md`, and the air build's two check reports for 2025 (its publish report and its station check)
 
 Gate: where the one constant lives (`scripts/segment_traits_lib.R`, where move 32 landed it, or a file both builds read, which enters both code lists, so an edit to it refuses the catchment tree's upload while that tree is built and not uploaded);
-with batch 38, before the air tree's upload with a BUILD rerun, or after it with a republish.
+before the air tree's upload with a BUILD rerun, or after it with a republish.
 
 ### 42. Mean annual discharge on link's minimal network
 
@@ -950,7 +953,7 @@ seasonal record is scored, the thresholds drafted at move 31's gate).
   then marked done by hand. Move 34 waits on the same upload.
 - #249: catchment traits per segment, built by move 32 (PR #287); open until the owner uploads `catchment/fwa/v1`, once
   anonymous reads are opened on its prefix, then the reader over HTTPS is timed into the research file and the issue is
-  marked done by hand. Batch 38's gate asks whether the loader lands before or after that upload.
+  marked done by hand. Move 33's pull request (PR #290) merges only after that upload and the air tree's (the owner, 2026-12-05).
 
 ## Closed and transferred
 
