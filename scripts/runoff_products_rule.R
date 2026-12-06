@@ -209,10 +209,15 @@ rp_period_ratio <- function(ratios) {
 # GEOGLOWS's statement that its bias correction "is not currently being
 # applied to the data accessed by the end-users" (no page names the yearly
 # store). Read from retrospective/yearly-timeseries.zarr, variable Q (each
-# year's mean discharge, m3/s). The run stops unless Q is [85, 6,838,900]
-# with dimensions ["time", "river_id"] in that order (its .zattrs'
-# _ARRAY_DIMENSIONS), its dtype is float32 ("<f4" or ">f4" in its .zarray;
-# in both stores), and the decoded time stamps are 1 January of each year
+# year's mean discharge, m3/s). Q's .zarray and .zattrs, parsed by
+# jsonlite::fromJSON(simplifyVector = FALSE), pass rp_geo_zarray() and
+# rp_geo_zattrs() in both stores, else the run stops: zarr_format 2, the shape
+# named, dtype float32 (rp_geo_dtype), order "C", no filters, compressor null
+# or blosc, chunk keys by the declared separator; dimensions ["time",
+# "river_id"] in that order, and no attribute but rp_geo_q_attrs (so no
+# scale_factor, add_offset, missing_value or _FillValue lets a decoder
+# rescale or mask a value), units "m3 s-1" where given. The run stops unless
+# Q is [85, 6,838,900] and the decoded time stamps are 1 January of each year
 # 1940-2024, in order; the value at index t along Q's time dimension is
 # paired with time's stamp at index t (time read as its own array, the same
 # length, never re-sorted); a value's year is the calendar year of its stamp, the
@@ -220,21 +225,26 @@ rp_period_ratio <- function(ratios) {
 # attribute must be absent, "standard", "gregorian" or "proleptic_gregorian"
 # (in both stores), else the run stops. Reaches are found by
 # the store's own river_id coordinate, which must hold no id twice, else the
-# run stops. Q's fill_value is read from its .zarray as rp_geo_fill() reads
+# run stops; the value at index j along Q's river_id dimension is paired with
+# river_id's value at index j (river_id read as its own array, never
+# re-sorted). Q's fill_value is read from its .zarray as rp_geo_fill() reads
 # it (a JSON number, null, or the strings "NaN", "Infinity" and "-Infinity"
 # as those numbers), parsed by jsonlite::fromJSON(), rounded to float32 (so a
 # parser's last digit cannot move it) and printed in the report. Before any Q
-# chunk is read, the run stops unless each store's fill value is null, NaN or
-# a finite negative number (rp_geo_fill() refuses any other, so a fill of 0
-# never turns a flow of 0 into a missing value; it rounds first and tests the
+# chunk is read, the run stops unless each store's fill value is NaN or a
+# finite negative number (rp_geo_fill() refuses any other: a null fill, so
+# no decoder chooses what a chunk it lacks holds, as GDAL's 0; and a fill of
+# 0, so a flow of 0 is never a missing value; it rounds first and tests the
 # rounded value). Every Q chunk holding a reach the run reads, in either
 # store, is fetched whole by its key and must exist in the bucket (a fetch
 # that does not answer 200 stops the run), and Q is decoded from those
 # fetched copies, so no reader supplies an absent chunk's values. A value
-# equal to a finite fill value, or one that is NA, NaN or infinite, is
-# missing. A reach's value is the unweighted mean of its 30 yearly values in
-# rp_geo_years (rp_geo_mean(): all 30 present, finite and not the fill value,
-# else the run stops), as runoff depth over the reach's own DSContArea
+# that is NA, NaN or infinite, or that equals a finite fill value once both
+# are rounded to float32 (rp_geo_missing()), is missing. A reach's value is
+# the unweighted mean of its 30 yearly values in rp_geo_years (rp_geo_mean():
+# all 30 present, not missing and not negative, else the run stops: a
+# negative discharge is a sentinel no fill names), as runoff depth over the
+# reach's own DSContArea
 # (rp_depth_mm()), so the crosswalk's area mismatch enters only through the
 # depth of the up-to-10 % of area that differs.
 #
@@ -263,8 +273,12 @@ rp_period_ratio <- function(ratios) {
 #     not in the bucket. Each streams_<n>.gpkg read must hold one layer, else
 #     the run stops;
 #   - candidates: the lines of hydrography/vpu=<n>/streams_<n>.gpkg in those
-#     units that pass within rp_xwalk_radius_m of the location, the radius
-#     included; a candidate's river_id is its LINKNO;
+#     units whose distance from the location, sf::st_distance() between the
+#     projected point and the projected line, is at most rp_xwalk_radius_m,
+#     the radius included; a script may narrow the lines it measures only by
+#     a test that keeps every line within the radius (as
+#     sf::st_is_within_distance() at a larger radius); a candidate's river_id
+#     is its LINKNO;
 #   - area: DSContArea of tables/v2-model-table.parquet, joined by LINKNO, in
 #     m2 (km2 = DSContArea / 1e6 against A_FWA), the reach's drainage area at
 #     its outlet, where Q is reported; A_FWA is the gauge's accumulated FWA
@@ -318,8 +332,20 @@ rp_period_ratio <- function(ratios) {
 #     and present, values paired with stamps by index, the
 #     same river_id coordinate as the yearly store's, its decoded stamps are
 #     consecutive days from 1940-01-01 at 00:00 UTC, and every day of
-#     1981-2010 at a checked reach is present and not missing by its own
-#     fill_value (no day is dropped); d of 0 or less stops it too.
+#     1981-2010 at a checked reach is present, not missing by its own
+#     fill_value and not negative (no day is dropped); its river_id is the
+#     yearly store's, the same values in the same order; d of 0 or less
+#     stops it too.
+#
+# Provenance: every bucket object a run reads is named in its report with
+# its md5, except a store's chunks of one array, given by their count and the
+# md5 of their keys and md5s (one "key md5" line each, keys sorted by
+# radix, joined by newlines), each chunk's md5 being in the fetch log. The
+# scoring run takes each matched reach's river_id and
+# DSContArea from the crosswalk's table, held to the canonical text md5 the
+# committed crosswalk report prints, and stops unless the yearly store's
+# .zmetadata and river_id chunks it reads have the md5s that report prints,
+# so the reaches matched and the store scored are one version.
 #
 # Code: the scripts applying this amendment source this file into an
 # environment of its own whose parent is the base environment
@@ -361,6 +387,8 @@ rp_xwalk_unit_m <- 10 * rp_xwalk_radius_m  # m: units read, from a gauge to a un
 rp_geo_plumbing <- 0.5     # %: 100 * |yearly - daily| / daily, 1981-2010 mean, at each checked reach
 rp_geo_plumbing_p <- c(0, 0.25, 0.5, 0.75, 1)  # positions by DSContArea of the reaches checked
 rp_geo_dtype <- c("<f4", ">f4")  # Q's dtype in both stores' .zarray, else the run stops
+# the only attributes Q's .zattrs may carry, in either store
+rp_geo_q_attrs <- c("_ARRAY_DIMENSIONS", "long_name", "standard_name", "units", "aggregation_method")
 # lon/lat in degrees (NAD83 or WGS 84, one datum) to BC Albers metres, no datum step
 rp_xwalk_lonlat <- "+proj=longlat +ellps=GRS80 +no_defs"
 rp_xwalk_albers <- paste("+proj=aea +lat_0=45 +lon_0=-126 +lat_1=50 +lat_2=58.5",
@@ -398,11 +426,11 @@ rp_xwalk_pick <- function(river_id, dist_m, area_reach, area_fwa) {
 
 # A Zarr v2 fill_value as jsonlite::fromJSON() parses it from .zarray (a number,
 # NULL for null, or one of the strings the spec uses for non-finite floats) as one
-# number rounded to float32, or NULL; an error unless it is null, NaN or, once
-# rounded, a finite negative number (so a value that rounds to -0 or -Inf is
+# number rounded to float32; an error unless it is NaN or, once rounded, a
+# finite negative number (so null, and a value that rounds to -0 or -Inf, are
 # refused). Idempotent: rp_geo_fill(rp_geo_fill(x)) is rp_geo_fill(x).
 rp_geo_fill <- function(x) {
-  if (is.null(x)) return(NULL)
+  if (is.null(x)) stop("fill_value is null: a decoder would choose what an absent chunk holds", call. = FALSE)
   stopifnot(length(x) == 1)
   if (is.character(x)) {
     v <- c("NaN" = NaN, "Infinity" = Inf, "-Infinity" = -Inf)[x]
@@ -420,30 +448,64 @@ rp_geo_fill <- function(x) {
   r
 }
 
-# Missing: NA, NaN, infinite, or equal to a finite fill value (fill as
-# rp_geo_fill() returns it).
+# Missing: NA, NaN, infinite, or equal to a finite fill value once q is rounded
+# to float32 too (fill as rp_geo_fill() returns it).
 rp_geo_missing <- function(q, fill) {
-  stopifnot(is.numeric(q), is.null(fill) || (is.numeric(fill) && length(fill) == 1))
-  if (!is.null(fill) && !identical(rp_geo_fill(fill), fill)) stop("fill is not as rp_geo_fill() returns it", call. = FALSE)
+  stopifnot(is.numeric(q), is.numeric(fill), length(fill) == 1)
+  if (!identical(rp_geo_fill(fill), fill)) stop("fill is not as rp_geo_fill() returns it", call. = FALSE)
   bad <- !is.finite(q)
-  if (!is.null(fill) && is.finite(fill)) bad <- bad | q == fill
+  if (is.finite(fill)) {
+    q32 <- readBin(writeBin(as.numeric(q), raw(), size = 4), "double", size = 4, n = length(q))
+    bad <- bad | (!is.na(q32) & q32 == fill)
+  }
   bad
 }
 
+# A Q .zarray as jsonlite::fromJSON(simplifyVector = FALSE) parses it: an error
+# unless zarr_format 2, the shape given (NA in shape matches any length), dtype
+# in rp_geo_dtype, order "C", no filters, compressor null or blosc, and
+# dimension_separator absent, "." or "/"; returns the fill as rp_geo_fill() reads
+# it.
+rp_geo_zarray <- function(za, shape) {
+  bad <- function(what) stop("Q's .zarray: ", what, call. = FALSE)
+  if (!identical(za$zarr_format, 2L)) bad("zarr_format is not 2")
+  sh <- as.numeric(unlist(za$shape))
+  if (length(sh) != length(shape) || any(!is.na(shape) & sh != shape)) bad("shape is not as named")
+  if (!is.character(za$dtype) || !za$dtype %in% rp_geo_dtype) bad("dtype is not float32")
+  if (!identical(za$order, "C")) bad("order is not C")
+  if (!is.null(za$filters)) bad("filters are not null")
+  if (!is.null(za$compressor) && !identical(za$compressor$id, "blosc")) bad("compressor is not null or blosc")
+  if (!is.null(za$dimension_separator) && !za$dimension_separator %in% c(".", "/")) bad("dimension_separator")
+  rp_geo_fill(za$fill_value)
+}
+
+# Q's .zattrs as jsonlite::fromJSON(simplifyVector = FALSE) parses it: an error
+# unless its dimensions are ["time", "river_id"], it holds no attribute outside
+# rp_geo_q_attrs, and units, where given, are "m3 s-1".
+rp_geo_zattrs <- function(zt) {
+  bad <- function(what) stop("Q's .zattrs: ", what, call. = FALSE)
+  if (!all(names(zt) %in% rp_geo_q_attrs)) bad(paste("holds", paste(setdiff(names(zt), rp_geo_q_attrs), collapse = ", ")))
+  if (!identical(unlist(zt[["_ARRAY_DIMENSIONS"]]), c("time", "river_id"))) bad("dimensions are not time, river_id")
+  if (!is.null(zt$units) && !identical(zt$units, "m3 s-1")) bad("units are not m3 s-1")
+  invisible(TRUE)
+}
+
 # A reach's 1981-2010 mean: the unweighted mean of its yearly values in
-# rp_geo_years, every one present once and not missing, else an error.
+# rp_geo_years, every one present once, not missing and not negative, else an
+# error.
 rp_geo_mean <- function(q, year, fill) {
   stopifnot(length(q) == length(year), !anyNA(year), !anyDuplicated(year))
   i <- match(rp_geo_years, year)
   if (anyNA(i) || any(rp_geo_missing(q[i], fill))) {
     stop("a reach lacks a value for a year in 1981-2010", call. = FALSE)
   }
+  if (any(q[i] < 0)) stop("a reach has a negative yearly discharge in 1981-2010", call. = FALSE)
   mean(q[i])
 }
 
 # The daily store's 1981-2010 mean at one reach: each calendar year's mean of its
-# daily values, then the mean of the 30; every day of 1981-2010 present once and
-# not missing, else an error. day: Dates.
+# daily values, then the mean of the 30; every day of 1981-2010 present once, not
+# missing and not negative, else an error. day: Dates.
 rp_geo_daily_mean <- function(q, day, fill) {
   stopifnot(inherits(day, "Date"), length(q) == length(day), !anyNA(day), !anyDuplicated(day))
   want <- seq(as.Date(sprintf("%d-01-01", min(rp_geo_years))), as.Date(sprintf("%d-12-31", max(rp_geo_years))), by = "day")
@@ -451,6 +513,7 @@ rp_geo_daily_mean <- function(q, day, fill) {
   if (anyNA(i) || any(rp_geo_missing(q[i], fill))) {
     stop("a reach lacks a day in 1981-2010", call. = FALSE)
   }
+  if (any(q[i] < 0)) stop("a reach has a negative daily discharge in 1981-2010", call. = FALSE)
   yr <- as.integer(format(want, "%Y"))
   mean(vapply(rp_geo_years, function(y) mean(q[i][yr == y]), 0))
 }

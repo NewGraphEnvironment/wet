@@ -197,18 +197,26 @@ test_that("rp_geo_mean is the unweighted mean of 1981-2010 and needs every year 
   e <- rp_env()
   yr <- 1940:2024
   q <- as.numeric(yr)
-  expect_equal(e$rp_geo_mean(q, yr, NULL), mean(1981:2010))
+  expect_equal(e$rp_geo_mean(q, yr, NaN), mean(1981:2010))
   expect_equal(e$rp_geo_mean(rev(q), rev(yr), -9999), mean(1981:2010))
   q2 <- q
   q2[yr == 1995] <- NaN
-  expect_error(e$rp_geo_mean(q2, yr, NULL), "lacks")
-  expect_error(e$rp_geo_mean(q[yr != 2010], yr[yr != 2010], NULL), "lacks")
-  expect_error(e$rp_geo_mean(c(q, 1), c(yr, 1990), NULL))
+  expect_error(e$rp_geo_mean(q2, yr, NaN), "lacks")
+  expect_error(e$rp_geo_mean(q[yr != 2010], yr[yr != 2010], NaN), "lacks")
+  expect_error(e$rp_geo_mean(c(q, 1), c(yr, 1990), NaN))
+  # a null fill is refused where the fill is used
+  expect_error(e$rp_geo_mean(q, yr, NULL))
   # a raw fill value is missing, not a flow
   q3 <- q
   q3[yr == 2000] <- -9999
   expect_error(e$rp_geo_mean(q3, yr, -9999), "lacks")
-  expect_equal(e$rp_geo_mean(q3, yr, NULL), mean(c(1981:1999, -9999, 2001:2010)))
+  # a negative value no fill names stops the run, rather than being scored
+  expect_error(e$rp_geo_mean(q3, yr, NaN), "negative")
+  expect_error(e$rp_geo_mean(q3, yr, -1), "negative")
+  # a sentinel that reaches the comparison as a double, not float32, is still missing
+  q4 <- q
+  q4[yr == 2000] <- -9999.9
+  expect_error(e$rp_geo_mean(q4, yr, e$rp_geo_fill(-9999.9)), "lacks")
   expect_error(e$rp_geo_mean(q, yr))
   # a NaN or infinite fill value: good data goes through, and a NaN is missing
   expect_equal(e$rp_geo_mean(q, yr, NaN), mean(1981:2010))
@@ -253,9 +261,9 @@ test_that("rp_xwalk_lonlat to rp_xwalk_albers is BC Albers with no datum step", 
   }
 })
 
-test_that("rp_geo_fill reads a Zarr v2 fill_value as one number or NULL", {
+test_that("rp_geo_fill reads a Zarr v2 fill_value as one number, and refuses null", {
   e <- rp_env()
-  expect_null(e$rp_geo_fill(NULL))
+  expect_error(e$rp_geo_fill(NULL), "null")
   expect_identical(e$rp_geo_fill(-9999L), -9999)
   expect_identical(e$rp_geo_fill(-32767), -32767)
   expect_true(is.nan(e$rp_geo_fill("NaN")))
@@ -291,13 +299,50 @@ test_that("rp_geo_daily_mean is the mean of the 30 calendar years' daily means",
   yr <- as.integer(format(day, "%Y"))
   q <- as.numeric(yr) + ifelse(format(day, "%m") == "01", 100, 0)  # January runs high
   want <- mean(vapply(1981:2010, function(y) mean(q[yr == y]), 0))
-  expect_equal(e$rp_geo_daily_mean(q, day, NULL), want)
+  expect_equal(e$rp_geo_daily_mean(q, day, NaN), want)
   expect_equal(e$rp_geo_daily_mean(rev(q), rev(day), NaN), want)
   # the mean of the years' means, not of all days: leap years weigh no more
   expect_false(isTRUE(all.equal(want, mean(q[yr >= 1981 & yr <= 2010]))))
   q2 <- q
   q2[day == as.Date("1996-02-29")] <- -1
   expect_error(e$rp_geo_daily_mean(q2, day, -1), "lacks")
-  expect_error(e$rp_geo_daily_mean(q[day != as.Date("2010-12-31")], day[day != as.Date("2010-12-31")], NULL), "lacks")
-  expect_error(e$rp_geo_daily_mean(q, as.character(day), NULL))
+  expect_error(e$rp_geo_daily_mean(q[day != as.Date("2010-12-31")], day[day != as.Date("2010-12-31")], NaN), "lacks")
+  expect_error(e$rp_geo_daily_mean(q, as.character(day), NaN))
+  expect_error(e$rp_geo_daily_mean(q2, day, NaN), "negative")
+  expect_error(e$rp_geo_daily_mean(q, day, NULL))
+})
+
+test_that("rp_geo_zarray and rp_geo_zattrs pin how Q is decoded", {
+  e <- rp_env()
+  za <- jsonlite::fromJSON('{"zarr_format": 2, "shape": [85, 6838900], "chunks": [85, 5000], "dtype": "<f4",
+    "order": "C", "filters": null, "fill_value": "NaN",
+    "compressor": {"id": "blosc", "cname": "lz4", "clevel": 5, "shuffle": 1, "blocksize": 0}}', simplifyVector = FALSE)
+  expect_true(is.nan(e$rp_geo_zarray(za, c(85, 6838900))))
+  expect_true(is.nan(e$rp_geo_zarray(za, c(NA, 6838900))))
+  bad <- function(k, v) {
+    x <- za
+    x[k] <- list(v)
+    x
+  }
+  expect_error(e$rp_geo_zarray(za, c(84, 6838900)), "shape")
+  expect_error(e$rp_geo_zarray(bad("dtype", "<f8"), c(85, 6838900)), "float32")
+  expect_error(e$rp_geo_zarray(bad("order", "F"), c(85, 6838900)), "order")
+  expect_error(e$rp_geo_zarray(bad("filters", list(list(id = "delta"))), c(85, 6838900)), "filters")
+  expect_error(e$rp_geo_zarray(bad("compressor", list(id = "zlib")), c(85, 6838900)), "compressor")
+  expect_error(e$rp_geo_zarray(bad("zarr_format", 3L), c(85, 6838900)), "zarr_format")
+  expect_error(e$rp_geo_zarray(bad("dimension_separator", "_"), c(85, 6838900)), "dimension_separator")
+  expect_error(e$rp_geo_zarray(bad("fill_value", NULL), c(85, 6838900)), "null")
+  expect_equal(e$rp_geo_zarray(bad("compressor", NULL), c(85, 6838900)), NaN)
+  zt <- list("_ARRAY_DIMENSIONS" = list("time", "river_id"), long_name = "Discharge at catchment outlet",
+             aggregation_method = "mean", units = "m3 s-1")
+  expect_true(e$rp_geo_zattrs(zt))
+  expect_true(e$rp_geo_zattrs(zt[1]))
+  expect_error(e$rp_geo_zattrs(c(zt, scale_factor = 10)), "scale_factor")
+  expect_error(e$rp_geo_zattrs(c(zt, missing_value = 2)), "missing_value")
+  zu <- zt
+  zu$units <- "ft3 s-1"
+  expect_error(e$rp_geo_zattrs(zu), "units")
+  zd <- zt
+  zd[["_ARRAY_DIMENSIONS"]] <- list("river_id", "time")
+  expect_error(e$rp_geo_zattrs(zd), "dimensions")
 })
