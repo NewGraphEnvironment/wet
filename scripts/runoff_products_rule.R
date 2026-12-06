@@ -367,8 +367,10 @@ rp_period_ratio <- function(ratios) {
 # scoring run takes each matched reach's river_id and
 # DSContArea from the crosswalk's table, held to the canonical text md5 the
 # committed crosswalk report prints, and stops unless the yearly store's
-# .zmetadata and river_id chunks it reads have the md5s that report prints,
-# so the reaches matched and the store scored are one version.
+# .zmetadata and river_id chunks, fetched again from the bucket in the run
+# that fetches the Q chunks (not read from an earlier copy), have the md5s
+# that report prints, so the reaches matched and the store scored are one
+# version.
 #
 # Code: the scripts applying this amendment source this file into an
 # environment of its own whose parent is the base environment
