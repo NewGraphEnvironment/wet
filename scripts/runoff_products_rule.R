@@ -210,8 +210,12 @@ rp_period_ratio <- function(ratios) {
 # applied to the data accessed by the end-users" (no page names the yearly
 # store). Read from retrospective/yearly-timeseries.zarr, variable Q (each
 # year's mean discharge, m3/s). The run stops unless Q is [85, 6,838,900]
-# (time x river_id) and the decoded time stamps are 1 January of each year
-# 1940-2024, in order; a value's year is the calendar year of its stamp, the
+# with dimensions ["time", "river_id"] in that order (its .zattrs'
+# _ARRAY_DIMENSIONS), its dtype is float32 ("<f4" or ">f4" in its .zarray;
+# in both stores), and the decoded time stamps are 1 January of each year
+# 1940-2024, in order; the value at index t along Q's time dimension is
+# paired with time's stamp at index t (time read as its own array, the same
+# length, never re-sorted); a value's year is the calendar year of its stamp, the
 # start of the year it averages; stamps are read in UTC, and time's calendar
 # attribute must be absent, "standard", "gregorian" or "proleptic_gregorian"
 # (in both stores), else the run stops. Reaches are found by
@@ -222,9 +226,11 @@ rp_period_ratio <- function(ratios) {
 # parser's last digit cannot move it) and printed in the report. Before any Q
 # chunk is read, the run stops unless each store's fill value is null, NaN or
 # a finite negative number (rp_geo_fill() refuses any other, so a fill of 0
-# never turns a flow of 0 into a missing value). Every Q chunk holding a reach
-# the run reads must exist in the bucket (a fetch that does not answer 200
-# stops the run), so no reader supplies an absent chunk's values. A value
+# never turns a flow of 0 into a missing value; it rounds first and tests the
+# rounded value). Every Q chunk holding a reach the run reads, in either
+# store, is fetched whole by its key and must exist in the bucket (a fetch
+# that does not answer 200 stops the run), and Q is decoded from those
+# fetched copies, so no reader supplies an absent chunk's values. A value
 # equal to a finite fill value, or one that is NA, NaN or infinite, is
 # missing. A reach's value is the unweighted mean of its 30 yearly values in
 # rp_geo_years (rp_geo_mean(): all 30 present, finite and not the fill value,
@@ -246,7 +252,9 @@ rp_period_ratio <- function(ratios) {
 #   - units read: the processing units of hydrography-global/vpu-boundaries.gpkg
 #     (which must declare EPSG:4326, else the run stops; projected as the
 #     lines are, below) whose polygon lies within rp_xwalk_unit_m of a gauge
-#     (the distance from the gauge to the polygon, 0 inside it), a margin ten
+#     (the distance from the gauge to the polygon, 0 inside it, by
+#     sf::st_is_within_distance() on the projected polygons as read, none
+#     repaired: no sf::st_make_valid() or buffer), a margin ten
 #     times the radius, not every unit covering BC; a line of an unread unit
 #     is not a candidate. A unit's number <n> is its feature's value in the
 #     layer's one field named VPUCode or vpu (case aside); the run stops if
@@ -305,7 +313,9 @@ rp_period_ratio <- function(ratios) {
 #     rp_geo_mean() from the yearly store and d its rp_geo_daily_mean() from
 #     retrospective/daily.zarr (the mean over rp_geo_years of each calendar
 #     year's mean of the daily values). The daily store has the yearly
-#     store's guards: the run stops unless its Q is [days, 6,838,900] with the
+#     store's guards: the run stops unless its Q is [days, 6,838,900] with
+#     dimensions ["time", "river_id"], float32, each chunk read fetched whole
+#     and present, values paired with stamps by index, the
 #     same river_id coordinate as the yearly store's, its decoded stamps are
 #     consecutive days from 1940-01-01 at 00:00 UTC, and every day of
 #     1981-2010 at a checked reach is present and not missing by its own
@@ -350,6 +360,7 @@ rp_xwalk_area <- 0.10      # |DSContArea - A_FWA| <= this * A_FWA is eligible
 rp_xwalk_unit_m <- 10 * rp_xwalk_radius_m  # m: units read, from a gauge to a unit's polygon (0 inside it)
 rp_geo_plumbing <- 0.5     # %: 100 * |yearly - daily| / daily, 1981-2010 mean, at each checked reach
 rp_geo_plumbing_p <- c(0, 0.25, 0.5, 0.75, 1)  # positions by DSContArea of the reaches checked
+rp_geo_dtype <- c("<f4", ">f4")  # Q's dtype in both stores' .zarray, else the run stops
 # lon/lat in degrees (NAD83 or WGS 84, one datum) to BC Albers metres, no datum step
 rp_xwalk_lonlat <- "+proj=longlat +ellps=GRS80 +no_defs"
 rp_xwalk_albers <- paste("+proj=aea +lat_0=45 +lon_0=-126 +lat_1=50 +lat_2=58.5",
@@ -387,8 +398,9 @@ rp_xwalk_pick <- function(river_id, dist_m, area_reach, area_fwa) {
 
 # A Zarr v2 fill_value as jsonlite::fromJSON() parses it from .zarray (a number,
 # NULL for null, or one of the strings the spec uses for non-finite floats) as one
-# number rounded to float32, or NULL; an error unless it is null, NaN or a finite
-# negative number. Idempotent: rp_geo_fill(rp_geo_fill(x)) is rp_geo_fill(x).
+# number rounded to float32, or NULL; an error unless it is null, NaN or, once
+# rounded, a finite negative number (so a value that rounds to -0 or -Inf is
+# refused). Idempotent: rp_geo_fill(rp_geo_fill(x)) is rp_geo_fill(x).
 rp_geo_fill <- function(x) {
   if (is.null(x)) return(NULL)
   stopifnot(length(x) == 1)
@@ -400,10 +412,12 @@ rp_geo_fill <- function(x) {
   stopifnot(is.numeric(x))
   x <- as.numeric(x)
   if (is.nan(x)) return(x)
-  if (!is.finite(x) || x >= 0) {
-    stop("fill_value ", format(x, digits = 17), " is not null, NaN or a finite negative number", call. = FALSE)
+  r <- readBin(writeBin(x, raw(), size = 4), "double", size = 4)
+  if (!is.finite(r) || r >= 0) {
+    stop("fill_value ", format(x, digits = 17), " is not null, NaN or a finite negative number as float32",
+         call. = FALSE)
   }
-  readBin(writeBin(x, raw(), size = 4), "double", size = 4)
+  r
 }
 
 # Missing: NA, NaN, infinite, or equal to a finite fill value (fill as

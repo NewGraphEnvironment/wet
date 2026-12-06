@@ -265,6 +265,13 @@ test_that("rp_geo_fill reads a Zarr v2 fill_value as one number or NULL", {
   expect_error(e$rp_geo_fill(5), "finite negative")
   expect_error(e$rp_geo_fill("Infinity"), "finite negative")
   expect_error(e$rp_geo_fill("-Infinity"), "finite negative")
+  # tested once rounded to float32: values that round to -0 or -Inf are refused
+  expect_error(e$rp_geo_fill(-1e-50), "finite negative")
+  expect_error(e$rp_geo_fill(-1e39), "finite negative")
+  expect_error(e$rp_geo_fill(-3.40282357e+38), "finite negative")
+  expect_identical(e$rp_geo_fill(-3.4028234663852886e+38), readBin(as.raw(c(0xff, 0xff, 0x7f, 0xff)), "double", size = 4))
+  # Q is float32 in both stores, so the rounded fill is the stored sentinel
+  expect_identical(e$rp_geo_dtype, c("<f4", ">f4"))
   # rounded to float32, so two parsers one double ULP apart give one fill
   f <- e$rp_geo_fill(-9999.9)
   expect_identical(f, readBin(writeBin(-9999.9, raw(), size = 4), "double", size = 4))
