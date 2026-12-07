@@ -1,10 +1,9 @@
 # wet's mean annual discharge on a network cut from the FWA, by its FWA key (#292, #279).
 #
 # link cuts its full and minimal networks from the FWA with fresh's frs_break_apply() under
-# segment_id = "id_segment", which carries each parent's linear_feature_id to every piece, so
-# the annual pick joins onto their segments by that key: research/discharge_publish.md,
-# "Postgres". (Under fresh's default, segment_id = "linear_feature_id", the pieces get new ids
-# and the join does not hold.) This script measures the join.
+# segment_id = "id_segment", which shortens each broken row in place and copies its
+# linear_feature_id to the pieces it inserts, so the annual pick joins onto their segments by
+# that key: research/discharge_publish.md, "Postgres". This script measures the join.
 #
 #   Rscript scripts/discharge_network_join.R
 #   WET_MINIMAL_SCHEMA=fresh_default_minimal Rscript scripts/discharge_network_join.R

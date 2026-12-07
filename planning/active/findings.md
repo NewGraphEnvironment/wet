@@ -64,8 +64,7 @@ Two runs at bbfb99bd, `WET_MINIMAL_SCHEMA=fresh_default_minimal`, about 3.5 min 
 
 | claim | evidence |
 |---|---|
-| since fresh 0.3.1, `frs_break_apply()` carries every column but the given segment-id column, the measures and the geometry | fresh `R/frs_break.R` at f289f083 (first tag v0.3.1) lines 478–487 and origin/main lines 686–692 (`cols_carry <- setdiff(…, c(sid, measures, geom))`) |
-| under fresh's default `segment_id = "linear_feature_id"` pieces get new ids | fresh `frs_break_apply()` signature (origin/main line 597) and the `max(sid) + row_number()` insert (line 701) |
+| `frs_break_apply()` shortens a broken row in place and inserts the pieces above with its `linear_feature_id` copied | fresh `R/frs_break.R` origin/main step 2 (`UPDATE … SET geom`, lines 672–673) and step 3 (carry of writable columns minus segment id, measures, geom, lines 680–710) |
 | link cuts both networks with `segment_id = "id_segment"` | link `R/lnk_pipeline_break.R:130–133`; `.lnk_pipeline_break_reassign_id()` renumbers only `id_segment`; link `research/minimal_network.md` "Parent attributes" corroborates |
 | minimal build: link 0.78.1, `cut-min`, fresh 0.52.0, 4,987,761 segments, 241 groups | report part 2, run log row and "all groups" row |
 | every key an FWA line, own blue line, within the line's measures ± 1 mm | report part 2 check line, totals `key_null`, `key_not_fwa`, `other_blue_line`, `below_start`, `above_end` all 0 |
@@ -86,6 +85,12 @@ Two runs at bbfb99bd, `WET_MINIMAL_SCHEMA=fresh_default_minimal`, about 3.5 min 
 ## Code-check round 1 (2026-12-07)
 
 Four findings, all real, all fixed: (1) the claim "any network fresh cuts" is false under fresh's default `segment_id = "linear_feature_id"` (pieces get new ids); the key survives because link passes `"id_segment"`, and the carry dates from fresh 0.3.1, not 0.8.0 (the 0.8.0 commit only added the comment line). Probed both before rewriting. (2) the run-log query's ORDER BY left out four grouped columns. (3) a NULL segment measure counted as contained, and an empty streams table would print PASS over 0 rows. (4) "a millimetre or so either way" was unmeasured; part 1 now measures the seams.
+
+## Code-check rounds 2 and 3 (2026-12-07)
+
+Round 2: two prose findings, fixed — the seams sentence said the gap sat above "the line's top" (inside round 1's fix; it is above the upstream measure), and the zero counts came from a build older than live, unstated. Round 3, asked for the mechanism (sentences written from a picture of the peer code, not from the cited line read beside them): three findings, two inside round 1's fix — "since fresh 0.3.1" (NEWS says 0.3.0; 0.3.1 is only the first tag), "under fresh's default each piece gets a new id" (the bottom piece keeps its id: step 2 updates in place), and "every column" (only writable columns are carried). The release date and the default-behaviour sentence were each found short after one rewording, so both were cut rather than reworded a third time, and "every column" with them; the paragraph now says only what link's call does, read from fresh's code.
+
+Passages cut, for the owner: the fresh release the carry dates from; what `frs_break_apply()` does under its default `segment_id`.
 
 ## Errors Encountered
 
