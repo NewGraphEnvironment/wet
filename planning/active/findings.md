@@ -20,4 +20,6 @@ One choice made here: the plan gave "the check's flag after" and "the research-f
 
 | Error | Resolution |
 |-------|------------|
-| The plan wrote each private name with one letter in a character class, and its grep used a word boundary: a reader still saw every name, and two spellings inside longer identifiers passed the grep (branch review, round 1) | Pattern kept outside the repo, described in words; bare-substring search. The pushed baseline commit 45dcf1b2 keeps the old spelling; history not rewritten |
+| The plan wrote each private name with one letter in a character class, and its grep used a word boundary: a reader still saw every name, and two spellings inside longer identifiers passed the grep (branch review, round 1) | Pattern kept outside the repo, described in words; bare-substring search. The pushed baseline commit 45dcf1b2 keeps the old spelling; history not rewritten. The Phase 1 commit, not yet pushed, was folded together with the fix (round 2) |
+| The plan said none of the eight READMEs holds a local path, and that every other script name in the archive is this repo's own; both false (round 2) | Corrected, found short again (round 3), then cut |
+| The search that counted the remaining lines is narrower than the words used for it (round 3) | Remaining counts are stated as floors; the follow-up issue lists the other forms without counting them |
