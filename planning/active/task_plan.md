@@ -51,7 +51,7 @@ On the machine that holds the air tree, from this worktree, `WET_DATA_ROOT` nami
 - [x] `CLAUDE.md`'s air and catchment paragraphs: the air point's datum step pinned through `trait_point_pipeline`; `scripts/air_point_compare.R`; and that an edit to `scripts/segment_traits_lib.R` now stales both trees
 - [x] `NEWS.md`: the development heading and its one bullet
 - [x] File a follow-up issue naming move 39 (placed nowhere in `planning/backlog.md`; the next `/backlog-sweep` places it; filed as #302): after the catchment tree's upload, say in `scripts/segment_traits_lib.R` that the air build reads its constant, and compare the two published trees' points segment for segment
-- [ ] `/code-check` on the phase's diff; commit
+- [x] `/code-check` on the phase's diff; commit
 
 ## Owed at the end (reported, done after merge)
 
@@ -60,8 +60,8 @@ On the machine that holds the air tree, from this worktree, `WET_DATA_ROOT` nami
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

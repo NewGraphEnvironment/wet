@@ -68,3 +68,9 @@ mandate; the merge stays with me.
 - Completed: BUILD at cb9767d6, every check passing (parts md5 5d56e3b1); the comparison (92,881 points moved, 8 cells changed, no status); the station check (only the archive's growth moved it)
 - Commits: 569a243a (the build's report), and this one (the comparison and station reports)
 - Next: Phase 3, the research files, CLAUDE.md, NEWS
+
+## Phase 3 and the branch review, 2026-12-07
+- Completed: the air and catchment research files, CLAUDE.md's two paragraphs, NEWS's development entry; follow-up wet#302 filed (and its body given the constant comment's stale figures)
+- Merged origin/main (v0.11.1) at ad286b23, NEWS resolved by hand (both headings); the suite on the merge: 5,058 passed, 0 failed, 5 skipped
+- `/code-check branch`: rounds 5 (two prose findings) and 6 (one), ended by `review-enumeration-branch.md` (the Phase 1 refusals and round 6's 32 claims)
+- Commits: b3d0f7b1, d191b4fc, ad286b23, 4ae018ea
