@@ -46,6 +46,6 @@ What the exploration and the review found, which shaped the draft:
 - [x] Tests pass (`devtools::test()` once on the branch; the script adds no package code)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion; the PR body says `Closes #292` and leaves #279 open
+- [x] `/planning-archive` on completion; the PR body says `Closes #292` and leaves #279 open
 
 How each change is proved: the report's part 1 stops unless the annual pick is 4,532,843 rows unique on `linear_feature_id` and names the loaded build; part 2 counts the minimal network's coverage and containment where its build is reachable; each sentence of the subsection is held to the code line or report line it states, listed in `findings.md`.
