@@ -38,7 +38,23 @@ knowledge tunes its habitat thresholds on link's minimal network (`cut-min`) and
 
 `review-plan.md`: 17 findings. Probed before folding: fresh's `R/frs_break.R` (origin/main) line 692 carries `linear_feature_id` from the parent; link's `default_minimal/config.yaml` sets no discharge key; link's vocabulary retires `cut-min` at 0.93.0 for `cut-min-2`; `research/water_balance_method.md` gives the 369,217 FWA segments with no lut row; no open link issue asks for a minimal bundle on wet's discharge.
 
+## Releases cited (2026-12-07, `git log -S` on origin/main, then `git tag --contains`)
+
+- fresh: "This preserves linear_feature_id (FWA provenance) from parent" in `R/frs_break.R` first at 09955673 (2026-04-05, fresh#84), first tag **v0.8.0**; fresh origin/main tag v0.60.1, line 692.
+- link: `discharge_fill` in `R/lnk_discharge.R` first at 312e1955 (2026-10-06, link#305), first tag **v0.58.0**, which also brought `.lnk_discharge_fill_applied()` (the per-group gate). `q-wet-fill` in `inst/extdata/vocabulary.csv` first at ed9cade5 (link#414), first tag **v0.70.0** (the vocabulary row's own `since` column says 0.70.0). link origin/main tag v0.107.1.
+- link's minimal build on the local fwapg (`fresh_default_minimal`): link 0.78.1 (193cb8aa), fresh 0.52.0, `cut-min`, `discharge_source` fwapg, `discharge_fill` FALSE, 241 groups, built 2026-11-02; 4,987,761 segments, matching link's `research/minimal_network.md`.
+
+## Build state on the local fwapg (2026-12-07)
+
+- `discharge.fwa_v1_segment_monthly` is loaded from the 2026-10-24 build (wet b4bbc50, table comment), not the live 2026-11-15 build; there is no `discharge.wet_load` (the load predates it). Its annual pick is still 4,532,843 rows, unique. Reloading it would change a shared database link's `default_tuned` reads, so the report names the build it read instead.
+
+## Containment: the FWA's upstream measure overshoots the next segment's start
+
+The first run's bound (segment upstream ≤ next FWA segment's downstream + 1 mm) failed 65,945 minimal segments. Probed (ADMS): each was a whole FWA line (`mdrm = drm`, `murm = urm`), and the FWA line's own `upstream_route_measure` exceeded the next segment's `downstream_route_measure` by 1.0–1.5 mm. The code-check rule "FWA `upstream_route_measure` misses the next segment's start" has both signs. The bound is now the higher of the two, + 1 mm.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `formatC(v, width = w)` with a vector `w`: "the condition has length > 1" | one `formatC()` per cell through `mapply()` |
+| bigint counts printed with no separators | integer64 columns converted to numeric in `q()` |
