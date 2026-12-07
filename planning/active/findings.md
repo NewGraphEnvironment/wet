@@ -64,11 +64,12 @@ Two runs at bbfb99bd, `WET_MINIMAL_SCHEMA=fresh_default_minimal`, about 3.5 min 
 
 | claim | evidence |
 |---|---|
-| fresh 0.8.0 carries every column but segment id, measures and geometry from the parent | fresh `R/frs_break.R` (origin/main, v0.60.1) lines 686–692: `cols_split_all <- c(sid, "downstream_route_measure", "upstream_route_measure", "geom")`, `cols_carry <- setdiff(cols_writable, cols_split_all)`; the comment line first at v0.8.0 |
-| link cuts both networks with it | link `R/lnk_pipeline_break.R:130` calls `fresh::frs_break_apply()`; link `research/minimal_network.md` "Parent attributes" corroborates |
+| since fresh 0.3.1, `frs_break_apply()` carries every column but the given segment-id column, the measures and the geometry | fresh `R/frs_break.R` at f289f083 (first tag v0.3.1) lines 478–487 and origin/main lines 686–692 (`cols_carry <- setdiff(…, c(sid, measures, geom))`) |
+| under fresh's default `segment_id = "linear_feature_id"` pieces get new ids | fresh `frs_break_apply()` signature (origin/main line 597) and the `max(sid) + row_number()` insert (line 701) |
+| link cuts both networks with `segment_id = "id_segment"` | link `R/lnk_pipeline_break.R:130–133`; `.lnk_pipeline_break_reassign_id()` renumbers only `id_segment`; link `research/minimal_network.md` "Parent attributes" corroborates |
 | minimal build: link 0.78.1, `cut-min`, fresh 0.52.0, 4,987,761 segments, 241 groups | report part 2, run log row and "all groups" row |
 | every key an FWA line, own blue line, within the line's measures ± 1 mm | report part 2 check line, totals `key_null`, `key_not_fwa`, `other_blue_line`, `below_start`, `above_end` all 0 |
-| line top = higher of upstream measure and next segment's start; differ by a mm or so either way | findings "Containment" (ADMS probe, 1.0–1.5 mm overshoot); the code-check rule's direction (urm short of next drm) |
+| line top = higher of upstream measure and next segment's start; 3,124,152 seams, 136,746 over 1 mm apart, one over 10 mm (35.65 m gap) | report part 1 seams line |
 | `cut-min` retired at 0.93.0 for `cut-min-2` | link `inst/extdata/vocabulary.csv` rows 16 and 29 |
 | 4,907,441 FWA lines, 374,598 with no row; 1400 207,972 of 226,087; 1450 72,603; 1350 33,152; 1100 50,282; 1000 2,806 of 3,143,314 | report part 1 edge-type table |
 | minimal: 4,979,466 with a row, 8,295 without | report part 2 |
@@ -81,6 +82,10 @@ Two runs at bbfb99bd, `WET_MINIMAL_SCHEMA=fresh_default_minimal`, about 3.5 min 
 | blended build moves the pick at 10,656 segments | `research/discharge_publish.md` line 33, from `data/checks/wb_refit_changes_20260717.txt` |
 | `wet_db_load(months = 0, pick_only = TRUE)` | `R/wet_db_load.R:67` signature |
 | `wet_segment_monthly()` reads nearly the whole tree for many IDs without a group; warns on a subset load | the section's paragraph above (2026-10-14 timing); `R/wet_segment_monthly.R:200` |
+
+## Code-check round 1 (2026-12-07)
+
+Four findings, all real, all fixed: (1) the claim "any network fresh cuts" is false under fresh's default `segment_id = "linear_feature_id"` (pieces get new ids); the key survives because link passes `"id_segment"`, and the carry dates from fresh 0.3.1, not 0.8.0 (the 0.8.0 commit only added the comment line). Probed both before rewriting. (2) the run-log query's ORDER BY left out four grouped columns. (3) a NULL segment measure counted as contained, and an empty streams table would print PASS over 0 rows. (4) "a millimetre or so either way" was unmeasured; part 1 now measures the seams.
 
 ## Errors Encountered
 

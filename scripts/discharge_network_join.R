@@ -1,9 +1,10 @@
 # wet's mean annual discharge on a network cut from the FWA, by its FWA key (#292, #279).
 #
-# A network fresh cuts from the FWA (link's full or minimal network) splits FWA rows and
-# carries each parent's linear_feature_id (fresh's frs_break_apply()), so the annual pick
-# joins onto its segments by that key: research/discharge_publish.md, "Postgres". This
-# script measures the join.
+# link cuts its full and minimal networks from the FWA with fresh's frs_break_apply() under
+# segment_id = "id_segment", which carries each parent's linear_feature_id to every piece, so
+# the annual pick joins onto their segments by that key: research/discharge_publish.md,
+# "Postgres". (Under fresh's default, segment_id = "linear_feature_id", the pieces get new ids
+# and the join does not hold.) This script measures the join.
 #
 #   Rscript scripts/discharge_network_join.R
 #   WET_MINIMAL_SCHEMA=fresh_default_minimal Rscript scripts/discharge_network_join.R
@@ -12,7 +13,8 @@
 # from wet_db_load()) and the FWA: the build loaded (discharge.wet_load, else the table
 # comment); the annual pick (historical, month 0, pick), which must be 4,532,843 rows unique on
 # linear_feature_id, else the script stops; its zeros and NAs by source; and the FWA lines of
-# fwa_stream_networks_sp with no annual-pick row, by edge type.
+# fwa_stream_networks_sp with no annual-pick row, by edge type; and the seams between an FWA
+# line's upstream measure and the next segment's downstream measure on its blue line.
 #
 # Part 2, when WET_MINIMAL_SCHEMA names a schema holding link's streams table and its run log
 # (<schema>.log): the link and fresh releases and the cut token the log records; then per
@@ -20,7 +22,8 @@
 # line, those with an annual-pick row, a 0 or an NA there, and containment: each segment lies on
 # its FWA line's blue line, starting no lower than the line's downstream measure and ending no
 # higher than the line's own upstream measure or the next FWA segment's downstream measure on that
-# blue line, whichever is higher, within 1 mm (the two differ by a millimetre or so either way).
+# blue line, whichever is higher, within 1 mm (part 1's seams say how far the two differ). A
+# segment with a missing measure fails, and an empty streams table stops the script.
 #
 # Connects through WET_PG* (host, port, database, user, password). Every query is ordered on a
 # unique key, so a rerun on the same database writes the same report. Writes
@@ -114,6 +117,24 @@ say("edge types with any line lacking a row:")
 say(tbl(et))
 say("")
 
+# how far a line's upstream measure and the next segment's start on its blue line differ, which
+# sets how loose part 2's upper bound (the higher of the two, + 1 mm) is
+stamp("FWA measure seams")
+seam <- q("with s as (
+    select upstream_route_measure as urm, lead(downstream_route_measure) over (partition by blue_line_key
+      order by downstream_route_measure, linear_feature_id) as nxt
+    from whse_basemapping.fwa_stream_networks_sp)
+  select count(*)::bigint as seams,
+    sum((nxt > urm)::int)::bigint as urm_short, sum((nxt < urm)::int)::bigint as urm_over,
+    sum((abs(nxt - urm) > 0.001)::int)::bigint as over_1mm, sum((abs(nxt - urm) > 0.01)::int)::bigint as over_10mm,
+    round(max(nxt - urm)::numeric, 4)::double precision as max_short_m, round(max(urm - nxt)::numeric, 4)::double precision as max_over_m
+  from s where nxt is not null")
+say("seams (an FWA line and the next segment on its blue line): ", fmt(seam$seams), "; next start above the line's ",
+    "upstream measure: ", fmt(seam$urm_short), " (largest ", seam$max_short_m, " m); below it: ", fmt(seam$urm_over),
+    " (largest ", seam$max_over_m, " m); apart by more than 1 mm: ", fmt(seam$over_1mm), "; by more than 10 mm: ",
+    fmt(seam$over_10mm))
+say("")
+
 say("## Part 2: link's network")
 say("")
 if (!nzchar(minimal)) {
@@ -132,7 +153,8 @@ if (!nzchar(minimal)) {
     from %s.log
     group by config_name, link_version, link_sha, link_dirty, fresh_version, fresh_sha, fresh_dirty,
       token_cut, discharge_source, discharge_fill
-    order by first, config_name, link_sha, fresh_sha, token_cut, discharge_source, discharge_fill", minimal))
+    order by first, config_name, link_version, link_sha, link_dirty, fresh_version, fresh_sha, fresh_dirty,
+      token_cut, discharge_source, discharge_fill", minimal))
   say("schema: ", minimal)
   say("run log (", minimal, ".log), one row per distinct build setting:")
   say(tbl(lg))
@@ -155,12 +177,13 @@ if (!nzchar(minimal)) {
       sum((p.q_m3s = 0)::int)::bigint as pick_zero,
       sum((p.linear_feature_id is not null and p.q_m3s is null)::int)::bigint as pick_na,
       sum((f.linear_feature_id is not null and m.blue_line_key is distinct from f.blue_line_key)::int)::bigint as other_blue_line,
-      sum((f.linear_feature_id is not null and m.downstream_route_measure < f.drm - 0.001)::int)::bigint as below_start,
-      sum((f.linear_feature_id is not null and m.upstream_route_measure > f.top + 0.001)::int)::bigint as above_end
+      sum((f.linear_feature_id is not null and coalesce(m.downstream_route_measure >= f.drm - 0.001, false) is false)::int)::bigint as below_start,
+      sum((f.linear_feature_id is not null and coalesce(m.upstream_route_measure <= f.top + 0.001, false) is false)::int)::bigint as above_end
     from %s.streams m
     left join fwa f on f.linear_feature_id = m.linear_feature_id
     left join pick p on p.linear_feature_id = m.linear_feature_id
     group by m.watershed_group_code order by m.watershed_group_code", pick_sql, minimal))
+  if (nrow(per) == 0) stop(minimal, ".streams holds no segments", call. = FALSE)
   num <- setdiff(names(per), "wsg")
   totals <- as.data.frame(lapply(per[num], sum))
   say("all groups (", nrow(per), "):")
