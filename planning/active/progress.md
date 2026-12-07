@@ -73,4 +73,5 @@ mandate; the merge stays with me.
 - Round 2: five findings, all taken (#280's body restored; batch 41 to move 39, #296; batch 38's Touches and move 33's waits; batch 25; the round files' wording)
 - Round 3: the mechanism (each fact read once, written only where it was being edited; nothing re-derived the copies or the live claims) and an enumeration of 91 places; three findings, all taken: move 29 in flight with two pull requests, so its new waits govern the second (batch 33, the Verified paragraph, #267); batch 26, #240 and #241 name move 34; #291 and #293 name every move waiting on them
 - Round 4: an enumeration of 98 places, three findings, all taken: #267's wait on move 34 scoped to its second pull request; #294, #295 and batches 44 and 45 say the pull request names the new move, not move 31; batch 38's Touches name PR #290's archive, and batch 43's gate says later archives fall to its rule
-- Next: round 5, the enumeration again
+- Round 5: an enumeration of 138 places, no defect inside round 4's fixes, two findings, both taken: batch 33's Touches gain the two files move 29's second pull request edits, and move 25 waits on move 29 (the owner, 2026-12-06; batch 27, #241, #267); the #215 single says move 31 loaded the second series
+- Next: round 6, the enumeration again

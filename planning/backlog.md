@@ -154,7 +154,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31, 37, 38 | fable then opus |
 | - [ ] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 34 | opus |
-| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24, 34 | sonnet |
+| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24, 29, 34 | sonnet |
 | - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | open | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
@@ -610,7 +610,8 @@ the plan files it as its own issue. Waits on PCIC's answer, and on move 24, so o
 Gate: under rule 5's fail, the choice in the Fraser returns to the owner with both generations' scores. `scripts/scenario_basis.R`
 reads only the gauge table of `inst/vignette-data/monthly_values.rds` (segment, area, observed and routed flow), none of
 which batch 40's rebuild of that bundle (move 34) changes, so it does not wait on it for that; it waits on move 34 because a
-rerun there of the coverage report moves `research/pcic_scenarios.md`, which this batch edits.
+rerun there of the coverage report moves `research/pcic_scenarios.md`, which this batch edits; and on move 29, whose second
+pull request edits one line of it (the owner, 2026-12-06).
 
 ### 28. The term check under the current PCIC fetch
 
@@ -700,10 +701,10 @@ revises `research/README.md` and `CLAUDE.md`, and on move 28: the report reads t
 rebuilt once, on the fit move 28 ships, and all three products sit beside the same fit. It waits on move 34 too: the report holds `inst/vignette-data/monthly_values.rds` to the fit's held-out annual, which only batch 40 rebuilds on the blended fit. The rebuild also reads #285's ask for the runoff products research statement and its date (batch 39 leaves it here), and the report names it.
 Move 29 is in flight: its plan gate (2026-12-06) split it into two pull requests, the first starting then and editing
 neither `CLAUDE.md` nor `research/README.md`, the second filed as its own issue for after move 34. Its waits on moves 36, 37 and
-38 (the owner's order for the moves sharing those two files, 2026-12-06) are for that second pull request, and so is move
-33's wait on move 29.
+38 (the owner's order for the moves sharing those two files, 2026-12-06) are for that second pull request, and so are move
+33's and move 25's waits on move 29.
 
-**Touches:** `scripts/runoff_products_compare.R`, `scripts/runoff_products_rule.R`, `tests/testthat/test-runoff_products_rule.R`, `research/runoff_products.md`, `research/runoff_prior_art.md`, `research/README.md`, `CLAUDE.md`, `data/checks/runoff_products_compare_20260717.txt`, a new `scripts/geoglows_crosswalk.R`
+**Touches:** `scripts/runoff_products_compare.R`, `scripts/runoff_products_rule.R`, `tests/testthat/test-runoff_products_rule.R`, `research/runoff_products.md`, `research/runoff_prior_art.md`, `research/README.md`, `CLAUDE.md`, `data/checks/runoff_products_compare_20260717.txt`, a new `scripts/geoglows_crosswalk.R`, `research/pcic_scenarios.md`, `research/water_balance_method.md` (the last two from move 29's plan, its second pull request)
 
 Gate: the crosswalk's eligibility rule (drainage area within 10 % of the gauge's accumulated FWA area) and its tests,
 registered before any flow is read, as a dated amendment to the registered rule; GEOGLOWS in the existing script or its own; the attribution its licence asks for.
@@ -948,7 +949,7 @@ seasonal record is scored, the thresholds drafted at move 31's gate).
 - #137: the chinook section in the Maxan article; waits on knowledge's per-stream salmon records table. The article is unlisted on the site but linked from the comparison article.
 - #140: BC Hydro data, by request only.
 - #214: the stream temperature roadmap; open while its items are, and worked through moves 19 to 24 and 31 to 33.
-- #215: small-stream logger records; move 19 loaded the first series and move 31 is to load the second; it stays open for
+- #215: small-stream logger records; move 19 loaded the first series and move 31 the second (PR #289); it stays open for
   the series not yet read.
 - #217: what we can bring to a network model; the file is written (move 22), and it stays open until a reader outside our
   team has read it, whom the owner picks.
