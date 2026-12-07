@@ -93,7 +93,7 @@ and 32 (#283: `scripts/air_publish.R` still takes `ST_Transform(..., 4326)` of e
 `trait_point_pipeline` in `scripts/segment_traits_lib.R`, which is not on the default branch yet; #284 and #285: move
 28's branch edits `research/monthly_error.md` and `research/water_balance_method.md` and none of the four article
 bundles, and `scripts/runoff_products_compare.R` and `scripts/wally_compare.R` each hold `inst/vignette-data/monthly_values.rds`
-to the fit's held-out annual, which only batch 40 rebuilds, so move 29 waits on move 34; #282: eight archive READMEs name
+to the fit's held-out annual, which only batch 40 rebuilds, so that report's rebuild (move 29's, now move 40's) waits on move 34; #282: eight archive READMEs name
 the internal repository the research check lives in or its script, and 66 lines across 43 archived planning files name
 the repository, beside absolute local paths in 54 lines) · the air tree is built and not uploaded (its build
 report cannot read its live manifest), which #283's edit to `scripts/air_publish.R` meets as #274's edit to
@@ -109,8 +109,8 @@ and #251 are closed, and #276 and #253, each its own pull request planned in its
 (the owner, 2026-12-05) · then move 28 merged (PR #288) without its upload: #266 is closed, and #263 and #44 stay open
 until the upload, so they are placed as singles · move 33 was in flight (PR #290, batch 38 alone), so batch 41 is carried
 by a move of its own, 39, and batch 38's Touches gain the files that pull request also edits, its archive among them (the owner, 2026-12-06) ·
-move 29 went in flight with two pull requests, the first editing none of the files its new waits are for, so those waits
-govern the second · #286
+move 29 went in flight with two pull requests, the first (PR #298) closing #267, and the second filed as #297, which the
+owner placed in a move of its own, 40, taking the waits the pass had given move 29 (2026-12-06) · #286
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
@@ -154,21 +154,22 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31, 37, 38 | fable then opus |
 | - [ ] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 34 | opus |
-| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24, 29, 34 | sonnet |
+| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24, 34, 40 | sonnet |
 | - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | open | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
-| - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28, 34, 36, 37, 38 | opus |
+| - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
 | - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
 | - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
-| - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32, 29, 34, 35, 36, 37, 38 | opus |
+| - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32, 34, 35, 36, 37, 38, 40 | opus |
 | - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | **waiting** on the upload of move 28's publish BUILD, the owner's | D | 28, 36 | fable then opus |
 | - [ ] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | open | D | 28 | opus |
 | - [ ] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | open | P | — | sonnet |
 | - [ ] 37 | #294 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36 | opus |
 | - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37 | opus |
 | - [ ] 39 | #296 | 41: the air tree's segment point (1 issue) | open | Q | — | opus |
+| - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38 | opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -222,6 +223,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 43 | #293 | archived planning text that names internal tooling: #282 | 1 | the archive READMEs alone, as the issue asks, or every archived planning file, with the absolute local paths; where "keep new READMEs to that wording" is written down | — | one wording pass over the archive |
 | 44 | #294 | the temperature baseline rerun on the screened fill: #276 | 1 | the plan in the member's body, written at move 31's plan gate; under the rule as registered, or a dated amendment since the truth years come from another archive; landing after the catchment tree's upload or rerunning its BUILD | — | `scripts/temp_baseline.R` refuses to score until the recovery reruns on the fill move 20 ships, and the kriging (#223) is scored through the same path |
 | 45 | #295 | the temperature baseline on the logger pool: #253 | 1 | the plan in the member's body; the logger pool's rule registered before any score, in its own rule file | — | it scores the logger sites beside the gauges batch 44 rescores, so it follows it |
+| 46 | #299 | GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: #297 | 1 | the plan in the member's body and in move 29's archive; any edit to the registered amendment after the first GEOGLOWS discharge value is read is a dated Amendment 2 | — | one runoff products rebuild on the blended fit serves all three of batch 33's members, after move 34 rebuilds the monthly bundle |
 
 ### 1. Province inputs and run comparison
 
@@ -610,8 +612,8 @@ the plan files it as its own issue. Waits on PCIC's answer, and on move 24, so o
 Gate: under rule 5's fail, the choice in the Fraser returns to the owner with both generations' scores. `scripts/scenario_basis.R`
 reads only the gauge table of `inst/vignette-data/monthly_values.rds` (segment, area, observed and routed flow), none of
 which batch 40's rebuild of that bundle (move 34) changes, so it does not wait on it for that; it waits on move 34 because a
-rerun there of the coverage report moves `research/pcic_scenarios.md`, which this batch edits; and on move 29, whose second
-pull request edits one line of it (the owner, 2026-12-06).
+rerun there of the coverage report moves `research/pcic_scenarios.md`, which this batch edits; and on move 40 (#297, move 29's
+second pull request), which edits one line of it (the owner, 2026-12-06).
 
 ### 28. The term check under the current PCIC fetch
 
@@ -698,13 +700,12 @@ that state an inferred cause for terra's slow exact extract on a projected CRS, 
 which moves the runoff products report's code line, so one rebuild of that report serves both. #265 re-reads
 `research/runoff_prior_art.md`, last verified 2026-09-26, whose ranked products include GEOGLOWS. Waits on move 12, which
 revises `research/README.md` and `CLAUDE.md`, and on move 28: the report reads the shipped fit's held-out balance, so it is
-rebuilt once, on the fit move 28 ships, and all three products sit beside the same fit. It waits on move 34 too: the report holds `inst/vignette-data/monthly_values.rds` to the fit's held-out annual, which only batch 40 rebuilds on the blended fit. The rebuild also reads #285's ask for the runoff products research statement and its date (batch 39 leaves it here), and the report names it.
-Move 29 is in flight: its plan gate (2026-12-06) split it into two pull requests, the first starting then and editing
-neither `CLAUDE.md` nor `research/README.md`, the second filed as its own issue for after move 34. Its waits on moves 36, 37 and
-38 (the owner's order for the moves sharing those two files, 2026-12-06) are for that second pull request, and so are move
-33's and move 25's waits on move 29.
+rebuilt once, on the fit move 28 ships, and all three products sit beside the same fit. Move 29 is in flight: its plan gate (2026-12-06) split it into two pull requests. The first (PR #298) registers the
+rule's amendment and builds the reach crosswalk, and closes #267; the rest of this batch, the runoff products rebuild that
+scores GEOGLOWS, the terra wording and the prior-art re-read, is #297, carried by move 40 (batch 46), which takes the
+waits that rebuild needs, with moves 25 and 33 waiting on it (the owner, 2026-12-06).
 
-**Touches:** `scripts/runoff_products_compare.R`, `scripts/runoff_products_rule.R`, `tests/testthat/test-runoff_products_rule.R`, `research/runoff_products.md`, `research/runoff_prior_art.md`, `research/README.md`, `CLAUDE.md`, `data/checks/runoff_products_compare_20260717.txt`, a new `scripts/geoglows_crosswalk.R`, `research/pcic_scenarios.md`, `research/water_balance_method.md` (the last two from move 29's plan, its second pull request)
+**Touches:** `scripts/runoff_products_rule.R`, `tests/testthat/test-runoff_products_rule.R`, a new `scripts/geoglows_crosswalk.R`, a new `data/checks/geoglows_crosswalk_20260717.txt` (PR #298's files, narrowed by the pass of 2026-12-04; the rest of this batch's files are batch 46's)
 
 Gate: the crosswalk's eligibility rule (drainage area within 10 % of the gauge's accumulated FWA area) and its tests,
 registered before any flow is read, as a dated amendment to the registered rule; GEOGLOWS in the existing script or its own; the attribution its licence asks for.
@@ -810,9 +811,9 @@ run on the refit as it stands (`research/monthly_error.md`, "By basin size"); `s
 (`research/wally.md`); and `scripts/wb_share_snow.R`, whose guard refuses any fit whose held-out annual differs from the
 fit set aside before the snow layers, which blending moves by design. Each statement is read with its date, and a
 script reruns only where its statement would change. `scripts/wally_compare.R` holds `inst/vignette-data/monthly_values.rds`
-to the fit's held-out annual, so it reruns after batch 40 rebuilds that bundle. The runoff products report is move 29's:
-it is rebuilt once, on the fit move 28 ships and the bundle batch 40 rebuilds, and batch 33 reads #285's statement on it,
-so this batch leaves it there. Filed by move 28, so it joins a move other than that one and waits on it.
+to the fit's held-out annual, so it reruns after batch 40 rebuilds that bundle. The runoff products report is move 40's
+(batch 46, #297, move 29's second pull request): it is rebuilt once, on the fit move 28 ships and the bundle batch 40
+rebuilds, and batch 46 reads #285's statement on it, so this batch leaves it there. Filed by move 28, so it joins a move other than that one and waits on it.
 The two wording edits #285 names, in `R/wet_zone_soft.R` with `scripts/wb_province.R`'s header and in `R/wet_wb_fit.R`'s
 `zp<k>` line, each change a hashed file (the province run key, the scoring md5), so they ride the next province run and
 rescore, not this batch.
@@ -934,6 +935,25 @@ that one. The Bayesian alignment check reruns on the rows it moves.
 
 Gate: the plan in the member's body; the logger pool's rule registered before any score (the sites that enter, how a
 seasonal record is scored, the thresholds drafted at move 31's gate).
+
+### 46. GEOGLOWS scored at the gauges, the terra wording, and the prior-art re-read
+
+- [ ] Carried by move 40, #299
+
+#297 is move 29's second pull request, filed by its first (PR #298, which closes #267) as move 29's plan gate decided
+(2026-12-06): `scripts/runoff_products_compare.R` scores GEOGLOWS v2 through the reach crosswalk the first built, under the
+registered amendment, beside TerraClimate, the isolines, the held-out balance and routed PCIC, in one report rebuilt on the
+blended fit; the terra wording is re-measured and reworded; `research/runoff_prior_art.md` is re-read. It closes #244, #258
+and #265 when it merges, and the rebuild reads #285's ask for the runoff products research statement and its date (batch 39
+leaves it here). The report holds `inst/vignette-data/monthly_values.rds` to the fit's held-out annual, which only batch 40
+rebuilds on the blended fit, so it waits on move 34; it waits on moves 36, 37 and 38 for `CLAUDE.md` and
+`research/README.md` (the owner's order, 2026-12-06), and moves 25 and 33 wait on it. Split from move 29, so it joins a move
+other than that one, and waits on it for the crosswalk.
+
+**Touches:** `scripts/runoff_products_compare.R`, `research/runoff_products.md`, `research/runoff_prior_art.md`, `research/README.md`, `research/pcic_scenarios.md`, `research/water_balance_method.md`, `CLAUDE.md`, `data/checks/runoff_products_compare_20260717.txt`
+
+Gate: the plan in the member's body and in move 29's archive; any edit to the registered amendment after the first GEOGLOWS
+discharge value is read is a dated Amendment 2.
 
 ## Singles
 
