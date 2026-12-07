@@ -46,11 +46,11 @@ On the machine that holds the air tree, from this worktree, `WET_DATA_ROOT` nami
 
 ## Phase 3: Say what changed (no file in `air_code_files`)
 
-- [ ] `research/air_temperature_segments.md`: the point bullet (the datum step pinned, the one constant both trees read, the HARN grid as the reason); the checks section gains the point check and says what it does not test; the province counts and the station-check sentence from the new reports; the comparison's counts and that it reruns only while `_pre296` exists; "a second build wrote byte-identical parts" and the Status line scoped to b2de756e; header date, issues (#283, #296) and Produced by (the compare script and its report)
-- [ ] `research/catchment_traits_segments.md:28`: drop "The air tree's points still take that step unpinned (#283)" for a sentence saying both trees read the one constant (not in `trait_code_files`, so the catchment upload is unaffected)
-- [ ] `CLAUDE.md`'s air and catchment paragraphs: the air point's datum step pinned through `trait_point_pipeline`; `scripts/air_point_compare.R`; and that an edit to `scripts/segment_traits_lib.R` now stales both trees
-- [ ] `NEWS.md`: the development heading and its one bullet
-- [ ] File a follow-up issue naming move 39 (placed nowhere in `planning/backlog.md`; the next `/backlog-sweep` places it): after the catchment tree's upload, say in `scripts/segment_traits_lib.R` that the air build reads its constant, and compare the two published trees' points segment for segment
+- [x] `research/air_temperature_segments.md`: the point bullet (the datum step pinned, the one constant both trees read, the HARN grid as the reason); the checks section gains the point check and says what it does not test; the province counts and the station-check sentence from the new reports; the comparison's counts and that it reruns only while `_pre296` exists; "a second build wrote byte-identical parts" and the Status line scoped to b2de756e; header date, issues (#283, #296) and Produced by (the compare script and its report)
+- [x] `research/catchment_traits_segments.md:28`: drop "The air tree's points still take that step unpinned (#283)" for a sentence saying both trees read the one constant (not in `trait_code_files`, so the catchment upload is unaffected)
+- [x] `CLAUDE.md`'s air and catchment paragraphs: the air point's datum step pinned through `trait_point_pipeline`; `scripts/air_point_compare.R`; and that an edit to `scripts/segment_traits_lib.R` now stales both trees
+- [x] `NEWS.md`: the development heading and its one bullet
+- [x] File a follow-up issue naming move 39 (placed nowhere in `planning/backlog.md`; the next `/backlog-sweep` places it; filed as #302): after the catchment tree's upload, say in `scripts/segment_traits_lib.R` that the air build reads its constant, and compare the two published trees' points segment for segment
 - [ ] `/code-check` on the phase's diff; commit
 
 ## Owed at the end (reported, done after merge)

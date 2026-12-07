@@ -1,3 +1,7 @@
+# wet (development version)
+
+* No function changed. The air temperature tree's segment point is now taken to degrees by the datum step the catchment tree pins, so a segment's point, and so its ERA5-Land cell near a cell edge, no longer depends on which PROJ grids the database ships, and both trees give one segment one point (#296, #283).
+
 # wet 0.11.0
 
 * The water balance's zone adjustment is blended across hydrologic zone lines (#263, #44): each zone's adjustment now fades into its neighbour's across a 20 km band centred on the line instead of stopping at it, so the published runoff no longer steps where two zones meet. The median change in adjustment between neighbouring cells across a zone line falls from 148 mm to 6 mm, and the held-out error is within a fraction of a point of the previous fit's (headwater 30.6 % against 30.7 %, nested 17.8 % against 17.6 %). It was refitted on a new province run and accepted under a rule registered before that run (`scripts/wb_refit_accept.R`); the AET, the pooled-zone choice, the donor monthly shares and the daily shape were chosen again by their own rules and came out as before. The segment tables are rebuilt on it, moving the default `pick` at 10,656 of 4.5 million segments, most of them to routed PCIC (#266).
