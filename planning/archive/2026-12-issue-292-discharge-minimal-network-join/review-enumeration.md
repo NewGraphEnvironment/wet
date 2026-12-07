@@ -1,6 +1,6 @@
 # /code-check enumeration after round 3 (#292)
 
-Rounds 2 and 3 each found a defect inside a previous round's fix, so the loop ends on an enumeration, not a quiet round. The set, by construction: every sentence the branch added (`git diff ee38c4e1...HEAD` over `research/discharge_publish.md`, `CLAUDE.md` and `scripts/discharge_network_join.R`, its `+` lines split into sentences: 33 prose sentences, plus the script's header comments), read at 87de0c74 beside its source. The mechanism round 3 named (a sentence written from a picture of the peer code rather than the cited line) reaches every sentence that states what fresh, link or the FWA does, so each of those was re-read at its line, not recalled.
+Rounds 2 and 3 each found a defect inside a previous round's fix, so the loop ends on an enumeration, not a quiet round. The set, by construction: every sentence the branch added (`git diff ee38c4e1...HEAD` over `research/discharge_publish.md`, `CLAUDE.md` and `scripts/discharge_network_join.R`, its `+` lines split into sentences: 33 prose sentences, plus the script's header comments), read at 3d41d637 beside its source. The mechanism round 3 named (a sentence written from a picture of the peer code rather than the cited line) reaches every sentence that states what fresh, link or the FWA does, so each of those was re-read at its line, not recalled.
 
 | # | sentence (short) | source read | verdict |
 |---|---|---|---|

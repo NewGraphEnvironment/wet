@@ -66,6 +66,6 @@ mandate; the merge stays with me.
 
 ## Validation, 2026-12-07
 
-- Tests: `devtools::test()` at 21ffdcb0: 4,869 passed, 0 failed, 0 errors, 5 skipped (fwapg predates fwapg#41's migration).
-- `/code-check branch`: three rounds (4, 2 and 3 findings, all fixed; rounds 2 and 3 found defects inside round 1's fix), ended on an enumeration of the 33 sentences the branch wrote plus the script header (`review-enumeration.md`, `review-verdict.md` at af62024b). Round 3's two twice-wrong passages were cut.
-- Commits: 4a70fc78, 7585d594, 87de0c74, af62024b.
+- Tests: `devtools::test()` at 41ff0e92: 4,869 passed, 0 failed, 0 errors, 5 skipped (fwapg predates fwapg#41's migration).
+- `/code-check branch`: three rounds (4, 2 and 3 findings, all fixed; rounds 2 and 3 found defects inside round 1's fix), ended on an enumeration of the 33 sentences the branch wrote plus the script header (`review-enumeration.md`, `review-verdict.md` at 9a10a2a8). Round 3's two twice-wrong passages were cut.
+- Commits: 97b7c830, 264ccc52, 3d41d637, 9a10a2a8.
