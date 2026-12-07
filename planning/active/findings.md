@@ -60,6 +60,16 @@ Relates to #270 and #237.
 
 - Code-check, Phase 1: round 1 Clean; round 2 found the compare script would accept the unpinned tree as "after" if run before the rebuild (now held to each manifest's point provenance, and equal digests refused; shown firing on the tree in place before the rebuild, writing nothing); round 3 found the per-group table missed changes with no point moved, a one-sided NA cell unasserted, and the parse test blind to `st_transform (` (all fixed). Round 2 also measured, on the old tree, the sf point check failing 37 of 2,000 (largest 1.88e-5 degrees), so it fires on the unpinned SQL.
 
+## Phase 2, 2026-12-07
+
+- The BUILD at cb9767d6 (crate 0.25.0, the old build's 0.22.0; cd 0.6.13; fwapg 5d50cc1) passed every check, the point check among them (2,000, largest 8.52651e-14). Only the point line, the `segment_cell` bytes (153,351,131 to 153,351,360), the new check line and the parts md5 (97d7eeea to 5d56e3b1) moved in its report; statuses, groups, cells used and every `cell_daily` line are unchanged. 2 h 51 min (05:56 to 08:47 UTC), against 1 h 19 min recorded with the cube cached.
+- Part md5s, old manifest against new: `cell_daily` 76 of 76 identical; `segment_cell` 229 of 246, the 17 changed being the 17 groups the comparison lists.
+- `data/checks/air_point_compare_2025.txt`: 92,881 of 4,907,441 points moved (1.89 %; 92,208 over 1e-7), northernmost 49.4637 N, largest 2.481e-5 degrees, 2.27 m; 8 cells changed (FRCN 1, KETL 3, LFRA 2, PARK 1, SQAM 1), no status changed, no used cell added or removed. #283 said about 2 %, south of 49.46 N, up to 2.3e-5 (its 24,443-segment sample): the province's largest is a little over.
+- The point check's own sample (seed 296, 2,000) replayed against the old points: 37 differing, largest 1.876e-5, so on the old tree the build would have failed it (recounted from the two trees' parts, the new points standing for sf's, which agree to 8.5e-14).
+- Station check: every change is the archive's (342 to 344 stations, list md5 38fd4a8c to f3697501): one more placed (315; 301 sharing their segment's cell, 26,148,978 values equal), one more not placed (10BE001, area ratio 0.88). The 14 stations listed in another cell are the same 14 with the same cells and distances: the pin moved none.
+- Logs: `<WET_DATA_ROOT>/logs/296/air_publish_build_*`, `air_point_compare_*`, `air_station_check_*`.
+- Set-aside: `<WET_DATA_ROOT>/publish/_pre296/air_temperature/fwa/v1/` (segment_cell, manifest, receipt).
+
 ## Errors Encountered
 
 | Error | Resolution |

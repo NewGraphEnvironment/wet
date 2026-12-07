@@ -63,3 +63,8 @@ mandate; the merge stays with me.
 - Code-check: four rounds (1 clean; 2: one finding; 3: three; 4: two, inside round 2's fix), ended by `review-enumeration-phase1.md`
 - Set aside the built tree under the main checkout's `data/publish/_pre296/` (246 segment_cell parts verify, digest 97d7eeea)
 - Next: Phase 2, the BUILD
+
+## Phase 2, 2026-12-07
+- Completed: BUILD at cb9767d6, every check passing (parts md5 5d56e3b1); the comparison (92,881 points moved, 8 cells changed, no status); the station check (only the archive's growth moved it)
+- Commits: 569a243a (the build's report), and this one (the comparison and station reports)
+- Next: Phase 3, the research files, CLAUDE.md, NEWS

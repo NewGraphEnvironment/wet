@@ -36,13 +36,13 @@ No plan gate in this pane: a running coordinator dispatched this `park review` (
 
 On the machine that holds the air tree, from this worktree, `WET_DATA_ROOT` naming the main checkout's `data/`, `WET_FWAPG_COMMIT=5d50cc1`, `WET_PGHOST=127.0.0.1`; logs under `<WET_DATA_ROOT>/logs/296/`.
 
-- [ ] `git fetch -q origin && git merge origin/main` right before the BUILD, so the build commit holds every `air_code_files` change on the default branch; tree clean (the BUILD refuses an uncommitted or untracked file under `R/`, `scripts/`, `data/checks/`)
-- [ ] Probe fwapg with `connect_timeout = 10` and the Docker volume's free space
-- [ ] Set the built tree's `segment_cell/` parts, `manifest.json` and `receipt.json` aside under `<WET_DATA_ROOT>/publish/_pre296/air_temperature/fwa/v1/` (a copy), and `wet:::wet_catalog_verify()` the copy's `segment_cell` parts through its manifest before the rerun: until a BUILD passes, it is the only copy of b2de756e's segment table
-- [ ] Rerun `scripts/air_publish.R` (BUILD); every check pass, the point check among them. On a refusal: `git restore data/checks/air_publish_2025.txt` before rerunning (the BUILD has already removed the manifest, receipt and parts)
-- [ ] Rerun `scripts/air_station_check.R` on the new tree; read its diff and attribute each change: the archive's station list can have grown since 2026-11-28 (its list md5 says), and only the station-versus-segment cell list can move with the point
-- [ ] Run `scripts/air_point_compare.R` on the set-aside manifest; read its counts against #283's (about 2 %, south of 49.46° N, up to 2.3e-5 degrees)
-- [ ] Commit the three reports and the logs' prefix in findings
+- [x] `git fetch -q origin && git merge origin/main` right before the BUILD, so the build commit holds every `air_code_files` change on the default branch; tree clean (the BUILD refuses an uncommitted or untracked file under `R/`, `scripts/`, `data/checks/`)
+- [x] Probe fwapg with `connect_timeout = 10` and the Docker volume's free space
+- [x] Set the built tree's `segment_cell/` parts, `manifest.json` and `receipt.json` aside under `<WET_DATA_ROOT>/publish/_pre296/air_temperature/fwa/v1/` (a copy), and `wet:::wet_catalog_verify()` the copy's `segment_cell` parts through its manifest before the rerun: until a BUILD passes, it is the only copy of b2de756e's segment table
+- [x] Rerun `scripts/air_publish.R` (BUILD); every check pass, the point check among them. On a refusal: `git restore data/checks/air_publish_2025.txt` before rerunning (the BUILD has already removed the manifest, receipt and parts)
+- [x] Rerun `scripts/air_station_check.R` on the new tree; read its diff and attribute each change: the archive's station list can have grown since 2026-11-28 (its list md5 says), and only the station-versus-segment cell list can move with the point
+- [x] Run `scripts/air_point_compare.R` on the set-aside manifest; read its counts against #283's (about 2 %, south of 49.46° N, up to 2.3e-5 degrees)
+- [x] Commit the three reports and the logs' prefix in findings
 
 ## Phase 3: Say what changed (no file in `air_code_files`)
 
