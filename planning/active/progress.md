@@ -8,6 +8,11 @@
 - Plan review (a Plan agent) found one blocker, the plan naming private scripts; folded in, see review-plan.md
 - Next: parked 2026-12-06; paste the block under ### Resume into a fresh session
 
+## Phase 1, 2026-12-06
+- Completed: gate answers from #293 recorded (all three (a)); 8 archive READMEs reworded; the `CLAUDE.md` entry added; mechanical checks pass
+- Commits: the commit carrying this entry
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+
 ### Resume
 
 ```
