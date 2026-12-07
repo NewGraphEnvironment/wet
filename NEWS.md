@@ -1,6 +1,6 @@
 # wet (development version)
 
-* No function changed. The air temperature tree's segment point is now taken to degrees by the datum step the catchment tree pins, so a segment's point, and so its ERA5-Land cell near a cell edge, no longer depends on which PROJ grids the database ships, and both trees give one segment one point (#296, #283).
+* No function changed. The air temperature tree's segment point is now taken to degrees by the datum step the catchment tree pins, so a segment's point, and so its ERA5-Land cell near a cell edge, no longer depends on which PROJ grids the database ships, and both trees make a segment's point the same way (#296, #283).
 
 # wet 0.11.0
 

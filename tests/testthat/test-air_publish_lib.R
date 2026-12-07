@@ -194,7 +194,7 @@ test_that("the point check passes equal points and fails a moved, missing or NA 
   ok <- e$air_check_points(stored, stored[3:1, ])
   expect_identical(c(ok$compared, ok$differing), c(3L, 0L))
   expect_identical(ok$largest, 0)
-  # one point moved by the HARN grid's largest shift
+  # one point moved by about the shift the HARN grid makes (up to 2.48e-5 degrees on the province)
   m <- stored
   m$point_x[2] <- m$point_x[2] + 2.3e-5
   r <- e$air_check_points(stored, m)
