@@ -1,0 +1,363 @@
+GEOGLOWS v2 crosswalk: calibration gauges to TDX-Hydro reaches, HYDAT 20260717 (#244, #267)
+
+code commit caab39c0; rule scripts/runoff_products_rule.R at 7651ebec (registered at a5e867cf, Amendment 1 at d8233ea3)
+gauges: 315 calibration gauges of province run 768876badf (stations and accumulated FWA areas; md5 df455356)
+rule: radius 1000 m on BC Albers from the HYDAT location; eligible within 10 % of the FWA area,
+      bound included; pick by |log area ratio|, then distance, then river_id; units within 10000 m of a gauge
+
+Inputs (s3://geoglows-v2/, md5):
+  vpu_boundaries               3a03b32d48295b78fe141b451032bb56
+  model_table                  5c8e0a5f896aa470a3c6976898778ef4
+  zmetadata                    4caa3f3913668fd381d8c0529d3c8a55
+  yearly/.zgroup               ffc65c0c093a84ef8f41a5f79c66c999
+  yearly/.zattrs               99914b932bd37a50b983c5e7c90ae93b
+  yearly/river_id/.zarray      bb314e9f6b6afe64bf6f2d73e741af78
+  yearly/river_id/.zattrs      aa4b58baf77f680ada17f2e9efb5c7c0
+  yearly/Q/.zarray             f72a16eb9f42f401b4fd36c809dec9c2
+  yearly/Q/.zattrs             cc0a8d0e735277f04a0d4408087cea62
+  river_id                     58f186874bfbc7187bb0e0070622d720
+  streams_704                  131dec6c4464e723705f02bb7c9a8522
+  streams_705                  e7cf5fb5303359ed09ac0faa2932633a
+  streams_706                  00e6565661e74729c4cf4931bf0beb17
+  streams_801                  63530578a359cf193bfdb83ad8379dcf
+  streams_804                  5526898e7faeb48208f5a34926dd9e49
+  (river_id: 1 chunk(s) of retrospective/yearly-timeseries.zarr, the md5 of their key and md5 lines; each chunk's md5 is in logs/267)
+
+GEOGLOWS v2 hydrography is TDX-Hydro (CC BY-SA 4.0); the GEOGLOWS v2 model output is CC BY 4.0
+(s3://geoglows-v2/licenses.md). This report reads no discharge value.
+
+Processing units read: 704, 705, 706, 801, 804
+
+1. Gauges by outcome and area class
+
+                         <100 km2    100-1000  1000-10000      >10000         all
+  matched                      38          97          67          15         217
+  no eligible reach            37          18          26           8          89
+  no candidate                  9           0           0           0           9
+
+2. Matched gauges: the area ratio (DSContArea / FWA area) and the distance (m), quantiles 0, 10, 25, 50, 75, 90, 100 %
+
+  ratio     0.902 0.932 0.983 1.008 1.043 1.072 1.099
+  distance  0.3 6.9 17.3 37.5 113.6 452.3 989.1
+  gauges sharing a reach with another: 0
+
+3. Per gauge (ratio and distance: the pick, or for "no eligible reach" the candidate first in the pick's order)
+
+  station     FWA km2 status                 river_id   ratio  dist m  cand
+  07EA002      2407.2 matched               820281854   0.915     160     2
+  07EA004      4141.4 matched               820237554   1.099     451     3
+  07EA005     15651.5 no eligible reach            NA   0.891      35     2
+  07EA007      1683.1 no eligible reach            NA   0.886      34     3
+  07EB002      2091.0 matched               820208001   0.906     148     3
+  07EC002      5393.7 no eligible reach            NA   0.867     245     5
+  07EC003      2947.8 no eligible reach            NA   0.886     548     3
+  07EC004      1945.6 no eligible reach            NA   0.864     534     6
+  07ED001      4355.7 no eligible reach            NA   0.829      37     2
+  07ED003      6779.7 no eligible reach            NA   0.835     584     4
+  07EE007      4911.4 no eligible reach            NA   0.831      81     1
+  07EE009       317.9 no eligible reach            NA   0.819      21     1
+  07EE010      3705.0 no eligible reach            NA   0.819      56     4
+  07EF004       736.5 no eligible reach            NA   0.857      11     4
+  07FA003      3761.5 no eligible reach            NA   0.879      41     4
+  07FA005      2139.8 matched               820199942   0.932     751     3
+  07FA006      9290.3 no eligible reach            NA   0.877      17     1
+  07FB001     12146.6 no eligible reach            NA   0.837      43     3
+  07FB002      5543.9 no eligible reach            NA   0.837     218     2
+  07FB003      2592.6 no eligible reach            NA   0.891     747     3
+  07FB004        87.0 no eligible reach            NA   0.846      14     2
+  07FB005        26.3 matched               820091175   0.910      47     2
+  07FB006      2383.3 no eligible reach            NA   0.830     743     3
+  07FB008      1520.6 no eligible reach            NA   0.850      11     1
+  07FB009       478.5 no eligible reach            NA   0.866      17     2
+  07FC003      1774.4 no eligible reach            NA   0.876       5     5
+  07FD001      3597.4 no eligible reach            NA   0.856     727     2
+  07FD004       338.9 no eligible reach            NA   0.855     659     3
+  08CA001      3465.6 no eligible reach            NA   1.185      79     3
+  08CA002      7582.0 no eligible reach            NA   1.181     216     2
+  08CA003      2682.8 no eligible reach            NA   1.191     104     2
+  08CB001     18519.8 no eligible reach            NA   1.187     836     3
+  08CC001      3546.7 no eligible reach            NA   1.176     729     2
+  08CD001      3552.2 no eligible reach            NA   1.220      47     2
+  08CE001     28931.9 no eligible reach            NA   1.187      43     3
+  08CF001     35872.5 no eligible reach            NA   1.191     543     2
+  08CG001      9465.4 no eligible reach            NA   1.169     966     2
+  08CG004      7369.1 no eligible reach            NA   1.168     375     3
+  08CG005       885.2 no eligible reach            NA   1.175      22     1
+  08CG006       323.9 no eligible reach            NA   1.133     182     2
+  08DA005       221.3 no eligible reach            NA   1.158      24     1
+  08DB001     18295.3 no eligible reach            NA   1.150      82     2
+  08DB010        40.4 matched               720056025   1.075      23     1
+  08DB011       240.9 no eligible reach            NA   1.116     145     3
+  08DB013        22.3 no eligible reach            NA   1.447      39     1
+  08DB014        17.9 no eligible reach            NA   2.430     865     3
+  08DC006       318.0 matched               720101594   0.973     268     4
+  08DD001      1497.9 no eligible reach            NA   1.148     346     1
+  08EB004      1858.2 matched               720109592   1.067      34     4
+  08EB005     12587.3 no eligible reach            NA   1.133      37     1
+  08EC013      6726.9 matched               720125466   1.096      35     3
+  08ED001       718.9 matched               720169272   0.929     477     4
+  08ED002      1888.6 matched               720173220   1.083       9     4
+  08EE004      7340.7 matched               720111664   1.087      46     1
+  08EE008       122.0 no eligible reach            NA   1.107       3     3
+  08EE012        13.3 no eligible reach            NA   1.519     317     2
+  08EE013       566.8 no eligible reach            NA   1.107      23     5
+  08EE020       363.8 no eligible reach            NA   1.141      30     1
+  08EE025        21.5 no candidate                 NA      NA      NA     0
+  08EE028         9.8 no eligible reach            NA   3.101     282     1
+  08EF001     42260.3 no eligible reach            NA   1.110     349     3
+  08EF005      2918.0 matched               720139453   1.093     130     2
+  08EG011       370.5 no eligible reach            NA   1.120     109     1
+  08EG012       369.7 matched               720177159   1.099      56     3
+  08EG017        14.3 no eligible reach            NA   0.811     413     2
+  08FA002      3912.5 no eligible reach            NA   0.088     132     2
+  08FB004       156.4 matched               720175380   1.047      10     1
+  08FB005       274.6 matched               720169436   1.002     360     2
+  08FB006      2531.5 matched               720183325   0.995      37     2
+  08FB007      3638.2 matched               720175384   1.005     192     2
+  08FB009        93.2 matched               720129760   1.028      91     1
+  08FC003      3741.6 matched               720175334   1.042     730     3
+  08FE003       556.5 matched               720179228   1.052      86     2
+  08FF001      1998.0 matched               720177193   1.088      48     1
+  08FF002       352.5 no eligible reach            NA   1.115      20     1
+  08FF003       179.4 no eligible reach            NA   1.112      32     1
+  08FF006         5.8 no candidate                 NA      NA      NA     0
+  08GA047        29.5 no candidate                 NA      NA      NA     0
+  08GA071      1221.1 matched               720203401   1.000      41     2
+  08GA072       295.4 matched               720175632   0.995      33     2
+  08GA075       274.9 matched               720207412   0.999       3     2
+  08GA077        59.7 no eligible reach            NA   0.874     276     2
+  08GA079        82.4 no eligible reach            NA   1.206     161     1
+  08GB013       146.0 matched               720173676   1.007      50     4
+  08GD004      5682.3 matched               720149740   1.019      42     1
+  08GD007      1533.5 matched               720159617   1.024      21     1
+  08GD008       495.7 matched               720149669   1.008       8     2
+  08GE002      5847.2 matched               720244955   1.035      48     1
+  08GE003        23.2 no eligible reach            NA   1.188      30     2
+  08GF005        17.7 no eligible reach            NA   1.303       9     3
+  08GF006        37.2 no eligible reach            NA   8.818     903     1
+  08HA001       341.0 matched               720165834   0.998      37     1
+  08HA003       230.2 matched               720177757   0.966      26     2
+  08HA010       577.3 matched               720149996   1.016      33     1
+  08HA069        11.1 no eligible reach            NA   2.524       5     1
+  08HA070        28.4 matched               720112285   1.073      60     2
+  08HA072        13.3 no eligible reach            NA   1.653      14     1
+  08HB014       162.1 matched               720140043   1.011     599     4
+  08HB024       106.6 matched               720161802   1.013      10     1
+  08HB025        85.8 no eligible reach            NA   1.143       3     1
+  08HB032       100.2 matched               720209452   1.007       6     1
+  08HB048        10.2 no candidate                 NA      NA      NA     0
+  08HB074       212.0 matched               720130051   1.000      53     3
+  08HB075        42.1 matched               720141940   1.046       6     1
+  08HB086        39.1 no eligible reach            NA   1.174     142     1
+  08HB089        90.5 no eligible reach            NA   1.142       4     3
+  08HC002       188.7 matched               720161781   0.983       6     3
+  08HC006        16.6 no candidate                 NA      NA      NA     0
+  08HD007       419.5 matched               720155777   0.972      37     3
+  08HD011       296.0 matched               720161762   0.949      31     1
+  08HD015       260.6 matched               720175631   0.914      11     1
+  08HE007         6.4 no candidate                 NA      NA      NA     0
+  08HE008        13.1 no eligible reach            NA   1.639       4     1
+  08HE009        36.8 matched               720094262   0.908     424     2
+  08HE010        21.7 no eligible reach            NA   2.417     788     1
+  08HF004       370.4 no eligible reach            NA   0.853      31     1
+  08HF005       773.1 matched               720187520   1.057      37     4
+  08HF006        72.1 no eligible reach            NA   0.870     350     3
+  08HF012        25.3 matched               720120008   1.080       5     3
+  08HF013        16.8 no candidate                 NA      NA      NA     0
+  08JA014       145.2 matched               720127678   0.976     972     2
+  08JA015        81.4 no eligible reach            NA   1.130       1     1
+  08JA016        58.3 matched               720125642   1.063      21     1
+  08JA028      2554.2 matched               720171328   1.069     201     2
+  08JB002      4000.8 matched               720216879   0.966      73     6
+  08JB003      6572.3 matched               720175208   1.070     150     4
+  08JC017       132.5 no eligible reach            NA   0.827      29     2
+  08JD006       363.8 no eligible reach            NA   1.756     909     2
+  08JE001     14234.9 matched               720157314   1.078     907     3
+  08JE004       438.8 no eligible reach            NA   1.105      10     1
+  08KA001       409.3 matched               720173306   1.066      18     1
+  08KA004     17972.1 matched               720206953   1.065     155     3
+  08KA005      6881.0 matched               720185210   1.056     619     2
+  08KA007      1699.9 matched               720165404   1.043     526     3
+  08KA008       453.6 matched               720157468   1.069      65     3
+  08KA009       253.7 matched               720141546   1.011     836     2
+  08KA012       136.0 matched               720159463   1.048      59     1
+  08KA013      1263.3 matched               720201042   1.084       3     1
+  08KB001     32435.6 matched               720216877   1.071      84     1
+  08KB003      4759.8 matched               720189078   1.074     188     4
+  08KB006       102.9 matched               720121614   0.974     413     3
+  08KC001      4227.5 matched               720183140   1.079      26     3
+  08KC003       296.6 matched               720103728   1.098     142     1
+  08KD006      2863.8 matched               720197038   1.074       4     1
+  08KD007      3369.4 matched               720220847   1.058     633     3
+  08KE009      1899.1 matched               720209033   1.058      79     1
+  08KE016      1563.4 matched               720234845   1.060       8     5
+  08KE024       131.2 matched               720181280   1.063       9     1
+  08KE032        66.7 no eligible reach            NA   1.133      19     1
+  08KF001      3163.5 matched               720207074   1.027      97     1
+  08KG001     12390.9 matched               720191162   1.050     971     2
+  08KG003      1017.2 matched               720183262   1.005     740     6
+  08KH001      5963.1 matched               720167427   1.055      51     1
+  08KH003      3264.1 matched               720205116   1.055     228     3
+  08KH006     11570.7 matched               720193195   1.046     163     4
+  08KH010       781.6 matched               720179363   1.051       3     3
+  08KH019       554.0 matched               720159522   0.969      12     4
+  08KH030       184.6 matched               720169391   1.072      57     1
+  08LA001     10304.7 matched               720221094   1.038      33     1
+  08LA007      2947.6 matched               720185331   1.052      46     5
+  08LA027       386.4 matched               720145711   1.052      17     3
+  08LA028        80.2 matched               720109994   1.071      33     1
+  08LB012        70.9 matched               720157706   1.001      59     1
+  08LB020      1161.8 matched               720153688   1.013       7     1
+  08LB024       137.9 matched               720161630   0.985       7     2
+  08LB038       273.1 matched               720183350   1.061       9     1
+  08LB047      4488.4 matched               720207214   1.034      30     2
+  08LB064     19591.7 matched               720175526   1.033      68     2
+  08LB069       628.4 matched               720181455   1.011      20     5
+  08LB076       167.6 matched               720175494   1.008       8     2
+  08LC040        68.3 matched               720143863   1.087     221     2
+  08LD001      3201.5 matched               720197360   0.990     142     3
+  08LE024       935.3 matched               720223154   1.003     244     4
+  08LE027       806.0 matched               720189393   1.022      27     3
+  08LE031     15860.6 matched               720209285   1.003     116     1
+  08LE075       141.5 matched               720151799   1.090      22     3
+  08LE077        28.2 matched               720129909   1.017      21     2
+  08LE108        18.3 matched               720120011   1.017       2     1
+  08LF051     55438.7 matched               720189487   1.010     931     5
+  08LF081        33.4 matched               720141833   1.033     273     1
+  08LF084        31.0 no eligible reach            NA   1.213      17     1
+  08LG008       767.6 matched               720201417   0.987      24     2
+  08LG016        85.3 matched               720163740   0.982       0     3
+  08LG048       314.5 matched               720159782   0.912       5     1
+  08LG056        76.4 matched               720155733   1.060       8     2
+  08LG064        89.9 matched               720151817   0.979      80     3
+  08LG066        30.2 no candidate                 NA      NA      NA     0
+  08MA001      6727.5 matched               720205181   1.016      24     1
+  08MA002      2139.6 matched               720199275   1.046     149     1
+  08MA006        98.2 matched               720149673   1.028       1     1
+  08MB005     19276.3 matched               720159571   1.035     989     3
+  08MB006      1019.0 matched               720189367   1.004     278     3
+  08MB007       194.6 matched               720171540   1.051       4     1
+  08MC045        93.8 matched               720109909   0.973     865     2
+  08ME023       147.9 matched               720116028   1.011      26     2
+  08ME025       579.3 matched               720137844   1.009      23     3
+  08ME027       312.3 matched               720199369   1.028       8     2
+  08ME028       703.6 matched               720123967   1.062      36     4
+  08MF062        89.7 matched               720151877   1.034      19     1
+  08MF065       712.8 matched               720167707   1.000      52     2
+  08MF068       719.4 matched               720171737   0.998     552     2
+  08MG001       383.3 matched               720175709   0.982      24     1
+  08MG005      2076.2 matched               720207344   1.005      32     1
+  08MG013      7874.5 matched               720163807   0.996      25     1
+  08MG026        94.1 matched               720153801   0.981      18     3
+  08MH006        34.8 matched               720112224   0.958      21     2
+  08MH076        47.9 no eligible reach            NA   1.275      23     3
+  08MH141        48.9 no eligible reach            NA   1.134      24     1
+  08MH147       290.3 matched               720151876   0.998       7     1
+  08MH154        26.1 no eligible reach            NA   1.636      77     1
+  08MH155        71.2 matched               720161845   1.079      17     1
+  08MH166        26.6 no candidate                 NA      NA      NA     0
+  08NA002      6654.6 matched               720215188   1.007      71     1
+  08NA006      1838.9 matched               720179470   1.016      60     3
+  08NA045       885.8 matched               720179575   0.998     197     2
+  08NB005      9679.9 matched               720199290   1.013      53     1
+  08NB012       588.8 matched               720185398   1.023      10     3
+  08NB013       134.3 matched               720135787   1.036      35     3
+  08NB014       428.7 matched               720169511   1.007     572     4
+  08NB015       233.5 matched               720167526   1.025      33     2
+  08NB016        79.5 matched               720135800   1.023      14     3
+  08NB019      1156.5 matched               720177464   1.013      26     2
+  08NC004       304.7 matched               720179318   1.086      14     1
+  08ND012       932.2 matched               720199270   0.986     212     3
+  08ND013      1148.8 matched               720193387   1.028      35     2
+  08ND018       115.2 matched               720125861   1.024     453     1
+  08ND019       116.2 matched               720147691   1.060      43     1
+  08NE001       998.8 matched               720191427   1.012      43     3
+  08NE006       319.0 matched               720159736   1.025      28     3
+  08NE008        94.9 matched               720179532   1.017      10     1
+  08NE039       348.1 matched               720173758   0.990       3     4
+  08NE077       198.6 matched               720147866   0.902      70     3
+  08NE087        74.0 no eligible reach            NA   1.139     106     2
+  08NE110       290.6 matched               720141920   0.973      13     3
+  08NE114        56.7 matched               720130088   0.979      30     5
+  08NE117       111.0 matched               720171632   1.018      48     2
+  08NF001       419.8 matched               720177528   1.011      19     2
+  08NF002      5430.0 matched               720237126   1.002      46     1
+  08NF005        68.7 matched               720133903   1.011      42     3
+  08NF006       668.7 matched               720179550   1.003      42     4
+  08NG012      2395.6 matched               720183616   0.997      40     2
+  08NG046      1476.3 matched               720157823   0.988      50     2
+  08NG053      7206.0 matched               720165728   0.999     114     4
+  08NG065     11420.6 matched               720183614   0.996       4     2
+  08NG076       137.8 matched               720185587   1.020      15     1
+  08NG077       210.9 matched               720171697   1.016      16     1
+  08NG078       315.7 matched               720161837   0.950     227     1
+  08NH005       440.6 matched               720137952   1.016      23     2
+  08NH007      1634.5 matched               720179570   1.006      37     1
+  08NH016        49.5 no eligible reach            NA   1.198       6     1
+  08NH084        79.2 matched               720173739   1.031      20     1
+  08NH115         6.6 no eligible reach            NA 176.619     888     2
+  08NH119      1314.8 matched               720179539   1.016       1     3
+  08NH120       238.3 matched               720139988   0.986      11     3
+  08NH130       583.9 matched               720209357   1.017      31     3
+  08NH131       118.3 matched               720161734   0.907     325     2
+  08NH132        93.9 matched               720157796   1.036       7     2
+  08NH138         7.8 no eligible reach            NA  14.080     973     2
+  08NJ013      3328.8 matched               720181646   0.989      23     1
+  08NJ026        57.1 matched               720128065   0.987      24     2
+  08NJ061        27.3 matched               720070521   0.983      26     1
+  08NJ129         4.8 no eligible reach            NA   3.199      22     1
+  08NJ130         8.5 no eligible reach            NA   1.792       9     1
+  08NJ160       180.5 matched               720157813   0.990      17     1
+  08NJ162         4.7 no eligible reach            NA 9608.223     877     2
+  08NJ168        46.0 no eligible reach            NA   1.142      11     1
+  08NK002      3104.0 matched               720159817   0.987      41     3
+  08NK016      1848.3 matched               720185573   0.992     938     2
+  08NK018       620.8 matched               720171681   0.993      26     3
+  08NK019        80.9 matched               720175656   0.932     748     4
+  08NK020       642.3 matched               720197491   0.965      50     2
+  08NK022       137.9 matched               720124064   0.994      43     1
+  08NK026         6.8 no eligible reach            NA   2.007      55     3
+  08NK027       333.0 matched               720191469   1.038      83     3
+  08NL024      1777.9 matched               720169743   0.998      21     4
+  08NL036       185.8 matched               720157849   0.978      85     5
+  08NL050       395.1 matched               720159829   0.984       6     1
+  08NL071       252.0 matched               720163791   1.003       5     4
+  08NM134        36.3 matched               720112178   0.981      10     3
+  08NM142        62.7 no eligible reach            NA   1.118       3     2
+  08NM171       117.9 matched               720167781   1.005      10     2
+  08NM173        44.5 matched               720120109   0.981      31     3
+  08NM174       107.6 matched               720143872   1.018       3     3
+  08NM240         5.3 no eligible reach            NA   3.494       2     1
+  08NM241         5.3 no eligible reach            NA   3.494      10     1
+  08NN002      2060.8 matched               720183676   0.980     948     4
+  08NN015       230.5 matched               720197485   0.993      19     3
+  08NN019       148.0 matched               720116159   0.973      12     3
+  08NN022      1185.4 matched               720147916   0.990      43     1
+  08NN023       221.8 matched               720159808   1.012      16     1
+  08NN028        30.6 matched               720094359   0.986      20     2
+  08NP003       141.4 matched               720134067   0.976      18     3
+  08NP004        96.1 matched               720140021   0.966       6     1
+  08OA002       482.0 matched               720185178   1.042     278     2
+  08OB002        81.4 matched               720127699   1.083      51     3
+  09AA013       997.0 matched               810281512   0.910      17     1
+  10AC002      6949.5 matched               820297856   0.920     125     1
+  10AC004      1662.8 matched               820313943   0.959       2     3
+  10AC005       873.5 matched               820335495   0.911      17     3
+  10AC006     14553.2 matched               820365008   0.928      69     3
+  10BA001      6629.2 matched               820304588   0.922     110     1
+  10BB002     11271.8 matched               820379847   0.908      93     2
+  10BE004      2541.5 matched               820292505   0.931     494     2
+  10BE007      1190.7 matched               820331446   0.960      49     2
+  10BE008        77.1 matched               820238689   0.959      85     5
+  10BE009       210.3 matched               820266923   0.955       8     1
+  10BE010      6889.3 matched               820323396   0.922     141     1
+  10BE011      1759.0 matched               820307251   0.952     334     2
+  10BE012      3720.4 matched               820322019   0.931     125     1
+  10CB001      2181.2 no eligible reach            NA   0.888     432     2
+  10CC002     22559.8 matched               820363752   0.910      38     1
+  10CD001     20253.3 matched               820343582   0.908      94     2
+  10CD003       274.1 matched               820258902   0.995      73     2
+  10CD004       335.2 matched               820254934   0.915      10     1
+  10CD005       112.4 matched               820226703   0.950      58     1
+
+table: geoglows_xwalk_9dc25d21d7.rds (canonical text md5 76da1cfba7a3017512fb010efa0cbbfd)
