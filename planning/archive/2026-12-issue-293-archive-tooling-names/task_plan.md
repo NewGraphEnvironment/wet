@@ -32,15 +32,15 @@ No plan gate in this pane (the coordinator's plan gate reads this park, after a 
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] In `planning/backlog.md`: tick move 36's row (`done: <this PR's url>`) and the batch's `Carried by move 36` box with the same url (`/gh-pr-merge` step 9c may do both; read the diff to see it did).
-- [ ] File the one follow-up issue for the lines that stay, naming move 36 and placed in no move.
+- [ ] In `planning/backlog.md`: tick move 36's row (`done: <this PR's url>`) and the batch's `Carried by move 36` box with the same url (the merge step may do both; read the diff to see it did).
+- [x] File the one follow-up issue for the lines that stay, naming move 36 and placed in no move. (#301, filed before the pull request)
 
 ## Validation
 
 - [x] Tests pass (none touched; the R package is unchanged)
 - [x] `/code-check` clean (once over the branch)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: the pattern over the READMEs and over the new archive directory returns nothing; the word diff shows only names changed and the number-token script finds no number moved; the counts before and after are in the PR body.
 
