@@ -8,7 +8,7 @@ What we learned: the file's stale numbers were present-tense figures carried ove
 
 | | before | after |
 |---|---|---|
-| prose words (`research_check.sh`) | 16,210 | 13,544 |
+| prose words (the research-file size and section check's count) | 16,210 | 13,544 |
 | issue-headed sections | 16 | 2 |
 | Verified | 2026-11-13 | 2026-12-03 |
 | flags | words, sections | words |

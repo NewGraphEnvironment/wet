@@ -160,6 +160,14 @@ An article says "chinook salmon life history timing window" at its first use in 
 
 **How to apply:** count the restatements in the article's word cap, raising the cap rather than dropping one; a heading or caption that names a window by its stage writes "the chinook salmon life history timing window for spawning".
 
+### An archive README names a check by what it does
+
+A README under `planning/archive/` names a check by what it does ("the research-file size and section check"), never by the internal tool or the private repository that runs it, and a shared convention by its subject ("the writing convention"), never by its file or the repository that holds it.
+
+**Why:** #293, 2026-12-07: this repo is public, `planning/` included; a reader cannot open an internal tool, so its name tells them nothing.
+
+**How to apply:** before the archive commit, read the new README for the names of internal scripts, private repositories and their files, and reword each by what it does, keeping its numbers and its claim.
+
 ## Own estimates first; other groups' products are references
 
 Build our own open estimate, then score other groups' products against it and HYDAT. Do not adopt a product whose model code does not ship in place of our own. The BC Water Tools' modelled estimates are yardsticks, not inputs to publish; the third-party gauge records the Tool serves are station data (#123, wet#144). PCIC's routed flow is published, cited and labelled by source, as each segment's default where it beats the balance at the gauges (#57, 2026-10-11). The open balance stays the independent estimate everything is scored against, and both stay scored at the same gauges (`scripts/pcic_routed_compare.R`). The reason for building our own: without the code we cannot tell whether a product is right, and building our own surfaces inconsistencies and errors on either side (2026-09-26; #5, #11). When you find a disagreement, attribute it: ours, theirs or unresolved. Use NGE's internal snapshot tool for pinned input snapshots, `crate` for shape-shifting source schemas, and `cd` for ERA5-Land variables.
