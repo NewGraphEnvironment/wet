@@ -95,13 +95,13 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 ## Phase 3: Review and PR
 
 - [x] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive` (its README describes each check by what it does, naming no internal repository or script), then `/gh-pr-push`, the PR body carrying `Closes #286` outside any code span (no agreed closures)
+- [x] `/planning-archive` (its README describes each check by what it does, naming no internal repository or script), then `/gh-pr-push`, the PR body carrying `Closes #286` outside any code span (no agreed closures)
 
 ## Validation
 
 - [x] Tests pass (no code changes: none run)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: step 5's coverage check (every frozen issue placed, #286 exempt), step 6's scan (no private reference in the file or the bodies), step 7's tick check on a copy (every open move ticks cleanly) and `lanes` (only the two clashes this report names, each waiting on move 28), and the backlog parser naming the next move after the push.
