@@ -53,3 +53,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-07
+
+- Resumed from the park; main had not moved, so the plan stood. The owner's answers (1a, 2a) recorded from #292's body; members check `FREE #279`.
+- Releases found: fresh v0.8.0 (the carry), link v0.58.0 (`discharge_fill`) and v0.70.0 (`q-wet-fill`).
+- `scripts/discharge_network_join.R` written and run twice on the local fwapg (byte-identical): part 1 PASS on the 2026-10-24 build's annual pick; part 2 PASS on link's minimal build (`cut-min`, 4,987,761 segments), after the upper-end bound was corrected (the FWA's upstream measure overshoots the next segment's start by about a millimetre on 65,945 minimal segments' lines).
+- `research/discharge_publish.md` gained "On a network cut from the FWA (link's minimal network)" under "Postgres"; header extended; CLAUDE.md Scripts line.
+- Filed link#598 (decision 2a).
+- Commits: bbfb99bd (script), and the commit carrying this entry.
+- Next: tests, `/code-check branch`, archive, PR.

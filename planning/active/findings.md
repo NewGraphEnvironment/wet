@@ -52,6 +52,36 @@ knowledge tunes its habitat thresholds on link's minimal network (`cut-min`) and
 
 The first run's bound (segment upstream ≤ next FWA segment's downstream + 1 mm) failed 65,945 minimal segments. Probed (ADMS): each was a whole FWA line (`mdrm = drm`, `murm = urm`), and the FWA line's own `upstream_route_measure` exceeded the next segment's `downstream_route_measure` by 1.0–1.5 mm. The code-check rule "FWA `upstream_route_measure` misses the next segment's start" has both signs. The bound is now the higher of the two, + 1 mm.
 
+## Decision 2 (a): the link issue
+
+Filed NewGraphEnvironment/link#598, "A minimal-network bundle that reads wet's discharge with the main-stem fill" (2026-12-07). Found while drafting it: `default`'s `parameters_habitat_method.csv` puts all 188 of its rows on `cw` and its `rules.yaml` carries no `mad:`, while `default_tuned`'s puts all 246 groups on `mad`; since `.lnk_discharge_fill_applied()` fills only groups whose classification reads discharge, a `default_minimal` child changing only the two keys would fill a group only where a near-river pair reads discharge. The issue leaves the method-table choice to knowledge#348.
+
+## The report
+
+Two runs at bbfb99bd, `WET_MINIMAL_SCHEMA=fresh_default_minimal`, about 3.5 min each, byte-identical (`cmp`); logs `data/logs/292/discharge_network_join_run*.log` (worktree; move into the main checkout before removing it).
+
+## The new subsection, claim by evidence (research/discharge_publish.md, "On a network cut from the FWA")
+
+| claim | evidence |
+|---|---|
+| fresh 0.8.0 carries every column but segment id, measures and geometry from the parent | fresh `R/frs_break.R` (origin/main, v0.60.1) lines 686–692: `cols_split_all <- c(sid, "downstream_route_measure", "upstream_route_measure", "geom")`, `cols_carry <- setdiff(cols_writable, cols_split_all)`; the comment line first at v0.8.0 |
+| link cuts both networks with it | link `R/lnk_pipeline_break.R:130` calls `fresh::frs_break_apply()`; link `research/minimal_network.md` "Parent attributes" corroborates |
+| minimal build: link 0.78.1, `cut-min`, fresh 0.52.0, 4,987,761 segments, 241 groups | report part 2, run log row and "all groups" row |
+| every key an FWA line, own blue line, within the line's measures ± 1 mm | report part 2 check line, totals `key_null`, `key_not_fwa`, `other_blue_line`, `below_start`, `above_end` all 0 |
+| line top = higher of upstream measure and next segment's start; differ by a mm or so either way | findings "Containment" (ADMS probe, 1.0–1.5 mm overshoot); the code-check rule's direction (urm short of next drm) |
+| `cut-min` retired at 0.93.0 for `cut-min-2` | link `inst/extdata/vocabulary.csv` rows 16 and 29 |
+| 4,907,441 FWA lines, 374,598 with no row; 1400 207,972 of 226,087; 1450 72,603; 1350 33,152; 1100 50,282; 1000 2,806 of 3,143,314 | report part 1 edge-type table |
+| minimal: 4,979,466 with a row, 8,295 without | report part 2 |
+| zeros: routed 7,042 of 3,154,131, balance 22,453 of 1,378,712; minimal 31,027 | report part 1 by source; part 2 `pick_zero` |
+| link reads 0 as no value | link `R/lnk_discharge.R` `.lnk_discharge_sources()`: `nullif(q_m3s, 0) AS mad_m3s` |
+| fill since link 0.58.0, edge 1250, only groups reading discharge | link `R/lnk_discharge.R` `.lnk_discharge_fill_applied()` (first at v0.58.0); `default_tuned/config.yaml` comment on edge 1250 |
+| `q-wet-fill` at 0.70.0 with `discharge_source: wet` | vocabulary row 8: spec `discharge_source=wet;discharge_fill=true`, since 0.70.0 |
+| no minimal bundle reads wet with the fill | link `default_minimal/config.yaml` sets neither key; filed link#598 |
+| `discharge.wet_load` names the build, else the table comment | `R/wet_db_load.R` lines 30–38; report part 1 (absent here, comment read) |
+| blended build moves the pick at 10,656 segments | `research/discharge_publish.md` line 33, from `data/checks/wb_refit_changes_20260717.txt` |
+| `wet_db_load(months = 0, pick_only = TRUE)` | `R/wet_db_load.R:67` signature |
+| `wet_segment_monthly()` reads nearly the whole tree for many IDs without a group; warns on a subset load | the section's paragraph above (2026-10-14 timing); `R/wet_segment_monthly.R:200` |
+
 ## Errors Encountered
 
 | Error | Resolution |
