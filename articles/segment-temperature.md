@@ -262,7 +262,7 @@ The software, each cited:
   2025](#ref-base)).
 
 This build ran on `wet` 0.11.0, `cd` 0.6.13 (commit a51e34b) and `gq`
-0.25.1 (commit 771003b); the data were built with `cd` 0.6.13 and `gsdd`
+0.25.2 (commit 02c8494); the data were built with `cd` 0.6.13 and `gsdd`
 0.3.0.9007. To cite `wet`:
 
 Irvine A (2026). *wet: Stream Flow and Water Temperature for the BC

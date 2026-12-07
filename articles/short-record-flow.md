@@ -141,12 +141,12 @@ notes](https://github.com/NewGraphEnvironment/wet/blob/main/research/station_flo
 - `ggplot2` 4.0.5. Wickham H (2016). *ggplot2: Elegant Graphics for Data
   Analysis*. Springer-Verlag New York. ISBN 978-3-319-24277-4.
   <https://ggplot2.tidyverse.org>.
-- `gq` 0.25.1,
+- `gq` 0.25.2,
   [doi:10.5281/zenodo.23524719](https://doi.org/10.5281/zenodo.23524719),
-  commit `771003b`. Irvine A (2026). *gq: One Set of Map Styles for
+  commit `02c8494`. Irvine A (2026). *gq: One Set of Map Styles for
   QGIS, Report Figures and Web Maps*. New Graph Environment
   Ltd. <doi:10.5281/zenodo.23524719>
-  <https://doi.org/10.5281/zenodo.23524719>. Version 0.25.1,
+  <https://doi.org/10.5281/zenodo.23524719>. Version 0.25.2,
   <https://github.com/NewGraphEnvironment/gq>.
 - `sf` 1.1-4,
   [doi:10.1201/9780429459016](https://doi.org/10.1201/9780429459016).
