@@ -5,9 +5,11 @@
 #   WET_PUBLISH=1 Rscript scripts/air_publish.R   # PUBLISH: upload the built tree, then verify it
 #
 # BUILD places every segment of whse_basemapping.fwa_stream_networks_sp on cd's daily ERA5-Land
-# cube by cd's own call at its midpoint (wet:::wet_air_cells()), copies each used cell's days
-# from the cube for every year it holds, conforms every part to its crate schema, checks the
-# tree against the cube and the grid without the code that made it, and writes
+# cube by cd's own call at its midpoint (wet:::wet_air_cells()), taken to degrees by the datum
+# step the catchment tree pins (trait_point_pipeline, scripts/segment_traits_lib.R: left to PROJ,
+# PostGIS applies the US Washington-Oregon HARN grid where its image ships it, #283), copies each
+# used cell's days from the cube for every year it holds, conforms every part to its crate schema,
+# checks the tree against the cube and the grid without the code that made it, and writes
 #   <WET_DATA_ROOT>/publish/air_temperature/fwa/v1/segment_cell/scenario=/forcing=/source=/part-<GROUP>.parquet
 #   <WET_DATA_ROOT>/publish/air_temperature/fwa/v1/cell_daily/scenario=/forcing=/source=/part-<YYYY>.parquet
 #   <WET_DATA_ROOT>/publish/air_temperature/fwa/v1/receipt.json, manifest.json
@@ -23,9 +25,10 @@
 # build's commit. Anonymous reads under air_temperature/* need a bucket-policy change made
 # outside this repo.
 #
-# Needs arrow, duckdb, terra, cd (0.6.13 or later), crate (the release carrying the air schemas),
-# fwapg from WET_PG* with WET_FWAPG_COMMIT naming its build, and for PUBLISH the aws CLI with
-# write access to the bucket.
+# Needs arrow, duckdb, terra, sf, cd (0.6.13 or later), crate (the release carrying the air
+# schemas), fwapg from WET_PG* with WET_FWAPG_COMMIT naming its build, and for PUBLISH the aws CLI
+# with write access to the bucket. Sources scripts/segment_traits_lib.R for the point's datum step,
+# so an edit to that file stales the air tree too (it is in air_code_files).
 
 publish <- identical(Sys.getenv("WET_PUBLISH"), "1")
 message(if (publish) "PUBLISH run" else "BUILD run (no upload)")
@@ -38,6 +41,7 @@ if (!publish) {
 }
 devtools::load_all(quiet = TRUE)
 source("scripts/air_publish_lib.R")
+source("scripts/segment_traits_lib.R")  # trait_point, trait_point_pipeline: the point's datum step
 stopifnot(identical(root, file.path(data_root, "publish", air_id)))
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 git <- function(...) {
@@ -195,21 +199,25 @@ grp <- DBI::dbGetQuery(conn, "SELECT watershed_group_code AS code, watershed_gro
 stopifnot(!anyDuplicated(grp$code))
 
 # ---- the lookup, one watershed group at a time --------------------------------------------------
+q_point <- sprintf("
+    SELECT linear_feature_id::double precision AS linear_feature_id, watershed_group_code,
+           geom IS NULL OR ST_IsEmpty(geom) AS empty,
+           ST_X(ST_TransformPipeline(ST_LineInterpolatePoint(ST_Force2D(geom), 0.5), %s, 4326)) AS lon,
+           ST_Y(ST_TransformPipeline(ST_LineInterpolatePoint(ST_Force2D(geom), 0.5), %s, 4326)) AS lat,
+           ST_Z(ST_LineInterpolatePoint(geom, 0.5)) AS elev
+    FROM whse_basemapping.fwa_stream_networks_sp WHERE watershed_group_code = $1
+    ORDER BY linear_feature_id",
+  DBI::dbQuoteString(conn, trait_point_pipeline), DBI::dbQuoteString(conn, trait_point_pipeline)
+)
 unlink(file.path(root, c("segment_cell", "cell_daily")), recursive = TRUE)
 stopifnot(!dir.exists(file.path(root, "segment_cell")), !dir.exists(file.path(root, "cell_daily")))
 lookup <- vector("list", nrow(grp))
 for (i in seq_len(nrow(grp))) {
   g <- grp$code[i]
-  # midpoint along the line in BC Albers, then to degrees; ordered by the key's index, with no
-  # other sort or aggregate in the database (its temporary space has run out on one before)
-  p <- DBI::dbGetQuery(conn, "
-    SELECT linear_feature_id::double precision AS linear_feature_id, watershed_group_code,
-           geom IS NULL OR ST_IsEmpty(geom) AS empty,
-           ST_X(ST_Transform(ST_LineInterpolatePoint(ST_Force2D(geom), 0.5), 4326)) AS lon,
-           ST_Y(ST_Transform(ST_LineInterpolatePoint(ST_Force2D(geom), 0.5), 4326)) AS lat,
-           ST_Z(ST_LineInterpolatePoint(geom, 0.5)) AS elev
-    FROM whse_basemapping.fwa_stream_networks_sp WHERE watershed_group_code = $1
-    ORDER BY linear_feature_id", params = list(g))
+  # midpoint along the line in BC Albers, then to degrees by the pinned datum step
+  # (trait_point_pipeline); ordered by the key's index, with no other sort or aggregate in the
+  # database (its temporary space has run out on one before)
+  p <- DBI::dbGetQuery(conn, q_point, params = list(g))
   if (!nrow(p)) next
   if (any(p$empty) || anyNA(p[c("lon", "lat")])) stop(g, ": a segment has no geometry")
   # cd's two expected warnings are muffled inside; any other (a cached file of another build) stops
@@ -241,7 +249,28 @@ tree <- DBI::dbGetQuery(conn, "SELECT linear_feature_id::double precision AS id
                                FROM whse_basemapping.fwa_stream_networks_mainflow_tree")$id
 n_tree_table <- length(tree)
 tree_status <- lookup$cell_status[match(tree, lookup$linear_feature_id)]
+
+# the point recomputed with sf from the line, at a seeded sample of segments, by the same pinned
+# step: PostGIS against PROJ through sf on one constant and one geometry
+pt_ids <- withr::with_seed(air_point_seed, lookup$linear_feature_id[sample.int(nrow(lookup), air_point_n)])
+pt_ids <- sort(pt_ids, method = "radix")
+q_geo <- sprintf(
+  "SELECT linear_feature_id::double precision AS linear_feature_id, ST_AsBinary(ST_Force2D(geom)) AS wkb
+   FROM whse_basemapping.fwa_stream_networks_sp WHERE linear_feature_id IN (%s) ORDER BY linear_feature_id",
+  paste(format(pt_ids, scientific = FALSE, trim = TRUE), collapse = ", ")
+)
+geo <- DBI::dbGetQuery(conn, q_geo)
 DBI::dbDisconnect(conn)
+sfc <- sf::st_as_sfc(structure(geo$wkb, class = "WKB"), crs = 3005)
+if (!all(sf::st_geometry_type(sfc) == "LINESTRING")) stop("a sampled segment is not one line")
+mid <- sf::st_transform(sf::st_line_sample(sfc, sample = 0.5), "EPSG:4326", pipeline = trait_point_pipeline)
+mid <- sf::st_coordinates(mid)
+stopifnot(nrow(mid) == length(sfc))
+point_check <- air_check_points(
+  lookup[match(pt_ids, lookup$linear_feature_id), c("linear_feature_id", "point_x", "point_y")],
+  data.frame(linear_feature_id = geo$linear_feature_id, point_x = mid[, "X"], point_y = mid[, "Y"])
+)
+rm(geo, sfc, mid, q_geo)
 
 # ---- the series, one year at a time -------------------------------------------------------------
 used <- sort(unique(lookup$cell_id[!is.na(lookup$cell_id)]))
@@ -316,7 +345,7 @@ wet:::wet_manifest_write(
     provenance = list(cube_url = air_cube_url, cube_manifest_md5 = cube_md5, grid = air_grid,
                       mask = list(day = air_mask_day, file = mask_name,
                                   checksum = mask_entry[["file:checksum"]] %||% NA_character_),
-                      point = "midpoint", years = year_files)
+                      point = trait_point, years = year_files)
   )),
   provenance = list(wet_version = as.character(utils::packageVersion("wet")), wet_commit = wet_commit,
                     fwapg_commit = fwapg_commit, code = "scripts/air_publish.R"),
@@ -345,7 +374,7 @@ rep <- c(
           cnt(n_table), if (nrow(lookup) == n_table) "pass" else "FAIL"),
   sprintf("main-flow tree segments with a lookup row: %s of %s in fwa_stream_networks_mainflow_tree -> %s",
           cnt(sum(!is.na(tree_status))), cnt(n_tree_table), if (!anyNA(tree_status)) "pass" else "FAIL"),
-  sprintf("point: the segment's midpoint along its line; mask day %s (%s, checksum %s)", air_mask_day, mask_name,
+  sprintf("point: %s; mask day %s (%s, checksum %s)", trait_point, air_mask_day, mask_name,
           mask_entry[["file:checksum"]] %||% "none"),
   "",
   "status       all segments   main-flow tree",
@@ -370,6 +399,9 @@ rep <- c(
   "",
   "## Checks (none passes through the code that made the tree)",
   cell_lines,
+  air_check_line(sprintf("segment point recomputed with sf from the line at a seeded %d, within %g degrees",
+                         air_point_n, air_point_tol),
+                 point_check$compared, point_check$differing, point_check$largest),
   air_check_line("cell_daily completeness: every used cell on every day of every year, no other cell",
                  checks$complete[1], checks$complete[2]),
   air_check_line("cell_daily values against the cube read with terra, every year and variable",

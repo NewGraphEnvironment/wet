@@ -56,3 +56,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-07
+- Resumed: nothing moved on origin/main since the park (every plan-file diff empty); the issue holds no answers subsection and the plan no open decisions; members check `FREE #283`
+- Completed: the pinned point SQL, the sf point check (`air_check_points()`, `air_point_n`, `air_point_seed`, `air_point_tol`), `scripts/segment_traits_lib.R` in `air_code_files`, the manifest's and report's point as `trait_point`; `scripts/air_point_compare.R` and its lib; tests (the suite: 4,899 passed, 0 failed, 5 skipped, before rounds 3-4's fixes, which touched only the compare files and two test files, each rerun)
+- Code-check: four rounds (1 clean; 2: one finding; 3: three; 4: two, inside round 2's fix), ended by `review-enumeration-phase1.md`
+- Set aside the built tree under the main checkout's `data/publish/_pre296/` (246 segment_cell parts verify, digest 97d7eeea)
+- Next: Phase 2, the BUILD

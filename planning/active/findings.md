@@ -51,6 +51,15 @@ Relates to #270 and #237.
 - Build time with the cube cached: 1 h 19 min (`research/air_temperature_segments.md`); run logs of the first builds under the main checkout's `data/logs/237/`.
 - Move 33's pull request edits `R/wet_db_load.R`, in `air_code_files`, and merges only after both trees' uploads (`planning/backlog.md`), so it does not meet this rebuild.
 
+## Phase 1, 2026-12-07
+
+- `data-raw/air_example_data.R` and `inst/air/` need nothing: the example tree takes fixture points (`air_fixture_points()`), not the database's, and its manifest's source provenance carries no `point` (the plan review read both; unchanged here).
+- Probe before the BUILD: on 3,000 LFRA segments, the pinned SQL's point against sf's `st_line_sample()` and `st_transform(pipeline = trait_point_pipeline)` from the line's WKB: differing 0, largest 7.8e-14 degrees.
+- `air_check_points()` first counted an NA point as NA rather than as differing (`sum(!(d <= tol))` over NA): the unit test caught it; it is now `sum(is.na(d) | d > tol)`. The catchment build's own `chk_point` has the same expression, but there a missing id is counted apart and `pmax()` of two finite stored and recomputed points is never NA in practice; not touched (its file is in `trait_code_files`).
+- Lints: `scripts/air_publish.R` 11 against origin/main's 11, the same classes; `scripts/air_publish_lib.R` 1 against 1; the new files carry only `object_usage_linter` on names the scripts source (`air_id`), as the build does.
+
+- Code-check, Phase 1: round 1 Clean; round 2 found the compare script would accept the unpinned tree as "after" if run before the rebuild (now held to each manifest's point provenance, and equal digests refused; shown firing on the tree in place before the rebuild, writing nothing); round 3 found the per-group table missed changes with no point moved, a one-sided NA cell unasserted, and the parse test blind to `st_transform (` (all fixed). Round 2 also measured, on the old tree, the sf point check failing 37 of 2,000 (largest 1.88e-5 degrees), so it fires on the unpinned SQL.
+
 ## Errors Encountered
 
 | Error | Resolution |
