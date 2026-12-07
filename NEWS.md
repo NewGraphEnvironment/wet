@@ -2,6 +2,10 @@
 
 * No function changed. The air temperature tree's segment point is now taken to degrees by the datum step the catchment tree pins, so a segment's point, and so its ERA5-Land cell near a cell edge, no longer depends on which PROJ grids the database ships, and both trees make a segment's point the same way (#296, #283).
 
+# wet 0.11.1
+
+* GEOGLOWS v2's retrospective flow can now be scored at the calibration gauges under a registered amendment to the runoff products rule (#267). `scripts/runoff_products_rule.R` gains Amendment 1, which takes the yearly store's 1981–2010 mean as runoff depth over each reach's own drainage area and crosswalks each gauge to one TDX-Hydro reach (within 1 km, drainage area within 10 %). `scripts/geoglows_crosswalk.R` matches 217 of 315 calibration gauges; most of the rest follow a regional offset in drainage area between TDX-Hydro and the FWA. No published value changes; the scoring itself comes in #297.
+
 # wet 0.11.0
 
 * The water balance's zone adjustment is blended across hydrologic zone lines (#263, #44): each zone's adjustment now fades into its neighbour's across a 20 km band centred on the line instead of stopping at it, so the published runoff no longer steps where two zones meet. The median change in adjustment between neighbouring cells across a zone line falls from 148 mm to 6 mm, and the held-out error is within a fraction of a point of the previous fit's (headwater 30.6 % against 30.7 %, nested 17.8 % against 17.6 %). It was refitted on a new province run and accepted under a rule registered before that run (`scripts/wb_refit_accept.R`); the AET, the pooled-zone choice, the donor monthly shares and the daily shape were chosen again by their own rules and came out as before. The segment tables are rebuilt on it, moving the default `pick` at 10,656 of 4.5 million segments, most of them to routed PCIC (#266).
