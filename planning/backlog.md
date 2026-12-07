@@ -158,7 +158,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | open | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
-| - [ ] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | open | L | 12, 28 | opus |
+| - [x] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/298 | L | 12, 28 | opus |
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
 | - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
 | - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
@@ -692,7 +692,7 @@ bundle and site reports rebuilt on the new build or left on the old one; the upl
 
 ### 33. GEOGLOWS at the gauges, the terra wording, and the prior-art file re-read
 
-- [ ] Carried by move 29, #267
+- [x] Carried by move 29, #267 (merged in https://github.com/NewGraphEnvironment/wet/pull/298)
 
 #244 scores GEOGLOWS v2's uncorrected retrospective flow at the calibration gauges through a crosswalk to TDX-Hydro reaches,
 under the rule `scripts/runoff_products_rule.R` registers, with its rows in the disagreement log. #258 rewords three places
