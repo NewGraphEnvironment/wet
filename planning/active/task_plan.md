@@ -27,7 +27,7 @@ No plan gate in this pane (the coordinator's plan gate reads this park, after a 
 - [x] Read each changed README line once more as a stranger would, for a reference left with nothing to point at (the issue 145 README's lines 3 and 18 together are the case that was found).
 - [x] Add the entry to `CLAUDE.md`'s "Working Conventions" in that section's form; `git diff --stat CLAUDE.md` shows insertions only and `git diff --word-diff CLAUDE.md` one block.
 - [x] Before every commit after the parked baseline, a case-insensitive search of `planning/active` for each private name as a bare substring (no word boundary; the list is kept outside the repo) returns nothing, so the plan's own files add no name.
-- [ ] `/code-check` once over the diff.
+- [x] `/code-check` once over the diff.
 - [ ] `/planning-archive`, then the same bare-substring search over the new `planning/archive/2026-12-issue-293-*` directory: it returns nothing (the archive step moves the plan's files in, and writes a README the rule covers too). Then `/gh-pr-push`, the PR body carrying `Closes #293` and `Closes #282`, outside any code span, the before and after counts, and what stays.
 
 ## Owed at the end (reported, done after merge)
@@ -37,9 +37,9 @@ No plan gate in this pane (the coordinator's plan gate reads this park, after a 
 
 ## Validation
 
-- [ ] Tests pass (none touched; the R package is unchanged)
-- [ ] `/code-check` clean (once over the branch)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (none touched; the R package is unchanged)
+- [x] `/code-check` clean (once over the branch)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the pattern over the READMEs and over the new archive directory returns nothing; the word diff shows only names changed and the number-token script finds no number moved; the counts before and after are in the PR body.
