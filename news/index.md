@@ -1,5 +1,19 @@
 # Changelog
 
+## wet 0.11.1
+
+- GEOGLOWS v2’s retrospective flow can now be scored at the calibration
+  gauges under a registered amendment to the runoff products rule
+  ([\#267](https://github.com/NewGraphEnvironment/wet/issues/267)).
+  `scripts/runoff_products_rule.R` gains Amendment 1, which takes the
+  yearly store’s 1981–2010 mean as runoff depth over each reach’s own
+  drainage area and crosswalks each gauge to one TDX-Hydro reach (within
+  1 km, drainage area within 10 %). `scripts/geoglows_crosswalk.R`
+  matches 217 of 315 calibration gauges; most of the rest follow a
+  regional offset in drainage area between TDX-Hydro and the FWA. No
+  published value changes; the scoring itself comes in
+  [\#297](https://github.com/NewGraphEnvironment/wet/issues/297).
+
 ## wet 0.11.0
 
 - The water balance’s zone adjustment is blended across hydrologic zone
