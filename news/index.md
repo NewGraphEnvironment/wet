@@ -1,5 +1,17 @@
 # Changelog
 
+## wet 0.11.2
+
+- No change to the package’s functions. `research/discharge_publish.md`
+  gains a subsection on reading wet’s mean annual discharge on link’s
+  minimal network: the annual pick joins onto it by `linear_feature_id`,
+  exactly, because link keeps each segment’s key on the pieces it breaks
+  streams into. `scripts/discharge_network_join.R` checks the join, with
+  coverage by edge type and per watershed group, in
+  `data/checks/discharge_network_join_20260717.txt`
+  ([\#292](https://github.com/NewGraphEnvironment/wet/issues/292)).
+- The README’s ecosystem table lists peek.
+
 ## wet 0.11.1
 
 - GEOGLOWS v2’s retrospective flow can now be scored at the calibration
