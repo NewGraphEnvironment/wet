@@ -1,4 +1,4 @@
-# #110: the three articles brought to soul's writing convention
+# #110: the three articles brought to the writing convention
 
 ## Outcome
 

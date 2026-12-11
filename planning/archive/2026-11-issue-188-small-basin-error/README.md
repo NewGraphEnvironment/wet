@@ -31,7 +31,7 @@ The code review's lesson: a cache named only for its release, read by a second s
   - Over the 25 zone classes with 5 or more of our gauges, the median zone R² is 90 % for WALLY (in-sample) and 60 % for the held-out balance; routed PCIC's is 74 % over 23 classes.
   - The median ratio of our RMSE to WALLY's STEYX is 2.16 for the balance and 1.82 for routed PCIC.
   - Province-wide: the balance's R² is 87 % (RMSE 12.5 l/s/km²) and routed PCIC's 90 % (11.2), against WALLY's in-sample XGBoost 96 % (STEYX 5.9).
-- **Consolidation:** soul's `research_check.sh` read 1,727 prose words and 3 issue-headed sections (FLAG) before, and 1,782 words with 0 sections (OK) after. Before the #176 revision added its statements, the file's claim-number multiset was identical, with issue numbers and shas stripped.
+- **Consolidation:** the research-file size and section check read 1,727 prose words and 3 issue-headed sections (FLAG) before, and 1,782 words with 0 sections (OK) after. Before the #176 revision added its statements, the file's claim-number multiset was identical, with issue numbers and shas stripped.
 - **Wrong turns kept:**
   - A first number guard counted issue tags as claim numbers.
   - A first guard-probe extracted only a helper's body, so it "passed" every mutation until the extraction was fixed.

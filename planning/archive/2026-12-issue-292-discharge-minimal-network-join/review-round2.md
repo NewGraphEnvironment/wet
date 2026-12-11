@@ -1,0 +1,28 @@
+## Checklist read
+
+- code-check-python.md: in full.
+- code-check-r.md: read "Postgres row order is never fixed unless the query fixes it, ...", "An `information_schema` lookup by the literal table name misses what Postgres resolves", "A database driver's value is not a base R type — and it fails twice", "`$` on a list partial-matches, ...", "`on.exit()` at a script's top level never fires", "`sprintf("%g", x)` writes `Inf` and `NA` into SQL as bare words, ...", "A value compared as `::text` in SQL has PostgreSQL's spelling, not R's", "A range total taken as the difference of two large running totals loses the small ranges"; 128 headings not read.
+- code-check-shell.md: no heading names a tool or shape this diff uses (no shell in the diff); 77 not read.
+- code-check-spatial.md: read "FWA `upstream_route_measure` misses the next segment's start", "FWA main flow is not edge type 1000 alone", "FWA lookup area follows watershed codes, so side channels get the river's", "A relation between FWA watershed codes is not a place", "A Freshwater Atlas main stem's downstream end lies on the receiving river's centreline, not at the confluence"; 96 not read.
+- code-check.md: the prose of all 14 H3s under `## Mechanisms` (table rows and evidence blocks skipped); of the stand-alone rules, "An assertion that matches an interpolated value cannot see the claim around it" and "Documentation Staleness" by their index lines; 23 others not read.
+
+index, diff and changed files read from file.
+
+## PASS lines against the claims
+
+| PASS line | computed from | claimed by | covered? |
+|---|---|---|---|
+| `check: 4,532,843 rows, unique on linear_feature_id: PASS` | `count(*)` and `count(distinct linear_feature_id)` over `scenario = 'historical' and month = 0 and pick`, both equal to the literal 4,532,843, else `stop()` (a NULL key makes the two counts differ, so it stops) | CLAUDE.md "part 1 refuses unless the pick is 4,532,843 rows unique on the key" | yes |
+| `check: every segment carries a key that is an FWA line, on its blue line, within its measures: PASS` | `bad = key_null + key_not_fwa + other_blue_line + below_start + above_end`, each a per-segment indicator that cannot be NULL (`is distinct from`, `coalesce(..., false) is false`), over `<schema>.streams` left-joined to `fwa_stream_networks_sp`; upper bound `greatest(urm, next drm on blue line) + 1 mm`; `stop()` on an empty table | research "Every segment's key is an FWA line, on the segment's own blue line. Every segment starts no lower than ... and ends no higher than the line's top, within 1 mm"; CLAUDE.md "coverage and containment per watershed group" | yes, for link 0.78.1's `cut-min` build named in the prose |
+
+Both PASS lines cover what they are cited for. The two findings are elsewhere in the prose.
+
+## Findings
+
+- **[severity: fragile]** research/discharge_publish.md:166 (the 136,746-seams sentence): "there the next segment starts 35.65 m above the line's top" contradicts the definition two sentences earlier, where the line's top is the higher of its upstream measure and the next segment's downstream measure. At that seam the top *is* the next segment's start, so the next segment starts at the top, not 35.65 m above it. The report says what was measured: "next start above the line's upstream measure: 1,560,423 (largest 35.6501 m)". The sentence should say "35.65 m above the line's upstream measure". As written it describes a seam the bound would fail on, which is the opposite of what the measurement shows (there the bound is 35.65 m looser).
+  - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies"
+
+- **[severity: fragile]** research/discharge_publish.md:164 and 170 (the italic verified line, and "**Zeros.** In that build, 7,042 of the 3,154,131 routed rows ..."): the build measured is the 2026-10-24 build (wet b4bbc50). This file's own "What is published now" section names the live build as a0318b7 (2026-11-15, routed from fwapg 5d50cc1). Three paragraphs above, the section quotes the live split as 3,213,337 routed and 1,319,506 balance; the new paragraph quotes 3,154,131 and 1,378,712 for "that build". Nothing in the new subsection says the build measured is not the live one. Then "Which build a reader took" contrasts only "the live build" with the blended build, and warns about thresholds tuned on the live build. So a reader is led to take the zero counts (7,042 routed, 22,453 balance, and 31,027 minimal segments) as the live build's, and those are exactly the values a floor would be tuned on. The live build's routed rows come from a different fwapg run (fwapg#24's rebuild), so its zeros need not match. Reading whichever build is loaded is accepted. What is missing is one clause saying the build measured is older than the live a0318b7, or that its zero counts are that build's alone.
+  - **Rule:** code-check.md "One fact derived twice"
+
+No code defect found in `scripts/discharge_network_join.R`: every query is ordered on a group key or returns at most one row, round 1's NULL and empty-table fixes hold (no indicator in `bad` can be NULL, so `if (bad == 0)` cannot error), integer64 is coerced in `q()`, and the schema name is validated before it is interpolated. Peer claims checked at origin/main: link `R/lnk_pipeline_break.R` passes `segment_id = "id_segment"`; `R/lnk_discharge.R` uses `nullif(q_m3s, 0)` on wet's relation; `.lnk_discharge_fill_applied()` exists; NEWS puts the fill at 0.58.0, `q-wet-fill` at 0.70.0 and `cut-min-2` at 0.93.0; link#598's title matches. fresh f289f083 first appears in tag v0.3.1, and `frs_break_apply()` there carries every column but the split columns, with default `segment_id = "linear_feature_id"`.

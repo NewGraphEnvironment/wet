@@ -164,8 +164,8 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
 | - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32, 34, 35, 36, 37, 38, 40 | opus |
 | - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | **waiting** on the upload of move 28's publish BUILD, the owner's | D | 28, 36 | fable then opus |
-| - [ ] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | open | D | 28 | opus |
-| - [ ] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | open | P | — | sonnet |
+| - [x] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/304 | D | 28 | opus |
+| - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
 | - [ ] 37 | #294 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36 | opus |
 | - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37 | opus |
 | - [ ] 39 | #296 | 41: the air tree's segment point (1 issue) | open | Q | — | opus |
@@ -868,7 +868,7 @@ before the air tree's upload with a BUILD rerun, or after it with a republish.
 
 ### 42. Mean annual discharge on link's minimal network
 
-- [ ] Carried by move 35, #292
+- [x] Carried by move 35, #292 (merged in https://github.com/NewGraphEnvironment/wet/pull/304)
 
 #279 makes wet's mean annual discharge readable on link's minimal network, the network knowledge tunes its habitat
 thresholds on, so the thresholds are tuned on the discharge link classifies on. The minimal network is the full network with
@@ -886,7 +886,7 @@ fill link applies, kept in link or described here.
 
 ### 43. Archived planning text that names internal tooling
 
-- [ ] Carried by move 36, #293
+- [x] Carried by move 36, #293 (merged in https://github.com/NewGraphEnvironment/wet/pull/303)
 
 #282 rewords the lines in archived planning files that name an internal checker or the repository holding it, describing
 each check by what it does ("the research-file staleness check"), and keeps new archive READMEs to that wording. No rerun
