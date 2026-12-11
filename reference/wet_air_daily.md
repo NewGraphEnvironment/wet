@@ -80,7 +80,7 @@ which takes this as `air`.
 cat <- wet_catalog(system.file("air", "manifest.json", package = "wet"))
 a <- wet_air_daily(c(1, 2, 4), "2002-07-01", "2002-07-03", groups = "AAAA", catalog = cat)
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/RtmpmgXfkj/duckdb
+#> ℹ /tmp/RtmpBy7zmQ/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
