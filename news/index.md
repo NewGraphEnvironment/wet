@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.11.3
 
 - No function changed. The air temperature tree’s segment point is now
   taken to degrees by the datum step the catchment tree pins, so a
