@@ -68,14 +68,14 @@ Public repo: the file, the umbrella bodies and the research issue's body are sca
 
 ## Phase 3: Review and the pull request
 
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive` (its README names each check by what it does, as move 36's `CLAUDE.md` rule asks once merged), then `/gh-pr-push`, the PR body carrying `Closes #305` outside any code span, and `Closes #301` too if the owner closed it
 
 ## Validation
 
-- [ ] Tests pass (no code changes; none run)
-- [ ] `/code-check` clean (once over the branch)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no code changes; none run)
+- [x] `/code-check` clean (once over the branch)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Verification: the coverage check reads every frozen issue placed; the tick check ticks every open move cleanly on a copy; `lanes` prints only the clashes named above; the model check reads every row in the rubric; the public scan reads the file, both umbrella bodies and the research issue's body clean.
