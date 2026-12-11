@@ -1,0 +1,8 @@
+# Code-check enumeration, the branch (#296), 2026-12-07
+
+Two sets, both taken by construction, end the loop (round 4 found a defect inside round 2's fix, so a quiet round could not):
+
+1. **Every refusal the code adds** (19 rows): `review-enumeration-phase1.md`, each run on the input it must refuse and on one it must pass. No file under `scripts/`, `R/` or `inst/` changed after it (rounds 5 and 6 changed prose, one test comment, and NEWS; the merge of origin/main brought no air build file: `git diff --name-only ee38c4e1 origin/main -- <air_code_files>` is empty).
+2. **Every sentence the branch wrote or changed** in `research/air_temperature_segments.md`, `research/catchment_traits_segments.md`, `CLAUDE.md`'s air and catchment paragraphs, `NEWS.md`'s development entry and the test comment (32 rows): `review-round6.md`, "## Claims", each against the three reports, the code or git. Round 5 had found two of them short (a sample's maximum carried as the population's; a built property stated as measured); round 6 found three rows writing a rounded-down maximum as a bound. After round 6's fix (4ae018ea) those three read "the largest … is 2.48e-5 degrees (2.27 m)" and "within 1e-7 degrees, the largest difference 8.5e-14", each the report's value at three figures, stated as a value and not a bound; the other 29 rows were supported as written. Every other copy of a changed fact was grepped (`2.3e-5`, `49.46`, `97d7eeea`, `314`, `b2de756e`): what remains is the issue's own quoted text in `planning/`, the backlog's move text, the planted test value, and the constant's comment in `scripts/segment_traits_lib.R`, frozen by decision until the catchment upload and listed in #302.
+
+Nothing in either set sits short of its source: the loop ends at six rounds.
