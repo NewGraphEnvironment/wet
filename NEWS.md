@@ -2,6 +2,11 @@
 
 * No function changed. The air temperature tree's segment point is now taken to degrees by the datum step the catchment tree pins, so a segment's point, and so its ERA5-Land cell near a cell edge, no longer depends on which PROJ grids the database ships, and both trees make a segment's point the same way (#296, #283).
 
+# wet 0.11.2
+
+* No change to the package's functions. `research/discharge_publish.md` gains a subsection on reading wet's mean annual discharge on link's minimal network: the annual pick joins onto it by `linear_feature_id`, exactly, because link keeps each segment's key on the pieces it breaks streams into. `scripts/discharge_network_join.R` checks the join, with coverage by edge type and per watershed group, in `data/checks/discharge_network_join_20260717.txt` (#292).
+* The README's ecosystem table lists peek.
+
 # wet 0.11.1
 
 * GEOGLOWS v2's retrospective flow can now be scored at the calibration gauges under a registered amendment to the runoff products rule (#267). `scripts/runoff_products_rule.R` gains Amendment 1, which takes the yearly store's 1981–2010 mean as runoff depth over each reach's own drainage area and crosswalks each gauge to one TDX-Hydro reach (within 1 km, drainage area within 10 %). `scripts/geoglows_crosswalk.R` matches 217 of 315 calibration gauges; most of the rest follow a regional offset in drainage area between TDX-Hydro and the FWA. No published value changes; the scoring itself comes in #297.

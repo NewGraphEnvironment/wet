@@ -4,7 +4,7 @@ wet reads PCIC's routed monthly flow from fwapg's `pcic.discharge_monthly`, filt
 
 Review found something the issue had not expected. The live parts' routed month 0, the mean of twelve months, took its last bits from the order the old table's rows were stored in. No read of the new table can reproduce those bits. The user decided: sum the months in month order (in `segment_output.R` and in `wet_segment_monthly(from = "fwapg")`), upload nothing, and let #103 republish. The vignette data guard needs every part identical to the live build, so the bundles stand as built against acb820f until then.
 
-The same class stands in wet#76 and in link (link#356, filed here). No soul convention covers it yet.
+The same class stands in wet#76 and in link (link#356, filed here). No shared convention covers it yet.
 
 ## Measurement
 

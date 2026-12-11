@@ -1,6 +1,6 @@
 ## Outcome
 
-The README was rewritten to soul's readme convention, at the user's steer: "plain language. temp discharge. not too much detail. big picture". It opens with modelled monthly flow on almost every BC stream, published openly, and flow and water temperature at stations in the seasons that matter to fish. A province map of where each river's default flow comes from is drawn by `data-raw/readme_figure.R` from the bundled article data. The example reads one Bulkley segment's published flow without credentials. Learn more lists all three articles and the water-temperature functions.
+The README was rewritten to the README convention, at the user's steer: "plain language. temp discharge. not too much detail. big picture". It opens with modelled monthly flow on almost every BC stream, published openly, and flow and water temperature at stations in the seasons that matter to fish. A province map of where each river's default flow comes from is drawn by `data-raw/readme_figure.R` from the bundled article data. The example reads one Bulkley segment's published flow without credentials. Learn more lists all three articles and the water-temperature functions.
 
 The issue's link item had moved by the time the work started. link#331 merged on 2026-10-16, so link can read wet's published discharge. The README now says so, and no longer names `lnk_discharge()`, which is internal to link.
 
