@@ -18,7 +18,7 @@ Start it with `/planning-init <this issue> park review`.
 - Open issues and pull requests across the organisation on the trees' points, the catchment upload and the archive's wording: none outside this repository.
 - Move 35's pull request (PR #304) also edits `CLAUDE.md`, a new script and its check report and adds its archive; move 39's branch adds a point comparison script, lib and test, and its plan's last phase edits `CLAUDE.md` and `research/catchment_traits_segments.md` and archives. Neither batch's Touches line named them; this pass adds them (as the 2026-12-04 pass did for move 33), so the moves not yet started that edit them wait on 35 and 39.
 - Lanes on the draft after that: every clash is ordered by a wait except the three pairs among moves 35, 36 and 39, all in flight, whichever merges second taking `main` in; `UNKNOWN` none.
-- The public scan (`public_leak_scan`) reads the draft clean; a report path with a year in it was read as a project name, so batch 48 names its report in words.
+- The public-text scan reads the draft clean; a report path with a year in it was read as a project name, so batch 48 names its report in words.
 - #244, #258 and #265 are members of ticked batch 33 still open; batch 46's prose places them (move 40 closes them).
 
 ## Frozen set

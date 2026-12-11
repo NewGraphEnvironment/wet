@@ -8,7 +8,7 @@ Sweep: 2 moves, 2 batches, 0 closures, 52/52 placed
 
 ## Decided at the gate
 
-- No plan gate in this pane: a coordinator dispatched this park, so the owner reads this report at the coordinator's plan gate, whose yes is the go. Explored and drafted 2026-12-07; the Plan review ran the same day (`review-plan.md`) and its corrections are folded in.
+- No plan gate in this pane: the park was dispatched, so the owner reads this report at the plan gate, whose yes is the go. Explored and drafted 2026-12-07; the Plan review ran the same day (`review-plan.md`) and its corrections are folded in.
 - Mechanism (decided here): move 41 shares lane P with move 36 (the archive) and move 42 lane Q with move 39 (the shared point), since each waits on that move. Model `sonnet` for both (the rubric's well-specified doc and small script work).
 - Mechanism: batches 41 and 42 gain the files their moves' work in flight edits (move 39's branch and its plan's last phase; move 35's pull request, PR #304), as the 2026-12-04 pass did for move 33. The moves not yet started that edit those files wait on moves 35 and 39; the three pairs among moves 35, 36 and 39, all in flight, stay unordered, whichever merges second taking `main` in.
 - Mechanism: the build reproduces the draft from `findings.md`'s `## Draft of the pass`, which holds every line this pass adds or replaces in `planning/backlog.md` (49 lines, checked line by line), since the draft written during exploration sits under one checkout's git directory.
@@ -58,7 +58,7 @@ Public repo: the file, the umbrella bodies and the research issue's body are sca
 - [x] Read the owner's answers (the issue body's `### Answered at the plan gate`) and record them under "Decided at the gate"
 - [x] `/backlog-sweep` step 5: re-list against the frozen set and apply each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as a fact; then write into `planning/backlog.md` every block of `findings.md`'s `## Draft of the pass` where its heading says; the coverage check with `SWEEP_ISSUE=305`
 - [x] If the owner closes #301 (not closed: placed as move 41, the owner, 2026-12-11): drop move 41 and batch 47, renumber move 42 to 41 and batch 48 to 47 (row, Order row, section, carry line, umbrella body), take 41 out of its `waits on` and its body, list #301 under `## Closed and transferred` with the owner's words, and say in the `**Verified:**` paragraph that it was closed
-- [x] `/backlog-sweep` step 6: draft each umbrella body under the git directory after the go stamp, `UMBRELLAS` set to their count; draft the research issue's body there too under another name (not `umbrella_*.md`) and run `public_leak_scan` on it beside the scan of the file and the umbrella drafts
+- [x] `/backlog-sweep` step 6: draft each umbrella body under the git directory after the go stamp, `UMBRELLAS` set to their count; draft the research issue's body there too under another name (not `umbrella_*.md`) and run the public-text scan on it beside the scan of the file and the umbrella drafts
 
 ## Phase 2: File, tick-check and lanes
 
