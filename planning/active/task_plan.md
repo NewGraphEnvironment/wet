@@ -13,11 +13,14 @@ Sweep: 2 moves, 2 batches, 0 closures, 52/52 placed
 - Mechanism: batches 41 and 42 gain the files their moves' work in flight edits (move 39's branch and its plan's last phase; move 35's pull request, PR #304), as the 2026-12-04 pass did for move 33. The moves not yet started that edit those files wait on moves 35 and 39; the three pairs among moves 35, 36 and 39, all in flight, stay unordered, whichever merges second taking `main` in.
 - Mechanism: the build reproduces the draft from `findings.md`'s `## Draft of the pass`, which holds every line this pass adds or replaces in `planning/backlog.md` (49 lines, checked line by line), since the draft written during exploration sits under one checkout's git directory.
 
+- Answered at the plan gate, 2026-12-11 (the owner, issue body): 1, #301 placed as move 41; 2, the consolidate and re-verify issue for `research/station_water_temperature.md` filed.
+- Corrected at the resume, 2026-12-11: moves 35 and 36 merged after the park (PRs #304 and #303), closing #279, #282, #292 and #293, and move 39 opened PR #306. So the four closures go to `## Closed and transferred` as closed since the report; batch 42's Touches stays as it is (its move is done, so it orders nothing) and no row gains 35 in `waits on`; move 42 drops 36 (its only tie to 36 was `CLAUDE.md`), move 41 keeps it (split from it); batch 41's added files are named from PR #306; the `**Verified:**` paragraph says what moved between the report and the go.
+
 ## The report
 
 ### Proposed closures
 
-None. Neither issue read is done or superseded; #301's own "to decide first" line is a question for the owner, under Open decisions below.
+None. Neither issue read is done or superseded; #301's own "to decide first" line was put to the owner, who placed it (above).
 
 ### The moves and their batches
 
@@ -49,23 +52,18 @@ The frozen set holds 52 open issues: 12 move umbrellas, 20 batch members (#301 a
 
 Public repo: the file, the umbrella bodies and the research issue's body are scanned before writing (all three read clean in exploration).
 
-## Open decisions
-
-1. #301 came out of move 36's plan gate, so it closes only on the owner's word. Placed as move 41 (recommended: its gate asks whether to reword at all, against the archive as move 36 leaves it), or closed now with the owner's words, since move 36's gate kept the pass to the eight READMEs and git keeps the old wording either way.
-2. File the consolidate and re-verify issue for `research/station_water_temperature.md` (recommended: its first four sections date from 2026-10-06, before the ordered read and the logger series changed the reader), or leave it with the six words-only files.
-
 ## Phase 1: Write the pass (on the go)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the git directory's `backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
-- [ ] Read the owner's answers (the issue body's `### Answered at the plan gate`) and record them under "Decided at the gate"
-- [ ] `/backlog-sweep` step 5: re-list against the frozen set and apply each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as a fact; then write into `planning/backlog.md` every block of `findings.md`'s `## Draft of the pass` where its heading says; the coverage check with `SWEEP_ISSUE=305`
-- [ ] If the owner closes #301: drop move 41 and batch 47, renumber move 42 to 41 and batch 48 to 47 (row, Order row, section, carry line, umbrella body), take 41 out of its `waits on` and its body, list #301 under `## Closed and transferred` with the owner's words, and say in the `**Verified:**` paragraph that it was closed
-- [ ] `/backlog-sweep` step 6: draft each umbrella body under the git directory after the go stamp, `UMBRELLAS` set to their count; draft the research issue's body there too under another name (not `umbrella_*.md`) and run `public_leak_scan` on it beside the scan of the file and the umbrella drafts
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the git directory's `backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
+- [x] Read the owner's answers (the issue body's `### Answered at the plan gate`) and record them under "Decided at the gate"
+- [x] `/backlog-sweep` step 5: re-list against the frozen set and apply each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as a fact; then write into `planning/backlog.md` every block of `findings.md`'s `## Draft of the pass` where its heading says; the coverage check with `SWEEP_ISSUE=305`
+- [x] If the owner closes #301 (not closed: placed as move 41, the owner, 2026-12-11): drop move 41 and batch 47, renumber move 42 to 41 and batch 48 to 47 (row, Order row, section, carry line, umbrella body), take 41 out of its `waits on` and its body, list #301 under `## Closed and transferred` with the owner's words, and say in the `**Verified:**` paragraph that it was closed
+- [x] `/backlog-sweep` step 6: draft each umbrella body under the git directory after the go stamp, `UMBRELLAS` set to their count; draft the research issue's body there too under another name (not `umbrella_*.md`) and run `public_leak_scan` on it beside the scan of the file and the umbrella drafts
 
 ## Phase 2: File, tick-check and lanes
 
-- [ ] Step 7: file the umbrellas through `--body-file` and, if the go keeps it, the research issue; write the umbrella numbers in place of `#9001` and `#9002` (Moves rows, Order rows, carry lines), and the research issue's number, or "not filed (the owner, <date>)", in the `**Verified:**` paragraph; the tick check on a copy; `lanes` on the file (it must print the waits above and no clash but the three in-flight pairs and those already there); the model check. If #301 was closed, comment the owner's reason on it.
-- [ ] Step 8 on this branch, never the default branch: `prwaits`/`unwait` for any row whose PR merged while the pass was open; commit "Backlog pass: 2 moves, 2 batches, 0 closures" (or the counts the go left); push the branch
+- [x] Step 7: file the umbrellas through `--body-file` and, if the go keeps it, the research issue; write the umbrella numbers in place of `#9001` and `#9002` (Moves rows, Order rows, carry lines), and the research issue's number, or "not filed (the owner, <date>)", in the `**Verified:**` paragraph; the tick check on a copy; `lanes` on the file (it must print the waits above and no clash but the three in-flight pairs and those already there); the model check. If #301 was closed, comment the owner's reason on it.
+- [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait` for any row whose PR merged while the pass was open; commit "Backlog pass: 2 moves, 2 batches, 0 closures" (or the counts the go left); push the branch
 
 ## Phase 3: Review and the pull request
 

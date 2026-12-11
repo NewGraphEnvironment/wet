@@ -53,3 +53,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phases 1 and 2, 2026-12-11
+
+- Completed: resumed from the park; merged origin/main (moves 35 and 36 merged meanwhile, PRs #304 and #303); the owner's answers read from #305's body (1: #301 placed as move 41; 2: the research issue filed); step 5's re-list: 48 open against 52 frozen, GO-CLOSED #279, #282, #292, #293 (written to `## Closed and transferred`), no GO-NEW, no GO-MERGED; the draft corrected for the merges (no row waits on 35; move 42 drops 36; batch 41's added files from PR #306); coverage check: all 52 frozen placed; lanes: every clash among moves 33 to 42 ordered by a wait, the older moves' five clashes as on main; scan of the file, both umbrella bodies and the research body clean; filed #307 (move 41), #308 (move 42) and #309 (the research issue); tick check clean on a copy; model check clean; no PR waits to open
+- Commits: the backlog pass commit below
+- Next: /code-check branch, /planning-archive, /gh-pr-push
