@@ -168,7 +168,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
 | - [ ] 37 | #294 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36 | opus |
 | - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37 | opus |
-| - [ ] 39 | #296 | 41: the air tree's segment point (1 issue) | open | Q | — | opus |
+| - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
 | - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38 | opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
@@ -850,7 +850,7 @@ upload is the owner's, and the move waits on it.
 
 ### 41. The air tree's segment point, pinned as the catchment tree's
 
-- [ ] Carried by move 39, #296
+- [x] Carried by move 39, #296 (merged in https://github.com/NewGraphEnvironment/wet/pull/306)
 
 #283 makes each air tree segment's point (the midpoint that picks its ERA5-Land cell) with the datum step pinned, as move
 32's catchment tree does, through one constant both trees read, so one segment has one point on any database whatever grids
