@@ -1,5 +1,15 @@
 # Changelog
 
+## wet (development version)
+
+- No function changed. The air temperature tree’s segment point is now
+  taken to degrees by the datum step the catchment tree pins, so a
+  segment’s point, and so its ERA5-Land cell near a cell edge, no longer
+  depends on which PROJ grids the database ships, and both trees make a
+  segment’s point the same way
+  ([\#296](https://github.com/NewGraphEnvironment/wet/issues/296),
+  [\#283](https://github.com/NewGraphEnvironment/wet/issues/283)).
+
 ## wet 0.11.2
 
 - No change to the package’s functions. `research/discharge_publish.md`

@@ -41,6 +41,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<ul><li>No function changed. The air temperature tree’s segment point is now taken to degrees by the datum step the catchment tree pins, so a segment’s point, and so its ERA5-Land cell near a cell edge, no longer depends on which PROJ grids the database ships, and both trees make a segment’s point the same way (<a href="https://github.com/NewGraphEnvironment/wet/issues/296" class="external-link">#296</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/283" class="external-link">#283</a>).</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.11.2" id="wet-0112">wet 0.11.2<a class="anchor" aria-label="anchor" href="#wet-0112"></a></h2>
 <ul><li>No change to the package’s functions. <code>research/discharge_publish.md</code> gains a subsection on reading wet’s mean annual discharge on link’s minimal network: the annual pick joins onto it by <code>linear_feature_id</code>, exactly, because link keeps each segment’s key on the pieces it breaks streams into. <code>scripts/discharge_network_join.R</code> checks the join, with coverage by edge type and per watershed group, in <code>data/checks/discharge_network_join_20260717.txt</code> (<a href="https://github.com/NewGraphEnvironment/wet/issues/292" class="external-link">#292</a>).</li>
 <li>The README’s ecosystem table lists peek.</li>

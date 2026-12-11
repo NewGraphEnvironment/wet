@@ -67,7 +67,7 @@ finite) and `"own"`.
 # a tiny made-up tree laid out as the published one, in a temporary directory
 cat <- wet_catalog(wet:::wet_traits_example())
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/Rtmpj8ibIH/duckdb
+#> ℹ /tmp/RtmpE6CiBn/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
@@ -75,7 +75,7 @@ cat <- wet_catalog(wet:::wet_traits_example())
 #> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 #> ℹ See ?duckdb_storage for details and alternatives.
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/Rtmpj8ibIH/duckdb
+#> ℹ /tmp/RtmpE6CiBn/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
@@ -84,7 +84,7 @@ cat <- wet_catalog(wet:::wet_traits_example())
 #> ℹ See ?duckdb_storage for details and alternatives.
 wet_segment_traits(c(3, 1, 99), groups = c("AAAA", "BBBB"), catalog = cat)
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/Rtmpj8ibIH/duckdb
+#> ℹ /tmp/RtmpE6CiBn/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
