@@ -117,10 +117,11 @@ of every open issue the file did not place (#301, split from move 36; #302, file
 premise read against the tree at 9018a94 and against the branches of moves 36 and 39 (#301: move 36's pull request, PR
 #303, rewords the eight archive READMEs and adds a `CLAUDE.md` line for new ones, the owner's answers at its gate on
 2026-12-07; #302: move 39's branch sources `scripts/segment_traits_lib.R` from `scripts/air_publish.R` and adds it to
-`air_code_files`, so the edit #302 asks for would stale both trees' code lists, which move 39's pull request, PR #306,
-still does) · between the report and the go, moves 35 and 36 merged (PRs #304 and #303), closing #279, #282, #292 and
-#293, and move 39 opened PR #306; moves 33 and 39 are in flight (PRs #290 and #306), and batch 41 gains the files PR #306
-edits, so the moves not yet started that edit them wait on move 39 · the research check (eight files flagged: the seven
+`air_code_files`, so the edit #302 asks for would stale both trees' code lists, as move 39's pull request, PR #306,
+merged) · between the report and the go, moves 35 and 36 merged (PRs #304 and #303), closing #279, #282, #292 and
+#293; batch 41 gained the files move 39's pull request, PR #306, edits, so the moves not yet started that edit them wait
+on move 39; PR #306 then merged during this pass's review, closing #296 and leaving #283 open until the air tree's upload
+(a single); move 33 is in flight (PR #290) · the research check (eight files flagged: the seven
 the last pass found, each settled there, and `station_water_temperature.md`, by words and by age: its header date is
 2026-10-06, and only its logger and duckdb sections were re-verified since; #113 and #215 name the file for the duckdb
 note and the logger rows only; a consolidate and re-verify issue is filed as #309) · open issues and pull requests across
@@ -183,7 +184,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
 | - [ ] 37 | #294 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36, 39 | opus |
 | - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37, 39 | opus |
-| - [ ] 39 | #296 | 41: the air tree's segment point (1 issue) | open | Q | — | opus |
+| - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
 | - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38, 39 | opus |
 | - [ ] 41 | #307 | 47: the rest of the archived planning text (1 issue) | open | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
 | - [ ] 42 | #308 | 48: the shared point said in the catchment lib, the two trees' points compared (1 issue) | **waiting** on the uploads of the catchment tree and of the air tree rebuilt by move 39, the owner's | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
@@ -869,7 +870,7 @@ upload is the owner's, and the move waits on it.
 
 ### 41. The air tree's segment point, pinned as the catchment tree's
 
-- [ ] Carried by move 39, #296
+- [x] Carried by move 39, #296 (merged in https://github.com/NewGraphEnvironment/wet/pull/306)
 
 #283 makes each air tree segment's point (the midpoint that picks its ERA5-Land cell) with the datum step pinned, as move
 32's catchment tree does, through one constant both trees read, so one segment has one point on any database whatever grids
@@ -1006,7 +1007,7 @@ comment in it stales both.
 **Touches:** `scripts/segment_traits_lib.R`, `CLAUDE.md`, `research/catchment_traits_segments.md`, `research/air_temperature_segments.md`, `scripts/air_point_compare_lib.R`, `tests/testthat/test-air_point_compare_lib.R`, a new `scripts/segment_point_trees.R`, and its check report under the checks folder
 
 Gate: the comment in the lib (stales both trees' code lists, so each republish reruns its BUILD) or the sentence left
-to `CLAUDE.md` and the research files, where move 39's pull request puts it; the comparison as a committed script and
+to `CLAUDE.md` and the research files, where move 39's pull request put it; the comparison as a committed script and
 report, standalone or built on move 39's point comparison lib.
 
 ## Singles
@@ -1034,6 +1035,8 @@ report, standalone or built on move 39's point comparison lib.
 - #252: a second Skeena logger series; held until the owner settles the issue's wording and scope.
 - #263 and #44: zone-line blending, built by move 28 (PR #288); open until the owner uploads the blended publish BUILD,
   then marked done by hand. Move 34 waits on the same upload.
+- #283: the air tree's segment point pinned, built by move 39 (PR #306); open until the owner uploads the rebuilt air
+  tree, once anonymous reads are opened on its prefix, then marked done by hand. Move 42 waits on the same upload.
 - #249: catchment traits per segment, built by move 32 (PR #287); open until the owner uploads `catchment/fwa/v1`, once
   anonymous reads are opened on its prefix, then the reader over HTTPS is timed into the research file and the issue is
   marked done by hand. Move 33's pull request (PR #290) merges only after that upload and the air tree's (the owner, 2026-12-05).
@@ -1042,6 +1045,7 @@ report, standalone or built on move 39's point comparison lib.
 
 - #292: closed since the report, by move 35's pull request (PR #304), which carried batch 42.
 - #279: closed since the report, by PR #304 (batch 42): wet's annual pick joins onto link's minimal network, its join checked and written up.
+- #296: closed during this pass's review, by move 39's pull request (PR #306), which carried batch 41.
 - #293: closed since the report, by move 36's pull request (PR #303), which carried batch 43.
 - #282: closed since the report, by PR #303 (batch 43): the eight archive READMEs reworded, and a `CLAUDE.md` rule for new ones; the rest is #301, batch 47.
 - #270: closed since the report, by move 32's pull request (PR #287), which carried batch 37.

@@ -5,7 +5,7 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the owner's plan gate
 - Created the feature branch for #305 off origin/main
 - Scaffolded PWF baseline from issue #305 with the drafted phases
-- Next: parked 2026-12-07; paste the block under ### Resume
+- Next: parked 2026-12-07; resumed 2026-12-11 (below)
 
 The resume prompt checked the branch out where it lived (the main checkout, or a sibling worktree holding it), merged
 `origin/main`, listed the plan files that had moved on main since the park, and read the owner's answers from the

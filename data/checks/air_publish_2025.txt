@@ -1,11 +1,11 @@
 # Daily air temperature on Freshwater Atlas segments (air_temperature/fwa/v1), built by scripts/air_publish.R
 
-wet commit b2de756e (b2de756e1d2a17f7ba1c6f9e14cf6de6203ee7f7); crate 0.22.0; cd 0.6.13; fwapg 5d50cc1
+wet commit cb9767d6 (cb9767d6c2bc01a4450e2e8e1fb2e6c559457f61); crate 0.25.0; cd 0.6.13; fwapg 5d50cc1
 
 ## Segments
 segments read: 4,907,441; whse_basemapping.fwa_stream_networks_sp count(*): 4,907,441 -> pass
 main-flow tree segments with a lookup row: 4,510,368 of 4,510,368 in fwa_stream_networks_mainflow_tree -> pass
-point: the segment's midpoint along its line; mask day 2025-01-01 (tmean_daily_2025.tif, checksum 1220ebbc333882a0d319d9a11f498e2c1f79f0672c153f12a66109878df4d5bbf939)
+point: midpoint along the line, half its length in BC Albers, to WGS 84 degrees by EPSG:1188 (no shift); mask day 2025-01-01 (tmean_daily_2025.tif, checksum 1220ebbc333882a0d319d9a11f498e2c1f79f0672c153f12a66109878df4d5bbf939)
 
 status       all segments   main-flow tree
 own             4,864,743        4,472,713
@@ -265,7 +265,7 @@ ZYMO 19,928 0 0 0
 cells used: 13,613 of 20,746 with data on the mask day; cube grid 121 x 261 at 0.1 degrees, -140.05 to -113.95 E, 47.95 to 60.05 N
 cube manifest md5 125d1f8391cd7ce0b0952ca3879c2e0c; years 1950-2025; cd commits 349f9d72e1687761ce98ebd62e6a086be30cc2a6
 air_temperature/fwa/v1/cell_daily: 76 parts, 377,883,267 rows, 1,545,851,232 bytes
-air_temperature/fwa/v1/segment_cell: 246 parts, 4,907,441 rows, 153,351,131 bytes
+air_temperature/fwa/v1/segment_cell: 246 parts, 4,907,441 rows, 153,351,360 bytes
 
 ## Cube files per year part
 1950 tmean_daily_1950.tif 1220435e8d4c587eb0691d7ba1bc128554fd001d39d764c6163e140bd3e9af0c40bd 349f9d72e1687761ce98ebd62e6a086be30cc2a6; tmax_daily_1950.tif 122025ad4fd5d0c51cd1b0c6c0597a249de191b583cb0b4ec229a26662dec019a2c1 349f9d72e1687761ce98ebd62e6a086be30cc2a6; tmin_daily_1950.tif 122085776f96f046f424cd0358cf824a87fe9d2320bb8b7973ceae52bcee3e3f3785 349f9d72e1687761ce98ebd62e6a086be30cc2a6
@@ -350,10 +350,11 @@ own rows: cell from the point and the grid: compared 4864743, differing 0, large
 moved rows: cd's rule from the point and the mask: compared 41734, differing 0, largest difference - -> pass
 no_data rows: none of the nine cells has data: compared 962, differing 0, largest difference - -> pass
 outside rows: the point is off the grid: compared 2, differing 0, largest difference - -> pass
+segment point recomputed with sf from the line at a seeded 2000, within 1e-07 degrees: compared 2000, differing 0, largest difference 8.52651e-14 -> pass
 cell_daily completeness: every used cell on every day of every year, no other cell: compared 377883267, differing 0, largest difference - -> pass
 cell_daily values against the cube read with terra, every year and variable: compared 1133649801, differing 0, largest difference 0 -> pass
 
-tree parts md5 97d7eeeaab4fa8948cd0897857d534af
+tree parts md5 5d56e3b1b68c172b8528c44e2063d323
 
 ## The live build
 could not read https://fresh-bc.s3.us-west-2.amazonaws.com/air_temperature/fwa/v1/manifest.json

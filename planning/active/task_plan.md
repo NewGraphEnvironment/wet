@@ -15,6 +15,7 @@ Sweep: 2 moves, 2 batches, 0 closures, 52/52 placed
 
 - Answered at the plan gate, 2026-12-11 (the owner, issue body): 1, #301 placed as move 41; 2, the consolidate and re-verify issue for `research/station_water_temperature.md` filed.
 - Corrected at the resume, 2026-12-11: moves 35 and 36 merged after the park (PRs #304 and #303), closing #279, #282, #292 and #293, and move 39 opened PR #306. So the four closures go to `## Closed and transferred` as closed since the report; batch 42's Touches stays as it is (its move is done, so it orders nothing) and no row gains 35 in `waits on`; move 42 drops 36 (its only tie to 36 was `CLAUDE.md`), move 41 keeps it (split from it); batch 41's added files are named from PR #306; the `**Verified:**` paragraph says what moved between the report and the go.
+- Corrected in review, 2026-12-11: move 39's pull request (PR #306) merged during round 2, closing #296 and leaving #283 open until the air tree's upload; main merged in (row 39 ticked as main has it, rows 37, 38 and 40 keeping their wait on 39), #296 listed as closed, #283 placed as a single, the `**Verified:**` paragraph and #308's body brought up to it.
 
 ## The report
 

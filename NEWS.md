@@ -1,3 +1,7 @@
+# wet 0.11.3
+
+* No function changed. The air temperature tree's segment point is now taken to degrees by the datum step the catchment tree pins, so a segment's point, and so its ERA5-Land cell near a cell edge, no longer depends on which PROJ grids the database ships, and both trees make a segment's point the same way (#296, #283).
+
 # wet 0.11.2
 
 * No change to the package's functions. `research/discharge_publish.md` gains a subsection on reading wet's mean annual discharge on link's minimal network: the annual pick joins onto it by `linear_feature_id`, exactly, because link keeps each segment's key on the pieces it breaks streams into. `scripts/discharge_network_join.R` checks the join, with coverage by edge type and per watershed group, in `data/checks/discharge_network_join_20260717.txt` (#292).
