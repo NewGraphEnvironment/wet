@@ -112,6 +112,22 @@ by a move of its own, 39, and batch 38's Touches gain the files that pull reques
 move 29 went in flight with two pull requests, the first (PR #298) closing #267, and the second filed as #297, which the
 owner placed in a move of its own, 40, taking the waits the pass had given move 29 (2026-12-06) · #286
 
+**Verified:** 2026-12-07 against 52 open issues, re-listed at the go on 2026-12-11 against 48 · **Produced by:** a read
+of every open issue the file did not place (#301, split from move 36; #302, filed by move 39) and their comments · each
+premise read against the tree at 9018a94 and against the branches of moves 36 and 39 (#301: move 36's pull request, PR
+#303, rewords the eight archive READMEs and adds a `CLAUDE.md` line for new ones, the owner's answers at its gate on
+2026-12-07; #302: move 39's branch sources `scripts/segment_traits_lib.R` from `scripts/air_publish.R` and adds it to
+`air_code_files`, so the edit #302 asks for would stale both trees' code lists, as move 39's pull request, PR #306,
+merged) · between the report and the go, moves 35 and 36 merged (PRs #304 and #303), closing #279, #282, #292 and
+#293; batch 41 gained the files move 39's pull request, PR #306, edits, so the moves not yet started that edit them wait
+on move 39; PR #306 then merged during this pass's review, closing #296 and leaving #283 open until the air tree's upload
+(a single); move 33 is in flight (PR #290) · the research check (eight files flagged: the seven
+the last pass found, each settled there, and `station_water_temperature.md`, by words and by age: its header date is
+2026-10-06, and only its logger and duckdb sections were re-verified since; #113 and #215 name the file for the duckdb
+note and the logger rows only; a consolidate and re-verify issue is filed as #309) · open issues and pull requests across
+the organisation on the air and catchment trees' points and on the archive's wording: none outside this repository ·
+#305
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -162,14 +178,16 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
 | - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
 | - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
-| - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32, 34, 35, 36, 37, 38, 40 | opus |
-| - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | **waiting** on the upload of move 28's publish BUILD, the owner's | D | 28, 36 | fable then opus |
+| - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32, 34, 35, 36, 37, 38, 39, 40 | opus |
+| - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | **waiting** on the upload of move 28's publish BUILD, the owner's | D | 28, 36, 39 | fable then opus |
 | - [x] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/304 | D | 28 | opus |
 | - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
-| - [ ] 37 | #294 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36 | opus |
-| - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37 | opus |
+| - [ ] 37 | #294 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36, 39 | opus |
+| - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37, 39 | opus |
 | - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
-| - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38 | opus |
+| - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38, 39 | opus |
+| - [ ] 41 | #307 | 47: the rest of the archived planning text (1 issue) | open | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
+| - [ ] 42 | #308 | 48: the shared point said in the catchment lib, the two trees' points compared (1 issue) | **waiting** on the uploads of the catchment tree and of the air tree rebuilt by move 39, the owner's | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -224,6 +242,8 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 44 | #294 | the temperature baseline rerun on the screened fill: #276 | 1 | the plan in the member's body, written at move 31's plan gate; under the rule as registered, or a dated amendment since the truth years come from another archive; landing after the catchment tree's upload or rerunning its BUILD | — | `scripts/temp_baseline.R` refuses to score until the recovery reruns on the fill move 20 ships, and the kriging (#223) is scored through the same path |
 | 45 | #295 | the temperature baseline on the logger pool: #253 | 1 | the plan in the member's body; the logger pool's rule registered before any score, in its own rule file | — | it scores the logger sites beside the gauges batch 44 rescores, so it follows it |
 | 46 | #299 | GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: #297 | 1 | the plan in the member's body and in move 29's archive; any edit to the registered amendment after the first GEOGLOWS discharge value is read is a dated Amendment 2 | — | one runoff products rebuild on the blended fit serves all three of batch 33's members, after move 34 rebuilds the monthly bundle |
+| 47 | #307 | the rest of the archived planning text: #301 | 1 | the owner's: whether to reword at all, or the rule for new archive READMEs is enough; if reworded, which classes and whether archives written after it are in scope | — | one wording pass over the archive, after move 36's READMEs |
+| 48 | #308 | the shared point said in the catchment lib, the two trees' points compared: #302 | 1 | whether the comment goes in `scripts/segment_traits_lib.R`, which stales both trees' code lists, or stays in `CLAUDE.md` and the research files; the comparison standalone or built on move 39's point comparison | — | both asks wait on the two trees' uploads and read both published trees |
 
 ### 1. Province inputs and run comparison
 
@@ -861,7 +881,7 @@ and its report counts the segments whose cell moves. Move 32 landed the constant
 move other than that one; it was first folded into move 33, which was already built (PR #290, batch 38 alone, merged only
 after both trees' uploads, the owner's decision at its gate), so it is a move of its own.
 
-**Touches:** `scripts/air_publish.R`, `scripts/air_publish_lib.R`, `tests/testthat/test-air_publish_lib.R`, `scripts/segment_traits_lib.R`, `research/air_temperature_segments.md`, and the air build's two check reports for 2025 (its publish report and its station check)
+**Touches:** `scripts/air_publish.R`, `scripts/air_publish_lib.R`, `tests/testthat/test-air_publish_lib.R`, `scripts/segment_traits_lib.R`, `research/air_temperature_segments.md`, and the air build's two check reports for 2025 (its publish report and its station check); `scripts/air_point_compare.R`, `scripts/air_point_compare_lib.R`, `tests/testthat/test-air_point_compare_lib.R`, `CLAUDE.md`, `research/catchment_traits_segments.md`, a new `planning/archive/2026-12-issue-296-air-point-datum/`, and its point comparison's report (the last seven added by the pass of 2026-12-07 from move 39's pull request, PR #306; the moves not yet started that edit them wait on it)
 
 Gate: where the one constant lives (`scripts/segment_traits_lib.R`, where move 32 landed it, or a file both builds read, which enters both code lists, so an edit to it refuses the catchment tree's upload while that tree is built and not uploaded);
 before the air tree's upload with a BUILD rerun, or after it with a republish.
@@ -955,6 +975,41 @@ other than that one, and waits on it for the crosswalk.
 Gate: the plan in the member's body and in move 29's archive; any edit to the registered amendment after the first GEOGLOWS
 discharge value is read is a dated Amendment 2.
 
+### 47. The rest of the archived planning text
+
+- [ ] Carried by move 41, #307
+
+#301 is the remainder of move 36's pass, which reworded the eight archive READMEs that named an internal checker or the
+repository holding it: lines in archived planning files, mostly the working and review records of each issue, that name a
+checker or helper script or the repository holding them (at least 115 lines in 61 files), and local filesystem paths (at
+least 141 lines in 85 files), counted on 2026-12-06 by a search that misses some forms; not counted, other internal tools
+and scripts named by name, machine names and local config files (some READMEs among them) and internal commands;
+`planning/backlog.md` and a hand-written line of `CLAUDE.md` name that repository too. Split from move 36, so it joins a
+move other than that one, and follows it, merged, for the archive and `CLAUDE.md`. A no at its gate closes #301 with the
+owner's words, and the move is ticked with #301's address in place of a pull request's.
+
+**Touches:** `planning/archive/`, `planning/backlog.md`, `CLAUDE.md`
+
+Gate (the owner's): whether these records are worth rewording at all, since git history keeps the old wording either
+way, or the rule for new archive READMEs is enough; if reworded, which classes, and whether archives written after it are
+in scope.
+
+### 48. The shared point said in the catchment lib, and the two trees' points compared
+
+- [ ] Carried by move 42, #308
+
+#302 is move 39's follow-up: once the catchment tree is uploaded, `scripts/segment_traits_lib.R` says that the air build
+reads `trait_point_pipeline`, and the two published trees' `point_x` and `point_y` are compared segment for segment
+through `wet_catalog()` (expected: none differ). Filed by move 39, so it joins a move other than that one, and waits on
+it for the rebuilt air tree; it waits on the owner's two uploads. Since move 39 the lib is in both trees' code lists, so a
+comment in it stales both.
+
+**Touches:** `scripts/segment_traits_lib.R`, `CLAUDE.md`, `research/catchment_traits_segments.md`, `research/air_temperature_segments.md`, `scripts/air_point_compare_lib.R`, `tests/testthat/test-air_point_compare_lib.R`, a new `scripts/segment_point_trees.R`, and its check report under the checks folder
+
+Gate: the comment in the lib (stales both trees' code lists, so each republish reruns its BUILD) or the sentence left
+to `CLAUDE.md` and the research files, where move 39's pull request put it; the comparison as a committed script and
+report, standalone or built on move 39's point comparison lib.
+
 ## Singles
 
 - #14: transboundary flow; no shared cost with any batch.
@@ -980,12 +1035,19 @@ discharge value is read is a dated Amendment 2.
 - #252: a second Skeena logger series; held until the owner settles the issue's wording and scope.
 - #263 and #44: zone-line blending, built by move 28 (PR #288); open until the owner uploads the blended publish BUILD,
   then marked done by hand. Move 34 waits on the same upload.
+- #283: the air tree's segment point pinned, built by move 39 (PR #306); open until the owner uploads the rebuilt air
+  tree, once anonymous reads are opened on its prefix, then marked done by hand. Move 42 waits on the same upload.
 - #249: catchment traits per segment, built by move 32 (PR #287); open until the owner uploads `catchment/fwa/v1`, once
   anonymous reads are opened on its prefix, then the reader over HTTPS is timed into the research file and the issue is
   marked done by hand. Move 33's pull request (PR #290) merges only after that upload and the air tree's (the owner, 2026-12-05).
 
 ## Closed and transferred
 
+- #292: closed since the report, by move 35's pull request (PR #304), which carried batch 42.
+- #279: closed since the report, by PR #304 (batch 42): wet's annual pick joins onto link's minimal network, its join checked and written up.
+- #296: closed during this pass's review, by move 39's pull request (PR #306), which carried batch 41.
+- #293: closed since the report, by move 36's pull request (PR #303), which carried batch 43.
+- #282: closed since the report, by PR #303 (batch 43): the eight archive READMEs reworded, and a `CLAUDE.md` rule for new ones; the rest is #301, batch 47.
 - #270: closed since the report, by move 32's pull request (PR #287), which carried batch 37.
 - #266: closed since the report, by move 28's pull request (PR #288), which carried batch 32.
 - #269: closed since the report, by move 31's pull request (PR #289), which carried batch 35.
