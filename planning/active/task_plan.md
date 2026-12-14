@@ -70,9 +70,9 @@ No existing row changes: no `waits on` cell, no model cell and no Touches line m
    no dispatch starts it today; the build releases the claim, and a session started by hand can take it (the
    coordinator's ledger marks the move done since its first pull request).
 2. **Move 43 (#309, new).** Free against every open move; a re-read with no owner gate.
-3. **The owner's uploads, the hub the rest waits on.** Move 34 waits on the upload of move 28's publish BUILD, and moves
-   33, 37, 40 and 41 wait on move 34 (38 through 37); move 42 and the singles #249, #283, #263 and #44 wait on the catchment and air
-   trees' uploads. No move can start them. Moves 24 and 25 wait on PCIC's answer "or mid-December 2026 with none"
+3. **The owner's uploads, the hub the rest waits on.** Move 34 and the singles #263 and #44 wait on the upload of move 28's
+   publish BUILD, and moves 33, 37, 40 and 41 wait on move 34 (38 through 37); move 42 and the singles #249 and #283 wait
+   on the catchment and air trees' uploads. No move can start them. Moves 24 and 25 wait on PCIC's answer "or mid-December 2026 with none"
    (the owner, 2026-11-25); that date is days away, and their waiting note is cleared by hand.
 
 No recurrence promotes anything: no open issue names a failure seen again since the last pass.
