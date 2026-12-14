@@ -16,14 +16,14 @@ Start it with `/planning-init <this issue> park review`.
 ## What the read measured (2026-12-12, tree at 27dab75)
 
 - Open issues: 50. Unplaced by `backlog_moves.sh unplaced`: #309 and #311 (this sweep, exempt by number).
-- Merged since the last pass's go (2026-12-11): that pass's own pull request (PR #310) only.
+- Merged since the last pass's go (2026-12-11): PR #306 (2026-12-11T23:16Z), which that pass records, and its own pull request (PR #310).
 - #309's premise: `research/station_water_temperature.md` dates its first four sections 2026-10-06 (header line);
-  `R/wet_temp_daily.R` last changed at 81c639c0 (2026-12-04); `data/checks/temp_coverage_report.txt` last changed at
+  `R/wet_temp_daily.R` last changed at 81c639c0 (2026-12-05); `data/checks/temp_coverage_report.txt` last changed at
   488c62a9 and `data/checks/temp_day_boundary_report.txt` at 72daec00, both on 2026-10-06. The scripts behind them,
   `scripts/temp_coverage.R` and `scripts/temp_day_boundary.R`, exist. The research check counts the file 3,017 words
   (`wc -w`: 3,364).
 - Claims: `in-flight` on #311 (this sweep), #280 (move 33, PR #290 open, built and held) and #242 (move 26). #242's claim
-  names `242-backlog-move-26-a-newer-provincial-pin-h`, tip 14b698e1 (2026-11-27, "Archive the script behind the bar's
+  names `242-backlog-move-26-a-newer-provincial-pin-h`, tip 14b698e1 (2026-11-28, "Archive the script behind the bar's
   old-pin shares"), an ancestor of `origin/main`; no pull request is open from it. `backlog_moves.sh next` names #242,
   so the claim is what stops a dispatch.
 - Lanes: the draft with move 43 prints `FREE` for 43 against all eleven open moves; 26 `CLASH` lines in both the current
@@ -100,10 +100,10 @@ The reviewed draft, as a diff against `planning/backlog.md` at 27dab75 (`#9043` 
 +**Verified:** 2026-12-12 against 50 open issues · **Produced by:** a read of every open issue the file did not place
 +(#309, filed by the last pass) and its comments · its premise read against the tree at 27dab75
 +(`research/station_water_temperature.md` still dates its first four sections 2026-10-06, while `R/wet_temp_daily.R` last
-+changed on 2026-12-04 and the two reports the file cites were written on 2026-10-06) · the open moves' claims: move 26's
++changed on 2026-12-05 and the two reports the file cites were written on 2026-10-06) · the open moves' claims: move 26's
 +names the branch of its first pull request (PR #250), merged on 2026-11-28 with no pull request open from it since, so this
 +pass releases the claim and move 26 is the next free move; move 33's pull request (PR #290) is built and held until the two
-+trees' uploads · nothing merged since the last pass's go but that pass's own pull request (PR #310) · the research check
++trees' uploads · nothing merged since the last pass's go but PR #306, which that pass records, and its own pull request (PR #310) · the research check
 +(the same eight files flagged as the last pass found, each settled there: `station_water_temperature.md` is the file this
 +pass places, and `runoff_prior_art.md` is batch 46's) · open issues and pull requests across the organisation on the station
 +water temperature archive: the archive's repository has one open on a sync that could delete prefixes held only in the

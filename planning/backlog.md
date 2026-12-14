@@ -131,10 +131,10 @@ the organisation on the air and catchment trees' points and on the archive's wor
 **Verified:** 2026-12-12 against 50 open issues · **Produced by:** a read of every open issue the file did not place
 (#309, filed by the last pass) and its comments · its premise read against the tree at 27dab75
 (`research/station_water_temperature.md` still dates its first four sections 2026-10-06, while `R/wet_temp_daily.R` last
-changed on 2026-12-04 and the two reports the file cites were written on 2026-10-06) · the open moves' claims: move 26's
+changed on 2026-12-05 and the two reports the file cites were written on 2026-10-06) · the open moves' claims: move 26's
 names the branch of its first pull request (PR #250), merged on 2026-11-28 with no pull request open from it since, so this
 pass releases the claim and move 26 is the next free move; move 33's pull request (PR #290) is built and held until the two
-trees' uploads · nothing merged since the last pass's go but that pass's own pull request (PR #310) · the research check
+trees' uploads · nothing merged since the last pass's go but PR #306, which that pass records, and its own pull request (PR #310) · the research check
 (the same eight files flagged as the last pass found, each settled there: `station_water_temperature.md` is the file this
 pass places, and `runoff_prior_art.md` is batch 46's) · open issues and pull requests across the organisation on the station
 water temperature archive: the archive's repository has one open on a sync that could delete prefixes held only in the

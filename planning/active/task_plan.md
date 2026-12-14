@@ -19,7 +19,7 @@ Sweep: 1 moves, 1 batches, 0 closures, 50/50 placed
 - Move 43's model is `sonnet`: a research file re-read against the reader and its reports, the rubric's "doc and
   convention edits" clause; its `headless` cell is `likely`, since its gate holds nothing for the owner.
 - Move 26's stranded claim on #242 is released by the build (a mechanism decision): the claim comment names
-  `242-backlog-move-26-a-newer-provincial-pin-h`, whose tip (14b698e1, 2026-11-27) is an ancestor of `main` and from
+  `242-backlog-move-26-a-newer-provincial-pin-h`, whose tip (14b698e1, 2026-11-28) is an ancestor of `main` and from
   which no pull request is open; its first pull request (PR #250) merged on 2026-11-28 and batch 30 has no branch yet.
   The archived plan of that move says batch 30 is built in a second pull request from `main`, so a new branch: the
   claim holds nothing. Without the release, the dispatch reads move 26, the only move free by the file's order, as in
@@ -35,7 +35,7 @@ Sweep: 1 moves, 1 batches, 0 closures, 50/50 placed
 
 ### Proposed closures
 
-None. Since the last pass's go (2026-12-11) only that pass's own pull request (PR #310) merged; every single and move
+None. Since the last pass's go (2026-12-11) only PR #306, which that pass records, and its own pull request (PR #310) merged; every single and move
 stands as it placed them, and no open issue's "if we never do" line reads as nothing today.
 
 ### Moves and batches
@@ -50,7 +50,7 @@ One new move:
 coverage report or the day-boundary report reruns is the plan's to decide and record. Why here: one research file re-read
 against `R/wet_temp_daily.R`, `R/wet_window_stats.R` and the archive's `canonical/Parameter=5/`; no open move edits
 `research/station_water_temperature.md`, so it shares no cost with one. Its premise holds at 27dab75: the file's header
-dates its first four sections 2026-10-06, `R/wet_temp_daily.R` last changed on 2026-12-04 (move 20's ordered read, move
+dates its first four sections 2026-10-06, `R/wet_temp_daily.R` last changed on 2026-12-05 (move 20's ordered read, move
 31's clock table), and both reports it cites (`data/checks/temp_coverage_report.txt`,
 `data/checks/temp_day_boundary_report.txt`) were last written on 2026-10-06. Model: `sonnet`, by the rubric's doc-edit
 clause. `headless`: likely. `CLAUDE.md` (which repeats the archive's 2026-10-03 station count) and the file's row in
@@ -102,7 +102,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Batch 49: the station water temperature file re-read
 
-**Why here:** one research file re-read against `R/wet_temp_daily.R`, `R/wet_window_stats.R` and the archive's `canonical/Parameter=5/` as they stand; no open move edits `research/station_water_temperature.md`, so it shares no cost with one. Its first four sections ("The archive", "Junk readings and the `valid` range", "Days", "Baseline") are dated 2026-10-06, and the reader last changed on 2026-12-04. The duckdb note is #113's and the logger rows #215's, and this batch leaves both. Filed by the backlog pass of 2026-12-07.
+**Why here:** one research file re-read against `R/wet_temp_daily.R`, `R/wet_window_stats.R` and the archive's `canonical/Parameter=5/` as they stand; no open move edits `research/station_water_temperature.md`, so it shares no cost with one. Its first four sections ("The archive", "Junk readings and the `valid` range", "Days", "Baseline") are dated 2026-10-06, and the reader last changed on 2026-12-05. The duckdb note is #113's and the logger rows #215's, and this batch leaves both. Filed by the backlog pass of 2026-12-07.
 
 **Touches:** `research/station_water_temperature.md`, `scripts/temp_coverage.R`, `scripts/temp_day_boundary.R`, `data/checks/temp_coverage_report.txt`, `data/checks/temp_day_boundary_report.txt` (the two scripts and their reports only where the plan reruns them)
 
