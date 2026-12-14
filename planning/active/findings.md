@@ -79,3 +79,4 @@ Scratch scripts live in the session scratchpad; each query runs over `read_parqu
 ### Open issues read from GitHub, 2026-12-14
 
 #113 open (duckdb `icu`), #214 open (roadmap), #215 open (loggers as a second pool), #217 open (network model; its file `research/temperature_network_model.md`), #219 open (PCIC channel-scale temperature at the gauges), #223 open (kriging), #252 open (Morice), #253 open (baseline on the logger pool), #312 open (`CLAUDE.md` station count and the index row). Closed: #36, #40, #224, #251.
+- **Seasonal sensors** (read-only, 2026-12-14, by UTC date, any reading in −1…35 °C, no hour rule): of 261 stations with readings in 2024, 135 had 300 or more days and 117 had 100 to 299. Used for "many sensors run part of the year" in the baseline section.
