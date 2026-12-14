@@ -9,8 +9,16 @@
 #' Stations of the province's non-integrated hydrometric network (numbers such
 #' as `"08EE0001"`, listed by [wet_station_list()]) are read from a pinned
 #' snapshot of the province's hourly files instead. Such a station keeps its
-#' own number: where it sits at a HYDAT station's site, the two records are not
-#' joined, and [wet_station_list()] names the HYDAT station so a caller can.
+#' own number, and where it sits at a HYDAT station's site [wet_station_list()]
+#' names that station (`hydat_site`). At two such sites the HYDAT gauge's
+#' record stopped before the provincial one began, and the two measure the
+#' same flow under a rule registered before either was read (Corkscrew Creek,
+#' 08JC017 continued by 08JC0002; Five Mile Creek, 08NJ168 continued by
+#' 08NH0001): there the provincial days after the gauge's last federal day
+#' also come back under the HYDAT number, with `source` `"bcenv"` and the
+#' provincial `status`, when `sources` holds both `"hydat"` and `"bcenv"`.
+#' [wet_station_list()]'s `continues_hydat` names the gauge each provincial
+#' station continues.
 #'
 #' The third-party gauges the BC Water Tool serves (regional districts,
 #' industry, BC Hydro, research projects; numbers such as `"HRB3142"` or
@@ -42,7 +50,9 @@
 #'   only, and each continues the one before it, per station, from
 #'   that source's last day over its whole record: provisional days are used
 #'   only after HYDAT's last day, and real-time days only after both, whatever
-#'   `from` and `to` are. `"provisional"` reads the water-temp-bc archive of ECCC daily means
+#'   `from` and `to` are. `"bcenv"` continues a HYDAT gauge the same way, after
+#'   the last day the federal sources gave it in the call, where the
+#'   provincial station at its site is joined to it and `"hydat"` is asked too. `"provisional"` reads the water-temp-bc archive of ECCC daily means
 #'   (option `wet.provisional_root`, default
 #'   `s3://water-temp-bc/data/canonical/Parameter=6/`) with duckdb, and
 #'   `"realtime"` calls [tidyhydat::realtime_ws()] for the days after the
@@ -68,8 +78,9 @@
 #'   comes first, and a second publisher's gauge at its site only for the days
 #'   before it.
 #' @param snapshot The provincial snapshot to read, as `YYYYMMDD`; each pinned
-#'   snapshot's files are held to md5s tracked in the package. Read only for
-#'   stations that are not HYDAT-numbered. The Water Tool's snapshot is the one
+#'   snapshot's files are held to md5s tracked in the package. Read for
+#'   stations that are not HYDAT-numbered, and for a HYDAT gauge the
+#'   snapshot's provincial station continues. The Water Tool's snapshot is the one
 #'   the package pins; a number both its registry and `snapshot`'s hold is
 #'   refused.
 #' @return `data.frame(station_number, date, q_m3s, symbol, source, status)`,
@@ -105,6 +116,11 @@
 #' # BC Conservation Foundation's 2012-2015 gauge at the site before them
 #' r <- wet_station_daily("08HB0008")
 #' table(format(r$date, "%Y"), r$source)
+#'
+#' # Five Mile Creek near Nelson: HYDAT 1983-2015, then the provincial
+#' # station at the gauge's site from 2016
+#' f <- wet_station_daily("08NJ168", sources = c("hydat", "bcenv"))
+#' table(format(f$date, "%Y") >= "2016", f$source)
 #'
 #' # Calvert Island Watershed 626: Hakai's published years, 2014-2019, then the
 #' # province's from 2021
@@ -162,10 +178,18 @@ wet_station_daily <- function(stations, hydat = wet_hydat_path(), from = NULL, t
     rt <- do.call(rbind, c(list(wet_daily_empty()), rt))
     out <- rbind(out, wet_daily_after(rt, out))
   }
-  if ("bcenv" %in% sources && length(other)) {
+  # A HYDAT gauge the provincial station at its site continues (wet_hydat_joins(),
+  # #227) is continued only where the call reads both HYDAT and the provincial
+  # files, and only when the federal sources gave it a day here; `out` then holds
+  # their whole records, so the cut is their last day whatever from/to are.
+  join <- all(c("hydat", "bcenv") %in% sources) && length(federal)
+  if ("bcenv" %in% sources && (length(other) || join)) {
     out <- rbind(out, wet_daily_try("bcenv", {
-      ids <- intersect(other, wet_bcenv_stations(snapshot)$station_number)
-      if (length(ids)) wet_bcenv_daily(ids, snapshot) else wet_daily_empty()
+      joins <- if (join) wet_hydat_joins(snapshot, intersect(federal, out$station_number)) else wet_hydat_joins_empty()
+      ids <- if (length(other)) intersect(other, wet_bcenv_stations(snapshot)$station_number) else character()
+      read <- unique(c(ids, joins$station_number))
+      d <- if (length(read)) wet_bcenv_daily(read, snapshot) else wet_daily_empty()
+      rbind(d[d$station_number %in% ids, ], wet_hydat_join_days(d, joins, out))
     }))
   }
   if ("bcwatertool" %in% sources && length(other)) {
@@ -192,6 +216,73 @@ wet_station_daily <- function(stations, hydat = wet_hydat_path(), from = NULL, t
   none <- setdiff(stations, out$station_number)
   if (length(none)) warning("no flow found for: ", paste(none, collapse = ", "), call. = FALSE)
   out
+}
+
+# The joined pairs of a provincial snapshot's HYDAT join table (#227), written
+# by scripts/station_hydat_join.R and shipped with the package:
+# data.frame(station_number, hydat_number), one row per HYDAT gauge whose
+# record the provincial station at its site continues. `numbers` are the HYDAT
+# numbers asked, NULL for every row. No table means no joins. Where an asked
+# number is in the table, a table built from another provincial registry, other
+# provincial days or another regulation status is refused, and so is one that
+# joins a HYDAT gauge twice or a provincial station to two gauges; a call that
+# asks no number in it reads nothing more.
+wet_hydat_joins <- function(snapshot, numbers = NULL) {
+  path <- wet_station_sources_path(sprintf("hydat_join_%s.csv", snapshot))
+  if (!nzchar(path)) return(wet_hydat_joins_empty())
+  j <- utils::read.csv(path, na.strings = "", encoding = "UTF-8", colClasses = "character")
+  hit <- if (is.null(numbers)) j else j[j$hydat_number %in% numbers, ]
+  if (!nrow(hit)) return(wet_hydat_joins_empty())
+  md5 <- function(f) {
+    p <- wet_station_sources_path(f)
+    if (nzchar(p)) unname(tools::md5sum(p)) else NA_character_
+  }
+  built <- list(snapshot = unique(hit$bcenv_snapshot), `station registry` = unique(hit$bcenv_registry_md5),
+                `provincial days` = unique(hit$bcenv_days), `regulation status` = unique(hit$regulation_md5))
+  now <- list(snapshot, md5(sprintf("bcenv_%s_hydat.csv", snapshot)), wet_bcenv_days_key(snapshot),
+              md5(sprintf("regulation_%s.csv", snapshot)))
+  stale <- names(built)[!mapply(identical, built, now)]
+  if (length(stale)) {
+    wet_registry_conflict(paste0("the HYDAT join table ", basename(path), " was built from another ",
+                                 paste(stale, collapse = ", "), " than the package holds for the provincial snapshot ",
+                                 snapshot, "; rewrite it with scripts/station_hydat_join.R"))
+  }
+  if (!all(j$joined %in% c("TRUE", "FALSE"))) {
+    wet_registry_conflict(paste0("the HYDAT join table ", basename(path), " holds a verdict other than TRUE or FALSE"))
+  }
+  joined <- j[j$joined == "TRUE", ]
+  h <- hit[hit$joined == "TRUE", ]
+  twice <- unique(h$hydat_number[h$hydat_number %in% joined$hydat_number[duplicated(joined$hydat_number)]])
+  two <- unique(h$station_number[h$station_number %in% joined$station_number[duplicated(joined$station_number)]])
+  if (length(twice) || length(two)) {
+    wet_registry_conflict(paste0("the HYDAT join table ", basename(path), " joins ",
+                                 paste(c(if (length(twice)) paste("the HYDAT station", paste(twice, collapse = ", "),
+                                                                  "to two provincial stations"),
+                                         if (length(two)) paste("the provincial station", paste(two, collapse = ", "),
+                                                                "to two HYDAT stations")),
+                                       collapse = " and ")))
+  }
+  out <- data.frame(station_number = h$station_number, hydat_number = h$hydat_number)
+  out <- out[order(out$hydat_number, method = "radix"), ]
+  rownames(out) <- NULL
+  out
+}
+
+wet_hydat_joins_empty <- function() data.frame(station_number = character(), hydat_number = character())
+
+# The provincial days `d` of joined stations (`joins`: station_number,
+# hydat_number), each renamed to the HYDAT number it continues and kept after
+# the last day the federal sources gave that gauge in `prior` (their whole
+# records). A gauge with no federal row is not continued, so a failed HYDAT
+# read never puts the whole provincial record under the HYDAT number.
+wet_hydat_join_days <- function(d, joins, prior) {
+  joins <- joins[joins$hydat_number %in% prior$station_number, ]
+  x <- d[d$station_number %in% joins$station_number, ]
+  if (!nrow(x)) return(wet_daily_empty())
+  x$station_number <- joins$hydat_number[match(x$station_number, joins$station_number)]
+  x <- wet_daily_after(x, prior)
+  rownames(x) <- NULL
+  x
 }
 
 # The Water Tool's days for the non-HYDAT numbers asked: a Tool station's own

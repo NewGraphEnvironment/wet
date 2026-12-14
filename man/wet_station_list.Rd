@@ -18,12 +18,14 @@ provincial stations it continues when \code{"bcenv"} is listed too.}
 the one the package pins.}
 }
 \value{
-\code{data.frame(station_number, name, lon, lat, source, network, first, last, regulation, hydat_site, hydat_km, licence, credit)}, one row
+\code{data.frame(station_number, name, lon, lat, source, network, first, last, regulation, hydat_site, hydat_km, continues_hydat, licence, credit)}, one row
 per station, ordered by source and number. \code{first} and \code{last} are the
 first and last days \code{\link[=wet_station_daily]{wet_station_daily()}} returns for the station (\code{NA}
 for one with no complete day), recorded when the snapshot was pinned and
 held to the reader's days by the package's harvest check whenever its
-rules change; \code{hydat_km} is the distance to \code{hydat_site}; \code{licence} and
+rules change; \code{hydat_km} is the distance to \code{hydat_site};
+\code{continues_hydat} is the HYDAT station whose record the station's days
+continue (\code{NA} for most); \code{licence} and
 \code{credit} are the terms the source's data carry and the line to credit it
 with (a Water Tool file states no licence, so its \code{licence} is \code{NA}, and
 its \code{credit} is its file's own statement, its liability disclaimer left
@@ -45,9 +47,13 @@ and Hakai Institute's published package (\code{"hakai"}) for seven small Calvert
 and Hecate island watersheds, 2013-2019. All three lists come from pinned
 copies made with the package, so they need no download.
 
-A station at a HYDAT site keeps its own number, and its days are never
-joined to the HYDAT station's: \code{hydat_site} names that station (the same
-stream name within 1 km) so a caller can join the two. A Water Tool gauge at
+A station at a HYDAT site keeps its own number: \code{hydat_site} names that
+station (the same stream name within 1 km). Where the HYDAT gauge's record
+stopped before the provincial one began and the two measure the same flow,
+under a rule registered before either was read, the provincial days also
+continue the gauge's record under its number in \code{\link[=wet_station_daily]{wet_station_daily()}}, and
+\code{continues_hydat} names the gauge; elsewhere a caller can join the two
+records with \code{hydat_site}. A Water Tool gauge at
 a provincial station's site is not listed: its days before the provincial
 record begins continue that station's record under the provincial number
 (see \code{\link[=wet_station_daily]{wet_station_daily()}}), and the provincial row's \code{first}, \code{licence} and
@@ -78,8 +84,9 @@ Province of British Columbia's water rights licences, whose terms are
 \examples{
 s <- wet_station_list()
 table(s$source)
-# stations at a HYDAT station's site, carrying its record on in new years
+# stations at a HYDAT station's site, and the two continuing its record
 head(s[!is.na(s$hydat_site), c("station_number", "name", "first", "last", "hydat_site", "hydat_km")])
+s[!is.na(s$continues_hydat), c("station_number", "name", "first", "continues_hydat")]
 # the Water Tool's networks
 table(s$network[s$source == "bcwatertool"])
 }
