@@ -90,10 +90,10 @@ The member check at planning (2026-12-13) read #233 closed (left out, done in PR
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
