@@ -68,3 +68,4 @@ mandate; the merge stays with me.
 - `devtools::test(filter = "temp|window")`: FAIL 0, PASS 775
 - Commits: 2ae90d9b (reruns and measurements), the re-read commit after it
 - Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+- Code-check, branch mode: round 1 five fragile items (the pre-2011 evidence, a 95.55 % rounded to 95, an unstated count basis, private tool names in planning files, a dropped dynWat gap), round 2 two (one inside round 1's fix: the dynWat bullet), round 3 an enumeration of the 70 statements in the 19 lines added to the research file, three fragile items (the count's valid-range basis, inside round 1's fix; the flow-day stamp claim, cut; the reader's UTC-7 documentation, filed as [wet#317](https://github.com/NewGraphEnvironment/wet/issues/317), move 43 and not placed in the backlog). All fixed except #317; the file stands at the research-file check's OK (2,972 words).
