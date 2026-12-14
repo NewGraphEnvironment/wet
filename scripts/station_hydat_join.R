@@ -19,6 +19,12 @@
 # needs) or the regulation status: wet refuses a join table built from others than the package
 # holds. Other changes to the code the verdict runs are not recorded in the table.
 
+# An interactive session does not halt on a top-level stop(), so none of the refusals below
+# would stop it: this script runs only non-interactively, under Rscript.
+if (interactive()) {
+  message("run scripts/station_hydat_join.R with Rscript, not interactively")
+  quit(save = "no", status = 1)
+}
 # Refused before load_all() runs anything, as the check below does not hold them: what
 # makes load_all() compile (src/, inst/include/, a configure or cleanup
 # script) or read translations (inst/po/), and what R reads at startup from the working
