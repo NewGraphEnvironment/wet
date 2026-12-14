@@ -32,15 +32,25 @@ Sweep: 0 moves, 1 batches, 0 closures, 52/52 placed
   wait on the same moves); the owner can regroup at the go.
 - Moves 24 and 25's PCIC wait is cleared (the owner, answered at the plan gate on #315, 2026-12-14: decision 1, "Moves 24
   and 25 wait on PCIC's answer": a). Their state cells become `open`, and how PCIC's paths are read is settled when each
-  move is planned. The build carries the answer to every place the wait is written: the two state cells, batch 26's and
-  27's sections, and the "Order" line of umbrellas #240 and #241 (one sentence each, written under the same
-  byte-for-byte guard as #294). Both still wait on move 34, so neither starts sooner. Members #4 and #205 already say
+  move is planned. The build carries the answer to the places in this file and the umbrellas that write the wait: the
+  two state cells, batch 26's and 27's sections, row 27's why cell, batch 40's section (move 34), and umbrellas #240's
+  and #241's "Order" lines, #241's batch 27 and #291's batch 40 (each under the same byte-for-byte guard as #294; the
+  last three found by code-check round 1). Both still wait on move 34, so neither starts sooner. Members #4 and #205 already say
   "or from about mid-December if it does not" and are left alone.
 - The Plan review (2026-12-14, `review-plan.md`) raised no blocker and one owner fork (moves 24 and 25's PCIC wait). It
   corrected the claims (moves 26 and 43 are both in flight, each with a parked plan), the filing time of #312, the
   archive repository's wording and the list of moves waiting on move 34; made batch 50 read move 43's handoff on #312;
   rewrote umbrella edits 2 and 3 and added a fifth; added a catch-up with `main` first in the build; and tightened the
   guard on #294's body to a byte-for-byte match.
+
+## Open decisions
+
+1. `CLAUDE.md`'s "Data Sources" (the PCIC channel-scale bullet) still says the move-7 checks' runs "wait on PCIC's answer",
+   which decision 1 makes stale. No batch's Touches covers that line for this subject (batch 27, move 25, does not list
+   `CLAUDE.md`), and this sweep writes only `planning/backlog.md`. Found by code-check round 1; not acted on.
+    a. Leave it to move 25's plan, which rewords it with the PCIC research files it already edits (no row changes now)
+    b. Add `CLAUDE.md` to batch 27's Touches in the next pass, which makes move 25 clash with moves 33, 37, 38, 41 and 42
+    c. A one-line edit in a pull request of its own
 
 ## The report
 

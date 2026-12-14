@@ -147,7 +147,8 @@ member, whose batch leaves `CLAUDE.md` and the research index alone) and its com
 water temperature archive 306 stations, measured 2026-10-03, while `research/station_water_temperature.md`'s duckdb note
 read 344 stations over 2002–2025 on 2026-12-03; the file's row in `research/README.md` names none of its logger sections)
 · nothing merged since the last pass but its own pull request (PR #314) · the open moves' claims: moves 26 and 43 are
-claimed, each with a plan parked on its branch; move 33's pull request (PR #290) is held until the two trees' uploads ·
+claimed, move 43's build open as PR #318 and move 26's under way on its branch; move 33's pull request (PR #290) is held
+until the two trees' uploads ·
 moves 24 and 25 no longer wait on PCIC's answer on bulk reads: none had come by mid-December 2026, the date the owner set,
 and how PCIC's paths are read is settled when each move is planned (the owner, 2026-12-14) ·
 the research check (the same eight files flagged as the last pass
@@ -892,7 +893,7 @@ after it `data-raw/chinook_sites_data.R` refuses until the Gosnell reports are r
 Filed by move 28, so it joins a move other than that one. Rerunning the gauge comparison revises
 `research/monthly_error.md`, which batch 39 revises too, and batch 39's WALLY rerun reads the monthly bundle this batch
 rebuilds, so the two are one move, this batch's monthly bundle first. A rerun of the coverage or channel-scale report moves
-the PCIC research files moves 24 and 25 edit; those moves wait on PCIC until mid-December, so they wait on this one.
+the PCIC research files moves 24 and 25 edit, so they wait on this one.
 
 **Touches:** `inst/vignette-data/segment_values.rds`, `inst/vignette-data/segment_map.rds`, `inst/vignette-data/monthly_values.rds`, `inst/vignette-data/chinook_sites_values.rds`, `vignettes/segment-discharge.Rmd`, `vignettes/articles/flow-change-sparse-gauges.Rmd`, `data/checks/departure_site_gosnell_bulk_20260717.txt`, `data/checks/departure_site_gosnell_morr_20260717.txt`, `data/checks/departure_site_snow_gosnell_bulk_20260717.txt`, `data/checks/departure_site_snow_gosnell_morr_20260717.txt`, `data/checks/segment_group_BULK_20260717.txt`, `data/checks/segment_group_SALR_20260717.txt`, `data/checks/segment_group_BULK_published_20260717.txt`, `data/checks/gauge_monthly_compare_20260717.txt`, `data/checks/pcic_coverage_20260717.txt`, `data/checks/channel_scale_pilot_20260717.txt`, `research/monthly_error.md`, `research/pcic_scenarios.md`, `research/pcic_channel_scale.md`, `research/pcic_coverage.png`, `research/chinook_sites.md`, `research/segment_group.md`, `CLAUDE.md`
 
