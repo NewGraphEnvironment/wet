@@ -58,3 +58,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-14
+
+- Completed: `members_check.sh` read `FREE #309`; reran `scripts/temp_coverage.R` (49 s) and `scripts/temp_day_boundary.R` (24 s), no script edited; measured each claim neither script measures (read-only queries, logged in `findings.md`); rewrote the file's four sections, "Not yet done" and the header; the baseline table and the day-split ranking did not move, the archive grew from 306 stations (to 2026-10-01) to 344 (to 2026-12-02)
+- `research_check.sh`: `RESEARCH research/station_water_temperature.md words=2986 sections=0 verified=2026-12-14 OK` (was words=3017, FLAG words age)
+- "Logger records" with its sub-sections and the duckdb note are byte-identical to main's (compared programmatically)
+- Stale elsewhere, left to #312 and not edited: `CLAUDE.md` line 99 ("306 stations ... measured 2026-10-03") and the paragraph at line 62's station figures; `research/README.md`'s row 14. `R/wet_temp_daily.R` ("about 340", "No reading in the archive was final on 2026-10-06") and `man/wet_temp_daily.Rd` are still true at 344 stations and no final approval on 2026-12-14: no issue filed
+- `devtools::test(filter = "temp|window")`: FAIL 0, PASS 775
+- Commits: 2ae90d9b (reruns and measurements), the re-read commit after it
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
