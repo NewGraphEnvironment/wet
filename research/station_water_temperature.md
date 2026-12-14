@@ -4,17 +4,17 @@
 
 ## The archive
 
-water-temp-bc's `canonical/Parameter=5/` is ECCC water temperature, read by `wet_temp_daily()` with duckdb and a keyless S3 secret. Since water-temp-bc#19 folded `historic/` into it, it is the only read path. Figures through "Baseline" are of the read on 2026-12-14 unless dated.
+water-temp-bc's `canonical/Parameter=5/` is ECCC water temperature, read by `wet_temp_daily()` with duckdb and a keyless S3 secret. Since water-temp-bc#19 folded `historic/` into it, it is the only read path. Figures through "Baseline" are from 2026-12-14 unless dated.
 
 - 17,898,896 readings at 344 stations, 2002-04-30 to 2026-12-02. The read of 2026-10-06 held 306 stations to 2026-10-01; no earlier year's kept days changed.
 - `Date` is a `TIMESTAMP WITH TIME ZONE` holding UTC; no (station, `Date`) key repeats. `Symbol` is empty, so there is no ice flag.
-- Cadence is 84 % hourly and 15 % every 5, 10 or 15 minutes; 79 % of stamps sit on the hour, 5 % at :02 or :03.
+- Cadence is 84 % hourly and 15 % every 5, 10 or 15 minutes; 79 % of stamps sit on the hour.
 - Almost all of it is from 2011 on: before that only 08HB034 (2002–2009) and 08GF007 (2009–2010) have readings, fewer than 900 in 2009 and 2010 together.
 - `Approval` is ECCC's code `4` (2002–2010), code `1` (2009–2022), `Provisional/Provisoire` (2022 on) or NULL (50,890 rows, 2023–2025); their meanings were not published with the bulk dump. None matches `wet_approval_final`, `^(Final|Approved)`, the rule `wet_station_daily()` uses, so every day, a logger's too, is `"provisional"` for now.
 
 ## Junk readings and the `valid` range
 
-1.9 % of readings fall outside −1…35 °C: 121,239 below and 218,606 above. Of those, 194,827 are ECCC sentinels (`99999` 185,911, `99.9`, `999`, `-99999`); 74,015 more are below −5 °C (`-108`, near −10 and −17); 46,384 are in −5…−1 °C, 95 % in October–April, a logger in air or ice; 24,619 others exceed 35 °C. `wet_temp_daily(valid = c(-1, 35))` keeps readings in the range, ends included, before it counts hours, so a day of sentinels does not pass the hour rule. 12,817 readings in −1…−0.5 are kept as plausible offset at 0 °C. No range removes a logger out of the water in summer.
+1.9 % of readings fall outside −1…35 °C: 121,239 below and 218,606 above. Of those, 194,827 are ECCC sentinels (`99999` is 185,911); 74,015 more are below −5 °C; 46,384 are in −5…−1 °C, 96 % in October–April, a logger in air or ice; 24,619 others exceed 35 °C. `wet_temp_daily(valid = c(-1, 35))` keeps readings in the range, ends included, before it counts hours, so a day of sentinels does not pass the hour rule. 12,817 readings in −1…−0.5 are kept as plausible offset at 0 °C. No range removes a logger out of the water in summer.
 
 ## Days
 
@@ -26,7 +26,7 @@ water-temp-bc's `canonical/Parameter=5/` is ECCC water temperature, read by `wet
 
 ## Baseline
 
-A station has a usable year with at least 300 kept days, and a usable window-year when the window lies inside its first and last kept day with at least 80 % of its days kept (`wet_window_stats(min_frac = 0.8)`). A decade is usable when at least 8 of its 10 years are. The windows are rows of `inst/vignette-data/life_history_bulk.csv`. The counts are of ECCC archive stations, no logger series. Stations by decade, 2026-12-14 (2026-10-06 gave the same):
+A station has a usable year with at least 300 kept days, and a usable window-year when the window lies inside its first and last kept day with at least 80 % of its days kept (`wet_window_stats(min_frac = 0.8)`). A decade is usable when at least 8 of its 10 years are. The windows are rows of `inst/vignette-data/life_history_bulk.csv`. The counts are of ECCC archive stations, no logger series. Stations by decade, 2026-12-14:
 
 | decade | whole year | Chinook migration (05-01–08-01) | spawning (08-01–09-15) | fry migration (07-15–09-07) |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ A station has a usable year with at least 300 kept days, and a usable window-yea
 | 2014–2023 | 53 | 58 | 67 | 63 |
 | 2016–2025 | 69 | 81 | 86 | 86 |
 
-So **a temperature departure is taken against 2016–2025, never 1981–2010**. Wherever it sits beside a flow departure on 1981–2010, the output and the prose must state both baselines. Windows clear the bar at more stations than whole years because many sensors run part of the year: of 261 stations with readings in 2024, 117 had 100 to 299 days.
+So **a temperature departure is taken against 2016–2025, never 1981–2010**. Wherever it sits beside a flow departure on 1981–2010, the output and the prose must state both baselines. Windows clear the bar at more stations than whole years because many sensors run part of the year: of 261 stations with readings in 2024, 117 had 100 to 299 days with a reading (UTC dates, no hour rule).
 
 The departure is cd's, in degrees C: `wet_window_stats(value = "t_mean_c", level_anomaly = "absolute", unit = "degC")`, then `cd_baseline(x, 2016:2025)` and `cd_anomaly()`.
 
@@ -104,7 +104,7 @@ The pin (`data-raw/temp_loggers_ubr.R`) settles each of the 95 current raw expor
 ## Not yet done
 
 - Degree days for every reach: the roadmap #214; the network model, `temperature_network_model.md` (#217), with kriging at #223.
-- PCIC's channel-scale temperature at the gauges (`pcic_channel_scale.md`): #219. The baseline on the logger pool: #253.
+- PCIC's channel-scale temperature at the gauges (`pcic_channel_scale.md`): #219. Its coast-only VIC-GL-dynWat reaches (`pcic_hydrology.md`) have no issue. The baseline on the logger pool: #253.
 - No highest seven-day mean (MWAT-style): `wet_window_stats()` has `min7`, the lowest, and `max`, the highest daily value; a window's highest daily maximum is a second call on `t_max_c`.
 
 ## duckdb note
