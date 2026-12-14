@@ -1,6 +1,6 @@
 # Water temperature at hydrometric stations: the archive, the daily rule and the baseline
 
-**Verified:** 2026-12-14; "Logger records" 2026-11-27, "The Upper Bulkley loggers" 2026-12-04; "duckdb note" 2026-12-03 · **Issues:** #36 (from #25; uses water-temp-bc#19's canonical store); #235 and #215 for the loggers, #251 and #269 for the Upper Bulkley series; #224 for the repeatable read; #309 and #313 for the 2026-12-14 re-read · **Produced by:** `scripts/temp_coverage.R` → `data/checks/temp_coverage_report.txt` and `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, both run 2026-12-14 (archive to 2026-12-02, `tidyhydat` 1.0.1), the queries behind the other claims in `planning/archive/2026-12-issue-313-*/findings.md`; design probes in `planning/archive/2026-10-issue-36-*/`; for the loggers `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` and `scripts/temp_loggers.R` → `data/checks/temp_loggers_nhg_15053907.txt` and `data/checks/temp_loggers_ubr_20261204.txt`, the Upper Bulkley pin `data-raw/temp_loggers_ubr.R` (run logs `data/logs/269/`)
+**Verified:** 2026-12-14; "Logger records" 2026-11-27, "The Upper Bulkley loggers" 2026-12-04; "duckdb note" 2026-12-03 · **Issues:** #36 (from #25; uses water-temp-bc#19's canonical store); #235 and #215 for the loggers, #251 and #269 for the Upper Bulkley series; #224 for the repeatable read; #309 and #313 for the 2026-12-14 re-read · **Produced by:** `scripts/temp_coverage.R` → `data/checks/temp_coverage_report.txt` and `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, both run 2026-12-14 (archive to 2026-12-02, `tidyhydat` 1.0.1), the outputs of the queries behind the other claims in `planning/archive/2026-12-issue-313-*/findings.md`; design probes in `planning/archive/2026-10-issue-36-*/`; for the loggers `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` and `scripts/temp_loggers.R` → `data/checks/temp_loggers_nhg_15053907.txt` and `data/checks/temp_loggers_ubr_20261204.txt`, the Upper Bulkley pin `data-raw/temp_loggers_ubr.R` (run logs `data/logs/269/`)
 
 ## The archive
 
@@ -104,7 +104,7 @@ The pin (`data-raw/temp_loggers_ubr.R`) settles each of the 95 current raw expor
 ## Not yet done
 
 - Degree days for every reach: the roadmap #214; the network model, `temperature_network_model.md` (#217), with kriging at #223.
-- PCIC's channel-scale temperature at the gauges (`pcic_channel_scale.md`): #219. Its coast-only VIC-GL-dynWat reaches (`pcic_hydrology.md`) have no issue. The baseline on the logger pool: #253.
+- PCIC's channel-scale temperature at the gauges (`pcic_channel_scale.md`): #219. PCIC's coast-only VIC-GL-dynWat hazard indices (`pcic_hydrology.md`) have no issue. The baseline on the logger pool: #253.
 - No highest seven-day mean (MWAT-style): `wet_window_stats()` has `min7`, the lowest, and `max`, the highest daily value; a window's highest daily maximum is a second call on `t_max_c`.
 
 ## duckdb note
