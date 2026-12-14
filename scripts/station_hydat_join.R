@@ -31,16 +31,21 @@ unheld <- c(unheld[file.exists(unheld)], dir(".", "^[.]Renviron[.]", all.files =
 if (length(unheld)) {
   stop("this check does not hold ", paste(unheld, collapse = ", "), "; run without them", call. = FALSE)
 }
-# the file R is running must be this tracked script, not a copy of another version. R's front
-# end takes its input from -f FILE, --file=FILE, -e EXPR or stdin (R --help), so its own
-# arguments (anything after --args is the caller's) must hold exactly one --file= and no -f
-# or -e; Rscript gives R one --file=.
+# The file R is running must be this tracked script, not a copy of another version. R's own
+# arguments (before the first --args; the rest is the caller's) are held to a closed set
+# rather than to R's grammar: the R binary, exactly one --file=, and flags that take no
+# value. Any other option is refused (-f, -e, --interactive, and options that read the next
+# word as their value, which could swallow --args), whatever it would do.
 args <- commandArgs(FALSE)
 if ("--args" %in% args) args <- args[seq_len(match("--args", args) - 1L)]
-running <- sub("^--file=", "", grep("^--file=", args, value = TRUE))
-if (length(running) != 1L || any(c("-f", "-e") %in% args) ||
+flags <- c("--no-echo", "--no-restore", "--no-restore-data", "--no-restore-history", "--no-save", "--vanilla",
+           "--no-site-file", "--no-init-file", "--no-environ", "-q", "--quiet", "--silent", "--slave")
+running <- sub("^--file=", "", grep("^--file=", args[-1], value = TRUE))
+other <- setdiff(grep("^--file=", args[-1], value = TRUE, invert = TRUE), flags)
+if (length(running) != 1L || length(other) ||
     !identical(unname(tools::md5sum(running)), unname(tools::md5sum("scripts/station_hydat_join.R")))) {
-  stop("run scripts/station_hydat_join.R itself with Rscript, from the package root", call. = FALSE)
+  stop("run scripts/station_hydat_join.R itself with Rscript, from the package root",
+       if (length(other)) paste0(" (not with ", paste(other, collapse = " "), ")"), call. = FALSE)
 }
 # helpers = FALSE: test helpers would be sourced over the package and are not held below
 pkgload::load_all(helpers = FALSE, quiet = TRUE)
