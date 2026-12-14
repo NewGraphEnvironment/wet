@@ -172,18 +172,18 @@ public repo: the file and the umbrella body will be scanned before writing
 
 ## Phase 1: Write the pass (sweep steps 0, 5 and 6)
 
-- [ ] Catch up first: `git fetch -q origin && git merge origin/main`. Where `planning/backlog.md` changed since cefa3c0
+- [x] Catch up first: `git fetch -q origin && git merge origin/main`. Where `planning/backlog.md` changed since cefa3c0
   (move 43 or move 26 merged, a tick, a `#309` closed), apply the draft text to `main`'s file as it now stands, apply each
   `GO-CLOSED` step 5 prints, and re-read the open moves' claims (`gh_claim_get` on each open umbrella), rewriting the
   `**Verified:**` block's claims clause where they changed
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
   `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set must not stand), and refuse
   when that section is missing or empty
-- [ ] Step 5: re-list against the frozen set (apply each `GO-CLOSED`, leave each `GO-NEW` for the next pass, name each
+- [x] Step 5: re-list against the frozen set (apply each `GO-CLOSED`, leave each `GO-NEW` for the next pass, name each
   `GO-MERGED`), then write the pass into `planning/backlog.md` from the text under `## Draft text` in `findings.md`: the
   `**Verified:**` block, move 37's row, batch 50's `## Order` row and section. Then run the coverage check with
   `SWEEP_ISSUE=315`
-- [ ] Step 6: after the go stamp, read #294's body to `$GD/base_294.md` (a name the step's `umbrella_*.md` count does not
+- [x] Step 6: after the go stamp, read #294's body to `$GD/base_294.md` (a name the step's `umbrella_*.md` count does not
   read), and draft the whole new body, the five edits above applied to it, to `$GD/umbrella_294.md`, with
   and #240's and #241's bodies to `$GD/base_240.md` and `$GD/base_241.md` with their "Order" sentence rewritten in
   `$GD/umbrella_240.md` and `$GD/umbrella_241.md` (decision 1), with `UMBRELLAS=3`. Run the public scan over `planning/backlog.md` and the draft, and the same masked `public_leak_scan`
@@ -192,19 +192,19 @@ public repo: the file and the umbrella body will be scanned before writing
 
 ## Phase 2: Edit the umbrella (sweep step 7)
 
-- [ ] Re-read #294 first. If it carries an `in-flight` claim, change nothing on it and write that under
+- [x] Re-read #294 first. If it carries an `in-flight` claim, change nothing on it and write that under
   `## Open decisions`. If its body is not byte for byte `$GD/base_294.md`, redraft from the body as it now is and scan
   again. Then write the drafted body with `gh issue edit 294 --body-file "$GD/umbrella_294.md"`, and
   `gh api repos/NewGraphEnvironment/wet/issues/294 --jq .body | bash "$T/skills/_shared/members_check.sh" --list --repo NewGraphEnvironment/wet`
   prints exactly two lines, `#276` under 44 and `#312` under 50
-- [ ] The same re-read, claim check and byte-for-byte guard for #240 and #241, then `gh issue edit` each with its draft
-- [ ] The tick check on a copy, then `lanes` over the file: the same 26 clashes, move 37 `FREE` against move 43, its
+- [x] The same re-read, claim check and byte-for-byte guard for #240 and #241, then `gh issue edit` each with its draft
+- [x] The tick check on a copy, then `lanes` over the file: the same 26 clashes, move 37 `FREE` against move 43, its
   `waits on` `34, 36, 39, 43`; then the model check
-- [ ] No closure to comment, and no claim to release
+- [x] No closure to comment, and no claim to release
 
 ## Phase 3: Commit, review, archive, pull request (sweep step 8)
 
-- [ ] Step 8 on this branch, never the default branch: `prwaits` and `unwait`, then commit `planning/backlog.md` alone
+- [x] Step 8 on this branch, never the default branch: `prwaits` and `unwait`, then commit `planning/backlog.md` alone
   ("Backlog pass: 0 moves, 1 batch, 0 closures (#315)"); no answer ledger in this repo
 - [ ] `/code-check` after the last edit to `planning/backlog.md`; a fix it makes to #294's text is scanned again and
   written under the same byte-for-byte guard
