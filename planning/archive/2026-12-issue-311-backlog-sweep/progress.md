@@ -32,6 +32,6 @@ answers (none were owed); it ran on 2026-12-14.
   (#263 and #44 wait on move 28's upload); round 3, three restated facts (PR #306 also merged after the last pass's go;
   two commit dates in local time; a count in round 2's file, left as its record), with #313's body corrected to match;
   round 4, the pass's own steps dated in local time beside round 3's UTC dates, a defect inside round 3's fix; ended on
-  an enumeration of the 48 dates in the added text (`review-enumeration.md`), verdict at 9d3b2109
-- Commits: 53ba9503, d5600463, 93430388, 9d3b2109 (rounds 1 to 4); the verdict rides with this entry
+  an enumeration of the 48 dates in the added text (`review-enumeration.md`), verdict at afc94f62
+- Commits: 53ba9503, d5600463, 370a6fc3, afc94f62 (rounds 1 to 4; round 3 rewritten before the push to reword a private name in its findings file); the verdict rides with this entry
 - Next: /planning-archive, /gh-pr-push
