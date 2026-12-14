@@ -72,3 +72,17 @@ mandate; the merge stays with me.
 - `expect_chained(d, held = NULL)` in `tests/testthat/test-wet_station_daily.R`, an offline whole-chain test on stand-in provisional and real-time records (`chain_held()`, `local_chain_stand_ins()`), and a test that the check fails on a hand-built repeated day, an early start and a skipped held day (and passes a gap the next source does not hold).
 - Mutations, each red: the helper's repeat check, its start-after check and its held check removed (the failure test goes red each time); the reader's `wet_daily_after()` with `>=` (both chain tests error on the duplicate refusal) and with `> cut + 1` (the whole-chain test fails 3 expectations).
 - The live Buck Creek test rewritten: only a real-time skip carrying "No data exists for this station query" is allowed, `expect_chained()` runs before any skip, and a direct `realtime_ws()` probe decides between skipping (the feed holds nothing) and failing. Run 2026-12-14 17:3x UTC: **passed**, with real-time rows back, chained against the probe, and a day in the last ten.
+
+## Phase 2, 2026-12-14
+
+- Member re-check `--batch 30`: both `FREE`.
+- `scripts/station_hydat_join_rule.R` (constants `hj_*`, `hj_candidates()`, `hj_months()`, `hj_pairs()`, `hj_era_values()`, `hj_spans()`, `hj_reference()`, `hj_verdict()`) and `tests/testthat/test-station_hydat_join_rule.R` (48 expectations), under answers 1a and 2a. Mutation table, 14 mutations, each red: regulation ignored (2 failed), baseline ignored (1), stopped on the first day (1), incomplete months counted (2), a zero reference kept (2), every month compared (5), no month minimum (1), no span test in the search (7), no tie break (2), no too-few branch (4), range ends excluded (2), outside joins (2), no reference joins (1), mean for median (2).
+- Registering commit `d09d7c72` (the rule and its test alone), pushed.
+
+## Phase 3, 2026-12-14
+
+- `scripts/station_hydat_join.R` (committed before its run), run on m1 with HYDAT 20260717 and the 20261028 snapshot from wet's cache. Logs `data/logs/242/station_hydat_join_20261214T17*` (main checkout).
+- Candidates: exactly 08JC0002 → 08JC017 and 08NH0001 → 08NJ168, as #227 measured. Pool: 1,562 BC HYDAT gauges flagged natural.
+- 08JC0002 → 08JC017: reference 08JB003 (Nautley River near Fort Fraser, 33.72 km, the sixth nearest read); all 12 months compared; 11 HYDAT years (0.0093 to 0.0242), 5 provincial years, median 0.0140: **joined**.
+- 08NH0001 → 08NJ168: reference 08NJ130 (Anderson Creek near Nelson, 4.10 km, the second read); all 12 months; 33 HYDAT years (7.08 to 18.47), 10 provincial years (2016–2025, the reference ends in 2025), median 13.15: **joined**. The provincial years 2021 (35.9) and 2022 (54.8) lie far above every HYDAT year; the median rule does not see them, and the research file says so.
+- A rerun wrote both files byte for byte; a rule file with one line added is refused.
