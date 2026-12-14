@@ -5,7 +5,7 @@
 #   WET_HYDAT_RELEASE=20260717 Rscript scripts/station_hydat_join.R
 #
 # Reads HYDAT at the release (wb_hydat(), wet's cache) and the provincial registry and days of
-# wet_bcenv_snapshot from wet's cache through wet_station_daily(sources = "bcenv"); makes no
+# wet_bcenv_snapshot from wet's cache through wet:::wet_bcenv_daily(); makes no
 # download, so run it on a machine whose wet cache holds that snapshot. Writes
 #   inst/extdata/station_sources/hydat_join_<snapshot>.csv (tracked; read by wet_station_daily()
 #     and wet_station_list() through wet:::wet_hydat_joins()), one row per candidate pair;
@@ -44,7 +44,7 @@ for (f in c(rule_file, "scripts/station_sources_lib.R")) {
   }
 }
 # load_all() sources untracked R/ files too, so they count; the outputs may be new
-dirty <- c(git("status", "--porcelain", "--", "R", "scripts"),
+dirty <- c(git("status", "--porcelain", "--untracked-files=all", "--", "R", "scripts"),
            git("status", "--porcelain", "--untracked-files=no", "--", "inst/extdata/station_sources"))
 if (length(dirty)) stop("commit R/, scripts/ and inst/extdata/station_sources/ first:\n", paste(dirty, collapse = "\n"),
                         call. = FALSE)
