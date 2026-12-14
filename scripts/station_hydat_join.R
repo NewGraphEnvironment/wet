@@ -19,7 +19,8 @@
 # needs) or the regulation status: wet refuses a join table built from others than the package
 # holds. Other changes to the code the verdict runs are not recorded in the table.
 
-pkgload::load_all(quiet = TRUE)
+# helpers = FALSE: test helpers would be sourced over the package and are not held below
+pkgload::load_all(helpers = FALSE, quiet = TRUE)
 source("scripts/wb_fit_lib.R")  # wb_release(), wb_hydat()
 source("scripts/station_sources_lib.R")  # albers()
 source("scripts/station_hydat_join_rule.R")
@@ -43,11 +44,18 @@ for (f in c(rule_file, "scripts/station_sources_lib.R")) {
          ": an amendment is dated in the rule file and this commit moves with it", call. = FALSE)
   }
 }
-# The files this run sources, by construction: every R/ file load_all() sources (git's view of
-# untracked or ignored files depends on its config, so it is not asked), the scripts sourced
-# here and this one. Each must be tracked and unchanged from HEAD, as must the tracked
-# extdata the run reads; the outputs may be new.
-code <- c(tools::list_files_with_type("R", "code"), "scripts/wb_fit_lib.R", "scripts/station_sources_lib.R",
+# The files this run reads as code, by construction from what pkgload 1.5's load_all() reads
+# (DESCRIPTION, NAMESPACE, R/sysdata.rda, data/*.rda and data/*.R, every R/ file
+# tools::list_files_with_type() finds; no src/ or inst/po here, and helpers are off) and the
+# scripts sourced here. git's view of untracked or ignored files depends on its config, so
+# it is not asked. Each must be tracked and unchanged from HEAD, as must the tracked extdata
+# the run reads; the outputs may be new.
+if (dir.exists("src") || dir.exists(file.path("inst", "po"))) {
+  stop("load_all() would also read src/ or inst/po, which this check does not hold", call. = FALSE)
+}
+code <- c("DESCRIPTION", "NAMESPACE", if (file.exists("R/sysdata.rda")) "R/sysdata.rda",
+          if (dir.exists("data")) dir("data", "\\.([rR][dD]a(ta)?|[rR])$", full.names = TRUE),
+          tools::list_files_with_type("R", "code"), "scripts/wb_fit_lib.R", "scripts/station_sources_lib.R",
           rule_file, "scripts/station_hydat_join.R")
 untracked <- setdiff(code, git("ls-files", "--", code))
 changed <- git("diff", "--name-only", "HEAD", "--", code, "inst/extdata/station_sources")
