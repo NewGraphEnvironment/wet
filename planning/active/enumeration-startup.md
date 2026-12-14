@@ -24,3 +24,20 @@ Launch routes, probed 2026-12-14 at 78f4414f (an edited copy prints a marker lin
 | `R -f <copy> --args --file=scripts/station_hydat_join.R` | refused (the user's `--file=` after `--args` is not read) |
 | `Rscript <copy>` | refused (md5) |
 | a `.Renviron.x86_64` present | refused |
+
+## R's input options (`R --help`, `Rscript --help`, 2026-12-14)
+
+R's front end takes its input from exactly one of `-f FILE`, `--file=FILE`, `-e EXPR` or stdin; when `-f` and `--file=` are both given, the last wins. Rscript passes R one `--file=` (or `-e`), and puts the caller's words after `--args`. The guard reads R's own arguments only (before `--args`) and requires exactly one `--file=`, no `-f` and no `-e`, and that file's md5 equal to the tracked script's. Probed at aebd0966:
+
+| Route | Result |
+|---|---|
+| `Rscript scripts/station_hydat_join.R` | runs; byte-identical |
+| `R --no-echo --no-restore --file=scripts/station_hydat_join.R` | runs; byte-identical |
+| `R -f scripts/station_hydat_join.R` | refused (`-f`) |
+| `R --file=scripts/station_hydat_join.R -f <copy carrying the guard>` | refused (`-f`) |
+| `R -f <copy> --args --file=scripts/station_hydat_join.R` | refused |
+| `R CMD BATCH scripts/station_hydat_join.R` | refused (`-f`) |
+| `Rscript -e 'source(...)'`, stdin | refused (no `--file=`) |
+| `.renviron.` (case variant) present | refused (`ignore.case`) |
+
+A copy that does not carry the guard cannot be stopped by it: the tracked script never runs, so nothing of it can refuse. That is outside what a script can hold about itself.
