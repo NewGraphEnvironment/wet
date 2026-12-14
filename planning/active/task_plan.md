@@ -45,12 +45,20 @@ Sweep: 0 moves, 1 batches, 0 closures, 52/52 placed
 
 ## Open decisions
 
-1. `CLAUDE.md`'s "Data Sources" (the PCIC channel-scale bullet) still says the move-7 checks' runs "wait on PCIC's answer",
-   which decision 1 makes stale. No batch's Touches covers that line for this subject (batch 27, move 25, does not list
-   `CLAUDE.md`), and this sweep writes only `planning/backlog.md`. Found by code-check round 1; not acted on.
-    a. Leave it to move 25's plan, which rewords it with the PCIC research files it already edits (no row changes now)
-    b. Add `CLAUDE.md` to batch 27's Touches in the next pass, which makes move 25 clash with moves 33, 37, 38, 41 and 42
-    c. A one-line edit in a pull request of its own
+1. Four lines outside `planning/backlog.md` still say nothing is requested from PCIC's disallowed paths until PCIC answers,
+   which decision 1 makes stale: in `CLAUDE.md`'s "Data Sources", the PCIC `hydro_model_out` bullet ("the owner chose to
+   ask PCIC how it would like bulk reads done before any new request there") and the PCIC channel-scale bullet (the
+   move-7 checks' "runs wait on PCIC's answer"); and `research/pcic_hydrology.md` ("The owner's decision") and
+   `research/pcic_scenarios.md` ("Until then nothing is requested"). The two research files are in batch 27's Touches,
+   so move 25 rewrites them. `CLAUDE.md` is in no batch's Touches for this subject, and move 24, planned first (move 25
+   waits on it), touches only `research/pcic_channel_scale.md`, so it would settle how PCIC's paths are read while
+   `CLAUDE.md` still says no request is made. This sweep writes only `planning/backlog.md`. Found by code-check rounds 1
+   and 3; not acted on.
+    a. A pull request of its own now, rewording `CLAUDE.md`'s two lines to say how PCIC's paths are read is settled when
+       move 24 or 25 is planned
+    b. Move 24's plan rewords them; the next pass adds `CLAUDE.md` to batch 26's Touches, so move 24 also clashes with
+       moves 33, 37, 38, 40, 41 and 42 (it already waits on move 34)
+    c. Leave `CLAUDE.md` as it is until a move reads from PCIC
 
 ## The report
 
@@ -79,9 +87,9 @@ sentence on the archive that move 43's pull request names as stale, so move 37 w
 
 **Touches:** `CLAUDE.md`, `research/README.md`
 
-Three existing rows change: move 37's batches cell gains batch 50 and its `waits on` cell gains 43; moves 24's and 25's
-state cells become `open` (decision 1, a), and batch 26's and 27's sections drop the PCIC wait the same way. No model
-cell and no older Touches line changes.
+Four existing rows change: move 37's batches cell gains batch 50 and its `waits on` cell gains 43; moves 24's and 25's
+state cells become `open` (decision 1, a); and `## Order` row 27's why cell drops "under PCIC's answer". Batch 26's, 27's
+and 40's sections drop the PCIC wait the same way. No model cell and no older Touches line changes.
 
 ### Ranked top three
 
