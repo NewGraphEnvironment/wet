@@ -128,6 +128,18 @@ note and the logger rows only; a consolidate and re-verify issue is filed as #30
 the organisation on the air and catchment trees' points and on the archive's wording: none outside this repository ·
 #305
 
+**Verified:** 2026-12-12 against 50 open issues · **Produced by:** a read of every open issue the file did not place
+(#309, filed by the last pass) and its comments · its premise read against the tree at 27dab75
+(`research/station_water_temperature.md` still dates its first four sections 2026-10-06, while `R/wet_temp_daily.R` last
+changed on 2026-12-04 and the two reports the file cites were written on 2026-10-06) · the open moves' claims: move 26's
+names the branch of its first pull request (PR #250), merged on 2026-11-28 with no pull request open from it since, so this
+pass releases the claim and move 26 is the next free move; move 33's pull request (PR #290) is built and held until the two
+trees' uploads · nothing merged since the last pass's go but that pass's own pull request (PR #310) · the research check
+(the same eight files flagged as the last pass found, each settled there: `station_water_temperature.md` is the file this
+pass places, and `runoff_prior_art.md` is batch 46's) · open issues and pull requests across the organisation on the station
+water temperature archive: the archive's repository has one open on a sync that could delete prefixes held only in the
+bucket and one on provisional daily flows changed after archiving; neither changes the temperature read · #311
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -188,6 +200,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38, 39 | opus |
 | - [ ] 41 | #307 | 47: the rest of the archived planning text (1 issue) | open | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
 | - [ ] 42 | #308 | 48: the shared point said in the catchment lib, the two trees' points compared (1 issue) | **waiting** on the uploads of the catchment tree and of the air tree rebuilt by move 39, the owner's | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
+| - [ ] 43 | #313 | 49: the station water temperature file re-read (1 issue) | open | R | — | sonnet |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -244,6 +257,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 46 | #299 | GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: #297 | 1 | the plan in the member's body and in move 29's archive; any edit to the registered amendment after the first GEOGLOWS discharge value is read is a dated Amendment 2 | — | one runoff products rebuild on the blended fit serves all three of batch 33's members, after move 34 rebuilds the monthly bundle |
 | 47 | #307 | the rest of the archived planning text: #301 | 1 | the owner's: whether to reword at all, or the rule for new archive READMEs is enough; if reworded, which classes and whether archives written after it are in scope | — | one wording pass over the archive, after move 36's READMEs |
 | 48 | #308 | the shared point said in the catchment lib, the two trees' points compared: #302 | 1 | whether the comment goes in `scripts/segment_traits_lib.R`, which stales both trees' code lists, or stays in `CLAUDE.md` and the research files; the comparison standalone or built on move 39's point comparison | — | both asks wait on the two trees' uploads and read both published trees |
+| 49 | #313 | the station water temperature file re-read: #309 | 1 | — | likely | one research file re-read against the reader and the archive as they stand; no open move edits it |
 
 ### 1. Province inputs and run comparison
 
@@ -1009,6 +1023,24 @@ comment in it stales both.
 Gate: the comment in the lib (stales both trees' code lists, so each republish reruns its BUILD) or the sentence left
 to `CLAUDE.md` and the research files, where move 39's pull request put it; the comparison as a committed script and
 report, standalone or built on move 39's point comparison lib.
+
+### 49. The station water temperature file re-read
+
+- [ ] Carried by move 43, #313
+
+#309 re-reads the first four sections of `research/station_water_temperature.md` ("The archive", "Junk readings and the
+`valid` range", "Days", "Baseline") against `R/wet_temp_daily.R`, `R/wet_window_stats.R` and the archive's
+`canonical/Parameter=5/` as they stand, dates each, holds the coverage and day-boundary figures to their reports (the plan
+says whether either reruns), cuts what a later section supersedes, and points "Not yet done" at the issue that holds each
+item. The duckdb note is #113's and the logger rows #215's, and this batch leaves both. Filed by the pass of 2026-12-07; no
+open move edits the file, so it is a move of its own.
+`CLAUDE.md` (its archive figures are dated 2026-10-03) and the file's row in `research/README.md` are left, and the reader's
+code and documentation (`R/wet_temp_daily.R`, `R/wet_window_stats.R`) are read, not edited: a change any of them needs is
+filed as its own issue naming move 43, since open moves edit the first two.
+
+**Touches:** `research/station_water_temperature.md`, `scripts/temp_coverage.R`, `scripts/temp_day_boundary.R`, `data/checks/temp_coverage_report.txt`, `data/checks/temp_day_boundary_report.txt` (the two scripts and their reports only where the plan reruns them)
+
+Gate: none for the owner; whether either report reruns is the plan's, recorded with its reason.
 
 ## Singles
 

@@ -127,33 +127,33 @@ public repo: the file and the umbrella body will be scanned before writing
 
 ## Phase 1: Write the pass (sweep steps 0, 5 and 6)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
   `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
-- [ ] Step 5: re-list against the frozen set (apply each `GO-CLOSED`, leave each `GO-NEW` for the next pass, name each
+- [x] Step 5: re-list against the frozen set (apply each `GO-CLOSED`, leave each `GO-NEW` for the next pass, name each
   `GO-MERGED`), then write the pass into `planning/backlog.md` from the reviewed draft: the `**Verified:**` block, move
   43's row with a placeholder umbrella, batch 49's `## Order` row and section; run the coverage check with
   `SWEEP_ISSUE=311`
-- [ ] Step 6: draft the umbrella body to `$GD/umbrella_43.md` after the go stamp, `UMBRELLAS=1`, and run the public scan
+- [x] Step 6: draft the umbrella body to `$GD/umbrella_43.md` after the go stamp, `UMBRELLAS=1`, and run the public scan
   over `planning/backlog.md` and the draft, and over `planning/active/task_plan.md` and `findings.md` before the push; a body the scan makes rewrite goes under `## Open decisions` for the owner
   to read again, unfiled
 
 ## Phase 2: File the umbrella and settle the claims (sweep step 7)
 
-- [ ] File the umbrella with the title and body above (`--body-file`), changed only where the go changed them; write
+- [x] File the umbrella with the title and body above (`--body-file`), changed only where the go changed them; write
   its number in place of the placeholder `#9043` in all three places (the Moves row, the `## Order` row's tracking cell,
   batch 49's carry line), then `command grep -c '#9043' planning/backlog.md` prints 0
-- [ ] The tick check on a copy, then `lanes` over the file: move 43 `FREE` against every open move, lane `R`, `waits
+- [x] The tick check on a copy, then `lanes` over the file: move 43 `FREE` against every open move, lane `R`, `waits
   on` —; then the model check
-- [ ] Release #242's stranded claim, after re-reading it: only if `gh_claim_get "$NWO" 242` still names
+- [x] Release #242's stranded claim, after re-reading it: only if `gh_claim_get "$NWO" 242` still names
   `242-backlog-move-26-a-newer-provincial-pin-h`, that branch's tip is still an ancestor of `origin/main`, and no pull
   request is open from it, run `gh_claim_release "$NWO" 242` (it removes the `in-flight` label), then `gh_claim_get
   "$NWO" 242` prints nothing; comment on #242 in one line why (its branch merged in PR #250, and batch 30 starts on a
   new branch). Otherwise leave it and say so in the report
-- [ ] No closure to comment
+- [x] No closure to comment
 
 ## Phase 3: Commit, review, archive, pull request (sweep step 8)
 
-- [ ] Step 8 on this branch, never the default branch: `prwaits` and `unwait`, then commit `planning/backlog.md` alone
+- [x] Step 8 on this branch, never the default branch: `prwaits` and `unwait`, then commit `planning/backlog.md` alone
   ("Backlog pass: 1 move, 1 batch, 0 closures (#311)"); no answer ledger in this repo
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #311` outside any code span
