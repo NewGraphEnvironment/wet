@@ -155,7 +155,7 @@ public repo: the file and the umbrella body will be scanned before writing
 
 - [x] Step 8 on this branch, never the default branch: `prwaits` and `unwait`, then commit `planning/backlog.md` alone
   ("Backlog pass: 1 move, 1 batch, 0 closures (#311)"); no answer ledger in this repo
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #311` outside any code span
 
 ## Owed at the end (reported, done after merge)
@@ -165,9 +165,9 @@ public repo: the file and the umbrella body will be scanned before writing
 
 ## Validation
 
-- [ ] Tests pass (no code changes; the coverage, tick, lanes and model checks are this pass's tests)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no code changes; the coverage, tick, lanes and model checks are this pass's tests)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the coverage check places all 50 frozen issues bar #311; the tick check ticks every open move
