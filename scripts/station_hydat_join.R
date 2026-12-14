@@ -13,7 +13,7 @@
 #     ratios and verdict.
 # Neither carries a time, so a rerun writes the same bytes. Refuses unless the rule file is its
 # registering commit's (and scripts/station_sources_lib.R, whose albers() the rule names) and
-# R/, scripts/ and inst/extdata/station_sources/ are committed, and stops on a candidate with no
+# the code it sources and inst/extdata/station_sources/ are committed, and stops on a candidate with no
 # provincial day. Rerun it after any rewrite of the provincial registry, the stored provincial
 # days (manifest or reader version), the read-time day rules (wet_bcenv_bound, the hours a day
 # needs) or the regulation status: wet refuses a join table built from others than the package
@@ -43,11 +43,17 @@ for (f in c(rule_file, "scripts/station_sources_lib.R")) {
          ": an amendment is dated in the rule file and this commit moves with it", call. = FALSE)
   }
 }
-# load_all() sources untracked R/ files too, so they count; the outputs may be new
-dirty <- c(git("status", "--porcelain", "--untracked-files=all", "--", "R", "scripts"),
-           git("status", "--porcelain", "--untracked-files=no", "--", "inst/extdata/station_sources"))
-if (length(dirty)) stop("commit R/, scripts/ and inst/extdata/station_sources/ first:\n", paste(dirty, collapse = "\n"),
-                        call. = FALSE)
+# The files this run sources, by construction: every R/ file load_all() sources (git's view of
+# untracked or ignored files depends on its config, so it is not asked), the scripts sourced
+# here and this one. Each must be tracked and unchanged from HEAD, as must the tracked
+# extdata the run reads; the outputs may be new.
+code <- c(tools::list_files_with_type("R", "code"), "scripts/wb_fit_lib.R", "scripts/station_sources_lib.R",
+          rule_file, "scripts/station_hydat_join.R")
+untracked <- setdiff(code, git("ls-files", "--", code))
+changed <- git("diff", "--name-only", "HEAD", "--", code, "inst/extdata/station_sources")
+if (length(untracked) || length(changed)) {
+  stop("commit the code this run reads first:\n", paste(c(untracked, changed), collapse = "\n"), call. = FALSE)
+}
 
 release <- wb_release()
 hydat <- wb_hydat(release)
