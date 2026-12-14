@@ -19,6 +19,21 @@
 # needs) or the regulation status: wet refuses a join table built from others than the package
 # holds. Other changes to the code the verdict runs are not recorded in the table.
 
+# Refused before load_all() runs anything, as the check below does not hold them: what
+# makes load_all() compile (src/, inst/include/, a configure or cleanup
+# script) or read translations (inst/po/), and the repo-root .Rprofile and .Renviron
+# Rscript reads before this script starts
+unheld <- c("src", "inst/include", "inst/po", "configure", "configure.win", "cleanup", ".Rprofile", ".Renviron")
+unheld <- unheld[file.exists(unheld)]
+if (length(unheld)) {
+  stop("this check does not hold ", paste(unheld, collapse = ", "), "; run without them", call. = FALSE)
+}
+# the file Rscript is running must be this tracked script, not a copy of another version
+running <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+if (length(running) != 1L ||
+    !identical(unname(tools::md5sum(running)), unname(tools::md5sum("scripts/station_hydat_join.R")))) {
+  stop("run scripts/station_hydat_join.R itself with Rscript, from the package root", call. = FALSE)
+}
 # helpers = FALSE: test helpers would be sourced over the package and are not held below
 pkgload::load_all(helpers = FALSE, quiet = TRUE)
 source("scripts/wb_fit_lib.R")  # wb_release(), wb_hydat()
@@ -43,20 +58,6 @@ for (f in c(rule_file, "scripts/station_sources_lib.R")) {
     stop(f, " differs from the rule's registering commit ", substr(rule_commit, 1, 8),
          ": an amendment is dated in the rule file and this commit moves with it", call. = FALSE)
   }
-}
-# also refused, as unheld: what makes load_all() compile (src/, inst/include/, a configure or
-# cleanup script) or read translations (inst/po/), and the repo-root .Rprofile and .Renviron
-# Rscript reads before this script starts
-unheld <- c("src", "inst/include", "inst/po", "configure", "configure.win", "cleanup", ".Rprofile", ".Renviron")
-unheld <- unheld[file.exists(unheld)]
-if (length(unheld)) {
-  stop("this check does not hold ", paste(unheld, collapse = ", "), "; run without them", call. = FALSE)
-}
-# the file Rscript is running must be this tracked script, not a copy of another version
-running <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-if (length(running) != 1L ||
-    !identical(unname(tools::md5sum(running)), unname(tools::md5sum("scripts/station_hydat_join.R")))) {
-  stop("run scripts/station_hydat_join.R itself with Rscript, from the package root", call. = FALSE)
 }
 # The files this run reads as code, by construction from what pkgload 1.5's load_all() reads
 # (DESCRIPTION, NAMESPACE, R/sysdata.rda, data/*.rda and data/*.R, every R/ file
