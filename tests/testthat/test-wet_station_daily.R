@@ -87,6 +87,40 @@ local_offline <- function(env = parent.frame()) {
     .env = env)
 }
 
+# Each station's sources come in chain order, each starting after the one before
+# it ends, and no station-day comes twice. With `held` (station_number, date,
+# source: each source's own days, as a stand-in or a probe gives them), a source
+# whose first returned day is not the first day it holds after the one before it
+# ends has skipped days at the seam. A gap where the next source holds nothing
+# passes: the reader leaves it unfilled and warns about it.
+expect_chained <- function(d, held = NULL) {
+  chain <- c("hydat", "provisional", "realtime", "bcwatertool", "hakai", "bcenv")
+  bad <- character()
+  twice <- duplicated(d[c("station_number", "date")])
+  if (any(twice)) bad <- c(bad, sprintf("%s repeats %s", d$station_number[twice], d$date[twice]))
+  other <- setdiff(d$source, chain)
+  if (length(other)) bad <- c(bad, paste("not a chained source:", paste(other, collapse = ", ")))
+  for (st in unique(d$station_number)) {
+    x <- d[d$station_number == st, ]
+    srcs <- chain[chain %in% x$source]
+    for (i in seq_along(srcs)[-1]) {
+      end <- max(x$date[x$source == srcs[i - 1]])
+      first <- min(x$date[x$source == srcs[i]])
+      if (first <= end) {
+        bad <- c(bad, sprintf("%s: %s starts %s, before %s ends %s", st, srcs[i], first, srcs[i - 1], end))
+      }
+      if (!is.null(held)) {
+        h <- held$date[held$station_number == st & held$source == srcs[i] & held$date > end]
+        if (length(h) && first > min(h)) {
+          bad <- c(bad, sprintf("%s: %s skips its held days from %s to %s", st, srcs[i], min(h), first - 1))
+        }
+      }
+    }
+  }
+  testthat::expect(!length(bad), paste(utils::head(bad, 5), collapse = "; "))
+  invisible(d)
+}
+
 eccc_rows <- function(station, dates, q, hour = 8, approval = "Provisional/Provisoire") {
   data.frame(station_number = station,
              date = as.POSIXct(paste(dates, sprintf("%02d:00:00", hour)), tz = "UTC"),
@@ -278,6 +312,65 @@ test_that("a station with no flow anywhere is named in a warning", {
   expect_equal(unique(d$station_number), "08AA001")
 })
 
+# Stand-in provisional and real-time records for 08AA001, whose HYDAT ends on
+# 1984-12-31: each holds days before the source ahead of it ends, which the
+# reader must cut, and the provisional one has a hole of its own.
+chain_held <- function(t0 = Sys.Date()) {
+  pv <- c(seq(as.Date("1984-12-20"), as.Date("1985-01-10"), by = "day"), t0 - 600:20)
+  rt <- t0 - 560:1
+  rbind(data.frame(station_number = "08AA001", date = pv, source = "provisional"),
+        data.frame(station_number = "08AA001", date = rt, source = "realtime"))
+}
+
+local_chain_stand_ins <- function(held, env = parent.frame()) {
+  local_mocked_bindings(
+    wet_provisional_daily = function(stations) {
+      p <- held[held$source == "provisional", ]
+      wet_eccc_daily(eccc_rows("08AA001", as.character(p$date), 5), "provisional")
+    },
+    wet_realtime_daily = function(station, from, to) {
+      r <- held$date[held$source == "realtime" & held$date >= from & held$date <= to]
+      wet_eccc_daily(eccc_rows(station, as.character(r), 7), "realtime")
+    },
+    .env = env)
+}
+
+test_that("a whole stand-in chain is chained: no source repeats or skips a held day", {
+  h <- local_hydat()
+  held <- chain_held()
+  local_chain_stand_ins(held)
+  d <- wet_station_daily("08AA001", h)
+  expect_equal(unique(d$source), c("hydat", "provisional", "realtime"))
+  held <- rbind(held, data.frame(station_number = "08AA001", date = d$date[d$source == "hydat"], source = "hydat"))
+  expect_chained(d, held)
+  expect_equal(min(d$date[d$source == "provisional"]), as.Date("1985-01-01"))
+  expect_equal(min(d$date[d$source == "realtime"]), Sys.Date() - 19)
+})
+
+test_that("the chaining check fails on a repeated day, an early start and a skipped held day", {
+  h <- local_hydat()
+  held <- chain_held()
+  local_chain_stand_ins(held)
+  d <- wet_station_daily("08AA001", h)
+  held <- rbind(held, data.frame(station_number = "08AA001", date = d$date[d$source == "hydat"], source = "hydat"))
+  # the reader refuses a repeated day itself, so the repeating chain is built by hand
+  rep_day <- d[d$date == as.Date("1985-01-01"), ]
+  rep_day$source <- "hydat"
+  expect_failure(expect_chained(rbind(d, rep_day)), "repeats 1985-01-01")
+  # provisional starting on a day HYDAT also ends after, without repeating one
+  early <- d
+  early$source[early$date == as.Date("1984-12-30")] <- "provisional"
+  expect_failure(expect_chained(early), "provisional starts 1984-12-30, before hydat ends 1984-12-31")
+  # provisional's first held day after HYDAT ends, dropped at the seam
+  skip1 <- d[d$date != as.Date("1985-01-01"), ]
+  expect_success(expect_chained(skip1))
+  expect_failure(expect_chained(skip1, held), "provisional skips its held days from 1985-01-01 to 1985-01-01")
+  # a gap the next source does not hold is not a skip
+  expect_success(expect_chained(skip1, held[held$date != as.Date("1985-01-01"), ]))
+  expect_failure(expect_chained(transform(d, source = ifelse(source == "realtime", "other", source))),
+                 "not a chained source: other")
+})
+
 test_that("live: Buck Creek runs from HYDAT through provisional to real-time", {
   skip_on_cran()
   skip_on_ci()
@@ -287,10 +380,43 @@ test_that("live: Buck Creek runs from HYDAT through provisional to real-time", {
   # needs a HYDAT that reaches the provisional archive's start (2024-10);
   # tidyhydat's default copy may be older, so the release is pinned
   h <- local_hydat_pinned("20260717")
-  d <- wet_station_daily("08EE013", h, from = "2024-01-01")
-  expect_setequal(unique(d$source), c("hydat", "provisional", "realtime"))
-  expect_false(any(duplicated(d$date)))
-  expect_gt(max(d$date), Sys.Date() - 10)
+  w <- character()
+  d <- withCallingHandlers(wet_station_daily("08EE013", h, from = "2024-01-01"), warning = function(cnd) {
+    w <<- c(w, conditionMessage(cnd))
+    invokeRestart("muffleWarning")
+  })
+  # tidyhydat::realtime_ws() stops with this message when the feed holds no day
+  # in the range asked; the reader turns it into a skipped-source warning. Any
+  # other skipped source is a fault.
+  empty <- "No data exists for this station query"
+  skipped <- grep("skipped", w, value = TRUE)
+  fault <- skipped[!(startsWith(skipped, "source \"realtime\" skipped") & grepl(empty, skipped, fixed = TRUE))]
+  expect_equal(fault, character())
+  expect_true(all(c("hydat", "provisional") %in% d$source))
+  expect_chained(d)
+  # the feed as wet_realtime_daily() reads it, from the day after the last day
+  # the archive holds (and within the feed's reach) to yesterday
+  last <- max(d$date[d$source != "realtime"])
+  start <- max(Sys.Date() - 540, last + 1)
+  probe <- tryCatch({
+    p <- tidyhydat::realtime_ws(station_number = "08EE013", parameters = 6, start_date = start,
+                                end_date = Sys.Date() - 1)
+    p <- p[!is.na(p$Value), ]
+    data.frame(station_number = "08EE013", date = unique(as.Date(p$Date, tz = "UTC")), source = "realtime")
+  }, error = function(e) e)
+  if (!"realtime" %in% d$source) {
+    if (inherits(probe, "error") && grepl(empty, conditionMessage(probe), fixed = TRUE)) {
+      skip(paste0("ECCC's real-time feed holds nothing after ", last,
+                  ", the provisional archive's last day for 08EE013"))
+    }
+    if (inherits(probe, "error")) stop("real-time probe failed: ", conditionMessage(probe))
+    if (!nrow(probe)) skip(paste0("ECCC's real-time feed holds no flow after ", last, " for 08EE013"))
+    fail(paste0("the real-time feed holds ", nrow(probe), " days after ", last, ", and none came back"))
+  } else {
+    if (inherits(probe, "error")) stop("real-time probe failed: ", conditionMessage(probe))
+    expect_chained(d, probe)
+    expect_gt(max(d$date), Sys.Date() - 10)
+  }
 })
 
 # The provincial reader and registry stood in for: 08ZZ0001 is a provincial station.

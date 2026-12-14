@@ -65,3 +65,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-14
+
+- Resumed: nothing in the plan's files moved on origin/main since the park; the owner's answers (all three open decisions "a") read from #242's `### Answered at the plan gate, 2026-12-14` and recorded in `task_plan.md`. Member check `--batch 30`: `FREE #227`, `FREE #277`.
+- `expect_chained(d, held = NULL)` in `tests/testthat/test-wet_station_daily.R`, an offline whole-chain test on stand-in provisional and real-time records (`chain_held()`, `local_chain_stand_ins()`), and a test that the check fails on a hand-built repeated day, an early start and a skipped held day (and passes a gap the next source does not hold).
+- Mutations, each red: the helper's repeat check, its start-after check and its held check removed (the failure test goes red each time); the reader's `wet_daily_after()` with `>=` (both chain tests error on the duplicate refusal) and with `> cut + 1` (the whole-chain test fails 3 expectations).
+- The live Buck Creek test rewritten: only a real-time skip carrying "No data exists for this station query" is allowed, `expect_chained()` runs before any skip, and a direct `realtime_ws()` probe decides between skipping (the feed holds nothing) and failing. Run 2026-12-14 17:3x UTC: **passed**, with real-time rows back, chained against the probe, and a day in the last ten.
