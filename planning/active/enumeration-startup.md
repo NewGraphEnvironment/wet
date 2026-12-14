@@ -41,3 +41,7 @@ R's front end takes its input from exactly one of `-f FILE`, `--file=FILE`, `-e 
 | `.renviron.` (case variant) present | refused (`ignore.case`) |
 
 A copy that does not carry the guard cannot be stopped by it: the tracked script never runs, so nothing of it can refuse. That is outside what a script can hold about itself.
+
+## Closed set (round 8, c1cfcd71)
+
+Round 8 found options that take the next word as their value (`--max-ppsize`, `--min-nsize`, `--min-vsize`, `--max-connections`, `--encoding`) and `--interactive`, none in the list above: the list was R's grammar written out one axis at a time. The guard now allows a closed set instead: R's own arguments (before the first `--args`) are the R binary, exactly one `--file=` whose md5 is the tracked script's, and flags from `--no-echo`, `--no-restore`, `--no-restore-data`, `--no-restore-history`, `--no-save`, `--vanilla`, `--no-site-file`, `--no-init-file`, `--no-environ`, `-q`, `--quiet`, `--silent`, `--slave`; any other option is refused. An interactive session quits first, since a top-level `stop()` does not halt one. Probed: `Rscript` and `Rscript --vanilla` run byte-identical; `--max-ppsize`, `--min-nsize`, `--max-ppsize --args -f <copy>`, `-f <copy>`, `--encoding=latin1` and `--interactive` (with a copy on stdin) are refused.
