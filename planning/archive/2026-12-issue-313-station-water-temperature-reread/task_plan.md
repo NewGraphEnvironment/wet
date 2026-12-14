@@ -31,7 +31,7 @@ One batch, one member: #309 (consolidate and re-verify `research/station_water_t
 - [x] Update the header's `**Verified:**` line with the new dates, its `**Produced by:**` (the two reports now at the new run, the archive as of the new read, not "its 2026-10-01 rewrite"), and its Issues (#36, #224, #235, #215, #251, #269, plus #313 and #309). The first ISO date after `**Verified:**` on line 3 is the one the age check reads, so it is the rerun's date. Keep the header's logger script names and run-log words word for word. No section heading carries an issue number (three issue-headed sections raise the check's `sections` flag). Leave the duckdb note's and the logger rows' own dates and text; `git diff` shows no change inside "Logger records" (with its two sub-sections) or the duckdb note
 - [x] Before the word count: grep `research/`, `R/`, `man/`, `scripts/`, `vignettes/`, `tests/`, `CLAUDE.md` and `NEWS.md` for each figure or sentence the rewrite changed (the planning convention's rule for a research file a behaviour moves). Known: `CLAUDE.md` (the station-water-temperature paragraph and the "306 stations ... 2026-10-03" sentence) and `research/README.md`'s row are #312's; `R/wet_temp_daily.R` ("about 340 BC stations" at its line 4; "No reading in the archive was final on 2026-10-06" at its line 98) and `man/wet_temp_daily.Rd` are the reader's, which this batch reads and does not edit: file one issue naming move 43 for those two sentences if the rerun makes either wrong, and place it nowhere in `planning/backlog.md`. `research/temperature_bayesian_alignment.md` (its row on the day rule) is read against the rewrite. Fix any stale sentence in a file this batch touches
 - [x] Run the research-file size and section check on `research/station_water_temperature.md` and keep its line in `progress.md`: no `words` flag and no `age` flag. Budget (the review's count): the four sections 804 words, the header 95 and "Not yet done" 71 are the editable 970 of 3,017, and the logger sections (1,670) and the duckdb note (377) are fixed, so the editable part must end under about 950 words with room to spare. Firm cuts are about 90 words (the earlier issue's counts, the 291-station agreement, the 643,440 parenthesis, the done bullet); the additions (per-section dates, the new header dates, the logger pointer, the 306 against 344 reconciliation) run 80 to 110, so "Why midnight" and the baseline prose are tightened too. The age flag clears for 60 days, to 2027-02-12
-- [ ] `/code-check` over the branch: each count and date in the file held to its report line, each reader claim to the line of code it describes
+- [x] `/code-check` over the branch: each count and date in the file held to its report line, each reader claim to the line of code it describes
 
 ## Owed at the end (reported, done after merge)
 
@@ -43,6 +43,6 @@ One batch, one member: #309 (consolidate and re-verify `research/station_water_t
 - [x] Every figure in the four sections equals its line in the rerun reports, by a script's comparison or a read of each line, listed in `findings.md`
 - [x] The research-file size and section check prints OK for the file: no `words`, `age`, `sections` or `undated` flag
 - [x] Tests pass (`devtools::test()` for the reader's tests, since no R file changes: a confirmation, not new coverage)
-- [ ] `/code-check` clean (once over the branch)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion, before the merge (and before `/gh-pr-push`)
+- [x] `/code-check` clean (once over the branch)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion, before the merge (and before `/gh-pr-push`)
