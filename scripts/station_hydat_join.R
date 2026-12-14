@@ -19,9 +19,11 @@
 # needs) or the regulation status: wet refuses a join table built from others than the package
 # holds. Other changes to the code the verdict runs are not recorded in the table.
 
-# An interactive session does not halt on a top-level stop(), so none of the refusals below
-# would stop it: this script runs only non-interactively, under Rscript.
+# An interactive session does not halt on a stop() in code it reads at top level (stdin, or
+# lines run one at a time), so none of the refusals below would stop it: this script runs
+# only non-interactively, under Rscript. A source()d run halts on stop(), keeping the session.
 if (interactive()) {
+  if (sys.nframe() > 0L) stop("run scripts/station_hydat_join.R with Rscript, not interactively", call. = FALSE)
   message("run scripts/station_hydat_join.R with Rscript, not interactively")
   quit(save = "no", status = 1)
 }
@@ -37,7 +39,8 @@ unheld <- c(unheld[file.exists(unheld)], dir(".", "^[.]Renviron[.]", all.files =
 if (length(unheld)) {
   stop("this check does not hold ", paste(unheld, collapse = ", "), "; run without them", call. = FALSE)
 }
-# The file R is running must be this tracked script, not a copy of another version. R's own
+# The file R is running must be this tracked script, not a copy of another version, named by
+# the literal path (R decodes a path itself: "-" is stdin, "~+~" a space). R's own
 # arguments (before the first --args; the rest is the caller's) are held to a closed set
 # rather than to R's grammar: the R binary, exactly one --file=, and flags that take no
 # value. Any other option is refused (-f, -e, --interactive, and options that read the next
@@ -48,7 +51,7 @@ flags <- c("--no-echo", "--no-restore", "--no-restore-data", "--no-restore-histo
            "--no-site-file", "--no-init-file", "--no-environ", "-q", "--quiet", "--silent", "--slave")
 running <- sub("^--file=", "", grep("^--file=", args[-1], value = TRUE))
 other <- setdiff(grep("^--file=", args[-1], value = TRUE, invert = TRUE), flags)
-if (length(running) != 1L || length(other) ||
+if (!identical(running, "scripts/station_hydat_join.R") || length(other) ||
     !identical(unname(tools::md5sum(running)), unname(tools::md5sum("scripts/station_hydat_join.R")))) {
   stop("run scripts/station_hydat_join.R itself with Rscript, from the package root",
        if (length(other)) paste0(" (not with ", paste(other, collapse = " "), ")"), call. = FALSE)
