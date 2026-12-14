@@ -21,15 +21,21 @@
 
 # Refused before load_all() runs anything, as the check below does not hold them: what
 # makes load_all() compile (src/, inst/include/, a configure or cleanup
-# script) or read translations (inst/po/), and the repo-root .Rprofile and .Renviron
-# Rscript reads before this script starts
-unheld <- c("src", "inst/include", "inst/po", "configure", "configure.win", "cleanup", ".Rprofile", ".Renviron")
-unheld <- unheld[file.exists(unheld)]
+# script) or read translations (inst/po/), and what R reads at startup from the working
+# directory before this script starts (?Startup: .Rprofile, .Renviron or an architecture's
+# .Renviron.<arch>, and .RData, which the
+# R front end restores without --no-restore)
+unheld <- c("src", "inst/include", "inst/po", "configure", "configure.win", "cleanup", ".Rprofile", ".Renviron",
+            ".RData")
+unheld <- c(unheld[file.exists(unheld)], dir(".", "^[.]Renviron[.]", all.files = TRUE))  # .Renviron.<arch> first
 if (length(unheld)) {
   stop("this check does not hold ", paste(unheld, collapse = ", "), "; run without them", call. = FALSE)
 }
 # the file Rscript is running must be this tracked script, not a copy of another version
-running <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+# (R's own arguments only: anything after --args is the caller's)
+args <- commandArgs(FALSE)
+if ("--args" %in% args) args <- args[seq_len(match("--args", args) - 1L)]
+running <- sub("^--file=", "", grep("^--file=", args, value = TRUE))
 if (length(running) != 1L ||
     !identical(unname(tools::md5sum(running)), unname(tools::md5sum("scripts/station_hydat_join.R")))) {
   stop("run scripts/station_hydat_join.R itself with Rscript, from the package root", call. = FALSE)
