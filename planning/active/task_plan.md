@@ -30,19 +30,17 @@ Sweep: 0 moves, 1 batches, 0 closures, 52/52 placed
 - Through move 37's wait on move 34, #312 now waits on the owner's upload of move 28's publish BUILD, though move 43
   will post its figures well before that. That is the sweep's rule (fold where a move fits, and a move of its own would
   wait on the same moves); the owner can regroup at the go.
-- This pass leaves moves 24 and 25's `**waiting**` cells alone: whether their PCIC wait is cleared is the owner's, below.
+- Moves 24 and 25's PCIC wait is cleared (the owner, answered at the plan gate on #315, 2026-12-14: decision 1, "Moves 24
+  and 25 wait on PCIC's answer": a). Their state cells become `open`, and how PCIC's paths are read is settled when each
+  move is planned. The build carries the answer to every place the wait is written: the two state cells, batch 26's and
+  27's sections, and the "Order" line of umbrellas #240 and #241 (one sentence each, written under the same
+  byte-for-byte guard as #294). Both still wait on move 34, so neither starts sooner. Members #4 and #205 already say
+  "or from about mid-December if it does not" and are left alone.
 - The Plan review (2026-12-14, `review-plan.md`) raised no blocker and one owner fork (moves 24 and 25's PCIC wait). It
   corrected the claims (moves 26 and 43 are both in flight, each with a parked plan), the filing time of #312, the
   archive repository's wording and the list of moves waiting on move 34; made batch 50 read move 43's handoff on #312;
   rewrote umbrella edits 2 and 3 and added a fifth; added a catch-up with `main` first in the build; and tightened the
   guard on #294's body to a byte-for-byte match.
-
-## Open decisions
-
-1. Moves 24 and 25 wait on PCIC's answer on bulk reads "or mid-December 2026 with none" (the owner, 2026-11-25); that date has come with no answer recorded, and both still wait on move 34 either way. What happens to their waiting notes?
-    a. Clear both in this pass: their state cells become `open`, and how PCIC's paths are read is settled when each move is planned
-    b. Leave both waiting on PCIC's answer, with no date
-    c. Keep both waiting, with a new date the owner names
 
 ## The report
 
@@ -71,8 +69,9 @@ sentence on the archive that move 43's pull request names as stale, so move 37 w
 
 **Touches:** `CLAUDE.md`, `research/README.md`
 
-The only existing row that changes is move 37's: its batches cell gains batch 50, and its `waits on` cell gains 43.
-No model cell and no older Touches line changes.
+Three existing rows change: move 37's batches cell gains batch 50 and its `waits on` cell gains 43; moves 24's and 25's
+state cells become `open` (decision 1, a), and batch 26's and 27's sections drop the PCIC wait the same way. No model
+cell and no older Touches line changes.
 
 ### Ranked top three
 
@@ -83,7 +82,7 @@ No model cell and no older Touches line changes.
 3. **The owner's uploads, the hub the rest waits on.** Move 34 and the singles #263 and #44 wait on the upload of move
    28's publish BUILD. Moves 24, 25, 33, 37, 40, 41 and 42 wait on move 34 (38 through 37, and now batch 50 with move
    37). Move 42 and the singles #249 and #283 also wait on the catchment and air trees' uploads. No move can start them.
-   Moves 24 and 25's PCIC date has come: the open decision above.
+   Moves 24 and 25's PCIC wait is cleared at the gate (above): they now wait on moves alone.
 
 No recurrence promotes anything: no open issue names a failure seen again since the last pass.
 
@@ -186,7 +185,8 @@ public repo: the file and the umbrella body will be scanned before writing
   `SWEEP_ISSUE=315`
 - [ ] Step 6: after the go stamp, read #294's body to `$GD/base_294.md` (a name the step's `umbrella_*.md` count does not
   read), and draft the whole new body, the five edits above applied to it, to `$GD/umbrella_294.md`, with
-  `UMBRELLAS=1`. Run the public scan over `planning/backlog.md` and the draft, and the same masked `public_leak_scan`
+  and #240's and #241's bodies to `$GD/base_240.md` and `$GD/base_241.md` with their "Order" sentence rewritten in
+  `$GD/umbrella_240.md` and `$GD/umbrella_241.md` (decision 1), with `UMBRELLAS=3`. Run the public scan over `planning/backlog.md` and the draft, and the same masked `public_leak_scan`
   over `planning/active/task_plan.md` and `findings.md` before the push. A body the scan makes you rewrite goes under
   `## Open decisions` for the owner to read again, and is not written to the issue
 
@@ -197,6 +197,7 @@ public repo: the file and the umbrella body will be scanned before writing
   again. Then write the drafted body with `gh issue edit 294 --body-file "$GD/umbrella_294.md"`, and
   `gh api repos/NewGraphEnvironment/wet/issues/294 --jq .body | bash "$T/skills/_shared/members_check.sh" --list --repo NewGraphEnvironment/wet`
   prints exactly two lines, `#276` under 44 and `#312` under 50
+- [ ] The same re-read, claim check and byte-for-byte guard for #240 and #241, then `gh issue edit` each with its draft
 - [ ] The tick check on a copy, then `lanes` over the file: the same 26 clashes, move 37 `FREE` against move 43, its
   `waits on` `34, 36, 39, 43`; then the model check
 - [ ] No closure to comment, and no claim to release
