@@ -82,16 +82,16 @@ The member check at planning (2026-12-13) read #233 closed (left out, done in PR
 
 ## Phase 5: the research file, the docs and the record
 
-- [ ] `research/station_sources.md`: add a section on a HYDAT gauge continued by the provincial station at its site (the rule, its registering commit, the measured verdicts and the reports the join would move). Revise the sentences elsewhere in the file that say the two records are never joined, and update the header date.
-- [ ] `CLAUDE.md`: the provincial files' data-source bullet and the scripts list name the join script, its rule, the shipped table and the report, and say that a provincial registry rewrite means rerunning `scripts/station_hydat_join.R`. `data-raw/station_sources_snapshot.R`'s header says the same.
-- [ ] If Open decision 3 is answered (a), file the follow-up issue naming move 26, kept out of `planning/backlog.md`.
-- [ ] `NEWS.md`: add a `# wet (development version)` heading (the file opens at 0.11.3) and a bullet under it, and `Bump: minor` in the PR body, since this changes what a caller reads.
-- [ ] `devtools::document()`, a per-file lintr compare against `origin/main`, `devtools::test()` and `pkgdown::check_pkgdown()` (no export is added).
+- [x] `research/station_sources.md`: add a section on a HYDAT gauge continued by the provincial station at its site (the rule, its registering commit, the measured verdicts and the reports the join would move). Revise the sentences elsewhere in the file that say the two records are never joined, and update the header date.
+- [x] `CLAUDE.md`: the provincial files' data-source bullet and the scripts list name the join script, its rule, the shipped table and the report, and say that a provincial registry rewrite means rerunning `scripts/station_hydat_join.R`. `data-raw/station_sources_snapshot.R`'s header says the same.
+- [x] If Open decision 3 is answered (a), file the follow-up issue naming move 26, kept out of `planning/backlog.md`.
+- [x] `NEWS.md`: add a `# wet (development version)` heading (the file opens at 0.11.3) and a bullet under it, and `Bump: minor` in the PR body, since this changes what a caller reads.
+- [x] `devtools::document()`, a per-file lintr compare against `origin/main`, `devtools::test()` and `pkgdown::check_pkgdown()` (no export is added).
 
 ## Validation
 
 - [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
