@@ -3,7 +3,7 @@
 Blockers raised: 0
 Owner forks: 0
 
-One synchronous Plan review on 2026-12-12, before the baseline, against the plan, the issue and its comments, #309, #242,
+One synchronous Plan review on 2026-12-13, before the baseline, against the plan, the issue and its comments, #309, #242,
 the backlog file and the code the batch names. The reviewer confirmed the following: the frozen set (50, unchanged), the
 placed count (18 + 11 + 20 + #311), the lanes (move 43 `FREE` against all eleven open moves, no new clash), no closures,
 and that move 26's claim is stranded (branch an ancestor of `main`, only pull request PR #250 merged, batch 30 planned

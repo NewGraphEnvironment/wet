@@ -13,7 +13,7 @@ comment, and the next sweep reads them.
 
 Start it with `/planning-init <this issue> park review`.
 
-## What the read measured (2026-12-12, tree at 27dab75)
+## What the read measured (2026-12-13, tree at 27dab75)
 
 - Open issues: 50. Unplaced by `backlog_moves.sh unplaced`: #309 and #311 (this sweep, exempt by number).
 - Merged since the last pass's go (2026-12-11): PR #306 (2026-12-11T23:16Z), which that pass records, and its own pull request (PR #310).
@@ -97,7 +97,7 @@ The reviewed draft, as a diff against `planning/backlog.md` at 27dab75 (`#9043` 
  the organisation on the air and catchment trees' points and on the archive's wording: none outside this repository ·
  #305
  
-+**Verified:** 2026-12-12 against 50 open issues · **Produced by:** a read of every open issue the file did not place
++**Verified:** 2026-12-13 against 50 open issues · **Produced by:** a read of every open issue the file did not place
 +(#309, filed by the last pass) and its comments · its premise read against the tree at 27dab75
 +(`research/station_water_temperature.md` still dates its first four sections 2026-10-06, while `R/wet_temp_daily.R` last
 +changed on 2026-12-05 and the two reports the file cites were written on 2026-10-06) · the open moves' claims: move 26's

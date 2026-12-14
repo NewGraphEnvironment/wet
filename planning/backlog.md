@@ -128,7 +128,7 @@ note and the logger rows only; a consolidate and re-verify issue is filed as #30
 the organisation on the air and catchment trees' points and on the archive's wording: none outside this repository ·
 #305
 
-**Verified:** 2026-12-12 against 50 open issues · **Produced by:** a read of every open issue the file did not place
+**Verified:** 2026-12-13 against 50 open issues · **Produced by:** a read of every open issue the file did not place
 (#309, filed by the last pass) and its comments · its premise read against the tree at 27dab75
 (`research/station_water_temperature.md` still dates its first four sections 2026-10-06, while `R/wet_temp_daily.R` last
 changed on 2026-12-05 and the two reports the file cites were written on 2026-10-06) · the open moves' claims: move 26's

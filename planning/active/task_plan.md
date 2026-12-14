@@ -27,7 +27,7 @@ Sweep: 1 moves, 1 batches, 0 closures, 50/50 placed
   release takes effect at once, before this pass's pull request merges, which move 26 does not need. The merged branch
   stays on origin (deleting it is not the sweep's), and the coordinator's ledger marks move 26 done since its first
   pull request merged, so the coordinator may not track a second dispatch of it: a session started by hand can.
-- The Plan review (2026-12-12, `review-plan.md`) raised no blocker and no owner fork. It added the two scripts to
+- The Plan review (2026-12-13, `review-plan.md`) raised no blocker and no owner fork. It added the two scripts to
   batch 49's Touches, named the files the batch leaves alone, made the placeholder's replacement total, named the claim
   release's mechanism and proof, moved the count to 50/50, and dropped the promise of a coordinator dispatch of move 26.
 
