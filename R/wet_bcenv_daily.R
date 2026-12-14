@@ -115,6 +115,16 @@ wet_bcenv_days_key <- function(snapshot) {
   sprintf("%s_v%d", substr(unname(tools::md5sum(wet_bcenv_manifest_path(snapshot))), 1, 10), wet_bcenv_reader)
 }
 
+# What the read-time day rules are, which wet_bcenv_daily() applies to the
+# stored days and the days key does not cover: the plausibility bound and the
+# hours a day needs, both at their defaults (first 10 characters of an md5).
+# The HYDAT join table records it, since its verdicts were measured on those days.
+wet_bcenv_read_key <- function() {
+  b <- wet_bcenv_bound
+  substr(wet_md5_text(c(paste0(names(b), "=", sprintf("%.17g", b)),
+                        paste0("min_hours=", eval(formals(wet_bcenv_daily)$min_hours)))), 1, 10)
+}
+
 # The stored days for a snapshot, built if this machine has none yet.
 wet_bcenv_days <- function(snapshot, cache_dir, utc = FALSE) {
   dir <- file.path(cache_dir, "station_sources", "bcenv", snapshot)

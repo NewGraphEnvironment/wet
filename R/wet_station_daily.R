@@ -225,7 +225,8 @@ wet_station_daily <- function(stations, hydat = wet_hydat_path(), from = NULL, t
 # record the provincial station at its site continues. `numbers` are the HYDAT
 # numbers asked, NULL for every row. No table means no joins. Where an asked
 # number is in the table, a table built from another provincial registry, other
-# provincial days or another regulation status is refused, and so is one that
+# stored provincial days (manifest or reader version), other read-time day rules
+# (bound, hours) or another regulation status is refused, and so is one that
 # joins a HYDAT gauge twice or a provincial station to two gauges; a call that
 # asks no number in it reads nothing more.
 wet_hydat_joins <- function(snapshot, numbers = NULL) {
@@ -239,9 +240,10 @@ wet_hydat_joins <- function(snapshot, numbers = NULL) {
     if (nzchar(p)) unname(tools::md5sum(p)) else NA_character_
   }
   built <- list(snapshot = unique(hit$bcenv_snapshot), `station registry` = unique(hit$bcenv_registry_md5),
-                `provincial days` = unique(hit$bcenv_days), `regulation status` = unique(hit$regulation_md5))
+                `provincial days` = unique(hit$bcenv_days), `provincial day rules` = unique(hit$bcenv_read),
+                `regulation status` = unique(hit$regulation_md5))
   now <- list(snapshot, md5(sprintf("bcenv_%s_hydat.csv", snapshot)), wet_bcenv_days_key(snapshot),
-              md5(sprintf("regulation_%s.csv", snapshot)))
+              wet_bcenv_read_key(), md5(sprintf("regulation_%s.csv", snapshot)))
   stale <- names(built)[!mapply(identical, built, now)]
   if (length(stale)) {
     wet_registry_conflict(paste0("the HYDAT join table ", basename(path), " was built from another ",

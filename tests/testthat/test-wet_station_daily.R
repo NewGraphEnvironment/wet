@@ -502,12 +502,14 @@ test_that("live: Deep Creek's provincial record is read from the pinned snapshot
 
 # A HYDAT join table (#227) stood in for, with the shipped files' provenance
 # unless a test overrides it; every other extdata file is the shipped one.
-join_row <- function(station_number, hydat_number, joined = TRUE, registry = NULL, days = NULL, regulation = NULL) {
+join_row <- function(station_number, hydat_number, joined = TRUE, registry = NULL, days = NULL, rules = NULL,
+                     regulation = NULL) {
   md5 <- function(f) unname(tools::md5sum(wet_station_sources_path(f)))
   data.frame(station_number = station_number, hydat_number = hydat_number, joined = joined,
              bcenv_snapshot = "20261028",
              bcenv_registry_md5 = if (is.null(registry)) md5("bcenv_20261028_hydat.csv") else registry,
              bcenv_days = if (is.null(days)) wet_bcenv_days_key("20261028") else days,
+             bcenv_read = if (is.null(rules)) wet_bcenv_read_key() else rules,
              regulation_md5 = if (is.null(regulation)) md5("regulation_20261028.csv") else regulation)
 }
 
@@ -646,10 +648,11 @@ test_that("a stale or conflicting join table is refused for a number in it, and 
   ask <- function(st) wet_station_daily(st, h, to = NULL, sources = c("hydat", "bcenv"))
   bad <- list(registry = join_row("08ZZ0001", "08AA001", registry = strrep("0", 32)),
               days = join_row("08ZZ0001", "08AA001", days = "0000000000_v2"),
+              rules = join_row("08ZZ0001", "08AA001", rules = "0000000000"),
               regulation = join_row("08ZZ0001", "08AA001", regulation = strrep("0", 32)),
               twice = rbind(join_row("08ZZ0001", "08AA001"), join_row("08ZZ0002", "08AA001")),
               two = rbind(join_row("08ZZ0001", "08AA001"), join_row("08ZZ0001", "08AA004")))
-  msg <- c(registry = "another station registry", days = "another provincial days",
+  msg <- c(registry = "another station registry", days = "another provincial days", rules = "another provincial day rules",
            regulation = "another regulation status", twice = "the HYDAT station 08AA001 to two provincial stations",
            two = "the provincial station 08ZZ0001 to two HYDAT stations")
   for (k in names(bad)) {
@@ -683,6 +686,13 @@ test_that("from and to trim the joined days, and a seam gap is warned about", {
                                            sources = c("hydat", "bcenv")))
   expect_equal(w$date, as.Date("1985-01-06") + 0:2)
   expect_true(all(w$source == "bcenv" & w$station_number == "08AA001"))
+})
+
+test_that("the day rules' key follows the bound and the hours a day needs", {
+  k <- wet_bcenv_read_key()
+  expect_match(k, "^[0-9a-f]{10}$")
+  local_mocked_bindings(wet_bcenv_bound = replace(wet_bcenv_bound, ".default", 1))
+  expect_false(identical(wet_bcenv_read_key(), k))
 })
 
 test_that("the shipped join table is valid and joins each gauge to the station at its site", {

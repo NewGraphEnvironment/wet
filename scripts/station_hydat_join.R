@@ -12,9 +12,12 @@
 #   data/checks/station_hydat_join_<snapshot>.txt (tracked), each pair's reference, years,
 #     ratios and verdict.
 # Neither carries a time, so a rerun writes the same bytes. Refuses unless the rule file is its
-# registering commit's and R/, scripts/ and inst/extdata/station_sources/ are committed. Rerun
-# it after any rewrite of the provincial registry, the provincial reader or the regulation
-# status: wet refuses a join table built from others.
+# registering commit's (and scripts/station_sources_lib.R, whose albers() the rule names) and
+# R/, scripts/ and inst/extdata/station_sources/ are committed, and stops on a candidate with no
+# provincial day. Rerun it after any rewrite of the provincial registry, the stored provincial
+# days (manifest or reader version), the read-time day rules (wet_bcenv_bound, the hours a day
+# needs) or the regulation status: wet refuses a join table built from others than the package
+# holds. Other changes to the code the verdict runs are not recorded in the table.
 
 pkgload::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")  # wb_release(), wb_hydat()
@@ -30,14 +33,19 @@ git <- function(...) {
 # ---- the rule as registered, and a committed tree ------------------------------------------------
 rule_commit <- "d09d7c720cfc5ac350d583848f2680679d30f27a"
 rule_file <- "scripts/station_hydat_join_rule.R"
-tmp <- tempfile()
-st <- system2("git", c("show", paste0(rule_commit, ":", rule_file)), stdout = tmp, stderr = FALSE)
-if (!identical(st, 0L)) stop("cannot read ", rule_file, " at its registering commit ", rule_commit, call. = FALSE)
-if (!identical(unname(tools::md5sum(tmp)), unname(tools::md5sum(rule_file)))) {
-  stop(rule_file, " differs from its registering commit ", substr(rule_commit, 1, 8),
-       ": an amendment is dated in the rule file and this commit moves with it", call. = FALSE)
+# the rule names albers() in the lib as its distance, so both are held to the registering commit
+for (f in c(rule_file, "scripts/station_sources_lib.R")) {
+  tmp <- tempfile()
+  st <- system2("git", c("show", paste0(rule_commit, ":", f)), stdout = tmp, stderr = FALSE)
+  if (!identical(st, 0L)) stop("cannot read ", f, " at the rule's registering commit ", rule_commit, call. = FALSE)
+  if (!identical(unname(tools::md5sum(tmp)), unname(tools::md5sum(f)))) {
+    stop(f, " differs from the rule's registering commit ", substr(rule_commit, 1, 8),
+         ": an amendment is dated in the rule file and this commit moves with it", call. = FALSE)
+  }
 }
-dirty <- git("status", "--porcelain", "--untracked-files=no", "--", "R", "scripts", "inst/extdata/station_sources")
+# load_all() sources untracked R/ files too, so they count; the outputs may be new
+dirty <- c(git("status", "--porcelain", "--", "R", "scripts"),
+           git("status", "--porcelain", "--untracked-files=no", "--", "inst/extdata/station_sources"))
 if (length(dirty)) stop("commit R/, scripts/ and inst/extdata/station_sources/ first:\n", paste(dirty, collapse = "\n"),
                         call. = FALSE)
 
@@ -52,6 +60,7 @@ src <- function(f) {
 reg_md5 <- unname(tools::md5sum(src(sprintf("bcenv_%s_hydat.csv", snapshot))))
 regulation_md5 <- unname(tools::md5sum(src(sprintf("regulation_%s.csv", snapshot))))
 days_key <- wet:::wet_bcenv_days_key(snapshot)
+read_key <- wet:::wet_bcenv_read_key()
 stamp("HYDAT ", release, ", provincial snapshot ", snapshot, " (days ", days_key, "), rule ", substr(rule_commit, 1, 8))
 
 # ---- the candidates ------------------------------------------------------------------------------
@@ -94,7 +103,9 @@ rows <- list()
 lines <- character()
 for (i in seq_len(nrow(cand))) {
   p <- cand[i, ]
-  pd <- wet_station_daily(p$station_number, from = NULL, to = NULL, sources = "bcenv", snapshot = snapshot)
+  # the reader itself, not wet_station_daily(), which turns a missing cache into a warning and no rows
+  pd <- wet:::wet_bcenv_daily(p$station_number, snapshot)
+  if (!nrow(pd)) stop("no provincial day for ", p$station_number, ": a failed read is not a verdict", call. = FALSE)
   prov_m <- hj_months(pd)
   hyd_m <- months_of(p$hydat_site)
   xy <- albers(p$lon, p$lat)
@@ -118,7 +129,7 @@ for (i in seq_len(nrow(cand))) {
     prov_median = fmt(v$prov_median), hydat_min = fmt(v$hydat_min), hydat_max = fmt(v$hydat_max),
     joined = v$joined, reason = v$reason, hydat_last = format(p$hydat_last),
     bcenv_snapshot = snapshot, bcenv_registry_md5 = reg_md5, bcenv_days = days_key,
-    regulation_md5 = regulation_md5, hydat_release = release, rule_commit = rule_commit)
+    bcenv_read = read_key, regulation_md5 = regulation_md5, hydat_release = release, rule_commit = rule_commit)
 
   era <- function(x) {
     if (is.null(x) || !nrow(x)) return("    (none)")
@@ -154,8 +165,8 @@ report <- c(
   sprintf("A HYDAT gauge continued by the provincial station at its site (#227), snapshot %s", snapshot),
   "",
   sprintf("rule: %s at its registering commit %s", rule_file, rule_commit),
-  sprintf("HYDAT %s; provincial snapshot %s, registry md5 %s, days %s; regulation status md5 %s",
-          release, snapshot, reg_md5, days_key, regulation_md5),
+  sprintf("HYDAT %s; provincial snapshot %s, registry md5 %s, days %s, day rules %s; regulation status md5 %s",
+          release, snapshot, reg_md5, days_key, read_key, regulation_md5),
   sprintf("candidates: %d of %d provincial stations (natural, at a HYDAT gauge with a %d-%d baseline that stopped before",
           nrow(cand), nrow(prov), min(hj_baseline_years), max(hj_baseline_years)),
   "  the provincial record began); the two pairs #227 measured",
