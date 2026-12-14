@@ -44,15 +44,26 @@ for (f in c(rule_file, "scripts/station_sources_lib.R")) {
          ": an amendment is dated in the rule file and this commit moves with it", call. = FALSE)
   }
 }
+# also refused, as unheld: what makes load_all() compile (src/, inst/include/, a configure or
+# cleanup script) or read translations (inst/po/), and the repo-root .Rprofile and .Renviron
+# Rscript reads before this script starts
+unheld <- c("src", "inst/include", "inst/po", "configure", "configure.win", "cleanup", ".Rprofile", ".Renviron")
+unheld <- unheld[file.exists(unheld)]
+if (length(unheld)) {
+  stop("this check does not hold ", paste(unheld, collapse = ", "), "; run without them", call. = FALSE)
+}
+# the file Rscript is running must be this tracked script, not a copy of another version
+running <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+if (length(running) != 1L ||
+    !identical(unname(tools::md5sum(running)), unname(tools::md5sum("scripts/station_hydat_join.R")))) {
+  stop("run scripts/station_hydat_join.R itself with Rscript, from the package root", call. = FALSE)
+}
 # The files this run reads as code, by construction from what pkgload 1.5's load_all() reads
 # (DESCRIPTION, NAMESPACE, R/sysdata.rda, data/*.rda and data/*.R, every R/ file
-# tools::list_files_with_type() finds; no src/ or inst/po here, and helpers are off) and the
+# tools::list_files_with_type() finds; helpers are off, and the rest is refused above) and the
 # scripts sourced here. git's view of untracked or ignored files depends on its config, so
 # it is not asked. Each must be tracked and unchanged from HEAD, as must the tracked extdata
 # the run reads; the outputs may be new.
-if (dir.exists("src") || dir.exists(file.path("inst", "po"))) {
-  stop("load_all() would also read src/ or inst/po, which this check does not hold", call. = FALSE)
-}
 code <- c("DESCRIPTION", "NAMESPACE", if (file.exists("R/sysdata.rda")) "R/sysdata.rda",
           if (dir.exists("data")) dir("data", "\\.([rR][dD]a(ta)?|[rR])$", full.names = TRUE),
           tools::list_files_with_type("R", "code"), "scripts/wb_fit_lib.R", "scripts/station_sources_lib.R",
