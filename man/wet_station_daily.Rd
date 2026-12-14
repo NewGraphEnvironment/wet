@@ -31,7 +31,8 @@ that source's last day over its whole record: provisional days are used
 only after HYDAT's last day, and real-time days only after both, whatever
 \code{from} and \code{to} are. \code{"bcenv"} continues a HYDAT gauge the same way, after
 the last day the federal sources gave it in the call, where the
-provincial station at its site is joined to it and \code{"hydat"} is asked too. \code{"provisional"} reads the water-temp-bc archive of ECCC daily means
+provincial station at its site is joined to it and \code{"hydat"} is asked
+too. \code{"provisional"} reads the water-temp-bc archive of ECCC daily means
 (option \code{wet.provisional_root}, default
 \verb{s3://water-temp-bc/data/canonical/Parameter=6/}) with duckdb, and
 \code{"realtime"} calls \code{\link[tidyhydat:realtime_ws]{tidyhydat::realtime_ws()}} for the days after the

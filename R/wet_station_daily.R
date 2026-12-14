@@ -52,7 +52,8 @@
 #'   only after HYDAT's last day, and real-time days only after both, whatever
 #'   `from` and `to` are. `"bcenv"` continues a HYDAT gauge the same way, after
 #'   the last day the federal sources gave it in the call, where the
-#'   provincial station at its site is joined to it and `"hydat"` is asked too. `"provisional"` reads the water-temp-bc archive of ECCC daily means
+#'   provincial station at its site is joined to it and `"hydat"` is asked
+#'   too. `"provisional"` reads the water-temp-bc archive of ECCC daily means
 #'   (option `wet.provisional_root`, default
 #'   `s3://water-temp-bc/data/canonical/Parameter=6/`) with duckdb, and
 #'   `"realtime"` calls [tidyhydat::realtime_ws()] for the days after the
