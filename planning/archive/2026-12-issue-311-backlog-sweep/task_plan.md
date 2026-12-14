@@ -160,7 +160,7 @@ public repo: the file and the umbrella body will be scanned before writing
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Once #242's claim is released, `backlog_moves.sh free` names move 26 as free to start by hand (the coordinator's
+- [x] Once #242's claim is released, `backlog_moves.sh free` names move 26 as free to start by hand (the coordinator's
   ledger marks it done since its first pull request, so it may not track a second dispatch); the report says which.
 
 ## Validation
