@@ -45,20 +45,24 @@ Sweep: 0 moves, 1 batches, 0 closures, 52/52 placed
 
 ## Open decisions
 
-1. Four lines outside `planning/backlog.md` still say nothing is requested from PCIC's disallowed paths until PCIC answers,
-   which decision 1 makes stale: in `CLAUDE.md`'s "Data Sources", the PCIC `hydro_model_out` bullet ("the owner chose to
-   ask PCIC how it would like bulk reads done before any new request there") and the PCIC channel-scale bullet (the
-   move-7 checks' "runs wait on PCIC's answer"); and `research/pcic_hydrology.md` ("The owner's decision") and
-   `research/pcic_scenarios.md` ("Until then nothing is requested"). The two research files are in batch 27's Touches,
-   so move 25 rewrites them. `CLAUDE.md` is in no batch's Touches for this subject, and move 24, planned first (move 25
-   waits on it), touches only `research/pcic_channel_scale.md`, so it would settle how PCIC's paths are read while
-   `CLAUDE.md` still says no request is made. This sweep writes only `planning/backlog.md`. Found by code-check rounds 1
-   and 3; not acted on.
-    a. A pull request of its own now, rewording `CLAUDE.md`'s two lines to say how PCIC's paths are read is settled when
-       move 24 or 25 is planned
-    b. Move 24's plan rewords them; the next pass adds `CLAUDE.md` to batch 26's Touches, so move 24 also clashes with
-       moves 33, 37, 38, 40, 41 and 42 (it already waits on move 34)
-    c. Leave `CLAUDE.md` as it is until a move reads from PCIC
+1. Lines outside `planning/backlog.md` still say PCIC's disallowed paths wait on PCIC's answer, which decision 1 makes
+   stale (the enumeration after code-check round 3, a search of every tracked file outside the archive and every open
+   issue body). Covered by a move's Touches: `research/pcic_channel_scale.md` (three lines: the Fraser's fallback, the
+   first check, the Fraser) by move 24; `research/pcic_hydrology.md` ("The owner's decision") and
+   `research/pcic_scenarios.md` ("Until then nothing is requested") by move 25. In no batch's Touches for this subject:
+   `CLAUDE.md`'s "Data Sources", the PCIC `hydro_model_out` bullet ("ask PCIC how it would like bulk reads done before
+   any new request there") and the PCIC channel-scale bullet (the move-7 checks' "runs wait on PCIC's answer");
+   `research/README.md`'s rows for `pcic_hydrology.md` ("ask PCIC first") and `pcic_scenarios.md` ("their runs waiting
+   on PCIC's answer on bulk reads"); and `research/fwapg_mad_method.md`'s note on a rerun from an empty cache ("the
+   owner chose to ask PCIC first"). Move 24 is planned first (move 25 waits on it), so it would settle how PCIC's paths
+   are read while those lines still say no request is made. This sweep writes only `planning/backlog.md`. Found by
+   code-check rounds 1 and 3; not acted on.
+    a. A pull request of its own now, rewording the five lines in no batch's Touches to say how PCIC's paths are read
+       is settled when move 24 or 25 is planned
+    b. Move 24's plan rewords them; the next pass adds `CLAUDE.md`, `research/README.md` and
+       `research/fwapg_mad_method.md` to batch 26's Touches, so move 24 also clashes with moves 33, 37, 38, 40, 41 and 42
+       (it already waits on move 34)
+    c. Leave them as they are until a move reads from PCIC
 
 ## The report
 
@@ -224,14 +228,14 @@ public repo: the file and the umbrella body will be scanned before writing
 
 - [x] Step 8 on this branch, never the default branch: `prwaits` and `unwait`, then commit `planning/backlog.md` alone
   ("Backlog pass: 0 moves, 1 batch, 0 closures (#315)"); no answer ledger in this repo
-- [ ] `/code-check` after the last edit to `planning/backlog.md`; a fix it makes to #294's text is scanned again and
+- [x] `/code-check` after the last edit to `planning/backlog.md`; a fix it makes to #294's text is scanned again and
   written under the same byte-for-byte guard
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #315` outside any code span
 
 ## Validation
 
-- [ ] Tests pass (no code changes; the coverage, tick, lanes and model checks are this pass's tests)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] Tests pass (no code changes; the coverage, tick, lanes and model checks are this pass's tests)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

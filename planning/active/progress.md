@@ -31,3 +31,12 @@ below `CLAUDE.md`'s marker, touching nothing the plan edits), and read the issue
   against move 43); model check clean; `next` and `free` still name moves 26 and 43; no closure, no claim to release, no
   PR wait to open; `planning/backlog.md` committed alone (dd25f319)
 - Next: /code-check branch, /planning-archive, /gh-pr-push
+
+## Phase 3, code-check, 2026-12-14
+
+- Round 1: three findings, all fixed (a72599fc): the PCIC wait left in batch 40's section and in #291's body, "under
+  PCIC's answer" left in #241's batch 27, and a stale claims clause; #291 and #241 rewritten under the byte-for-byte guard
+- Round 2: clean
+- Round 3: two findings inside earlier fixes, both fixed (bfbb860b and the next commit): open decision 1 named one
+  stale PCIC line of several, and the rows-changed sentence missed round 1's fix; the enumeration
+  (`review-enumeration.md`) found every copy of each changed fact and widened the open decision to list them all
