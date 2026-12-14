@@ -1,7 +1,7 @@
 A HYDAT gauge continued by the provincial station at its site (#227), snapshot 20261028
 
 rule: scripts/station_hydat_join_rule.R at its registering commit d09d7c720cfc5ac350d583848f2680679d30f27a
-HYDAT 20260717; provincial snapshot 20261028, registry md5 377347e147efa6e5a0df6f975df8d452, days d68c95cfd3_v2; regulation status md5 1f6a8b1d17a77a6cf2e518dd0c2c2aa8
+HYDAT 20260717; provincial snapshot 20261028, registry md5 377347e147efa6e5a0df6f975df8d452, days d68c95cfd3_v2, day rules 243c08190d; regulation status md5 1f6a8b1d17a77a6cf2e518dd0c2c2aa8
 candidates: 2 of 211 provincial stations (natural, at a HYDAT gauge with a 1981-2010 baseline that stopped before
   the provincial record began); the two pairs #227 measured
 reference pool: 1562 BC HYDAT gauges flagged natural, nearest first; HYDAT's approved days only, so a
