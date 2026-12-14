@@ -37,7 +37,7 @@
 # Unverified), and "provisional" for a day whose hours are all graded: the files carry no
 # approval, so no provincial day is "approved".
 wet_bcenv_daily <- function(stations = NULL, snapshot = wet_bcenv_snapshot, bound = wet_bcenv_bound,
-                            min_hours = 20L, cache_dir = tools::R_user_dir("wet", "cache")) {
+                            min_hours = wet_bcenv_min_hours, cache_dir = tools::R_user_dir("wet", "cache")) {
   if (!is.null(stations) && (!is.character(stations) || anyNA(stations))) {
     stop("`stations` must be a character vector of station numbers, or NULL for all", call. = FALSE)
   }
@@ -122,8 +122,11 @@ wet_bcenv_days_key <- function(snapshot) {
 wet_bcenv_read_key <- function() {
   b <- wet_bcenv_bound
   substr(wet_md5_text(c(paste0(names(b), "=", sprintf("%.17g", b)),
-                        paste0("min_hours=", eval(formals(wet_bcenv_daily)$min_hours)))), 1, 10)
+                        paste0("min_hours=", wet_bcenv_min_hours))), 1, 10)
 }
+
+# The hours of readings a provincial day needs, wet_bcenv_daily()'s default.
+wet_bcenv_min_hours <- 20L
 
 # The stored days for a snapshot, built if this machine has none yet.
 wet_bcenv_days <- function(snapshot, cache_dir, utc = FALSE) {
