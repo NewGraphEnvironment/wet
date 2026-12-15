@@ -113,10 +113,10 @@ Each row is a choice the code makes, with the line that makes it (held there by 
 | `gsdd_season` | `R/wet_temp_gsdd.R:79` | gsdd's season rule and window, inherited | outside the books |
 | `gsdd_daily_mean` | `R/wet_temp_gsdd.R:53` | degree days from the daily mean, one series per station | outside the books |
 | `gsdd_no_interval` | `R/wet_temp_gsdd.R:34` | no interval carried into GSDD | differs |
-| `fill_holdout` | `scripts/temp_fill_validate.R:163` | the fill tested by hiding days of a station, its peers left in | aligned |
-| `fill_rule` | `scripts/temp_fill_validate.R:447` | the fill's rule, registered before its first run | outside the books |
-| `truth_complete` | `scripts/temp_fill_validate.R:157` | truth seasons observed throughout, no gap over two days | differs by design |
-| `gsdd_year_interp` | `scripts/temp_fill_validate.R:176` | the truth's gaps of one or two days interpolated | outside the books |
+| `fill_holdout` | `scripts/temp_fill_validate.R:166` | the fill tested by hiding days of a station, its peers left in | aligned |
+| `fill_rule` | `scripts/temp_fill_validate.R:450` | the fill's rule, registered before its first run | outside the books |
+| `truth_complete` | `scripts/temp_fill_validate.R:160` | truth seasons observed throughout, no gap over two days | differs by design |
+| `gsdd_year_interp` | `scripts/temp_fill_validate.R:179` | the truth's gaps of one or two days interpolated | outside the books |
 | `truth_stuck` | `scripts/temp_baseline_traits.R:64` | a season whose readings barely vary dropped as a stuck sensor | differs by design |
 | `kept_stations` | `scripts/temp_baseline_traits.R:47` | stations kept only when snapped and almost wholly inside BC and the grids | differs by design |
 | `trait_set` | `scripts/temp_baseline_lib.R:29` | the eight catchment traits | outside the books |

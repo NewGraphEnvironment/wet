@@ -85,8 +85,10 @@ dir <- "data/temp_fill"
 fs::dir_create(dir)
 # The archive is read once, on fill_read_date (UTC), and kept by that date, so a
 # later run reads the same days. Three steps: fill_files() names the two caches,
-# fill_read() writes whichever is absent (the archive and the cube, only on the
-# read date), and fill_load() reads them; fill_inputs() is the three in turn.
+# fill_read() writes whichever is absent, and refuses to on any day but the
+# read date, so a later read never lands under that date's name (the air file
+# also names the installed cd, so a newer cd needs a new read date), and
+# fill_load() reads them; fill_inputs() is the three in turn.
 # scripts/temp_edge_screen.R takes fill_inputs() from here by parse(), and the
 # whole-station baseline's scripts and scripts/temp_fill_parity.R take
 # fill_files() and fill_load() alone, so they never read the archive or the cube.
@@ -96,12 +98,13 @@ fill_files <- function(dir, read_date = fill_read_date) {
     air = file.path(dir, sprintf("air_2002_2025_%s_cd%s.rds", read_date, utils::packageVersion("cd"))))
 }
 fill_read <- function(files, read_date = fill_read_date) {
+  absent <- files[!file.exists(files)]
+  today <- format(Sys.time(), "%Y%m%d", tz = "UTC")
+  if (length(absent) && !identical(today, read_date)) {
+    stop(paste(absent, collapse = ", "), " absent, and today (UTC) is ", today, ", not the read date ", read_date,
+         ": set fill_read_date to read the archive and the cube again", call. = FALSE)
+  }
   if (!file.exists(files[["water"]])) {
-    today <- format(Sys.time(), "%Y%m%d", tz = "UTC")
-    if (!identical(today, read_date)) {
-      stop(files[["water"]], " is absent, and today (UTC) is ", today, ", not the read date ", read_date,
-           ": set fill_read_date to read the archive again", call. = FALSE)
-    }
     con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
     DBI::dbExecute(con, "INSTALL httpfs; LOAD httpfs;")
     DBI::dbExecute(con, "CREATE SECRET wet_anon (TYPE s3, PROVIDER config, REGION 'us-west-2')")
@@ -126,8 +129,8 @@ fill_read <- function(files, read_date = fill_read_date) {
 fill_load <- function(files) {
   absent <- files[!file.exists(files)]
   if (length(absent)) {
-    stop("absent: ", paste(absent, collapse = ", "), ": scripts/temp_fill_validate.R writes them on the read date",
-         call. = FALSE)
+    stop("absent: ", paste(absent, collapse = ", "), ": scripts/temp_fill_validate.R writes them only on the read",
+         " date and under the cd version installed then", call. = FALSE)
   }
   water <- readRDS(files[["water"]])
   air <- readRDS(files[["air"]])

@@ -542,8 +542,11 @@ test_that("the caches' reader is the three steps in turn, and loading reads only
   expect_named(f, c("water", "air"))
   expect_match(basename(f[["air"]]), paste0("_cd", utils::packageVersion("cd"), "[.]rds$"))
   expect_error(v$fill_load(f), "absent")
-  # a read date that is not today refuses to read the archive
+  # a read date that is not today refuses to read the archive, or the cube when only the air is absent
   expect_error(v$fill_read(f, "20000101"), "not the read date")
+  saveRDS(data.frame(station_number = "A"), f[["water"]])
+  expect_error(v$fill_read(f, "20000101"), "air_2002_2025_20000101_cd.* absent.*not the read date")
+  unlink(f[["water"]])
   water <- data.frame(station_number = c("A", "A", "B", "C"), date = as.Date("2020-01-01") + c(0, 1, 0, 0),
                       t_mean_c = c(1, 2, 3, 4))
   air <- data.frame(id = c("A", "A", "B"), date = as.Date("2020-01-01") + c(0, 1, 0), variable = "tmean",
