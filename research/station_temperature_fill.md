@@ -1,6 +1,6 @@
 # Gap-filled water temperature at stations, and GSDD
 
-**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-10-07 (the Skeena parity), 2026-11-25 (stations with no record) · **Issues:** #40, #213, #222 and #247 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; water from `wet_temp_daily()` 2002–2025 (water-temp-bc `canonical/Parameter=5/` as read 2026-10-07), air from cd 0.6.1's daily cube; gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`
+**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-10-07 (the Skeena parity), 2026-11-25 (stations with no record), 2026-12-15 (discharge forms) · **Issues:** #40, #213, #222, #247 and #325 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; water from `wet_temp_daily()` 2002–2025 (water-temp-bc `canonical/Parameter=5/` as read 2026-10-07), air from cd 0.6.1's daily cube; gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`; the discharge forms from `scripts/temp_flow_inputs.R`, `scripts/temp_flow_recover.R` and `scripts/temp_flow.R` → `data/checks/temp_flow_*.txt`, rule registered at b71536b0, runs in `planning/archive/2026-12-issue-325-*/`
 
 ## The method
 
@@ -156,6 +156,41 @@ GSDD error is the mean over stations of each station's mean absolute error, in �
 - The simulation tests the path, not the size: it draws the three parameters independently, though at the real fits the intercept and slope offset each other (correlation −0.49).
 - Kriging on the stream network, the candidate that would use neighbours on purpose, is scored on this frame under this rule in #223. The scores it is set beside are in `data/temp_baseline/scores_edfbc29809.rds`.
 
+## Does discharge explain the miss? air2stream's flow forms at the gauges
+
+**Not by enough to change the form.** Held out a year at a time at 133 stations, the best form with flow beats the best form without it by 0.8 °C-days of GSDD error on measured flow, and loses by 5.4 or more on modelled flow. The rule asked for 10 on both, so the reach model (#214) starts from the three-parameter form `wet_temp_fill()` already fits (`data/checks/temp_flow_20260717.txt`).
+
+**The forms** are air2stream's five (Toffolon and Piccolroaz 2015, eqs. 7–9 and Table 2), with θ = Q/Q̄ the discharge over its mean and δ = θ^a4: dW/dt = (1/δ){a1 + a2·A − a3·W + θ[a5 + a6·cos(2π(t/ty − a7)) − a8·W]}. Two have no flow: `a2s_3`, the fill's, and `a2s_5`, which adds the seasonal term. Three have flow: `a2s_4` (δ only), `a2s_7` (θ only) and `a2s_8` (both).
+
+**The test**, registered before any fit (header of `scripts/temp_flow.R`, at b71536b0). Each truth year's 1 March – 30 November is hidden, every form is refitted on the station's other days and the hidden season is scored, as the fill's own season holdout is. The statistic is the baseline's: the mean over stations of each station's mean absolute GSDD error. A flow form had to beat the better of `a2s_3` and `a2s_5` by 10, so the seasonal term cannot take credit for flow. Flow comes in three versions:
+- the gauge's measured daily flow;
+- its day-of-year normal, which separates what losing year-to-year flow costs;
+- the published `segment_daily` normal at its segment. At three water-balance calibration gauges the balance's days are rebuilt from the fit's held-out shares and shape, since the published days there are the gauge's own.
+
+| GSDD MAE, °C-days, held out | none | measured | gauge normal | segment (pick) |
+|---|---|---|---|---|
+| `a2s_3` | 131.4 | | | |
+| `a2s_5` | 126.0 | | | |
+| `a2s_4` | | 128.3 | 132.6 | 134.3 |
+| `a2s_7` | | 128.5 | 130.6 | 131.5 |
+| `a2s_8` | | 125.2 | 130.5 | 132.4 |
+
+**What flow does do.**
+- It improves the days more than the season's total: daily RMSE falls from 1.30 °C (`a2s_3`) to 1.12 (`a2s_8`, measured), while GSDD error falls 6.
+- Most of its in-sample gain does not survive a held-out year. Fitted to the whole record, `a2s_8` on measured flow misses by 101.4 against `a2s_3`'s 116.8 on the same years. Held out, the gap is 6.
+- A normal carries little of it. On the gauge's own normal or the segment's pick, every flow form scores between 130.5 and 134.3, within 3 of `a2s_3`'s 131.4 either side and worse than `a2s_5`.
+- By group (deciding nothing): in glacier-fed basins, flow on measured flow helps (`a2s_8` 127.6 against `a2s_5`'s 135.7, 70 stations). At lake outlets (155.4 against 125.9, 19 stations) and regulated rivers (140.2 against 133.3, 43) it hurts.
+
+**Checks.**
+- In sample, `a2s_3` reproduces the whole-station baseline's benchmark, 97.5 on its 889 truth years.
+- Held out, `a2s_3` equals the fill's hidden-season open loop to 0.1 in the mean (131.6 and 131.6). Single years differ by up to 1.5 °C-days, in seasons with one or two missing days, which that validation interpolates.
+- The recovery (`data/checks/temp_flow_recover.txt`) simulated 30 stations on their real air and flow. It found flow where it drove the water (by 23.0), found none where it did not, and credited a seasonal truth to `a2s_5`.
+
+**Limits.**
+- 780 station-years at 133 stations are read. A station whose record is little more than its truth year leaves under 365 days once that season is hidden, and drops out (59 years).
+- The seasonal form beats the three-parameter one by 5.3 held out, under the 10 that would move the reach model to it.
+- Step 3 of #325, the discharge form's parameters predicted from traits, was to run only if flow helped; it does not, so it is not done.
+
 ## Using it
 
 - **Seasonal loggers** need `from` and `to` over the growing season, such as `from = "YYYY-03-01"`, `to = "YYYY-11-30"`. Shoulder fills are anchored on one side only. That is the `shoulders` holdout: 0.84 °C, with GSDD within 64 °C-days on average.
@@ -165,7 +200,8 @@ GSDD error is the mean over stations of each station's mean absolute error, in �
 ## Not done
 
 - No hierarchical fit: each station is alone, and a sparse one is fitted only from 365 observed days.
-- No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges.
+- No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges, and air2stream's seasonal form beats the three-parameter one by 5.3 °C-days held out, under the margin that would adopt it (#325).
 - Validation is at ECCC gauges only; no logger series was held out.
 - The interval has no parameter uncertainty.
 - At a station with no record: no network model (#223), no interval on GSDD, and no small-stream loggers in the holdout (#215).
+- No discharge in the model: air2stream's flow forms do not beat it by the registered margin at the gauges (#325), so neither the fill nor the baseline takes flow.

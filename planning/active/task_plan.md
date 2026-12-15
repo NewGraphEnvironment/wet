@@ -117,18 +117,18 @@ decides which form the reach model (#214) starts from.
 - [ ] `/code-check`; commit.
 
 ## Phase 5: Write-up and the split
-- [ ] Add a section to `research/station_temperature_fill.md` (the answer first, then the
+- [x] Add a section to `research/station_temperature_fill.md` (the answer first, then the
       table and the breakdowns), and update its header line and "Not done".
 - [x] Add the `scripts/temp_flow.R` entry to `CLAUDE.md`.
-- [ ] File the step-3 issue. It carries this gate's decisions and runs only when the verdict
+- [x] File the step-3 issue. It carries this gate's decisions and runs only when the verdict
       says flow helps and #276's rerun has landed. Link it from #325 and #214.
-- [ ] Write `## Plan` / `## Decisions` into #325's body.
+- [x] Write `## Plan` / `## Decisions` into #325's body.
 - [ ] `/planning-archive`, then `/gh-pr-push`.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Mark the step-3 issue ready by hand once #276's baseline rerun merges, where the verdict
-      says flow helps.
+- [x] Not owed: the verdict says flow does not help, so the step-3 issue (#328) was filed as
+      decided and closed as not planned.
 
 ## Validation
 
