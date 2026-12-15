@@ -42,6 +42,10 @@ Order: `planning/backlog.md`, move 37: one phase per batch, one pull request. Ba
 - `scripts/temp_fill_parity.R` on the pinned caches, the fill screening by default (`data/logs/294/parity.log`): 16 of 17 sites' C inside their 95 % interval (October 17 of 17); correlation of site means 0.996 (0.997); mean |C − D| 28 (23); mean steps A→B 11.5 (10), B→C −0.6 (−0.3), C→D −13 (−6.4). By year 2015 moves from −76.6 to −19.1 against theirs and 2016 from 10.3 to 17.8; the other years within 4.
 - The one site out is 08EE012 (Simpson Creek at the mouth): C 1,473 against their 1,365 (interval 1,310–1,418), +108 (October +3). Attributed with the same fill run both ways (`data/logs/294/parity_attr.R`, `parity_ee012.R`): screened against unscreened, 08EE012 2015 is 2,019 against 1,254, 2016 1,589 against 1,460, 2020 1,402 against 1,458; elsewhere 08EC013 2021 +80 and nothing else over 5. The screen drops 08EE012's reading on 2020-08-24 (z 24.8); the refit's `rho` lands on the cap, 0.999 (0.936 unscreened), and the record begins 2016-05-13, so all of 2015 is filled from the departure carried back across the year (March 2015 fills at 5.5 °C, against 0.9 unscreened). `a1`–`a3` barely move. Filed as #336; nothing in this move changes the fill.
 
+## The recovery (2026-12-15)
+
+- `scripts/temp_baseline_recover.R` on frame `df0de9be8a`, code `0cbdd469` (`data/logs/294/recover.log`, 19 min): PASS for the leak-free check and for its ability to fail. Every line of the report but the frame, the code and the new inputs line is identical to October's: the simulation reads the frame's traits, folds, related pairs and own fits, which are identical at `a1`–`a3`, and the departure's last bits do not reach the printed precision.
+
 ## Errors Encountered
 
 | Error | Resolution |
