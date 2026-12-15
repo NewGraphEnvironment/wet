@@ -1,6 +1,6 @@
 # Which term is off in the dry interior (#45): ours (climr P, cfu AET) against PCIC VIC-GL
 
-fit: 20260717, province run 768876badf, scoring code df3280b5c3ff52385f631bc09d3eaadd; PCIC TPS_gridded_obs_init 1981-2010 (cache 114b40232c), upstream area-weighted means
+fit: 20260717, province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd; PCIC TPS_gridded_obs_init 1981-2010 (cache 114b40232c), upstream area-weighted means
 rule: pre-registered in the #45 findings before any PCIC value was computed, as amended (Amendment 1)
 calibration gauges in basins 100/200/300: 218; with PCIC over >= 95 % of the basin: 193, in 192 distinct basins (merged: 08NM241+08NM240)
 runoff floored at 1 mm for the log error: ours 0, PCIC 0; dry-zone gauges with < 20 years: 11 of 38
@@ -43,10 +43,10 @@ dry     37   +39 %    +6 %   0.22   0.00    8603   6051   2552   3.37 -2.37   0.
 ## Lever (votes over zones 15, 17, 23, 24; P 0, AET 0; pooled dry stratum: compensating (the other term offsets more than half)): none
 
 ## Reported, not deciding
-zone 15: overshoot R_o - Q median 56 mm; decomposition alone: compensating (the other term offsets more than half); held-out error -2 %
-zone 17: overshoot R_o - Q median 26 mm; decomposition alone: compensating (the other term offsets more than half); held-out error +47 %
+zone 15: overshoot R_o - Q median 56 mm; decomposition alone: compensating (the other term offsets more than half); held-out error -7 %
+zone 17: overshoot R_o - Q median 26 mm; decomposition alone: compensating (the other term offsets more than half); held-out error +42 %
 zone 23: overshoot R_o - Q median 8 mm; decomposition alone: compensating (the other term offsets more than half); held-out error +4 %
-zone 24: overshoot R_o - Q median 122 mm; decomposition alone: compensating (the other term offsets more than half); held-out error +55 %
+zone 24: overshoot R_o - Q median 122 mm; decomposition alone: compensating (the other term offsets more than half); held-out error +47 %
 zone 15 Fu counterfactual (3 Fu-dominated basins): P term 491 mm, model term (Fu(P_c) - EVAP) 146 mm
 zone 17 Fu counterfactual (0 Fu-dominated basins): P term 0 mm, model term (Fu(P_c) - EVAP) 0 mm
 zone 23 Fu counterfactual (7 Fu-dominated basins): P term 933 mm, model term (Fu(P_c) - EVAP) 811 mm

@@ -91,6 +91,12 @@ Its normal is routed PCIC on mouth segment 139028198, and MORR is not among the 
 - `scripts/wally_compare.R` → `research/wally.md` (verified 2026-11-23, candidate 2026-11-29): "The answer" — held-out balance's median zone R² 60 % over 25 classes, routed PCIC 74 % over 23, province R² 87 % (balance) and 90 % (routed), against WALLY's in-sample figures.
 - `scripts/wb_share_snow.R` → `research/water_balance_method.md` line 134 ("kept on the fit before blending ... not rerun on the refit"), the table at 136 and line 150 ("The annual balance did not move"); stays the record of the fit it read.
 
+## Diagnostics on the blended fit (2026-12-15)
+
+- Term check (`scripts/wb_term_diagnose.R`, unedited; keys computed here first: PCIC 114b40232c, ECCC 174d11f64d, both cached, so no request): every verdict line identical; moved only the provenance line and the held-out error of zones 15 (−2 → −7 %), 17 (+47 → +42 %) and 24 (+55 → +47 %). Log `data/logs/291/wb_term_diagnose.log`.
+- `cv_shares` re-measured: `identical()` between `768876badf` and `042b51cc4a` (as are `cv_share`, `obs` and the station order); `cv_ann` differs.
+- `scripts/wb_small_basin.R` is in the catchment build's `trait_code_files` (`scripts/segment_traits_lib.R:196`): Amendment 4 means a catchment PUBLISH of the current tree would be refused as built under other code. That tree is uploaded already; the next catchment BUILD rebuilds anyway.
+
 ## Errors Encountered
 
 | Error | Resolution |
