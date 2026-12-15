@@ -16,7 +16,7 @@ qualified it. One claim can also change with no commit here: water-temp-bc's pro
 
 ## Measurement
 
-| file | prose words, before to after | issue-headed sections | `research_check.sh` flag after |
+| file | prose words, before to after | issue-headed sections | flag after, research-file size and section check |
 |---|---|---|---|
 | `discharge_publish.md` | 4,546 to 3,510 | 3 to 0 | words |
 | `station_flow_departure.md` | 3,186 to 2,283 | 5 to 0 | none |

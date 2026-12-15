@@ -29,8 +29,14 @@ air_grid <- list(xmin = -140.05, xmax = -113.95, ymin = 47.95, ymax = 60.05, nro
 air_code_files <- c(
   "scripts/air_publish.R", "scripts/air_publish_lib.R", "R/wet_air_daily.R", "R/wet_catalog.R",
   "R/wet_db_load.R",  # wet's %||%, which the build and wet_catalog_verify() use
-  "inst/receipt/air_temperature_fwa_v1.yaml"
+  "inst/receipt/air_temperature_fwa_v1.yaml",
+  "scripts/segment_traits_lib.R"  # trait_point_pipeline: the segment point's datum step (#296)
 )
+
+# The point check's seeded sample and its tolerance in degrees (the catchment tree's).
+air_point_n <- 2000L
+air_point_seed <- 296L
+air_point_tol <- 1e-7
 
 # The part key for a unit and code, through wet's own parser, so writer and reader agree.
 air_part_key <- function(unit, code) {
@@ -211,6 +217,17 @@ air_check_cells <- function(lk, template, mask) {
     air_check_line("no_data rows: none of the nine cells has data", sum(!mv), sum(rest_bad[!mv])),
     air_check_line("outside rows: the point is off the grid", sum(out), sum(out_bad))
   )
+}
+
+# Each sampled segment's stored point against its point made again apart from the build: `stored`
+# and `recomputed` data.frame(linear_feature_id, point_x, point_y). Compared is the number of
+# stored ids; one missing from `recomputed`, or more than air_point_tol degrees off in either
+# coordinate (NA included), differs. Returns compared, differing and the largest difference.
+air_check_points <- function(stored, recomputed) {
+  i <- match(stored$linear_feature_id, recomputed$linear_feature_id)
+  d <- pmax(abs(recomputed$point_x[i] - stored$point_x), abs(recomputed$point_y[i] - stored$point_y))
+  list(compared = nrow(stored), differing = sum(is.na(d) | d > air_point_tol),
+       largest = if (all(is.na(d))) NA_real_ else max(d, na.rm = TRUE))
 }
 
 # Every used cell has every day of the year in a year's part, and no other cell is there.

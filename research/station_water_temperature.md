@@ -1,31 +1,32 @@
 # Water temperature at hydrometric stations: the archive, the daily rule and the baseline
 
-**Verified:** 2026-10-06; "Logger records" 2026-11-27, "The Upper Bulkley loggers" 2026-12-04; "duckdb note" 2026-12-03 · **Issues:** #36 (from #25; uses water-temp-bc#19's canonical store); #235 and #215 for the loggers, #251 and #269 for the Upper Bulkley series; #224 for the repeatable read · **Produced by:** `scripts/temp_coverage.R` → `data/checks/temp_coverage_report.txt` and `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, archive as of its 2026-10-01 rewrite; design probes in `planning/archive/2026-10-issue-36-*/`; for the loggers `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` and `scripts/temp_loggers.R` → `data/checks/temp_loggers_nhg_15053907.txt` and `data/checks/temp_loggers_ubr_20261204.txt`, the Upper Bulkley pin `data-raw/temp_loggers_ubr.R` (run logs `data/logs/269/`)
+**Verified:** 2026-12-14; "Logger records" 2026-11-27, "The Upper Bulkley loggers" 2026-12-04; "duckdb note" 2026-12-03 · **Issues:** #36 (from #25; uses water-temp-bc#19's canonical store); #235 and #215 for the loggers, #251 and #269 for the Upper Bulkley series; #224 for the repeatable read; #309 and #313 for the 2026-12-14 re-read · **Produced by:** `scripts/temp_coverage.R` → `data/checks/temp_coverage_report.txt` and `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, both run 2026-12-14 (archive to 2026-12-02, `tidyhydat` 1.0.1), the outputs of the queries behind the other claims in `planning/archive/2026-12-issue-313-*/findings.md`; design probes in `planning/archive/2026-10-issue-36-*/`; for the loggers `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` and `scripts/temp_loggers.R` → `data/checks/temp_loggers_nhg_15053907.txt` and `data/checks/temp_loggers_ubr_20261204.txt`, the Upper Bulkley pin `data-raw/temp_loggers_ubr.R` (run logs `data/logs/269/`)
 
 ## The archive
 
-water-temp-bc's `canonical/Parameter=5/` is ECCC water temperature. It is read by `wet_temp_daily()` with duckdb and a keyless S3 secret, the same way as the provisional flows. Since water-temp-bc#19 folded `historic/` into it, it is the only read path.
+water-temp-bc's `canonical/Parameter=5/` is ECCC water temperature, read by `wet_temp_daily()` with duckdb and a keyless S3 secret. Since water-temp-bc#19 folded `historic/` into it, it is the only read path. Figures through "Baseline" are from 2026-12-14 unless dated.
 
-- 17,428,356 readings, 306 stations, 2002-04-30 to 2026-10-01. No duplicate (station, `Date`) keys.
-- `Date` is a `TIMESTAMP WITH TIME ZONE` holding UTC. `Symbol` is NA on every row, so there is no ice flag.
-- Cadence is mostly hourly, with some 15- and 30-minute records and some stamps at `:02`, `:03` or `:32:30`.
-- The record is almost all from 2011 on. Before that, one station has data in 2002–2007, and 2009 and 2010 together hold fewer than 900 readings.
-- `Approval` is ECCC's code `4` (2002–2010), code `1` (2009–2022), `Provisional/Provisoire` (2022 on) or empty (50,890 rows, 2023–2025). The codes' meanings were not published with the bulk dump (water-temp-bc `research/historic-archive.md`). No row is `Final/Finales`. `wet_temp_daily()` treats anything not final as provisional, which is the rule `wet_station_daily()` already uses, so every temperature day is `"provisional"` for now.
+- 17,898,896 readings at 344 stations, 2002-04-30 to 2026-12-02. The read of 2026-10-06 held 306 stations to 2026-10-01; no earlier year's kept days changed.
+- `Date` is a `TIMESTAMP WITH TIME ZONE` holding UTC; no (station, `Date`) key repeats. `Symbol` is empty, so there is no ice flag.
+- Cadence is 84 % hourly and 15 % every 5, 10 or 15 minutes; 79 % of stamps sit on the hour.
+- Almost all of it is from 2011 on: before that only 08HB034 (2002–2009) and 08GF007 (2009–2010) have readings, fewer than 900 in 2009 and 2010 together.
+- `Approval` is ECCC's code `4` (2002–2010), code `1` (2009–2022), `Provisional/Provisoire` (2022 on) or NULL (50,890 rows, 2023–2025); their meanings were not published with the bulk dump. None matches `wet_approval_final`, `^(Final|Approved)`, the rule `wet_station_daily()` uses, so every day, a logger's too, is `"provisional"` for now.
 
 ## Junk readings and the `valid` range
 
-About 1.9 % of readings fall outside −1…35 °C: 120,500 below and 216,872 above. They are ECCC sentinels (`99999` 184,177, `99.9`, `999`, `-99999`, 193,092 together) and values like `-108` and `360`, plus a band of −5…−1 °C that is a logger reading air or ice in winter. `wet_temp_daily(valid = c(-1, 35))` drops them before it counts hours, so a day made of sentinels does not pass the hour rule. 12,662 readings in −1…−0.5 are kept; they are plausibly sensor offset at 0 °C. No range can remove a logger out of the water in summer, when air and water overlap.
+1.9 % of readings fall outside −1…35 °C: 121,239 below and 218,606 above. Of those, 194,827 are ECCC sentinels (`99999` is 185,911); 74,015 more are below −5 °C; 46,384 are in −5…−1 °C, 96 % in October–April, a logger in air or ice; 24,619 others exceed 35 °C. `wet_temp_daily(valid = c(-1, 35))` keeps readings in the range, ends included, before it counts hours, so a day of sentinels does not pass the hour rule. 12,817 readings in −1…−0.5 are kept as plausible offset at 0 °C. No range removes a logger out of the water in summer.
 
 ## Days
 
-- **Local standard time, per station.** UTC midnight is 16:00 PST, close to the diurnal maximum, so UTC days would split each afternoon's peak across two days. Offsets come from `tidyhydat::allstations$standard_offset`: UTC−8 for 276 stations and UTC−7 for 27 (the Peace and parts of the Kootenays). These agree with water-temp-bc's `stations_realtime.parquet` on all 291 stations both list. Three stations are in neither (08DA013, 08DB015, 08NHX18), and are taken as UTC−8 with a warning. Daylight saving is ignored.
-- **Why midnight.** Measured by `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, on 189,306 open-water days (May–September, diurnal range ≥ 1 °C). With the split at local midnight, 16.5 % of days have their maximum or minimum in the day's first or last hour. Splits at 03:00, 06:00, 12:00 and 18:00 give 18.6 %, 48.7 %, 17.1 % and 56.5 %. At midnight the maximum falls in hours 15–18 (15:00–18:59) on 60 % of days and the minimum in hours 6–8 on 62 %. The remaining edge cases cluster in hour 0 for the maximum (9.8 %) and hour 23 for the minimum (5.6 %). They may be days that cooled from start to finish, but that was not measured. No split tested gets below about 16 %, and noon is within 0.6 points of midnight, so the data rule out splits at 06:00 and 18:00 rather than choosing midnight over noon. Midnight wins on the other grounds: it is the calendar day, and ECCC's daily flow means are stamped at local standard midnight, so temperature and flow days cover the same hours.
-- **The hour rule.** A day counts when at least 20 of its 24 hours have a valid reading. 630,001 station-days have one; 615,802 (97.75 %) pass. The median day has 24 hours and so does the 10th percentile. Short days are dropped, not filled, and `n_hours` is returned. (The issue's 643,440 station-days and 98 % counted UTC days and did not drop junk.)
-- **The mean weights hours.** `t_mean_c` is the mean of hourly means, so four 15-minute readings in one hour count once. `t_min_c` and `t_max_c` are over the readings.
+- **Local standard time, per station.** UTC midnight is 16:00 PST, near the diurnal maximum, so UTC days would split each peak. Offsets come from `tidyhydat::allstations$standard_offset`: UTC−8 for 299 archive stations and UTC−7 for 42, in the Peace (07E, 07F), Liard (10B–10D) and Columbia and Kootenay (08N) basins; water-temp-bc's `stations_realtime.parquet` agrees at the 291 stations it lists (2026-12-14). Three stations are in neither (08DA013, 08DB015, 08NHX18), taken as UTC−8 with a warning when days come back for one. Daylight saving is ignored.
+- **Why midnight.** `scripts/temp_day_boundary.R` → `data/checks/temp_day_boundary_report.txt`, on 189,409 open-water days (May–September, diurnal range of hourly means ≥ 1 °C): with the split at local midnight, 16.5 % of days have their maximum or minimum in the day's first or last hour; splits at 03:00, 06:00, 12:00 and 18:00 give 18.6 %, 48.8 %, 17.1 % and 56.5 %. At midnight the maximum falls in hours 15–18 on 60 % of days and the minimum in hours 6–8 on 62 %. Noon is within 0.6 points of midnight, so the data rule out 06:00 and 18:00 but do not choose midnight over noon. Midnight is the calendar day.
+- **The hour rule.** A day counts when at least 20 of its 24 hours have a valid reading: 648,336 station-days have one and 633,901 (97.77 %) pass; the median and 10th-percentile day have 24 hours. Short days are dropped, not filled.
+- **The means.** `t_mean_c` is the mean of hourly means, so four 15-minute readings in one hour count once; it is an ordered aggregate (the duckdb note). `t_min_c` and `t_max_c` are over readings; the day-boundary report's extremes are of hourly means.
+- **Loggers** differ in clock and three more rules: "Logger records".
 
 ## Baseline
 
-A station has a usable year when it has at least 300 kept days. It has a usable window-year when at least 80 % of the window's days are kept, as in `wet_window_stats(min_frac = 0.8)`. A decade is usable when at least 8 of its 10 years are. Stations by decade, from the 2026-10-06 run:
+A station has a usable year with at least 300 kept days, and a usable window-year when the window lies inside its first and last kept day with at least 80 % of its days kept (`wet_window_stats(min_frac = 0.8)`). A decade is usable when at least 8 of its 10 years are. The windows are rows of `inst/vignette-data/life_history_bulk.csv`. The counts are of ECCC archive stations, no logger series. Stations by decade, 2026-12-14:
 
 | decade | whole year | Chinook migration (05-01–08-01) | spawning (08-01–09-15) | fry migration (07-15–09-07) |
 |---|---|---|---|---|
@@ -34,9 +35,9 @@ A station has a usable year when it has at least 300 kept days. It has a usable 
 | 2014–2023 | 53 | 58 | 67 | 63 |
 | 2016–2025 | 69 | 81 | 86 | 86 |
 
-So **a temperature departure is taken against 2016–2025, never 1981–2010**. Wherever it sits beside a flow departure on 1981–2010, the output and the prose must state both baselines. Open-water windows clear the bar at more stations than whole years, because many loggers are seasonal. The issue's counts (32, 64 and 79 for the last three decades) were made before junk was dropped and on UTC days. They are 6 to 11 higher; they counted UTC days and kept the junk readings, and which of the two moves them was not separated.
+So **a temperature departure is taken against 2016–2025, never 1981–2010**. Wherever it sits beside a flow departure on 1981–2010, the output and the prose must state both baselines. Windows clear the bar at more stations than whole years because many sensors run part of the year: of 261 stations with readings in 2024, 117 had 100 to 299 days with a reading in range (UTC dates, no hour rule).
 
-The departure itself is cd's, in degrees C: `wet_window_stats(value = "t_mean_c", level_anomaly = "absolute", unit = "degC")`, then `cd_baseline(x, 2016:2025)` and `cd_anomaly()`.
+The departure is cd's, in degrees C: `wet_window_stats(value = "t_mean_c", level_anomaly = "absolute", unit = "degC")`, then `cd_baseline(x, 2016:2025)` and `cd_anomaly()`.
 
 ## Logger records
 
@@ -102,9 +103,9 @@ The pin (`data-raw/temp_loggers_ubr.R`) settles each of the 95 current raw expor
 
 ## Not yet done
 
-- Gaps are filled at stations by `wet_temp_fill()` and GSDD computed by `wet_temp_gsdd()` (#40, `station_temperature_fill.md`); not a per-segment estimate.
-- No modelled yardstick. PCIC's VIC-GL-dynWat (coast only, per reach) is the next `wet_temp_*` member, then our own per-segment estimate, each in its own issue.
-- No 7-day maximum metric (MWAT-style). `wet_window_stats()` takes one value column, so a window's highest daily maximum is a second call on `t_max_c`.
+- Degree days for every reach: the roadmap #214; the network model, `temperature_network_model.md` (#217), with kriging at #223.
+- PCIC's channel-scale temperature at the gauges (`pcic_channel_scale.md`): #219. PCIC's coast-only VIC-GL-dynWat hazard indices (`pcic_hydrology.md`) have no issue. The baseline on the logger pool: #253.
+- No highest seven-day mean (MWAT-style): `wet_window_stats()` has `min7`, the lowest, and `max`, the highest daily value; a window's highest daily maximum is a second call on `t_max_c`.
 
 ## duckdb note
 

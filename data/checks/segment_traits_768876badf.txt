@@ -297,4 +297,4 @@ catchment/fwa/v1/segment_traits: 246 parts, 4,907,441 rows, 326,710,801 bytes
 tree parts md5 e03da9dd748252dabf0fa53fac9da59c
 
 ## The live build
-could not read https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json
+parts identical to the published build 930a3e36: 246 of 246 here, 246 published (https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json); live parts md5 e03da9dd748252dabf0fa53fac9da59c

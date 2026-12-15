@@ -1,0 +1,40 @@
+# Code-check round 1 (#292)
+
+## Checklist read
+
+- code-check-python.md: in full.
+- code-check.md: the prose of all 14 H3s under `## Mechanisms` (tables skipped); none of the 18 "Rules that stand alone" or Security / Spreadsheets headings, which name no tool this diff uses.
+- code-check-r.md: "Postgres row order is never fixed unless the query fixes it, so a pick, a float sum and a presence check can each depend on it"; "An `information_schema` lookup by the literal table name misses what Postgres resolves"; "A database driver's value is not a base R type — and it fails twice". About 150 other headings not read.
+- code-check-spatial.md: "FWA `upstream_route_measure` misses the next segment's start"; "FWA main flow is not edge type 1000 alone"; "FWA lookup area follows watershed codes, so side channels get the river's"; "A relation between FWA watershed codes is not a place". About 105 other headings not read.
+- code-check-shell.md: none (the diff has no shell code); about 95 headings not read.
+
+## What each PASS line is computed from, against what the prose says it shows
+
+| PASS line | computed from | claims resting on it | covered? |
+|---|---|---|---|
+| `check: 4,532,843 rows, unique on linear_feature_id: PASS` | `count(*)` and `count(distinct linear_feature_id)` over `scenario = 'historical' and month = 0 and pick`, held to the literal 4532843 | CLAUDE.md "refuses unless the pick is 4,532,843 rows unique on the key"; the stop message "not one whole build's annual pick"; research "the join is exact" (one row per key) | Yes. The count matches the 2026-10-24, live and blended builds alike, so it does not name the build: the build's name comes from the table comment, as the report says. A mix of builds cannot arise, since `wet_db_load()` replaces the whole scenario, and a group subset gives fewer rows. |
+| `check: every segment carries a key that is an FWA line, on its blue line, within its measures: PASS` | the sum of `key_null`, `key_not_fwa`, `other_blue_line`, `below_start`, `above_end` over `<schema>.streams`, one schema | research: "Every segment's key is an FWA line, on the segment's own blue line, and the segment starts no lower ... ends no higher than the line's top, within 1 mm" | Yes for non-null measures on a non-empty table (see finding 3). |
+| (same line) | link's minimal build only | research: "The join is the annual-pick query above ... on **any** network fresh cuts from the FWA", "Since fresh 0.8.0, `frs_break_apply()` ... keeps that line's `linear_feature_id`"; script header, same | **No.** Measured on one link network, and false for fresh's own default (finding 1). |
+| (same line) | the bound `greatest(urm, next drm) + 1 mm` | research: "since the two differ by a millimetre or so either way" | **No.** The report measures no difference between the two (finding 4). |
+
+## Findings
+
+- **[severity: fragile]** research/discharge_publish.md, new subsection, first paragraph ("on any network fresh cuts from the FWA. Since fresh 0.8.0, `frs_break_apply()` ... carries every column but the segment id ... so each segment of a network cut from the FWA ... keeps that line's `linear_feature_id`"); scripts/discharge_network_join.R lines 3-6 say the same. In fresh `origin/main`, `frs_break_apply()` and `frs_break()` both default to `segment_id = "linear_feature_id"`. Under that default `linear_feature_id` is the split column: every new sub-segment gets `max(linear_feature_id) + row_number()` and does not keep its parent's id. On an extract smaller than the province, those ids can equal real FWA lines elsewhere (fresh NEWS records derived ids equal to real `linear_feature_id`s). The parent's id survives only when the caller passes another column: `frs_network_segment()` passes `"id_segment"` from fresh 0.8.0 (v0.7.0 has no such call), and so does link's `lnk_pipeline_break.R` line 133. The column carry itself is older than 0.8.0 (fresh f289f083, version 0.2.0, already in v0.3.1). So "Since fresh 0.8.0" puts the date on the wrong function, and "any network" does not hold. The PASS line measures link's minimal build alone. Suggested wording: "any network `frs_network_segment()` cuts (link's full and minimal networks), which breaks on `id_segment`", or name the `segment_id` condition.
+  - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies"
+
+- **[severity: fragile]** scripts/discharge_network_join.R, the run-log query (`lg`, the `order by first, config_name, link_sha, fresh_sha, token_cut, discharge_source, discharge_fill` line). It groups by ten columns, but the ORDER BY leaves out `link_version`, `link_dirty`, `fresh_version` and `fresh_dirty`. Two settings that differ only in a dirty flag (same SHA, same first date) tie, and Postgres returns them in either order. That breaks the header's "Every query is ordered on a unique key, so a rerun ... writes the same report". It reproduces today only because the log holds one setting. Order on all ten grouped columns.
+  - **Rule:** code-check-r.md "Postgres row order is never fixed unless the query fixes it, so a pick, a float sum and a presence check can each depend on it"
+
+- **[severity: fragile]** scripts/discharge_network_join.R, the containment query and the `bad`/PASS lines near the end of Part 2. Two inputs print PASS without the property being shown.
+  1. A NULL segment measure: `(m.downstream_route_measure < f.drm - 0.001)::int` is NULL, which `sum()` skips, so `below_start` and `above_end` count the segment as contained.
+  2. An empty `<schema>.streams` (the script checks only that the table exists): `per` has 0 rows, every total is 0, and the line reads "every segment carries a key ... PASS" over 0 segments.
+
+  Either way the line that stands for the join being sound passes. The fix: count `m.downstream_route_measure is null or m.upstream_route_measure is null` as an exception, and refuse when the total segment count is 0.
+  - **Rule:** code-check.md "A guard that fails toward pass"
+
+- **[severity: fragile]** research/discharge_publish.md, new subsection, first paragraph ("since the two differ by a millimetre or so either way"); scripts/discharge_network_join.R line 24 ("the two differ by a millimetre or so either way"). Neither the report nor the script measures the gap between a line's `upstream_route_measure` and the next segment's `downstream_route_measure`. On the provincial `fwa_stream_networks_sp`, the checklist records the upstream measure missing the next start by 1 mm to 1 cm at about 137k boundaries (up to 9.3 mm), and ranges overlapping by up to 9.27 mm. `greatest()` plus 1 mm handles either direction, so the check is sound for those lines. The stated size is not. Wherever a blue line's next segment starts well above the line's upstream measure (a measure gap), `top` takes that start and the "within 1 mm" bound is looser than the sentence says, and nothing measured whether such gaps exist. Either state the measured range ("by up to about a centimetre") or have the script count the lines where the two differ by more than, say, 1 cm.
+  - **Rule:** code-check-spatial.md "FWA `upstream_route_measure` misses the next segment's start"
+
+Checked and found sound: every count in the new prose against the report (4,907,441 / 374,598; 207,972 of 226,087; 72,603; 33,152; 50,282; 2,806 of 3,143,314; 4,979,466 / 8,295; 7,042 of 3,154,131; 22,453 of 1,378,712; 31,027; 4,987,761 in 241 groups; link 0.78.1, `cut-min`, fresh 0.52.0). The 10,656 matches `data/checks/wb_refit_changes_20260717.txt` (live to blended). The link claims hold at `origin/main`: `nullif(q_m3s, 0)` at `R/lnk_discharge.R:236`; `.lnk_discharge_fill_applied()`; `discharge_fill` in NEWS 0.58.0; `q-wet-fill` introduced 0.70.0 in `vocabulary.csv`; `cut-min` retired 0.93.0 for `cut-min-2`; `default_minimal` sets no discharge keys; link#598 open with that title. The integer64-to-numeric step stays exact for these counts. The schema-name regex guards the `sprintf` SQL. No host, port or private path appears in the script, report or prose.
+
+index, diff and changed files read from file

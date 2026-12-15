@@ -1,15 +1,15 @@
 # Station check of the air temperature lookup (air_temperature/fwa/v1), by scripts/air_station_check.R
 
-tree: 322 parts, parts md5 97d7eeeaab4fa8948cd0897857d534af; HYDAT 20260717; days 1950-01-01 to 2025-12-31, tmean, tmax, tmin
-archive stations (water-temp-bc Parameter=5): 342, list md5 38fd4a8c2c5a130039136cd7c43cc9f4
-placed on a segment by wet_station_snap(): 314; not placed: 28
+tree: 322 parts, parts md5 5d56e3b1b68c172b8528c44e2063d323; HYDAT 20260717; days 1950-01-01 to 2025-12-31, tmean, tmax, tmin
+archive stations (water-temp-bc Parameter=5): 344, list md5 f3697501f8cb12e5acfe5972cc61535e
+placed on a segment by wet_station_snap(): 315; not placed: 29
 
 ## Through the lookup against cd_extract_daily() at the segment's stored point (the condition)
-station segments, every day, year and variable: compared 26065701, differing 0, largest difference 0 -> pass
+station segments, every day, year and variable: compared 26148978, differing 0, largest difference 0 -> pass
 
 ## Against the station's own coordinates
-stations whose own cell is their segment's: 300 of 314
-those stations, every day, year and variable: compared 24983100, differing 0, largest difference - -> pass
+stations whose own cell is their segment's: 301 of 315
+those stations, every day, year and variable: compared 25066377, differing 0, largest difference - -> pass
 stations in another cell than their segment's: 14 (listed, not failed)
   07EA005 segment 49095881: station cell 1186748, segment cell 1186747, 47 m between station and midpoint
   07EF002 segment 166060680: station cell 1226363, segment cell 1226362, 1011 m between station and midpoint
@@ -55,3 +55,4 @@ stations in another cell than their segment's: 14 (listed, not failed)
   08NM250: not placed: area ratio 0.89 outside 1 +/- 0.10
   08NN029: not placed: area ratio 0.39 outside 1 +/- 0.10
   09AA001: not placed: area ratio 0.00 outside 1 +/- 0.10
+  10BE001: not placed: area ratio 0.88 outside 1 +/- 0.10

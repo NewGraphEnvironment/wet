@@ -1,7 +1,7 @@
 test_that("the list is one row per station with the documented columns, provincial, Tool, then Hakai", {
   s <- wet_station_list()
   expect_named(s, c("station_number", "name", "lon", "lat", "source", "network", "first", "last", "regulation",
-                    "hydat_site", "hydat_km", "licence", "credit"))
+                    "hydat_site", "hydat_km", "continues_hydat", "licence", "credit"))
   expect_equal(as.vector(table(s$source)[c("bcenv", "bcwatertool", "hakai")]), c(211, 46, 4))
   expect_false(anyDuplicated(s$station_number) > 0)
   key <- paste(s$source, s$station_number)
@@ -88,6 +88,19 @@ test_that("stations at a HYDAT site name it, within 1 km", {
   expect_equal(s$hydat_site[s$station_number == "08NM0015"], "08NM116")
   t <- wet_station_list("bcwatertool")
   expect_true(all(t$hydat_km[!is.na(t$hydat_site)] <= 1))
+})
+
+test_that("the two provincial stations continuing a HYDAT gauge name it, at its own site", {
+  s <- wet_station_list()
+  j <- s[!is.na(s$continues_hydat), ]
+  expect_equal(j$station_number, c("08JC0002", "08NH0001"))
+  expect_equal(j$continues_hydat, c("08JC017", "08NJ168"))
+  expect_equal(j$continues_hydat, j$hydat_site)
+  expect_true(all(j$source == "bcenv") && all(j$regulation == "natural"))
+  expect_type(s$continues_hydat, "character")
+  # Tool and Hakai rows continue no HYDAT gauge
+  expect_true(all(is.na(s$continues_hydat[s$source != "bcenv"])))
+  expect_named(wet_station_list("hakai"), names(s))
 })
 
 test_that("bad arguments are refused", {

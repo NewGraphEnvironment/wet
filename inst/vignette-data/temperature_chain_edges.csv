@@ -7,6 +7,7 @@ traits,baseline,,solid
 baseline,model,all of the above|and the baseline's result,solid
 network,model,,solid
 air_reach,model,,solid
+discharge,model,,solid
 model,gsdd_reach,,solid
 pcic,baseline,compared at|the stations,dashed
 pcic,gsdd_reach,future change,dashed

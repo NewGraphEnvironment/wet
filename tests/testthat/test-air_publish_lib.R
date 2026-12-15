@@ -186,3 +186,43 @@ test_that("the upload guard's file list is what the build reads", {
                            if ("wet_receipt_write" %in% seen) "inst/receipt/air_temperature_fwa_v1.yaml")))
   expect_setequal(e$air_code_files, derived)
 })
+
+test_that("the point check passes equal points and fails a moved, missing or NA point", {
+  e <- air_lib()
+  stored <- data.frame(linear_feature_id = c(10, 20, 30), point_x = c(-123.1, -124.2, -125.3),
+                       point_y = c(49.1, 50.2, 54.3))
+  ok <- e$air_check_points(stored, stored[3:1, ])
+  expect_identical(c(ok$compared, ok$differing), c(3L, 0L))
+  expect_identical(ok$largest, 0)
+  # one point moved by about the shift the HARN grid makes (the largest on the province, 2.48e-5 degrees)
+  m <- stored
+  m$point_x[2] <- m$point_x[2] + 2.3e-5
+  r <- e$air_check_points(stored, m)
+  expect_identical(r$differing, 1L)
+  expect_equal(r$largest, 2.3e-5, tolerance = 1e-6)
+  # just inside the tolerance passes
+  m <- stored
+  m$point_y[1] <- m$point_y[1] + 0.5e-7
+  expect_identical(e$air_check_points(stored, m)$differing, 0L)
+  # a sampled segment missing from the recomputed points
+  expect_identical(e$air_check_points(stored, stored[-3, ])$differing, 1L)
+  # an NA recomputed coordinate
+  m <- stored
+  m$point_y[3] <- NA
+  expect_identical(e$air_check_points(stored, m)$differing, 1L)
+})
+
+test_that("the build's point SQL pins the datum step, read from the code and not its comments", {
+  d <- testthat::test_path("..", "..", "scripts")
+  testthat::skip_if_not(dir.exists(d), "scripts/ is not in the installed package")
+  code <- getParseData(parse(file.path(d, "air_publish.R"), keep.source = TRUE))
+  strs <- code$text[code$token == "STR_CONST"]
+  expect_true(any(grepl("ST_TransformPipeline(", strs, fixed = TRUE)))
+  # any spelling PostgreSQL accepts: case, and space before the bracket
+  expect_false(any(grepl("st_transform\\s*\\(", strs, ignore.case = TRUE)))
+  expect_true("trait_point_pipeline" %in% code$text[code$token == "SYMBOL"])
+  # the constant comes from the file the catchment tree reads, which defines it
+  e <- new.env()
+  sys.source(file.path(d, "segment_traits_lib.R"), envir = e)
+  expect_true(is.character(e$trait_point_pipeline) && length(e$trait_point_pipeline) == 1L)
+})

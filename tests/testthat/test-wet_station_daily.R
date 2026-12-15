@@ -87,6 +87,40 @@ local_offline <- function(env = parent.frame()) {
     .env = env)
 }
 
+# Each station's sources come in chain order, each starting after the one before
+# it ends, and no station-day comes twice. With `held` (station_number, date,
+# source: each source's own days, as a stand-in or a probe gives them), a source
+# whose first returned day is not the first day it holds after the one before it
+# ends has skipped days at the seam. A gap where the next source holds nothing
+# passes: the reader leaves it unfilled and warns about it.
+expect_chained <- function(d, held = NULL) {
+  chain <- c("hydat", "provisional", "realtime", "bcwatertool", "hakai", "bcenv")
+  bad <- character()
+  twice <- duplicated(d[c("station_number", "date")])
+  if (any(twice)) bad <- c(bad, sprintf("%s repeats %s", d$station_number[twice], d$date[twice]))
+  other <- setdiff(d$source, chain)
+  if (length(other)) bad <- c(bad, paste("not a chained source:", paste(other, collapse = ", ")))
+  for (st in unique(d$station_number)) {
+    x <- d[d$station_number == st, ]
+    srcs <- chain[chain %in% x$source]
+    for (i in seq_along(srcs)[-1]) {
+      end <- max(x$date[x$source == srcs[i - 1]])
+      first <- min(x$date[x$source == srcs[i]])
+      if (first <= end) {
+        bad <- c(bad, sprintf("%s: %s starts %s, before %s ends %s", st, srcs[i], first, srcs[i - 1], end))
+      }
+      if (!is.null(held)) {
+        h <- held$date[held$station_number == st & held$source == srcs[i] & held$date > end]
+        if (length(h) && first > min(h)) {
+          bad <- c(bad, sprintf("%s: %s skips its held days from %s to %s", st, srcs[i], min(h), first - 1))
+        }
+      }
+    }
+  }
+  testthat::expect(!length(bad), paste(utils::head(bad, 5), collapse = "; "))
+  invisible(d)
+}
+
 eccc_rows <- function(station, dates, q, hour = 8, approval = "Provisional/Provisoire") {
   data.frame(station_number = station,
              date = as.POSIXct(paste(dates, sprintf("%02d:00:00", hour)), tz = "UTC"),
@@ -278,6 +312,65 @@ test_that("a station with no flow anywhere is named in a warning", {
   expect_equal(unique(d$station_number), "08AA001")
 })
 
+# Stand-in provisional and real-time records for 08AA001, whose HYDAT ends on
+# 1984-12-31: each holds days before the source ahead of it ends, which the
+# reader must cut, and the provisional one has a hole of its own.
+chain_held <- function(t0 = Sys.Date()) {
+  pv <- c(seq(as.Date("1984-12-20"), as.Date("1985-01-10"), by = "day"), t0 - 600:20)
+  rt <- t0 - 560:1
+  rbind(data.frame(station_number = "08AA001", date = pv, source = "provisional"),
+        data.frame(station_number = "08AA001", date = rt, source = "realtime"))
+}
+
+local_chain_stand_ins <- function(held, env = parent.frame()) {
+  local_mocked_bindings(
+    wet_provisional_daily = function(stations) {
+      p <- held[held$source == "provisional", ]
+      wet_eccc_daily(eccc_rows("08AA001", as.character(p$date), 5), "provisional")
+    },
+    wet_realtime_daily = function(station, from, to) {
+      r <- held$date[held$source == "realtime" & held$date >= from & held$date <= to]
+      wet_eccc_daily(eccc_rows(station, as.character(r), 7), "realtime")
+    },
+    .env = env)
+}
+
+test_that("a whole stand-in chain is chained: no source repeats or skips a held day", {
+  h <- local_hydat()
+  held <- chain_held()
+  local_chain_stand_ins(held)
+  d <- wet_station_daily("08AA001", h)
+  expect_equal(unique(d$source), c("hydat", "provisional", "realtime"))
+  held <- rbind(held, data.frame(station_number = "08AA001", date = d$date[d$source == "hydat"], source = "hydat"))
+  expect_chained(d, held)
+  expect_equal(min(d$date[d$source == "provisional"]), as.Date("1985-01-01"))
+  expect_equal(min(d$date[d$source == "realtime"]), Sys.Date() - 19)
+})
+
+test_that("the chaining check fails on a repeated day, an early start and a skipped held day", {
+  h <- local_hydat()
+  held <- chain_held()
+  local_chain_stand_ins(held)
+  d <- wet_station_daily("08AA001", h)
+  held <- rbind(held, data.frame(station_number = "08AA001", date = d$date[d$source == "hydat"], source = "hydat"))
+  # the reader refuses a repeated day itself, so the repeating chain is built by hand
+  rep_day <- d[d$date == as.Date("1985-01-01"), ]
+  rep_day$source <- "hydat"
+  expect_failure(expect_chained(rbind(d, rep_day)), "repeats 1985-01-01")
+  # provisional starting on a day HYDAT also ends after, without repeating one
+  early <- d
+  early$source[early$date == as.Date("1984-12-30")] <- "provisional"
+  expect_failure(expect_chained(early), "provisional starts 1984-12-30, before hydat ends 1984-12-31")
+  # provisional's first held day after HYDAT ends, dropped at the seam
+  skip1 <- d[d$date != as.Date("1985-01-01"), ]
+  expect_success(expect_chained(skip1))
+  expect_failure(expect_chained(skip1, held), "provisional skips its held days from 1985-01-01 to 1985-01-01")
+  # a gap the next source does not hold is not a skip
+  expect_success(expect_chained(skip1, held[held$date != as.Date("1985-01-01"), ]))
+  expect_failure(expect_chained(transform(d, source = ifelse(source == "realtime", "other", source))),
+                 "not a chained source: other")
+})
+
 test_that("live: Buck Creek runs from HYDAT through provisional to real-time", {
   skip_on_cran()
   skip_on_ci()
@@ -287,10 +380,43 @@ test_that("live: Buck Creek runs from HYDAT through provisional to real-time", {
   # needs a HYDAT that reaches the provisional archive's start (2024-10);
   # tidyhydat's default copy may be older, so the release is pinned
   h <- local_hydat_pinned("20260717")
-  d <- wet_station_daily("08EE013", h, from = "2024-01-01")
-  expect_setequal(unique(d$source), c("hydat", "provisional", "realtime"))
-  expect_false(any(duplicated(d$date)))
-  expect_gt(max(d$date), Sys.Date() - 10)
+  w <- character()
+  d <- withCallingHandlers(wet_station_daily("08EE013", h, from = "2024-01-01"), warning = function(cnd) {
+    w <<- c(w, conditionMessage(cnd))
+    invokeRestart("muffleWarning")
+  })
+  # tidyhydat::realtime_ws() stops with this message when the feed holds no day
+  # in the range asked; the reader turns it into a skipped-source warning. Any
+  # other skipped source is a fault.
+  empty <- "No data exists for this station query"
+  skipped <- grep("skipped", w, value = TRUE)
+  fault <- skipped[!(startsWith(skipped, "source \"realtime\" skipped") & grepl(empty, skipped, fixed = TRUE))]
+  expect_equal(fault, character())
+  expect_true(all(c("hydat", "provisional") %in% d$source))
+  expect_chained(d)
+  # the feed as wet_realtime_daily() reads it, from the day after the last day
+  # the archive holds (and within the feed's reach) to yesterday
+  last <- max(d$date[d$source != "realtime"])
+  start <- max(Sys.Date() - 540, last + 1)
+  probe <- tryCatch({
+    p <- tidyhydat::realtime_ws(station_number = "08EE013", parameters = 6, start_date = start,
+                                end_date = Sys.Date() - 1)
+    p <- p[!is.na(p$Value), ]
+    data.frame(station_number = "08EE013", date = unique(as.Date(p$Date, tz = "UTC")), source = "realtime")
+  }, error = function(e) e)
+  if (!"realtime" %in% d$source) {
+    if (inherits(probe, "error") && grepl(empty, conditionMessage(probe), fixed = TRUE)) {
+      skip(paste0("ECCC's real-time feed holds nothing after ", last,
+                  ", the provisional archive's last day for 08EE013"))
+    }
+    if (inherits(probe, "error")) stop("real-time probe failed: ", conditionMessage(probe))
+    if (!nrow(probe)) skip(paste0("ECCC's real-time feed holds no flow after ", last, " for 08EE013"))
+    fail(paste0("the real-time feed holds ", nrow(probe), " days after ", last, ", and none came back"))
+  } else {
+    if (inherits(probe, "error")) stop("real-time probe failed: ", conditionMessage(probe))
+    expect_chained(d, probe)
+    expect_gt(max(d$date), Sys.Date() - 10)
+  }
 })
 
 # The provincial reader and registry stood in for: 08ZZ0001 is a provincial station.
@@ -372,6 +498,230 @@ test_that("live: Deep Creek's provincial record is read from the pinned snapshot
   expect_false(anyDuplicated(d$date) > 0)
   s <- wet_station_list()
   expect_equal(range(d$date), c(s$first[s$station_number == "08EE0001"], s$last[s$station_number == "08EE0001"]))
+})
+
+# A HYDAT join table (#227) stood in for, with the shipped files' provenance
+# unless a test overrides it; every other extdata file is the shipped one.
+join_row <- function(station_number, hydat_number, joined = TRUE, registry = NULL, days = NULL, rules = NULL,
+                     regulation = NULL) {
+  md5 <- function(f) unname(tools::md5sum(wet_station_sources_path(f)))
+  data.frame(station_number = station_number, hydat_number = hydat_number, joined = joined,
+             bcenv_snapshot = "20261028",
+             bcenv_registry_md5 = if (is.null(registry)) md5("bcenv_20261028_hydat.csv") else registry,
+             bcenv_days = if (is.null(days)) wet_bcenv_days_key("20261028") else days,
+             bcenv_read = if (is.null(rules)) wet_bcenv_read_key() else rules,
+             regulation_md5 = if (is.null(regulation)) md5("regulation_20261028.csv") else regulation)
+}
+
+local_join_table <- function(rows, env = parent.frame()) {
+  dir <- withr::local_tempdir(.local_envir = env)
+  real <- wet_station_sources_path
+  if (!is.null(rows)) utils::write.csv(rows, file.path(dir, "hydat_join_20261028.csv"), row.names = FALSE, na = "")
+  local_mocked_bindings(wet_station_sources_path = function(f) {
+    if (!startsWith(f, "hydat_join_")) return(real(f))
+    p <- file.path(dir, f)
+    if (file.exists(p)) p else ""
+  }, .env = env)
+}
+
+# Provincial 08ZZ0001 continues 08AA001, whose HYDAT ends on 1984-12-31; its days
+# start before that, and `start` moves its first day.
+local_join_bcenv <- function(env = parent.frame(), start = as.Date("1984-12-20")) {
+  calls <- new.env()
+  calls$daily <- list()
+  calls$stations <- 0L
+  local_mocked_bindings(
+    wet_bcenv_stations = function(snapshot) {
+      calls$stations <- calls$stations + 1L
+      data.frame(station_number = c("08ZZ0001", "08ZZ0002"))
+    },
+    wet_bcenv_daily = function(stations, snapshot) {
+      calls$daily[[length(calls$daily) + 1]] <- stations
+      days <- seq(start, as.Date("1985-01-10"), by = "day")
+      d <- data.frame(station_number = "08ZZ0001", date = days, q_m3s = 50, symbol = NA_character_, source = "bcenv",
+                      status = rep_len(c("provisional", "unchecked"), length(days)))
+      d[d$station_number %in% stations, ]
+    },
+    wet_provisional_daily = function(...) stop("no network in tests"),
+    wet_realtime_daily = function(...) stop("no network in tests"),
+    .env = env)
+  calls
+}
+
+test_that("a joined gauge's record continues with the provincial days after its federal end", {
+  h <- local_hydat()
+  local_join_table(join_row("08ZZ0001", "08AA001"))
+  calls <- local_join_bcenv()
+  d <- wet_station_daily("08AA001", h, to = NULL, sources = c("hydat", "bcenv"))
+  j <- d[d$source == "bcenv", ]
+  expect_equal(j$date, seq(as.Date("1985-01-01"), as.Date("1985-01-10"), by = "day"))
+  expect_true(all(j$station_number == "08AA001"))
+  expect_true(all(j$status %in% c("provisional", "unchecked")) && "unchecked" %in% j$status)
+  expect_true(all(is.na(j$symbol)))
+  expect_equal(max(d$date[d$source == "hydat"]), as.Date("1984-12-31"))
+  held <- data.frame(station_number = "08AA001", date = seq(as.Date("1984-12-20"), as.Date("1985-01-10"), by = "day"),
+                     source = "bcenv")
+  expect_chained(d, held)
+  # HYDAT numbers alone: the provincial registry is never opened, one reader call
+  expect_equal(calls$stations, 0L)
+  expect_equal(calls$daily, list("08ZZ0001"))
+  # the provincial number still reads under its own number, all its days, in the same one call
+  calls$daily <- list()
+  b <- wet_station_daily(c("08AA001", "08ZZ0001"), h, to = NULL, sources = c("hydat", "bcenv"))
+  expect_equal(calls$daily, list("08ZZ0001"))
+  expect_equal(range(b$date[b$station_number == "08ZZ0001"]), as.Date(c("1984-12-20", "1985-01-10")))
+  expect_equal(b[b$station_number == "08AA001", ], d, ignore_attr = TRUE)
+})
+
+test_that("there is no join without both \"hydat\" and \"bcenv\", or without a federal day", {
+  h <- local_hydat()
+  local_join_table(join_row("08ZZ0001", "08AA001"))
+  calls <- local_join_bcenv()
+  expect_true(all(wet_station_daily("08AA001", h, to = NULL, sources = "hydat")$source == "hydat"))
+  expect_warning(none <- wet_station_daily("08AA001", h, to = NULL, sources = "bcenv"), "no flow found for: 08AA001")
+  expect_equal(nrow(none), 0)
+  expect_length(calls$daily, 0)
+  # a federal day from the archive is not enough without "hydat"
+  local_mocked_bindings(wet_provisional_daily = function(stations) {
+    wet_eccc_daily(eccc_rows("08AA001", as.character(as.Date("1984-12-25") + 0:6), 100), "provisional")
+  })
+  p <- wet_station_daily("08AA001", h, to = NULL, sources = c("provisional", "bcenv"))
+  expect_true(all(p$source == "provisional"))
+  expect_length(calls$daily, 0)
+  # HYDAT failing: no federal day, so the whole provincial record is not put under the gauge
+  local_mocked_bindings(wet_hydat_daily = function(...) stop("HYDAT unreadable"))
+  w <- capture_warnings(f <- wet_station_daily("08AA001", h, to = NULL, sources = c("hydat", "bcenv")))
+  expect_match(w, "source \"hydat\" skipped", all = FALSE)
+  expect_match(w, "no flow found for: 08AA001", all = FALSE)
+  expect_equal(nrow(f), 0)
+  expect_length(calls$daily, 0)
+})
+
+test_that("the join keeps only a gauge with a federal row, and only days after its last", {
+  d <- data.frame(station_number = "08ZZ0001", date = as.Date("1984-12-30") + 0:3, q_m3s = 1, symbol = NA_character_,
+                  source = "bcenv", status = "provisional")
+  joins <- data.frame(station_number = "08ZZ0001", hydat_number = "08AA001")
+  prior <- data.frame(station_number = "08AA001", date = as.Date("1984-12-31"), q_m3s = 2, symbol = NA_character_,
+                      source = "hydat", status = "approved")
+  x <- wet_hydat_join_days(d, joins, prior)
+  expect_equal(x$date, as.Date(c("1985-01-01", "1985-01-02")))
+  expect_equal(unique(x$station_number), "08AA001")
+  expect_equal(nrow(wet_hydat_join_days(d, joins, prior[0, ])), 0)
+  prior$station_number <- "08AA004"
+  expect_equal(nrow(wet_hydat_join_days(d, joins, prior)), 0)
+})
+
+test_that("a joined gauge HYDAT lacks is not continued", {
+  h <- local_hydat()
+  local_join_table(join_row("08ZZ0001", "08ZZ999"))
+  local_join_bcenv()
+  expect_warning(d <- wet_station_daily("08ZZ999", h, to = NULL, sources = c("hydat", "bcenv")),
+                 "no flow found for: 08ZZ999")
+  expect_equal(nrow(d), 0)
+})
+
+test_that("the joined days are the same with and without \"provisional\"", {
+  h <- local_hydat()
+  local_join_table(join_row("08ZZ0001", "08AA001"))
+  local_join_bcenv()
+  without <- wet_station_daily("08AA001", h, to = NULL, sources = c("hydat", "bcenv"))
+  # an archive whose days all fall inside HYDAT's record: all cut
+  local_mocked_bindings(wet_provisional_daily = function(stations) {
+    wet_eccc_daily(eccc_rows("08AA001", as.character(as.Date("1984-12-25") + 0:6), 100), "provisional")
+  })
+  with <- wet_station_daily("08AA001", h, to = NULL, sources = c("hydat", "provisional", "bcenv"))
+  expect_identical(with, without)
+})
+
+test_that("a pair that did not join is not joined", {
+  h <- local_hydat()
+  local_join_table(join_row("08ZZ0001", "08AA001", joined = FALSE))
+  calls <- local_join_bcenv()
+  d <- wet_station_daily("08AA001", h, to = NULL, sources = c("hydat", "bcenv"))
+  expect_true(all(d$source == "hydat"))
+  expect_length(calls$daily, 0)
+})
+
+test_that("a stale or conflicting join table is refused for a number in it, and ignored for others", {
+  h <- local_hydat()
+  local_join_bcenv()
+  ask <- function(st) wet_station_daily(st, h, to = NULL, sources = c("hydat", "bcenv"))
+  bad <- list(registry = join_row("08ZZ0001", "08AA001", registry = strrep("0", 32)),
+              days = join_row("08ZZ0001", "08AA001", days = "0000000000_v2"),
+              rules = join_row("08ZZ0001", "08AA001", rules = "0000000000"),
+              regulation = join_row("08ZZ0001", "08AA001", regulation = strrep("0", 32)),
+              twice = rbind(join_row("08ZZ0001", "08AA001"), join_row("08ZZ0002", "08AA001")),
+              two = rbind(join_row("08ZZ0001", "08AA001"), join_row("08ZZ0001", "08AA004")))
+  msg <- c(registry = "another station registry", days = "another provincial days", rules = "another provincial day rules",
+           regulation = "another regulation status", twice = "the HYDAT station 08AA001 to two provincial stations",
+           two = "the provincial station 08ZZ0001 to two HYDAT stations")
+  for (k in names(bad)) {
+    local({
+      local_join_table(bad[[k]])
+      expect_error(ask("08AA001"), msg[[k]], class = "wet_registry_conflict")
+      expect_no_warning(d <- ask("08AA002"))
+      expect_true(all(d$source == "hydat"))
+    })
+  }
+})
+
+test_that("no join table means no joins, and no warning", {
+  h <- local_hydat()
+  local_join_table(NULL)
+  calls <- local_join_bcenv()
+  expect_no_warning(d <- wet_station_daily("08AA001", h, to = NULL, sources = c("hydat", "bcenv")))
+  expect_true(all(d$source == "hydat"))
+  expect_length(calls$daily, 0)
+  expect_equal(nrow(wet_hydat_joins("20261028", "08AA001")), 0)
+})
+
+test_that("from and to trim the joined days, and a seam gap is warned about", {
+  h <- local_hydat()
+  local_join_table(join_row("08ZZ0001", "08AA001"))
+  local_join_bcenv(start = as.Date("1985-01-05"))
+  expect_warning(d <- wet_station_daily("08AA001", h, to = NULL, sources = c("hydat", "bcenv")),
+                 "08AA001 1985-01-01 to 1985-01-04 \\(hydat -> bcenv\\)")
+  expect_equal(min(d$date[d$source == "bcenv"]), as.Date("1985-01-05"))
+  expect_no_warning(w <- wet_station_daily("08AA001", h, from = "1985-01-06", to = "1985-01-08",
+                                           sources = c("hydat", "bcenv")))
+  expect_equal(w$date, as.Date("1985-01-06") + 0:2)
+  expect_true(all(w$source == "bcenv" & w$station_number == "08AA001"))
+})
+
+test_that("the day rules' key follows the bound and the hours a day needs", {
+  k <- wet_bcenv_read_key()
+  expect_match(k, "^[0-9a-f]{10}$")
+  local_mocked_bindings(wet_bcenv_bound = replace(wet_bcenv_bound, ".default", 1))
+  expect_false(identical(wet_bcenv_read_key(), k))
+})
+
+test_that("the shipped join table is valid and joins each gauge to the station at its site", {
+  j <- wet_hydat_joins(wet_bcenv_snapshot)
+  expect_equal(j$station_number, c("08JC0002", "08NH0001"))
+  expect_equal(j$hydat_number, c("08JC017", "08NJ168"))
+  reg <- wet_bcenv_stations(wet_bcenv_snapshot)
+  expect_equal(reg$hydat_site[match(j$station_number, reg$station_number)], j$hydat_number)
+  expect_equal(wet_hydat_joins(wet_bcenv_snapshot, "08NJ168")$station_number, "08NH0001")
+  expect_equal(nrow(wet_hydat_joins(wet_bcenv_snapshot, "08EE013")), 0)
+})
+
+test_that("live: Five Mile Creek's HYDAT record continues with the provincial station's years", {
+  skip_on_cran()
+  skip_if_not_installed("duckdb")
+  skip_if_not_installed("tidyhydat")
+  tryCatch(wet_bcenv(), wet_bcenv_unavailable = function(e) skip(conditionMessage(e)))
+  h <- local_hydat_pinned("20260717")
+  expect_warning(d <- wet_station_daily("08NJ168", h, to = NULL, sources = c("hydat", "bcenv")),
+                 "08NJ168 2015-07-22 to 2016-07-28 \\(hydat -> bcenv\\)")
+  expect_equal(max(d$date[d$source == "hydat"]), as.Date("2015-07-21"))
+  p <- d[d$source == "bcenv", ]
+  expect_gt(nrow(p), 2000)
+  expect_true(all(p$station_number == "08NJ168"))
+  expect_true(all(p$status %in% c("provisional", "unchecked")))
+  expect_true(all(format(p$date, "%Y") >= "2016"))
+  own <- wet_station_daily("08NH0001", sources = "bcenv", to = NULL)
+  expect_equal(p[c("date", "q_m3s", "status")], own[c("date", "q_m3s", "status")], ignore_attr = TRUE)
+  expect_chained(d)
 })
 
 # The Water Tool's registry and reader stood in for, beside a provincial
