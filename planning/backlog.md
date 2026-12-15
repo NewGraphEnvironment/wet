@@ -211,7 +211,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | **waiting** on the upload of move 28's publish BUILD, the owner's | D | 28, 36, 39 | fable then opus |
 | - [x] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/304 | D | 28 | opus |
 | - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
-| - [ ] 37 | #294 | 44, 50: the temperature baseline rerun on the screened fill, the station water temperature pointers (2 issues) | open | G | 34, 36, 39, 43 | opus |
+| - [ ] 37 | #294 | 44, 50: the temperature baseline rerun on the screened fill, the station water temperature pointers (2 issues) | open | G | 36, 39, 43 | opus |
 | - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37, 39 | opus |
 | - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
 | - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38, 39 | opus |
