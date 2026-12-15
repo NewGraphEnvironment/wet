@@ -50,9 +50,9 @@ Explored and drafted 2026-12-15 by a session the coordinator dispatched; no plan
 
 ## Phase 2: Batch 50, the station water temperature pointers (#312)
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 294 294-backlog-move-37-the-temperature-baseline --batch 50` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this phase: write the line under `## Open decisions` and stop.
-- [ ] `CLAUDE.md`, "Station flow after HYDAT": "306 stations, hourly readings (measured 2026-10-03, #36)" becomes the count and read the findings file gives (344 stations, to 2026-12-02, read 2026-12-14, #313), each figure checked against `research/station_water_temperature.md` and `data/checks/temp_coverage_report.txt` as they stand; any other `CLAUDE.md` sentence on the archive that move 43's pull request names as stale (#318's body and #312's comment) is checked and fixed
-- [ ] `research/README.md`: the `station_water_temperature.md` row names the re-read's dating and the logger sections ("Logger records", the Nechako and Upper Bulkley series), from the file's headings as they stand
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 294 294-backlog-move-37-the-temperature-baseline --batch 50` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this phase: write the line under `## Open decisions` and stop.
+- [x] `CLAUDE.md`, "Station flow after HYDAT": "306 stations, hourly readings (measured 2026-10-03, #36)" becomes the count and read the findings file gives (344 stations, to 2026-12-02, read 2026-12-14, #313), each figure checked against `research/station_water_temperature.md` and `data/checks/temp_coverage_report.txt` as they stand; any other `CLAUDE.md` sentence on the archive that move 43's pull request names as stale (#318's body and #312's comment) is checked and fixed
+- [x] `research/README.md`: the `station_water_temperature.md` row names the re-read's dating and the logger sections ("Logger records", the Nechako and Upper Bulkley series), from the file's headings as they stand
 - [ ] `/code-check` on this diff; commit
 
 ## Phase 3: Close
