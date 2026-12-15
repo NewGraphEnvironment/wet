@@ -58,11 +58,11 @@ Run on the bundle machine, in this branch's worktree. Environment for every R ru
 
 ## Phase 4: The reports that read the build (batch 40)
 
-- [ ] Before building: the same member check as Phase 2, `--batch 40`
+- [x] Before building: the same member check as Phase 2, `--batch 40`
 - [ ] `scripts/gauge_monthly_compare.R` (needs Phase 3 committed): its gauge table equals the new bundle's. Diff against the old report: observed and routed lines identical, so #67's check 1 and routed's side of every table stand. Checks 2 and 3 read the balance's share NSE, which did not move, so their verdicts must not either. Commit
-- [ ] `git fetch` and merge `origin/main` before touching `scripts/pcic_coverage.R`: an open pull request (#324) edits its header comment. Rerun nothing for it: no number moves
+- [x] `git fetch` and merge `origin/main` before touching `scripts/pcic_coverage.R`: an open pull request (#324) edits its header comment. Rerun nothing for it: no number moves
 - [ ] `scripts/pcic_coverage.R`: first correct the two lines that say no report scores TerraClimate's runoff or the isolines (`runoff_products_compare` does since #243); the GEOGLOWS line stays true until #297. Commit, then run. Routed shares, classes and the summary counts are unchanged; picks and the balance's MAE move. Then `scripts/pcic_coverage_map.R`: look at the PNG, and commit it only if it changed
-- [ ] The channel-scale pilot's report is not rerun or edited. Read the balance's month-0 flow at its six sites from the live build and note in `findings.md` which of the six moved, for the research file's table
+- [x] The channel-scale pilot's report is not rerun or edited. Read the balance's month-0 flow at its six sites from the live build and note in `findings.md` which of the six moved, for the research file's table
 - [x] Group rebuilds, on the machine with the full province run: push the branch; add a detached worktree there at its tip; link its `data/wb` to the directory holding `042b51cc4a`; run `WET_WB_RESAMPLE=1 Rscript scripts/segment_group.R BULK`, then `SALR`. Each report says `resampled: identical()`, 0 rows on one side only and 0 differing rows. This is the sampler copy's first run since #266 edited it, so a failure is a finding: attribute it (the copy, terra, or the run) before anything else is built on it. Then one deliberate break (`WET_GROUP_DROP=MORR`, whose report goes to the logs) to show the comparison still fails when it should. Copy the two reports back and commit
 - [x] On the bundle machine: `WET_GROUP_FROM=published Rscript scripts/segment_group.R BULK`, 0 differing rows. Commit the report
 
@@ -75,8 +75,8 @@ Run on the bundle machine, in this branch's worktree. Environment for every R ru
 - [x] `scripts/wb_term_diagnose.R`, unedited. Before it starts, check that `pcic_upstream_{100,200,300}_114b40232c.rds` and `eccc_climr_174d11f64d.rds` are in `data/wb_term/`: a miss would send requests to PCIC, so stop instead. Expected: every zone's verdict line identical, and only the provenance line and the dry zones' "held-out error" lines move. Any other moved line stops the phase
 - [x] `scripts/wb_small_basin.R` (it reads the cache the line above just wrote), twice, byte-identical
 - [x] `scripts/wb_gauge_diversion.R`, twice, byte-identical; the licence snapshot is still `9adbffe764`
-- [ ] `scripts/wally_compare.R` (needs Phase 3's monthly bundle committed), twice, byte-identical. No fetch: all five of its files are cached
-- [ ] If a registered verdict moves on this fit: the report stands as it ran, `research/` states both fits' verdicts, and nothing is built on it. A small-basin check B that reads "traits explain" makes the trait regression a candidate again, which is an issue to file, not work for this move
+- [x] `scripts/wally_compare.R` (needs Phase 3's monthly bundle committed), twice, byte-identical. No fetch: all five of its files are cached
+- [x] If a registered verdict moves on this fit: the report stands as it ran, `research/` states both fits' verdicts, and nothing is built on it. A small-basin check B that reads "traits explain" makes the trait regression a candidate again, which is an issue to file, not work for this move
 - [x] `scripts/wb_share_snow.R`: a header note, code untouched, saying it is #16's record, which fit its report describes, and why it refuses a refit. Re-measure that `cv_shares` is identical between the two fits and put that in `findings.md`
 - [x] File the two split issues (#334 wording, #335 regulation), reading each file first. (a) The share described as falling linearly in `R/wet_zone_soft.R`'s header and `scripts/wb_province.R`'s (it is the weight that does), and `zp<k>` in `R/wet_wb_fit.R`, to ride the next province run and rescore. (b) The station regulation statuses against the blended build
 
