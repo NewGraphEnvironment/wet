@@ -98,3 +98,9 @@ mandate; the merge stays with me.
 - Phase 6: research files, CLAUDE.md, index, NEWS; `claims.md` and the enumeration.
 - Phase 7: `devtools::test()` 805, 0 failed, 5 skipped (fwapg#41 snap tests: this machine's fwapg lacks `fwa_indexpoint()`; the branch changes no R code); no new lints in the five changed R files; `document()` no diff; `check_pkgdown()` clean; both articles built with pkgdown on each side: 79 changed text lines on segment-discharge (the same as the rmarkdown render), no id/href/alt change. `origin/main` unmoved since f3b5fd3c.
 - Commits: 6cd7bda6 … 6b403a9a.
+
+## Code review, 2026-12-15
+
+- `/code-check branch`, base origin/main d7e3573f; inputs over the inline ceiling, so the reviewer reads `/tmp/codecheck.*/{diff,index,changed}` (rebuild them for each round: the diff excludes `inst/vignette-data/*.rds` and `man/figures/*.png`).
+- Round 1 (`review-round1.md`): 3 findings, all fixed in 75f083f5: the licensed-use report names Amendment 2 off the registered run (rerun twice, byte-identical); segment_group.md's bound 1.02e-12; water_balance_method.md's "two orders of magnitude" became "at least an order of magnitude at every zone-24 gauge" (pre-existing quantifier). None inside a previous fix.
+- Next: round 2 over the branch at 75f083f5 (prompt: round 1's findings as accepted context), then round 3 at least; then step 4b's verdict, `/planning-archive`, `/gh-pr-push`. Still owed after the PR: send the rendered segment-discharge article (`render/segment-discharge.html` in the session scratchpad, or render again) to the user's phone; the "Owed at the end" items in task_plan.md.
