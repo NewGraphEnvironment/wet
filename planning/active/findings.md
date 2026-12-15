@@ -83,6 +83,14 @@ README example at Quick, balance, months 0 to 12: 118 45 50 48 86 220 303 203 10
 
 Its normal is routed PCIC on mouth segment 139028198, and MORR is not among the groups whose picks moved (`data/checks/wb_refit_changes_20260717.txt`), so its routed numbers should not move. Every site series in the shared `data/departure/` carries the current scripts' md5.
 
+## Research sentences resting on the five diagnostics (read 2026-12-15, before any rerun)
+
+- `scripts/wb_small_basin.R` → `research/monthly_error.md` line 3 (header: the small-basin diagnosis dated 2026-11-23), line 5 (scored "as it shipped before blending"), "The answer" line 11 (raw +1.9 %, adjusted bias), "By basin size" lines 33–35 (84 gauges, +1.9 / +14.3 %, larger gauges, traits undecided); `research/water_balance_method.md` line 11 (listed among reports not rerun) and line 347, "Small basins" (+14.3 %, "not rerun, #285", +16.5 % after blending); `research/README.md` row ("+14 %").
+- `scripts/wb_term_diagnose.R` → `research/water_balance_method.md` "The dry interior" (verified 2026-10-07; #209's rerun 2026-11-29): 42.8 % over 40 gauges, zone 24 92.8 %, the registered verdict table (zone 24 9 gauges, dry zones 40), the correction's acceptance numbers (10 points below 42.8 %, 27.5 %, 30.7 %, 17.6 %).
+- `scripts/wb_gauge_diversion.R` → the same section: licensed use 0–2 mm/yr against overshoots of 26–245 mm in zone 24, Greata +386 % held out (243 mm against 50 mm), Hedley Creek 49 mm overshoot.
+- `scripts/wally_compare.R` → `research/wally.md` (verified 2026-11-23, candidate 2026-11-29): "The answer" — held-out balance's median zone R² 60 % over 25 classes, routed PCIC 74 % over 23, province R² 87 % (balance) and 90 % (routed), against WALLY's in-sample figures.
+- `scripts/wb_share_snow.R` → `research/water_balance_method.md` line 134 ("kept on the fit before blending ... not rerun on the refit"), the table at 136 and line 150 ("The annual balance did not move"); stays the record of the fit it read.
+
 ## Errors Encountered
 
 | Error | Resolution |
