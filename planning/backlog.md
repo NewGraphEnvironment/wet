@@ -183,7 +183,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31, 37, 38 | fable then opus |
 | - [ ] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 34 | opus |
 | - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24, 34, 40 | sonnet |
-| - [ ] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | open | B | 17 | opus |
+| - [x] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/320 | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
 | - [x] 29 | #267 | 33: GEOGLOWS at the gauges, the terra wording, the prior-art file re-read (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/298 | L | 12, 28 | opus |
@@ -675,7 +675,7 @@ whether the regulation rule's version moves when a third registry is hashed.
 
 ### 30. A HYDAT gauge continued by the provincial station at its site, and the live chaining test
 
-- [ ] Carried by move 26, #242
+- [x] Carried by move 26, #242 (merged in https://github.com/NewGraphEnvironment/wet/pull/320)
 
 #227: at two sites a natural HYDAT gauge with a 1981–2010 baseline gains recent years from the provincial station there.
 #277: the live test of the HYDAT, provisional and real-time chain (Buck Creek, 08EE013) fails on a day ECCC's real-time feed
