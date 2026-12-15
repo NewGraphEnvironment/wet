@@ -59,7 +59,7 @@ Explored and drafted 2026-12-15 by a session the coordinator dispatched; no plan
 
 - [x] `NEWS.md`: a `# wet (development version)` heading above `# wet 0.12.1` (as commit 32ffc9b8 added one) and one bullet under it (the baseline, recovery and Skeena comparison rerun on the pinned, screened fill; the pointers); no version change, `Bump: patch` in the PR body
 - [x] #276's and #312's bodies edited to what was built (#276's `## Plan` ticked, its figures the rerun's)
-- [ ] Move the run logs from this worktree's `data/logs/294/` into the main checkout's `data/logs/294/` before any worktree removal
+- [x] Move the run logs from this worktree's `data/logs/294/` into the main checkout's `data/logs/294/` before any worktree removal
 - [ ] `/planning-archive`, then `/gh-pr-push`: the PR body carries `Closes #276`, `Closes #312` and `Closes #294`, and names move 37
 
 ## Owed at the end (reported, done after merge)

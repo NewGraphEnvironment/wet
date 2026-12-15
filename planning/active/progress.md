@@ -5,7 +5,19 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `294-backlog-move-37-the-temperature-baseline` off origin/main
 - Scaffolded PWF baseline from issue #294 with the drafted phases
-- Next: parked 2026-12-15; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-15; paste the block under ## Phase 1, 2026-12-15 (batch 44, #276)
+- Resumed in worktree wet-294; merged origin/main (d7e3573f); decision 1 answered (a) in #294's body.
+- Code: the reader split (`fill_files`, `fill_read`, `fill_load`), the four scripts on the pinned caches with input md5 lines, `tb_recovery_first()`, `tb_inputs_line()`, the traits helpers as functions, `scripts/temp_baseline_frame_compare.R`, tests (c203e583).
+- Runs: frame `df0de9be8a` on a 280-watershed cut from the full province run (0d1d9ac9); Skeena comparison 16 of 17 (61ef99ad; #336 filed); recovery PASS (07e63329); scores and research (542ea8e5).
+- Commits: c203e583, 0d1d9ac9, 61ef99ad, 07e63329, 542ea8e5
+
+## Phase 2, 2026-12-15 (batch 50, #312)
+- `CLAUDE.md`'s archive count and the research index row (a81e9c5f).
+
+## Review and close, 2026-12-15
+- `/code-check branch`, five rounds (4452fa92, 76424d09, e46edb63, 0f7567c4, fd2935cf); round 3's `fill_read()` fix moved the code md5, so the recovery (53f49f14) and scores (bb1fa642) ran again, only their `code:` lines moving; verdict 5f0a9354. Issue bodies #276, #312 and #336 edited; run logs copied to the main checkout's `data/logs/294/`.
+
+### Resume into a fresh session
 
 ### Resume
 
