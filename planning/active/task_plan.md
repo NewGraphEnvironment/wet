@@ -59,7 +59,7 @@ Run on the bundle machine, in this branch's worktree. Environment for every R ru
 ## Phase 4: The reports that read the build (batch 40)
 
 - [x] Before building: the same member check as Phase 2, `--batch 40`
-- [ ] `scripts/gauge_monthly_compare.R` (needs Phase 3 committed): its gauge table equals the new bundle's. Diff against the old report: observed and routed lines identical, so #67's check 1 and routed's side of every table stand. Checks 2 and 3 read the balance's share NSE, which did not move, so their verdicts must not either. Commit
+- [x] `scripts/gauge_monthly_compare.R` (needs Phase 3 committed): its gauge table equals the new bundle's. Diff against the old report: observed and routed lines identical, so #67's check 1 and routed's side of every table stand. Checks 2 and 3 read the balance's share NSE, which did not move, so their verdicts must not either. Commit
 - [x] `git fetch` and merge `origin/main` before touching `scripts/pcic_coverage.R`: an open pull request (#324) edits its header comment. Rerun nothing for it: no number moves
 - [x] `scripts/pcic_coverage.R`: first correct the two lines that say no report scores TerraClimate's runoff or the isolines (`runoff_products_compare` does since #243); the GEOGLOWS line stays true until #297. Commit, then run. Routed shares, classes and the summary counts are unchanged; picks and the balance's MAE move. Then `scripts/pcic_coverage_map.R`: look at the PNG, and commit it only if it changed
 - [x] The channel-scale pilot's report is not rerun or edited. Read the balance's month-0 flow at its six sites from the live build and note in `findings.md` which of the six moved, for the research file's table
@@ -82,13 +82,13 @@ Run on the bundle machine, in this branch's worktree. Environment for every R ru
 
 ## Phase 6: The research files and CLAUDE.md
 
-- [ ] Write `planning/active/claims.md`: every sentence in the files below that rests on a report this move reran, its old figure, its new one, and the report line it is read from. Edit from that list, and end the review on it
-- [ ] `research/monthly_error.md`: header, "The answer", "By region and season" (the balance's bullets), "By basin size" and its table, the Fraser table's balance column. All on the blended fit; the slope-and-solar trait line keeps its own fit and says so (its script is a record at a tag)
-- [ ] `research/water_balance_method.md`, section 0: the list of reports not rerun (line 11), "Monthly shares" (the table stays the fit before blending and says why), "The dry interior" with "Small basins", "Follow-ups". The acceptance numbers for a precipitation correction (line 296) are a rule fixed in #45's findings: leave them, and say which fit they were set on
-- [ ] `research/wally.md`, `research/segment_group.md`, `research/chinook_sites.md` ("Gosnell's normal"), `research/pcic_scenarios.md` (the sentence saying the coverage script still prints two stale lines goes), `research/pcic_channel_scale.md` (the balance column names the build it was read from)
-- [ ] `research/discharge_publish.md`: "What is published now" becomes the blended build (a1f0a66c, built 2026-12-04/05, uploaded and verified 2026-12-15), "Built, not yet live" folds into it, and each later "not yet live" goes. Figures from the live manifest, read on the day
-- [ ] `research/README.md` rows; `CLAUDE.md`'s lines on these scripts, the bundles and the article; a `NEWS.md` bullet under the development heading, no version changed
-- [ ] Enumerate what is left: `grep -rnE '768876badf|a0318b7|d554e3aa|before blending|not yet live|#284|#285|14\.3|\+14 %|−6\.7|21\.0 points|\+10 %|42\.8|92\.8'` over `research/`, `CLAUDE.md`, `README.md`, `vignettes/`, `scripts/`, `data-raw/`, each hit marked as a record or fixed. `claims.md` is the complete list; this grep is the backstop for what it missed
+- [x] Write `planning/active/claims.md`: every sentence in the files below that rests on a report this move reran, its old figure, its new one, and the report line it is read from. Edit from that list, and end the review on it
+- [x] `research/monthly_error.md`: header, "The answer", "By region and season" (the balance's bullets), "By basin size" and its table, the Fraser table's balance column. All on the blended fit; the slope-and-solar trait line keeps its own fit and says so (its script is a record at a tag)
+- [x] `research/water_balance_method.md`, section 0: the list of reports not rerun (line 11), "Monthly shares" (the table stays the fit before blending and says why), "The dry interior" with "Small basins", "Follow-ups". The acceptance numbers for a precipitation correction (line 296) are a rule fixed in #45's findings: leave them, and say which fit they were set on
+- [x] `research/wally.md`, `research/segment_group.md`, `research/chinook_sites.md` ("Gosnell's normal"), `research/pcic_scenarios.md` (the sentence saying the coverage script still prints two stale lines goes), `research/pcic_channel_scale.md` (the balance column names the build it was read from)
+- [x] `research/discharge_publish.md`: "What is published now" becomes the blended build (a1f0a66c, built 2026-12-04/05, uploaded and verified 2026-12-15), "Built, not yet live" folds into it, and each later "not yet live" goes. Figures from the live manifest, read on the day
+- [x] `research/README.md` rows; `CLAUDE.md`'s lines on these scripts, the bundles and the article; a `NEWS.md` bullet under the development heading, no version changed
+- [x] Enumerate what is left: `grep -rnE '768876badf|a0318b7|d554e3aa|before blending|not yet live|#284|#285|14\.3|\+14 %|−6\.7|21\.0 points|\+10 %|42\.8|92\.8'` over `research/`, `CLAUDE.md`, `README.md`, `vignettes/`, `scripts/`, `data-raw/`, each hit marked as a record or fixed. `claims.md` is the complete list; this grep is the backstop for what it missed
 
 ## Phase 7: Verify, review, archive
 
