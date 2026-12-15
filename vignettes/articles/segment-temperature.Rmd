@@ -47,7 +47,7 @@ classes <- function(layer, expect) {
 }
 pal_year <- classes("temperature_year", c("observed", "filled", "interval", "open_loop", "dropped", "season"))
 pal_map <- classes("temperature_map", c("basin", "network", "river", "station", "station_pick"))
-pal_chain <- classes("temperature_chain", c("in_place", "building", "network_model", "comparison"))
+pal_chain <- classes("temperature_chain", c("in_place", "network_model", "comparison"))
 pal_hold <- classes("temperature_holdout", c("hidden", "used", "unused", "stream", "lean"))
 lake_sty <- reg_main$layers$lake
 town_sty <- reg_main$layers$town
@@ -154,10 +154,11 @@ alt_year <- sprintf(paste(
 ```
 
 **The R package [`wet`](https://newgraphenvironment.github.io/wet/), for stream flow and water temperature
-in British Columbia, does not yet give temperature for every stream reach** [@wet]. This article shows where that work starts, what it aims for, and how
-it will be tested. The aim is growing-season degree days, a measure of how much warmth a
-stream gives young fish in a year, at every reach (a mapped stretch of stream) in British Columbia. Today
-they can be computed at a few hundred stations across the province. Getting from those to every reach
+in British Columbia, gives water temperature at a few hundred stations; this article is about getting it to
+every stream reach** [@wet]. It shows where that work starts, what it aims for, and how it will be tested.
+The aim is growing-season degree days, a measure of how much warmth a
+stream gives young fish in a year, at every reach (a mapped stretch of stream) in British Columbia. They
+can be computed at a few hundred stations across the province. Getting from those to every reach
 takes a model on the stream network.
 [The roadmap](https://github.com/NewGraphEnvironment/wet/issues/214) says what is done and what is next.
 
@@ -229,7 +230,7 @@ n_st <- nrow(map$stations)
 stopifnot(all(net$orders$drawn), net$with_station == n_st, n_reach == sum(net$orders$segments))
 # the prose gives sizes, not counts that move: "tens of thousands of reaches", "about a dozen" stations
 stopifnot(n_reach >= 2e4, n_reach < 1e5, n_st >= 9, n_st <= 15)
-# "most reaches are small streams and few stations sit on one, as in the basin above":
+# "most reaches are small streams and few gauges sit on one, as in the basin above":
 # small is stream order 1 or 2
 share_small <- sum(net$orders$segments[net$orders$stream_order <= 2]) / n_reach
 on_small <- mean(v$stations$stream_order <= 2)
@@ -323,7 +324,8 @@ The aim is the whole province; the `r v$basin$name` basin is used here only as a
 map of its streams [@flnrord2021FreshwaterAtlasb]. The `r v$basin$name` runs `r flow_dir` from Houston past Smithers to meet the
 Skeena River at Hazelton, and the stream network of its basin has tens of thousands of reaches. About a
 dozen hold a federal hydrometric station that has recorded water temperature, some only recently.
-Small-stream loggers are not in `wet` yet.
+`wet` also reads small-stream temperature loggers, in the upper Bulkley and the Nechako; they are a second
+set of records to test against, and are not drawn on this map.
 
 ```{r map, fig.width = map_w, fig.height = map_h, fig.cap = cap_map, fig.alt = alt_map}
 ggplot() +
@@ -380,7 +382,7 @@ stopifnot(setequal(ends, c("gsdd_station", "gsdd_reach")),
 feeds <- function(to) sort(edges$from[edges$to == to], method = "radix")
 stopifnot(identical(feeds("fills"), c("air_station", "readings")),
           identical(feeds("baseline"), c("fills", "pcic", "traits")),
-          identical(feeds("model"), c("air_reach", "baseline", "network")))
+          identical(feeds("model"), c("air_reach", "baseline", "discharge", "network")))
 # the process model is the comparison, and only it is joined by dashed arrows
 comp <- nodes$id[nodes$state == "comparison"]
 stopifnot(identical(comp, "pcic"), identical(edges$style == "dashed", edges$from %in% comp))
@@ -403,14 +405,14 @@ arrows$my <- (arrows$y + arrows$yend) / 2
 
 cap_chain <- paste(
   "From station readings to degree days at every reach. Each box is one piece and each arrow says what",
-  "feeds what. The box's colour says where the piece stands: in place (green), being built (orange),",
-  "what a network model would add (blue), and a process model that already exists (purple), joined by",
+  "feeds what. The box's colour says where the piece stands: in place (green), what a network model",
+  "would add (blue), and a process model that already exists (purple), joined by",
   "dashed arrows because it is a comparison and a source of future change, not a step in the chain."
 )
 alt_chain <- paste(
   "Flow diagram. Station readings and air temperature feed gap filling; filled records and catchment",
-  "traits feed a baseline; the baseline, the stream network and air temperature at every reach feed a",
-  "network model, which gives degree days at every reach. A process model sits to one side."
+  "traits feed a baseline; the baseline, the stream network, and air temperature and discharge at every",
+  "reach feed a network model, which gives degree days at every reach. A process model sits to one side."
 )
 ```
 
@@ -437,18 +439,25 @@ ggplot() +
 ```
 
 - **Catchment traits** describe the land above a point: its position, elevation, snow, lakes and
-  glaciers.
+  glaciers. `wet` gives them for every reach with
+  [`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.html), and daily air temperature at every reach with
+  [`wet_air_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_air_daily.html).
 - **The baseline** is the simple answer: what catchment traits alone can say. air2stream has three settings
   that say how closely a stream's water follows the air, fitted at each station. The baseline predicts
   them where there is no station from catchment traits, two ways: by a relation fitted across
   stations, or from the stations most like it.
 - **A network model** fits every station at once and lets reaches on the same stream inform each
   other. It can draw on everything above it in the diagram: the network, the stations and their filled
-  records, the traits, air temperature at every reach, and how the baseline did. What is needed from it
-  is temperature at every reach with its uncertainty, and degree days with that uncertainty carried
-  through. Network models of weekly stream temperature have been fitted for the Nechako and Skeena
-  watersheds [@hill_etal2024Spatialstream; @hill_etal2025Spatialstream], and this work follows them. The
-  method and the time step are open.
+  records, the traits, air temperature and discharge at every reach, and how the baseline did. What is
+  needed from it is temperature at every reach with its uncertainty, and degree days with that
+  uncertainty carried through. Network models of weekly stream temperature have been fitted for the
+  Nechako and Skeena watersheds [@hill_etal2024Spatialstream; @hill_etal2025Spatialstream], and this work
+  follows them; the method and the time step are open. The Nechako model scaled each week's change in
+  water temperature by the site's discharge relative to its average, from the Pacific Climate Impacts
+  Consortium's modelled runoff [@hill_etal2024Spatialstream]; the Skeena model left discharge out,
+  because that runoff does not cover the Skeena [@hill_etal2025Spatialstream].
+  [`wet_segment_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_daily.html) gives daily discharge at every reach, and whether
+  flow adds to air temperature here is open.
 
 A **process model** works the other way, simulating water and heat moving down rivers from the weather.
 The Pacific Climate Impacts Consortium's model [@pacificclimateimpactsconsortium2026VICGLRavenMBCn]
@@ -487,10 +496,21 @@ hold <- do.call(rbind, lapply(names(ways), function(k) {
 }))
 hold$part <- factor(hold$part, c("hidden", "used", "unused"))
 toy_way <- do.call(rbind, lapply(ways, function(w) cbind(toy, way = factor(w, ways))))
-# the station error "What is not known yet?" quotes: a whole season hidden, air temperature alone
-val <- v$validation
-season_mae <- val$season_open$gsdd_mae
-stopifnot(season_mae > 100, season_mae < 150)
+# the errors "What is still uncertain?" quotes, from the whole-station baseline's report: each the
+# mean over stations of a station's mean absolute error in a season's degree days, rounded to 5
+b <- v$baseline
+mae <- b$gsdd_mae
+about <- function(x) 5 * round(x / 5)
+own_mae <- about(mae[["benchmark"]])
+traits_mae <- about(mae[["blocked_regression"]])
+mean_mae <- about(mae[["blocked_mean"]])
+# "from catchment traits" is the rule's pick, the better of the two trait predictions; each rounded
+# figure holds in the leak-free pool too; every station was scored
+stopifnot(identical(b$pick, "regression"), b$left_out == 0,
+          mae[["blocked_regression"]] < mae[["blocked_donor"]],
+          mae[["leakfree_regression"]] < mae[["leakfree_donor"]],
+          abs(mae[["leakfree_regression"]] - traits_mae) <= 5, abs(mae[["leakfree_mean"]] - mean_mae) <= 5,
+          own_mae < traits_mae, traits_mae < mean_mae)
 
 cap_hold <- paste(
   "The test, as a sketch on a made-up network (pale lines). One station is hidden (orange) and its",
@@ -543,14 +563,15 @@ of all stations, what knowing nothing gives. Each
 is tried twice, with and without the hidden station's neighbours up and down its stream; for the
 network's prediction that difference is what the neighbours are worth.
 
-## What is not known yet?
+## What is still uncertain?
 
-- **The error with no station.** Even at a station, when a whole growing season is hidden, air2stream
-  on air temperature alone misses that season's total by about `r num(season_mae)` degree days on
-  average. With air2stream, a reach with no station can only do worse; how much worse is what the test
-  measures.
-- **Small streams.** Most reaches are small streams and few stations sit on one, as in the basin above,
-  so the test says least about them.
+- **The error with no station.** air2stream fitted to a station's own record misses a growing season's
+  degree days by about `r num(own_mae)` on average. Where there is no record, its three settings have to
+  be predicted: from catchment traits it misses by about `r num(traits_mae)`, and with the average
+  settings of all stations by about `r num(mean_mae)`, tested at `r b$stations` stations by hiding each
+  in turn. Where the network lands between those is what the test measures.
+- **Small streams.** Most reaches are small streams and few gauges sit on one, as in the basin above,
+  so the gauges say least about them. The small-stream loggers are a second pool to test on.
 - **Readings that are not water.** Only one beside a gap, where nearby stations held steady, is dropped.
 - **The thresholds.** They exist for cutthroat trout in high-elevation
   Colorado streams, where 900 to 1,200 degree days gave the best recruitment and under 800 was
@@ -652,7 +673,7 @@ if (!is.null(f)) {
   y <- y[!grepl("^\\s*$", y)]
   n <- sum(lengths(strsplit(trimws(y), "\\s+")))
   message("body prose: ", n, " words")
-  cap <- 1200   # set before the first draft was written
+  cap <- 1350   # 1,200 when first written; raised when the built pieces were added
   if (n > cap) stop("body prose is ", n, " words; the cap is ", cap)
 }
 ```
