@@ -97,7 +97,7 @@ decides which form the reach model (#214) starts from.
       least-squares fitted from several starts, as `wet:::wet_a2s_fit()` fits the
       three-parameter form. Check them against `wet:::wet_a2s_run()` on the three-parameter
       form.
-- [ ] Recovery: simulate stations on the frame's real air and flow from known parameters, then
+- [x] Recovery: simulate stations on the frame's real air and flow from known parameters, then
       check that:
       - the fit returns the parameters;
       - the held-out statistic and the verdict say "flow explains" where flow drives the series
