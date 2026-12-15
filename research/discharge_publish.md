@@ -1,39 +1,31 @@
 # Published discharge: where it lives and how it is named
 
-**Verified:** 2026-12-07 (the join onto a network cut from the FWA, "Postgres", against a local load of the 2026-10-24 build and link's minimal build, #292); 2026-12-05 (the blended BUILD, nothing uploaded, and its report, #266); 2026-11-28 (the segment chain and a BUILD rerun at 0.7.0 with nothing uploaded, and every live object checked against the manifest, #208; the naming rule restated for a second variable, a dataset with no time step and one keyed by grid cell, #216); 2026-11-27 (re-read: the live manifest and `receipt.json`, anonymously; the build report and the daily report; the load, reader, layout and check claims against the code. Not re-read: the database and reader timings, the bucket's settings and documentation, and the hydromosaic listing, which carry their own dates or none) · **Issues:** #7, #57, #59, #64, #70, #77, #88, #94, #99, #101, #102, #103, #108, #117, #160, #161, #163, #164, #165, #208, #216, #266, #279, #292; fwapg#24, fwapg#25 · **Produced by:** `scripts/discharge_publish.R` (BUILD and PUBLISH) → `data/checks/discharge_publish_20260717.txt`; `scripts/segment_daily_output.R` → `data/checks/segment_daily_output_20260717.txt`; `scripts/discharge_network_join.R` → `data/checks/discharge_network_join_20260717.txt`; plan-mode discussion on #7 (`planning/archive/2026-10-issue-7-publish-discharge/findings.md`). Each earlier build's history is in its issue's archive README.
+**Verified:** 2026-12-15 ("What is published now": the live manifest and receipt read anonymously after the blended build's upload, #291); 2026-12-07 (the join onto a network cut from the FWA, "Postgres", against a local load of the 2026-10-24 build and link's minimal build, #292); 2026-12-05 (the blended BUILD, nothing uploaded, and its report, #266); 2026-11-28 (the segment chain and a BUILD rerun at 0.7.0 with nothing uploaded, and every live object checked against the manifest, #208; the naming rule restated for a second variable, a dataset with no time step and one keyed by grid cell, #216); 2026-11-27 (re-read: the live manifest and `receipt.json`, anonymously; the build report and the daily report; the load, reader, layout and check claims against the code. Not re-read: the database and reader timings, the bucket's settings and documentation, and the hydromosaic listing, which carry their own dates or none) · **Issues:** #7, #57, #59, #64, #70, #77, #88, #94, #99, #101, #102, #103, #108, #117, #160, #161, #163, #164, #165, #208, #216, #266, #279, #291, #292; fwapg#24, fwapg#25 · **Produced by:** `scripts/discharge_publish.R` (BUILD and PUBLISH) → `data/checks/discharge_publish_20260717.txt`; `scripts/segment_daily_output.R` → `data/checks/segment_daily_output_20260717.txt`; `scripts/discharge_network_join.R` → `data/checks/discharge_network_join_20260717.txt`; plan-mode discussion on #7 (`planning/archive/2026-10-issue-7-publish-discharge/findings.md`). Each earlier build's history is in its issue's archive README.
 
 ## What is published now
 
-The live manifest is `https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json`. It names the build of 2026-11-15 (read 2026-11-27): wet a0318b7, segment table 66cf795, daily table bc55d30, fit 20260717 of province run `768876badf` (scoring code `df3280b5c3ff52385f631bc09d3eaadd`), crate 0.16.0, written with arrow 25.0.1 and duckdb 1.5.6. The `inst/vignette-data/` bundles read this build.
+The live manifest is `https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json`. It names the build of 2026-12-05 (read 2026-12-15): wet a1f0a66c, segment table 87aa0663, daily table fd6df743, fit 20260717 of province run `042b51cc4a` (scoring code `df3280b5c3ff52385f631bc09d3eaadd`), crate 0.24.0, written with arrow 25.0.1 and duckdb 1.5.6. It was built on 2026-12-04 and 05 (UTC), after the balance was refit with its zone adjustment blended across hydrologic zone lines over a 20 km band (#263, #266; `research/water_balance_method.md`, section 0), and uploaded and verified on 2026-12-15: 382 of the 512 parts and 201 of the 248 fit and receipt files changed, and every file was checked through an anonymous read of the public manifest. The `inst/vignette-data/` bundles read this build (#291).
 
-It holds the `historical` scenario in 512 parts, 33.36 GB:
+It holds the `historical` scenario in 512 parts, 33.35 GB:
 
 | dataset | parts | rows | GB |
 |---|---|---|---|
 | `segment_monthly` | 43 | 102,790,688 | 1.16 |
 | `watershed_monthly` | 24 | 41,904,356 | 0.73 |
-| `segment_daily` (one per watershed group and source) | 445 | 2,886,046,240 | 31.48 |
+| `segment_daily` (one per watershed group and source) | 445 | 2,886,046,240 | 31.47 |
 
-The largest part is `wet_balance` SETN in `segment_daily`, 373 MB. Beside the parts are `receipt.json` and the `fit/` files (247 of them, 1.44 GB). The parts' digest is `d554e3aad481d86bffa4baef687287ed`.
+The largest part is `wet_balance` SETN in `segment_daily`, 373 MB. Beside the parts are `receipt.json` and the `fit/` files (247 of them, 1.46 GB: the refit's `fits.rds` and 246 group samples). The parts' digest is `7282f2f303c3cdaa9e08cb494e5a7bd1`.
 
 The sources, as the manifest's `sources` entries record them:
 
 - **`pcic_routed`:** `pcic.discharge_monthly`, run PNWNAmet historical 1981–2010, built by fwapg at 5d50cc1 (40,524,444 rows over 3,377,037 segments, total 179,854,603.510890 m³/s). That is fwapg#24's rebuild, which places the Nechako Reservoir.
-- **`wet_balance`:** the fit of release 20260717 on province run `768876badf` (the zone adjustment as a per-zone indicator; the blended refit on `042b51cc4a` is built, not yet live, below), with `cfu` actual evapotranspiration, which the BUILD refuses to change until the manifest's `wet_balance` description, the README and this file are rewritten for the new one (#85).
+- **`wet_balance`:** the fit of release 20260717 on province run `042b51cc4a`, the zone adjustment blended across zone lines, with `cfu` actual evapotranspiration, which the BUILD refuses to change until the manifest's `wet_balance` description, the README and this file are rewritten for the new one (#85). The description says the adjustment is blended and gives the band; `fit/`'s says the samples' zone shares, and those shares times annual P, are blended.
 
-A BUILD took 2 h 59 min on the live build, comparing 15,040,448,264 values (2026-11-15). A PUBLISH uploads only the parts whose live ETag is not already their md5. It runs from a commit holding the BUILD's report, which it reads at HEAD, and refuses when any file under `R/` or `scripts/` changed since the build's commit (no exclusions), so a branch's upload runs before `main` is merged into it.
+**Against the build before it** (wet a0318b7, 2026-11-15, run `768876badf`, the zone adjustment as a per-zone indicator): 130 of the 512 parts are byte-identical, 105 `pcic_routed` parts (96 daily, 9 monthly) whose segments' `pick` did not move and 25 `wet_balance` parts (17 daily, 4 segment monthly, 4 watershed). The default pick moves at 10,656 of 4,532,843 segments, 8,622 of them to routed PCIC (`data/checks/wb_refit_changes_20260717.txt`).
 
-### Built, not yet live: the blended balance
+The BUILD took 3 h 43 min, beside another job on the same machine, comparing 15,040,448,264 values, each 0 differing (the table below). A PUBLISH uploads only the parts whose live ETag is not already their md5. It runs from a commit holding the BUILD's report, which it reads at HEAD, and refuses when any file under `R/` or `scripts/` changed since the build's commit (no exclusions), so a branch's upload runs before `main` is merged into it.
 
-On 2026-12-04 and 05 (UTC) the balance was refit with its zone adjustment blended across hydrologic zone lines over a 20 km band (#263; `research/water_balance_method.md`, section 0), on province run `042b51cc4a`, and the segment table (87aa0663), the daily table (fd6df743) and a BUILD (wet a1f0a66c, crate 0.24.0) were made from it with nothing uploaded. The live manifest and receipt still name a0318b7; the upload is owed. The tracked build report (`data/checks/discharge_publish_20260717.txt`) is this BUILD, and its live-build line is its own.
-
-- **The tree:** 512 parts, 33.35 GB, parts digest `7282f2f303c3cdaa9e08cb494e5a7bd1`; `fit/` holds the refit's `fits.rds` and 246 group samples (1.46 GB). Its row counts per dataset equal the live build's, in the table above.
-- **The checks:** every one passes, every value check with 0 differing over 15,040,448,264 values (the table below). The BUILD took 3 h 43 min, beside another job on the same machine.
-- **Against the live build:** 130 of the 512 parts are byte-identical. They are 105 `pcic_routed` parts (96 daily, 9 monthly) whose segments' `pick` did not move, and 25 `wet_balance` parts (17 daily, 4 segment monthly, 4 watershed); the other 382 differ.
-- **The default pick** moves at 10,656 of 4,532,843 segments, 8,622 of them to routed PCIC (`data/checks/wb_refit_changes_20260717.txt`): 3,219,925 routed and 1,312,918 balance in the new tree.
-- **The `wet_balance` description** in the new manifest says the adjustment is blended across zone lines and gives the band; `fit/`'s says the samples' zone shares, and those shares times annual P, are blended.
-
-Before it (2026-11-27 and 28), the chain was rerun at 0.7.0 with nothing uploaded (#208): every segment table file came out byte-identical to the one before it and all 512 parts byte-identical to live, and all 760 files the live manifest lists matched its size and md5 by anonymous `wet_catalog_verify()`.
+Before the blended build (2026-11-27 and 28), the chain was rerun at 0.7.0 with nothing uploaded (#208): every segment table file came out byte-identical to the one before it and all 512 parts byte-identical to the build then live, and all 760 files the live manifest lists matched its size and md5 by anonymous `wet_catalog_verify()`.
 
 ## Naming: one identifier per dataset
 
@@ -107,7 +99,7 @@ A build lists two more kinds of file beside its parts, both written by the BUILD
 
 The BUILD reads every written part back and compares it, value by value, with what it was built from (`wet_values_compare()`). It reports compared, differing and largest difference for each check, and fails on any difference. Row and `pick` counts alone would not see a value that moved. Every published flow (`q_m3s`) is checked against its source. Of the other columns, the segment parts' `runoff_mm`, `coverage` and `pick` are checked against the segment table; `period`, `watershed_group_code` (filled from fwapg and checked only for NA), and the watershed parts' `runoff_mm`, `coverage` and `bc_fraction`, are not checked value by value.
 
-The blended BUILD's checks (`data/checks/discharge_publish_20260717.txt`, not yet live; the live build's read the same counts, each 0 differing):
+The live build's checks (`data/checks/discharge_publish_20260717.txt`; the build before it read the same counts, each 0 differing):
 
 | check | compared | differing | largest difference |
 |---|---|---|---|
@@ -153,7 +145,7 @@ from discharge.fwa_v1_segment_monthly
 where scenario = 'historical' and month = 0 and pick
 ```
 
-In the live build that subquery selects 4,532,843 rows (3,213,337 routed, 1,319,506 balance); in the blended build, not yet live, 3,219,925 routed and 1,312,918 balance (the build report's count over the local tree).
+In the live build that subquery selects 4,532,843 rows (3,219,925 routed, 1,312,918 balance; the build report's count over its tree, which is the live one); in the build before it, 3,213,337 routed and 1,319,506 balance.
 
 `wet_segment_monthly()` reads the same table per segment and source, keyed on `linear_feature_id`; without a database it reads the parts through duckdb instead. It warns on a table whose comment records a subset load, and stops on a scenario or source the table does not hold, except on a table loaded for some watershed groups, where an absent source or scenario reads as missing. Over HTTPS (2026-10-14), one segment took 3.3 s with its watershed group named and 27 s without: the parts are sorted by group, and a random ID fell inside about 131 of the 507 row groups' ID ranges, so a read of many IDs with no group reads nearly the whole tree.
 
@@ -161,7 +153,7 @@ In the live build that subquery selects 4,532,843 rows (3,213,337 routed, 1,319,
 
 ### On a network cut from the FWA (link's minimal network)
 
-*Verified 2026-12-07 against the 2026-10-24 build (wet b4bbc50, older than the live build of 2026-11-15, wet a0318b7) loaded in a local fwapg and link's minimal build there (`data/checks/discharge_network_join_20260717.txt`, #292).*
+*Verified 2026-12-07 against the 2026-10-24 build (wet b4bbc50, older than the live build of 2026-12-05, wet a1f0a66c) loaded in a local fwapg and link's minimal build there (`data/checks/discharge_network_join_20260717.txt`, #292).*
 
 **The join is the annual-pick query above, by `linear_feature_id`, on a network cut from the FWA as link cuts its networks.** link's pipeline cuts its full and minimal networks with fresh's `frs_break_apply()` under `segment_id = "id_segment"` (`R/lnk_pipeline_break.R`). That call shortens each row it breaks in place and inserts the pieces above the break with the row's `linear_feature_id` copied from it (fresh's `R/frs_break.R`), so each piece lies inside one FWA line and keeps that line's key. The report measures the join on link's minimal build (link 0.78.1, cut token `cut-min`, fresh 0.52.0; 4,987,761 segments in 241 watershed groups). Every segment's key is an FWA line, on the segment's own blue line. Every segment starts no lower than that line's downstream measure and ends no higher than the line's top, within 1 mm. The line's top is its upstream measure or the next FWA segment's downstream measure on its blue line, whichever is higher, since the two need not meet. Of the FWA's 3,124,152 such seams, 136,746 are more than 1 mm apart, in either direction, and one is more than 10 mm apart: there the next segment starts 35.65 m above the line's upstream measure, so the bound is that much looser at that one seam. The minimal network's ids are stable only while its cut token and inputs are unchanged (`cut-min` was retired at link 0.93.0 for `cut-min-2`), and the FWA key is what survives a rebuild. So a reader joins on the key, and nothing is published per minimal segment.
 
@@ -171,7 +163,7 @@ In the live build that subquery selects 4,532,843 rows (3,213,337 routed, 1,319,
 
 **The main-stem fill is link's, not wet's.** wet's rows hold no value on the lines with no row above. Since link 0.58.0 a bundle that sets `discharge_fill: true` fills river-polygon main stems (edge type 1250) that have no value, by link's rule (link 0.70.0 records it as `q-wet-fill`, with `discharge_source: wet`). It does this only in watershed groups whose classification reads discharge (`.lnk_discharge_fill_applied()`). A reader who needs those flows takes them from a link run of such a bundle, not from this table. No minimal-network bundle reads wet's discharge with the fill yet (NewGraphEnvironment/link#598).
 
-**Which build a reader took.** The values are those of the build loaded, and `discharge.wet_load` names it (or, for a load by an older wet, the table comment). The blended build, not yet live, moves the month-0 `pick` at 10,656 segments. A threshold tuned on the live build picks its floors on values the table no longer holds once the blended build is uploaded and reloaded, so rerun that tuning after the upload.
+**Which build a reader took.** The values are those of the build loaded, and `discharge.wet_load` names it (or, for a load by an older wet, the table comment). The blended build, live since 2026-12-15, moved the month-0 `pick` at 10,656 segments. A threshold tuned on an earlier build picks its floors on values a table reloaded from the live build no longer holds, so rerun that tuning after the reload.
 
 **For a whole network**, load the annual picks (`wet_db_load(months = 0, pick_only = TRUE)`) and join in SQL. `wet_segment_monthly()` suits a few segments or one named group. Given many IDs and no group, it reads nearly the whole tree, and on a table loaded as a subset it warns.
 
