@@ -532,7 +532,9 @@ out <- c(
   "",
   sprintf("fit: %s, province run %s, scoring code %s; held-out predictions cv_aet-cfu (no refit)", release,
           basename(key_dir), score_code_md5),
-  "rule: pre-registered in the #53 findings before any licence or dam was joined to a gauge, as changed by Amendment 1",
+  paste0("rule: pre-registered in the #53 findings before any licence or dam was joined to a gauge, as changed by Amendment 1",
+         if (identical(basename(key_dir), "768876badf")) "" else
+           " and, for the baselines it stops on, Amendment 2 (2026-12-15, beside the check)"),
   paste("deviation 1 (code-check rounds 1-2, after flags were seen): repeat rows of one licence-purpose, POD, flag and units",
         "kept once; a shared quantity taken from the shared rows only. The as-amended run on snapshot 9adbffe764: not gauge side",
         if (raw_key == "9adbffe764") "(this snapshot)" else "(THIS RUN'S SNAPSHOT DIFFERS)"),

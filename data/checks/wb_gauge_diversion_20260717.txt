@@ -1,7 +1,7 @@
 # Gauge side in the dry interior (#53): the shipped fit's calibration gauges and licensed surface-water diversions
 
 fit: 20260717, province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd; held-out predictions cv_aet-cfu (no refit)
-rule: pre-registered in the #53 findings before any licence or dam was joined to a gauge, as changed by Amendment 1
+rule: pre-registered in the #53 findings before any licence or dam was joined to a gauge, as changed by Amendment 1 and, for the baselines it stops on, Amendment 2 (2026-12-15, beside the check)
 deviation 1 (code-check rounds 1-2, after flags were seen): repeat rows of one licence-purpose, POD, flag and units kept once; a shared quantity taken from the shared rows only. The as-amended run on snapshot 9adbffe764: not gauge side (this snapshot)
 snapshot (BC WFS, licensee fields not requested): 117945 licence points, 2490 dams; md5 over its 13 pages 9adbffe764
 HYDAT regulated among the 315 calibration gauges: 0 (wet_station_select() keeps REGULATED = 0 only)
