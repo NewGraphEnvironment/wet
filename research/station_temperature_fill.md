@@ -100,7 +100,7 @@ Of the days in the Mar–Nov windows, 36 % are filled, by the fill as it ships.
 
 ## A station with no record: a whole station held out
 
-**Verified:** 2026-12-15 · **Issues:** #213, #276 (rerun on the archive read of 2026-12-03: every score as before) · HYDAT 2026-07-17, province run `768876badf`, frame `df0de9be8a`
+**Verified:** 2026-12-15 · **Issues:** #213, #276 (rerun on the 2026-12-03 read: its rule's statistics and verdict unchanged) · HYDAT 2026-07-17, province run `768876badf`, frame `df0de9be8a`
 
 **The answer.** Hide a station's whole record, predict its three air2stream parameters from its catchment, and run the model on its own air temperature. The best of three predictions misses a growing season's degree days by about 295 °C-days. With the station's own parameters the miss is 97, and with every station given the population's mean parameters it is 413. Each figure is the mean, over 209 held-out stations, of the station's mean absolute GSDD error over its complete seasons. Catchment traits recover about a third of what a record gives, and the gap that is left, about 200 °C-days, is twice the width of the band the cutthroat thresholds turn on (800 to 900 degree days). A per-reach estimate from traits alone cannot place a reach on one side of that band.
 
