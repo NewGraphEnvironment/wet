@@ -1,6 +1,6 @@
 # Task: Temperature article: what is built, the baseline's result, and discharge as an input (#326)
 
-`vignettes/articles/segment-temperature.Rmd` was written on 2026-11-25 (#220), before small-stream loggers (#215), air temperature and catchment traits at every segment (#216, #249), the baseline's result (#213) and daily discharge at every segment landed. The owner approved the replacement text (opening, logger sentence, chain diagram, traits and network-model bullets, the "What is still uncertain?" section).
+`vignettes/articles/segment-temperature.Rmd` was written on 2026-11-25 (#220), before small-stream loggers (#215), air temperature and catchment traits at every segment (#216, #249), the baseline's result (#213) and discharge at every segment (a 1981–2010 normal on each day of the year) landed. The owner approved the replacement text (opening, logger sentence, chain diagram, traits and network-model bullets, the "What is still uncertain?" section).
 
 ## Phase 1: Article, chain and bundle
 - [x] Opening, logger sentence, traits and network-model bullets, heading and its two bullets as approved

@@ -571,7 +571,7 @@ network's prediction that difference is what the neighbours are worth.
   settings of all stations by about `r num(mean_mae)`, tested at `r b$stations` stations by hiding each
   in turn. Where the network lands between those is what the test measures.
 - **Small streams.** Most reaches are small streams and few gauges sit on one, as in the basin above,
-  so the gauges say least about them. The small-stream loggers are a second pool to test on.
+  so the gauges say least about them.
 - **Readings that are not water.** Only one beside a gap, where nearby stations held steady, is dropped.
 - **The thresholds.** They exist for cutthroat trout in high-elevation
   Colorado streams, where 900 to 1,200 degree days gave the best recruitment and under 800 was
