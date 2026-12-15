@@ -1,6 +1,6 @@
 Recovery of air2stream's discharge forms and the rule on simulated stations (#325)
-inputs: 31bde2c9f4
-code: c61737a85e2a134889aebc2f08fbf6b7
+inputs: 7b0ffbe22d-cf46a657
+code: c58dc12d693773fe8304bbd902b0fdd6
 stations 30 of 192 readable (seed 325); AR(1) noise rho 0.8, sd 1 degC
 
 ## Truth 'none' (a2s_3); station-years read 114
