@@ -11,5 +11,5 @@
 - [x] Rendered locally and the chain figure read
 
 ## Phase 2: Validation
-- [ ] `/code-check branch`, three rounds floor
+- [x] `/code-check branch`: five rounds, ended on round 5's enumeration (56 rows, none wrong)
 - [ ] Open the PR (Closes #326)
