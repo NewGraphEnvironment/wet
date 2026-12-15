@@ -1,14 +1,15 @@
 # Stream Temperature per Segment: How We Get There
 
 **The R package [`wet`](https://newgraphenvironment.github.io/wet/), for
-stream flow and water temperature in British Columbia, does not yet give
-temperature for every stream reach** ([Irvine 2026c](#ref-wet)). This
-article shows where that work starts, what it aims for, and how it will
-be tested. The aim is growing-season degree days, a measure of how much
-warmth a stream gives young fish in a year, at every reach (a mapped
-stretch of stream) in British Columbia. Today they can be computed at a
-few hundred stations across the province. Getting from those to every
-reach takes a model on the stream network. [The
+stream flow and water temperature in British Columbia, gives water
+temperature at a few hundred stations; this article is about getting it
+to every stream reach** ([Irvine 2026c](#ref-wet)). It shows where that
+work starts, what it aims for, and how it will be tested. The aim is
+growing-season degree days, a measure of how much warmth a stream gives
+young fish in a year, at every reach (a mapped stretch of stream) in
+British Columbia. They can be computed at a few hundred stations across
+the province. Getting from those to every reach takes a model on the
+stream network. [The
 roadmap](https://github.com/NewGraphEnvironment/wet/issues/214) says
 what is done and what is next.
 
@@ -73,8 +74,10 @@ Atlas, the province’s map of its streams ([FLNRORD
 north-west from Houston past Smithers to meet the Skeena River at
 Hazelton, and the stream network of its basin has tens of thousands of
 reaches. About a dozen hold a federal hydrometric station that has
-recorded water temperature, some only recently. Small-stream loggers are
-not in `wet` yet.
+recorded water temperature, some only recently. `wet` also reads
+small-stream temperature loggers, in the upper Bulkley and the Nechako;
+they are a second set of records to test against, and are not drawn on
+this map.
 
 ![Map of the Bulkley River basin in north-west British Columbia, densely
 covered by thin blue stream lines, with about a dozen orange and black
@@ -106,35 +109,47 @@ everywhere; its colours say which parts exist.
 
 ![Flow diagram. Station readings and air temperature feed gap filling;
 filled records and catchment traits feed a baseline; the baseline, the
-stream network and air temperature at every reach feed a network model,
-which gives degree days at every reach. A process model sits to one
-side.](segment-temperature_files/figure-html/chain-1.png)
+stream network, and air temperature and discharge at every reach feed a
+network model, which gives degree days at every reach. A process model
+sits to one side.](segment-temperature_files/figure-html/chain-1.png)
 
 From station readings to degree days at every reach. Each box is one
 piece and each arrow says what feeds what. The box’s colour says where
-the piece stands: in place (green), being built (orange), what a network
-model would add (blue), and a process model that already exists
-(purple), joined by dashed arrows because it is a comparison and a
-source of future change, not a step in the chain.
+the piece stands: in place (green), what a network model would add
+(blue), and a process model that already exists (purple), joined by
+dashed arrows because it is a comparison and a source of future change,
+not a step in the chain.
 
 - **Catchment traits** describe the land above a point: its position,
-  elevation, snow, lakes and glaciers.
+  elevation, snow, lakes and glaciers. `wet` gives them for every reach
+  with
+  [`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.html),
+  and daily air temperature at every reach with
+  [`wet_air_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_air_daily.html).
 - **The baseline** is the simple answer: what catchment traits alone can
   say. air2stream has three settings that say how closely a stream’s
   water follows the air, fitted at each station. The baseline predicts
   them where there is no station from catchment traits, two ways: by a
   relation fitted across stations, or from the stations most like it.
 - **A network model** fits every station at once and lets reaches on the
-  same stream inform each other. It can draw on everything above it in
-  the diagram: the network, the stations and their filled records, the
-  traits, air temperature at every reach, and how the baseline did. What
-  is needed from it is temperature at every reach with its uncertainty,
-  and degree days with that uncertainty carried through. Network models
-  of weekly stream temperature have been fitted for the Nechako and
-  Skeena watersheds ([Hill et al.
+  same stream inform each other. It can draw on everything that feeds it
+  in the diagram: the network, the stations and their filled records,
+  the traits, air temperature and discharge at every reach, and how the
+  baseline did. What is needed from it is temperature at every reach
+  with its uncertainty, and degree days with that uncertainty carried
+  through. Network models of weekly stream temperature have been fitted
+  for the Nechako and Skeena watersheds ([Hill et al.
   2024](#ref-hill_etal2024Spatialstream); [Hill et al.
-  2025](#ref-hill_etal2025Spatialstream)), and this work follows them.
-  The method and the time step are open.
+  2025](#ref-hill_etal2025Spatialstream)), and this work follows them;
+  the method and the time step are open. The Nechako model scaled each
+  week’s change in water temperature by the site’s discharge relative to
+  its average, from the Pacific Climate Impacts Consortium’s modelled
+  runoff ([Hill et al. 2024](#ref-hill_etal2024Spatialstream)); the
+  Skeena model left discharge out, because that runoff does not cover
+  the Skeena ([Hill et al. 2025](#ref-hill_etal2025Spatialstream)).
+  [`wet_segment_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_daily.html)
+  gives the mean discharge on each day of the year at every reach, and
+  whether flow adds to air temperature here is open.
 
 A **process model** works the other way, simulating water and heat
 moving down rivers from the weather. The Pacific Climate Impacts
@@ -149,11 +164,12 @@ streams are becoming warm enough for fish.
 
 By hiding stations. A **holdout** takes a station’s whole record away,
 predicts it as if the station had never been there, and compares the
-prediction with what the station recorded. Three simple predictions are
-to be tested this way, at stations across the province with a complete
-growing season, on daily temperature and the season’s degree days: the
-baseline’s two, and one that adds the stream network. The same hidden
-stations are there for any model to be compared on.
+prediction with what the station recorded. The baseline’s two
+predictions are tested this way, at stations across the province with a
+complete growing season, on daily temperature and the season’s degree
+days, and a third, which adds the stream network, goes through the same
+test. The same hidden stations are there for any model to be compared
+on.
 
 ![Three copies of a small branching stream network with seven stations.
 One station is marked as hidden in each; the stations used to predict it
@@ -182,15 +198,17 @@ Each is tried twice, with and without the hidden station’s neighbours up
 and down its stream; for the network’s prediction that difference is
 what the neighbours are worth.
 
-## What is not known yet?
+## What is still uncertain?
 
-- **The error with no station.** Even at a station, when a whole growing
-  season is hidden, air2stream on air temperature alone misses that
-  season’s total by about 129 degree days on average. With air2stream, a
-  reach with no station can only do worse; how much worse is what the
+- **The error with no station.** air2stream fitted to a station’s own
+  record misses a growing season’s degree days by about 100 on average.
+  Where there is no record, its three settings have to be predicted:
+  from catchment traits it misses by about 295, and with the average
+  settings of all stations by about 415, tested at 209 stations by
+  hiding each in turn. Where the network lands between those is what the
   test measures.
-- **Small streams.** Most reaches are small streams and few stations sit
-  on one, as in the basin above, so the test says least about them.
+- **Small streams.** Most reaches are small streams and few gauges sit
+  on one, as in the basin above, so the gauges say least about them.
 - **Readings that are not water.** Only one beside a gap, where nearby
   stations held steady, is dropped.
 - **The thresholds.** They exist for cutthroat trout in high-elevation
@@ -231,7 +249,7 @@ gsdd[gsdd$station_number == "08EE012" & gsdd$year == 2020, ]
 
 Water temperature was read from the archive on 3 December 2026, for
 2002-01-01 to 2025-12-31; station coordinates and areas are HYDAT’s,
-release 2026-07-17; and the data were built at commit 0a556a82.
+release 2026-07-17; and the data were built at commit a7485a2d.
 
 The software, each cited:
 
