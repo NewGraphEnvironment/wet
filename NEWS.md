@@ -1,4 +1,4 @@
-# wet (development version)
+# wet 0.12.0
 
 * `wet_station_daily()` now continues two HYDAT gauges' records with the provincial station at their site: Corkscrew Creek (08JC017, continued by 08JC0002) and Five Mile Creek (08NJ168, continued by 08NH0001). Each gauge stopped before the provincial record began, and the two measure the same flow under a rule registered before either was read (#227). Called with both `"hydat"` and `"bcenv"` in `sources`, the provincial days after the gauge's last federal day come back under the HYDAT number, with `source` `"bcenv"` and the provincial `status`. `wet_station_list()` gains `continues_hydat`, naming the gauge a station continues. The live test of the HYDAT, provisional and real-time chain no longer fails on a day ECCC's real-time feed holds nothing past the provisional archive, and an offline test holds the chaining without the network (#277).
 
