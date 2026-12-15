@@ -14,9 +14,13 @@
 #' and Hecate island watersheds, 2013-2019. All three lists come from pinned
 #' copies made with the package, so they need no download.
 #'
-#' A station at a HYDAT site keeps its own number, and its days are never
-#' joined to the HYDAT station's: `hydat_site` names that station (the same
-#' stream name within 1 km) so a caller can join the two. A Water Tool gauge at
+#' A station at a HYDAT site keeps its own number: `hydat_site` names that
+#' station (the same stream name within 1 km). Where the HYDAT gauge's record
+#' stopped before the provincial one began and the two measure the same flow,
+#' under a rule registered before either was read, the provincial days also
+#' continue the gauge's record under its number in [wet_station_daily()], and
+#' `continues_hydat` names the gauge; elsewhere a caller can join the two
+#' records with `hydat_site`. A Water Tool gauge at
 #' a provincial station's site is not listed: its days before the provincial
 #' record begins continue that station's record under the provincial number
 #' (see [wet_station_daily()]), and the provincial row's `first`, `licence` and
@@ -50,12 +54,15 @@
 #' @param snapshot The provincial snapshot, as `YYYYMMDD`. The Water Tool's is
 #'   the one the package pins.
 #' @return `data.frame(station_number, name, lon, lat, source, network,
-#'   first, last, regulation, hydat_site, hydat_km, licence, credit)`, one row
+#'   first, last, regulation, hydat_site, hydat_km, continues_hydat, licence,
+#'   credit)`, one row
 #'   per station, ordered by source and number. `first` and `last` are the
 #'   first and last days [wet_station_daily()] returns for the station (`NA`
 #'   for one with no complete day), recorded when the snapshot was pinned and
 #'   held to the reader's days by the package's harvest check whenever its
-#'   rules change; `hydat_km` is the distance to `hydat_site`; `licence` and
+#'   rules change; `hydat_km` is the distance to `hydat_site`;
+#'   `continues_hydat` is the HYDAT station whose record the station's days
+#'   continue (`NA` for most); `licence` and
 #'   `credit` are the terms the source's data carry and the line to credit it
 #'   with (a Water Tool file states no licence, so its `licence` is `NA`, and
 #'   its `credit` is its file's own statement, its liability disclaimer left
@@ -63,8 +70,9 @@
 #' @examples
 #' s <- wet_station_list()
 #' table(s$source)
-#' # stations at a HYDAT station's site, carrying its record on in new years
+#' # stations at a HYDAT station's site, and the two continuing its record
 #' head(s[!is.na(s$hydat_site), c("station_number", "name", "first", "last", "hydat_site", "hydat_km")])
+#' s[!is.na(s$continues_hydat), c("station_number", "name", "first", "continues_hydat")]
 #' # the Water Tool's networks
 #' table(s$network[s$source == "bcwatertool"])
 #' @export
@@ -82,11 +90,13 @@ wet_station_list <- function(sources = c("bcenv", "bcwatertool", "hakai"), snaps
   if (!is.null(tool) || !is.null(hakai)) wet_registry_check(tool, prov, snapshot, hakai = hakai)
   status <- wet_station_regulation(snapshot)
   if ("bcenv" %in% sources) {
+    joins <- wet_hydat_joins(snapshot)
     p <- data.frame(station_number = prov$station_number, name = prov$name, lon = prov$lon, lat = prov$lat,
                     source = "bcenv", network = "BC ENV non-integrated hydrometric network", first = prov$first,
                     last = prov$last, regulation = wet_regulation_of(status, prov$station_number, "bcenv"),
-                    hydat_site = prov$hydat_site,
-                    hydat_km = prov$hydat_km, licence = "OGL-BC 2.0",
+                    hydat_site = prov$hydat_site, hydat_km = prov$hydat_km,
+                    continues_hydat = joins$hydat_number[match(prov$station_number, joins$station_number)],
+                    licence = "OGL-BC 2.0",
                     credit = "Contains information licensed under the Open Government Licence \u2013 British Columbia")
     if (!is.null(tool)) p <- wet_continue_list(p, tool, "none stated")
     if (!is.null(hakai)) p <- wet_continue_list(p, hakai, hakai$licence)
@@ -99,14 +109,15 @@ wet_station_list <- function(sources = c("bcenv", "bcwatertool", "hakai"), snaps
                                   source = "bcwatertool", network = t$network, first = t$first, last = t$last,
                                   regulation = wet_regulation_of(status, t$station_number, "bcwatertool"),
                                   hydat_site = t$hydat_site, hydat_km = t$hydat_km,
-                                  licence = NA_character_, credit = t$credit)
+                                  continues_hydat = NA_character_, licence = NA_character_, credit = t$credit)
   }
   if (!is.null(hakai) && any(is.na(hakai$continues))) {
     k <- hakai[is.na(hakai$continues), ]
     out$hakai <- data.frame(station_number = k$station_number, name = k$name, lon = k$lon, lat = k$lat,
                             source = "hakai", network = "Hakai Institute", first = k$first, last = k$last,
                             regulation = wet_regulation_of(status, k$station_number, "hakai"),
-                            hydat_site = NA_character_, hydat_km = NA_real_, licence = k$licence, credit = k$credit)
+                            hydat_site = NA_character_, hydat_km = NA_real_, continues_hydat = NA_character_,
+                            licence = k$licence, credit = k$credit)
   }
   out <- do.call(rbind, c(list(wet_station_list_empty()), unname(out)))
   rownames(out) <- NULL
@@ -116,8 +127,8 @@ wet_station_list <- function(sources = c("bcenv", "bcwatertool", "hakai"), snaps
 wet_station_list_empty <- function() {
   data.frame(station_number = character(), name = character(), lon = numeric(), lat = numeric(),
              source = character(), network = character(), first = as.Date(character()), last = as.Date(character()),
-             regulation = character(), hydat_site = character(), hydat_km = numeric(), licence = character(),
-             credit = character())
+             regulation = character(), hydat_site = character(), hydat_km = numeric(),
+             continues_hydat = character(), licence = character(), credit = character())
 }
 
 # Provincial rows `p` with the first and last days, licence and credit of each

@@ -28,6 +28,10 @@
 #    regulation as far as its name says, and the HYDAT station at the same site
 #    (scripts/station_sources_lib.R's hydat_match(), the survey's rule, against
 #    HYDAT 20260717). wet_station_daily() and wet_station_list() read it.
+#    A rewrite of the registry stales the HYDAT join table
+#    (inst/extdata/station_sources/hydat_join_<snapshot>.csv, #227), which
+#    records its md5: rerun scripts/station_hydat_join.R after this one, and
+#    scripts/station_regulation.R, whose status the join also records.
 #
 # A new snapshot: download every Discharge*.csv the province's directory lists
 # into a fresh directory, name it here, and run with WET_BACKUP=1.
