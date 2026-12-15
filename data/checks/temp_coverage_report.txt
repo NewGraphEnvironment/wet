@@ -1,33 +1,33 @@
-Run 2026-10-06 08:34 PDT. Archive s3://water-temp-bc/data/canonical/Parameter=5/.
+Run 2026-12-14 10:42 MST. Archive s3://water-temp-bc/data/canonical/Parameter=5/.
 wet_temp_daily() defaults: valid -1 to 35 degC, min_hours 20.
 
 ## Readings
-17,428,356 readings (17,422,356 with a value), 306 stations, 2002-04-30 08:03:00 to 2026-10-01 18:00:00 UTC.
-Dropped below -1: 120,500 (0.69 %). Above 35: 216,872 (1.24 %). ECCC sentinels among them: 193,092.
-Kept although between -1 and -0.5: 12,662.
+17,898,896 readings (17,892,896 with a value), 344 stations, 2002-04-30 08:03:00 to 2026-12-02 10:00:00 UTC.
+Dropped below -1: 121,239 (0.68 %). Above 35: 218,606 (1.22 %). ECCC sentinels among them: 194,827.
+Kept although between -1 and -0.5: 12,817.
 Most frequent dropped values:
-    99999.00  184,177
+    99999.00  185,911
        99.90    5,148
       999.00    2,928
      -108.00    1,092
        -1.86    1,092
        -1.87    1,019
       360.00      995
-   -99999.00      839
+   -99999.00      840
 Approval, by first and last reading:
   4                        2002-04-30 to 2010-07-07     41,057
   1                        2009-11-22 to 2022-12-13  9,134,402
-  Provisional/Provisoire   2022-06-17 to 2026-10-01  8,202,007
+  Provisional/Provisoire   2022-06-17 to 2026-12-02  8,672,547
   (none)                   2023-10-21 to 2025-05-21     50,890
 
 ## Time zones (tidyhydat::allstations standard_offset)
-  UTC-8: 276 stations
-  UTC-7: 27 stations
+  UTC-8: 299 stations
+  UTC-7: 42 stations
   not listed (taken as UTC-8): 3 stations
   not listed: 08DA013, 08DB015, 08NHX18
 
 ## Station-days (local standard time)
-630,001 with a valid reading; 615,802 (97.75 %) have readings in at least 20 hours.
+648,336 with a valid reading; 633,901 (97.77 %) have readings in at least 20 hours.
 Hours per day with a valid reading: median 24, 10th percentile 24.
 
 Kept days and stations per year:
@@ -53,7 +53,7 @@ Kept days and stations per year:
   2023  41,160 days  144 stations
   2024  66,315 days  259 stations
   2025  99,148 days  295 stations
-  2026  74,138 days  292 stations
+  2026  92,237 days  330 stations
 
 ## Baseline coverage: stations with the bar met in at least 8 of 10 years
   decade       whole year     ch_migration    ch_spawning     ch_fry_migration
