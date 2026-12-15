@@ -76,8 +76,22 @@ if (file.exists(f_cache)) {
   grp <- tf_groups(conn, st$linear_feature_id)
   DBI::dbDisconnect(conn)
   stamp("reading segment_daily for ", length(unique(grp)), " watershed groups")
+  # The build is overwritten in place, parts before the manifest: the parts read are held to the
+  # manifest before and after the read (as scripts/vignette_data_lib.R's vd_verify()), and the
+  # manifest must not move during it.
+  parts <- catalog[catalog$dataset == "discharge/fwa/v1/segment_daily" & catalog$scenario == "historical" &
+                     catalog$code %in% grp, ]
+  stopifnot(nrow(parts) > 0)
+  verify <- function() {
+    v <- wet:::wet_catalog_verify(parts)
+    if (!all(v$ok)) {
+      stop("published parts do not match their manifest: ", paste(v$key[!v$ok], v$reason[!v$ok], collapse = "; "),
+           call. = FALSE)
+    }
+  }
+  verify()
   days <- wet_segment_daily(NULL, st$linear_feature_id, groups = sort(unique(grp)), catalog = catalog)
-  # the build is overwritten in place: refuse a read made while the manifest moved
+  verify()
   if (!identical(attr(wet_catalog(), "built"), attr(catalog, "built"))) {
     stop("the discharge build changed while its parts were read: run this again", call. = FALSE)
   }
