@@ -40,6 +40,30 @@ Relates to #214
 - The baseline is to be rerun on the screened fill (#276); network kriging (#223) is scored
   through the same frame and rule.
 
+## air2stream's forms (Toffolon and Piccolroaz 2015, read from the group library's PDF, 2026-12-15)
+
+Printed pages of Environ. Res. Lett. 10 114011 (PDF page = printed + 1):
+- Eq. 7, p. 4, "the final form of the air2stream model": dTw/dt = (1/δ){a1 + a2 Ta − a3 Tw +
+  θ[a5 + a6 cos(2π(t/ty − a7)) − a8 Tw]}, δ = θ^a4.
+- Eq. 6, p. 4: δ = V/V̄ = θ^(1/m) "where θ = Q/Q̄ is the dimensionless discharge"; m = 5/3 for
+  Manning in a wide rectangular channel.
+- Eq. 8, p. 4: the 4-parameter model, dTw/dt = (1/δ)(a1 + a2 Ta − a3 Tw), δ = θ^a4; "a
+  3-parameter model derived from (8)" by δ = 1, "the simplest that can be used".
+- "a 7-parameter model derived from (7)" by δ = 1 (a4 = 0), p. 4.
+- Eq. 9, p. 4: the 5-parameter version, θ = 1 imposed on the 7-parameter: dTw/dt = a1 + a2 Ta −
+  a3 Tw + a6 cos(2π(t/ty − a7)), "the interpretation of the parameters a1, a3 and a6 changes".
+- Table 2, p. 5: versions 8-, 7-, 5-, 4-, 3-par; θ enters 8 and 7, δ = f(θ) 8 and 4. Across the
+  three case studies the 8-par beats the 3-par by 0.1–0.3 °C RMSE in validation; "the effect of
+  δ is minor in the three examined cases" (p. 4).
+
+So the forms without flow are 3 and 5; with flow, 4, 7 and 8.
+
+## Plan review (2026-12-15)
+
+`review-plan.md`: B1 (published balance at a calibration gauge is the gauge's own shape; 113 of
+the 209 frame stations are calibration gauges) went to the owner, who chose the held-out rebuild
+for the verdict's `segment_pick`. The rest folded in as mechanism.
+
 ## Errors Encountered
 
 | Error | Resolution |

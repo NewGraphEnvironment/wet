@@ -31,6 +31,11 @@ decides which form the reach model (#214) starts from.
   - **Three flow inputs.** `segment_daily` is a 365-day 1981–2010 normal, not a series by year.
     So the station runs on: (a) its measured daily flow; (b) its own day-of-year normal flow;
     (c) the published `segment_daily` normal at its segment (`pick`, both sources reported).
+    **Amended 2026-12-15 (owner, after the plan review's B1):** at a calibration gauge, where
+    pick is the balance, the balance's days are the gauge's own observed shares and shape, so
+    there the verdict's `segment_pick` rebuilds them from the fit's held-out shares
+    (`cv_share`) and daily shape (`cv_shape_daily.rds`); published pick, routed and balance are
+    printed beside it, deciding nothing.
     (a)→(b) is what losing year-to-year flow costs, and (b)→(c) is the model's error. Flow
     enters as Q/Q̄ of its own series, as in air2stream, so a modelled series' scale error
     cancels and only its shape counts.
@@ -42,6 +47,11 @@ decides which form the reach model (#214) starts from.
     scripts). Editing those would stale the baseline's recovery report while #276 and #223 are
     queued on it. The discharge forms stay out of the package API until the reach model adopts
     one.
+  - **Review fixes (2026-12-15, `review-plan.md`)**: series built once from the whole record
+    and masked over the hidden window; a station-year needs 365 observed days left; 2025 years
+    are in where provisional flow covers their season; measured flow pinned to
+    `sources = c("hydat", "provisional")`, `to = 2025-12-31`; flow forms in compiled code on
+    parallel workers.
   - **Stations, truth years and air are the baseline frame's** (`frame_edfbc29809`, its
     archive caches): 209 stations, 889 truth station-years. Measured on 2026-12-15: 196 of the
     209 have HYDAT daily flow, and 794 of the 889 truth years fall inside HYDAT's flow years.
@@ -52,10 +62,10 @@ decides which form the reach model (#214) starts from.
     PDFs and `pdftotext`. `segment_daily` is read from the published parts over httpfs.
 
 ## Phase 1: Forms and the rule, registered before any score
-- [ ] Read Toffolon and Piccolroaz (2015) from the group library's PDF. Quote each air2stream
+- [x] Read Toffolon and Piccolroaz (2015) from the group library's PDF. Quote each air2stream
       form's equation (the three-parameter form, the seasonal form without flow, the
       flow-scaled forms and the full form) with its page, and how θ = Q/Q̄ is defined.
-- [ ] Write `scripts/temp_flow_rule.R`, holding the verdict as functions:
+- [x] Write `scripts/temp_flow_rule.R`, holding the verdict as functions:
       - Statistic: the mean over stations of each station's mean absolute GSDD error over its
         held-out truth years, as #213 takes it.
       - Verdict "flow explains" (measured): the best flow form beats the best form without flow
@@ -66,7 +76,7 @@ decides which form the reach model (#214) starts from.
         breakdowns by regulation, lake outlet, glacier cover and sub-drainage.
 - [ ] Write the rule into the header of `scripts/temp_flow.R`, and note the registering
       commit there.
-- [ ] Add `tests/testthat/test-temp_flow_rule.R`, which tests each verdict, the boundary at 10,
+- [x] Add `tests/testthat/test-temp_flow_rule.R`, which tests each verdict, the boundary at 10,
       and a seasonal control that wins.
 - [ ] `/code-check`; commit: the registration commit.
 
@@ -132,5 +142,8 @@ Verification:
 - The recovery report passes, and the check is shown able to fail (a simulated flow signal the
   verdict must find).
 - The real report is byte-identical on a rerun.
-- The three-parameter form's own-fit score matches the baseline benchmark's 97.5 °C-days
-  in-sample, on the same years.
+- The three-parameter form's own-fit score, `wet:::wet_a2s_fit()` on the whole record, gives the
+  baseline benchmark's 97.5 °C-days in sample on its 889 truth years at 209 stations; held out,
+  it equals `scripts/temp_fill_validate.R`'s season holdout (`open`) on the station-years both
+  score.
+- The hidden season is NA in every training series (a test).
