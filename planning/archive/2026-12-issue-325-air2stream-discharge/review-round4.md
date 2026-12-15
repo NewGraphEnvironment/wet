@@ -1,4 +1,4 @@
-# Code check, round 4 (#325, branch diff 0444c783...HEAD; round 3's fixes c9361166)
+# Code check, round 4 (#325, branch diff 0444c783...HEAD; round 3's fixes 2123dbab)
 
 ## Checklist read
 - code-check-python.md: in full.
@@ -7,7 +7,7 @@
 - code-check-spatial.md: by heading. None of the 101 applies; none read in full.
 - code-check.md: the prose of all 14 H3s under `## Mechanisms`, without table rows or evidence blocks.
 
-## Round 3's fixes (c9361166), checked
+## Round 3's fixes (2123dbab), checked
 
 **The days md5 reaches every consumer of the inputs id.** `days_md5` is taken over `days` after the radix sort (scripts/temp_flow_inputs.R:84-86). The same object then goes to `tf_segment_days()` (:87), so the hash covers exactly what the segment inputs are built from: `linear_feature_id`, `source`, `doy`, `q_m3s` at `%.17g` and `pick`, with NA written as `"NA"`. `inp$id` is `tf_inputs_id(key, flow_md5, days_md5)` (:136). The four consumers:
 - `tf_inputs_read()` recomputes it from the three stored fields (scripts/temp_flow_lib.R:201). A cache with no `days_md5` gives `paste0(key, "-", f8, "-", character(0))`, which is `"key-f8-"`. That is not equal to its stored id, so the read stops; it does not pass.

@@ -1,4 +1,4 @@
-# Code check, round 2 (#325, branch diff 0444c783...HEAD; round 1's fixes 42f241db, 00d9424f)
+# Code check, round 2 (#325, branch diff 0444c783...HEAD; round 1's fixes d6b3e3c0, 41605072)
 
 ## Checklist read
 - code-check-python.md: in full.

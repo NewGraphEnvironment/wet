@@ -81,7 +81,7 @@ mandate; the merge stays with me.
   nested-start Nelder–Mead, held-out scoring. `scripts/temp_flow_recover.R`: PASS on 30 simulated
   stations (18 read). Two failed starts first: the parent process had not compiled the run, and
   08MG022's all-zero provisional discharge (now counted as no flow record).
-- Commits: 154e0d5b, c7528126, ffe16030, 4e8ddbfd.
+- Commits: 864b97f4, 8eb356e6, 2e042418, 462d8005.
 
 ## Phase 4, 2026-12-15
 - `scripts/temp_flow.R` on 8 workers, 61 min (16:00–17:01 UTC); report
@@ -96,6 +96,6 @@ mandate; the merge stays with me.
   what a result was built from while the code reads the live thing) and enumerated every read;
   round 4's enumeration left one read (the parts, now held to the manifest).
 - Each code fix stales the recovery and the scores: inputs rebuilt to `12a417b21c` (id
-  `12a417b21c-cf46a657-28a085b0`), recovery PASS (ae7094d1), scores rerun 18:30–19:52 UTC (82 min),
+  `12a417b21c-cf46a657-28a085b0`), recovery PASS (9c9f2a83), scores rerun 18:30–19:52 UTC (82 min),
   byte-identical from cache. Only a2s_8 moved (added starts); the verdict is unchanged.
 - Two stale runs were stopped part-way (their code was being fixed) and their workers stopped by PID.

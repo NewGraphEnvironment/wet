@@ -1,4 +1,4 @@
-# Code check, round 5 (#325, branch diff 0444c783...HEAD; round 4's fix 538ec3ec)
+# Code check, round 5 (#325, branch diff 0444c783...HEAD; round 4's fix 1c7d4203)
 
 ## Checklist read
 - code-check-python.md: in full.
@@ -7,7 +7,7 @@
 - code-check-spatial.md: by heading. None of the 101 applies; none read in full.
 - code-check.md: the prose of all 14 H3s under `## Mechanisms`, without table rows or evidence blocks.
 
-## Round 4's fix (538ec3ec), checked
+## Round 4's fix (1c7d4203), checked
 
 **`parts` is exactly the set the read opens.** `wet_segment_daily(NULL, ..., groups = sort(unique(grp)), catalog = catalog)` calls `wet_segment_read(conn = NULL, "discharge/fwa/v1/segment_daily", ..., source = NULL, "published", "historical", groups, catalog)`. `source = NULL` becomes `wet_segment_sources()`'s published sources, `pcic_routed` and `wet_balance`. `wet_segment_parts()` then takes `catalog` rows for that dataset and scenario, keeps both sources, and filters with `wet_parts_groups()`: rows whose code is a group in `groups`, plus any row whose code is not a four-letter group. The script's `parts` (scripts/temp_flow_inputs.R:82-83) is the same dataset, scenario `historical` and `code %in% grp`, over both sources. The only possible difference is a daily part whose code is not a four-letter group. The read would open such a part and the verify would not check it. On the live manifest (read 2026-12-15, `built` 2026-12-05T01:46:19Z), all 445 segment_daily rows are scenario `historical` (246 `wet_balance`, 199 `pcic_routed`, forcing climr and PNWNAmet), and every code matches `^[A-Z]{4}$`. So the sets are equal. Both use the same `catalog` object, so the hrefs that are verified are the hrefs that are read.
 
@@ -19,7 +19,7 @@ The committed reports agree with each other and with the code as it stands. `tf_
 
 ## Enumeration
 
-Round 4's table, walked again against the code at HEAD (a1ebdc48). The new reads that round 4's fix brought in are marked "new".
+Round 4's table, walked again against the code at HEAD (2a816cd9). The new reads that round 4's fix brought in are marked "new".
 
 ### Code reads
 

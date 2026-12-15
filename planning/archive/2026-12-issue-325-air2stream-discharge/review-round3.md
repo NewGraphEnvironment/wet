@@ -1,4 +1,4 @@
-# Code check, round 3 (#325, branch diff 0444c783...HEAD; round 2's fixes 87d092c0)
+# Code check, round 3 (#325, branch diff 0444c783...HEAD; round 2's fixes b2cc4e9d)
 
 ## Checklist read
 - code-check-python.md: in full.
@@ -8,7 +8,7 @@
 - code-check.md: the prose of all 14 H3s under `## Mechanisms`, without table rows or evidence blocks.
 - Index, diff and changed files read from file.
 
-## Round 2's fixes (87d092c0), checked
+## Round 2's fixes (b2cc4e9d), checked
 - **Workers** (`tf_code_workers()`, temp_flow.R:148-157 and temp_flow_recover.R:89-98). Each worker runs `load_all()`, `source()`s the four scripts, runs `tb_take()` and compiles with Rcpp. Then it returns `tf_code_sums()`, computed over its *own* `tf_code_files` from the lib it loaded. The main process refuses unless every worker's vector is `identical()` to `code_pre`, names included. A lib whose list changed would give a different vector, so it is caught. The worker's working directory is the main process's, since PSOCK workers inherit it. Sound. gsdd is not checked in the workers: they load it lazily, at their first `wet_temp_gsdd()`. It is covered by `tf_code_same()` at the end of the run, which re-reads gsdd's installed DESCRIPTION. The main process never loads gsdd, so `packageDescription()` reads from disk every time. A reinstall during the run is caught unless it is undone before the run ends.
 - **Inputs hashed before loading** (temp_flow_inputs.R:15-20, 131-134). `code_md5` is taken after `source(lib)` alone, and the lib is held to `lib_md5`, taken before it. The key and `inp$code` are now one vector. It is checked again before `saveRDS()`. Sound. The assertion at :31 that the lib comes first runs after :18 has already relied on it. A different order would still stop at :18 (its md5s would not match), so this is not a finding.
 - **Provisional content** (`flow_md5`, :62-63; `tf_inputs_id()`; the id in the recovery report, the scores file name and temp_flow.R's `inputs:` check). The hash covers HYDAT and provisional rows alike, sorted with radix and printed at `%.17g`. Sound for the measured flow. The same gap remains for the other live read of the build (finding 1).
