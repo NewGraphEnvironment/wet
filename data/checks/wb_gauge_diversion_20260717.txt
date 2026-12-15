@@ -1,6 +1,6 @@
 # Gauge side in the dry interior (#53): the shipped fit's calibration gauges and licensed surface-water diversions
 
-fit: 20260717, province run 962a9cc2c4, scoring code 94d05b195898abea5bd87cc0bd65018d; held-out predictions cv_aet-cfu (no refit)
+fit: 20260717, province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd; held-out predictions cv_aet-cfu (no refit)
 rule: pre-registered in the #53 findings before any licence or dam was joined to a gauge, as changed by Amendment 1
 deviation 1 (code-check rounds 1-2, after flags were seen): repeat rows of one licence-purpose, POD, flag and units kept once; a shared quantity taken from the shared rows only. The as-amended run on snapshot 9adbffe764: not gauge side (this snapshot)
 snapshot (BC WFS, licensee fields not requested): 117945 licence points, 2490 dams; md5 over its 13 pages 9adbffe764
@@ -34,43 +34,43 @@ point-gauge pairs upstream on codes: 53770; in the gauge's own reach: 684, of wh
 ## Flags by zone (D: licensed consumptive depth L >= 10 % of obs, deciding; S: licensed storage >= 10 % of annual runoff volume, reported)
 Held-out (cv), then raw P - AET: MAE all, kept; median |%| all, kept; mean log(pred/obs) all, kept.
 zone     n    D    S kept |  MAE all  kept  med all  kept  log all  kept |  raw: MAE all  kept  med all  kept  log all  kept
-15      19    0    0   19 |   23.3%   23.3%   11.6%   11.6% -0.004 -0.004 |   64.4%   64.4%   62.1%   62.1%  0.442  0.442
-17       4    1    0    3 |   47.5%   41.8%   47.6%   39.4%  0.384  0.346 |   47.5%   41.8%   47.6%   39.4%  0.384  0.346
-23       8    0    0    8 |   30.7%   30.7%   20.4%   20.4%  0.131  0.131 |   29.0%   29.0%   12.6%   12.6%  0.154  0.154
-24       9    0    1    9 |   92.8%   92.8%   36.4%   36.4%  0.530  0.530 |   93.1%   93.1%   36.4%   36.4%  0.535  0.535
-dry     40    1    1   39 |   42.8%   42.3%   27.4%   26.5%  0.182  0.174 |   62.1%   62.0%   47.1%   39.4%  0.400  0.397
-01      12    0    0   12 |   32.4%   32.4%   21.6%   21.6%  0.018  0.018 |   25.5%   25.5%   22.4%   22.4% -0.160 -0.160
-02       5    0    0    5 |   25.4%   25.4%   27.6%   27.6% -0.187 -0.187 |   23.9%   23.9%   22.2%   22.2% -0.200 -0.200
-03      21    0    0   21 |   18.0%   18.0%   15.2%   15.2%  0.057  0.057 |   28.9%   28.9%   26.1%   26.1% -0.222 -0.222
-04       5    0    0    5 |   28.2%   28.2%   32.9%   32.9% -0.316 -0.316 |   29.4%   29.4%   35.8%   35.8% -0.333 -0.333
-05       7    0    0    7 |   14.6%   14.6%   13.3%   13.3% -0.124 -0.124 |   20.9%   20.9%   19.4%   19.4% -0.251 -0.251
-06       3    0    0    3 |   25.4%   25.4%   28.0%   28.0%  0.154  0.154 |   25.3%   25.3%   28.0%   28.0%  0.153  0.153
-07       9    0    0    9 |   23.3%   23.3%   17.7%   17.7%  0.068  0.068 |   19.9%   19.9%   17.7%   17.7%  0.046  0.046
-08      23    0    0   23 |   30.1%   30.1%   24.3%   24.3%  0.094  0.094 |   22.8%   22.8%   16.0%   16.0% -0.062 -0.062
-09       7    0    0    7 |   20.8%   20.8%   25.2%   25.2% -0.244 -0.244 |   21.4%   21.4%   26.0%   26.0% -0.253 -0.253
-10       9    0    0    9 |   18.7%   18.7%   12.5%   12.5% -0.105 -0.105 |   19.0%   19.0%   22.1%   22.1% -0.139 -0.139
+15      19    0    0   19 |   24.1%   24.1%   18.7%   18.7% -0.039 -0.039 |   64.4%   64.4%   62.1%   62.1%  0.442  0.442
+17       4    1    0    3 |   44.3%   37.6%   42.9%   30.1%  0.361  0.315 |   47.5%   41.8%   47.6%   39.4%  0.384  0.346
+23       8    0    0    8 |   32.6%   32.6%   21.2%   21.2%  0.136  0.136 |   29.0%   29.0%   12.6%   12.6%  0.154  0.154
+24       9    0    1    9 |   93.7%   93.7%   36.4%   36.4%  0.530  0.530 |   93.1%   93.1%   36.4%   36.4%  0.535  0.535
+dry     40    1    1   39 |   43.5%   42.9%   26.2%   25.9%  0.164  0.155 |   62.1%   62.0%   47.1%   39.4%  0.400  0.397
+01      12    0    0   12 |   31.8%   31.8%   15.8%   15.8%  0.027  0.027 |   25.5%   25.5%   22.4%   22.4% -0.160 -0.160
+02       5    0    0    5 |   25.7%   25.7%   29.2%   29.2% -0.181 -0.181 |   23.9%   23.9%   22.2%   22.2% -0.200 -0.200
+03      21    0    0   21 |   17.2%   17.2%   15.4%   15.4%  0.051  0.051 |   28.9%   28.9%   26.1%   26.1% -0.222 -0.222
+04       5    0    0    5 |   28.0%   28.0%   32.9%   32.9% -0.314 -0.314 |   29.4%   29.4%   35.8%   35.8% -0.333 -0.333
+05       7    0    0    7 |   14.5%   14.5%   12.8%   12.8% -0.117 -0.117 |   20.9%   20.9%   19.4%   19.4% -0.251 -0.251
+06       3    0    0    3 |   23.6%   23.6%   28.0%   28.0%  0.141  0.141 |   25.3%   25.3%   28.0%   28.0%  0.153  0.153
+07       9    0    0    9 |   27.4%   27.4%   17.7%   17.7%  0.089  0.089 |   19.9%   19.9%   17.7%   17.7%  0.046  0.046
+08      23    0    0   23 |   30.4%   30.4%   26.1%   26.1%  0.100  0.100 |   22.8%   22.8%   16.0%   16.0% -0.062 -0.062
+09       7    0    0    7 |   20.4%   20.4%   24.5%   24.5% -0.240 -0.240 |   21.4%   21.4%   26.0%   26.0% -0.253 -0.253
+10       9    0    0    9 |   18.8%   18.8%   13.9%   13.9% -0.095 -0.095 |   19.0%   19.0%   22.1%   22.1% -0.139 -0.139
 11       2    0    0    2 |   17.7%   17.7%   17.7%   17.7%  0.042  0.042 |   17.7%   17.7%   17.7%   17.7%  0.042  0.042
-12       3    0    0    3 |   30.5%   30.5%   29.0%   29.0% -0.365 -0.365 |   31.0%   31.0%   29.5%   29.5% -0.372 -0.372
-13      10    0    0   10 |   15.5%   15.5%   14.5%   14.5% -0.172 -0.172 |   17.7%   17.7%   18.5%   18.5% -0.198 -0.198
-14      22    0    0   22 |   27.3%   27.3%   18.7%   18.7%  0.044  0.044 |   22.2%   22.2%   22.5%   22.5% -0.164 -0.164
-16       6    0    0    6 |   17.8%   17.8%   16.3%   16.3% -0.082 -0.082 |   20.6%   20.6%   18.5%   18.5% -0.106 -0.106
-18      12    0    0   12 |   16.1%   16.1%   15.1%   15.1% -0.073 -0.073 |   16.7%   16.7%   15.1%   15.1% -0.169 -0.169
-19      11    0    0   11 |   19.2%   19.2%   20.5%   20.5% -0.141 -0.141 |   24.4%   24.4%   24.9%   24.9% -0.285 -0.285
-20      10    0    0   10 |   33.9%   33.9%   34.3%   34.3%  0.040  0.040 |   30.7%   30.7%   31.0%   31.0% -0.252 -0.252
-21      13    0    0   13 |   36.6%   36.6%   10.8%   10.8%  0.183  0.183 |   37.4%   37.4%   15.7%   15.7%  0.160  0.160
-22      15    0    0   15 |   20.9%   20.9%   14.1%   14.1%  0.026  0.026 |   23.3%   23.3%   18.4%   18.4% -0.115 -0.115
-25      16    0    0   16 |   49.7%   49.7%   47.0%   47.0%  0.107  0.107 |   31.6%   31.6%   23.0%   23.0% -0.158 -0.158
-26      13    0    0   13 |   21.3%   21.3%   15.8%   15.8%  0.029  0.029 |   19.7%   19.7%   20.2%   20.2% -0.199 -0.199
-27      12    0    0   12 |   16.4%   16.4%   13.0%   13.0% -0.043 -0.043 |   17.0%   17.0%   17.6%   17.6% -0.094 -0.094
-28      16    0    2   16 |   26.7%   26.7%   20.5%   20.5%  0.070  0.070 |   16.5%   16.5%   12.8%   12.8% -0.004 -0.004
-29      13    0    0   13 |   23.8%   23.8%   14.3%   14.3%  0.049  0.049 |   22.8%   22.8%   21.8%   21.8% -0.092 -0.092
-other  275    0    2  275 |   25.3%   25.3%   18.0%   18.0%  0.002  0.002 |   23.6%   23.6%   20.8%   20.8% -0.133 -0.133
-all    315    1    3  314 |   27.5%   27.4%   18.5%   18.3%  0.024  0.023 |   28.4%   28.3%   22.0%   21.9% -0.066 -0.067
+12       3    0    0    3 |   30.5%   30.5%   28.3%   28.3% -0.366 -0.366 |   31.0%   31.0%   29.5%   29.5% -0.372 -0.372
+13      10    0    0   10 |   14.9%   14.9%   14.0%   14.0% -0.164 -0.164 |   17.7%   17.7%   18.5%   18.5% -0.198 -0.198
+14      22    0    0   22 |   26.4%   26.4%   17.9%   17.9%  0.034  0.034 |   22.2%   22.2%   22.5%   22.5% -0.164 -0.164
+16       6    0    0    6 |   17.7%   17.7%   18.8%   18.8% -0.092 -0.092 |   20.6%   20.6%   18.5%   18.5% -0.106 -0.106
+18      12    0    0   12 |   15.3%   15.3%   12.9%   12.9% -0.053 -0.053 |   16.7%   16.7%   15.1%   15.1% -0.169 -0.169
+19      11    0    0   11 |   17.7%   17.7%   19.7%   19.7% -0.149 -0.149 |   24.4%   24.4%   24.9%   24.9% -0.285 -0.285
+20      10    0    0   10 |   30.4%   30.4%   31.0%   31.0%  0.017  0.017 |   30.7%   30.7%   31.0%   31.0% -0.252 -0.252
+21      13    0    0   13 |   42.0%   42.0%   12.1%   12.1%  0.240  0.240 |   37.4%   37.4%   15.7%   15.7%  0.160  0.160
+22      15    0    0   15 |   19.2%   19.2%   15.7%   15.7% -0.024 -0.024 |   23.3%   23.3%   18.4%   18.4% -0.115 -0.115
+25      16    0    0   16 |   49.8%   49.8%   43.2%   43.2%  0.102  0.102 |   31.6%   31.6%   23.0%   23.0% -0.158 -0.158
+26      13    0    0   13 |   21.6%   21.6%   16.5%   16.5%  0.023  0.023 |   19.7%   19.7%   20.2%   20.2% -0.199 -0.199
+27      12    0    0   12 |   16.1%   16.1%   12.6%   12.6% -0.037 -0.037 |   17.0%   17.0%   17.6%   17.6% -0.094 -0.094
+28      16    0    2   16 |   26.4%   26.4%   19.8%   19.8%  0.048  0.048 |   16.5%   16.5%   12.8%   12.8% -0.004 -0.004
+29      13    0    0   13 |   22.6%   22.6%   16.5%   16.5%  0.059  0.059 |   22.8%   22.8%   21.8%   21.8% -0.092 -0.092
+other  275    0    2  275 |   25.1%   25.1%   17.3%   17.3%  0.001  0.001 |   23.6%   23.6%   20.8%   20.8% -0.133 -0.133
+all    315    1    3  314 |   27.5%   27.3%   18.0%   18.0%  0.022  0.020 |   28.4%   28.3%   22.0%   21.9% -0.066 -0.067
 
 ## Decision (dry zones 15/17/23/24)
 registered: dry D-flagged 1, zone 24 D-flagged 0 of 9, kept 9
-  step 1 drop: dry MAE 42.8%, fall 0.6 points (p 0.500, min attainable 0.500); zone 24 MAE 92.8%, fall 0.0 (p 1.000, min 1.000): no
-  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.167), zone 24 fall 0.3 (p 0.441); at f 1: dry 1.2, zone 24 0.5: cannot
+  step 1 drop: dry MAE 43.5%, fall 0.5 points (p 0.500, min attainable 0.500); zone 24 MAE 93.7%, fall 0.0 (p 1.000, min 1.000): no
+  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.096), zone 24 fall 0.3 (p 0.407); at f 1: dry 1.4, zone 24 0.6: cannot
   verdict: not gauge side
 stability: every leave-one-out run gives the same verdict
   unflag 08LF081: not gauge side
@@ -86,43 +86,43 @@ stability: every leave-one-out run gives the same verdict
 VERDICT: not gauge side
 
 ## Reported, not deciding
-as-registered zone-only random removal: p95 of the dry fall 0.6; share of draws >= observed 0.242
+as-registered zone-only random removal: p95 of the dry fall 0.5; share of draws >= observed 0.242
 D threshold 0.05: dry D-flagged 3, zone 24 D-flagged 0 of 9, kept 9
-  step 1 drop: dry MAE 42.8%, fall -1.2 points (p 0.485, min attainable 0.011); zone 24 MAE 92.8%, fall 0.0 (p 1.000, min 1.000): no
-  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.167), zone 24 fall 0.3 (p 0.441); at f 1: dry 1.2, zone 24 0.5: cannot
+  step 1 drop: dry MAE 43.5%, fall -0.1 points (p 0.145, min attainable 0.011); zone 24 MAE 93.7%, fall 0.0 (p 1.000, min 1.000): no
+  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.096), zone 24 fall 0.3 (p 0.407); at f 1: dry 1.4, zone 24 0.6: cannot
   verdict: not gauge side
 D threshold 0.20: dry D-flagged 1, zone 24 D-flagged 0 of 9, kept 9
-  step 1 drop: dry MAE 42.8%, fall 0.6 points (p 0.500, min attainable 0.500); zone 24 MAE 92.8%, fall 0.0 (p 1.000, min 1.000): no
-  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.167), zone 24 fall 0.3 (p 0.441); at f 1: dry 1.2, zone 24 0.5: cannot
+  step 1 drop: dry MAE 43.5%, fall 0.5 points (p 0.500, min attainable 0.500); zone 24 MAE 93.7%, fall 0.0 (p 1.000, min 1.000): no
+  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.096), zone 24 fall 0.3 (p 0.407); at f 1: dry 1.4, zone 24 0.6: cannot
   verdict: not gauge side
 D or S: dry D-flagged 2, zone 24 D-flagged 1 of 9, kept 8
-  step 1 drop: dry MAE 42.8%, fall 9.7 points (p 0.095, min attainable 0.100); zone 24 MAE 92.8%, fall 37.3 (p 0.195, min 0.200): inconclusive
-  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.167), zone 24 fall 0.3 (p 0.441); at f 1: dry 1.2, zone 24 0.5: cannot
+  step 1 drop: dry MAE 43.5%, fall 9.7 points (p 0.095, min attainable 0.100); zone 24 MAE 93.7%, fall 37.2 (p 0.195, min 0.200): inconclusive
+  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.096), zone 24 fall 0.3 (p 0.407); at f 1: dry 1.4, zone 24 0.6: cannot
   verdict: not gauge side
 core consumptive: dry D-flagged 1, zone 24 D-flagged 0 of 9, kept 9
-  step 1 drop: dry MAE 42.8%, fall 0.6 points (p 0.500, min attainable 0.500); zone 24 MAE 92.8%, fall 0.0 (p 1.000, min 1.000): no
-  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.138), zone 24 fall 0.2 (p 0.407); at f 1: dry 1.2, zone 24 0.5: cannot
+  step 1 drop: dry MAE 43.5%, fall 0.5 points (p 0.500, min attainable 0.500); zone 24 MAE 93.7%, fall 0.0 (p 1.000, min 1.000): no
+  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.076), zone 24 fall 0.3 (p 0.367); at f 1: dry 1.4, zone 24 0.5: cannot
   verdict: not gauge side
 without m3/sec: dry D-flagged 1, zone 24 D-flagged 0 of 9, kept 9
-  step 1 drop: dry MAE 42.8%, fall 0.6 points (p 0.500, min attainable 0.500); zone 24 MAE 92.8%, fall 0.0 (p 1.000, min 1.000): no
-  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.167), zone 24 fall 0.3 (p 0.441); at f 1: dry 1.2, zone 24 0.5: cannot
+  step 1 drop: dry MAE 43.5%, fall 0.5 points (p 0.500, min attainable 0.500); zone 24 MAE 93.7%, fall 0.0 (p 1.000, min 1.000): no
+  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.096), zone 24 fall 0.3 (p 0.407); at f 1: dry 1.4, zone 24 0.6: cannot
   verdict: not gauge side
 Current licences only: dry D-flagged 1, zone 24 D-flagged 0 of 9, kept 9
-  step 1 drop: dry MAE 42.8%, fall 0.6 points (p 0.500, min attainable 0.500); zone 24 MAE 92.8%, fall 0.0 (p 1.000, min 1.000): no
-  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.130), zone 24 fall 0.2 (p 0.295); at f 1: dry 1.2, zone 24 0.4: cannot
+  step 1 drop: dry MAE 43.5%, fall 0.5 points (p 0.500, min attainable 0.500); zone 24 MAE 93.7%, fall 0.0 (p 1.000, min 1.000): no
+  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.066), zone 24 fall 0.2 (p 0.278); at f 1: dry 1.3, zone 24 0.4: cannot
   verdict: not gauge side
 no replacement removal: dry D-flagged 1, zone 24 D-flagged 0 of 9, kept 9
-  step 1 drop: dry MAE 42.8%, fall 0.6 points (p 0.500, min attainable 0.500); zone 24 MAE 92.8%, fall 0.0 (p 1.000, min 1.000): no
-  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.168), zone 24 fall 0.3 (p 0.441); at f 1: dry 1.2, zone 24 0.5: cannot
+  step 1 drop: dry MAE 43.5%, fall 0.5 points (p 0.500, min attainable 0.500); zone 24 MAE 93.7%, fall 0.0 (p 1.000, min 1.000): no
+  step 2 naturalized (f 0.5): dry fall 0.7 (p 0.097), zone 24 fall 0.3 (p 0.407); at f 1: dry 1.4, zone 24 0.6: cannot
   verdict: not gauge side
 zone 15 on raw error: dry D-flagged 1, zone 24 D-flagged 0 of 9, kept 9
-  step 1 drop: dry MAE 62.3%, fall 0.1 points (p 0.500, min attainable 0.500); zone 24 MAE 92.8%, fall 0.0 (p 1.000, min 1.000): no
-  step 2 naturalized (f 0.5): dry fall 1.1 (p 0.079), zone 24 fall 0.3 (p 0.441); at f 1: dry 2.1, zone 24 0.5: cannot
+  step 1 drop: dry MAE 62.6%, fall 0.1 points (p 0.500, min attainable 0.500); zone 24 MAE 93.7%, fall 0.0 (p 1.000, min 1.000): no
+  step 2 naturalized (f 0.5): dry fall 1.1 (p 0.078), zone 24 fall 0.3 (p 0.407); at f 1: dry 2.1, zone 24 0.6: cannot
   verdict: not gauge side
 capacity (flagged zone-24 gauges with cv > obs):
   (no flagged zone-24 gauge with cv > obs)
 S only (regulated pattern; annual volume not depleted by the licence data): 08NM173
-Spearman over 40 dry gauges: L (mm) against cv - obs (mm) -0.130; as registered, L/obs against log(cv/obs) -0.031 (shares 1/obs on both sides, so not used)
+Spearman over 40 dry gauges: L (mm) against cv - obs (mm) -0.149; as registered, L/obs against log(cv/obs) -0.032 (shares 1/obs on both sides, so not used)
 semi-blind replication, non-dry zones: 0 D-flagged of 275; median log(cv/obs) flagged minus obs-matched unflagged -
 dams upstream of dry gauges, by function and regulation class:
   08FC003  Conversion (Regulated) 5; Main (Regulated) 4
@@ -149,40 +149,40 @@ limits: imports from another basin, off-stream storage, unlicensed use and reser
 ## Dry-zone gauges (mm/yr over the FWA upstream area; L consumptive, S storage / annual runoff volume, L_gw groundwater)
 marks: P placement-sensitive, X split-sensitive, W window-sensitive
 station  zone nesting       km2   obs    cv   raw      L L/obs     S cons stor dams   L_gw flag mark top consumptive purposes name
-08FC003  15   headwater    3742   130   126   201    1.4  0.01  0.00   87    8    9    0.0 -    -    03B 99%, 02I12 1%      DEAN RIVER BELOW TANSWANKET 
-08GD008  15   headwater     496   110   119   179   10.0  0.09  0.02  112   17   16    0.0 -    -    03B 99%, 01A 0%        HOMATHKO RIVER AT INLET TO T
-08JA014  15   headwater     145   185   119   169    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      VAN TINE CREEK NEAR THE MOUT
-08KE016  15   headwater    1563    97    65   107    1.4  0.01  0.00   57    3    3    0.0 -    -    00A 61%, 03B 37%       BAKER CREEK AT QUESNEL
-08KF001  15   headwater    3163    44    85    83    0.5  0.01  0.02   26    9    5    0.0 -    -    03B 99%, 02I08 0%      NAZKO RIVER ABOVE MICHELLE C
-08KG001  15   nested      12391    84    87   112    0.3  0.00  0.00  155   10    5    0.0 -    -    03B 95%, 02I08 3%      WEST ROAD RIVER NEAR CINEMA
-08KG003  15   headwater    1017    64    91   108    0.0  0.00  0.00    1    0    0    0.0 -    -    02I08 (none in force)  BAEZAEKO RIVER AT LOT 10262
-08LA027  15   headwater     386    91    86   147    3.8  0.04  0.02  131   11    3    0.1 -    -    03B 62%, 04A 33%       BRIDGE CREEK BELOW DEKA CREE
-08LB012  15   headwater      71    78    72   144    2.2  0.03  0.00   23    1    1    0.0 -    -    03B 87%, 02I31 6%      PAUL CREEK AT THE OUTLET OF 
-08LB024  15   headwater     138   181   103   168    0.0  0.00  0.00    1    0    0    0.0 -    -    02I39 100%             FISHTRAP CREEK NEAR MCLURE
-08LE075  15   headwater     141   174   160   353    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      SALMON RIVER ABOVE SALMON LA
+08FC003  15   headwater    3742   130   124   201    1.4  0.01  0.00   87    8    9    0.0 -    -    03B 99%, 02I12 1%      DEAN RIVER BELOW TANSWANKET 
+08GD008  15   headwater     496   110   133   179   10.0  0.09  0.02  112   17   16    0.0 -    -    03B 99%, 01A 0%        HOMATHKO RIVER AT INLET TO T
+08JA014  15   headwater     145   185   123   169    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      VAN TINE CREEK NEAR THE MOUT
+08KE016  15   headwater    1563    97    50   107    1.4  0.01  0.00   57    3    3    0.0 -    -    00A 61%, 03B 37%       BAKER CREEK AT QUESNEL
+08KF001  15   headwater    3163    44    65    83    0.5  0.01  0.02   26    9    5    0.0 -    -    03B 99%, 02I08 0%      NAZKO RIVER ABOVE MICHELLE C
+08KG001  15   nested      12391    84    68   112    0.3  0.00  0.00  155   10    5    0.0 -    -    03B 95%, 02I08 3%      WEST ROAD RIVER NEAR CINEMA
+08KG003  15   headwater    1017    64    71   108    0.0  0.00  0.00    1    0    0    0.0 -    -    02I08 (none in force)  BAEZAEKO RIVER AT LOT 10262
+08LA027  15   headwater     386    91    81   147    3.8  0.04  0.02  131   11    3    0.1 -    -    03B 62%, 04A 33%       BRIDGE CREEK BELOW DEKA CREE
+08LB012  15   headwater      71    78    62   144    2.2  0.03  0.00   23    1    1    0.0 -    -    03B 87%, 02I31 6%      PAUL CREEK AT THE OUTLET OF 
+08LB024  15   headwater     138   181   106   168    0.0  0.00  0.00    1    0    0    0.0 -    -    02I39 100%             FISHTRAP CREEK NEAR MCLURE
+08LE075  15   headwater     141   174   157   353    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      SALMON RIVER ABOVE SALMON LA
 08MA001  15   nested       6727   412   403   421    0.4  0.00  0.00   51    1    0    0.0 -    -    03B 98%, 02I31 1%      CHILKO RIVER NEAR REDSTONE
-08MA006  15   headwater      98   254   167   318    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      LINGFIELD CREEK NEAR THE MOU
-08MB005  15   nested      19276   169   212   232    2.3  0.01  0.01  499   83   61    0.0 -    -    03B 99%, 01A 1%        CHILCOTIN RIVER BELOW BIG CR
-08MB006  15   nested       1019   187   309   559    0.1  0.00  0.00    1    0    0    0.0 -    -    03B 100%               BIG CREEK ABOVE GROUNDHOG CR
-08MB007  15   headwater     195   452   461   804    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      BIG CREEK BELOW GRAVEYARD CR
-08MC045  15   headwater      94    66    74   118    5.3  0.08  0.02   22    8    1    0.0 -    -    03B 98%, 02I31 1%      SHERIDAN CREEK ABOVE MCLEESE
-08ME025  15   headwater     579   236   264   492    0.0  0.00  0.00    3    0    0    0.0 -    -    01A 100%, WSA10 0%     YALAKOM RIVER ABOVE ORE CREE
-08NM174  15   headwater     108   181   167   382    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      WHITEMAN CREEK ABOVE BOULEAU
+08MA006  15   headwater      98   254   188   318    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      LINGFIELD CREEK NEAR THE MOU
+08MB005  15   nested      19276   169   200   232    2.3  0.01  0.01  499   83   61    0.0 -    -    03B 99%, 01A 1%        CHILCOTIN RIVER BELOW BIG CR
+08MB006  15   nested       1019   187   330   559    0.1  0.00  0.00    1    0    0    0.0 -    -    03B 100%               BIG CREEK ABOVE GROUNDHOG CR
+08MB007  15   headwater     195   452   498   804    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      BIG CREEK BELOW GRAVEYARD CR
+08MC045  15   headwater      94    66    94   118    5.3  0.08  0.02   22    8    1    0.0 -    -    03B 98%, 02I31 1%      SHERIDAN CREEK ABOVE MCLEESE
+08ME025  15   headwater     579   236   256   492    0.0  0.00  0.00    3    0    0    0.0 -    -    01A 100%, WSA10 0%     YALAKOM RIVER ABOVE ORE CREE
+08NM174  15   headwater     108   181   169   382    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      WHITEMAN CREEK ABOVE BOULEAU
 08LF081  17   headwater      33    20    33    33    4.8  0.24  0.00    8    0    0    0.0 D    -    03B 97%, 01A01 3%      AMBUSTEN CREEK NEAR THE MOUT
-08LF084  17   headwater      31    88   123   123    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      ANDERSON CREEK ABOVE DIVERSI
+08LF084  17   headwater      31    88   112   123    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      ANDERSON CREEK ABOVE DIVERSI
 08LG056  17   headwater      76    55    72    72    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      GUICHON CREEK ABOVE TUNKWA L
 08LG066  17   headwater      30    62    97    97    0.0  0.00  0.00    1    0    0    0.0 -    -    02D 100%               CHATAWAY CREEK NEAR THE MOUT
-08NE077  23   headwater     199   602   611   592    0.0  0.00  0.00    4    0    0    0.0 -    -    01A, 05D (none in force) BARNES CREEK NEAR NEEDLES
-08NE110  23   headwater     291   406   534   535    0.0  0.00  0.00    2    0    0    0.0 -    -    01A 100%, WSA07 0%     INONOAKLIN CREEK ABOVE VALLE
-08NM142  23   headwater      63   130   250   248    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      COLDSTREAM CREEK ABOVE MUNIC
-08NN002  23   nested       2061   464   333   406    2.0  0.00  0.00  115    3    0    0.7 -    -    03B 67%, 00A 16%       GRANBY RIVER AT GRAND FORKS
+08NE077  23   headwater     199   602   633   592    0.0  0.00  0.00    4    0    0    0.0 -    -    01A, 05D (none in force) BARNES CREEK NEAR NEEDLES
+08NE110  23   headwater     291   406   537   535    0.0  0.00  0.00    2    0    0    0.0 -    -    01A 100%, WSA07 0%     INONOAKLIN CREEK ABOVE VALLE
+08NM142  23   headwater      63   130   268   248    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      COLDSTREAM CREEK ABOVE MUNIC
+08NN002  23   nested       2061   464   326   406    2.0  0.00  0.00  115    3    0    0.7 -    -    03B 67%, 00A 16%       GRANBY RIVER AT GRAND FORKS
 08NN015  23   headwater     230   474   461   461    0.6  0.00  0.00    5    1    1    0.0 -    -    00B 97%, 02D 3%        WEST KETTLE RIVER NEAR MCCUL
 08NN019  23   headwater     148   304   266   266    2.0  0.01  0.01    5    2    1    0.0 -    -    00A 99%, 02I30 0%      TRAPPING CREEK NEAR THE MOUT
-08NN022  23   nested       1185   262   281   289    5.2  0.02  0.02   52   23    8    0.0 -    -    03A 88%, 00A 11%       WEST KETTLE RIVER BELOW CARM
+08NN022  23   nested       1185   262   270   289    5.2  0.02  0.02   52   23    8    0.0 -    -    03A 88%, 00A 11%       WEST KETTLE RIVER BELOW CARM
 08NN028  23   headwater      31   186   316   316    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      LOST HORSE CREEK NEAR CHRIST
 08LG016  24   headwater      85   263   359   359    0.3  0.00  0.02    1    3    1    0.0 -    -    03B 100%               PENNASK CREEK NEAR QUILCHENA
-08LG064  24   headwater      90   166   294   338    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      BEAK CREEK AT THE MOUTH
-08NL036  24   headwater     186   169   414   374    1.7  0.01  0.00   20    2    1    0.0 -    -    03B 95%, 02I31 3%      WHIPSAW CREEK BELOW LAMONT C
+08LG064  24   headwater      90   166   264   338    0.0  0.00  0.00    0    0    0    0.0 -    -    -                      BEAK CREEK AT THE MOUTH
+08NL036  24   headwater     186   169   458   374    1.7  0.01  0.00   20    2    1    0.0 -    -    03B 95%, 02I31 3%      WHIPSAW CREEK BELOW LAMONT C
 08NL050  24   headwater     395   186   235   235    2.1  0.01  0.06   49   15    1    8.5 -    -    03B 55%, 00A 23%       HEDLEY CREEK NEAR THE MOUTH
 08NM134  24   headwater      36   128   275   275    0.1  0.00  0.03    1    2    1    0.0 -    -    02G 100%               CAMP CREEK AT MOUTH NEAR THI
 08NM171  24   headwater     118   239   293   293    0.0  0.00  0.00    9    0    0    0.0 -    -    WSA07 (none in force)  VASEUX CREEK ABOVE SOLCO CRE
