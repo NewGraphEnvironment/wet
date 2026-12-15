@@ -37,6 +37,11 @@ Order: `planning/backlog.md`, move 37: one phase per batch, one pull request. Ba
 - Frame `df0de9be8a` (`data/logs/294/traits_pass2.log`): kept 889 station-years at 209 stations, as `edfbc29809`. The truth gains 10DA001's 6 years and the one stuck year is unchanged (08LG048 2025); 10DA001 is dropped, 54 % of its basin inside BC. The water balance's snapped stations shared go from 146 to 147 (10DA001, on the same segment).
 - `scripts/temp_baseline_frame_compare.R edfbc29809` (`data/logs/294/frame_compare.log`): PASS. The same 209 stations and 889 truth years; every `stations` column identical, `nesting`, `leak_up`, `leak_down` and `n_years` included; `related` identical; `a1`, `a2`, `a3` and `n_obs` identical at every station, `rmse_open` identical at 148 and within 4.4e-16 at the rest, `rho` within 3.1e-9 and `sigma` within 1.5e-8 (relative 3.9e-8). So the key moved through the dropped table (10DA001) and the departure's last bits, not the stations the candidates are scored on.
 
+## The Skeena comparison (2026-12-15)
+
+- `scripts/temp_fill_parity.R` on the pinned caches, the fill screening by default (`data/logs/294/parity.log`): 16 of 17 sites' C inside their 95 % interval (October 17 of 17); correlation of site means 0.996 (0.997); mean |C − D| 28 (23); mean steps A→B 11.5 (10), B→C −0.6 (−0.3), C→D −13 (−6.4). By year 2015 moves from −76.6 to −19.1 against theirs and 2016 from 10.3 to 17.8; the other years within 4.
+- The one site out is 08EE012 (Simpson Creek at the mouth): C 1,473 against their 1,365 (interval 1,310–1,418), +108 (October +3). Attributed with the same fill run both ways (`data/logs/294/parity_attr.R`, `parity_ee012.R`): screened against unscreened, 08EE012 2015 is 2,019 against 1,254, 2016 1,589 against 1,460, 2020 1,402 against 1,458; elsewhere 08EC013 2021 +80 and nothing else over 5. The screen drops 08EE012's reading on 2020-08-24 (z 24.8); the refit's `rho` lands on the cap, 0.999 (0.936 unscreened), and the record begins 2016-05-13, so all of 2015 is filled from the departure carried back across the year (March 2015 fills at 5.5 °C, against 0.9 unscreened). `a1`–`a3` barely move. Filed as #336; nothing in this move changes the fill.
+
 ## Errors Encountered
 
 | Error | Resolution |
