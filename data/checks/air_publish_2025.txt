@@ -357,4 +357,4 @@ cell_daily values against the cube read with terra, every year and variable: com
 tree parts md5 5d56e3b1b68c172b8528c44e2063d323
 
 ## The live build
-could not read https://fresh-bc.s3.us-west-2.amazonaws.com/air_temperature/fwa/v1/manifest.json
+parts identical to the published build cb9767d6: 322 of 322 here, 322 published (https://fresh-bc.s3.us-west-2.amazonaws.com/air_temperature/fwa/v1/manifest.json); live parts md5 5d56e3b1b68c172b8528c44e2063d323
