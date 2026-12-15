@@ -74,22 +74,22 @@ decides which form the reach model (#214) starts from.
       - The reach model starts from a flow form only when both verdicts hold.
       - Printed beside them, deciding nothing: daily RMSE, the gauge-normal input, and
         breakdowns by regulation, lake outlet, glacier cover and sub-drainage.
-- [ ] Write the rule into the header of `scripts/temp_flow.R`, and note the registering
+- [x] Write the rule into the header of `scripts/temp_flow.R`, and note the registering
       commit there.
 - [x] Add `tests/testthat/test-temp_flow_rule.R`, which tests each verdict, the boundary at 10,
       and a seasonal control that wins.
 - [ ] `/code-check`; commit: the registration commit.
 
 ## Phase 2: Flow inputs per station
-- [ ] Write `scripts/temp_flow_lib.R` (`tf_*`). For every frame station and its calendar
+- [x] Write `scripts/temp_flow_lib.R` (`tf_*`). For every frame station and its calendar
       (`wet:::wet_fill_prepare()`'s, as the baseline runs), build the three series:
       - measured, through `wet_station_daily()`;
       - the gauge's day-of-year normal: its 1981–2010 mean where it has at least 20 complete
         years, else its record's;
       - `segment_daily` at the frame's `linear_feature_id`, through `wet_segment_daily()`,
         29 February folded as `doy` does.
-- [ ] Cache the series under `<WET_DATA_ROOT>/temp_flow/`, keyed on the frame, release and code.
-- [ ] Report coverage: stations and truth years with flow, normal-filled days, segments with no
+- [x] Cache the series under `<WET_DATA_ROOT>/temp_flow/`, keyed on the frame, release and code.
+- [x] Report coverage: stations and truth years with flow, normal-filled days, segments with no
       routed or balance value.
 
 ## Phase 3: The flow forms, and recovery on simulated stations

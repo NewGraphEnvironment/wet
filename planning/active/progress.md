@@ -59,3 +59,19 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-15
+- Read the forms from the PDF; registered the rule (`scripts/temp_flow_rule.R`, header of
+  `scripts/temp_flow.R`) and its tests (46 pass; `>` for `>=` and ignoring a2s_5 each fail).
+- Plan review landed (`review-plan.md`); B1 went to the owner, who chose the held-out rebuild.
+- Commits: b71536b0 (registration).
+
+## Phase 2, 2026-12-15
+- `scripts/temp_flow_lib.R` and `scripts/temp_flow_inputs.R`: measured flow, gauge normal and the
+  published segment days on every station's calendar, cached as `inputs_ac6da9eb72.rds`; report
+  `data/checks/temp_flow_inputs_20260717.txt`, byte-identical on a rerun from cache.
+- 197 of 209 stations have measured flow; pick is routed PCIC at 205 segments, the balance at 4
+  (3 at calibration gauges, rebuilt held out); 842 truth years at 193 stations pass the flow rule.
+- The live fit's held-out files copied from the machine that holds that fit into the main checkout's
+  `data/temp_flow/fit_042b51cc4a_20260717/`; fits.rds equals the manifest's md5.
+- Logs: main checkout `data/logs/325/inputs_run*`.

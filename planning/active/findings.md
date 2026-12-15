@@ -64,6 +64,15 @@ So the forms without flow are 3 and 5; with flow, 4, 7 and 8.
 the 209 frame stations are calibration gauges) went to the owner, who chose the held-out rebuild
 for the verdict's `segment_pick`. The rest folded in as mechanism.
 
+## Flow inputs (2026-12-15, `data/checks/temp_flow_inputs_20260717.txt`)
+
+- Pick at the 209 station segments is routed PCIC at 205 and the balance at 4, so the plan
+  review's B1 (the balance at a calibration gauge is the gauge's own shape) reaches 3 stations'
+  modelled flow; the published balance at the 113 calibration gauges is within a median 0.0023
+  (largest daily difference, θ scale) of the gauge's own observed shares on its own weights.
+- 12 frame stations have no daily flow in HYDAT 20260717 or provisional.
+- Gauge normals: 137 on 1981–2010, 58 on complete years, 2 on every measured day.
+
 ## Errors Encountered
 
 | Error | Resolution |
