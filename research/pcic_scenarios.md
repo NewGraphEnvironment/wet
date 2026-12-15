@@ -1,6 +1,6 @@
 # What wet's scenarios can be built on, and which product covers which watershed group
 
-**Verified:** 2026-11-25 · **Issues:** #169 (backlog move 7), #4 (scenario period means), #5 (coverage); from #168 (`pcic_channel_scale.md`) · **Produced by:** `scripts/scenario_basis.R` → `data/checks/scenario_basis_20260717.txt` (rules registered at 4fd260e); `scripts/pcic_coverage.R` → `data/checks/pcic_coverage_20260717.txt`; `scripts/pcic_coverage_map.R` → `pcic_coverage.png`. HYDAT 2026-07-17, fwapg 5d50cc1's `pcic` schema, the live published build a0318b7. Run logs: `data/logs/169/` (main checkout). **Status:** coverage measured; the two checks scenarios rest on are registered and coded, and their runs wait on PCIC.
+**Verified:** 2026-12-15 (the coverage report rerun on the blended build, #291); 2026-11-25 · **Issues:** #169 (backlog move 7), #4 (scenario period means), #5 (coverage); from #168 (`pcic_channel_scale.md`) · **Produced by:** `scripts/scenario_basis.R` → `data/checks/scenario_basis_20260717.txt` (rules registered at 4fd260e); `scripts/pcic_coverage.R` → `data/checks/pcic_coverage_20260717.txt`; `scripts/pcic_coverage_map.R` → `pcic_coverage.png`. HYDAT 2026-07-17, fwapg 5d50cc1's `pcic` schema; the coverage report the live published build a1f0a66c (rerun by #291: classes, shares and counts unchanged from build a0318b7, each group's balance error moving); the scenario-basis report names the gauge bundle made before blending, from which it reads only observed flow and area, which did not move. Run logs: `data/logs/169/` (main checkout). **Status:** coverage measured; the two checks scenarios rest on are registered and coded, and their runs wait on PCIC.
 
 ## Where things stand
 
@@ -35,7 +35,7 @@ PCIC's robots.txt disallows both paths (`pcic_hydrology.md`, "Access and robots.
 
 The CMIP6 count per group is by domain, from the pilot's listings at its scored gauges' outlets (9 GCMs, 8 on the coast, where TaiESM1 has no series); rule 4 would make it per outlet.
 
-**Not in the table, because no report scores them yet:** GEOGLOWS v2 (#244) and the BC Water Tool's modelled estimates (not released; #245). Already scored elsewhere: routed PCIC (`pcic_routed_compare`, `gauge_monthly_compare`), the balance (held out, and `gauge_monthly_compare`), PCIC's gridded PNWNAmet run through fwapg (`water_balance_method.md` §0), WALLY (`wally_compare`, by zone), TerraClimate runoff and the BC 1961–1990 runoff isolines (`runoff_products_compare`, `runoff_products.md`). The coverage report's two lines saying no report scores TerraClimate runoff or the isolines predate that report and are left as they ran; `scripts/pcic_coverage.R` still prints them, and is left unchanged so its tracked report stays current.
+**Not in the table, because no report scores them yet:** GEOGLOWS v2 (#244) and the BC Water Tool's modelled estimates (not released; #245). Already scored elsewhere: routed PCIC (`pcic_routed_compare`, `gauge_monthly_compare`), the balance (held out, and `gauge_monthly_compare`), PCIC's gridded PNWNAmet run through fwapg (`water_balance_method.md` §0), WALLY (`wally_compare`, by zone), TerraClimate runoff and the BC 1961–1990 runoff isolines (`runoff_products_compare`, `runoff_products.md`). The coverage report names that report for both (rerun by #291).
 
 ## Rule 4: what each CMIP6 run lacks
 
