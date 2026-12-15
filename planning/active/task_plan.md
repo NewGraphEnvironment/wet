@@ -132,7 +132,7 @@ decides which form the reach model (#214) starts from.
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`, with `test-temp_flow_rule.R`).
+- [x] Tests pass (`devtools::test()`, with `test-temp_flow_rule.R`): 5,243 passed, 0 failed, 0 errors, 5 skipped (2026-12-15).
 - [ ] `/code-check` clean.
 - [ ] PWF checkboxes match landed work.
 - [ ] `/planning-archive` on completion.

@@ -29,9 +29,11 @@
 # Writes data/checks/temp_flow_recover.txt (removed when this starts; PASS or FAIL written at the
 # end) and <root>/temp_flow/recover_<key>.rds.
 
+lib_md5 <- tools::md5sum("scripts/temp_flow_lib.R")
+source("scripts/temp_flow_lib.R")
+code_pre <- tf_code_begin(lib_md5)
 devtools::load_all(quiet = TRUE)
 source("scripts/temp_baseline_lib.R")
-source("scripts/temp_flow_lib.R")
 source("scripts/temp_flow_forms.R")
 source("scripts/temp_flow_rule.R")
 tb_take("scripts/temp_fill_validate.R", "gsdd_year", globalenv())
@@ -41,13 +43,13 @@ stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 root <- tf_root()
 f_report <- file.path("data", "checks", "temp_flow_recover.txt")
 if (file.exists(f_report)) file.remove(f_report)
-code <- tf_code_md5()
+code <- tf_code_loaded(code_pre)
 
 tf_recover_n <- 30L
 tf_recover_seed <- 325L
 tf_recover_tol <- 0.25   # degC, check 1
-inp <- tf_inputs_read(root)
 fr <- tb_frame_read(file.path(root, "temp_baseline"))
+inp <- tf_inputs_read(fr$key, root)
 read_years <- tf_read_years(inp, fr$truth)
 cand <- sort(unique(read_years$station_number))
 set.seed(tf_recover_seed)

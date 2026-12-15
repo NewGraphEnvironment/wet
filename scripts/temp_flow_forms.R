@@ -104,7 +104,7 @@ tf_fit_all <- function(y, a, date, thetas) {
     r4 <- tf_nm("a2s_4", list(p3), y, a, th, date)
     r7 <- tf_nm("a2s_7", c(list(p5), starts5), y, a, th, date)
     p4 <- unname(r4$par)
-    r8 <- tf_nm("a2s_8", list(unname(r7$par), p4, seas(p4, 1), seas(p4, -1), p5), y, a, th, date)
+    r8 <- tf_nm("a2s_8", c(list(unname(r7$par), p4, seas(p4, 1), seas(p4, -1), p5), starts5), y, a, th, date)
     list(a2s_4 = r4, a2s_7 = r7, a2s_8 = r8)
   })
   list(a2s_3 = r3, a2s_5 = r5, flow = flow)

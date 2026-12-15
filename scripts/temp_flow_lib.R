@@ -176,9 +176,10 @@ tf_theta <- function(q) {
 # The code an inputs cache depends on: scripts/temp_flow_inputs.R keys its cache on these and
 # records their md5s, and tf_inputs_read() refuses a cache made under other code.
 tf_inputs_code <- c("scripts/temp_flow_lib.R", "scripts/temp_flow_inputs.R", "R/wet_station_daily.R",
-                    "R/wet_segment_daily.R", "R/wet_segment_monthly.R", "R/wet_temp_fill.R")
+                    "R/wet_segment_daily.R", "R/wet_segment_monthly.R", "R/wet_temp_fill.R", "R/wet_doy_month.R",
+                    "R/wet_hydat.R", "R/wet_station_select.R", "R/wet_catalog.R")
 tf_inputs_report <- file.path("data", "checks", sprintf("temp_flow_inputs_%s.txt", tf_release))
-tf_inputs_read <- function(root = tf_root()) {
+tf_inputs_read <- function(frame, root = tf_root()) {
   if (!file.exists(tf_inputs_report)) stop(tf_inputs_report, " is missing: run scripts/temp_flow_inputs.R", call. = FALSE)
   key <- sub("^inputs: ", "", grep("^inputs: ", readLines(tf_inputs_report), value = TRUE))
   if (length(key) != 1L || !grepl("^[0-9a-f]{10}$", key)) stop(tf_inputs_report, " names no inputs", call. = FALSE)
@@ -186,6 +187,10 @@ tf_inputs_read <- function(root = tf_root()) {
   if (!file.exists(f)) stop("the inputs the report names are not here: ", f, call. = FALSE)
   inp <- readRDS(f)
   if (!identical(inp$key, key)) stop(f, " holds inputs ", inp$key, call. = FALSE)
+  if (!identical(inp$frame, frame)) {
+    stop("the inputs were built on frame ", inp$frame, ", not ", frame, ": run scripts/temp_flow_inputs.R again",
+         call. = FALSE)
+  }
   if (!identical(inp$code, unname(tools::md5sum(tf_inputs_code)))) {
     stop("the code the inputs were built with changed: run scripts/temp_flow_inputs.R again", call. = FALSE)
   }
@@ -223,16 +228,35 @@ tf_read_years <- function(inp, truth) {
 }
 
 # ---- the code a score depends on ---------------------------------------------------------------------
-# One md5 over the files whose change could move a score or the recovery's verdict. The recovery
-# writes it into its report and scripts/temp_flow.R refuses to score under another; both check at
-# the end that nothing moved while they ran.
+# One md5 over the files whose change could move a score or the recovery's verdict, and the gsdd
+# version every GSDD comes from. The recovery writes it into its report and scripts/temp_flow.R
+# refuses to score under another. Each script hashes the files before it loads any of them
+# (tf_code_begin(), after sourcing this lib alone, held to the lib's own md5 taken before that),
+# checks after loading that none moved (tf_code_loaded()), and checks again before it writes.
 tf_code_files <- c("scripts/temp_flow_lib.R", "scripts/temp_flow_forms.R", "scripts/temp_flow_rule.R",
                    "scripts/temp_flow_recover.R", "scripts/temp_flow.R", "scripts/temp_baseline_lib.R",
                    "scripts/temp_fill_validate.R", "R/wet_temp_fill.R", "R/wet_temp_gsdd.R")
+tf_code_sums <- function() {
+  if (!all(file.exists(tf_code_files))) {
+    stop("missing: ", paste(tf_code_files[!file.exists(tf_code_files)], collapse = ", "), call. = FALSE)
+  }
+  tools::md5sum(tf_code_files)
+}
+tf_code_begin <- function(lib_md5) {
+  pre <- tf_code_sums()
+  if (!identical(unname(pre[["scripts/temp_flow_lib.R"]]), unname(lib_md5))) {
+    stop("scripts/temp_flow_lib.R changed between its hash and its source(): run it again", call. = FALSE)
+  }
+  pre
+}
+tf_code_loaded <- function(pre) {
+  if (!identical(pre, tf_code_sums())) {
+    stop("a file tf_code_files names changed while it was being loaded: run it again", call. = FALSE)
+  }
+  wet:::wet_md5_text(c(paste(tf_code_files, unname(pre)), paste("gsdd", utils::packageVersion("gsdd"))))
+}
 tf_code_md5 <- function() {
-  if (!all(file.exists(tf_code_files))) stop("missing: ", paste(tf_code_files[!file.exists(tf_code_files)], collapse = ", "),
-                                             call. = FALSE)
-  wet:::wet_md5_text(paste(tf_code_files, unname(tools::md5sum(tf_code_files))))
+  wet:::wet_md5_text(c(paste(tf_code_files, unname(tf_code_sums())), paste("gsdd", utils::packageVersion("gsdd"))))
 }
 tf_code_same <- function(md5) {
   if (!identical(tf_code_md5(), md5)) {

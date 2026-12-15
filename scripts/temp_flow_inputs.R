@@ -48,8 +48,12 @@ if (file.exists(f_cache)) {
 
   # ---- measured flow -----------------------------------------------------------------------------------
   stamp("reading measured flow")
-  q <- wet_station_daily(st$station_number, hydat = wet:::wet_hydat(tf_release), to = tf_flow_to,
-                         sources = tf_flow_sources)
+  # a source that fails to read is a warning in wet_station_daily(); here it stops the build, so a
+  # cache never holds a record short of a source
+  q <- withCallingHandlers(
+    wet_station_daily(st$station_number, hydat = wet:::wet_hydat(tf_release), to = tf_flow_to,
+                      sources = tf_flow_sources),
+    warning = function(w) if (grepl("^source .* skipped", conditionMessage(w))) stop(conditionMessage(w), call. = FALSE))
   q <- q[!is.na(q$q_m3s), ]
   # a record with no day above 0 (a level gauge's provisional discharge, for one) is not a flow record
   zero <- setdiff(unique(q$station_number), unique(q$station_number[q$q_m3s > 0]))
@@ -104,7 +108,8 @@ if (file.exists(f_cache)) {
     if (!is.null(seg[[k]]$routed)) out$inputs$segment_routed <- seg[[k]]$routed[d]
     if (!is.null(seg[[k]]$balance)) out$inputs$segment_balance <- seg[[k]]$balance[d]
     pk <- seg[[k]]$pick
-    if (identical(pk, "wet_balance") && calib[k] && !anyNA(held[k, ])) {
+    if (identical(pk, "wet_balance") && calib[k]) {
+      if (anyNA(held[k, ])) stop(st$station_number[k], " is a calibration gauge with no held-out days", call. = FALSE)
       out$inputs$segment_pick <- held[k, d]
       out$rebuilt <- TRUE
     } else if (identical(pk, "wet_balance")) {
@@ -159,6 +164,9 @@ lines <- c(
                 "largest daily difference): within 1e-6 at %d of %d; median %.3g"),
           sum(gap < 1e-6, na.rm = TRUE), sum(!is.na(gap)), stats::median(gap, na.rm = TRUE)),
   sprintf("measured series, every station's calendar days: %s", tab(how_all)),
+  sprintf("stations by the sources their measured flow came from: %s",
+          tab(vapply(flow, function(f) if (is.null(f$flow_sources)) "none" else paste(f$flow_sources, collapse = " and "),
+                     character(1)))),
   "",
   "## Truth station-years",
   sprintf("truth years %d (2025: %d); with measured flow %d; season at most %d %% from the normal %d (2025: %d)",

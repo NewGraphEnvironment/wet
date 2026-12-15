@@ -98,18 +98,20 @@
 # data/checks/temp_flow_20260717.txt, byte-identical on a rerun from its cache,
 # <root>/temp_flow/scores_<inputs>_<code>.rds.
 
+lib_md5 <- tools::md5sum("scripts/temp_flow_lib.R")
+source("scripts/temp_flow_lib.R")
+code_pre <- tf_code_begin(lib_md5)
 devtools::load_all(quiet = TRUE)
 source("scripts/temp_baseline_lib.R")
-source("scripts/temp_flow_lib.R")
 source("scripts/temp_flow_forms.R")
 source("scripts/temp_flow_rule.R")
 tb_take("scripts/temp_fill_validate.R", "gsdd_year", globalenv())
 options(width = 200)
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 root <- tf_root()
-code <- tf_code_md5()
-inp <- tf_inputs_read(root)
+code <- tf_code_loaded(code_pre)
 fr <- tb_frame_read(file.path(root, "temp_baseline"))
+inp <- tf_inputs_read(fr$key, root)
 st <- fr$stations
 
 # ---- recovery first ------------------------------------------------------------------------------
@@ -127,7 +129,7 @@ if (!identical(utils::tail(rec, 1), "Recovery: PASS")) stop("the recovery did no
 
 # ---- every form, held out and in sample -------------------------------------------------------------
 rs <- tf_read_years(inp, fr$truth)
-f_scores <- file.path(root, "temp_flow", sprintf("scores_%s_%s.rds", inp$key, substr(code, 1, 10)))
+f_scores <- file.path(root, "temp_flow", sprintf("scores_%s_%s_%s.rds", fr$key, inp$key, substr(code, 1, 10)))
 if (file.exists(f_scores)) {
   sc <- readRDS(f_scores)
   stamp("scores from ", f_scores)
