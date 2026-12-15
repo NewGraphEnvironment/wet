@@ -6,7 +6,7 @@
 # ---- The rule -------------------------------------------------------------------------------
 # Registered in this header and in scripts/temp_flow_rule.R before any form was fitted to a real
 # station; the threshold is the owner's (2026-12-15), the margin #213's rule used. Registered at
-# <the commit that adds this header>.
+# b71536b0.
 #
 # Stations and truth. The whole-station baseline's holdout frame (scripts/temp_baseline_traits.R,
 #   read by tb_frame_read()): its stations, its truth station-years (1 March - 30 November
@@ -91,3 +91,164 @@
 # scripts/temp_flow_recover.R: the forms fitted to stations simulated on real air and flow from
 # known parameters.
 # ---------------------------------------------------------------------------------------------
+
+# Needs the inputs scripts/temp_flow_inputs.R cached (its tracked report names them), the frame,
+# and the baseline's scores (<root>/temp_baseline/scores_<frame>.rds) and the fill validation's
+# (<root>/temp_fill/validate_scores.rds) for the two lines held to them. Writes
+# data/checks/temp_flow_20260717.txt, byte-identical on a rerun from its cache,
+# <root>/temp_flow/scores_<inputs>_<code>.rds.
+
+devtools::load_all(quiet = TRUE)
+source("scripts/temp_baseline_lib.R")
+source("scripts/temp_flow_lib.R")
+source("scripts/temp_flow_forms.R")
+source("scripts/temp_flow_rule.R")
+tb_take("scripts/temp_fill_validate.R", "gsdd_year", globalenv())
+options(width = 200)
+stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
+root <- tf_root()
+code <- tf_code_md5()
+inp <- tf_inputs_read(root)
+fr <- tb_frame_read(file.path(root, "temp_baseline"))
+st <- fr$stations
+
+# ---- recovery first ------------------------------------------------------------------------------
+f_rec <- file.path("data", "checks", "temp_flow_recover.txt")
+if (!file.exists(f_rec)) stop(f_rec, " is missing: run scripts/temp_flow_recover.R", call. = FALSE)
+if (!tb_committed(f_rec)) stop(f_rec, " is not committed as it stands: commit the recovery run first", call. = FALSE)
+rec <- readLines(f_rec)
+if (!identical(sub("^code: ", "", grep("^code: ", rec, value = TRUE)), code)) {
+  stop("the code a score depends on changed since the recovery ran: run scripts/temp_flow_recover.R again", call. = FALSE)
+}
+if (!identical(sub("^inputs: ", "", grep("^inputs: ", rec, value = TRUE)), inp$key)) {
+  stop("the recovery ran on other inputs", call. = FALSE)
+}
+if (!identical(utils::tail(rec, 1), "Recovery: PASS")) stop("the recovery did not pass", call. = FALSE)
+
+# ---- every form, held out and in sample -------------------------------------------------------------
+rs <- tf_read_years(inp, fr$truth)
+f_scores <- file.path(root, "temp_flow", sprintf("scores_%s_%s.rds", inp$key, substr(code, 1, 10)))
+if (file.exists(f_scores)) {
+  sc <- readRDS(f_scores)
+  stamp("scores from ", f_scores)
+} else {
+  thetas_of <- function(s) lapply(inp$flow[[s]]$inputs[intersect(tf_inputs, names(inp$flow[[s]]$inputs))], tf_theta)
+  held_jobs <- lapply(sort(unique(rs$station_number)), function(s) {
+    list(s = s, insample = FALSE, years = rs$year[rs$station_number == s])
+  })
+  ins_jobs <- lapply(st$station_number, function(s) {
+    list(s = s, insample = TRUE, years = fr$truth$year[fr$truth$station_number == s])
+  })
+  jobs <- c(held_jobs, ins_jobs)
+  jobs <- lapply(jobs, function(j) c(j, list(z = inp$series[[j$s]], thetas = thetas_of(j$s))))
+  cl <- parallel::makeCluster(min(8L, parallel::detectCores() - 2L))
+  parallel::clusterCall(cl, function() {
+    suppressMessages(devtools::load_all(quiet = TRUE))
+    source("scripts/temp_baseline_lib.R")
+    source("scripts/temp_flow_lib.R")
+    source("scripts/temp_flow_forms.R")
+    source("scripts/temp_flow_rule.R")
+    tb_take("scripts/temp_fill_validate.R", "gsdd_year", globalenv())
+    tf_forms_compile()
+    TRUE
+  })
+  stamp(length(held_jobs), " stations held out and ", length(ins_jobs), " in sample, on ", length(cl), " workers")
+  out <- parallel::parLapplyLB(cl, jobs, function(j) {
+    r <- tf_station_scores(j$z, j$thetas, j$years, gsdd_year, insample = j$insample)
+    cbind(station_number = j$s, insample = j$insample, r)
+  })
+  parallel::stopCluster(cl)
+  sc <- do.call(rbind, out)
+  rownames(sc) <- NULL
+  tf_code_same(code)
+  saveRDS(sc, f_scores)
+  stamp("wrote ", f_scores)
+}
+
+# ---- the rule ------------------------------------------------------------------------------------------
+need <- c(paste(tf_noflow, "none"), paste(tf_flow, tf_measured), paste(tf_flow, tf_modelled))
+held <- sc[!sc$insample, ]
+short <- unique(held[is.na(held$form), c("station_number", "year")])
+stat <- tf_statistic(held[!is.na(held$form), ], need)
+scores <- stat$scores
+verdict <- tf_verdict(scores[scores$run %in% need, c("form", "input", "gsdd_mae")])
+d <- stat$data
+daily <- do.call(rbind, lapply(split(d, d$run), function(x) {
+  data.frame(run = x$run[1], station_years = nrow(x), rmse = mean(x$rmse), bias = mean(x$bias),
+             gsdd_bias = mean(x$err))
+}))
+tab <- merge(scores[c("run", "stations", "gsdd_mae")], daily, by = "run")
+ord <- c(need, setdiff(paste(rep(tf_flow, length(tf_inputs)), rep(tf_inputs, each = length(tf_flow))), need))
+tab <- tab[order(match(tab$run, ord)), ]
+rownames(tab) <- NULL
+
+# ---- in sample: a2s_3 on the baseline's truth years must give the baseline's benchmark ----------------
+ins <- sc[sc$insample & sc$form == "a2s_3", ]
+ins_stat <- tb_statistic(transform(ins, run = "a2s_3"), "a2s_3")
+bl <- readRDS(file.path(root, "temp_baseline", sprintf("scores_%s.rds", fr$key)))
+stopifnot(length(ins_stat$paired) == nrow(fr$truth),
+          isTRUE(all.equal(unname(ins_stat$statistic), bl$benchmark, tolerance = 1e-10)))
+ins_read <- sc[sc$insample & paste(sc$station_number, sc$year) %in% stat$paired, ]
+ins_tab <- tf_statistic(ins_read[!is.na(ins_read$form), ], need)$scores
+ins_tab <- ins_tab[ins_tab$run %in% need, c("run", "stations", "gsdd_mae")]
+ins_tab <- ins_tab[order(match(ins_tab$run, need)), ]
+
+# ---- held-out a2s_3 against the fill validation's hidden season -----------------------------------------
+hs <- readRDS(file.path(root, "temp_fill", "validate_scores.rds"))
+hs <- hs[hs$shape == "season" & hs$method == "open", ]
+h3 <- held[held$form %in% "a2s_3", ]
+common <- intersect(paste(hs$station_number, hs$year), paste(h3$station_number, h3$year))
+e_hs <- hs$gsdd_err[match(common, paste(hs$station_number, hs$year))]
+e_h3 <- (h3$gsdd - h3$gsdd_obs)[match(common, paste(h3$station_number, h3$year))]
+ok_hs <- !is.na(e_hs) & !is.na(e_h3)
+
+# ---- breakdowns -----------------------------------------------------------------------------------------
+bs <- stat$by_station[, need, drop = FALSE]
+cls <- st[match(rownames(bs), st$station_number), ]
+breakdown <- function(class) {
+  out <- do.call(rbind, lapply(sort(unique(class)), function(g) {
+    data.frame(class = g, stations = sum(class == g), t(colMeans(bs[class == g, , drop = FALSE])), check.names = FALSE)
+  }))
+  names(out) <- sub(" none$", "", sub(" measured$", ".m", sub(" segment_pick$", ".p", names(out))))
+  out
+}
+bd <- list(
+  "WSC sub-drainage" = breakdown(substr(cls$station_number, 1, 3)),
+  "lake outlet" = breakdown(ifelse(cls$lake %in% TRUE, "lake outlet", "not a lake outlet")),
+  "glacier cover of the upstream area" = breakdown(ifelse(cls$glacier > 0, "some", "none")),
+  "HYDAT regulation flag" = breakdown(cls$regulated))
+
+# ---- report ----------------------------------------------------------------------------------------------
+fmt <- function(x, digits = 4) utils::capture.output(print(x, row.names = FALSE, digits = digits))
+lines <- c(
+  "air2stream with discharge at the gauges (#325): held-out GSDD error by form and flow input",
+  sprintf("frame: %s", fr$key),
+  sprintf("inputs: %s", inp$key),
+  sprintf("code: %s", code),
+  sprintf("gsdd %s", utils::packageVersion("gsdd")),
+  "",
+  "## The read set",
+  attr(rs, "text"),
+  sprintf("held out with fewer than %d observed days left: %d station-years", tf_min_days, nrow(short)),
+  sprintf("read by the statistic: %d station-years at %d stations", length(stat$paired),
+          length(unique(sub(" [0-9]+$", "", stat$paired)))),
+  "",
+  "## Held-out scores (GSDD error in degC-days; daily RMSE and bias in degC)",
+  "gsdd_mae is the rule's statistic: the mean over stations of each station's mean absolute GSDD error;",
+  "a run with fewer stations is scored on the read station-years it has a value for",
+  fmt(tab), "",
+  "## The rule's outcome", verdict$text, "",
+  "## Context, deciding nothing",
+  sprintf(paste("in sample (each form fitted to the whole record): a2s_3 on the baseline's %d truth years at %d",
+                "stations %.1f degC-days, the baseline benchmark's"), length(ins_stat$paired),
+          nrow(ins_stat$by_station), ins_stat$statistic),
+  "in sample, on the read station-years:", fmt(ins_tab),
+  sprintf(paste("held-out a2s_3 against scripts/temp_fill_validate.R's hidden-season open loop on the %d",
+                "station-years both score: GSDD MAE %.1f and %.1f degC-days; largest difference in a year's error %.2g"),
+          sum(ok_hs), mean(abs(e_h3[ok_hs])), mean(abs(e_hs[ok_hs])), max(abs(e_h3[ok_hs] - e_hs[ok_hs]))),
+  "",
+  unlist(lapply(names(bd), function(k) {
+    c(sprintf("## GSDD MAE by station, by %s (degC-days; .m measured flow, .p segment_pick flow)", k), fmt(bd[[k]]), "")
+  })))
+writeLines(lines, file.path("data", "checks", sprintf("temp_flow_%s.txt", tf_release)))
+cat(lines, sep = "\n")

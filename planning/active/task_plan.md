@@ -93,7 +93,7 @@ decides which form the reach model (#214) starts from.
       routed or balance value.
 
 ## Phase 3: The flow forms, and recovery on simulated stations
-- [ ] Write `tf_run()` and `tf_fit()`: the registered forms, open-loop, floored at 0 °C,
+- [x] Write `tf_run()` and `tf_fit()`: the registered forms, open-loop, floored at 0 °C,
       least-squares fitted from several starts, as `wet:::wet_a2s_fit()` fits the
       three-parameter form. Check them against `wet:::wet_a2s_run()` on the three-parameter
       form.
