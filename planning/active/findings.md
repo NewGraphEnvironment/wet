@@ -31,6 +31,12 @@ Order: `planning/backlog.md`, move 37: one phase per batch, one pull request. Ba
 - The logger sites: 45 placed (28 of 32 Nechako, 17 of 18 upper Bulkley), on 44 segments, 44 watersheds through `fwa_streams_watersheds_lut` (`data/logs/294/logger_watersheds.txt`).
 - The machine with the full province run still holds `768876badf`'s whole `upstream/` (with `_complete`), so the cut is made there.
 
+## The frame (2026-12-15)
+
+- First pass on the old cut: 1,005 truth station-years at 258 stations (October 999 at 257), 238 of 257 snapped stations accepted; it stopped on one watershed the 237-watershed cut lacked (10DA001's). The new cut is the union of those 238 and the logger sites' 44 (280; two shared), cut where the full province run is, from `768876badf`'s whole `upstream/` (all 280 found, 12 basin files and `_complete`), kept beside the old as `data/temp_baseline/upstream_bundle_768876badf_294/`; every row of the old cut is identical in it (`data/logs/294/cut_compare.log`).
+- Frame `df0de9be8a` (`data/logs/294/traits_pass2.log`): kept 889 station-years at 209 stations, as `edfbc29809`. The truth gains 10DA001's 6 years and the one stuck year is unchanged (08LG048 2025); 10DA001 is dropped, 54 % of its basin inside BC. The water balance's snapped stations shared go from 146 to 147 (10DA001, on the same segment).
+- `scripts/temp_baseline_frame_compare.R edfbc29809` (`data/logs/294/frame_compare.log`): PASS. The same 209 stations and 889 truth years; every `stations` column identical, `nesting`, `leak_up`, `leak_down` and `n_years` included; `related` identical; `a1`, `a2`, `a3` and `n_obs` identical at every station, `rmse_open` identical at 148 and within 4.4e-16 at the rest, `rho` within 3.1e-9 and `sigma` within 1.5e-8 (relative 3.9e-8). So the key moved through the dropped table (10DA001) and the departure's last bits, not the stations the candidates are scored on.
+
 ## Errors Encountered
 
 | Error | Resolution |
