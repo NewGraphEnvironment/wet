@@ -217,14 +217,14 @@ public repo: the file and the umbrella body will be scanned before writing
   ("Backlog pass: 0 moves, 1 batch, 0 closures (#315)"); no answer ledger in this repo
 - [x] `/code-check` after the last edit to `planning/backlog.md`; a fix it makes to #294's text is scanned again and
   written under the same byte-for-byte guard
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #315` outside any code span
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #315` outside any code span
 
 ## Validation
 
 - [x] Tests pass (no code changes; the coverage, tick, lanes and model checks are this pass's tests)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the coverage check places all 52 frozen issues bar #315; the tick check ticks every open move
 on a copy, move 37 included (batches 44 and 50 both carry its line); `lanes` prints the same 26 clashes and move 37
