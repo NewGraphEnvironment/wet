@@ -140,6 +140,23 @@ pass places, and `runoff_prior_art.md` is batch 46's) · open issues and pull re
 water temperature archive: the archive's repository has one open on a sync that could delete prefixes held only in the
 bucket and one on provisional daily flows changed after archiving; neither changes the temperature read · #311
 
+**Verified:** 2026-12-14 against 52 open issues, re-listed at the go on 2026-12-14 against 54 (#316 and #317, filed
+since the report, left for the next pass) · **Produced by:** a read of every open issue the file did not place
+(#312, filed on 2026-12-14 after the last pass's report and before its build filed move 43's umbrella, and naming move 43's
+member, whose batch leaves `CLAUDE.md` and the research index alone) and its comments · its premise read against the tree at cefa3c0 (`CLAUDE.md`'s "Data Sources" gives the
+water temperature archive 306 stations, measured 2026-10-03, while `research/station_water_temperature.md`'s duckdb note
+read 344 stations over 2002–2025 on 2026-12-03; the file's row in `research/README.md` names none of its logger sections)
+· nothing merged since the last pass but its own pull request (PR #314) · the open moves' claims: moves 26 and 43 are
+claimed, move 43's build open as PR #318 and move 26's under way on its branch; move 33's pull request (PR #290) is held
+until the two trees' uploads ·
+moves 24 and 25 no longer wait on PCIC's answer on bulk reads: none had come by mid-December 2026, the date the owner set,
+and how PCIC's paths are read is settled when each move is planned (the owner, 2026-12-14) ·
+the research check (the same eight files flagged as the last pass
+found, each settled there) · open issues and pull requests across the organisation on the station water temperature
+archive: the archive's repository has nothing new since the last pass, and its two open issues on the subject (a sync that
+could delete prefixes held only in the bucket, provisional flows changed after archiving) change nothing in the
+temperature read · #315
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -181,8 +198,8 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 21 | #237 | 23: daily air temperature at every segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/259 | H | — | fable then opus |
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31, 37, 38 | fable then opus |
-| - [ ] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 34 | opus |
-| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | **waiting** on PCIC's answer on how it would like bulk reads done, or mid-December 2026 with none (the owner, 2026-11-25) | J | 24, 34, 40 | sonnet |
+| - [ ] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | open | J | 34 | opus |
+| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | open | J | 24, 34, 40 | sonnet |
 | - [x] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/320 | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
@@ -194,7 +211,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | **waiting** on the upload of move 28's publish BUILD, the owner's | D | 28, 36, 39 | fable then opus |
 | - [x] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/304 | D | 28 | opus |
 | - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
-| - [ ] 37 | #294 | 44: the temperature baseline rerun on the screened fill (1 issue) | open | G | 34, 36, 39 | opus |
+| - [ ] 37 | #294 | 44, 50: the temperature baseline rerun on the screened fill, the station water temperature pointers (2 issues) | open | G | 34, 36, 39, 43 | opus |
 | - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37, 39 | opus |
 | - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
 | - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38, 39 | opus |
@@ -235,7 +252,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 24 | #238 | what we can bring, written down, and the baseline read against Bayesian practice: #217, #218 | 2 | the first file's name and wording, proposed to the owner before it is written; where the books are read from | — | one reading of the baseline's scripts and scores serves both files |
 | 25 | #239 | kriging on the stream network: #223 | 1 | where the SSN build lives; a basin with more than one outlet; the tail-down part of the simulation first | — | reuses the baseline's frame, statistic and registered rule |
 | 26 | #240 | PCIC's water temperature at the stations: #219 | 1 | the rule, registered before any number; whether the pilot's cache already holds the temperature series | — | reuses the channel-scale pilot's fetcher and the baseline's truth set |
-| 27 | #241 | the registered scenario checks, and the research file re-read: #4, #205 | 2 | a failed Fraser check returns to the owner; the scenario build is filed as its own issue | — | both read paths PCIC's robots.txt disallows, so one logged session under PCIC's answer serves both |
+| 27 | #241 | the registered scenario checks, and the research file re-read: #4, #205 | 2 | a failed Fraser check returns to the owner; the scenario build is filed as its own issue | — | both read paths PCIC's robots.txt disallows, so one logged session serves both |
 | 28 | #209 | the term check under the current PCIC fetch: #226 | 1 | none beyond #226's order | — | the small-basin check the candidates are read beside cannot run until this cache is rekeyed; same machine, same fit |
 | 29 | #242 | a newer provincial pin, and Hakai's other four watersheds: #232, #233 | 2 | the snapshot date; the check that the new copy's early 2021 is the portal's | — | one registry rebuild and one regulation rerun; both split from move 17 |
 | 30 | #242 | a HYDAT gauge continued by the provincial station at its site, the live chaining test: #227, #277 | 2 | the owner's: provincial days under the HYDAT number, or a helper; a same-flow check first | — | extends the chaining rule moves 13 and 17 settle, and both edit the station-flow test file |
@@ -258,6 +275,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 47 | #307 | the rest of the archived planning text: #301 | 1 | the owner's: whether to reword at all, or the rule for new archive READMEs is enough; if reworded, which classes and whether archives written after it are in scope | — | one wording pass over the archive, after move 36's READMEs |
 | 48 | #308 | the shared point said in the catchment lib, the two trees' points compared: #302 | 1 | whether the comment goes in `scripts/segment_traits_lib.R`, which stales both trees' code lists, or stays in `CLAUDE.md` and the research files; the comparison standalone or built on move 39's point comparison | — | both asks wait on the two trees' uploads and read both published trees |
 | 49 | #313 | the station water temperature file re-read: #309 | 1 | — | likely | one research file re-read against the reader and the archive as they stand; no open move edits it |
+| 50 | #294 | the station water temperature pointers: #312 | 1 | — | likely | two water temperature pointer lines in the files batch 44 edits for the same subject, `CLAUDE.md` and `research/README.md`; they read the file move 43 re-reads, so the move waits on it |
 
 ### 1. Province inputs and run comparison
 
@@ -625,8 +643,9 @@ before any real score.
 - [ ] Carried by move 24, #240
 
 #219 compares PCIC's channel-scale water temperature with station records wherever a station's segment holds a placed
-outlet, in daily error and in degree days, with the baseline's truth set and breakdowns. Waits on PCIC's answer on bulk
-reads, and on move 34, whose channel-scale rerun moves `research/pcic_channel_scale.md`.
+outlet, in daily error and in degree days, with the baseline's truth set and breakdowns. Waits on move 34, whose
+channel-scale rerun moves `research/pcic_channel_scale.md`. How PCIC's paths are read is settled when the move is planned:
+no answer on bulk reads had come by mid-December 2026 (the owner, 2026-12-14).
 
 **Touches:** `scripts/channel_scale_pilot.R`, `research/pcic_channel_scale.md`, and a new comparison script with its report (named at the plan gate)
 
@@ -639,7 +658,8 @@ temperature series; one reader at PCIC at a time, each request logged.
 
 #4's two registered checks (what each CMIP6 run lacks against the stored crosswalk; the CMIP5 runs against PNWNAmet at the
 Fraser gauges) are run, and #205's four claims still dated September are re-read. The scenario build is more than one PR:
-the plan files it as its own issue. Waits on PCIC's answer, and on move 24, so one session reads from PCIC at a time.
+the plan files it as its own issue. Waits on move 24, so one session reads from PCIC at a time; how PCIC's paths are read
+is settled when the move is planned (the owner, 2026-12-14).
 
 **Touches:** `scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`, `research/pcic_scenarios.md`, `research/pcic_hydrology.md`
 
@@ -873,7 +893,7 @@ after it `data-raw/chinook_sites_data.R` refuses until the Gosnell reports are r
 Filed by move 28, so it joins a move other than that one. Rerunning the gauge comparison revises
 `research/monthly_error.md`, which batch 39 revises too, and batch 39's WALLY rerun reads the monthly bundle this batch
 rebuilds, so the two are one move, this batch's monthly bundle first. A rerun of the coverage or channel-scale report moves
-the PCIC research files moves 24 and 25 edit; those moves wait on PCIC until mid-December, so they wait on this one.
+the PCIC research files moves 24 and 25 edit, so they wait on this one.
 
 **Touches:** `inst/vignette-data/segment_values.rds`, `inst/vignette-data/segment_map.rds`, `inst/vignette-data/monthly_values.rds`, `inst/vignette-data/chinook_sites_values.rds`, `vignettes/segment-discharge.Rmd`, `vignettes/articles/flow-change-sparse-gauges.Rmd`, `data/checks/departure_site_gosnell_bulk_20260717.txt`, `data/checks/departure_site_gosnell_morr_20260717.txt`, `data/checks/departure_site_snow_gosnell_bulk_20260717.txt`, `data/checks/departure_site_snow_gosnell_morr_20260717.txt`, `data/checks/segment_group_BULK_20260717.txt`, `data/checks/segment_group_SALR_20260717.txt`, `data/checks/segment_group_BULK_published_20260717.txt`, `data/checks/gauge_monthly_compare_20260717.txt`, `data/checks/pcic_coverage_20260717.txt`, `data/checks/channel_scale_pilot_20260717.txt`, `research/monthly_error.md`, `research/pcic_scenarios.md`, `research/pcic_channel_scale.md`, `research/pcic_coverage.png`, `research/chinook_sites.md`, `research/segment_group.md`, `CLAUDE.md`
 
@@ -1042,6 +1062,23 @@ filed as its own issue naming move 43, since open moves edit the first two.
 
 Gate: none for the owner; whether either report reruns is the plan's, recorded with its reason.
 
+### 50. The station water temperature pointers
+
+- [ ] Carried by move 37, #294
+
+#312 takes the water temperature archive's station count and its read date from `research/station_water_temperature.md`,
+as move 43 leaves it, into `CLAUDE.md`'s "Data Sources" line, which gives 306 stations measured 2026-10-03, and rewrites
+the file's row in `research/README.md` to name its logger sections. It takes its figures from move 43's merged file and
+from the count move 43 posts on #312, and covers any other `CLAUDE.md` sentence on the archive that move 43's pull request
+names as stale, so move 37 waits on move 43. Filed after the last pass's report and naming move 43's member, so it joins
+a move other than move 43. Move 34 edits both files
+first, for the water balance, and shares nothing else with it; move 37 edits both for the water temperature baseline
+(batch 44), so it carries the batch. Moves 38 and 40 edit `research/README.md` too and wait on move 37, so they rebase on it.
+
+**Touches:** `CLAUDE.md`, `research/README.md`
+
+Gate: none for the owner.
+
 ## Singles
 
 - #14: transboundary flow; no shared cost with any batch.
@@ -1075,6 +1112,8 @@ Gate: none for the owner; whether either report reruns is the plan's, recorded w
 
 ## Closed and transferred
 
+- #313: closed since the report, by move 43's pull request (PR #318), which carried batch 49.
+- #309: closed since the report, by PR #318 (batch 49): the station water temperature file's first four sections re-read against the code and the archive.
 - #292: closed since the report, by move 35's pull request (PR #304), which carried batch 42.
 - #279: closed since the report, by PR #304 (batch 42): wet's annual pick joins onto link's minimal network, its join checked and written up.
 - #296: closed during this pass's review, by move 39's pull request (PR #306), which carried batch 41.
