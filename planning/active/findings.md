@@ -1,0 +1,29 @@
+# Findings — Backlog move 37: The temperature baseline rerun on the screened fill (#294)
+
+## Issue context
+
+**If we do it:** the whole-station temperature baseline, its recovery and the Skeena comparison are scored again on the fill as it now ships, so the network kriging (move 23) and the logger pool (move 38) can be scored against them; and the two pointers to the station water temperature findings agree with the findings file. **If we never do:** `scripts/temp_baseline.R` keeps refusing to score, and the research file's whole-station figures keep describing a fill that no longer ships. `CLAUDE.md` keeps an archive station count from 2026-10-03 that the findings file has since re-measured.
+
+Order: `planning/backlog.md`, move 37: one phase per batch, one pull request. Batch 44's phases are the `## Plan` in #276's body, from move 31's plan gate (2026-12-04), read against the code as it now stands; where that plan says the pull request names move 31, it names move 37. Its dependencies (moves 34's `CLAUDE.md` and `research/README.md` edits, 36, 39 and 43) have merged or no longer hold it (`planning/backlog.md` at 7c041ab3).
+
+- Batch 44, #276: rerun the whole-station temperature baseline and the Skeena comparison on the screened fill. Decided at the gate (umbrella): the plan in the member's body; the gauge pool rescored under the rule as registered, or under a dated Amendment 3; landing after the catchment tree's upload or rerunning its BUILD.
+- Batch 50, #312: `CLAUDE.md`'s station count and the research index row lag the findings file. Figures from move 43 (#318, merged 2026-12-15), posted on #312: the archive read on 2026-12-14 holds 344 stations, to 2026-12-02, `tidyhydat` 1.0.1.
+
+## What the code holds today (read 2026-12-15, at 0444c783)
+
+- The October caches are read by name in `scripts/temp_baseline_traits.R:51-52`, `scripts/temp_baseline_recover.R:157-158`, `scripts/temp_baseline.R:119-120` (`water_2002_2025.rds`, `air_2002_2025.rds`) and `:192` (`validate_scores.rds`), and `scripts/temp_fill_parity.R:32-33`.
+- `scripts/temp_fill_validate.R:89-121`: `fill_read_date <- "20261203"` and `fill_inputs(dir, read_date = fill_read_date)`, which drops stations whose air is all NA and keeps water at the stations with air; the air cache's name carries the installed cd version (`cd0.6.13`). The comment at `:86-88` says the October caches stay as #213 read them. `scripts/temp_edge_screen.R:24` already takes both with `tb_take()`.
+- `tb_code_files` (`scripts/temp_baseline_lib.R:322`): the lib, the rule, the recovery and scoring scripts, `scripts/temp_fill_validate.R`, `R/wet_temp_fill.R`, `R/wet_temp_gsdd.R`, `R/wet_donor_mean.R`, `R/wet_cv_folds.R`. Not `scripts/temp_baseline_traits.R` or `scripts/temp_fill_parity.R`.
+- The catchment build takes `q_lake`, `lk_table`, `lk_key`, `f_lk` from `scripts/temp_baseline_traits.R` (`trait_taken`, `scripts/segment_traits_lib.R:163`), reads the frame through `tb_frame_read()`, holds its province run to the frame's (`scripts/segment_traits.R:374`) and writes the frame's key into its manifest's provenance (`:299`). Its tree was uploaded 2026-12-15 (commit 02341dad).
+- The alignment check (`scripts/temperature_bayesian_alignment_check.R`) anchors `stuck_sd <- 0.1` and `min_frac <- 0.95 ...` in the traits script, holds `97.5` and `298.0` °C-days to `data/checks/temp_baseline.txt`, and its `scope` lists the four baseline scripts, the lib and `scripts/temp_fill_validate.R`.
+- On the machine that holds the validation's pinned caches: `data/temp_fill/water_2002_2025_20261203.rds`, `air_2002_2025_20261203_cd0.6.13.rds`, `validate_scores_20261203.rds` (cd 0.6.13 installed); the old frame `frame_edfbc29809.rds`, its scores, the lake cache and the 237-watershed cut `upstream_bundle_768876badf/` under `data/temp_baseline/`; `data/wb/768876badf/upstream/` (25 files) is the water balance's reduced bundle, not the cut. #213 placed its cut at its worktree's own `data/wb/768876badf/upstream/`.
+- The two water caches are the same stations and days (measured 2026-12-15, read-only): 303 stations and 541,664 station-days in both, `t_mean_c` equal under `all.equal()` (last bits only). The archive's 344 stations (move 43's read) are the archive now, not the cache, which was read for 2002–2025. The air caches differ only in 10DA001 (Petitot River below Hwy 77, 59.99° N), which has air now from the cube's corrected north edge (#247). No station's air is all NA in either; 08NHX18 has water and no air in both. So the truth set gains only 10DA001's years, and its watershed must be in the cut, since the "watersheds needed" stop comes before the 95 % rule (`scripts/temp_baseline_traits.R:168-182`).
+- At the 897 station-years both validation runs share, the hidden-season `open` GSDD error moved by up to 4.3 °C-days (`validate_scores.rds` against `validate_scores_20261203.rds`, the review's measurement): the stations' own fits can move by last bits.
+- Folds are `substr(station_number, 1, 4)` (`R/wet_cv_folds.R:37`); adding a station can change `nesting`, `leak_up`, `leak_down` at shared stations, never a fold label; `related` is pairwise, so `related[shared, shared]` cannot change.
+- `fill_inputs()` reaches `wet_temp_daily()` (`scripts/temp_fill_validate.R:109`, `R/wet_temp_daily.R`), not in `tb_code_files`; the lib test (`tests/testthat/test-temp_baseline_lib.R:454-479`) walks only `gsdd_year` from the validation script today, so taking `fill_inputs` whole into the scoring path would turn it red: hence the three-way split.
+- `NEWS.md` has no development heading (its first line is `# wet 0.12.0`).
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
