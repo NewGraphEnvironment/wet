@@ -29,7 +29,7 @@ The reach is the whole closure for 106 groups. BULK is one: it holds polygons at
 
 ## How long it takes
 
-On the machine with the province run's `layers.tif`, BULK takes 8 s to sample, 2 s to accumulate and under a second to apply the fit, with 3 s to read its published rows. SALR takes 2 s to sample and under a second to accumulate and to apply the fit, with 3 s for the read. Where the province run's sample of a group exists the build reads it, and it samples only a group that has none. BULK and SALR resampled under today's terra and GDAL are `identical()` to the province run's samples.
+On the machine with the province run's `layers.tif`, BULK takes 8 s to sample, 2 s to accumulate and under a second to apply the fit, with 3 s to read its published rows (9.2, 2.3, 1.0 and 7.4 s in #291's rebuild on the blended build). SALR takes 2 s to sample and under a second to accumulate and to apply the fit, with 3 s for the read. Where the province run's sample of a group exists the build reads it, and it samples only a group that has none. BULK and SALR resampled under today's terra and GDAL are `identical()` to the province run's samples.
 
 ## Parity with the published product
 
