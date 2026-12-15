@@ -26,6 +26,9 @@
 #     filled and unfilled
 #   - fit: the station's row of wet_temp_fill()'s fit
 #   - validation: the fill's held-out error, read from its tracked report
+#   - baseline: the whole-station holdout's scores (scripts/temp_baseline.R),
+#     read from its tracked report: its stations, the rule's pick and each
+#     run's GSDD mean absolute error
 #   - provenance
 #
 # THE RULES, written before the pick was computed.
@@ -71,7 +74,7 @@
 # absent; HYDAT at WET_HYDAT_RELEASE (default the shipped release) for the
 # stations' coordinates and areas; fwapg from the WET_PG* variables for the
 # snap; the tracked data/checks/temp_fill_validate.txt for the fill's
-# held-out error; and the article itself, committed, whose recipe chunk is run
+# held-out error and data/checks/temp_baseline.txt for the baseline's; and the article itself, committed, whose recipe chunk is run
 # as written and must return the picked year. A rerun that changes no value
 # leaves the file as it is.
 
@@ -384,12 +387,30 @@ validation <- list(report = f_val, truth_station_years = as.integer(truth[[1]][2
                    season_open = row_of("season", "open"), season_full = row_of("season", "full"),
                    gap30_open = row_of("gap30", "open"), gap30_full = row_of("gap30", "full"))
 
+# ---- the whole-station baseline's scores, from its tracked report -----------------------------
+f_base <- file.path("data", "checks", "temp_baseline.txt")
+base <- readLines(f_base)
+base_runs <- c("benchmark", "blocked mean", "blocked regression", "blocked donor", "leakfree mean",
+          "leakfree regression", "leakfree donor")
+gsdd_mae <- vapply(base_runs, function(r) {
+  x <- base[grepl(sprintf("^ *%s +[0-9.]+ ", r), base)]
+  if (length(x) != 1) stop(f_base, ": no single row for ", r)
+  as.numeric(strsplit(trimws(substring(trimws(x), nchar(r) + 1)), " +")[[1]][1])
+}, 0)
+names(gsdd_mae) <- gsub(" ", "_", base_runs)
+counts <- Filter(length, regmatches(base, regexec(
+  "^stations ([0-9]+); .*left out \\(no GSDD in some series\\) ([0-9]+)$", base)))
+picked <- Filter(length, regmatches(base, regexec("^Baseline: ([a-z]+)$", base)))
+stopifnot(length(counts) == 1, length(picked) == 1, !anyNA(gsdd_mae))
+baseline <- list(report = f_base, stations = as.integer(counts[[1]][2]), left_out = as.integer(counts[[1]][3]),
+                 pick = picked[[1]][2], gsdd_mae = gsdd_mae)
+
 # ---- write ------------------------------------------------------------------------------------
 values <- list(
   basin = basin, stations = stations, pool = list(prefix = basin$pool, stations = length(pool_st)),
   candidates = cand, pick = pick, year = year, season = season,
   gsdd = list(filled = gsdd_filled, unfilled = value_of(obs_gsdd, s, y)), edge = edge,
-  fit = as.list(f1), validation = validation,
+  fit = as.list(f1), validation = validation, baseline = baseline,
   provenance = list(commit = commit, retrieved = format(retrieved), from = from, to = to, archive = root,
                     air = getOption("cd.daily_url", "https://stac-era5-land.s3.us-west-2.amazonaws.com/daily"),
                     hydat = format(as.Date(wet_hydat_release(hydat), "%Y%m%d")),
