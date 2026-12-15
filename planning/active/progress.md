@@ -88,3 +88,13 @@ mandate; the merge stays with me.
 - Phase 1: the worktree's `data/` links `hydz`, `pcic`, `snow`, `wally`, `wb_small_basin` and copies `wb_term` (keys 114b40232c, 174d11f64d), `gauge_div`, `departure`, `pcic_coverage`. `data/wb/042b51cc4a` cut on the machine with the full run by a script first shown to reproduce the shared bundle of `768876badf` (`identical()` on all 24 upstream files once row names were kept as the source's); whole files equal their source's sha256; month-0 outputs equal the source's rows (644,710 and 189,441). 315 gauges, `shipped_heldout()` accepts, arm `headwater`, `code_md5` = `score_code_md5` (df3280b5). `vd_routed_check()`, `vd_published("20260717")` (a1f0a66c, 512 parts) and `vd_segment_report()` pass; a bare connect answers.
 - Phase 2: batch 40 member check `FREE #284`.
 - Phase 3, first item: `segment_vignette_data.R` puts the gate's four MAEs (30.57/30.69 headwater, 17.80/21.52 nested) and the band (20 km) into `provenance`.
+
+## Phases 2-7 (to the review), 2026-12-15
+
+- Phase 2: Gosnell's site and snow reports and the chinook bundle on the blended build; the comparison article moves only its digest and commit.
+- Phase 3: segment, map and monthly bundles at 751f81bf (the article committed first: the data script runs its committed recipe); the article's limits and band; README example and figure.
+- Phase 4: gauge comparison, coverage report, group rebuilds (BULK, SALR resampled on the machine with the full run; the MORR break caught; BULK from the published fit), the channel-scale sites read.
+- Phase 5: Amendment 4 (small basins) and Amendment 2 (licensed use), reproduced on the fit before blending; term, small-basin, licensed-use and WALLY on the blended fit, each verdict as registered; #334 and #335 filed.
+- Phase 6: research files, CLAUDE.md, index, NEWS; `claims.md` and the enumeration.
+- Phase 7: `devtools::test()` 805, 0 failed, 5 skipped (fwapg#41 snap tests: this machine's fwapg lacks `fwa_indexpoint()`; the branch changes no R code); no new lints in the five changed R files; `document()` no diff; `check_pkgdown()` clean; both articles built with pkgdown on each side: 79 changed text lines on segment-discharge (the same as the rmarkdown render), no id/href/alt change. `origin/main` unmoved since f3b5fd3c.
+- Commits: 6cd7bda6 … 6b403a9a.
