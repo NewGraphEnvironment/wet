@@ -96,7 +96,7 @@ Run on the bundle machine, in this branch's worktree. Environment for every R ru
 - [x] Install the branch, build both articles with pkgdown, and diff the rendered text and attributes against `main`'s: only intended sentences and numbers differ. Offer the rendered segment-discharge article in a form that opens on a phone
 - [x] `git fetch` and merge `origin/main`. In flight on 2026-12-15 and editing this move's files: move 37 (`CLAUDE.md`, `research/README.md`), PR #324 (`CLAUDE.md`, `research/README.md`, `scripts/pcic_coverage.R`), PR #290 (`CLAUDE.md`, `NEWS.md`, `research/discharge_publish.md`), PR #327 (`CLAUDE.md`, `tests/testthat/test-vignette_data.R`). Rerun the tests if it brings code
 - [x] `/code-check branch`, at least three rounds, ending on `claims.md` and Phase 6's enumeration (five rounds, ended by enumeration: `review-verdict.md`)
-- [ ] Tick #284's and #285's bodies item by item. #285's runoff products line stays unticked there and in #297, which does it. The PR body closes #291, #284 and #285, carries `Bump: patch`, and says what moved in a table
+- [x] Tick #284's and #285's bodies item by item. #285's runoff products line stays unticked there and in #297, which does it. The PR body closes #291, #284 and #285, carries `Bump: patch`, and says what moved in a table
 - [ ] `/planning-archive`
 
 ## Owed at the end (reported, done after merge)
