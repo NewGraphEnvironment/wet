@@ -29,7 +29,7 @@ Explored and drafted 2026-12-15 by a session the coordinator dispatched; no plan
 - [x] `scripts/temp_baseline_traits.R`: what a logger frame also needs becomes top-level functions assigned once, each taking its inputs as arguments: the upstream-means read with its "watersheds needed" stop (`ids`, `key_dir`, `out_dir` as arguments), the cover sum (the stations' codes and areas as arguments, not the global `d`), the truth-year filter (`stuck_sd` its one free variable, left where it is). A test runs `codetools::findGlobals()` on each and holds the free variables to that list. Unchanged: `q_lake`'s text byte for byte (it is in `lk_key`), `lk_table`, `lk_key` and `f_lk` as single top-level assignments with `conn` and `out_dir` their only free variables (the catchment build takes them, `trait_taken` in `scripts/segment_traits_lib.R`), the lines `stuck_sd <- 0.1` and `min_frac <- 0.95 ...` and the header sentences at lines 11 and 23 the alignment check anchors, `tb_frame_read(dir = )`, and the frame's `stations` columns and `provenance`
 - [x] `scripts/temp_baseline_lib.R`: the "recovery first" block of `scripts/temp_baseline.R` (lines 96-112) as `tb_recovery_first(fr, code, f_recover = "data/checks/temp_baseline_recover.txt")`, no globals, unchanged in what it refuses, called there. The lib still names no wet object from an R file outside `tb_code_files` (the existing test in `tests/testthat/test-temp_baseline_lib.R` walks what the scoring path takes from `scripts/temp_fill_validate.R`, now `gsdd_year`, `fill_files` and `fill_load`, and goes red if it does; adding a file to the list to quiet it is the wrong fix), and `tests/testthat/test-segment_traits_lib.R`, which guards the lib through `trait_code_files`, stays green. A new test derives `tb_code_files` from what `scripts/temp_baseline.R` and `scripts/temp_baseline_recover.R` source (the lib through `lib <- ...`) and take (directly and through `tb_code_loader()`), modelled on `tests/testthat/test-segment_traits_lib.R:357-397`, and a planted extra `tb_take()` of an unlisted script turns it red
 - [x] The alignment check, run without the books (it exits 2, QUOTES NOT CHECKED, and checks the rest): every `file:line` anchor the edits moved updated, a `choices` entry with its anchor and a `registry` row for each new top-level constant or formal default in `scope`, no constant assigned twice across `scope`; done now because some of its fixes land in hashed files
-- [ ] `devtools::test()` (failed and error counted, `NOT_CRAN=true` on any single-file rerun); `lintr` on the changed files against `origin/main`; `/code-check` on this diff; commit
+- [x] `devtools::test()` (failed and error counted, `NOT_CRAN=true` on any single-file rerun); `lintr` on the changed files against `origin/main`; `/code-check` on this diff; commit
 
 **The runs (on the machine that holds the validation's pinned caches, Zotero's PDFs and `pdftotext`; fwapg at 127.0.0.1)**
 
@@ -38,7 +38,7 @@ Explored and drafted 2026-12-15 by a session the coordinator dispatched; no plan
 - [x] `Rscript scripts/temp_baseline_recover.R`. A simulation on a new frame, so PASS twice is an outcome, not a given: a FAIL stops the build with the report committed and the question under `## Open decisions`; `seed`, `n_sim` and `z_max` are never changed to get a PASS. Commit `data/checks/temp_baseline_recover.txt`
 - [x] `Rscript scripts/temp_baseline.R`, twice, the second byte-identical (`cmp`). Commit `data/checks/temp_baseline.txt`; write what moved against October's report (the baseline candidate, close or not, each run's statistic, the breakdowns) and why into `findings.md`
 - [x] `Rscript scripts/temp_fill_parity.R`; commit `data/checks/temp_fill_skeena_parity.txt`; write what moved (the 17-of-17 count, the A–D steps) into `findings.md`
-- [ ] Any `tb_code_files` edit after the recovery run (from review, a merge of `origin/main` touching `R/wet_temp_fill.R`, `R/wet_temp_gsdd.R`, `R/wet_donor_mean.R` or `R/wet_cv_folds.R`, or anything else) means: rerun the recovery, commit, score twice, commit. Before the PR, and again before the merge, `tb_code_md5()` on the tree equals the recovery and score reports' `code:` line
+- [x] Any `tb_code_files` edit after the recovery run (from review, a merge of `origin/main` touching `R/wet_temp_fill.R`, `R/wet_temp_gsdd.R`, `R/wet_donor_mean.R` or `R/wet_cv_folds.R`, or anything else) means: rerun the recovery, commit, score twice, commit. Before the PR, and again before the merge, `tb_code_md5()` on the tree equals the recovery and score reports' `code:` line
 
 **The research and the alignment check**
 
@@ -46,14 +46,14 @@ Explored and drafted 2026-12-15 by a session the coordinator dispatched; no plan
 - [x] The alignment check: the `figures` literals taken from the rerun `data/checks/temp_baseline.txt` and `data/checks/temp_baseline_recover.txt`; `research/temperature_bayesian_alignment.md`'s figures, its Verified line and its `scores_<key>.rds` pointer from the rerun. Then `Rscript scripts/temperature_bayesian_alignment_check.R` exiting 0 with the quotes checked (2 means not checked), and again with `MD=research/temperature_network_model.md`; commit its dated report `data/checks/temperature_bayesian_alignment_<yyyymmdd>.txt`
 - [x] Every sentence naming the baseline's or the parity's figures, in `research/station_temperature_fill.md`, `research/temperature_bayesian_alignment.md`, `research/temperature_network_model.md`, `research/README.md` and `CLAUDE.md`, found by grepping for the old values (`edfbc29809`, `bd5db3bd6b`, 209, 257, 889, 999, 293.9, 298.0, 295, 97.5, 412.8, 413, 118.9, 116.2, 104.6, 94.4, 196.4, 200.5, 822, 119, 130, the breakdown pairs 408/278, 376/260, 267/324, 159/398, 344/145, 326/291, "17 of 17"), each hit read; the catchment-build pointers to `edfbc29809` stay (above)
 - [x] `CLAUDE.md`: "Water temperature where there is no record" (the frame, recovery, scores and parity read the pinned caches through `fill_files()` and `fill_load()`; the frame comparison script; the order they run in unchanged), and the fill paragraph's "the October caches without a date are what #213's scripts still read, #276" replaced by what reads what now
-- [ ] `/code-check` on this diff; commit
+- [x] `/code-check` on this diff; commit
 
 ## Phase 2: Batch 50, the station water temperature pointers (#312)
 
 - [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 294 294-backlog-move-37-the-temperature-baseline --batch 50` (`T` from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this phase: write the line under `## Open decisions` and stop.
 - [x] `CLAUDE.md`, "Station flow after HYDAT": "306 stations, hourly readings (measured 2026-10-03, #36)" becomes the count and read the findings file gives (344 stations, to 2026-12-02, read 2026-12-14, #313), each figure checked against `research/station_water_temperature.md` and `data/checks/temp_coverage_report.txt` as they stand; any other `CLAUDE.md` sentence on the archive that move 43's pull request names as stale (#318's body and #312's comment) is checked and fixed
 - [x] `research/README.md`: the `station_water_temperature.md` row names the re-read's dating and the logger sections ("Logger records", the Nechako and Upper Bulkley series), from the file's headings as they stand
-- [ ] `/code-check` on this diff; commit
+- [x] `/code-check` on this diff; commit
 
 ## Phase 3: Close
 
@@ -69,9 +69,9 @@ Explored and drafted 2026-12-15 by a session the coordinator dispatched; no plan
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the pinned-cache switch by the grep above, by each report naming its input files' md5s, and by `scripts/temp_baseline.R` scoring (it refuses unless the recovery report is HEAD's copy, says PASS twice and names the code as loaded and the frame as it stands); the frame by `scripts/temp_baseline_frame_compare.R` against `edfbc29809`; the scores by a second run byte-identical; the refactors by the frame comparison, the `findGlobals` test and the catchment build's frame check after the merge; the `tb_code_files` test by a planted defect turning it red; the research figures by the alignment check, which holds each quoted figure to its report, and by the recompute code in `findings.md` for those no report prints.

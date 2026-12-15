@@ -57,6 +57,11 @@ Order: `planning/backlog.md`, move 37: one phase per batch, one pull request. Ba
 
 - Round 3 found `fill_read()` read the cube on any day (only the water read checked the read date), so a newer cd's air file would carry a later cube under the read date's name. The fix makes it refuse either file off the read date; `scripts/temp_fill_validate.R` is in `tb_code_files`, so the code md5 moved to `a67cac25`. The recovery ran again (`data/logs/294/recover2.log`, 17 min) and the scores twice (`score_3.log`, `score_4.log`, byte-identical): in both reports only the `code:` line moved. `tb_code_md5()` on the tree is `a67cac25`.
 
+## The branch review (2026-12-15)
+
+- Five rounds (`review-round1.md` to `review-round5.md`): round 1 found two code defects (the edge screen's take, an undeclared codetools call) and one sentence; rounds 2 to 5 found sentences and one citation wider than their source, and round 3 one code defect besides (`fill_read()` read the cube on any day). No round found a defect inside an earlier round's fix. Round 5 enumerated the 55 sentences and issue citations the branch added or changed in `NEWS.md`, `CLAUDE.md` and `research/`; 54 held and the one that did not (`CLAUDE.md`'s "the whole-station baseline's scripts", which now include the comparison script) is narrowed.
+- Accepted: the comment at `scripts/temp_fill_validate.R` that says the same holds in effect (the comparison script reads neither the archive nor the cube), and editing it would move the code md5 and the reports with it.
+
 ## Errors Encountered
 
 | Error | Resolution |
