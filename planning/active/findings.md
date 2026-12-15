@@ -46,6 +46,13 @@ Order: `planning/backlog.md`, move 37: one phase per batch, one pull request. Ba
 
 - `scripts/temp_baseline_recover.R` on frame `df0de9be8a`, code `0cbdd469` (`data/logs/294/recover.log`, 19 min): PASS for the leak-free check and for its ability to fail. Every line of the report but the frame, the code and the new inputs line is identical to October's: the simulation reads the frame's traits, folds, related pairs and own fits, which are identical at `a1`–`a3`, and the departure's last bits do not reach the printed precision.
 
+## The scores (2026-12-15)
+
+- `scripts/temp_baseline.R` twice on frame `df0de9be8a`, code `0cbdd469` (`data/logs/294/score_1.log`, `score_2.log`, 9 min for both), the second byte-identical. Against October's report only the frame, the code and the inputs line, and last printed digits move: two `gsdd_bias` values by 0.01, the donor's by 0.01, the 08H sub-drainage and four breakdown benchmarks by 0.01 to 0.05. Every statistic in the rule (97.5, 412.8, 414.1, 293.9, 298.0, 308.2, 319.7), the verdict (regression, not close) and its margins (118.9, 116.2, 104.6, 94.4, 196.4, 200.5) are as before, and the hidden-season context (822 station-years, 118.8 and 130.3) too, now read from `validate_scores_20261203.rds`. Why: the candidates read the stations' traits and own `a1`–`a3`, identical in both frames, and the runs read the same water and air days; only the departure's `rho` and `sigma` moved, in their last bits, and the open-loop runs do not use them.
+- The figures the research file quotes that no report prints, recomputed from the new frame (`data/logs/294/research_figures.R`): intercept–slope correlation −0.49; intercepts −2.2 to 7.5 °C; 19 stations with `rho` ≥ 0.99, implying a departure of up to 17.8 °C against an observed 3.1 at most; 08LG048 586 days at 4.0 °C; dropped 49 (10 under 95 % inside BC, 19 not snapped, 18 too little record, 08LG048, 07FA008), 115 truth years. From the reports: coverage on the real fits 87.1 to 94.3 % (`temp_baseline.txt`'s theta table), 89.6 to 90.2 % in the simulation (recovery, unchanged), 4.1 and 11.5 (leak-free less blocked), about 11 (130.3 less 118.8). All hold; only the held-out counts change in the text.
+- `tb_code_md5()` on the tree equals both reports' `code:` line (`0cbdd469`).
+- The alignment check, with the books, passes on both files and wrote `data/checks/temperature_bayesian_alignment_20261215.txt`; its `figures` literals (97.5, 298.0) needed no change. `research/station_temperature_fill.md` is 3,817 words, its cap: the Skeena section's new sentence on 08EE012 is paid for by cutting the "Left stale" paragraph this move retires and three phrases.
+
 ## Errors Encountered
 
 | Error | Resolution |
