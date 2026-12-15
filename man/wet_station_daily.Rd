@@ -29,7 +29,10 @@ download location.}
 only, and each continues the one before it, per station, from
 that source's last day over its whole record: provisional days are used
 only after HYDAT's last day, and real-time days only after both, whatever
-\code{from} and \code{to} are. \code{"provisional"} reads the water-temp-bc archive of ECCC daily means
+\code{from} and \code{to} are. \code{"bcenv"} continues a HYDAT gauge the same way, after
+the last day the federal sources gave it in the call, where the
+provincial station at its site is joined to it and \code{"hydat"} is asked
+too. \code{"provisional"} reads the water-temp-bc archive of ECCC daily means
 (option \code{wet.provisional_root}, default
 \verb{s3://water-temp-bc/data/canonical/Parameter=6/}) with duckdb, and
 \code{"realtime"} calls \code{\link[tidyhydat:realtime_ws]{tidyhydat::realtime_ws()}} for the days after the
@@ -56,8 +59,9 @@ comes first, and a second publisher's gauge at its site only for the days
 before it.}
 
 \item{snapshot}{The provincial snapshot to read, as \code{YYYYMMDD}; each pinned
-snapshot's files are held to md5s tracked in the package. Read only for
-stations that are not HYDAT-numbered. The Water Tool's snapshot is the one
+snapshot's files are held to md5s tracked in the package. Read for
+stations that are not HYDAT-numbered, and for a HYDAT gauge the
+snapshot's provincial station continues. The Water Tool's snapshot is the one
 the package pins; a number both its registry and \code{snapshot}'s hold is
 refused.}
 }
@@ -93,8 +97,16 @@ rests on (ice-affected winter flows are estimates).
 Stations of the province's non-integrated hydrometric network (numbers such
 as \code{"08EE0001"}, listed by \code{\link[=wet_station_list]{wet_station_list()}}) are read from a pinned
 snapshot of the province's hourly files instead. Such a station keeps its
-own number: where it sits at a HYDAT station's site, the two records are not
-joined, and \code{\link[=wet_station_list]{wet_station_list()}} names the HYDAT station so a caller can.
+own number, and where it sits at a HYDAT station's site \code{\link[=wet_station_list]{wet_station_list()}}
+names that station (\code{hydat_site}). At two such sites the HYDAT gauge's
+record stopped before the provincial one began, and the two measure the
+same flow under a rule registered before either was read (Corkscrew Creek,
+08JC017 continued by 08JC0002; Five Mile Creek, 08NJ168 continued by
+08NH0001): there the provincial days after the gauge's last federal day
+also come back under the HYDAT number, with \code{source} \code{"bcenv"} and the
+provincial \code{status}, when \code{sources} holds both \code{"hydat"} and \code{"bcenv"}.
+\code{\link[=wet_station_list]{wet_station_list()}}'s \code{continues_hydat} names the gauge each provincial
+station continues.
 
 The third-party gauges the BC Water Tool serves (regional districts,
 industry, BC Hydro, research projects; numbers such as \code{"HRB3142"} or
@@ -129,6 +141,11 @@ table(d$source, d$status)
 # BC Conservation Foundation's 2012-2015 gauge at the site before them
 r <- wet_station_daily("08HB0008")
 table(format(r$date, "\%Y"), r$source)
+
+# Five Mile Creek near Nelson: HYDAT 1983-2015, then the provincial
+# station at the gauge's site from 2016
+f <- wet_station_daily("08NJ168", sources = c("hydat", "bcenv"))
+table(format(f$date, "\%Y") >= "2016", f$source)
 
 # Calvert Island Watershed 626: Hakai's published years, 2014-2019, then the
 # province's from 2021
