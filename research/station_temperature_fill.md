@@ -179,7 +179,7 @@ GSDD error is the mean over stations of each station's mean absolute error, in Â
 - It improves the days more than the season's total: daily RMSE falls from 1.30 Â°C (`a2s_3`) to 1.12 (`a2s_8`, measured), while GSDD error falls 6.
 - Most of its in-sample gain does not survive a held-out year. Fitted to the whole record, `a2s_8` on measured flow misses by 101.4 against `a2s_3`'s 116.8 on the same years. Held out, the gap is 6.
 - A normal carries little of it. On the gauge's own normal or the segment's pick, every flow form scores between 130.5 and 134.3, within 3 of `a2s_3`'s 131.4 either side and worse than `a2s_5`.
-- By group (deciding nothing): in glacier-fed basins, flow on measured flow helps (`a2s_8` 127.6 against `a2s_5`'s 135.7, 70 stations). At lake outlets (155.4 against 125.9, 19 stations) and regulated rivers (140.2 against 133.3, 43) it hurts.
+- By group (deciding nothing): where any glacier lies upstream, flow on measured flow helps (`a2s_8` 127.6 against `a2s_5`'s 135.7, 70 stations). At lake outlets (155.4 against 125.9, 19 stations) and regulated rivers (140.2 against 133.3, 43) it hurts.
 
 **Checks.**
 - In sample, `a2s_3` reproduces the whole-station baseline's benchmark, 97.5 on its 889 truth years.

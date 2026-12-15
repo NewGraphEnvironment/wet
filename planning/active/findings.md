@@ -70,8 +70,8 @@ for the verdict's `segment_pick`. The rest folded in as mechanism.
   review's B1 (the balance at a calibration gauge is the gauge's own shape) reaches 3 stations'
   modelled flow; the published balance at the 113 calibration gauges is within a median 0.0023
   (largest daily difference, θ scale) of the gauge's own observed shares on its own weights.
-- 12 frame stations have no daily flow in HYDAT 20260717 or provisional.
-- Gauge normals: 137 on 1981–2010, 58 on complete years, 2 on every measured day.
+- 13 frame stations have no daily flow record in HYDAT 20260717 or provisional (08MG022's provisional discharge is 0 on every day, so it counts as none).
+- Gauge normals: 137 on 1981–2010, 57 on complete years, 2 on every measured day.
 
 ## Real scores (2026-12-15, `data/checks/temp_flow_20260717.txt`)
 
