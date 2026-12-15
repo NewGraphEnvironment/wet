@@ -77,6 +77,13 @@ if (file.exists(f_cache)) {
   DBI::dbDisconnect(conn)
   stamp("reading segment_daily for ", length(unique(grp)), " watershed groups")
   days <- wet_segment_daily(NULL, st$linear_feature_id, groups = sort(unique(grp)), catalog = catalog)
+  # the build is overwritten in place: refuse a read made while the manifest moved
+  if (!identical(attr(wet_catalog(), "built"), attr(catalog, "built"))) {
+    stop("the discharge build changed while its parts were read: run this again", call. = FALSE)
+  }
+  days <- days[order(days$linear_feature_id, days$source, days$doy, method = "radix"), ]
+  days_md5 <- wet:::wet_md5_text(paste(sprintf("%.0f", days$linear_feature_id), days$source, days$doy,
+                                       sprintf("%.17g", days$q_m3s), days$pick))
   seg <- tf_segment_days(days, st$linear_feature_id)
   held <- tf_balance_heldout(fit, st$station_number)
   calib <- st$station_number %in% fit$cv$station_number
@@ -126,7 +133,8 @@ if (file.exists(f_cache)) {
     out
   })
   names(flow) <- st$station_number
-  inp <- list(key = key, id = tf_inputs_id(key, flow_md5), flow_md5 = flow_md5, frame = fr$key, zero_flow = zero, release = tf_release, built = attr(catalog, "built"), fit = fit$run,
+  inp <- list(key = key, id = tf_inputs_id(key, flow_md5, days_md5), flow_md5 = flow_md5,
+              days_md5 = days_md5, frame = fr$key, zero_flow = zero, release = tf_release, built = attr(catalog, "built"), fit = fit$run,
               fit_md5 = fit$md5, code = code_md5, series = series, own = own, flow = flow)
   if (!identical(unname(tools::md5sum(tf_inputs_code)), code_md5)) {
     stop("a file tf_inputs_code names changed while this ran: nothing was written, run it again", call. = FALSE)
@@ -156,7 +164,7 @@ lines <- c(
   "Flow inputs for air2stream's discharge forms (#325), on the whole-station baseline's frame",
   sprintf("frame: %s", inp$frame),
   sprintf("inputs: %s", inp$key),
-  sprintf("inputs id (with the md5 of the measured flow as read): %s", inp$id),
+  sprintf("inputs id (with the md5s of the measured flow and the segment days as read): %s", inp$id),
   sprintf("HYDAT %s, then provisional, to %s; discharge build %s, fit run %s", inp$release, format(tf_flow_to),
           inp$built, inp$fit),
   "",

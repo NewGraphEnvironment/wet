@@ -156,6 +156,9 @@ tf_segment_days <- function(days, lfid) {
       if (nrow(x) != 365 || !identical(as.integer(x$doy), 1:365)) stop("segment ", l, " lacks days of ", s, call. = FALSE)
       if (all(is.na(x$q_m3s))) NULL else x$q_m3s
     })
+    if (is.null(by$pcic_routed) && is.null(by$wet_balance)) {
+      stop("segment ", l, " has no value from either source: its watershed group's parts were not read", call. = FALSE)
+    }
     pk <- unique(d$source[d$pick %in% TRUE])
     if (length(pk) > 1) stop("segment ", l, " has two picks", call. = FALSE)
     list(routed = by$pcic_routed, balance = by$wet_balance, pick = if (length(pk)) pk else NA_character_)
@@ -178,9 +181,10 @@ tf_theta <- function(q) {
 tf_inputs_code <- c("scripts/temp_flow_lib.R", "scripts/temp_flow_inputs.R", "R/wet_station_daily.R",
                     "R/wet_segment_daily.R", "R/wet_segment_monthly.R", "R/wet_temp_fill.R", "R/wet_doy_month.R",
                     "R/wet_hydat.R", "R/wet_station_select.R", "R/wet_catalog.R")
-# What names a set of inputs downstream: the cache's key (what it was built from) and the md5 of
-# the measured flow as it was read, which the key cannot hold (the provisional archive is live).
-tf_inputs_id <- function(key, flow_md5) paste0(key, "-", substr(flow_md5, 1, 8))
+# What names a set of inputs downstream: the cache's key (what it was built from) and the md5s of
+# the measured flow and of the segment days as they were read, which the key cannot hold (the
+# provisional archive is live, and the discharge build is overwritten in place).
+tf_inputs_id <- function(key, flow_md5, days_md5) paste0(key, "-", substr(flow_md5, 1, 8), "-", substr(days_md5, 1, 8))
 tf_inputs_report <- file.path("data", "checks", sprintf("temp_flow_inputs_%s.txt", tf_release))
 tf_inputs_read <- function(frame, root = tf_root()) {
   if (!file.exists(tf_inputs_report)) stop(tf_inputs_report, " is missing: run scripts/temp_flow_inputs.R", call. = FALSE)
@@ -194,7 +198,9 @@ tf_inputs_read <- function(frame, root = tf_root()) {
     stop("the inputs were built on frame ", inp$frame, ", not ", frame, ": run scripts/temp_flow_inputs.R again",
          call. = FALSE)
   }
-  if (is.null(inp$id) || !identical(inp$id, tf_inputs_id(inp$key, inp$flow_md5))) stop(f, " has no inputs id", call. = FALSE)
+  if (is.null(inp$id) || !identical(inp$id, tf_inputs_id(inp$key, inp$flow_md5, inp$days_md5))) {
+    stop(f, " has no inputs id", call. = FALSE)
+  }
   if (!identical(inp$code, unname(tools::md5sum(tf_inputs_code)))) {
     stop("the code the inputs were built with changed: run scripts/temp_flow_inputs.R again", call. = FALSE)
   }
