@@ -45,3 +45,5 @@ below `CLAUDE.md`'s marker, touching nothing the plan edits), and read the issue
 - Move 43 merged meanwhile (PR #318, ticked on main): merged `origin/main` (no conflict) and re-ran the go's re-list:
   GO-CLOSED #309 and #313 (written under `## Closed and transferred`), GO-NEW #316, #317, #319 and #321 (left for the
   next pass); coverage 52/52, tick check clean, lanes 26 clashes; round 4 reviews the delta
+- Round 4: one finding, the owner's answer on the PCIC lines held only in the plan; fixed by filing #322 (the separate
+  pull request's issue) and writing the answer into #315's body; the enumeration gains its row

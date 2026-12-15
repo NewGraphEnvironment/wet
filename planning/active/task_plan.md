@@ -42,8 +42,9 @@ Sweep: 0 moves, 1 batches, 0 closures, 52/52 placed
   and `research/pcic_scenarios.md` are moves 24's and 25's, in their Touches; the five in no batch's Touches
   (`CLAUDE.md`'s two PCIC bullets in "Data Sources", `research/README.md`'s rows for `pcic_hydrology.md` and
   `pcic_scenarios.md`, and `research/fwapg_mad_method.md`'s note on a rerun from an empty cache) are reworded in a pull
-  request of their own, opened after this one, to say how PCIC's paths are read is settled when move 24 or 25 is planned
-  (the owner, 2026-12-15, asked after the review: option a). No backlog row changes.
+  request of their own, #322 (filed after code-check round 4 found the answer held only here), to say how PCIC's paths
+  are read is settled when move 24 or 25 is planned (the owner, 2026-12-15, asked after the review: option a; written
+  into #315's body under `## Decisions`). No backlog row changes.
 - The Plan review (2026-12-14, `review-plan.md`) raised no blocker and one owner fork (moves 24 and 25's PCIC wait). It
   corrected the claims (moves 26 and 43 are both in flight, each with a parked plan), the filing time of #312, the
   archive repository's wording and the list of moves waiting on move 34; made batch 50 read move 43's handoff on #312;
