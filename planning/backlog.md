@@ -208,7 +208,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
 | - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
 | - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32, 34, 35, 36, 37, 38, 39, 40 | opus |
-| - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | **waiting** on the upload of move 28's publish BUILD, the owner's | D | 28, 36, 39 | fable then opus |
+| - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | open | D | 28, 36, 39 | fable then opus |
 | - [x] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/304 | D | 28 | opus |
 | - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
 | - [ ] 37 | #294 | 44, 50: the temperature baseline rerun on the screened fill, the station water temperature pointers (2 issues) | open | G | 36, 39, 43 | opus |
