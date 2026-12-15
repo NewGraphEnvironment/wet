@@ -81,3 +81,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Resume and Phase 1, 2026-12-15
+
+- Resumed in worktree wet-291 on the bundle machine; merged origin/main (f3b5fd3c). Of the plan's files, `CLAUDE.md`, `NEWS.md`, `research/README.md`, `scripts/pcic_coverage.R` and `tests/testthat/test-vignette_data.R` moved there: PR #324 (the coverage script's header) and PR #327 (the temperature bundle's test) merged, so Phase 4's merge before the coverage script is done and Phase 7's in-flight list is shorter. No step changes. The issue holds no gate answers and the plan no open decisions.
+- Phase 1: the worktree's `data/` links `hydz`, `pcic`, `snow`, `wally`, `wb_small_basin` and copies `wb_term` (keys 114b40232c, 174d11f64d), `gauge_div`, `departure`, `pcic_coverage`. `data/wb/042b51cc4a` cut on the machine with the full run by a script first shown to reproduce the shared bundle of `768876badf` (`identical()` on all 24 upstream files once row names were kept as the source's); whole files equal their source's sha256; month-0 outputs equal the source's rows (644,710 and 189,441). 315 gauges, `shipped_heldout()` accepts, arm `headwater`, `code_md5` = `score_code_md5` (df3280b5). `vd_routed_check()`, `vd_published("20260717")` (a1f0a66c, 512 parts) and `vd_segment_report()` pass; a bare connect answers.
+- Phase 2: batch 40 member check `FREE #284`.
+- Phase 3, first item: `segment_vignette_data.R` puts the gate's four MAEs (30.57/30.69 headwater, 17.80/21.52 nested) and the band (20 km) into `provenance`.
