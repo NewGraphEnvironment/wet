@@ -22,7 +22,7 @@ The guard is `tb_recovery_first()`, called by `scripts/temp_baseline.R`. It chec
 - the two PASS lines;
 - `tb_committed()`.
 
-Probes at HEAD bb1fa642, in the copy:
+Probes at HEAD 92efbebb, in the copy:
 - `tb_code_md5()` is `a67cac25…`, which equals the `code:` line of both reports.
 - The frame key is `df0de9be8a` in all three reports.
 - The cache md5s equal the `inputs` lines.

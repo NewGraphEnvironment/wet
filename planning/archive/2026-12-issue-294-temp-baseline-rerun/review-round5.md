@@ -15,11 +15,11 @@
 - code-check-shell.md: none read (the diff has no shell); 77 not read.
 - code-check-spatial.md: none read (no spatial code changed); 101 not read.
 
-## The token against what the guarded code reads (at HEAD 0f7567c4, in the copy)
+## The token against what the guarded code reads (at HEAD 0f1ad06c, in the copy)
 
 - `tb_code_md5()` on the tree: `a67cac2568a0f63d91abde5ea38ae929`. This equals the `code:` line of `data/checks/temp_baseline_recover.txt` and of `data/checks/temp_baseline.txt`.
 - The `frame:` line reads `df0de9be8a` in all three baseline reports. `data/temp_baseline/frame_df0de9be8a.rds` and `scores_df0de9be8a.rds` are present.
-- Both PASS lines are in the recovery report. HEAD's last commit touches only `research/README.md` and `planning/`, so no file in `tb_code_files` moved after the reruns (`git diff --stat bb1fa642 HEAD`).
+- Both PASS lines are in the recovery report. HEAD's last commit touches only `research/README.md` and `planning/`, so no file in `tb_code_files` moved after the reruns (`git diff --stat 92efbebb HEAD`).
 - What the scoring and recovery path reads:
   - `scripts/temp_baseline_lib.R`, `_rule.R`, `_recover.R` and `temp_baseline.R` are in the token.
   - `gsdd_year`, `fill_read_date`, `fill_files` and `fill_load` are taken by `parse()` from `scripts/temp_fill_validate.R`, which is in the token. The walk test pins `taken_names` to the loader's own `tb_take()` call.
