@@ -53,6 +53,10 @@ Order: `planning/backlog.md`, move 37: one phase per batch, one pull request. Ba
 - `tb_code_md5()` on the tree equals both reports' `code:` line (`0cbdd469`).
 - The alignment check, with the books, passes on both files and wrote `data/checks/temperature_bayesian_alignment_20261215.txt`; its `figures` literals (97.5, 298.0) needed no change. `research/station_temperature_fill.md` is 3,817 words, its cap: the Skeena section's new sentence on 08EE012 is paid for by cutting the "Left stale" paragraph this move retires and three phrases.
 
+## After review round 3 (2026-12-15)
+
+- Round 3 found `fill_read()` read the cube on any day (only the water read checked the read date), so a newer cd's air file would carry a later cube under the read date's name. The fix makes it refuse either file off the read date; `scripts/temp_fill_validate.R` is in `tb_code_files`, so the code md5 moved to `a67cac25`. The recovery ran again (`data/logs/294/recover2.log`, 17 min) and the scores twice (`score_3.log`, `score_4.log`, byte-identical): in both reports only the `code:` line moved. `tb_code_md5()` on the tree is `a67cac25`.
+
 ## Errors Encountered
 
 | Error | Resolution |
