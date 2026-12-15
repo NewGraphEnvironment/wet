@@ -456,8 +456,8 @@ ggplot() +
   water temperature by the site's discharge relative to its average, from the Pacific Climate Impacts
   Consortium's modelled runoff [@hill_etal2024Spatialstream]; the Skeena model left discharge out,
   because that runoff does not cover the Skeena [@hill_etal2025Spatialstream].
-  [`wet_segment_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_daily.html) gives daily discharge at every reach, and whether
-  flow adds to air temperature here is open.
+  [`wet_segment_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_daily.html) gives the mean discharge on each day of the year
+  at every reach, and whether flow adds to air temperature here is open.
 
 A **process model** works the other way, simulating water and heat moving down rivers from the weather.
 The Pacific Climate Impacts Consortium's model [@pacificclimateimpactsconsortium2026VICGLRavenMBCn]
@@ -528,10 +528,10 @@ alt_hold <- paste(
 ```
 
 By hiding stations. A **holdout** takes a station's whole record away, predicts it as if the station
-had never been there, and compares the prediction with what the station recorded. Three simple
-predictions are tested this way, at stations across the province with a complete growing season,
-on daily temperature and the season's degree days: the baseline's two, and one that adds the stream
-network. The same hidden stations are there for any model to be compared on.
+had never been there, and compares the prediction with what the station recorded. The baseline's two
+predictions are tested this way, at stations across the province with a complete growing season, on
+daily temperature and the season's degree days, and a third, which adds the stream network, goes
+through the same test. The same hidden stations are there for any model to be compared on.
 
 ```{r holdout, fig.height = 3, fig.cap = cap_hold, fig.alt = alt_hold}
 ggplot() +
