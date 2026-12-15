@@ -344,7 +344,7 @@ test_that("the Chinook sites' map layers are sf in BC Albers, two regional maps 
 test_that("the temperature values hold plain types, the basin's stations and the fill's error", {
   v <- readRDS(vignette_data("temperature_values.rds"))
   expect_named(v, c("basin", "stations", "pool", "candidates", "pick", "year", "season", "gsdd", "edge", "fit",
-                    "validation", "provenance"))
+                    "validation", "baseline", "provenance"))
   # the picked stream is placed by what it flows into; the second stream down is NA where the
   # first runs to the sea (vm_into())
   placed <- c(v$pick$stream, v$pick$into1)
@@ -368,6 +368,14 @@ test_that("the temperature values hold plain types, the basin's stations and the
   expect_true(all(c("commit", "retrieved", "hydat", "cd", "gsdd") %in% names(v$provenance)))
   expect_gt(v$validation$season_open$gsdd_mae, 0)
   expect_gt(v$validation$truth_station_years, v$validation$truth_stations)
+  # the whole-station baseline's scores: every run, in both pools, and the benchmark lowest
+  b <- v$baseline
+  expect_named(b$gsdd_mae, c("benchmark", "blocked_mean", "blocked_regression", "blocked_donor", "leakfree_mean",
+                             "leakfree_regression", "leakfree_donor"))
+  expect_true(all(b$gsdd_mae > 0))
+  expect_identical(names(which.min(b$gsdd_mae)), "benchmark")
+  expect_true(b$pick %in% c("mean", "regression", "donor"))
+  expect_gt(b$stations, 0)
 })
 
 test_that("the temperature pick follows the rule on the bundle's own candidate table", {

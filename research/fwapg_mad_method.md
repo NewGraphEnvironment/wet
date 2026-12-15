@@ -77,7 +77,7 @@ fwapg, bcfishpass and fresh all compute upstream aggregates with the pairwise `F
 
 **Verified:** 2026-09-26 (`data/basin/100_report.txt`, `100_run.log`; not re-run)
 
-Since that run, the fetches and sums take a fixed order (#76), the PCIC download reads its HTTP status and refuses a file holding other days than asked (#169), and the Hope check reads the HYDAT release wet pins rather than tidyhydat's own copy (#46). A rerun from an empty cache needs requests under PCIC's `/data/`, which its `robots.txt` disallows; the owner chose to ask PCIC first ([`pcic_hydrology.md`](pcic_hydrology.md)).
+Since that run, the fetches and sums take a fixed order (#76), the PCIC download reads its HTTP status and refuses a file holding other days than asked (#169), and the Hope check reads the HYDAT release wet pins rather than tidyhydat's own copy (#46). A rerun from an empty cache needs requests under PCIC's `/data/`, which its `robots.txt` disallows; how that path is read is settled when backlog move 25, which reads it, is planned (#315; [`pcic_hydrology.md`](pcic_hydrology.md)).
 
 PCIC historical, 1981–2010, fetched one year at a time: 60 files, 24 min on the first fetch, then cached (#2). The subset has 21,648 cells; the 6,694 NA cells lie outside the PCIC model domain (NA on every day).
 
