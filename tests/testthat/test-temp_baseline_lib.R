@@ -556,6 +556,13 @@ test_that("the caches' reader is the three steps in turn, and loading reads only
   expect_identical(unique(got$air$id), "A")
   expect_identical(got$files, unname(f))
   expect_identical(suppressMessages(v$fill_inputs(dir, "20000101")), suppressMessages(v$fill_load(f)))
+  # scripts/temp_edge_screen.R calls fill_inputs() with what it takes, and nothing else
+  edge <- Filter(function(x) is.call(x) && identical(x[[1]], as.name("tb_take")),
+                 as.list(parse(file.path(root, "scripts/temp_edge_screen.R"), keep.source = FALSE)))
+  expect_length(edge, 1)
+  e2 <- new.env()
+  l$tb_take(file.path(root, "scripts/temp_fill_validate.R"), eval(edge[[1]][[3]]), e2)
+  expect_identical(suppressMessages(e2$fill_inputs(dir, "20000101")), suppressMessages(v$fill_load(f)))
   # the scoring path never reaches the reader of the archive
   expect_false(any(c("fill_read", "fill_inputs") %in% all.names(body(l$tb_code_loader))))
 })
@@ -587,7 +594,8 @@ test_that("the frame's helpers take their inputs as arguments", {
   l$tb_take(file.path(root, "scripts/temp_baseline_traits.R"), c("stuck_sd", "truth_split", "upstream_read", "cover"),
             e)
   base_fns <- Filter(function(n) is.function(get(n, baseenv())), ls(baseenv(), all.names = TRUE))
-  free <- function(f) sort(setdiff(codetools::findGlobals(f, merge = FALSE)$variables, base_fns))
+  find_globals <- utils::getFromNamespace("findGlobals", "codetools")
+  free <- function(f) sort(setdiff(find_globals(f, merge = FALSE)$variables, base_fns))
   expect_identical(free(e$truth_split), "stuck_sd")
   expect_identical(free(e$upstream_read), character(0))
   expect_identical(free(e$cover), character(0))

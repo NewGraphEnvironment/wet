@@ -1,6 +1,6 @@
 # wet (development version)
 
-* No function changed. The whole-station water temperature baseline, its recovery run and the comparison with the Skeena network model are run again on the water temperature archive as read on 2026-12-03 and on the fill as it now ships, which screens a reading beside a gap that is not water (#276). Their scripts read that read's two caches and nothing else, and name both files in their reports. `CLAUDE.md` and the research index give the archive's station count and the logger sections from the 2026-12-14 re-read (#312).
+* No function changed. The whole-station water temperature baseline, its recovery run and the comparison with the Skeena network model are run again on the water temperature archive as read on 2026-12-03 and on the fill as it now ships, which screens a reading beside a gap that is not water (#276). Their scripts read that read's two caches and its validation scores, never the archive itself, and the reports name both caches. `CLAUDE.md` and the research index give the archive's station count and the logger sections from the 2026-12-14 re-read (#312).
 
 # wet 0.12.1
 
