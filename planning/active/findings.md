@@ -109,6 +109,7 @@ Its normal is routed PCIC on mouth segment 139028198, and MORR is not among the 
 - Gauge comparison (`scripts/gauge_monthly_compare.R` on the new monthly bundle): 368 lines moved, all the balance's side or the provenance line; every routed column and every check's verdict (#67's checks 1–3) unchanged. Balance median monthly error on the 283 shared gauges now −4.2 (Sep) to +8.1 (Apr).
 - WALLY (`scripts/wally_compare.R`, twice, byte-identical, no fetch): only the balance's columns move; median zone R² 60 % over 25 classes and 1 of 25 classes at or above WALLY's unchanged; RMSE/STEYX median 2.16 → 2.09; province R² 87 → 88 %, RMSE 12.5 → 11.9 l/s/km². No registered verdict moved on this fit anywhere in Phase 5.
 - `scripts/pcic_coverage.R` refuses an uncommitted `data/checks/` (vd_commit): its first run stopped on the gauge report; rerun after committing.
+- Coverage report (rerun at 36aee2bc): only provenance, the two corrected lines and each group's balance MAE (last column) moved; every class, share and summary count unchanged. The map redrawn from the new table is byte-identical, so `research/pcic_coverage.png` is not committed.
 
 ## Errors Encountered
 
