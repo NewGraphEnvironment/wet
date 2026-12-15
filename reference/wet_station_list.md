@@ -31,17 +31,19 @@ wet_station_list(
 
 ## Value
 
-`data.frame(station_number, name, lon, lat, source, network, first, last, regulation, hydat_site, hydat_km, licence, credit)`,
+`data.frame(station_number, name, lon, lat, source, network, first, last, regulation, hydat_site, hydat_km, continues_hydat, licence, credit)`,
 one row per station, ordered by source and number. `first` and `last`
 are the first and last days
 [`wet_station_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_station_daily.md)
 returns for the station (`NA` for one with no complete day), recorded
 when the snapshot was pinned and held to the reader's days by the
 package's harvest check whenever its rules change; `hydat_km` is the
-distance to `hydat_site`; `licence` and `credit` are the terms the
-source's data carry and the line to credit it with (a Water Tool file
-states no licence, so its `licence` is `NA`, and its `credit` is its
-file's own statement, its liability disclaimer left out).
+distance to `hydat_site`; `continues_hydat` is the HYDAT station whose
+record the station's days continue (`NA` for most); `licence` and
+`credit` are the terms the source's data carry and the line to credit it
+with (a Water Tool file states no licence, so its `licence` is `NA`, and
+its `credit` is its file's own statement, its liability disclaimer left
+out).
 
 ## Details
 
@@ -55,12 +57,16 @@ seven small Calvert and Hecate island watersheds, 2013-2019. All three
 lists come from pinned copies made with the package, so they need no
 download.
 
-A station at a HYDAT site keeps its own number, and its days are never
-joined to the HYDAT station's: `hydat_site` names that station (the same
-stream name within 1 km) so a caller can join the two. A Water Tool
-gauge at a provincial station's site is not listed: its days before the
-provincial record begins continue that station's record under the
-provincial number (see
+A station at a HYDAT site keeps its own number: `hydat_site` names that
+station (the same stream name within 1 km). Where the HYDAT gauge's
+record stopped before the provincial one began and the two measure the
+same flow, under a rule registered before either was read, the
+provincial days also continue the gauge's record under its number in
+[`wet_station_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_station_daily.md),
+and `continues_hydat` names the gauge; elsewhere a caller can join the
+two records with `hydat_site`. A Water Tool gauge at a provincial
+station's site is not listed: its days before the provincial record
+begins continue that station's record under the provincial number (see
 [`wet_station_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_station_daily.md)),
 and the provincial row's `first`, `licence` and `credit` say so when
 both sources are listed. Three of Hakai's watersheds continue provincial
@@ -96,7 +102,7 @@ table(s$source)
 #> 
 #>       bcenv bcwatertool       hakai 
 #>         211          46           4 
-# stations at a HYDAT station's site, carrying its record on in new years
+# stations at a HYDAT station's site, and the two continuing its record
 head(s[!is.na(s$hydat_site), c("station_number", "name", "first", "last", "hydat_site", "hydat_km")])
 #>    station_number                                    name      first       last
 #> 4        08EE0001           Deep Creek at Farewell Bridge 2016-05-04 2018-11-22
@@ -112,6 +118,13 @@ head(s[!is.na(s$hydat_site), c("station_number", "name", "first", "last", "hydat
 #> 13    08HA055     0.21
 #> 15    08HA045     0.06
 #> 19    08HA019     0.20
+s[!is.na(s$continues_hydat), c("station_number", "name", "first", "continues_hydat")]
+#>     station_number                                                      name
+#> 62        08JC0002 Corkscrew Creek Downstream of Edwards Rd. Bridge Crossing
+#> 133       08NH0001                    Five Mile Creek at WSC Station 08NJ168
+#>          first continues_hydat
+#> 62  2016-09-01         08JC017
+#> 133 2016-07-29         08NJ168
 # the Water Tool's networks
 table(s$network[s$source == "bcwatertool"])
 #> 

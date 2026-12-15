@@ -45,8 +45,11 @@ wet_station_daily(
   HYDAT-numbered stations only, and each continues the one before it,
   per station, from that source's last day over its whole record:
   provisional days are used only after HYDAT's last day, and real-time
-  days only after both, whatever `from` and `to` are. `"provisional"`
-  reads the water-temp-bc archive of ECCC daily means (option
+  days only after both, whatever `from` and `to` are. `"bcenv"`
+  continues a HYDAT gauge the same way, after the last day the federal
+  sources gave it in the call, where the provincial station at its site
+  is joined to it and `"hydat"` is asked too. `"provisional"` reads the
+  water-temp-bc archive of ECCC daily means (option
   `wet.provisional_root`, default
   `s3://water-temp-bc/data/canonical/Parameter=6/`) with duckdb, and
   `"realtime"` calls
@@ -79,8 +82,9 @@ wet_station_daily(
 - snapshot:
 
   The provincial snapshot to read, as `YYYYMMDD`; each pinned snapshot's
-  files are held to md5s tracked in the package. Read only for stations
-  that are not HYDAT-numbered. The Water Tool's snapshot is the one the
+  files are held to md5s tracked in the package. Read for stations that
+  are not HYDAT-numbered, and for a HYDAT gauge the snapshot's
+  provincial station continues. The Water Tool's snapshot is the one the
   package pins; a number both its registry and `snapshot`'s hold is
   refused.
 
@@ -113,10 +117,19 @@ Stations of the province's non-integrated hydrometric network (numbers
 such as `"08EE0001"`, listed by
 [`wet_station_list()`](https://newgraphenvironment.github.io/wet/reference/wet_station_list.md))
 are read from a pinned snapshot of the province's hourly files instead.
-Such a station keeps its own number: where it sits at a HYDAT station's
-site, the two records are not joined, and
+Such a station keeps its own number, and where it sits at a HYDAT
+station's site
 [`wet_station_list()`](https://newgraphenvironment.github.io/wet/reference/wet_station_list.md)
-names the HYDAT station so a caller can.
+names that station (`hydat_site`). At two such sites the HYDAT gauge's
+record stopped before the provincial one began, and the two measure the
+same flow under a rule registered before either was read (Corkscrew
+Creek, 08JC017 continued by 08JC0002; Five Mile Creek, 08NJ168 continued
+by 08NH0001): there the provincial days after the gauge's last federal
+day also come back under the HYDAT number, with `source` `"bcenv"` and
+the provincial `status`, when `sources` holds both `"hydat"` and
+`"bcenv"`.
+[`wet_station_list()`](https://newgraphenvironment.github.io/wet/reference/wet_station_list.md)'s
+`continues_hydat` names the gauge each provincial station continues.
 
 The third-party gauges the BC Water Tool serves (regional districts,
 industry, BC Hydro, research projects; numbers such as `"HRB3142"` or
@@ -156,6 +169,11 @@ table(d$source, d$status)
 # BC Conservation Foundation's 2012-2015 gauge at the site before them
 r <- wet_station_daily("08HB0008")
 table(format(r$date, "%Y"), r$source)
+
+# Five Mile Creek near Nelson: HYDAT 1983-2015, then the provincial
+# station at the gauge's site from 2016
+f <- wet_station_daily("08NJ168", sources = c("hydat", "bcenv"))
+table(format(f$date, "%Y") >= "2016", f$source)
 
 # Calvert Island Watershed 626: Hakai's published years, 2014-2019, then the
 # province's from 2021

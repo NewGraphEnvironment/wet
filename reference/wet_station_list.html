@@ -79,12 +79,14 @@ the one the package pins.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>data.frame(station_number, name, lon, lat, source, network, first, last, regulation, hydat_site, hydat_km, licence, credit)</code>, one row
+    <p><code>data.frame(station_number, name, lon, lat, source, network, first, last, regulation, hydat_site, hydat_km, continues_hydat, licence, credit)</code>, one row
 per station, ordered by source and number. <code>first</code> and <code>last</code> are the
 first and last days <code><a href="wet_station_daily.html">wet_station_daily()</a></code> returns for the station (<code>NA</code>
 for one with no complete day), recorded when the snapshot was pinned and
 held to the reader's days by the package's harvest check whenever its
-rules change; <code>hydat_km</code> is the distance to <code>hydat_site</code>; <code>licence</code> and
+rules change; <code>hydat_km</code> is the distance to <code>hydat_site</code>;
+<code>continues_hydat</code> is the HYDAT station whose record the station's days
+continue (<code>NA</code> for most); <code>licence</code> and
 <code>credit</code> are the terms the source's data carry and the line to credit it
 with (a Water Tool file states no licence, so its <code>licence</code> is <code>NA</code>, and
 its <code>credit</code> is its file's own statement, its liability disclaimer left
@@ -100,9 +102,13 @@ Hydro, the Regulator and research projects, each <code>network</code> the Tool n
 and Hakai Institute's published package (<code>"hakai"</code>) for seven small Calvert
 and Hecate island watersheds, 2013-2019. All three lists come from pinned
 copies made with the package, so they need no download.</p>
-<p>A station at a HYDAT site keeps its own number, and its days are never
-joined to the HYDAT station's: <code>hydat_site</code> names that station (the same
-stream name within 1 km) so a caller can join the two. A Water Tool gauge at
+<p>A station at a HYDAT site keeps its own number: <code>hydat_site</code> names that
+station (the same stream name within 1 km). Where the HYDAT gauge's record
+stopped before the provincial one began and the two measure the same flow,
+under a rule registered before either was read, the provincial days also
+continue the gauge's record under its number in <code><a href="wet_station_daily.html">wet_station_daily()</a></code>, and
+<code>continues_hydat</code> names the gauge; elsewhere a caller can join the two
+records with <code>hydat_site</code>. A Water Tool gauge at
 a provincial station's site is not listed: its days before the provincial
 record begins continue that station's record under the provincial number
 (see <code><a href="wet_station_daily.html">wet_station_daily()</a></code>), and the provincial row's <code>first</code>, <code>licence</code> and
@@ -137,7 +143,7 @@ Province of British Columbia's water rights licences, whose terms are
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       bcenv bcwatertool       hakai </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         211          46           4 </span>
-<span class="r-in"><span><span class="co"># stations at a HYDAT station's site, carrying its record on in new years</span></span></span>
+<span class="r-in"><span><span class="co"># stations at a HYDAT station's site, and the two continuing its record</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">hydat_site</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station_number"</span>, <span class="st">"name"</span>, <span class="st">"first"</span>, <span class="st">"last"</span>, <span class="st">"hydat_site"</span>, <span class="st">"hydat_km"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    station_number                                    name      first       last</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4        08EE0001           Deep Creek at Farewell Bridge 2016-05-04 2018-11-22</span>
@@ -153,6 +159,13 @@ Province of British Columbia's water rights licences, whose terms are
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13    08HA055     0.21</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15    08HA045     0.06</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 19    08HA019     0.20</span>
+<span class="r-in"><span><span class="va">s</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">continues_hydat</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station_number"</span>, <span class="st">"name"</span>, <span class="st">"first"</span>, <span class="st">"continues_hydat"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     station_number                                                      name</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62        08JC0002 Corkscrew Creek Downstream of Edwards Rd. Bridge Crossing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 133       08NH0001                    Five Mile Creek at WSC Station 08NJ168</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          first continues_hydat</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62  2016-09-01         08JC017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 133 2016-07-29         08NJ168</span>
 <span class="r-in"><span><span class="co"># the Water Tool's networks</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">network</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">source</span> <span class="op">==</span> <span class="st">"bcwatertool"</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

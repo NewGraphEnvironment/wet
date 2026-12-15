@@ -95,7 +95,10 @@ download location.</p></dd>
 only, and each continues the one before it, per station, from
 that source's last day over its whole record: provisional days are used
 only after HYDAT's last day, and real-time days only after both, whatever
-<code>from</code> and <code>to</code> are. <code>"provisional"</code> reads the water-temp-bc archive of ECCC daily means
+<code>from</code> and <code>to</code> are. <code>"bcenv"</code> continues a HYDAT gauge the same way, after
+the last day the federal sources gave it in the call, where the
+provincial station at its site is joined to it and <code>"hydat"</code> is asked
+too. <code>"provisional"</code> reads the water-temp-bc archive of ECCC daily means
 (option <code>wet.provisional_root</code>, default
 <code>s3://water-temp-bc/data/canonical/Parameter=6/</code>) with duckdb, and
 <code>"realtime"</code> calls <code><a href="https://docs.ropensci.org/tidyhydat/reference/realtime_ws.html" class="external-link">tidyhydat::realtime_ws()</a></code> for the days after the
@@ -125,8 +128,9 @@ before it.</p></dd>
 
 <dt id="arg-snapshot">snapshot<a class="anchor" aria-label="anchor" href="#arg-snapshot"></a></dt>
 <dd><p>The provincial snapshot to read, as <code>YYYYMMDD</code>; each pinned
-snapshot's files are held to md5s tracked in the package. Read only for
-stations that are not HYDAT-numbered. The Water Tool's snapshot is the one
+snapshot's files are held to md5s tracked in the package. Read for
+stations that are not HYDAT-numbered, and for a HYDAT gauge the
+snapshot's provincial station continues. The Water Tool's snapshot is the one
 the package pins; a number both its registry and <code>snapshot</code>'s hold is
 refused.</p></dd>
 
@@ -157,8 +161,16 @@ with a warning and the others are returned.</p>
     <p>Stations of the province's non-integrated hydrometric network (numbers such
 as <code>"08EE0001"</code>, listed by <code><a href="wet_station_list.html">wet_station_list()</a></code>) are read from a pinned
 snapshot of the province's hourly files instead. Such a station keeps its
-own number: where it sits at a HYDAT station's site, the two records are not
-joined, and <code><a href="wet_station_list.html">wet_station_list()</a></code> names the HYDAT station so a caller can.</p>
+own number, and where it sits at a HYDAT station's site <code><a href="wet_station_list.html">wet_station_list()</a></code>
+names that station (<code>hydat_site</code>). At two such sites the HYDAT gauge's
+record stopped before the provincial one began, and the two measure the
+same flow under a rule registered before either was read (Corkscrew Creek,
+08JC017 continued by 08JC0002; Five Mile Creek, 08NJ168 continued by
+08NH0001): there the provincial days after the gauge's last federal day
+also come back under the HYDAT number, with <code>source</code> <code>"bcenv"</code> and the
+provincial <code>status</code>, when <code>sources</code> holds both <code>"hydat"</code> and <code>"bcenv"</code>.
+<code><a href="wet_station_list.html">wet_station_list()</a></code>'s <code>continues_hydat</code> names the gauge each provincial
+station continues.</p>
 <p>The third-party gauges the BC Water Tool serves (regional districts,
 industry, BC Hydro, research projects; numbers such as <code>"HRB3142"</code> or
 <code>"ogc_1002"</code>, listed by <code><a href="wet_station_list.html">wet_station_list()</a></code>) are read from a pinned
@@ -193,6 +205,11 @@ months of real-time flow.</p>
 <span class="r-in"><span><span class="co"># BC Conservation Foundation's 2012-2015 gauge at the site before them</span></span></span>
 <span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">wet_station_daily</span><span class="op">(</span><span class="st">"08HB0008"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">date</span>, <span class="st">"%Y"</span><span class="op">)</span>, <span class="va">r</span><span class="op">$</span><span class="va">source</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Five Mile Creek near Nelson: HYDAT 1983-2015, then the provincial</span></span></span>
+<span class="r-in"><span><span class="co"># station at the gauge's site from 2016</span></span></span>
+<span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu">wet_station_daily</span><span class="op">(</span><span class="st">"08NJ168"</span>, sources <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hydat"</span>, <span class="st">"bcenv"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">date</span>, <span class="st">"%Y"</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="st">"2016"</span>, <span class="va">f</span><span class="op">$</span><span class="va">source</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Calvert Island Watershed 626: Hakai's published years, 2014-2019, then the</span></span></span>
 <span class="r-in"><span><span class="co"># province's from 2021</span></span></span>
