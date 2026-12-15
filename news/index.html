@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wet</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.12.0" id="wet-0120">wet 0.12.0<a class="anchor" aria-label="anchor" href="#wet-0120"></a></h2>
 <ul><li>
 <code><a href="../reference/wet_station_daily.html">wet_station_daily()</a></code> now continues two HYDAT gauges’ records with the provincial station at their site: Corkscrew Creek (08JC017, continued by 08JC0002) and Five Mile Creek (08NJ168, continued by 08NH0001). Each gauge stopped before the provincial record began, and the two measure the same flow under a rule registered before either was read (<a href="https://github.com/NewGraphEnvironment/wet/issues/227" class="external-link">#227</a>). Called with both <code>"hydat"</code> and <code>"bcenv"</code> in <code>sources</code>, the provincial days after the gauge’s last federal day come back under the HYDAT number, with <code>source</code> <code>"bcenv"</code> and the provincial <code>status</code>. <code><a href="../reference/wet_station_list.html">wet_station_list()</a></code> gains <code>continues_hydat</code>, naming the gauge a station continues. The live test of the HYDAT, provisional and real-time chain no longer fails on a day ECCC’s real-time feed holds nothing past the provisional archive, and an offline test holds the chaining without the network (<a href="https://github.com/NewGraphEnvironment/wet/issues/277" class="external-link">#277</a>).</li>
 </ul></div>
