@@ -78,7 +78,7 @@ decides which form the reach model (#214) starts from.
       commit there.
 - [x] Add `tests/testthat/test-temp_flow_rule.R`, which tests each verdict, the boundary at 10,
       and a seasonal control that wins.
-- [ ] `/code-check`; commit: the registration commit.
+- [x] `/code-check`; commit: the registration commit.
 
 ## Phase 2: Flow inputs per station
 - [x] Write `scripts/temp_flow_lib.R` (`tf_*`). For every frame station and its calendar
@@ -105,7 +105,7 @@ decides which form the reach model (#214) starts from.
       - a seasonal-only truth is credited to the seasonal control.
       Record PASS or FAIL in `data/checks/temp_flow_recover.txt`. The real scores refuse
       without a committed PASS that names the code.
-- [ ] `/code-check`; commit.
+- [x] `/code-check`; commit.
 
 ## Phase 4: Real scores at the gauges
 - [x] Run `scripts/temp_flow.R`: every form on every input, with each truth year held out, and
@@ -114,7 +114,7 @@ decides which form the reach model (#214) starts from.
       checkout.
 - [x] Check the 3-parameter form's held-out score beside `scripts/temp_fill_validate.R`'s
       season holdout, on the station-years both have (a sanity line, deciding nothing).
-- [ ] `/code-check`; commit.
+- [x] `/code-check`; commit.
 
 ## Phase 5: Write-up and the split
 - [x] Add a section to `research/station_temperature_fill.md` (the answer first, then the
@@ -123,7 +123,7 @@ decides which form the reach model (#214) starts from.
 - [x] File the step-3 issue. It carries this gate's decisions and runs only when the verdict
       says flow helps and #276's rerun has landed. Link it from #325 and #214.
 - [x] Write `## Plan` / `## Decisions` into #325's body.
-- [ ] `/planning-archive`, then `/gh-pr-push`.
+- [x] `/planning-archive`, then `/gh-pr-push`.
 
 ## Owed at the end (reported, done after merge)
 
@@ -133,9 +133,9 @@ decides which form the reach model (#214) starts from.
 ## Validation
 
 - [x] Tests pass (`devtools::test()`, with `test-temp_flow_rule.R`): 5,243 passed, 0 failed, 0 errors, 5 skipped (2026-12-15).
-- [ ] `/code-check` clean.
-- [ ] PWF checkboxes match landed work.
-- [ ] `/planning-archive` on completion.
+- [x] `/code-check` clean: branch mode, 5 rounds, ended by enumeration (`review-verdict.md`).
+- [x] PWF checkboxes match landed work.
+- [x] `/planning-archive` on completion.
 
 Verification:
 - The rule's tests restore each wrong verdict and see it fail.
