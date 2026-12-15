@@ -122,14 +122,14 @@ rec <- readLines(f_rec)
 if (!identical(sub("^code: ", "", grep("^code: ", rec, value = TRUE)), code)) {
   stop("the code a score depends on changed since the recovery ran: run scripts/temp_flow_recover.R again", call. = FALSE)
 }
-if (!identical(sub("^inputs: ", "", grep("^inputs: ", rec, value = TRUE)), inp$key)) {
+if (!identical(sub("^inputs: ", "", grep("^inputs: ", rec, value = TRUE)), inp$id)) {
   stop("the recovery ran on other inputs", call. = FALSE)
 }
 if (!identical(utils::tail(rec, 1), "Recovery: PASS")) stop("the recovery did not pass", call. = FALSE)
 
 # ---- every form, held out and in sample -------------------------------------------------------------
 rs <- tf_read_years(inp, fr$truth)
-f_scores <- file.path(root, "temp_flow", sprintf("scores_%s_%s_%s.rds", fr$key, inp$key, substr(code, 1, 10)))
+f_scores <- file.path(root, "temp_flow", sprintf("scores_%s_%s_%s.rds", fr$key, inp$id, substr(code, 1, 10)))
 if (file.exists(f_scores)) {
   sc <- readRDS(f_scores)
   stamp("scores from ", f_scores)
@@ -152,8 +152,8 @@ if (file.exists(f_scores)) {
     source("scripts/temp_flow_rule.R")
     tb_take("scripts/temp_fill_validate.R", "gsdd_year", globalenv())
     tf_forms_compile()
-    TRUE
-  })
+    tf_code_sums()
+  }) |> tf_code_workers(code_pre)
   stamp(length(held_jobs), " stations held out and ", length(ins_jobs), " in sample, on ", length(cl), " workers")
   out <- parallel::parLapplyLB(cl, jobs, function(j) {
     r <- tf_station_scores(j$z, j$thetas, j$years, gsdd_year, insample = j$insample)
@@ -225,7 +225,7 @@ fmt <- function(x, digits = 4) utils::capture.output(print(x, row.names = FALSE,
 lines <- c(
   "air2stream with discharge at the gauges (#325): held-out GSDD error by form and flow input",
   sprintf("frame: %s", fr$key),
-  sprintf("inputs: %s", inp$key),
+  sprintf("inputs: %s", inp$id),
   sprintf("code: %s", code),
   sprintf("gsdd %s", utils::packageVersion("gsdd")),
   "",

@@ -11,9 +11,14 @@
 # groups (WET_PG*). Writes <root>/temp_flow/inputs_<key>.rds and
 # data/checks/temp_flow_inputs_20260717.txt, byte-identical on a rerun from the cache.
 
+lib_md5 <- tools::md5sum("scripts/temp_flow_lib.R")
+source("scripts/temp_flow_lib.R")
+code_md5 <- unname(tools::md5sum(tf_inputs_code))   # before anything else is loaded
+if (anyNA(code_md5) || !identical(code_md5[[1]], unname(lib_md5))) {
+  stop("scripts/temp_flow_lib.R changed between its hash and its source(), or a file is missing", call. = FALSE)
+}
 devtools::load_all(quiet = TRUE)
 source("scripts/temp_baseline_lib.R")
-source("scripts/temp_flow_lib.R")
 options(width = 200)
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 root <- tf_root()
@@ -22,10 +27,9 @@ fr <- tb_frame_read(file.path(root, "temp_baseline"))
 st <- fr$stations
 catalog <- wet_catalog()
 fit <- tf_fit_read(catalog, root)
-code_files <- tf_inputs_code
-stopifnot(all(file.exists(code_files)))
+stopifnot(identical(tf_inputs_code[[1]], "scripts/temp_flow_lib.R"))
 key <- substr(wet:::wet_md5_text(c(fr$key, tf_release, format(tf_flow_to), attr(catalog, "built"), fit$md5,
-                                   unname(tools::md5sum(code_files)))), 1, 10)
+                                   code_md5)), 1, 10)
 dir.create(file.path(root, "temp_flow"), showWarnings = FALSE)
 f_cache <- file.path(root, "temp_flow", sprintf("inputs_%s.rds", key))
 
@@ -55,6 +59,8 @@ if (file.exists(f_cache)) {
                       sources = tf_flow_sources),
     warning = function(w) if (grepl("^source .* skipped", conditionMessage(w))) stop(conditionMessage(w), call. = FALSE))
   q <- q[!is.na(q$q_m3s), ]
+  q <- q[order(q$station_number, q$date, method = "radix"), ]
+  flow_md5 <- wet:::wet_md5_text(paste(q$station_number, format(q$date), sprintf("%.17g", q$q_m3s), q$source))
   # a record with no day above 0 (a level gauge's provisional discharge, for one) is not a flow record
   zero <- setdiff(unique(q$station_number), unique(q$station_number[q$q_m3s > 0]))
   q <- q[!q$station_number %in% zero, ]
@@ -120,8 +126,11 @@ if (file.exists(f_cache)) {
     out
   })
   names(flow) <- st$station_number
-  inp <- list(key = key, frame = fr$key, zero_flow = zero, release = tf_release, built = attr(catalog, "built"), fit = fit$run,
-              fit_md5 = fit$md5, code = unname(tools::md5sum(code_files)), series = series, own = own, flow = flow)
+  inp <- list(key = key, id = tf_inputs_id(key, flow_md5), flow_md5 = flow_md5, frame = fr$key, zero_flow = zero, release = tf_release, built = attr(catalog, "built"), fit = fit$run,
+              fit_md5 = fit$md5, code = code_md5, series = series, own = own, flow = flow)
+  if (!identical(unname(tools::md5sum(tf_inputs_code)), code_md5)) {
+    stop("a file tf_inputs_code names changed while this ran: nothing was written, run it again", call. = FALSE)
+  }
   saveRDS(inp, f_cache)
   stamp("wrote ", f_cache)
 }
@@ -147,6 +156,7 @@ lines <- c(
   "Flow inputs for air2stream's discharge forms (#325), on the whole-station baseline's frame",
   sprintf("frame: %s", inp$frame),
   sprintf("inputs: %s", inp$key),
+  sprintf("inputs id (with the md5 of the measured flow as read): %s", inp$id),
   sprintf("HYDAT %s, then provisional, to %s; discharge build %s, fit run %s", inp$release, format(tf_flow_to),
           inp$built, inp$fit),
   "",

@@ -1,6 +1,7 @@
 Flow inputs for air2stream's discharge forms (#325), on the whole-station baseline's frame
 frame: edfbc29809
-inputs: 31bde2c9f4
+inputs: 7b0ffbe22d
+inputs id (with the md5 of the measured flow as read): 7b0ffbe22d-cf46a657
 HYDAT 20260717, then provisional, to 2025-12-31; discharge build 2026-12-05T01:46:19Z, fit run 042b51cc4a
 
 ## Stations

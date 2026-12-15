@@ -178,6 +178,9 @@ tf_theta <- function(q) {
 tf_inputs_code <- c("scripts/temp_flow_lib.R", "scripts/temp_flow_inputs.R", "R/wet_station_daily.R",
                     "R/wet_segment_daily.R", "R/wet_segment_monthly.R", "R/wet_temp_fill.R", "R/wet_doy_month.R",
                     "R/wet_hydat.R", "R/wet_station_select.R", "R/wet_catalog.R")
+# What names a set of inputs downstream: the cache's key (what it was built from) and the md5 of
+# the measured flow as it was read, which the key cannot hold (the provisional archive is live).
+tf_inputs_id <- function(key, flow_md5) paste0(key, "-", substr(flow_md5, 1, 8))
 tf_inputs_report <- file.path("data", "checks", sprintf("temp_flow_inputs_%s.txt", tf_release))
 tf_inputs_read <- function(frame, root = tf_root()) {
   if (!file.exists(tf_inputs_report)) stop(tf_inputs_report, " is missing: run scripts/temp_flow_inputs.R", call. = FALSE)
@@ -191,6 +194,7 @@ tf_inputs_read <- function(frame, root = tf_root()) {
     stop("the inputs were built on frame ", inp$frame, ", not ", frame, ": run scripts/temp_flow_inputs.R again",
          call. = FALSE)
   }
+  if (is.null(inp$id) || !identical(inp$id, tf_inputs_id(inp$key, inp$flow_md5))) stop(f, " has no inputs id", call. = FALSE)
   if (!identical(inp$code, unname(tools::md5sum(tf_inputs_code)))) {
     stop("the code the inputs were built with changed: run scripts/temp_flow_inputs.R again", call. = FALSE)
   }
@@ -253,10 +257,23 @@ tf_code_loaded <- function(pre) {
   if (!identical(pre, tf_code_sums())) {
     stop("a file tf_code_files names changed while it was being loaded: run it again", call. = FALSE)
   }
-  wet:::wet_md5_text(c(paste(tf_code_files, unname(pre)), paste("gsdd", utils::packageVersion("gsdd"))))
+  wet:::wet_md5_text(c(paste(tf_code_files, unname(pre)), tf_gsdd_id()))
 }
 tf_code_md5 <- function() {
-  wet:::wet_md5_text(c(paste(tf_code_files, unname(tf_code_sums())), paste("gsdd", utils::packageVersion("gsdd"))))
+  wet:::wet_md5_text(c(paste(tf_code_files, unname(tf_code_sums())), tf_gsdd_id()))
+}
+# The installed gsdd: its version and, for a GitHub install, the commit it was built from (a
+# development version number does not change between commits).
+tf_gsdd_id <- function() {
+  d <- utils::packageDescription("gsdd")
+  paste("gsdd", d$Version, if (is.null(d$RemoteSha)) "no RemoteSha" else d$RemoteSha)
+}
+# Each parallel worker loads the code again from disk: it returns tf_code_sums() after loading,
+# and the caller refuses unless every worker loaded what the caller hashed.
+tf_code_workers <- function(sums, pre) {
+  bad <- !vapply(sums, identical, logical(1), pre)
+  if (any(bad)) stop(sum(bad), " worker(s) loaded code other than this run hashed: run it again", call. = FALSE)
+  invisible(TRUE)
 }
 tf_code_same <- function(md5) {
   if (!identical(tf_code_md5(), md5)) {

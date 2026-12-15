@@ -93,8 +93,8 @@ parallel::clusterCall(cl, function() {
   source("scripts/temp_flow_rule.R")
   tb_take("scripts/temp_fill_validate.R", "gsdd_year", globalenv())
   tf_forms_compile()
-  TRUE
-})
+  tf_code_sums()
+}) |> tf_code_workers(code_pre)
 stamp(length(jobs), " simulated stations on ", length(cl), " workers")
 res <- parallel::parLapplyLB(cl, jobs, function(j) {
   held <- tf_station_scores(j$z, j$thetas, j$years, gsdd_year)
@@ -133,12 +133,12 @@ checks <- c(
 pass <- all(checks)
 
 tf_code_same(code)
-saveRDS(list(inputs = inp$key, code = code, out = out, checks = checks), file.path(root, "temp_flow",
+saveRDS(list(inputs = inp$id, code = code, out = out, checks = checks), file.path(root, "temp_flow",
                                                                                    sprintf("recover_%s.rds", inp$key)))
 fmt <- function(x) utils::capture.output(print(x, row.names = FALSE, digits = 4))
 lines <- c(
   "Recovery of air2stream's discharge forms and the rule on simulated stations (#325)",
-  sprintf("inputs: %s", inp$key),
+  sprintf("inputs: %s", inp$id),
   sprintf("code: %s", code),
   sprintf("stations %d of %d readable (seed %d); AR(1) noise rho 0.8, sd 1 degC", length(pick), length(cand),
           tf_recover_seed),
