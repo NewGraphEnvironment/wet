@@ -101,8 +101,11 @@ Its normal is routed PCIC on mouth segment 139028198, and MORR is not among the 
 - Licensed use on the blended fit (twice, byte-identical; licence snapshot unchanged): dry zones 43.5 %, zone 24 93.7 %, all 27.5 %; every step and verdict as before ("not gauge side"), the naturalized fall at f 1 dry 1.2 → 1.4 points, zone 24 0.5 → 0.6.
 - Group rebuilds on the machine with the full run (worktree `wet-291-group` at e6d9ec74, `data/wb` linked to move 28's run): BULK and SALR `resampled: identical()` (20,970 and 4,587 polygons), 0 rows on one side, 0 differing rows in every column (largest q difference 1.02e-12 and 9.24e-14); the sampler copy's first run since #266 passes. The break `WET_GROUP_DROP=MORR` on BULK: 3,341 watershed and 4,693 balance-segment rows differing (largest 340 m³/s), 257 watersheds beyond tolerance, so the comparison still fails when it should. SALR picks: balance 17 → 6. Logs and the break's report in `data/logs/291/`.
 - Gosnell (`scripts/departure_site.R gosnell`, both window sets, 17 min; then the snow script, 1 min): the two site reports moved only in the normal's build digest (d554e3aa → 7282f2f3) and the parts' md5s; the normal (34.4 and 8.7 m³/s under BULK's windows, 24.0 and 5.3 under MORR's) and its error at the box gauges did not move. Both snow reports byte-identical.
+- Chinook bundle (at f8b18e6e): only `normal`'s digest (its routed and balance window means identical), `daily` (balance rows at Maxan, Naver and Swift up to 10 % at Naver; Gosnell's balance rows unchanged; every routed value identical, the routed part md5s changed where the part's picks moved) and `provenance` differ.
+- The segment data script refuses an uncommitted article (it runs the committed recipe): the article's edits go in before the three Phase 3 bundles, which are rebuilt together at that HEAD.
 
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `segment_vignette_data.R`: "commit vignettes/segment-discharge.Rmd first: its recipe is run" | Commit the article before the bundles; rebuild all three at the new HEAD |
