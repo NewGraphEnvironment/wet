@@ -50,7 +50,7 @@ On the baseline's holdout, so the numbers sit beside each other:
 - **The same statistic, for comparison with the baseline:** the mean over held-out stations of each station's mean absolute error in growing-season degree days, beside daily error. Further measures (interval coverage, a log score) are open.
 - **A rule for what counts as better, written down before the first score,** as the baseline's was. The baseline's own rule already says a later candidate is scored in both pools and reported beside it.
 - **Recovery first,** on data simulated from known values with a part shared along the network, including the check that the leak-free pool removes what it claims to. The baseline's simulated network part is shared by flow-connected stations only; a tail-down covariance needs its own.
-- **What the holdout cannot say:** its stations are year-round gauges, mostly on rivers, so skill on small streams is untested. The logger records (#215, #269) add seasonal sites, but few on small streams either: 2 of the 45 placed sites are on streams of order 1 or 2, most on order 5 to 8 (`inst/extdata/temp_loggers/*_placement.csv` joined to the Freshwater Atlas's stream order, read 2026-12-15).
+- **What the holdout cannot say:** its stations are year-round gauges, mostly on rivers, so skill on small streams is untested. Nor would the logger records (#215, #269) settle it as they stand: 2 of their 45 placed sites are on streams of order 1 or 2, 35 on order 5 to 8 (`inst/extdata/temp_loggers/*_placement.csv` joined to the Freshwater Atlas's stream order, read 2026-12-15).
 
 Kriging the baseline's three parameters on the network (#223) is one such test, not a template for others.
 
