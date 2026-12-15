@@ -86,6 +86,16 @@ mandate; the merge stays with me.
 ## Phase 4, 2026-12-15
 - `scripts/temp_flow.R` on 8 workers, 61 min (16:00–17:01 UTC); report
   `data/checks/temp_flow_20260717.txt`, byte-identical on a rerun from the scores cache.
-- Verdict: flow explains nothing (best flow form beats a2s_5 by 0.8 °C-days on measured flow,
+- Verdict: flow explains nothing (best flow form beats a2s_5 by 0.8 °C-days on measured flow (0.7 after the review reruns),
   loses by 5.4 or more on modelled flow); the reach model starts from a2s_3 (a2s_5 beats it by 5.3).
 - Logs: main checkout `data/logs/325/score_run*`, `recover_run*`.
+
+## Code-check rounds, 2026-12-15
+- Branch review, four rounds so far (`review-round1.md` to `review-round4.md`); rounds 2 and 3
+  found gaps inside the previous round's guard fixes; round 3 named the mechanism (tokens name
+  what a result was built from while the code reads the live thing) and enumerated every read;
+  round 4's enumeration left one read (the parts, now held to the manifest).
+- Each code fix stales the recovery and the scores: inputs rebuilt to `12a417b21c` (id
+  `12a417b21c-cf46a657-28a085b0`), recovery PASS (ae7094d1), scores rerun 18:30–19:52 UTC (82 min),
+  byte-identical from cache. Only a2s_8 moved (added starts); the verdict is unchanged.
+- Two stale runs were stopped part-way (their code was being fixed) and their workers stopped by PID.

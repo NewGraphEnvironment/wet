@@ -158,7 +158,7 @@ GSDD error is the mean over stations of each station's mean absolute error, in �
 
 ## Does discharge explain the miss? air2stream's flow forms at the gauges
 
-**Not by enough to change the form.** Held out a year at a time at 133 stations, the best form with flow beats the best form without it by 0.8 °C-days of GSDD error on measured flow, and loses by 5.4 or more on modelled flow. The rule asked for 10 on both, so the reach model (#214) starts from the three-parameter form `wet_temp_fill()` already fits (`data/checks/temp_flow_20260717.txt`).
+**Not by enough to change the form.** Held out a year at a time at 133 stations, the best form with flow beats the best form without it by 0.7 °C-days of GSDD error on measured flow, and loses by 5.4 or more on modelled flow. The rule asked for 10 on both, so the reach model (#214) starts from the three-parameter form `wet_temp_fill()` already fits (`data/checks/temp_flow_20260717.txt`).
 
 **The forms** are air2stream's five (Toffolon and Piccolroaz 2015, eqs. 7–9 and Table 2), with θ = Q/Q̄ the discharge over its mean and δ = θ^a4: dW/dt = (1/δ){a1 + a2·A − a3·W + θ[a5 + a6·cos(2π(t/ty − a7)) − a8·W]}. Two have no flow: `a2s_3`, the fill's, and `a2s_5`, which adds the seasonal term. Three have flow: `a2s_4` (δ only), `a2s_7` (θ only) and `a2s_8` (both).
 
@@ -173,17 +173,17 @@ GSDD error is the mean over stations of each station's mean absolute error, in �
 | `a2s_5` | 126.0 | | | |
 | `a2s_4` | | 128.3 | 132.6 | 134.3 |
 | `a2s_7` | | 128.5 | 130.6 | 131.5 |
-| `a2s_8` | | 125.2 | 130.5 | 132.4 |
+| `a2s_8` | | 125.3 | 130.3 | 132.1 |
 
 **What flow does do.**
 - It improves the days more than the season's total: daily RMSE falls from 1.30 °C (`a2s_3`) to 1.12 (`a2s_8`, measured), while GSDD error falls 6.
 - Most of its in-sample gain does not survive a held-out year. Fitted to the whole record, `a2s_8` on measured flow misses by 101.4 against `a2s_3`'s 116.8 on the same years. Held out, the gap is 6.
-- A normal carries little of it. On the gauge's own normal or the segment's pick, every flow form scores between 130.5 and 134.3, within 3 of `a2s_3`'s 131.4 either side and worse than `a2s_5`.
-- By group (deciding nothing): where any glacier lies upstream, flow on measured flow helps (`a2s_8` 127.6 against `a2s_5`'s 135.7, 70 stations). At lake outlets (155.4 against 125.9, 19 stations) and regulated rivers (140.2 against 133.3, 43) it hurts.
+- A normal carries little of it. On the gauge's own normal or the segment's pick, every flow form scores between 130.3 and 134.3, within 3 of `a2s_3`'s 131.4 either side and worse than `a2s_5`.
+- By group (deciding nothing): where any glacier lies upstream, flow on measured flow helps (`a2s_8` 128.4 against `a2s_5`'s 135.7, 70 stations). At lake outlets (155.2 against 125.9, 19 stations) and regulated rivers (140.3 against 133.3, 43) it hurts.
 
 **Checks.**
 - In sample, `a2s_3` reproduces the whole-station baseline's benchmark, 97.5 on its 889 truth years.
-- Held out, `a2s_3` equals the fill's hidden-season open loop to 0.1 in the mean (131.6 and 131.6). Single years differ by up to 1.5 °C-days, in seasons with one or two missing days, which that validation interpolates.
+- Held out, `a2s_3` equals the fill's hidden-season open loop to 0.1 in the mean (131.6 and 131.6). Single years differ by up to 1.5 °C-days, because the two score a season's missing days differently.
 - The recovery (`data/checks/temp_flow_recover.txt`) simulated 30 stations on their real air and flow. It found flow where it drove the water (by 23.0), found none where it did not, and credited a seasonal truth to `a2s_5`.
 
 **Limits.**
