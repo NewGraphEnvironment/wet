@@ -447,7 +447,7 @@ ggplot() +
   them where there is no station from catchment traits, two ways: by a relation fitted across
   stations, or from the stations most like it.
 - **A network model** fits every station at once and lets reaches on the same stream inform each
-  other. It can draw on everything above it in the diagram: the network, the stations and their filled
+  other. It can draw on everything that feeds it in the diagram: the network, the stations and their filled
   records, the traits, air temperature and discharge at every reach, and how the baseline did. What is
   needed from it is temperature at every reach with its uncertainty, and degree days with that
   uncertainty carried through. Network models of weekly stream temperature have been fitted for the
@@ -529,7 +529,7 @@ alt_hold <- paste(
 
 By hiding stations. A **holdout** takes a station's whole record away, predicts it as if the station
 had never been there, and compares the prediction with what the station recorded. Three simple
-predictions are to be tested this way, at stations across the province with a complete growing season,
+predictions are tested this way, at stations across the province with a complete growing season,
 on daily temperature and the season's degree days: the baseline's two, and one that adds the stream
 network. The same hidden stations are there for any model to be compared on.
 
