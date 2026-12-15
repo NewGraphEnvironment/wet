@@ -23,6 +23,14 @@ Order: `planning/backlog.md`, move 37: one phase per batch, one pull request. Ba
 - `fill_inputs()` reaches `wet_temp_daily()` (`scripts/temp_fill_validate.R:109`, `R/wet_temp_daily.R`), not in `tb_code_files`; the lib test (`tests/testthat/test-temp_baseline_lib.R:454-479`) walks only `gsdd_year` from the validation script today, so taking `fill_inputs` whole into the scoring path would turn it red: hence the three-way split.
 - `NEWS.md` has no development heading (its first line is `# wet 0.12.0`).
 
+## Phase 1 code (2026-12-15)
+
+- The members check for batch 44 printed `FREE #276`. Decision 1 is answered (a) in #294's body by the owner.
+- The alignment check ran with the books (they are on this machine: 20 quotes checked) and failed only on nine `file:line` anchors the edits moved; with them updated it passes, and with `MD=research/temperature_network_model.md` too. Its coverage still reads 28 formals and constants, so the new defaults (`fill_files()`'s and `fill_read()`'s `read_date`, `tb_recovery_first()`'s `f_recover`) needed no row.
+- Lint against origin/main, per file, linter and line: the branch adds one `object_usage_linter` on `tb_frame_key` in the comparison script (sourced, as in the other baseline scripts) and one `indentation_linter` on the traits report's new line (the `lines <- c(` block's standing style); the other two were fixed.
+- The logger sites: 45 placed (28 of 32 Nechako, 17 of 18 upper Bulkley), on 44 segments, 44 watersheds through `fwa_streams_watersheds_lut` (`data/logs/294/logger_watersheds.txt`).
+- The machine with the full province run still holds `768876badf`'s whole `upstream/` (with `_complete`), so the cut is made there.
+
 ## Errors Encountered
 
 | Error | Resolution |

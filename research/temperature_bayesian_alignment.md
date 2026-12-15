@@ -113,12 +113,12 @@ Each row is a choice the code makes, with the line that makes it (held there by 
 | `gsdd_season` | `R/wet_temp_gsdd.R:79` | gsdd's season rule and window, inherited | outside the books |
 | `gsdd_daily_mean` | `R/wet_temp_gsdd.R:53` | degree days from the daily mean, one series per station | outside the books |
 | `gsdd_no_interval` | `R/wet_temp_gsdd.R:34` | no interval carried into GSDD | differs |
-| `fill_holdout` | `scripts/temp_fill_validate.R:143` | the fill tested by hiding days of a station, its peers left in | aligned |
-| `fill_rule` | `scripts/temp_fill_validate.R:427` | the fill's rule, registered before its first run | outside the books |
-| `truth_complete` | `scripts/temp_fill_validate.R:137` | truth seasons observed throughout, no gap over two days | differs by design |
-| `gsdd_year_interp` | `scripts/temp_fill_validate.R:156` | the truth's gaps of one or two days interpolated | outside the books |
-| `truth_stuck` | `scripts/temp_baseline_traits.R:68` | a season whose readings barely vary dropped as a stuck sensor | differs by design |
-| `kept_stations` | `scripts/temp_baseline_traits.R:46` | stations kept only when snapped and almost wholly inside BC and the grids | differs by design |
+| `fill_holdout` | `scripts/temp_fill_validate.R:163` | the fill tested by hiding days of a station, its peers left in | aligned |
+| `fill_rule` | `scripts/temp_fill_validate.R:447` | the fill's rule, registered before its first run | outside the books |
+| `truth_complete` | `scripts/temp_fill_validate.R:157` | truth seasons observed throughout, no gap over two days | differs by design |
+| `gsdd_year_interp` | `scripts/temp_fill_validate.R:176` | the truth's gaps of one or two days interpolated | outside the books |
+| `truth_stuck` | `scripts/temp_baseline_traits.R:64` | a season whose readings barely vary dropped as a stuck sensor | differs by design |
+| `kept_stations` | `scripts/temp_baseline_traits.R:47` | stations kept only when snapped and almost wholly inside BC and the grids | differs by design |
 | `trait_set` | `scripts/temp_baseline_lib.R:29` | the eight catchment traits | outside the books |
 | `theta_transform` | `scripts/temp_baseline_lib.R:95` | parameters predicted as equilibrium intercept, slope and logit rate | outside the books |
 | `cand_mean` | `scripts/temp_baseline_lib.R:137` | the population mean, with its predictive spread for a new station | aligned |
@@ -136,9 +136,9 @@ Each row is a choice the code makes, with the line that makes it (held there by 
 | `pool_blocked` | `scripts/temp_baseline_lib.R:195` | a fold's stations held out together, every model refitted | aligned |
 | `pool_leakfree` | `scripts/temp_baseline_lib.R:197` | each station held out with its upstream and downstream neighbours removed | aligned |
 | `related_pairs` | `scripts/wb_cv_lib.R:227` | neighbours are the stations upstream or downstream on the FWA | aligned |
-| `open_loop_run` | `scripts/temp_baseline.R:149` | the station run on point parameters, no departure and no interval | differs |
-| `benchmark_own` | `scripts/temp_baseline.R:133` | the benchmark is a station's own parameters, fitted on the season scored | differs |
-| `theta_coverage` | `scripts/temp_baseline.R:186` | interval coverage checked against the station's own fitted parameters | differs |
+| `open_loop_run` | `scripts/temp_baseline.R:139` | the station run on point parameters, no departure and no interval | differs |
+| `benchmark_own` | `scripts/temp_baseline.R:123` | the benchmark is a station's own parameters, fitted on the season scored | differs |
+| `theta_coverage` | `scripts/temp_baseline.R:176` | interval coverage checked against the station's own fitted parameters | differs |
 | `statistic_station` | `scripts/temp_baseline_lib.R:310` | the statistic: mean absolute GSDD error per station, stations weighted equally | differs by design |
 | `statistic_paired` | `scripts/temp_baseline_lib.R:306` | only station-years where every run has a GSDD | outside the books |
 | `rule_displace` | `scripts/temp_baseline_rule.R:9` | a trait candidate displaces the mean only by a margin, in both pools | outside the books |

@@ -452,11 +452,17 @@ test_that("every wet object the scoring path reaches is defined in a file the co
   expect_false(anyDuplicated(defs$name) > 0)
   file_of <- stats::setNames(defs$file, defs$name)
   # entry points: every wet object named in the scoring path's own files; of
-  # scripts/temp_fill_validate.R only `gsdd_year` is taken, so only its definition is read
+  # scripts/temp_fill_validate.R only what tb_code_loader() takes is read (not fill_read(), which
+  # reads the archive through wet_temp_daily() and is never on the scoring path)
   own <- setdiff(grep("^scripts/", l$tb_code_files, value = TRUE), "scripts/temp_fill_validate.R")
+  taken_names <- c("gsdd_year", "fill_read_date", "fill_files", "fill_load")
+  takes <- Filter(function(x) is.call(x) && identical(x[[1]], as.name("tb_take")), as.list(body(l$tb_code_loader)))
+  expect_length(takes, 1)
+  expect_identical(eval(takes[[1]][[3]]), taken_names)
   taken <- new.env()
-  l$tb_take(file.path(root, "scripts/temp_fill_validate.R"), "gsdd_year", taken)
-  src <- c(unlist(lapply(file.path(root, own), readLines)), deparse(taken$gsdd_year))
+  l$tb_take(file.path(root, "scripts/temp_fill_validate.R"), taken_names, taken)
+  src <- c(unlist(lapply(file.path(root, own), readLines)),
+           unlist(lapply(taken_names, function(n) deparse(taken[[n]]))))
   named <- unique(unlist(regmatches(src, gregexpr("\\bwet_[A-Za-z0-9_.]+", src, perl = TRUE))))
   entry <- intersect(named, names(file_of))
   expect_true(all(c("wet_fill_prepare", "wet_a2s_fit", "wet_a2s_run", "wet_donor_mean", "wet_fwa_upstream",
@@ -477,4 +483,129 @@ test_that("every wet object the scoring path reaches is defined in a file the co
   outside <- file_of[setdiff(reached, "wet_md5_text")]
   outside <- outside[!outside %in% basename(l$tb_code_files)]
   expect_identical(unname(outside), character(0), info = paste(names(outside), outside, collapse = "; "))
+})
+
+test_that("tb_code_files' scripts are what the scoring and recovery scripts source and take", {
+  l <- local_tb_lib()
+  root <- testthat::test_path("..", "..")
+  # every scripts/ path a call to source(), sys.source() or tb_take() names as its first
+  # argument, or that is assigned to `lib`, anywhere in the expressions given
+  named_scripts <- function(ex) {
+    out <- character()
+    walk <- function(e) {
+      if (is.call(e)) {
+        f <- e[[1]]
+        if (is.name(f) && as.character(f) %in% c("source", "sys.source", "tb_take") && length(e) > 1 &&
+              is.character(e[[2]])) {
+          out <<- c(out, e[[2]])
+        }
+        if (is.name(f) && as.character(f) %in% c("<-", "=") && identical(e[[2]], as.name("lib")) &&
+              is.character(e[[3]])) {
+          out <<- c(out, e[[3]])
+        }
+        args <- as.list(e)[-1]
+        for (i in seq_along(args)) if (!identical(args[[i]], quote(expr = ))) walk(args[[i]])
+      } else if (is.expression(e) || is.list(e) || is.pairlist(e)) {
+        for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
+      }
+    }
+    walk(ex)
+    unique(grep("^scripts/", out, value = TRUE))
+  }
+  derive <- function(scoring, loader) {
+    sort(unique(c(names(scoring), unlist(lapply(scoring, named_scripts)), named_scripts(body(loader)))),
+         method = "radix")
+  }
+  entry <- c("scripts/temp_baseline.R", "scripts/temp_baseline_recover.R")
+  scoring <- stats::setNames(lapply(file.path(root, entry), parse, keep.source = FALSE), entry)
+  derived <- derive(scoring, l$tb_code_loader)
+  expect_identical(derived, sort(grep("^scripts/", l$tb_code_files, value = TRUE), method = "radix"))
+  # a take of a script the list does not name is found, in a scoring script and in the loader
+  planted <- scoring
+  planted[[1]] <- c(planted[[1]], parse(text = 'tb_take("scripts/wb_cv_lib.R", "share_related", environment())'))
+  expect_false(identical(derive(planted, l$tb_code_loader),
+                         sort(grep("^scripts/", l$tb_code_files, value = TRUE), method = "radix")))
+  loader <- l$tb_code_loader
+  body(loader) <- as.call(c(as.list(body(loader)), quote(sys.source("scripts/other.R", envir = envir))))
+  expect_true("scripts/other.R" %in% derive(scoring, loader))
+})
+
+test_that("the caches' reader is the three steps in turn, and loading reads only the two files", {
+  testthat::skip_if_not_installed("cd")
+  l <- local_tb_lib()
+  root <- testthat::test_path("..", "..")
+  v <- new.env()
+  l$tb_take(file.path(root, "scripts/temp_fill_validate.R"),
+            c("fill_read_date", "fill_files", "fill_read", "fill_load", "fill_inputs"), v)
+  dir <- withr::local_tempdir()
+  f <- v$fill_files(dir, "20000101")
+  expect_named(f, c("water", "air"))
+  expect_match(basename(f[["air"]]), paste0("_cd", utils::packageVersion("cd"), "[.]rds$"))
+  expect_error(v$fill_load(f), "absent")
+  # a read date that is not today refuses to read the archive
+  expect_error(v$fill_read(f, "20000101"), "not the read date")
+  water <- data.frame(station_number = c("A", "A", "B", "C"), date = as.Date("2020-01-01") + c(0, 1, 0, 0),
+                      t_mean_c = c(1, 2, 3, 4))
+  air <- data.frame(id = c("A", "A", "B"), date = as.Date("2020-01-01") + c(0, 1, 0), variable = "tmean",
+                    value = c(5, 6, NA))
+  saveRDS(water, f[["water"]])
+  saveRDS(air, f[["air"]])
+  expect_message(got <- v$fill_load(f), "no air from the cube, dropped: B")
+  # B's air is all NA and C has none: water is kept at A alone
+  expect_identical(unique(got$water$station_number), "A")
+  expect_identical(unique(got$air$id), "A")
+  expect_identical(got$files, unname(f))
+  expect_identical(suppressMessages(v$fill_inputs(dir, "20000101")), suppressMessages(v$fill_load(f)))
+  # the scoring path never reaches the reader of the archive
+  expect_false(any(c("fill_read", "fill_inputs") %in% all.names(body(l$tb_code_loader))))
+})
+
+test_that("recovery first refuses a missing, uncommitted, other-frame, other-code or failing report", {
+  l <- local_tb_lib()
+  f <- withr::local_tempfile(fileext = ".txt")
+  fr <- list(key = "0123456789")
+  expect_error(l$tb_recovery_first(fr, "abc", f), "is missing")
+  pass <- c("frame: 0123456789", "code: abc", "Leak-free check (all): PASS", "The check can fail (all): PASS")
+  writeLines(pass, f)
+  l$tb_committed <- function(f) FALSE
+  expect_error(l$tb_recovery_first(fr, "abc", f), "not committed")
+  l$tb_committed <- function(f) TRUE
+  expect_true(l$tb_recovery_first(fr, "abc", f))
+  expect_error(l$tb_recovery_first(list(key = "9999999999"), "abc", f), "another frame")
+  expect_error(l$tb_recovery_first(fr, "xyz", f), "code a score depends on changed")
+  writeLines(sub("PASS$", "FAIL", pass), f)
+  expect_error(l$tb_recovery_first(fr, "abc", f), "did not pass")
+  writeLines(pass[1:3], f)
+  expect_error(l$tb_recovery_first(fr, "abc", f), "did not pass")
+})
+
+test_that("the frame's helpers take their inputs as arguments", {
+  testthat::skip_if_not_installed("codetools")
+  l <- local_tb_lib()
+  root <- testthat::test_path("..", "..")
+  e <- new.env()
+  l$tb_take(file.path(root, "scripts/temp_baseline_traits.R"), c("stuck_sd", "truth_split", "upstream_read", "cover"),
+            e)
+  base_fns <- Filter(function(n) is.function(get(n, baseenv())), ls(baseenv(), all.names = TRUE))
+  free <- function(f) sort(setdiff(codetools::findGlobals(f, merge = FALSE)$variables, base_fns))
+  expect_identical(free(e$truth_split), "stuck_sd")
+  expect_identical(free(e$upstream_read), character(0))
+  expect_identical(free(e$cover), character(0))
+  # the truth-year filter: a season reading one value is split off
+  water <- data.frame(station_number = rep(c("A", "B"), each = 3),
+                      date = rep(as.Date(c("2020-03-01", "2020-06-01", "2020-11-30")), 2),
+                      t_mean_c = c(1, 10, 2, 4, 4, 4))
+  ts <- e$truth_split(water, data.frame(station_number = c("A", "B"), year = 2020L))
+  expect_identical(ts$kept$station_number, "A")
+  expect_identical(ts$stuck$station_number, "B")
+  # the upstream read stops and lists every watershed it was asked for when one is missing
+  kd <- withr::local_tempdir()
+  od <- withr::local_tempdir()
+  dir.create(file.path(kd, "upstream"))
+  up <- data.frame(watershed_feature_id = c(1, 2), elev = 1, e_km = 1, n_km = 1, snowmelt_doy_50 = 1, swe_max = 1,
+                   bc_fraction = 1, coverage = 1, upstream_area_m2 = 1, other = 0)
+  saveRDS(up, file.path(kd, "upstream", "100.rds"))
+  expect_identical(e$upstream_read(c(2, 1), kd, od)$watershed_feature_id, c(1, 2))
+  expect_error(e$upstream_read(c(3, 1), kd, od), "1 of the stations' 2 watersheds")
+  expect_identical(readLines(file.path(od, "watersheds_needed.txt")), c("1", "3"))
 })
