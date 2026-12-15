@@ -51,6 +51,9 @@ if (file.exists(f_cache)) {
   q <- wet_station_daily(st$station_number, hydat = wet:::wet_hydat(tf_release), to = tf_flow_to,
                          sources = tf_flow_sources)
   q <- q[!is.na(q$q_m3s), ]
+  # a record with no day above 0 (a level gauge's provisional discharge, for one) is not a flow record
+  zero <- setdiff(unique(q$station_number), unique(q$station_number[q$q_m3s > 0]))
+  q <- q[!q$station_number %in% zero, ]
   q_by <- split(q[c("date", "q_m3s", "source")], factor(q$station_number, levels = st$station_number))
 
   # ---- published segment days ---------------------------------------------------------------------------
@@ -112,7 +115,7 @@ if (file.exists(f_cache)) {
     out
   })
   names(flow) <- st$station_number
-  inp <- list(key = key, frame = fr$key, release = tf_release, built = attr(catalog, "built"), fit = fit$run,
+  inp <- list(key = key, frame = fr$key, zero_flow = zero, release = tf_release, built = attr(catalog, "built"), fit = fit$run,
               fit_md5 = fit$md5, code = unname(tools::md5sum(code_files)), series = series, own = own, flow = flow)
   saveRDS(inp, f_cache)
   stamp("wrote ", f_cache)
@@ -146,6 +149,8 @@ lines <- c(
   sprintf("stations %d; with measured flow %d; with a segment_pick value %d; routed %d; balance %d",
           length(flow), sum(has("measured")), sum(has("segment_pick")), sum(has("segment_routed")),
           sum(has("segment_balance"))),
+  sprintf("left out as no flow record (no day above 0): %s",
+          if (length(inp$zero_flow)) paste(inp$zero_flow, collapse = ", ") else "none"),
   sprintf("gauge normal basis: %s", tab(basis)),
   sprintf("pick at the station's segment: %s", tab(ifelse(is.na(pick), "none", pick))),
   sprintf("balance calibration gauges %d; pick the balance there, rebuilt held out for segment_pick %d",
