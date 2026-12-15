@@ -1,5 +1,15 @@
 # Changelog
 
+## wet 0.12.1
+
+- No function changed. The article “Stream Temperature per Segment: How
+  We Get There” now says what is built: the small-stream logger series,
+  air temperature, catchment traits and mean daily flow at every
+  segment, and the baseline’s result. Its chain diagram draws flow at
+  every reach as an input to the network model, and it reads how the
+  Nechako and Skeena network models used discharge
+  ([\#326](https://github.com/NewGraphEnvironment/wet/issues/326)).
+
 ## wet 0.12.0
 
 - [`wet_station_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_station_daily.md)
