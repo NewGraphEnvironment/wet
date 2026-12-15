@@ -40,3 +40,8 @@ below `CLAUDE.md`'s marker, touching nothing the plan edits), and read the issue
 - Round 3: two findings inside earlier fixes, both fixed (bfbb860b and the next commit): open decision 1 named one
   stale PCIC line of several, and the rows-changed sentence missed round 1's fix; the enumeration
   (`review-enumeration.md`) found every copy of each changed fact and widened the open decision to list them all
+- The archive refused on the open decision (the five PCIC lines in no batch's Touches); asked the owner, who chose a pull
+  request of its own (option a, 2026-12-15), recorded under the decisions
+- Move 43 merged meanwhile (PR #318, ticked on main): merged `origin/main` (no conflict) and re-ran the go's re-list:
+  GO-CLOSED #309 and #313 (written under `## Closed and transferred`), GO-NEW #316, #317, #319 and #321 (left for the
+  next pass); coverage 52/52, tick check clean, lanes 26 clashes; round 4 reviews the delta

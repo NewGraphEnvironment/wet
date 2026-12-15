@@ -37,32 +37,18 @@ Sweep: 0 moves, 1 batches, 0 closures, 52/52 placed
   and #241's "Order" lines, #241's batch 27 and #291's batch 40 (each under the same byte-for-byte guard as #294; the
   last three found by code-check round 1). Both still wait on move 34, so neither starts sooner. Members #4 and #205 already say
   "or from about mid-December if it does not" and are left alone.
+- The PCIC lines outside `planning/backlog.md` that still say no request is made until PCIC answers (found by
+  code-check rounds 1 and 3 and the enumeration): the three in `research/pcic_channel_scale.md`, `research/pcic_hydrology.md`
+  and `research/pcic_scenarios.md` are moves 24's and 25's, in their Touches; the five in no batch's Touches
+  (`CLAUDE.md`'s two PCIC bullets in "Data Sources", `research/README.md`'s rows for `pcic_hydrology.md` and
+  `pcic_scenarios.md`, and `research/fwapg_mad_method.md`'s note on a rerun from an empty cache) are reworded in a pull
+  request of their own, opened after this one, to say how PCIC's paths are read is settled when move 24 or 25 is planned
+  (the owner, 2026-12-15, asked after the review: option a). No backlog row changes.
 - The Plan review (2026-12-14, `review-plan.md`) raised no blocker and one owner fork (moves 24 and 25's PCIC wait). It
   corrected the claims (moves 26 and 43 are both in flight, each with a parked plan), the filing time of #312, the
   archive repository's wording and the list of moves waiting on move 34; made batch 50 read move 43's handoff on #312;
   rewrote umbrella edits 2 and 3 and added a fifth; added a catch-up with `main` first in the build; and tightened the
   guard on #294's body to a byte-for-byte match.
-
-## Open decisions
-
-1. Lines outside `planning/backlog.md` still say PCIC's disallowed paths wait on PCIC's answer, which decision 1 makes
-   stale (the enumeration after code-check round 3, a search of every tracked file outside the archive and every open
-   issue body). Covered by a move's Touches: `research/pcic_channel_scale.md` (three lines: the Fraser's fallback, the
-   first check, the Fraser) by move 24; `research/pcic_hydrology.md` ("The owner's decision") and
-   `research/pcic_scenarios.md` ("Until then nothing is requested") by move 25. In no batch's Touches for this subject:
-   `CLAUDE.md`'s "Data Sources", the PCIC `hydro_model_out` bullet ("ask PCIC how it would like bulk reads done before
-   any new request there") and the PCIC channel-scale bullet (the move-7 checks' "runs wait on PCIC's answer");
-   `research/README.md`'s rows for `pcic_hydrology.md` ("ask PCIC first") and `pcic_scenarios.md` ("their runs waiting
-   on PCIC's answer on bulk reads"); and `research/fwapg_mad_method.md`'s note on a rerun from an empty cache ("the
-   owner chose to ask PCIC first"). Move 24 is planned first (move 25 waits on it), so it would settle how PCIC's paths
-   are read while those lines still say no request is made. This sweep writes only `planning/backlog.md`. Found by
-   code-check rounds 1 and 3; not acted on.
-    a. A pull request of its own now, rewording the five lines in no batch's Touches to say how PCIC's paths are read
-       is settled when move 24 or 25 is planned
-    b. Move 24's plan rewords them; the next pass adds `CLAUDE.md`, `research/README.md` and
-       `research/fwapg_mad_method.md` to batch 26's Touches, so move 24 also clashes with moves 33, 37, 38, 40, 41 and 42
-       (it already waits on move 34)
-    c. Leave them as they are until a move reads from PCIC
 
 ## The report
 

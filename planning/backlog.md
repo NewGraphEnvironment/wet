@@ -1112,6 +1112,8 @@ Gate: none for the owner.
 
 ## Closed and transferred
 
+- #313: closed since the report, by move 43's pull request (PR #318), which carried batch 49.
+- #309: closed since the report, by PR #318 (batch 49): the station water temperature file's first four sections re-read against the code and the archive.
 - #292: closed since the report, by move 35's pull request (PR #304), which carried batch 42.
 - #279: closed since the report, by PR #304 (batch 42): wet's annual pick joins onto link's minimal network, its join checked and written up.
 - #296: closed during this pass's review, by move 39's pull request (PR #306), which carried batch 41.
