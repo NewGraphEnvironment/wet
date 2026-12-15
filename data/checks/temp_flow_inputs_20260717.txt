@@ -1,0 +1,20 @@
+Flow inputs for air2stream's discharge forms (#325), on the whole-station baseline's frame
+frame: edfbc29809
+inputs: 12a417b21c
+inputs id (with the md5s of the measured flow and the segment days as read): 12a417b21c-cf46a657-28a085b0
+HYDAT 20260717, then provisional, to 2025-12-31; discharge build 2026-12-05T01:46:19Z, fit run 042b51cc4a
+
+## Stations
+stations 209; with measured flow 196; with a segment_pick value 209; routed 207; balance 209
+left out as no flow record (no day above 0): 08MG022
+gauge normal basis: 1981-2010 137; complete years 57; every measured day 2; no measured flow 13
+pick at the station's segment: pcic_routed 205; wet_balance 4
+balance calibration gauges 113; pick the balance there, rebuilt held out for segment_pick 3
+published balance at a calibration gauge against its own observed shares and shape (theta scale, largest daily difference): within 1e-6 at 0 of 113; median 0.00228
+measured series, every station's calendar days: interpolated 22; measured 493913; normal 8698
+stations by the sources their measured flow came from: hydat 78; hydat and provisional 118; none 13
+
+## Truth station-years
+truth years 889 (2025: 166); with measured flow 860; season at most 10 % from the normal 839 (2025: 150)
+and with a segment_pick value 839 at 192 stations
+season share from the normal, among years with measured flow: none 835; up to 10 % 4; 10 to 50 % 10; over 50 % 11

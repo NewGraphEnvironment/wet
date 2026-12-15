@@ -1,0 +1,74 @@
+Recovery of air2stream's discharge forms and the rule on simulated stations (#325)
+inputs: 12a417b21c-cf46a657-28a085b0
+code: 8b3b9eac050c2f91de862561bc277975
+stations 30 of 192 readable (seed 325); AR(1) noise rho 0.8, sd 1 degC
+
+## Truth 'none' (a2s_3); station-years read 114
+                run stations gsdd_mae
+         a2s_3 none       18    57.10
+     a2s_4 measured       18    56.21
+ a2s_4 segment_pick       18    57.06
+         a2s_5 none       18    57.72
+     a2s_7 measured       18    61.81
+ a2s_7 segment_pick       18    57.44
+     a2s_8 measured       18    61.17
+ a2s_8 segment_pick       18    58.62
+
+Best form without flow: a2s_3 (a2s_3 less a2s_5: -0.6 degC-days)
+  a2s_4 beats a2s_3 by 0.9 on measured flow and 0.0 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+  a2s_7 beats a2s_3 by -4.7 on measured flow and -0.3 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+  a2s_8 beats a2s_3 by -4.1 on measured flow and -1.5 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+Flow explains (a flow form on measured flow beats it by 10 or more): no
+A reach can use it (a flow form on modelled flow beats it by 10 or more): no
+The reach model starts from: a2s_3
+fitted a2s_3 against the noise-free truth, RMSE degC: median 0.118, max 0.330
+median absolute parameter error: a1 0.0193, a2 0.00424, a3 0.00471
+
+## Truth 'seasonal' (a2s_5); station-years read 114
+                run stations gsdd_mae
+         a2s_3 none       18    63.47
+     a2s_4 measured       18    65.27
+ a2s_4 segment_pick       18    62.79
+         a2s_5 none       18    48.30
+     a2s_7 measured       18    55.33
+ a2s_7 segment_pick       18    50.06
+     a2s_8 measured       18    54.95
+ a2s_8 segment_pick       18    50.66
+
+Best form without flow: a2s_5 (a2s_3 less a2s_5: 15.2 degC-days)
+  a2s_4 beats a2s_5 by -17.0 on measured flow and -14.5 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+  a2s_7 beats a2s_5 by -7.0 on measured flow and -1.8 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+  a2s_8 beats a2s_5 by -6.6 on measured flow and -2.4 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+Flow explains (a flow form on measured flow beats it by 10 or more): no
+A reach can use it (a flow form on modelled flow beats it by 10 or more): no
+The reach model starts from: a2s_5
+fitted a2s_5 against the noise-free truth, RMSE degC: median 0.168, max 0.411
+median absolute parameter error: a1 0.0549, a2 0.00984, a3 0.014, a6 0.063, a7 0.0132
+
+## Truth 'flow' (a2s_7); station-years read 114
+                run stations gsdd_mae
+         a2s_3 none       18    81.94
+     a2s_4 measured       18    80.85
+ a2s_4 segment_pick       18    81.22
+         a2s_5 none       18    77.63
+     a2s_7 measured       18    54.59
+ a2s_7 segment_pick       18    76.73
+     a2s_8 measured       18    55.57
+ a2s_8 segment_pick       18    76.30
+
+Best form without flow: a2s_5 (a2s_3 less a2s_5: 4.3 degC-days)
+  a2s_4 beats a2s_5 by -3.2 on measured flow and -3.6 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+  a2s_7 beats a2s_5 by 23.0 on measured flow and 0.9 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+  a2s_8 beats a2s_5 by 22.1 on measured flow and 1.3 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+Flow explains (a flow form on measured flow beats it by 10 or more): yes
+A reach can use it (a flow form on modelled flow beats it by 10 or more): no
+The reach model starts from: a2s_3
+fitted a2s_7 against the noise-free truth, RMSE degC: median 0.183, max 0.510
+median absolute parameter error: a1 0.0338, a2 0.00646, a3 0.0138, a5 0.0624, a6 0.061, a7 0.177, a8 0.00626
+
+## Checks
+1. each truth's own form returns it (median fitted-series RMSE to the noise-free truth under 0.25 degC): PASS
+2. under 'flow', flow explains: PASS
+3. under 'none', flow does not explain and the reach model starts from a2s_3: PASS
+4. under 'seasonal', a2s_5 is the best form without flow, flow does not explain, the reach model starts from a2s_5: PASS
+Recovery: PASS
