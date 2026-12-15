@@ -108,18 +108,18 @@ decides which form the reach model (#214) starts from.
 - [ ] `/code-check`; commit.
 
 ## Phase 4: Real scores at the gauges
-- [ ] Run `scripts/temp_flow.R`: every form on every input, with each truth year held out, and
+- [x] Run `scripts/temp_flow.R`: every form on every input, with each truth year held out, and
       the verdicts as the rule writes them. Report `data/checks/temp_flow_<release>.txt`,
       byte-identical on a rerun from cache. Run logs go under `data/logs/325/` in the main
       checkout.
-- [ ] Check the 3-parameter form's held-out score beside `scripts/temp_fill_validate.R`'s
+- [x] Check the 3-parameter form's held-out score beside `scripts/temp_fill_validate.R`'s
       season holdout, on the station-years both have (a sanity line, deciding nothing).
 - [ ] `/code-check`; commit.
 
 ## Phase 5: Write-up and the split
 - [ ] Add a section to `research/station_temperature_fill.md` (the answer first, then the
       table and the breakdowns), and update its header line and "Not done".
-- [ ] Add the `scripts/temp_flow.R` entry to `CLAUDE.md`.
+- [x] Add the `scripts/temp_flow.R` entry to `CLAUDE.md`.
 - [ ] File the step-3 issue. It carries this gate's decisions and runs only when the verdict
       says flow helps and #276's rerun has landed. Link it from #325 and #214.
 - [ ] Write `## Plan` / `## Decisions` into #325's body.

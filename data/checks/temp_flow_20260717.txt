@@ -1,0 +1,90 @@
+air2stream with discharge at the gauges (#325): held-out GSDD error by form and flow input
+frame: edfbc29809
+inputs: 38faf946fc
+code: 50d50517f1a9d7e8416e4a1b8d399919
+gsdd 0.3.0.9007
+
+## The read set
+truth years 889: read 839; no measured flow at the station 29; no segment_pick value at the segment 0; season's flow more than 10 % from the normal 21
+held out with fewer than 365 observed days left: 59 station-years
+read by the statistic: 780 station-years at 133 stations
+
+## Held-out scores (GSDD error in degC-days; daily RMSE and bias in degC)
+gsdd_mae is the rule's statistic: the mean over stations of each station's mean absolute GSDD error;
+a run with fewer stations is scored on the read station-years it has a value for
+                   run stations gsdd_mae station_years  rmse     bias gsdd_bias
+            a2s_3 none      133    131.4           780 1.304 -0.06284   -14.390
+            a2s_5 none      133    126.0           780 1.210 -0.03566    -2.560
+        a2s_4 measured      133    128.3           780 1.243 -0.06080   -15.787
+        a2s_7 measured      133    128.5           780 1.127 -0.05369   -10.827
+        a2s_8 measured      133    125.2           780 1.115 -0.04502    -6.881
+    a2s_4 segment_pick      133    134.3           780 1.270 -0.07635   -20.917
+    a2s_7 segment_pick      133    131.5           780 1.157 -0.05022   -12.920
+    a2s_8 segment_pick      133    132.4           780 1.151 -0.04381   -13.429
+    a2s_4 gauge_normal      133    132.6           780 1.273 -0.06928   -17.439
+    a2s_7 gauge_normal      133    130.6           780 1.153 -0.05928   -13.572
+    a2s_8 gauge_normal      133    130.5           780 1.145 -0.05448   -13.890
+  a2s_4 segment_routed      132    134.7           774 1.272 -0.07675   -21.235
+  a2s_7 segment_routed      132    131.7           774 1.157 -0.05005   -13.264
+  a2s_8 segment_routed      132    132.6           774 1.151 -0.04370   -13.788
+ a2s_4 segment_balance      133    132.9           780 1.274 -0.07037   -17.613
+ a2s_7 segment_balance      133    131.9           780 1.155 -0.06034   -14.467
+ a2s_8 segment_balance      133    132.2           780 1.151 -0.05721   -13.848
+
+## The rule's outcome
+Best form without flow: a2s_5 (a2s_3 less a2s_5: 5.3 degC-days)
+  a2s_4 beats a2s_5 by -2.2 on measured flow and -8.3 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+  a2s_7 beats a2s_5 by -2.4 on measured flow and -5.4 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+  a2s_8 beats a2s_5 by 0.8 on measured flow and -6.3 on modelled flow (segment_pick) degC-days: does not qualify (needs 10 on both)
+Flow explains (a flow form on measured flow beats it by 10 or more): no
+A reach can use it (a flow form on modelled flow beats it by 10 or more): no
+The reach model starts from: a2s_3
+
+## Context, deciding nothing
+in sample (each form fitted to the whole record): a2s_3 on the baseline's 889 truth years at 209 stations 97.5 degC-days, the baseline benchmark's
+in sample, on the read station-years:
+                run stations gsdd_mae
+         a2s_3 none      133    116.8
+         a2s_5 none      133    109.7
+     a2s_4 measured      133    112.2
+     a2s_7 measured      133    105.9
+     a2s_8 measured      133    101.4
+ a2s_4 segment_pick      133    119.0
+ a2s_7 segment_pick      133    110.6
+ a2s_8 segment_pick      133    110.6
+held-out a2s_3 against scripts/temp_fill_validate.R's hidden-season open loop on the 780 station-years both score: GSDD MAE 131.6 and 131.6 degC-days; largest difference in a year's error 1.5
+
+## GSDD MAE by station, by WSC sub-drainage (degC-days; .m measured flow, .p segment_pick flow)
+ class stations  a2s_3  a2s_5 a2s_4.m a2s_7.m a2s_8.m a2s_4.p a2s_7.p a2s_8.p
+   07E        9 101.48 110.10   98.51   89.10   85.68  106.68   99.50   96.85
+   07F        4 131.23 126.75  127.33  149.44  166.31  128.28  147.55  145.53
+   08C        4 127.41 103.55  115.85  104.51  104.84  120.11  106.34  101.80
+   08D        3 157.83 185.11  144.23  138.12  126.15  168.67  223.91  223.14
+   08E       15 137.13 123.24  139.21  123.90  118.85  140.57  125.43  129.23
+   08F        7 128.82 118.50  126.06  109.46  105.59  128.87  129.76  127.38
+   08G       10 136.51 129.81  143.93  132.14  130.11  143.38  114.19  115.63
+   08H       18 108.46  94.89   98.03   92.65   89.04  109.20  102.23  103.86
+   08J        8 109.14 105.87  104.40  131.07  129.62  111.94  110.70  112.60
+   08K        7 155.74 160.85  140.02  168.38  157.63  156.50  159.31  156.15
+   08L       17 165.35 174.46  160.48  172.85  174.09  165.40  192.84  193.60
+   08M       12 138.05 130.13  137.20  146.16  132.80  141.79  128.03  126.02
+   08N       16 127.73 114.50  132.32  127.49  126.36  136.79  127.01  133.99
+   08O        2 111.26  96.42  106.35   95.67   93.65  109.14   93.12   89.63
+   10A        1  80.06  87.56   71.60   91.72   93.37   83.55   98.42   97.61
+
+## GSDD MAE by station, by lake outlet (degC-days; .m measured flow, .p segment_pick flow)
+             class stations a2s_3 a2s_5 a2s_4.m a2s_7.m a2s_8.m a2s_4.p a2s_7.p a2s_8.p
+       lake outlet       19 126.7 125.9   141.1   150.0   155.4   134.1   122.6   129.3
+ not a lake outlet      114 132.2 126.1   126.1   124.9   120.2   134.3   133.0   132.9
+
+## GSDD MAE by station, by glacier cover of the upstream area (degC-days; .m measured flow, .p segment_pick flow)
+ class stations a2s_3 a2s_5 a2s_4.m a2s_7.m a2s_8.m a2s_4.p a2s_7.p a2s_8.p
+  none       63 116.3 115.4   112.3   124.7   122.6   120.9   121.8   124.7
+  some       70 144.9 135.7   142.6   131.9   127.6   146.4   140.2   139.3
+
+## GSDD MAE by station, by HYDAT regulation flag (degC-days; .m measured flow, .p segment_pick flow)
+     class stations  a2s_3  a2s_5 a2s_4.m a2s_7.m a2s_8.m a2s_4.p a2s_7.p a2s_8.p
+   natural       88 132.09 123.51   127.1  123.04  119.55  134.55  130.66   130.2
+ regulated       43 132.38 133.29   133.5  142.88  140.24  136.26  135.46   139.6
+ unflagged        2  79.12  82.14    65.3   58.69   52.58   82.47   82.08    72.2
+

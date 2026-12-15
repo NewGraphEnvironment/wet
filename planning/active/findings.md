@@ -73,7 +73,28 @@ for the verdict's `segment_pick`. The rest folded in as mechanism.
 - 12 frame stations have no daily flow in HYDAT 20260717 or provisional.
 - Gauge normals: 137 on 1981–2010, 58 on complete years, 2 on every measured day.
 
+## Real scores (2026-12-15, `data/checks/temp_flow_20260717.txt`)
+
+- 780 station-years at 133 stations read (839 pass the flow rule; 59 leave under 365 observed
+  days when their season is hidden, so a station whose record is little more than its truth year
+  drops out).
+- Held out, mean over stations of the mean absolute GSDD error: a2s_3 131.4, a2s_5 126.0; on
+  measured flow a2s_4 128.3, a2s_7 128.5, a2s_8 125.2; on segment_pick 134.3, 131.5, 132.4.
+  Daily RMSE falls from 1.30 (a2s_3) to 1.12 (a2s_8 measured): flow improves the days more than
+  the season's degree days.
+- In sample, a2s_8 on measured flow is 101.4 against a2s_3's 116.8 on the same years: most of
+  the in-sample gain does not survive a held-out year.
+- Held-out a2s_3 equals the fill validation's hidden-season open loop to 0.1 in the mean (131.6 and
+  131.6); 584 of 780 years within 0.01, the rest in years with 1–2 missing season days, which
+  the validation scores on observed days with the gaps interpolated and this run scores on the
+  modelled series.
+- Breakdowns (deciding nothing): flow forms on measured flow do better in glacier-fed basins
+  (a2s_8 127.6 against a2s_5 135.7, 70 stations) and worse at lake outlets (155.4 against 125.9,
+  19) and regulated rivers (140.2 against 133.3, 43).
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| recovery: `could not find function "tf_run_c"` | the parent process simulates too: `tf_forms_compile()` there as well as on the workers |
+| recovery: `a flow series with no flow` (08MG022) | its 1,400 provisional days are all 0: a record with no day above 0 counts as no flow record |

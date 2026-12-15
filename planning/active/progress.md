@@ -75,3 +75,17 @@ mandate; the merge stays with me.
 - The live fit's held-out files copied from the machine that holds that fit into the main checkout's
   `data/temp_flow/fit_042b51cc4a_20260717/`; fits.rds equals the manifest's md5.
 - Logs: main checkout `data/logs/325/inputs_run*`.
+
+## Phase 3, 2026-12-15
+- `scripts/temp_flow_forms.R`: the general step in Rcpp (equal to `wet_a2s_run()` to 2e-14),
+  nested-start Nelder–Mead, held-out scoring. `scripts/temp_flow_recover.R`: PASS on 30 simulated
+  stations (18 read). Two failed starts first: the parent process had not compiled the run, and
+  08MG022's all-zero provisional discharge (now counted as no flow record).
+- Commits: 154e0d5b, c7528126, ffe16030, 4e8ddbfd.
+
+## Phase 4, 2026-12-15
+- `scripts/temp_flow.R` on 8 workers, 61 min (16:00–17:01 UTC); report
+  `data/checks/temp_flow_20260717.txt`, byte-identical on a rerun from the scores cache.
+- Verdict: flow explains nothing (best flow form beats a2s_5 by 0.8 °C-days on measured flow,
+  loses by 5.4 or more on modelled flow); the reach model starts from a2s_3 (a2s_5 beats it by 5.3).
+- Logs: main checkout `data/logs/325/score_run*`, `recover_run*`.
