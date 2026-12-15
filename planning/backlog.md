@@ -217,7 +217,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38, 39 | opus |
 | - [ ] 41 | #307 | 47: the rest of the archived planning text (1 issue) | open | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
 | - [ ] 42 | #308 | 48: the shared point said in the catchment lib, the two trees' points compared (1 issue) | **waiting** on the uploads of the catchment tree and of the air tree rebuilt by move 39, the owner's | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
-| - [ ] 43 | #313 | 49: the station water temperature file re-read (1 issue) | open | R | — | sonnet |
+| - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -1046,7 +1046,7 @@ report, standalone or built on move 39's point comparison lib.
 
 ### 49. The station water temperature file re-read
 
-- [ ] Carried by move 43, #313
+- [x] Carried by move 43, #313 (merged in https://github.com/NewGraphEnvironment/wet/pull/318)
 
 #309 re-reads the first four sections of `research/station_water_temperature.md` ("The archive", "Junk readings and the
 `valid` range", "Days", "Baseline") against `R/wet_temp_daily.R`, `R/wet_window_stats.R` and the archive's
