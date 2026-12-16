@@ -41,6 +41,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<ul><li>No function changed. The articles, the README and the reports that read the published flow now read the blended build live since 2026-12-15, where the water balance’s zone adjustment fades across a 20 km band at zone lines. “Stream Discharge per Segment” says the adjustment beats raw precipitation less evapotranspiration on headwater basins by little and on nested ones by more, with the band’s width, and its scores move slightly (routed PCIC is closer at 176 of 283 gauges; the balance’s yearly error 27.3 % on those gauges). The diagnostics behind the water balance’s research notes were rerun on it, the small-basin and licensed-use checks each under a dated amendment that states the new baselines: every registered verdict holds (<a href="https://github.com/NewGraphEnvironment/wet/issues/291" class="external-link">#291</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/284" class="external-link">#284</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/285" class="external-link">#285</a>).</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.13.0" id="wet-0130">wet 0.13.0<a class="anchor" aria-label="anchor" href="#wet-0130"></a></h2>
 <ul><li>
 <code><a href="../reference/wet_db_load.html">wet_db_load()</a></code> loads the catchment traits (<code>catchment/fwa/v1/segment_traits</code>) into Postgres, as <code>catchment.fwa_v1_segment_traits</code> keyed on scenario, forcing, source and segment, each loaded part recorded in <code>catchment.wet_load</code>, so SQL readers can join the traits by segment; a load for some watershed groups holds only those groups (<a href="https://github.com/NewGraphEnvironment/wet/issues/274" class="external-link">#274</a>). The discharge tables load as before.</li>

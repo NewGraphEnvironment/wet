@@ -57,9 +57,10 @@ averaged over each watershed’s upstream area and adjusted per
 zone](https://catalogue.data.gov.bc.ca/dataset/bc-hydrologic-zones)
 against the Water Survey of Canada’s
 [HYDAT](https://www.canada.ca/en/environment-climate-change/services/water-overview/quantity/monitoring/survey/data-products-services/national-archive-hydat.html)
-gauges. The year is split into months by the shares of the year carried
-by the five gauges most like the place, matched on elevation, location
-and snow
+gauges, each zone’s adjustment fading into the next across a 20 km band
+at the zone line. The year is split into months by the shares of the
+year carried by the five gauges most like the place, matched on
+elevation, location and snow
 ([`wet_share_fit()`](https://newgraphenvironment.github.io/wet/reference/wet_share_fit.md)),
 and each month into days by the same gauges’ pattern, so its days
 average to its months and its months add up to its year. It covers
@@ -82,7 +83,7 @@ for every month and day:
   low it is;
 - **whichever has a value**, where only one does.
 
-`pick` takes routed PCIC on 65% of the Freshwater Atlas’s segments and
+`pick` takes routed PCIC on 66% of the Freshwater Atlas’s segments and
 the balance on 27%: on 3% of all segments because routed flow is far low
 there, and on the rest because routed PCIC has none. The balance takes
 every segment with a value in the Liard, where routed PCIC has none.
@@ -195,14 +196,14 @@ high in July and August.
 
 At Buck Creek and Quick the balance’s published months are in-sample:
 the gauge most like each of them is itself, so the balance there has the
-gauge’s own monthly pattern at the balance’s annual flow, about −12% and
+gauge’s own monthly pattern at the balance’s annual flow, about −13% and
 −9% in every month. The scores below hold each gauge out instead. At
 Houston the balance is a true estimate for an ungauged site, and the
 gauge can check it only in open water.
 
 ## How good it is
 
-Routed PCIC’s yearly flow is the closer of the two at 170 of the 283
+Routed PCIC’s yearly flow is the closer of the two at 176 of the 283
 gauges both are scored at. Month by month the two score about the same,
 and routed PCIC errs with the season. Each source is scored against a
 gauge’s mean annual runoff and monthly means over its complete years in
@@ -218,12 +219,12 @@ comparison leaves out and attributes one by one.
 
 |  | Routed PCIC, 283 gauges | Open water balance (held out), 283 gauges | Open water balance (held out), all 315 |
 |:---|---:|---:|---:|
-| **Yearly**: mean absolute error | 21.5% | 27.2% | 27.5% |
-| Bias (mean error) | +4.7% | +8.8% | +8.5% |
-| Middle half of errors | −13% to +13% | −15% to +24% | −16% to +24% |
-| Within ±20% | 65% | 54% | 53% |
-| **Monthly**: median Nash–Sutcliffe efficiency | 0.82 (very good) | 0.82 (very good) | 0.81 (very good) |
-| Median error, lowest and highest month | −17% (May) to +20% (Jul) | −3% (Jun) to +10% (Apr) | −3% (Jun) to +7% (Apr) |
+| **Yearly**: mean absolute error | 21.5% | 27.3% | 27.5% |
+| Bias (mean error) | +4.7% | +8.8% | +8.3% |
+| Middle half of errors | −13% to +13% | −15% to +22% | −16% to +22% |
+| Within ±20% | 65% | 55% | 53% |
+| **Monthly**: median Nash–Sutcliffe efficiency | 0.82 (very good) | 0.83 (very good) | 0.82 (very good) |
+| Median error, lowest and highest month | −17% (May) to +20% (Jul) | −4% (Sep) to +8% (Apr) | −4% (Sep) to +7% (Apr) |
 | Gauge-months within ±20% | 39% | 42% | 41% |
 |  PCIC does not list the gauges it calibrated to, so its errors may be partly in sample. |  |  |  |
 |  Nash–Sutcliffe efficiency ([Nash and Sutcliffe 1970](#ref-nash_sutcliffe1970Riverflow)): how much closer a source’s twelve months come to the gauge’s than a flat line at the gauge’s annual mean. 1 is a perfect match; 0 is no closer than the flat line. Ratings follow [Moriasi and others (2007)](#ref-moriasi_etal2007Modelevaluation): very good above 0.75, good above 0.65, satisfactory above 0.50. |  |  |  |
@@ -261,7 +262,7 @@ Where each is weak:
   those over 1,000 km². By monthly score it is still the stronger source
   under 1,000 km².
 - **The dry interior, the balance.** In zone 24, the Southern Thompson
-  Plateau, its 9 gauges average 93%: runoff there is a small remainder
+  Plateau, its 9 gauges average 94%: runoff there is a small remainder
   of precipitation, so a small error in evapotranspiration is a large
   one in runoff.
 - **Large basins and lake outlets, the balance.** By monthly score
@@ -292,12 +293,12 @@ error is ours.
 
 | Gauge | Timing window | Years | Daily record (m³/s) | Months vs days | Routed PCIC, months | Routed PCIC, days | Water balance, months | Water balance, days |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|
-| Buck Creek at the Mouth (08EE013) | Migration (May 1 – Aug 1) | 30 | 11.7 | 0% | +40% | +40% | −11% | −11% |
-|  | Spawning (Aug 1 – Sep 15) | 29 | 0.9 | +3% | 0% | −9% | −9% | −12% |
-|  | Fry migration (Jul 15 – Sep 7) | 29 | 1.3 | +27% | +39% | −7% | +12% | −12% |
-| Bulkley River near Houston (08EE003) | Migration (May 1 – Aug 1) | 18 | 36.8 | 0% | +8% | +8% | −24% | −24% |
-|  | Spawning (Aug 1 – Sep 15) | 18 | 2.1 | 0% | +29% | +24% | +470% | +479% |
-|  | Fry migration (Jul 15 – Sep 7) | 18 | 3.3 | +24% | +60% | +21% | +379% | +356% |
+| Buck Creek at the Mouth (08EE013) | Migration (May 1 – Aug 1) | 30 | 11.7 | 0% | +40% | +40% | −13% | −13% |
+|  | Spawning (Aug 1 – Sep 15) | 29 | 0.9 | +3% | 0% | −9% | −11% | −13% |
+|  | Fry migration (Jul 15 – Sep 7) | 29 | 1.3 | +27% | +39% | −7% | +10% | −13% |
+| Bulkley River near Houston (08EE003) | Migration (May 1 – Aug 1) | 18 | 36.8 | 0% | +8% | +8% | −28% | −28% |
+|  | Spawning (Aug 1 – Sep 15) | 18 | 2.1 | 0% | +29% | +24% | +444% | +452% |
+|  | Fry migration (Jul 15 – Sep 7) | 18 | 3.3 | +24% | +60% | +21% | +357% | +334% |
 
 Flow in each chinook life history timing window, 1981–2010. Daily
 record: the gauge’s own daily flow, averaged over the timing window in
@@ -311,10 +312,11 @@ published days, as its difference from the daily record. {.table}
 - **Coverage.** Besides the Liard, routed PCIC has no value in a few
   northern and border basins, and only some on the outer coast’s
   islands.
-- **The zone adjustment is kept within a margin.** On headwater basins
-  it does not beat raw precipitation less evapotranspiration, but it
-  loses by less than the margin the gate allows, and zones with too few
-  gauges for their own adjustment get none.
+- **The zone adjustment gains little on headwater basins.** Held out, it
+  beats raw precipitation less evapotranspiration by little on headwater
+  basins (mean absolute error 30.6% against 30.7%) and by more on nested
+  ones (17.8% against 21.5%), and zones with too few gauges for their
+  own adjustment get none.
 - **Segments without a value.** The balance reaches a segment through
   `fwapg`’s lookup matching segments to watershed polygons, and both
   sources are published only on matched segments, so the 8% of segments
@@ -335,8 +337,8 @@ published days, as its difference from the daily record. {.table}
 ## Software and citation
 
 The flows in this article, the routed values at the gauges and the picks
-on the map are the published product’s, read on 2026-11-15 from the
-build at `wet` commit a0318b7. Before they were written, routed PCIC’s
+on the map are the published product’s, read on 2026-12-15 from the
+build at `wet` commit a1f0a66c. Before they were written, routed PCIC’s
 values were held equal to `fwapg`‘s routed table and its days at the
 Bulkley gauges were routed again from the sub-basin days there, and the
 balance’s months and days were made again from the fit at 08EE004 and
@@ -396,7 +398,7 @@ Version 0.13.0, <https://github.com/NewGraphEnvironment/wet>.
   <https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json>,
   as
   [`wet_catalog()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog.md)
-  does. This article reads the build of 15 November 2026.
+  does. This article reads the build of 5 December 2026.
 - Routed flow: the Pacific Climate Impacts Consortium, University of
   Victoria ([hydromosaic](https://beehive.pacificclimate.org/chyp/):
   VIC-GL hydrologic model output routed with Raven, PNWNAmet forcing),

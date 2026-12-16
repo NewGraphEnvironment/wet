@@ -229,7 +229,7 @@ The flows in this article are from HYDAT release 20260717 ([Environment
 and Climate Change Canada
 2021](#ref-environmentandclimatechangecanada2021NationalWater)). Gosnell
 Creek’s typical flow and the hydrographs are `wet`‘s published daily
-flow (build d554e3a; for these four streams, routed flow from the
+flow (build 7282f2f; for these four streams, routed flow from the
 Pacific Climate Impacts Consortium ([Pacific Climate Impacts Consortium,
 n.d.](#ref-pacificclimateimpactsconsortiumGriddedHydrologic)), placed on
 the Freshwater Atlas by New Graph’s fork of `fwapg` ([Norris and Irvine
@@ -271,7 +271,7 @@ The software, each cited:
   2026a](#ref-bookdown)) render the article, all in R ([R Core Team
   2025](#ref-base)).
 
-The data were bundled at `wet` commit `f9ddd319`; this build ran on
+The data were bundled at `wet` commit `f8b18e6e`; this build ran on
 `wet` 0.13.0, `cd` 0.6.13 (commit aa84d2b) and `gq` 0.25.2 (commit
 2e40b8d). To cite `wet`:
 

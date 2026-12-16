@@ -121,12 +121,13 @@ al. (<a href="#ref-chapman_etal2018WaterAllocation">2018</a>)</span>:
 precipitation less actual evapotranspiration from climate normals,
 averaged over each watershed’s upstream area and adjusted per <a href="https://catalogue.data.gov.bc.ca/dataset/bc-hydrologic-zones" class="external-link">hydrologic
 zone</a> against the Water Survey of Canada’s <a href="https://www.canada.ca/en/environment-climate-change/services/water-overview/quantity/monitoring/survey/data-products-services/national-archive-hydat.html" class="external-link">HYDAT</a>
-gauges. The year is split into months by the shares of the year carried
-by the five gauges most like the place, matched on elevation, location
-and snow (<code><a href="../reference/wet_share_fit.html">wet_share_fit()</a></code>), and each month into days by the
-same gauges’ pattern, so its days average to its months and its months
-add up to its year. It covers almost all of BC, and its code and inputs
-are open.</p>
+gauges, each zone’s adjustment fading into the next across a 20 km band
+at the zone line. The year is split into months by the shares of the
+year carried by the five gauges most like the place, matched on
+elevation, location and snow (<code><a href="../reference/wet_share_fit.html">wet_share_fit()</a></code>), and each
+month into days by the same gauges’ pattern, so its days average to its
+months and its months add up to its year. It covers almost all of BC,
+and its code and inputs are open.</p>
 <p>Neither is the gauge record.</p>
 </div>
 <div class="section level2">
@@ -148,7 +149,7 @@ PCIC is kept however low it is;</li>
 <li>
 <strong>whichever has a value</strong>, where only one does.</li>
 </ul>
-<p><code>pick</code> takes routed PCIC on 65% of the Freshwater Atlas’s
+<p><code>pick</code> takes routed PCIC on 66% of the Freshwater Atlas’s
 segments and the balance on 27%: on 3% of all segments because routed
 flow is far low there, and on the rest because routed PCIC has none. The
 balance takes every segment with a value in the Liard, where routed PCIC
@@ -238,7 +239,7 @@ routed PCIC is about a quarter short in May–June (259 m³/s against 338)
 and high in July and August.</p>
 <p>At Buck Creek and Quick the balance’s published months are in-sample:
 the gauge most like each of them is itself, so the balance there has the
-gauge’s own monthly pattern at the balance’s annual flow, about −12% and
+gauge’s own monthly pattern at the balance’s annual flow, about −13% and
 −9% in every month. The scores below hold each gauge out instead. At
 Houston the balance is a true estimate for an ungauged site, and the
 gauge can check it only in open water.</p>
@@ -246,7 +247,7 @@ gauge can check it only in open water.</p>
 <div class="section level2">
 <h2 id="how-good-it-is">How good it is<a class="anchor" aria-label="anchor" href="#how-good-it-is"></a>
 </h2>
-<p>Routed PCIC’s yearly flow is the closer of the two at 170 of the 283
+<p>Routed PCIC’s yearly flow is the closer of the two at 176 of the 283
 gauges both are scored at. Month by month the two score about the same,
 and routed PCIC errs with the season. Each source is scored against a
 gauge’s mean annual runoff and monthly means over its complete years in
@@ -286,7 +287,7 @@ Open water balance (held out), all 315
 21.5%
 </td>
 <td style="text-align:right;">
-27.2%
+27.3%
 </td>
 <td style="text-align:right;">
 27.5%
@@ -303,7 +304,7 @@ Bias (mean error)
 +8.8%
 </td>
 <td style="text-align:right;">
-+8.5%
++8.3%
 </td>
 </tr>
 <tr>
@@ -314,10 +315,10 @@ Middle half of errors
 −13% to +13%
 </td>
 <td style="text-align:right;">
-−15% to +24%
+−15% to +22%
 </td>
 <td style="text-align:right;">
-−16% to +24%
+−16% to +22%
 </td>
 </tr>
 <tr>
@@ -328,7 +329,7 @@ Within ±20%
 65%
 </td>
 <td style="text-align:right;">
-54%
+55%
 </td>
 <td style="text-align:right;">
 53%
@@ -342,10 +343,10 @@ Within ±20%
 0.82 (very good)
 </td>
 <td style="text-align:right;">
-0.82 (very good)
+0.83 (very good)
 </td>
 <td style="text-align:right;">
-0.81 (very good)
+0.82 (very good)
 </td>
 </tr>
 <tr>
@@ -356,10 +357,10 @@ Median error, lowest and highest month
 −17% (May) to +20% (Jul)
 </td>
 <td style="text-align:right;">
-−3% (Jun) to +10% (Apr)
+−4% (Sep) to +8% (Apr)
 </td>
 <td style="text-align:right;">
-−3% (Jun) to +7% (Apr)
+−4% (Sep) to +7% (Apr)
 </td>
 </tr>
 <tr>
@@ -430,7 +431,7 @@ against 20% on those over 1,000 km². By monthly score it is still the
 stronger source under 1,000 km².</li>
 <li>
 <strong>The dry interior, the balance.</strong> In zone 24, the
-Southern Thompson Plateau, its 9 gauges average 93%: runoff there is a
+Southern Thompson Plateau, its 9 gauges average 94%: runoff there is a
 small remainder of precipitation, so a small error in evapotranspiration
 is a large one in runoff.</li>
 <li>
@@ -500,8 +501,8 @@ published days, as its difference from the daily record.</caption>
 <td align="right">0%</td>
 <td align="right">+40%</td>
 <td align="right">+40%</td>
-<td align="right">−11%</td>
-<td align="right">−11%</td>
+<td align="right">−13%</td>
+<td align="right">−13%</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -511,8 +512,8 @@ published days, as its difference from the daily record.</caption>
 <td align="right">+3%</td>
 <td align="right">0%</td>
 <td align="right">−9%</td>
-<td align="right">−9%</td>
-<td align="right">−12%</td>
+<td align="right">−11%</td>
+<td align="right">−13%</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
@@ -522,8 +523,8 @@ published days, as its difference from the daily record.</caption>
 <td align="right">+27%</td>
 <td align="right">+39%</td>
 <td align="right">−7%</td>
-<td align="right">+12%</td>
-<td align="right">−12%</td>
+<td align="right">+10%</td>
+<td align="right">−13%</td>
 </tr>
 <tr class="even">
 <td align="left">Bulkley River near Houston (08EE003)</td>
@@ -533,8 +534,8 @@ published days, as its difference from the daily record.</caption>
 <td align="right">0%</td>
 <td align="right">+8%</td>
 <td align="right">+8%</td>
-<td align="right">−24%</td>
-<td align="right">−24%</td>
+<td align="right">−28%</td>
+<td align="right">−28%</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
@@ -544,8 +545,8 @@ published days, as its difference from the daily record.</caption>
 <td align="right">0%</td>
 <td align="right">+29%</td>
 <td align="right">+24%</td>
-<td align="right">+470%</td>
-<td align="right">+479%</td>
+<td align="right">+444%</td>
+<td align="right">+452%</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -555,8 +556,8 @@ published days, as its difference from the daily record.</caption>
 <td align="right">+24%</td>
 <td align="right">+60%</td>
 <td align="right">+21%</td>
-<td align="right">+379%</td>
-<td align="right">+356%</td>
+<td align="right">+357%</td>
+<td align="right">+334%</td>
 </tr>
 </tbody>
 </table>
@@ -570,11 +571,11 @@ published days, as its difference from the daily record.</caption>
 value in a few northern and border basins, and only some on the outer
 coast’s islands.</li>
 <li>
-<strong>The zone adjustment is kept within a margin.</strong> On
-headwater basins it does not beat raw precipitation less
-evapotranspiration, but it loses by less than the margin the gate
-allows, and zones with too few gauges for their own adjustment get
-none.</li>
+<strong>The zone adjustment gains little on headwater
+basins.</strong> Held out, it beats raw precipitation less
+evapotranspiration by little on headwater basins (mean absolute error
+30.6% against 30.7%) and by more on nested ones (17.8% against 21.5%),
+and zones with too few gauges for their own adjustment get none.</li>
 <li>
 <strong>Segments without a value.</strong> The balance reaches a
 segment through <code>fwapg</code>’s lookup matching segments to
@@ -603,8 +604,8 @@ basin size and lake outlets, not by region or zone.</li>
 <h2 id="software-and-citation">Software and citation<a class="anchor" aria-label="anchor" href="#software-and-citation"></a>
 </h2>
 <p>The flows in this article, the routed values at the gauges and the
-picks on the map are the published product’s, read on 2026-11-15 from
-the build at <code>wet</code> commit a0318b7. Before they were written,
+picks on the map are the published product’s, read on 2026-12-15 from
+the build at <code>wet</code> commit a1f0a66c. Before they were written,
 routed PCIC’s values were held equal to <code>fwapg</code>‘s routed
 table and its days at the Bulkley gauges were routed again from the
 sub-basin days there, and the balance’s months and days were made again
@@ -660,8 +661,8 @@ BC Freshwater Atlas</em>. New Graph Environment Ltd. <a href="doi:10.5281/zenodo
 <ul>
 <li>The product: <code>s3://fresh-bc/discharge/fwa/v1/</code>. The
 bucket allows no listing, so a reader starts from its manifest, <a href="https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json" class="external-link uri">https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json</a>,
-as <code><a href="../reference/wet_catalog.html">wet_catalog()</a></code> does. This article reads the build of 15
-November 2026.</li>
+as <code><a href="../reference/wet_catalog.html">wet_catalog()</a></code> does. This article reads the build of 5
+December 2026.</li>
 <li>Routed flow: the Pacific Climate Impacts Consortium, University of
 Victoria (<a href="https://beehive.pacificclimate.org/chyp/" class="external-link">hydromosaic</a>: VIC-GL
 hydrologic model output routed with Raven, PNWNAmet forcing), placed on
