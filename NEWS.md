@@ -1,4 +1,4 @@
-# wet (development version)
+# wet 0.13.1
 
 * No function changed. The articles, the README and the reports that read the published flow now read the blended build live since 2026-12-15, where the water balance's zone adjustment fades across a 20 km band at zone lines. "Stream Discharge per Segment" says the adjustment beats raw precipitation less evapotranspiration on headwater basins by little and on nested ones by more, with the band's width, and its scores move slightly (routed PCIC is closer at 176 of 283 gauges; the balance's yearly error 27.3 % on those gauges). The diagnostics behind the water balance's research notes were rerun on it, the small-basin and licensed-use checks each under a dated amendment that states the new baselines: every registered verdict holds (#291, #284, #285).
 
