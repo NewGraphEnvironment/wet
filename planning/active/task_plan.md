@@ -51,14 +51,13 @@ Sweep: 2 moves, 5 batches, 3 closures, 59/59 placed
   `fable then opus` (two registered rules and a groundwater measure to choose among unread sources: ambiguous design,
   routine build, as moves 31 and 32 were). No existing row's model changes.
 
-## Open decisions
-
-1. ECCC now serves HYDAT 2026-10-19, the trigger the owner set on 2026-10-27 for #76 (08KD006's snap) to ride "the next HYDAT release's refit"; #334 (the zone-share wording) rides the same refit, and no move plans it.
-   a. Leave both as singles riding a refit no move plans yet; the refit is filed when the owner chooses (recommended: a whole province run, rescore, acceptance under the registered rule, segment tables and a publish, and everything pinned to release 2026-07-17, the departure scripts, the chinook article and the donor rule among them, then moves too)
-   b. File the refit on HYDAT 2026-10-19 now as its own issue carrying #76 and #334; the next sweep places it, after move 34
-2. Move 45 and move 23 (kriging) clash on one research file. By the sweep's default the new move waits on the open one, unless the report ranks it above.
-   a. Move 23 waits on move 45 (recommended: move 23 already waits on an outside check, and move 45 settles the form and traits the kriging predicts and is built from)
-   b. Move 45 waits on move 23, the default, so it waits on that outside check too
+- Open decision 1 (ECCC now serves HYDAT 2026-10-19, the trigger for #76's refit): **a**, the owner's answer at the plan gate
+  (issue body, "Answered at the plan gate, 2026-12-16"): leave #76 and #334 as singles riding a refit no move plans yet.
+- Open decision 2 (move 45 and move 23 clash on one research file): **a**, the owner's answer at the plan gate (2026-12-16):
+  move 23 waits on move 45.
+- At the build (2026-12-15/16), main had moved: move 33 merged (PR #290), closing #274 and #280 (step 5's `GO-CLOSED`), so
+  both go to `## Closed and transferred` and move 33 leaves moves 44's and 45's `waits on` and both umbrella bodies; the
+  `**Verified:**` block says so. #339, filed after the report, is `GO-NEW`, left for the next pass.
 
 ## The report
 
@@ -314,18 +313,18 @@ public repo: the file and the umbrella bodies will be scanned before writing
 
 ## Phase 1: Write the pass (sweep steps 0, 5 and 6)
 
-- [ ] Catch up first: `git fetch -q origin && git merge origin/main`. Where `planning/backlog.md` changed since d7e3573f
+- [x] Catch up first: `git fetch -q origin && git merge origin/main`. Where `planning/backlog.md` changed since d7e3573f
   (move 34, 37 or 33 merged, a tick, a closure), apply the patch under `## Draft text` in `findings.md` with `--3way` or
   by hand to `main`'s file as it now stands, apply each `GO-CLOSED` step 5 prints, and re-read the open moves' claims
   (the claim read on each open umbrella) and the three live manifests, rewriting the `**Verified:**` block's clauses where
   they changed
-- [ ] `/backlog-sweep` step 0 again; write `findings.md`'s `## Frozen set` to the
+- [x] `/backlog-sweep` step 0 again; write `findings.md`'s `## Frozen set` to the
   frozen set file under the git directory every time, replacing whatever file is there (an earlier run's set must not stand), and refuse
   when that section is missing or empty
-- [ ] Step 5: re-list against the frozen set (apply each `GO-CLOSED`, leave each `GO-NEW` for the next pass, name each
+- [x] Step 5: re-list against the frozen set (apply each `GO-CLOSED`, leave each `GO-NEW` for the next pass, name each
   `GO-MERGED`), then write the pass into `planning/backlog.md` from the patch under `## Draft text` in `findings.md`.
   Then run the coverage check with `SWEEP_ISSUE=329`
-- [ ] Step 6: after the go stamp, draft the two new umbrella bodies above as the step's umbrella drafts
+- [x] Step 6: after the go stamp, draft the two new umbrella bodies above as the step's umbrella drafts
   under the git directory; save #308's body as it stands beside them under a name the step's draft count does not read,
   and draft the whole new body, the three edits above applied to it, as the third draft (three drafts). Run the
   public scan over `planning/backlog.md` and the three drafts, and the same masked public scan over

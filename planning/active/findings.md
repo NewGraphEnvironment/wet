@@ -356,3 +356,15 @@ index 7ee89276..90307112 100644
  - #313: closed since the report, by move 43's pull request (PR #318), which carried batch 49.
  - #309: closed since the report, by PR #318 (batch 49): the station water temperature file's first four sections re-read against the code and the archive.
 ```
+
+## At the build (2026-12-15/16)
+
+- `planning/backlog.md` moved on main since the park: move 33 ticked (PR #290). The draft patch applied cleanly with
+  `--3way`.
+- Step 5's re-list: `GO-CLOSED` #274 and #280 (both closed by PR #290's merge); `GO-NEW` #339 (filed after the report:
+  an all-zero provisional discharge record read as flow at 08MG022), left for the next pass; PR #337 still open, so move
+  45 stays `**waiting** on PR #337`. Coverage: all 59 frozen issues placed.
+- The public scan read `planning/backlog.md` and the three drafts clean. Its one hit, in `task_plan.md` (the report's #283
+  verdict and closure comment), is `data/checks/air_point_compare_2025.txt`, this repo's own tracked report, which the
+  project-slug pattern reads as a slug: no rewrite.
+- #308 carried no in-flight claim when re-read.
