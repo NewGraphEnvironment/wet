@@ -2,7 +2,7 @@
 % Please edit documentation in R/wet_db_load.R
 \name{wet_db_load}
 \alias{wet_db_load}
-\title{Load one scenario of published discharge into Postgres}
+\title{Load one scenario of a published dataset into Postgres}
 \usage{
 wet_db_load(
   conn,
@@ -21,12 +21,13 @@ wet_db_load(
 
 \item{catalog}{The parts, from \code{\link[=wet_catalog]{wet_catalog()}}.}
 
-\item{dataset}{Dataset ID, e.g. \code{"discharge/fwa/v1/segment_monthly"}.}
+\item{dataset}{Dataset ID, e.g. \code{"discharge/fwa/v1/segment_monthly"} or
+\code{"catchment/fwa/v1/segment_traits"}.}
 
 \item{scenario}{Scenario to load, e.g. \code{"historical"}.}
 
 \item{months}{Months to keep, from \code{0} (annual) to \code{12}, for a monthly
-dataset.}
+dataset. Ignored for a dataset with no time column.}
 
 \item{pick_only}{Keep only the default source's rows (\code{pick}), about half
 the segment table. Datasets without \code{pick} refuse it.}
@@ -35,7 +36,7 @@ the segment table. Datasets without \code{pick} refuse it.}
 is reused only while its md5 matches the manifest.}
 
 \item{doys}{Days of the common year to keep, \code{1} to \code{365}, for a daily
-dataset.}
+dataset. Ignored for a dataset with no time column.}
 
 \item{groups}{\code{NULL}, or the watershed group codes to keep.}
 }
@@ -46,32 +47,38 @@ Invisibly, \code{data.frame(key, rows)}: the rows loaded from each part.
 Fetches the parts of one dataset and scenario listed by \code{\link[=wet_catalog]{wet_catalog()}},
 checks each against the manifest's size and md5, and writes them to the
 Postgres table the dataset ID names: \code{discharge/fwa/v1/segment_monthly}
-becomes \code{discharge.fwa_v1_segment_monthly}. The scenario's rows already in
-the table are replaced, in one transaction, so a reload never duplicates
-and a failed load leaves the table as it was.
+becomes \code{discharge.fwa_v1_segment_monthly}, and the catchment traits,
+\code{catchment/fwa/v1/segment_traits}, become \code{catchment.fwa_v1_segment_traits}.
+The scenario's rows already in the table are replaced, in one transaction,
+so a reload never duplicates and a failed load leaves the table as it was.
 }
 \details{
 A load with \code{months}, \code{doys}, \code{groups} or \code{pick_only} set still replaces
 the whole scenario, so it leaves only that subset for every reader of the
-table; the table comment records it. The daily dataset
+table; the table comment records it. A load of the catchment traits with
+\code{groups} holds only those groups. The daily dataset
 (\code{discharge/fwa/v1/segment_daily}, about 2.9 billion rows) is meant to be
 loaded for the groups a job needs: its parts hold one watershed group each,
-and only the named groups' parts are fetched.
+and only the named groups' parts are fetched; the catchment traits' parts
+do too.
 
 The table holds the files' columns plus \code{scenario}, \code{forcing} and
 \code{source}. Where the dataset has \code{pick}, the load is refused unless each
 feature and month (or day) has at most one picked row in the scenario. On
 the first load it is created with a primary key on
-\verb{(scenario, forcing, source, <id>, <month or doy>, period)}, an index on the
-feature ID and, where a monthly dataset has \code{pick}, a partial index on
-\verb{(scenario, <id>)} for the annual default, which fresh's join reads.
-fresh then joins the default annual flow per segment with
+\verb{(scenario, forcing, source, <id>, <month or doy>, period)}, or on
+\verb{(scenario, forcing, source, linear_feature_id)} for the catchment traits,
+which have no time column; \verb{<id>} is \code{linear_feature_id} for a segment
+dataset and \code{watershed_feature_id} for a watershed one. It also gets an
+index on the feature ID and, where a monthly dataset has \code{pick}, a partial
+index on \verb{(scenario, <id>)} for the annual default, which fresh's join
+reads. fresh then joins the default annual flow per segment with
 \code{frs_col_join(from = "(select linear_feature_id, q_m3s as mad_m3s from discharge.fwa_v1_segment_monthly where scenario = 'historical' and month = 0 and pick)")}.
 }
 \section{Which parts a table holds}{
 
 Each load also writes one row per part it loaded to \verb{<schema>.wet_load}
-(\code{discharge.wet_load}), replacing the dataset and scenario's rows in the
+(\code{discharge.wet_load}, \code{catchment.wet_load}), replacing the dataset and scenario's rows in the
 same transaction as the data: \code{dataset}, \code{scenario}, \code{key}, \code{md5}, \code{rows},
 \code{subset} (the filter of a partial load, \code{NULL} for a full one), \code{manifest},
 \code{built} and \code{wet_commit} (the build the parts came from), \code{recipe_id} (its
@@ -90,6 +97,9 @@ DBI::dbGetQuery(conn, "
   from discharge.fwa_v1_segment_monthly
   where scenario = 'historical' and month = 0 and pick
   limit 5")
+# the catchment traits of two watershed groups
+traits <- wet_catalog("https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json")
+wet_db_load(conn, traits, "catchment/fwa/v1/segment_traits", groups = c("BULK", "MORR"))
 }
 }
 \seealso{

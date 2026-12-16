@@ -103,9 +103,11 @@ wet_segment_sources <- function(dataset) {
   out
 }
 
-# The time column a dataset's timebase gives, and its values.
+# The time column a dataset's timebase gives, and its values. The catchment
+# traits (`segment_traits`) have none: `col` is NA (#274).
 wet_timebase <- function(dataset) {
   tb <- sub("^.*_", "", wet_dataset_table(dataset)[["table"]])
+  if (identical(sub("^.*/", "", dataset), "segment_traits")) return(list(col = NA_character_, values = NULL))
   switch(tb,
          monthly = list(col = "month", values = 0:12),
          daily = list(col = "doy", values = 1:365),

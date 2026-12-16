@@ -1,3 +1,7 @@
+# wet (development version)
+
+* `wet_db_load()` loads the catchment traits (`catchment/fwa/v1/segment_traits`) into Postgres, as `catchment.fwa_v1_segment_traits` keyed on scenario, forcing, source and segment, each loaded part recorded in `catchment.wet_load`, so SQL readers can join the traits by segment; a load for some watershed groups holds only those groups (#274). The discharge tables load as before.
+
 # wet 0.12.1
 
 * No function changed. The article "Stream Temperature per Segment: How We Get There" now says what is built: the small-stream logger series, air temperature, catchment traits and mean daily flow at every segment, and the baseline's result. Its chain diagram draws flow at every reach as an input to the network model, and it reads how the Nechako and Skeena network models used discharge (#326).
