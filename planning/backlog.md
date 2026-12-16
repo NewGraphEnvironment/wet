@@ -175,7 +175,9 @@ way · the research check (seven files flagged, each settled by an earlier pass;
 flagged after move 43) · open issues and pull requests across the organisation on the new subjects: the organisation's
 stream temperature issue reads the same roadmap as #214; the floodplain collection's repository has open work on a
 layer audit and side channels, none on an upstream share; the water temperature archive's repository has no open work on
-its stamps · #329
+its stamps · #339 (`wet_station_daily()` reads an all-zero provisional discharge record as flow) was filed after the
+report and is left for the next pass; it edits `R/wet_station_daily.R`, which batch 52 (move 44) also edits ahead of
+batch 53's donor rerun · #329
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
@@ -1030,7 +1032,7 @@ blended fit; the terra wording is re-measured and reworded; `research/runoff_pri
 and #265 when it merges, and the rebuild reads #285's ask for the runoff products research statement and its date (batch 39
 leaves it here). The report holds `inst/vignette-data/monthly_values.rds` to the fit's held-out annual, which only batch 40
 rebuilds on the blended fit, so it waits on move 34; it waits on moves 36, 37 and 38 for `CLAUDE.md` and
-`research/README.md` (the owner's order, 2026-12-06), and move 25 waits on it. Split from move 29, so it joins a move
+`research/README.md` (the owner's order, 2026-12-06), and moves 25, 44 and 45 wait on it. Split from move 29, so it joins a move
 other than that one, and waits on it for the crosswalk.
 
 **Touches:** `scripts/runoff_products_compare.R`, `research/runoff_products.md`, `research/runoff_prior_art.md`, `research/README.md`, `research/pcic_scenarios.md`, `research/water_balance_method.md`, `CLAUDE.md`, `data/checks/runoff_products_compare_20260717.txt`
@@ -1105,7 +1107,7 @@ from the count move 43 posts on #312, and covers any other `CLAUDE.md` sentence 
 names as stale, so move 37 waits on move 43. Filed after the last pass's report and naming move 43's member, so it joins
 a move other than move 43. Move 34 edits both files
 first, for the water balance, and shares nothing else with it; move 37 edits both for the water temperature baseline
-(batch 44), so it carries the batch. Moves 38 and 40 edit `research/README.md` too and wait on move 37, so they rebase on it.
+(batch 44), so it carries the batch. Moves 38, 40 and 45 edit `research/README.md` too and wait on move 37, so they rebase on it.
 
 **Touches:** `CLAUDE.md`, `research/README.md`
 

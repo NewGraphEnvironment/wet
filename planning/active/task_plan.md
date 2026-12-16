@@ -340,7 +340,7 @@ public repo: the file and the umbrella bodies will be scanned before writing
 - [x] Re-read #308 first. If its claim is not empty, change nothing on it and write that under `## Open decisions`. If
   its body is not byte for byte the saved copy, redraft from the body as it now is and scan again. Then
   `gh issue edit 308 --body-file` with the draft, and its member list reads #302 and #249 under 48
-- [x] The tick check on a copy, then the lanes check over the file: the 16 new clashes and no `UNKNOWN`; move 23's `waits on`
+- [x] The tick check on a copy, then the lanes check over the file: the new clashes (16 at the report, 14 at the build: move 33 merged and its two left the count) and no `UNKNOWN`; move 23's `waits on`
   `20, 31, 37, 38, 45`; then the model check
 - [x] Comment each closure's reason on #263, #44 and #283 (the text above), without closing them: the pull request body
   closes them at the merge
@@ -362,7 +362,7 @@ public repo: the file and the umbrella bodies will be scanned before writing
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the coverage check places all 59 frozen issues bar #329; the tick check ticks every open move
-on a copy, moves 44 and 45 included (each batch section carries its line); the lanes check prints the 16 new clashes and no
+on a copy, moves 44 and 45 included (each batch section carries its line); the lanes check prints the new clashes (14 at the build, 16 at the report before move 33 merged) and no
 `UNKNOWN`; the public scan reads the file and the three bodies clean; the members check reads each new umbrella's members
 under their batches and #249 under batch 48 of #308's body; the backlog parser reads move 42 `open`, move 45
 `waiting`, and move 23's `waits on` as `20, 31, 37, 38, 45`.

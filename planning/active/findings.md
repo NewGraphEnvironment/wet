@@ -379,3 +379,14 @@ index 7ee89276..90307112 100644
   batch 40's "the move waits on" the upload, and batch 44's and Order row 44's gate on landing after the catchment upload,
   now noted as landed); the other eleven read true (a description of a guard or a conditional ask, a closed-issue line, or
   #308's `waits on` list naming done move 33 as the file's rows do).
+- `/code-check` round 3 named the mechanism: the plan's text was written against the world at the report, and the build
+  patched it by searching for the facts it knew had changed. What escapes that search: (a) a count or a list of moves
+  that moved without naming them, (b) the plan's own phase and validation lines, (c) a fact the build never listed. Its two
+  findings: the plan's lanes line said 16 new clashes (14 at the build), and the new `**Verified:**` block left out #339.
+  The enumeration over that wider set: every prose list of which moves wait on or edit a file, in an open batch section
+  (11 lines: batch 46's dependants now read moves 25, 44 and 45, and batch 50's `research/README.md` editors now include
+  move 45; the other nine stay true); every count and move list in `task_plan.md`'s phase and validation lines (4; the
+  two clash counts fixed); every fact that changed between the report and the build (#274 and #280 closed, #339 filed,
+  PR #337 still open, PRs #338 and #340 opened by moves 34 and 37, the owner's answers 1a and 2a), each now written where
+  the file records it. #291's and #294's bodies keep their pre-upload wording: both moves are claimed and in flight, and
+  the pass edits no claimed umbrella.
