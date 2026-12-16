@@ -368,3 +368,6 @@ index 7ee89276..90307112 100644
   verdict and closure comment), is `data/checks/air_point_compare_2025.txt`, this repo's own tracked report, which the
   project-slug pattern reads as a slug: no rewrite.
 - #308 carried no in-flight claim when re-read.
+- `/code-check` round 1: batch 48 (and #308's body) still sent move 42 to rewrite the catchment research file's status
+  line, which move 33's merge had already rewritten; now the air file's alone. Batch 25's prose and #239's body named no
+  wait on move 45 (decision 2a); both now do. #239 and #308 were re-read unclaimed and unchanged before each edit.

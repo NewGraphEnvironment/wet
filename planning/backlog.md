@@ -658,7 +658,8 @@ through the owner.
 beyond catchment traits. It builds the two things nothing builds yet: stations placed on the network, and an SSN object per
 basin. Waits on the network check on every watershed group that holds a temperature station, on move 20, which changes
 the fits it reads, and on moves 37 and 38, which rerun the baseline's recovery and scores on the screened fill (#276), the path this
-kriging is scored through, and score it on the logger pool (#253); move 31 split them out when it merged.
+kriging is scored through, and score it on the logger pool (#253); move 31 split them out when it merged. It also waits on move 45, which settles
+the seasonal form and the traits the kriging predicts and is built from, and edits its research file (the owner, 2026-12-16).
 
 **Touches:** `scripts/temp_baseline.R`, `research/station_temperature_fill.md`, and a new build script and a check report (named at the plan gate)
 
@@ -1065,8 +1066,8 @@ through `wet_catalog()` (expected: none differ). Filed by move 39, so it joins a
 it for the rebuilt air tree; the owner's two uploads, which it waited on, landed on 2026-12-15. Since move 39 the lib is in both trees' code lists, so a
 comment in it stales both. #249's last ask joins it: the catchment reader, `wet_segment_traits()`, timed over HTTPS on
 the published tree and written into `research/catchment_traits_segments.md`, which this batch edits and whose tree it reads
-through `wet_catalog()`; move 32 shipped every other ask of #249. The "not yet published" status lines of
-`research/air_temperature_segments.md` and `research/catchment_traits_segments.md` are rewritten for the uploads with it.
+through `wet_catalog()`; move 32 shipped every other ask of #249. The "not yet published" status line of
+`research/air_temperature_segments.md` is rewritten for the upload with it (the catchment file's was rewritten when move 33 merged).
 
 **Touches:** `scripts/segment_traits_lib.R`, `CLAUDE.md`, `research/catchment_traits_segments.md`, `research/air_temperature_segments.md`, `scripts/air_point_compare_lib.R`, `tests/testthat/test-air_point_compare_lib.R`, a new `scripts/segment_point_trees.R`, and its check report under the checks folder
 
