@@ -333,21 +333,21 @@ public repo: the file and the umbrella bodies will be scanned before writing
 
 ## Phase 2: File the umbrellas, edit #308, comment the closures (sweep step 7)
 
-- [ ] File move 44's and move 45's umbrellas with `--body-file` and the titles above; the members check on each new body lists #335 and #321 under 51, #317 and #319 under 52, #316 under 53; #331
+- [x] File move 44's and move 45's umbrellas with `--body-file` and the titles above; the members check on each new body lists #335 and #321 under 51, #317 and #319 under 52, #316 under 53; #331
   under 54, #332 and #333 under 55
-- [ ] Write the two numbers in place of `#9044` and `#9045` everywhere in `planning/backlog.md` (Moves rows, `## Order`
+- [x] Write the two numbers in place of `#9044` and `#9045` everywhere in `planning/backlog.md` (Moves rows, `## Order`
   rows, batch carry lines) and in move 45's body where it names move 44 by number (it names none by issue number today)
-- [ ] Re-read #308 first. If its claim is not empty, change nothing on it and write that under `## Open decisions`. If
+- [x] Re-read #308 first. If its claim is not empty, change nothing on it and write that under `## Open decisions`. If
   its body is not byte for byte the saved copy, redraft from the body as it now is and scan again. Then
   `gh issue edit 308 --body-file` with the draft, and its member list reads #302 and #249 under 48
-- [ ] The tick check on a copy, then the lanes check over the file: the 16 new clashes and no `UNKNOWN`; move 23's `waits on`
+- [x] The tick check on a copy, then the lanes check over the file: the 16 new clashes and no `UNKNOWN`; move 23's `waits on`
   `20, 31, 37, 38, 45`; then the model check
-- [ ] Comment each closure's reason on #263, #44 and #283 (the text above), without closing them: the pull request body
+- [x] Comment each closure's reason on #263, #44 and #283 (the text above), without closing them: the pull request body
   closes them at the merge
 
 ## Phase 3: Commit, review, archive, pull request (sweep step 8)
 
-- [ ] Step 8 on this branch, never the default branch: open any move whose PR merged, then commit `planning/backlog.md` alone
+- [x] Step 8 on this branch, never the default branch: open any move whose PR merged, then commit `planning/backlog.md` alone
   ("Backlog pass: 2 moves, 5 batches, 3 closures (#329)"); no answer ledger in this repo
 - [ ] `/code-check` after the last edit to `planning/backlog.md`; a fix it makes to an umbrella's text is scanned again and
   written under the same byte-for-byte guard
@@ -356,7 +356,7 @@ public repo: the file and the umbrella bodies will be scanned before writing
 
 ## Validation
 
-- [ ] Tests pass (no code changes; the coverage, tick, lanes and model checks are this pass's tests)
+- [x] Tests pass (no code changes; the coverage, tick, lanes and model checks are this pass's tests)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

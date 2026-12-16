@@ -63,3 +63,14 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phases 1 to 3, 2026-12-16
+
+- Phase 1: merged origin/main (move 33 merged, PR #290), applied the draft with `--3way`, re-froze 59 from `findings.md`;
+  step 5 read #274 and #280 closed (placed under `## Closed and transferred`, move 33 dropped from moves 44's and 45's
+  `waits on`) and #339 new (left for the next pass); coverage 59/59; the three drafts and the file scanned clean.
+- Phase 2: filed move 44 as #341 and move 45 as #342 (members read back under batches 51 to 55); #308 re-read
+  unclaimed and unchanged, then edited (#302 and #249 under batch 48); the tick check ticks every open move on a copy;
+  lanes: 14 new clashes, all with moves 44 and 45 (the plan's 16 less the two with move 33), no `UNKNOWN`, move 23
+  waiting on `20, 31, 37, 38, 45`; models in the rubric; closure reasons commented on #263, #44 and #283.
+- Phase 3: committed the pass alone and pushed. Next: `/code-check branch`, archive, PR.
