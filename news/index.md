@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.13.1
 
 - No function changed. The articles, the README and the reports that
   read the published flow now read the blended build live since
