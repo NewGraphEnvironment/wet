@@ -78,6 +78,33 @@ mae <- function(i) round(mean(abs(sk$err_pct[i])), 1)
 stopifnot(mae(TRUE) == rep_mae("all", "all"),
           mae(sk$nesting == "headwater") == rep_mae("nesting", "headwater"),
           mae(sk$nesting == "nested") == rep_mae("nesting", "nested"))
+# the four held-out MAEs #47's gate weighs (scripts/wb_gate_rule.R), the
+# adjustment's and raw P - AET's on headwater and on nested gauges, as
+# scripts/wb_validate.R takes them from the stored scores; the article's limits
+# quote them. The headwater pair is held to the report's GATE line at the two
+# decimals it prints, each nested one to its block's row
+cv_fit <- readRDS(file.path(fit_dir, sprintf("cv_aet-%s.rds", fits$aet)))
+stopifnot(identical(cv_fit$code_md5, score_code_md5))
+gate_mae_of <- function(v, nest) v$summary$mae_pct[v$summary$group == "nesting" & v$summary$value == nest]
+gate_mae <- c(headwater_adjusted = gate_mae_of(cv_fit$cv_v, "headwater"),
+              headwater_raw = gate_mae_of(cv_fit$raw_v, "headwater"),
+              nested_adjusted = gate_mae_of(cv_fit$cv_v, "nested"),
+              nested_raw = gate_mae_of(cv_fit$raw_v, "nested"))
+stopifnot(length(gate_mae) == 4, !anyNA(gate_mae))
+gate_line <- grep("^GATE ", rep_lines, value = TRUE)
+stopifnot(length(gate_line) == 1,
+          grepl(sprintf("(MAE %.2f %% vs %.2f %%)", gate_mae[["headwater_adjusted"]], gate_mae[["headwater_raw"]]),
+                gate_line, fixed = TRUE))
+block_mae <- function(heading, v) {
+  b <- rep_lines[(grep(heading, rep_lines)[1] + 2):length(rep_lines)]
+  as.numeric(strsplit(trimws(grep(sprintf("^nesting +%s ", v), b, value = TRUE)[1]), " +")[[1]][7])
+}
+stopifnot(round(gate_mae[["nested_adjusted"]], 1) == block_mae("^### Adjusted, blocked CV", "nested"),
+          round(gate_mae[["nested_raw"]], 1) == block_mae("^### Raw P - AET", "nested"))
+# the width of the band the zone adjustment is blended across at a zone line
+# (#263), read under the run's stamp
+wb_zone_check(key_dir)
+zone_band_km <- wet:::wet_zone_band_km
 
 # ---- fwapg ---------------------------------------------------------------------------------------
 conn <- vd_connect()
@@ -286,6 +313,10 @@ provenance <- list(
   # vignette's limits say which (gate_arm is absent from a fit made before #47)
   gate_pass = fits$gate_pass,
   gate_arm = fits$gate_arm,
+  # the held-out MAEs (%) the gate weighs, and the band the adjustment is
+  # blended across at a zone line (km)
+  gate_mae = gate_mae,
+  zone_band_km = zone_band_km,
   hydat_release = hydat_release,
   # the cut wet_source_pick() takes the balance under (scripts/pcic_routed_lib.R)
   far_low = routed_far_low,

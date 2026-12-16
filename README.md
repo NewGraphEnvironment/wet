@@ -35,7 +35,7 @@ xtabs(round(q_m3s) ~ source + month, q)
 #>              month
 #> source          0   1   2   3   4   5   6   7   8   9  10  11  12
 #>   pcic_routed 118  32  24  20  55 221 299 250 182 118  95  71  46
-#>   wet_balance 118  45  50  48  86 220 303 203 109 106  98  87  62
+#>   wet_balance 119  34  28  28  85 281 334 205 119  86  93  81  46
 ```
 
 ## Learn more

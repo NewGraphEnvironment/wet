@@ -165,6 +165,9 @@ stopifnot(isTRUE(all.equal(unname(bal_sum),
 # the prose names the donor shares and the snow terms they are matched on:
 # the fit must have shipped both
 stopifnot(identical(pm$share_spec, "snow"), identical(pm$share_method, "donor"))
+# the prose: the zone adjustment fades across a band at zone lines, its width
+# the one the fit's province run was made with (data-raw/segment_vignette_data.R)
+stopifnot(is.numeric(ps$zone_band_km), length(ps$zone_band_km) == 1, ps$zone_band_km > 0)
 ```
 
 ## What it is
@@ -252,7 +255,8 @@ over each watershed's upstream area and adjusted per
 [hydrologic zone](https://catalogue.data.gov.bc.ca/dataset/bc-hydrologic-zones)
 against the Water Survey of Canada's
 [HYDAT](https://www.canada.ca/en/environment-climate-change/services/water-overview/quantity/monitoring/survey/data-products-services/national-archive-hydat.html)
-gauges. The year is split into months by the shares of the year carried by
+gauges, each zone's adjustment fading into the next across a
+`r ps$zone_band_km` km band at the zone line. The year is split into months by the shares of the year carried by
 the five gauges most like the place, matched on elevation, location and snow
 (`wet_share_fit()`), and each month into days by the same gauges' pattern, so
 its days average to its months and its months add up to its year. It covers
@@ -932,19 +936,25 @@ stopifnot(sg[["no_lut_connector"]] > 0.9 * sg[["no_lut"]])
 # the coverage bullet: basins other than the Liard have balance parts and no routed part
 no_rt <- setdiff(seg_parts$code[seg_parts$source == "wet_balance"], seg_parts$code[seg_parts$source == "pcic_routed"])
 stopifnot(length(no_rt) > 1)
-# the bullet: the adjustment ships although the headwater gate does not pass
-# (within the gate's margin: an override's before #47, which records no
-# gate_arm, and the rule's margin arm since), and pooled zones get none
-stopifnot(isTRUE(ps$keep_adjust), isFALSE(ps$gate_pass), is.null(ps$gate_arm) || identical(ps$gate_arm, "margin"),
-          identical(ps$pooled_variant, "none"))
+# the bullet: the adjustment ships because, held out, it beats raw P - AET on
+# headwater gauges (the gate passes, by its headwater arm), by under a point
+# there and by more on nested gauges; pooled zones get none
+gm <- ps$gate_mae
+stopifnot(isTRUE(ps$keep_adjust), isTRUE(ps$gate_pass), identical(ps$gate_arm, "headwater"),
+          identical(ps$pooled_variant, "none"),
+          gm[["headwater_adjusted"]] < gm[["headwater_raw"]], gm[["headwater_raw"]] - gm[["headwater_adjusted"]] < 1,
+          gm[["nested_raw"]] - gm[["nested_adjusted"]] > gm[["headwater_raw"]] - gm[["headwater_adjusted"]])
+gate_text <- function(a, r) sprintf("%s against %s", pct1(gm[[a]]), pct1(gm[[r]]))
 ```
 
 - **Coverage.** Besides the Liard, routed PCIC has no value in a few northern
   and border basins, and only some on the outer coast's islands.
-- **The zone adjustment is kept within a margin.** On headwater basins it
-  does not beat raw precipitation less evapotranspiration, but it loses by
-  less than the margin the gate allows, and zones with too few gauges for
-  their own adjustment get none.
+- **The zone adjustment gains little on headwater basins.** Held out, it
+  beats raw precipitation less evapotranspiration by little on headwater
+  basins (mean absolute error
+  `r gate_text("headwater_adjusted", "headwater_raw")`) and by more on
+  nested ones (`r gate_text("nested_adjusted", "nested_raw")`), and zones
+  with too few gauges for their own adjustment get none.
 - **Segments without a value.** The balance reaches a segment through
   `fwapg`'s lookup matching segments to watershed polygons, and both sources
   are published only on matched segments, so the `r pct_of(sg[["no_lut"]])` of
