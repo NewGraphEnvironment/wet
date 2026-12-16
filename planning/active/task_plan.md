@@ -349,7 +349,7 @@ public repo: the file and the umbrella bodies will be scanned before writing
 
 - [x] Step 8 on this branch, never the default branch: open any move whose PR merged, then commit `planning/backlog.md` alone
   ("Backlog pass: 2 moves, 5 batches, 3 closures (#329)"); no answer ledger in this repo
-- [ ] `/code-check` after the last edit to `planning/backlog.md`; a fix it makes to an umbrella's text is scanned again and
+- [x] `/code-check` after the last edit to `planning/backlog.md`; a fix it makes to an umbrella's text is scanned again and
   written under the same byte-for-byte guard
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #329`, `Closes #263`, `Closes #44` and
   `Closes #283`, each outside any code span
@@ -357,8 +357,8 @@ public repo: the file and the umbrella bodies will be scanned before writing
 ## Validation
 
 - [x] Tests pass (no code changes; the coverage, tick, lanes and model checks are this pass's tests)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the coverage check places all 59 frozen issues bar #329; the tick check ticks every open move

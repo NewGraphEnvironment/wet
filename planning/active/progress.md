@@ -74,3 +74,10 @@ mandate; the merge stays with me.
   lanes: 14 new clashes, all with moves 44 and 45 (the plan's 16 less the two with move 33), no `UNKNOWN`, move 23
   waiting on `20, 31, 37, 38, 45`; models in the rubric; closure reasons commented on #263, #44 and #283.
 - Phase 3: committed the pass alone and pushed. Next: `/code-check branch`, archive, PR.
+
+## Review, 2026-12-16
+
+- `/code-check branch`: four rounds. Round 1 (2 findings), round 2 (3, one inside round 1's fix), round 3 (2), round 4
+  (2, one inside round 3's fix); every finding fixed (commits 2f25a771, 543133dd, 091b637e, 09321048), including edits
+  to #308's and #239's bodies. Ended on an enumeration (8 statements of which moves wait on which, held to the parser and
+  the lanes check); verdict at 09321048.
