@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.13.0
 
 - [`wet_db_load()`](https://newgraphenvironment.github.io/wet/reference/wet_db_load.md)
   loads the catchment traits (`catchment/fwa/v1/segment_traits`) into
