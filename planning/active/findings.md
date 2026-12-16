@@ -371,3 +371,11 @@ index 7ee89276..90307112 100644
 - `/code-check` round 1: batch 48 (and #308's body) still sent move 42 to rewrite the catchment research file's status
   line, which move 33's merge had already rewritten; now the air file's alone. Batch 25's prose and #239's body named no
   wait on move 45 (decision 2a); both now do. #239 and #308 were re-read unclaimed and unchanged before each edit.
+- `/code-check` round 2: three more sentences written before move 33 merged or the uploads landed (batch 46's "moves 25 and
+  33 wait on it"; Order row 48 and #308's "both asks wait on the two trees' uploads"), and the plan's decision bullet on
+  batch 48's status lines, which round 1's fix had not reached (a defect inside a fix). So the loop ends on an
+  enumeration: every line in an open batch section, an open move's `## Order` row, and the four GitHub bodies this pass
+  wrote (#341, #342, #308, #239) that names move 33, PR #290 or an upload: 17 places. Six were stale and are fixed (also
+  batch 40's "the move waits on" the upload, and batch 44's and Order row 44's gate on landing after the catchment upload,
+  now noted as landed); the other eleven read true (a description of a guard or a conditional ask, a closed-issue line, or
+  #308's `waits on` list naming done move 33 as the file's rows do).

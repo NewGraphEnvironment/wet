@@ -45,8 +45,8 @@ Sweep: 2 moves, 5 batches, 3 closures, 59/59 placed
   (open decision 1).
 - #249's last ask (the catchment reader timed over HTTPS into its research file) folds into batch 48 (move 42), which
   reads the published catchment tree through `wet_catalog()` and edits that file; move 42 is not the move that carried
-  #249 (move 32), so the fold is allowed. Batch 48 also rewrites the "not yet published" status lines of the air and
-  catchment research files; the publish research file's "not yet live" lines are already rewritten on move 34's branch.
+  #249 (move 32), so the fold is allowed. Batch 48 also rewrites the "not yet published" status line of the air research
+  file (the catchment file's was rewritten when move 33 merged, corrected at the build); the publish research file's "not yet live" lines are already rewritten on move 34's branch.
 - Model cells: move 44 `opus` (multi-file code with registered rules to amend: the rubric's default); move 45
   `fable then opus` (two registered rules and a groundwater measure to choose among unread sources: ambiguous design,
   routine build, as moves 31 and 32 were). No existing row's model changes.

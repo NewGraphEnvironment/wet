@@ -291,11 +291,11 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 41 | #296 | the air tree's segment point, pinned as the catchment tree's: #283 | 1 | where the one constant both trees read lives; before the air tree's upload with a BUILD rerun, or after it with a republish | — | `scripts/air_publish.R` is in the air build's code list, so the edit meets the air tree built and not uploaded |
 | 42 | #292 | mean annual discharge on link's minimal network: #279 | 1 | the owner's: a published table keyed to the minimal network's segments, a documented join onto them, or nothing in wet while knowledge rebuilds its flows by link's join; a published table waits on move 28's upload | — | one decision on where the join lives, read by knowledge's retune |
 | 43 | #293 | archived planning text that names internal tooling: #282 | 1 | the archive READMEs alone, as the issue asks, or every archived planning file, with the absolute local paths; where "keep new READMEs to that wording" is written down | — | one wording pass over the archive |
-| 44 | #294 | the temperature baseline rerun on the screened fill: #276 | 1 | the plan in the member's body, written at move 31's plan gate; under the rule as registered, or a dated amendment since the truth years come from another archive; landing after the catchment tree's upload or rerunning its BUILD | — | `scripts/temp_baseline.R` refuses to score until the recovery reruns on the fill move 20 ships, and the kriging (#223) is scored through the same path |
+| 44 | #294 | the temperature baseline rerun on the screened fill: #276 | 1 | the plan in the member's body, written at move 31's plan gate; under the rule as registered, or a dated amendment since the truth years come from another archive; landing after the catchment tree's upload (landed 2026-12-15) or rerunning its BUILD | — | `scripts/temp_baseline.R` refuses to score until the recovery reruns on the fill move 20 ships, and the kriging (#223) is scored through the same path |
 | 45 | #295 | the temperature baseline on the logger pool: #253 | 1 | the plan in the member's body; the logger pool's rule registered before any score, in its own rule file | — | it scores the logger sites beside the gauges batch 44 rescores, so it follows it |
 | 46 | #299 | GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: #297 | 1 | the plan in the member's body and in move 29's archive; any edit to the registered amendment after the first GEOGLOWS discharge value is read is a dated Amendment 2 | — | one runoff products rebuild on the blended fit serves all three of batch 33's members, after move 34 rebuilds the monthly bundle |
 | 47 | #307 | the rest of the archived planning text: #301 | 1 | the owner's: whether to reword at all, or the rule for new archive READMEs is enough; if reworded, which classes and whether archives written after it are in scope | — | one wording pass over the archive, after move 36's READMEs |
-| 48 | #308 | the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed: #302, #249 | 2 | whether the comment goes in `scripts/segment_traits_lib.R`, which stales both trees' code lists, or stays in `CLAUDE.md` and the research files; the comparison standalone or built on move 39's point comparison | — | both asks wait on the two trees' uploads and read both published trees |
+| 48 | #308 | the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed: #302, #249 | 2 | whether the comment goes in `scripts/segment_traits_lib.R`, which stales both trees' code lists, or stays in `CLAUDE.md` and the research files; the comparison standalone or built on move 39's point comparison | — | both asks read both published trees, uploaded on 2026-12-15 |
 | 49 | #313 | the station water temperature file re-read: #309 | 1 | — | likely | one research file re-read against the reader and the archive as they stand; no open move edits it |
 | 50 | #294 | the station water temperature pointers: #312 | 1 | — | likely | two water temperature pointer lines in the files batch 44 edits for the same subject, `CLAUDE.md` and `research/README.md`; they read the file move 43 re-reads, so the move waits on it |
 | 51 | #341 | station sources on the blended build: #335, #321 | 2 | a provincial year found not to measure the gauge's flow goes to the owner (keep, flag or drop its days); the join's registered rule changes only by a dated amendment | — | one session over the regulation snapshot, the provincial days and HYDAT; the regulation rerun changes the status md5 the join table records, so the join reruns once, after #321 says what its two years are |
@@ -928,7 +928,7 @@ the PCIC research files moves 24 and 25 edit, so they wait on this one.
 Gate: the three reports rerun, or each named as the record of the build it read (a rerun of the coverage or channel-scale
 report moves the PCIC research files moves 24 and 25 also edit); the segment-discharge article's sentences on the gate and its word cap
 (recorded in `CLAUDE.md`). The
-upload is the owner's, and the move waits on it.
+upload was the owner's, and the move waited on it; it landed on 2026-12-15.
 
 ### 41. The air tree's segment point, pinned as the catchment tree's
 
@@ -1000,7 +1000,8 @@ a new dated log.
 **Touches:** `scripts/temp_baseline_traits.R`, `scripts/temp_baseline.R`, `scripts/temp_baseline_lib.R`, `scripts/temp_baseline_recover.R`, `scripts/temp_fill_validate.R`, `scripts/temp_fill_parity.R`, `scripts/temperature_bayesian_alignment_check.R`, `tests/testthat/test-temp_baseline_lib.R`, `data/checks/temp_baseline_frame.txt`, `data/checks/temp_baseline_recover.txt`, `data/checks/temp_baseline.txt`, `data/checks/temp_fill_skeena_parity.txt`, `research/station_temperature_fill.md`, `research/temperature_bayesian_alignment.md`, `research/temperature_network_model.md`, `research/README.md`, `CLAUDE.md`, and the alignment check's new dated log under the checks folder
 
 Gate: the plan in the member's body; the gauge pool rescored under the rule as registered, or under a dated Amendment 3
-since the truth years come from another archive; landing after the catchment tree's upload or rerunning its BUILD.
+since the truth years come from another archive; landing after the catchment tree's upload or rerunning its BUILD (that upload
+landed on 2026-12-15).
 
 ### 45. The temperature baseline on the logger pool
 
@@ -1029,7 +1030,7 @@ blended fit; the terra wording is re-measured and reworded; `research/runoff_pri
 and #265 when it merges, and the rebuild reads #285's ask for the runoff products research statement and its date (batch 39
 leaves it here). The report holds `inst/vignette-data/monthly_values.rds` to the fit's held-out annual, which only batch 40
 rebuilds on the blended fit, so it waits on move 34; it waits on moves 36, 37 and 38 for `CLAUDE.md` and
-`research/README.md` (the owner's order, 2026-12-06), and moves 25 and 33 wait on it. Split from move 29, so it joins a move
+`research/README.md` (the owner's order, 2026-12-06), and move 25 waits on it. Split from move 29, so it joins a move
 other than that one, and waits on it for the crosswalk.
 
 **Touches:** `scripts/runoff_products_compare.R`, `research/runoff_products.md`, `research/runoff_prior_art.md`, `research/README.md`, `research/pcic_scenarios.md`, `research/water_balance_method.md`, `CLAUDE.md`, `data/checks/runoff_products_compare_20260717.txt`
