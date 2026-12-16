@@ -2,6 +2,10 @@
 
 * No function changed. The whole-station water temperature baseline and its recovery run are run again on the water temperature archive as read on 2026-12-03, and the comparison with the Skeena network model on the fill as it now ships, which screens a reading beside a gap that is not water (#276). Their scripts read that read's two caches and its validation scores, never the archive itself, and the reports name both caches. `CLAUDE.md` gives the archive's station count from its 2026-12-14 re-read, and the research index names the findings file's logger sections (#312).
 
+# wet 0.13.0
+
+* `wet_db_load()` loads the catchment traits (`catchment/fwa/v1/segment_traits`) into Postgres, as `catchment.fwa_v1_segment_traits` keyed on scenario, forcing, source and segment, each loaded part recorded in `catchment.wet_load`, so SQL readers can join the traits by segment; a load for some watershed groups holds only those groups (#274). The discharge tables load as before.
+
 # wet 0.12.1
 
 * No function changed. The article "Stream Temperature per Segment: How We Get There" now says what is built: the small-stream logger series, air temperature, catchment traits and mean daily flow at every segment, and the baseline's result. Its chain diagram draws flow at every reach as an input to the network model, and it reads how the Nechako and Skeena network models used discharge (#326).
