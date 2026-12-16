@@ -207,7 +207,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 30 | #268 | 34: the Maxan article's test said plainly (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/273 | M | — | sonnet |
 | - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
 | - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
-| - [ ] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | open | O | 32, 34, 35, 36, 37, 38, 39, 40 | opus |
+| - [x] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/290 | O | 32, 34, 35, 36, 37, 38, 39, 40 | opus |
 | - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | open | D | 28, 36, 39 | fable then opus |
 | - [x] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/304 | D | 28 | opus |
 | - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
@@ -834,7 +834,7 @@ the point a prediction is made at (the segment's downstream end or its midpoint)
 
 ### 38. The catchment traits in Postgres
 
-- [ ] Carried by move 33, #280
+- [x] Carried by move 33, #280 (merged in https://github.com/NewGraphEnvironment/wet/pull/290)
 
 #274 lets `wet_db_load()` load `catchment/fwa/v1/segment_traits`, a dataset with no time column and two id columns, into
 its own schema (`catchment.fwa_v1_segment_traits`, as `wet_dataset_table()` derives it, with each loaded part recorded in

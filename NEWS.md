@@ -2,6 +2,10 @@
 
 * No function changed. The articles, the README and the reports that read the published flow now read the blended build live since 2026-12-15, where the water balance's zone adjustment fades across a 20 km band at zone lines. "Stream Discharge per Segment" says the adjustment beats raw precipitation less evapotranspiration on headwater basins by little and on nested ones by more, with the band's width, and its scores move slightly (routed PCIC is closer at 176 of 283 gauges; the balance's yearly error 27.3 % on those gauges). The diagnostics behind the water balance's research notes were rerun on it, the small-basin and licensed-use checks each under a dated amendment that states the new baselines: every registered verdict holds (#291, #284, #285).
 
+# wet 0.13.0
+
+* `wet_db_load()` loads the catchment traits (`catchment/fwa/v1/segment_traits`) into Postgres, as `catchment.fwa_v1_segment_traits` keyed on scenario, forcing, source and segment, each loaded part recorded in `catchment.wet_load`, so SQL readers can join the traits by segment; a load for some watershed groups holds only those groups (#274). The discharge tables load as before.
+
 # wet 0.12.1
 
 * No function changed. The article "Stream Temperature per Segment: How We Get There" now says what is built: the small-stream logger series, air temperature, catchment traits and mean daily flow at every segment, and the baseline's result. Its chain diagram draws flow at every reach as an input to the network model, and it reads how the Nechako and Skeena network models used discharge (#326).
