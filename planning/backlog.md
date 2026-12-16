@@ -171,7 +171,7 @@ has one, the reader timed over HTTPS · ECCC now serves HYDAT 2026-10-19, and no
 on 2026-10-27 · #325 was planned and built on its own branch outside any move, its pull request opened during the pass (PR
 #337) · #316 reads provincial days, which `scripts/departure_site.R`'s registered rule ("HYDAT approved days only") and the
 donor rule both exclude · the open moves' claims: moves 34 and 37 are claimed and under
-way · the research check (seven files flagged, each settled by an earlier pass; `station_water_temperature.md` is no longer
+way, their pull requests open (PR #338, PR #340) · the research check (seven files flagged, each settled by an earlier pass; `station_water_temperature.md` is no longer
 flagged after move 43) · open issues and pull requests across the organisation on the new subjects: the organisation's
 stream temperature issue reads the same roadmap as #214; the floodplain collection's repository has open work on a
 layer audit and side channels, none on an upstream share; the water temperature archive's repository has no open work on
@@ -1032,7 +1032,7 @@ blended fit; the terra wording is re-measured and reworded; `research/runoff_pri
 and #265 when it merges, and the rebuild reads #285's ask for the runoff products research statement and its date (batch 39
 leaves it here). The report holds `inst/vignette-data/monthly_values.rds` to the fit's held-out annual, which only batch 40
 rebuilds on the blended fit, so it waits on move 34; it waits on moves 36, 37 and 38 for `CLAUDE.md` and
-`research/README.md` (the owner's order, 2026-12-06), and moves 25, 44 and 45 wait on it. Split from move 29, so it joins a move
+`research/README.md` (the owner's order, 2026-12-06). Split from move 29, so it joins a move
 other than that one, and waits on it for the crosswalk.
 
 **Touches:** `scripts/runoff_products_compare.R`, `research/runoff_products.md`, `research/runoff_prior_art.md`, `research/README.md`, `research/pcic_scenarios.md`, `research/water_balance_method.md`, `CLAUDE.md`, `data/checks/runoff_products_compare_20260717.txt`

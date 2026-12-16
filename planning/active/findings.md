@@ -384,9 +384,17 @@ index 7ee89276..90307112 100644
   that moved without naming them, (b) the plan's own phase and validation lines, (c) a fact the build never listed. Its two
   findings: the plan's lanes line said 16 new clashes (14 at the build), and the new `**Verified:**` block left out #339.
   The enumeration over that wider set: every prose list of which moves wait on or edit a file, in an open batch section
-  (11 lines: batch 46's dependants now read moves 25, 44 and 45, and batch 50's `research/README.md` editors now include
-  move 45; the other nine stay true); every count and move list in `task_plan.md`'s phase and validation lines (4; the
+  (11 lines: batch 50's `research/README.md` editors now include move 45; the other ten stay true, bar batch 46's
+  list of its dependants, below); every count and move list in `task_plan.md`'s phase and validation lines (4; the
   two clash counts fixed); every fact that changed between the report and the build (#274 and #280 closed, #339 filed,
   PR #337 still open, PRs #338 and #340 opened by moves 34 and 37, the owner's answers 1a and 2a), each now written where
   the file records it. #291's and #294's bodies keep their pre-upload wording: both moves are claimed and in flight, and
   the pass edits no claimed umbrella.
+- `/code-check` round 4: batch 46's list of its dependants was still short (moves 41 and 42) after two rewordings, so the
+  clause is cut, the Moves rows' `waits on` cells carrying it; and the enumeration had called PRs #338 and #340 recorded
+  when no file named them: the `**Verified:**` block now names them beside moves 34 and 37. The closing enumeration,
+  mechanical: every statement in this pass's text of which moves wait on which or edit a shared file, held to the parsed
+  `waits on` cells and the lanes check's clash lines: the four bodies' wait lists (#341, #342, #239, #308: each equals
+  its row), batch 25's and batch 54's wait on move 45, batch 53's on move 34, and batch 50's list of `research/README.md`
+  editors waiting on move 37 (38, 40 and 45: exactly the open moves the lanes check pairs with 37 on that file and whose
+  rows wait on it): 8 places, each true; batch 46's clause is gone.
