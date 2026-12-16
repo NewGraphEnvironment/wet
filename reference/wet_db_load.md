@@ -1,12 +1,14 @@
-# Load one scenario of published discharge into Postgres
+# Load one scenario of a published dataset into Postgres
 
 Fetches the parts of one dataset and scenario listed by
 [`wet_catalog()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog.md),
 checks each against the manifest's size and md5, and writes them to the
 Postgres table the dataset ID names: `discharge/fwa/v1/segment_monthly`
-becomes `discharge.fwa_v1_segment_monthly`. The scenario's rows already
-in the table are replaced, in one transaction, so a reload never
-duplicates and a failed load leaves the table as it was.
+becomes `discharge.fwa_v1_segment_monthly`, and the catchment traits,
+`catchment/fwa/v1/segment_traits`, become
+`catchment.fwa_v1_segment_traits`. The scenario's rows already in the
+table are replaced, in one transaction, so a reload never duplicates and
+a failed load leaves the table as it was.
 
 ## Usage
 
@@ -39,7 +41,8 @@ wet_db_load(
 
 - dataset:
 
-  Dataset ID, e.g. `"discharge/fwa/v1/segment_monthly"`.
+  Dataset ID, e.g. `"discharge/fwa/v1/segment_monthly"` or
+  `"catchment/fwa/v1/segment_traits"`.
 
 - scenario:
 
@@ -48,6 +51,7 @@ wet_db_load(
 - months:
 
   Months to keep, from `0` (annual) to `12`, for a monthly dataset.
+  Ignored for a dataset with no time column.
 
 - pick_only:
 
@@ -62,6 +66,7 @@ wet_db_load(
 - doys:
 
   Days of the common year to keep, `1` to `365`, for a daily dataset.
+  Ignored for a dataset with no time column.
 
 - groups:
 
@@ -75,32 +80,39 @@ Invisibly, `data.frame(key, rows)`: the rows loaded from each part.
 
 A load with `months`, `doys`, `groups` or `pick_only` set still replaces
 the whole scenario, so it leaves only that subset for every reader of
-the table; the table comment records it. The daily dataset
+the table; the table comment records it. A load of the catchment traits
+with `groups` holds only those groups. The daily dataset
 (`discharge/fwa/v1/segment_daily`, about 2.9 billion rows) is meant to
 be loaded for the groups a job needs: its parts hold one watershed group
-each, and only the named groups' parts are fetched.
+each, and only the named groups' parts are fetched; the catchment
+traits' parts do too.
 
 The table holds the files' columns plus `scenario`, `forcing` and
 `source`. Where the dataset has `pick`, the load is refused unless each
 feature and month (or day) has at most one picked row in the scenario.
 On the first load it is created with a primary key on
-`(scenario, forcing, source, <id>, <month or doy>, period)`, an index on
-the feature ID and, where a monthly dataset has `pick`, a partial index
-on `(scenario, <id>)` for the annual default, which fresh's join reads.
-fresh then joins the default annual flow per segment with
+`(scenario, forcing, source, <id>, <month or doy>, period)`, or on
+`(scenario, forcing, source, linear_feature_id)` for the catchment
+traits, which have no time column; `<id>` is `linear_feature_id` for a
+segment dataset and `watershed_feature_id` for a watershed one. It also
+gets an index on the feature ID and, where a monthly dataset has `pick`,
+a partial index on `(scenario, <id>)` for the annual default, which
+fresh's join reads. fresh then joins the default annual flow per segment
+with
 `frs_col_join(from = "(select linear_feature_id, q_m3s as mad_m3s from discharge.fwa_v1_segment_monthly where scenario = 'historical' and month = 0 and pick)")`.
 
 ## Which parts a table holds
 
 Each load also writes one row per part it loaded to `<schema>.wet_load`
-(`discharge.wet_load`), replacing the dataset and scenario's rows in the
-same transaction as the data: `dataset`, `scenario`, `key`, `md5`,
-`rows`, `subset` (the filter of a partial load, `NULL` for a full one),
-`manifest`, `built` and `wet_commit` (the build the parts came from),
-`recipe_id` (its receipt's, where the manifest names one) and
-`loaded_at`. Unlike the table comment, which names only the scenario
-loaded last, it keeps every dataset and scenario's load, so a consumer
-reading the historical rows can key on the historical load:
+(`discharge.wet_load`, `catchment.wet_load`), replacing the dataset and
+scenario's rows in the same transaction as the data: `dataset`,
+`scenario`, `key`, `md5`, `rows`, `subset` (the filter of a partial
+load, `NULL` for a full one), `manifest`, `built` and `wet_commit` (the
+build the parts came from), `recipe_id` (its receipt's, where the
+manifest names one) and `loaded_at`. Unlike the table comment, which
+names only the scenario loaded last, it keeps every dataset and
+scenario's load, so a consumer reading the historical rows can key on
+the historical load:
 `select key, md5 from discharge.wet_load where dataset = 'discharge/fwa/v1/segment_monthly' and scenario = 'historical'`.
 
 ## See also
@@ -118,5 +130,8 @@ DBI::dbGetQuery(conn, "
   from discharge.fwa_v1_segment_monthly
   where scenario = 'historical' and month = 0 and pick
   limit 5")
+# the catchment traits of two watershed groups
+traits <- wet_catalog("https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json")
+wet_db_load(conn, traits, "catchment/fwa/v1/segment_traits", groups = c("BULK", "MORR"))
 } # }
 ```

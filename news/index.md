@@ -1,5 +1,16 @@
 # Changelog
 
+## wet (development version)
+
+- [`wet_db_load()`](https://newgraphenvironment.github.io/wet/reference/wet_db_load.md)
+  loads the catchment traits (`catchment/fwa/v1/segment_traits`) into
+  Postgres, as `catchment.fwa_v1_segment_traits` keyed on scenario,
+  forcing, source and segment, each loaded part recorded in
+  `catchment.wet_load`, so SQL readers can join the traits by segment; a
+  load for some watershed groups holds only those groups
+  ([\#274](https://github.com/NewGraphEnvironment/wet/issues/274)). The
+  discharge tables load as before.
+
 ## wet 0.12.1
 
 - No function changed. The article “Stream Temperature per Segment: How

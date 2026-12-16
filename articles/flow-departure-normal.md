@@ -224,8 +224,8 @@ The software, each cited:
   2026a](#ref-bookdown)) render the article, all in R ([R Core Team
   2025](#ref-base)).
 
-This build ran on `wet` 0.12.1, `cd` 0.6.13 (commit 0040912) and `gq`
-0.25.2 (commit 269d795). To cite `wet`:
+This build ran on `wet` 0.12.1, `cd` 0.6.13 (commit aa84d2b) and `gq`
+0.25.2 (commit 2e40b8d). To cite `wet`:
 
 Irvine A (2026). *wet: Stream Flow and Water Temperature for the BC
 Freshwater Atlas*. New Graph Environment Ltd.

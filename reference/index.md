@@ -2,12 +2,13 @@
 
 ## Published discharge
 
-Read the per-segment and per-watershed discharge wet publishes.
+Read the per-segment and per-watershed discharge wet publishes, and load
+it, or the catchment traits, into Postgres.
 
 - [`wet_catalog()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog.md)
   : Published discharge and air temperature: the parts a manifest lists
 - [`wet_db_load()`](https://newgraphenvironment.github.io/wet/reference/wet_db_load.md)
-  : Load one scenario of published discharge into Postgres
+  : Load one scenario of a published dataset into Postgres
 - [`wet_segment_monthly()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_monthly.md)
   : Monthly and annual flow on FWA segments
 - [`wet_segment_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_daily.md)
