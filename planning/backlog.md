@@ -208,7 +208,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 31 | #269 | 35, 36: the Upper Bulkley logger series, the baseline rerun on the screened fill and on the logger pool (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/289 | G | 20 | fable then opus |
 | - [x] 32 | #270 | 37: catchment traits per segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/287 | N | — | fable then opus |
 | - [x] 33 | #280 | 38: the catchment traits in Postgres (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/290 | O | 32, 34, 35, 36, 37, 38, 39, 40 | opus |
-| - [ ] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | open | D | 28, 36, 39 | fable then opus |
+| - [x] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/338 | D | 28, 36, 39 | fable then opus |
 | - [x] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/304 | D | 28 | opus |
 | - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
 | - [ ] 37 | #294 | 44, 50: the temperature baseline rerun on the screened fill, the station water temperature pointers (2 issues) | open | G | 36, 39, 43 | opus |
@@ -856,7 +856,7 @@ lands after both the air and the catchment trees' uploads, or reruns both builds
 
 ### 39. Diagnostics on the blended fit
 
-- [ ] Carried by move 34, #291
+- [x] Carried by move 34, #291 (merged in https://github.com/NewGraphEnvironment/wet/pull/338)
 
 #285 brings the diagnostics `research/` cites onto the fit move 28 ships, with zone-line blending, on the release already
 shipped: `scripts/wb_small_basin.R`, which refuses a fit whose medians or scoring md5 it does not reproduce, so it cannot
@@ -880,7 +880,7 @@ fit it read; the two wording edits filed as their own issue to ride the next pro
 
 ### 40. The article bundles and reports on the blended build
 
-- [ ] Carried by move 34, #291
+- [x] Carried by move 34, #291 (merged in https://github.com/NewGraphEnvironment/wet/pull/338)
 
 #284 rebuilds what reads the live build once move 28's publish BUILD is uploaded: the article bundles
 (`inst/vignette-data/segment_values.rds`, `segment_map.rds`, `monthly_values.rds`, `chinook_sites_values.rds`), the Gosnell
