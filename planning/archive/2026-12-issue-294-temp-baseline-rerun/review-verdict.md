@@ -1,8 +1,7 @@
 # /code-check verdict (#294)
 
 mode: branch
-ended: enumeration
-rounds: 5
+ended: clean
+rounds: 6
 inside-fix: no
-reviewed: 2a73762fd1291f5ea131fd3252acccefcb3964d5
-set: the 55 sentences and issue citations the branch added or changed in NEWS.md, CLAUDE.md, research/README.md, research/station_temperature_fill.md and research/temperature_bayesian_alignment.md
+reviewed: 4e5e0789b9e9667a57fa4e93ab539f6aa98d13a9
