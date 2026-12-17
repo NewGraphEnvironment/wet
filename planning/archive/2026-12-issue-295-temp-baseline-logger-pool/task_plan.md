@@ -93,9 +93,9 @@ A commit of its own: the rule file (header and functions) and the script's stub,
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the rule's tests on every outcome and boundary, with a restored defect turning one red; `tbl_cv_test()` reproducing `tb_cv()`'s mean, sd and df for training rows to 1e-10 in both pools and every candidate, in a test and again in the real run against the stored gauge predictions; the trait path reproducing two gauges' frame rows exactly and the frame's related matrix; `tbl_code_files` derived by test with a planted take caught; the dry run reading the report's sections; the real run twice, byte-identical; three of the report's numbers held to another path; the alignment check passing with quotes checked on both files.
