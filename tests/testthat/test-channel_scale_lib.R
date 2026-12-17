@@ -260,6 +260,9 @@ test_that("a 200 whose file does not read is kept as .bad, stops the run and is 
   expect_length(e$calls, 1L)
   expect_length(list.files(dir, "[.]nc[.]bad$", recursive = TRUE), 1L)
   expect_length(list.files(dir, "[.]nc$", recursive = TRUE), 0L)
+  expect_error(e$bulk(9000001L, "PNWNAmet", "historical", "water_temp", dir, file.path(dir, "log.tsv"), fetch = TRUE,
+                      served = c(`9000001` = "BCCOAST")), "kept answer that did not read")
+  expect_length(e$calls, 1L)
 })
 
 test_that("nc_read takes a time axis in days, or in hours of whole days, and refuses anything else", {
@@ -299,4 +302,19 @@ test_that("a days label stepping by 24 is read as hours, noted, and held to the 
   h <- withr::local_tempfile(fileext = ".nc")
   write_nc(h, 9000001L, "BCCOAST", units = "days since 1950-01-01 00:00:00", step = 2)
   expect_error(e$check_days(e$nc_read(h, "water_temp"), li, "PNWNAmet", "historical", "water_temp"), "gap")
+})
+
+test_that("bulk_unlogged names a file with no 200 for its own run after the given time", {
+  e <- cs_env()
+  log <- data.frame(utc = c("2026-12-17T13:00:00Z", "2026-12-17T14:00:00Z", "2026-12-17T14:00:00Z", "2026-12-17T14:00:00Z"),
+                    host = "services", what = c("A h water_temp", "A h water_temp", "B s water_temp", "C s water_temp"),
+                    n = "1", code = c("200", "200", "422", "200"), bytes = "1", secs = "1",
+                    file = c("old.nc", "b1.nc", "b2.nc", "b3.nc"))
+  after <- as.POSIXct("2026-12-17 13:30:00", tz = "UTC")
+  files <- c("A/b1.nc", "A/old.nc", "B/b2.nc", "B/b3.nc", "C/b3.nc")
+  what <- c("A h water_temp", "A h water_temp", "B s water_temp", "B s water_temp", "C s water_temp")
+  # old.nc before the time, b2.nc a 422, B's b3.nc logged only under run C
+  expect_equal(e$bulk_unlogged(files, what, log, after), c("A/old.nc", "B/b2.nc", "B/b3.nc"))
+  expect_equal(e$bulk_unlogged(files, what, NULL, after), files)
+  expect_equal(e$bulk_unlogged(character(), character(), log, after), character())
 })

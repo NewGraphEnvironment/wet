@@ -78,6 +78,11 @@ first_fetch <- fetch_guard(read_fetch_log(f_log), rule_utc)
 # ---- the baseline's inputs, held to its tracked report ------------------------------------------
 bl <- readLines(f_baseline)
 named <- function(tag) sub(paste0("^", tag, ": "), "", grep(paste0("^", tag, ": "), bl, value = TRUE))
+gsdd_line <- grep("^gsdd [0-9.]+$", bl, value = TRUE)
+if (length(gsdd_line) != 1L || !identical(gsdd_line, sprintf("gsdd %s", utils::packageVersion("gsdd")))) {
+  stop("the installed gsdd (", utils::packageVersion("gsdd"), ") is not the one ", f_baseline, " was scored under",
+       call. = FALSE)
+}
 if (!identical(named("code"), code)) {
   stop("the baseline's code at HEAD (", code, ") is not the code its tracked report names (", named("code"), ")",
        call. = FALSE)
@@ -132,6 +137,9 @@ xw <- DBI::dbGetQuery(conn, "
   FROM pcic.fwa_crosswalk ORDER BY subid")
 stopifnot(!anyDuplicated(xw$subid))
 w <- routed_weights(conn, st$linear_feature_id)
+# what this script reads of fwapg beyond the routed table the fingerprint covers, named in the report
+xw_md5 <- md5_text(utils::capture.output(write.csv(xw, row.names = FALSE)))
+w_md5 <- md5_text(utils::capture.output(write.csv(w[c("linear_feature_id", "subid", "share")], row.names = FALSE)))
 wi <- match(st$linear_feature_id, w$linear_feature_id)
 st$subid <- w$subid[wi]
 xi <- match(st$subid, xw$subid)
@@ -237,6 +245,18 @@ for (m in models) {
   }
 }
 pcic_lock_release()
+# every bulk file scored was answered 200, for its run, after the rule was registered, in this log
+local({
+  what <- vapply(bulk_files, function(f) {
+    m <- models[bulk_run_dir(bulk_dir, models, ifelse(models == "PNWNAmet", "historical", ct_scenario), "water_temp") ==
+                  dirname(f)]
+    if (length(m) != 1L) stop(f, " is in no run's directory", call. = FALSE)
+    paste(m, if (m == "PNWNAmet") "historical" else ct_scenario, "water_temp")
+  }, "")
+  bad <- bulk_unlogged(bulk_files, what, read_fetch_log(f_log), rule_utc)
+  if (length(bad)) stop("bulk files with no 200 for their run in ", f_log, " after the rule: ",
+                        paste(basename(bad), collapse = ", "), call. = FALSE)
+})
 
 # ---- degree days and daily error -------------------------------------------------------------------
 st_o <- st[!is.na(st$outlet), ]
@@ -374,8 +394,12 @@ out <- c(
   sprintf("code commit: %s", code_commit),
   sprintf("baseline: %s; frame %s; code %s; baseline candidate %s", f_baseline, fr$key, code, baseline),
   want_inputs,
+  gsdd_line,
   routed_report_line(fwapg_commit),
   paste("table:", routed_fp),
+  sprintf("crosswalk read: %d outlets, md5 %s; segment weights read: %d segments, md5 %s", nrow(xw), xw_md5, nrow(w), w_md5),
+  sprintf("FWA areas at the downstream outlets (<data root>/channel_temp/outlet_area.rds): md5 %s",
+          md5_text(utils::capture.output(write.csv(area[area$subid %in% no_out$down, ], row.names = FALSE)))),
   sprintf("listings: %d outlets (<data root>/channel_scale/listing), md5 of md5s %s", length(outlets), md5_of(li_files)),
   sprintf("bulk files: %d (<data root>/channel_scale/bulk), md5 of md5s %s", length(bulk_files), md5_of(bulk_files)),
   sprintf("bulk files whose time axis is labelled days and counted in hours, read as hours and held to the listings: %d%s",

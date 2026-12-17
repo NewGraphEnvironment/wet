@@ -355,6 +355,10 @@ bulk <- function(ids, model, scenario, variable, dir, f_log, fetch, served = sta
       get_batch(b[seq_len(h)])
       get_batch(b[-seq_len(h)])
     }
+    if (file.exists(paste0(f, ".bad"))) {
+      stop("batch ", nm, " of ", model, " ", scenario, " ", variable, " has a kept answer that did not read (",
+           f, ".bad): look at it and resolve it before asking again", call. = FALSE)
+    }
     if (file.exists(fs)) return(invisible(halve()))
     if (file.exists(fm)) {
       missing <<- c(missing, b)
@@ -410,6 +414,19 @@ bulk <- function(ids, model, scenario, variable, dir, f_log, fetch, served = sta
   }
   for (b in bulk_batches(ids, served, batch_max)) get_batch(b)
   list(series = out, missing = sort(missing), files = sort(read))
+}
+
+# The bulk files among `files` (each read for the run `what`, "<model> <scenario> <variable>")
+# with no 200 row for that run and file name in the fetch log `log` at or after `after`: files
+# that reached the cache some other way. A batch name repeats across runs, so the run is matched.
+bulk_unlogged <- function(files, what, log, after) {
+  stopifnot(length(files) == length(what))
+  if (!length(files)) return(character())
+  if (is.null(log) || !nrow(log)) return(files)
+  t <- as.POSIXct(log$utc, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  if (anyNA(t)) stop("the fetch log holds an unreadable time", call. = FALSE)
+  ok <- paste(log$what, log$file, sep = "\r")[log$code == "200" & t >= after]
+  files[!paste(what, basename(files), sep = "\r") %in% ok]
 }
 
 # A bulk series checked against each outlet's listing row for its run: the days the listing
