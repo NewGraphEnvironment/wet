@@ -59,7 +59,7 @@ Mean daily RMSE is in °C. Each step adds something: the smoother on short gaps,
 
 So, as the rule says: **for a whole missing season, the fill is closer day by day but its GSDD is no better than open-loop air2stream.** It ships for the short gaps and shoulders, where it wins on every measure. The GSDD loss is concentrated in the Peace (07E, 07F) and in 08F, 08G, 08L and 09A; in ten of the other eleven sub-drainages the fill's GSDD is better, and in 10A (one station, no peers) equal.
 
-**A GSDD score has to use `wet_temp_gsdd()` itself.** The first run took it from `gsdd_vctr()` with `complete = FALSE`, which made the truth NA at 403 of 897 station-years still above 4 °C at the end of November, and wrongly said PASS.
+**A GSDD score has to use `wet_temp_gsdd()` itself.** The first run took it from `gsdd_vctr()` with `complete = FALSE`, which made the truth NA at 403 of 897 station-years, those still above 4 °C at the end of November, and wrongly said PASS.
 
 **Intervals.** Coverage is 0.89–0.94 against a nominal 0.95. The interval is plug-in (no parameter uncertainty) and per day, so summing `t_lo_c` or `t_hi_c` does not bound GSDD.
 
@@ -171,11 +171,11 @@ GSDD error is the mean over stations of each station's mean absolute error, in �
 **Scored:** 28 of 50 sites, on 62 complete seasons. Six sites have no settled stream, two sit beside a gauge already in the frame, and 14 have no complete season.
 
 **What it does not show.**
-- **Small streams.** No placed site is on stream order 1 or 2; the scored basins run from 16 to 47,000 km², and the regression does worst on the smallest third (279 blocked, against 218 and 242).
+- **Small streams.** No placed site is on stream order 1 or 2; the scored basins run from 16 to 47,000 km², and the regression's miss does not rank by size: 279, 218 and 242 from the smallest third to the largest blocked, 265, 216 and 269 leak-free.
 - **Other regions.** The sites are in two basins, several on one river.
 - **A better baseline.** Read on these sites alone the gauge rule would name the nearest-stations mean, by under 6 °C-days; the baseline stays the gauges' regression, and it is still not close to a site's own parameters.
 
-A site's fold comes from its nearest HYDAT station, which for 17 of the 28 is not on its stream.
+For 17 of the 28 the nearest gauge the baseline trains on is neither upstream nor downstream of the site, nor on its watershed.
 
 ## Using it
 
@@ -189,4 +189,4 @@ A site's fold comes from its nearest HYDAT station, which for 17 of the 28 is no
 - No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges.
 - The fill's validation is at ECCC gauges only; loggers were held out of the whole-station baseline alone.
 - The interval has no parameter uncertainty.
-- At a station with no record: no network model (#223), no interval on GSDD, and no site on a stream of order 1 or 2 in the holdout.
+- At a station with no record: no network model (#223), no interval on GSDD, and almost nothing on small streams: no logger site is on stream order 1 or 2, and of the gauges one creek (08LE108, order 2).

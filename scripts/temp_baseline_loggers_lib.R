@@ -528,15 +528,17 @@ tbl_same_build <- function(air, gauge_air) {
   invisible(TRUE)
 }
 
-# The key of the sites' inputs: the series' tracked files, the code that makes days of them, the
-# window, cd's version and the segments' query.
+# The key of the sites' inputs: the series' tracked files, the code that reads and makes days of
+# them (the script's own calls among it), the window, cd's version and the segments' query. The
+# atlas rows the query returns are not in it: the report prints the inputs' md5, which they move.
 tbl_key <- function(sql) {
-  f <- c("R/wet_logger_daily.R", "R/wet_temp_daily.R")
+  f <- c("scripts/temp_baseline_loggers.R", grep("^R/", tbl_code_files, value = TRUE))
   substr(wet:::wet_md5_text(c(tbl_series_md5_of(), paste(f, unname(tools::md5sum(f))), tbl_window, sql,
                               paste("cd", tbl_cd, tbl_gauge_air_md5))), 1, 10)
 }
 
-# The inputs hold every placed site's water and air, whole, under their own key.
+# The inputs are this key's, hold some water and some air for every placed site, and no logger
+# day twice or without a mean. It does not check their values: the md5 in the report names them.
 tbl_inputs_whole <- function(inputs, key, placed) {
   if (!identical(inputs$key, key)) stop("the inputs are another run's: ", inputs$key, call. = FALSE)
   id <- placed$station_number

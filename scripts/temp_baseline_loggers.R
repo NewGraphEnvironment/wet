@@ -17,8 +17,8 @@
 # frame names with the upstream means at the sites' watersheds (the machine with the full run, or
 # a bundle cut to the watersheds it lists, in data/temp_baseline/loggers/watersheds_needed.txt,
 # when it stops). The water, the air and the segments are read once and kept in
-# data/temp_baseline/loggers/inputs_<key>.rds, the key over every file and setting they are made
-# from. Writes data/checks/temp_baseline_loggers.txt, byte-identical on a rerun, and
+# data/temp_baseline/loggers/inputs_<key>.rds, under tbl_key(); the report names that file's md5.
+# Writes data/checks/temp_baseline_loggers.txt, byte-identical on a rerun, and
 # data/temp_baseline/loggers/scores_<frame>_<key>.rds.
 
 tb_lib <- "scripts/temp_baseline_lib.R"
@@ -76,6 +76,7 @@ if (!file.exists(f_in)) {
   saveRDS(list(key = key, water = water, air = as.data.frame(air), segments = segments), paste0(f_in, ".part"))
   if (!file.rename(paste0(f_in, ".part"), f_in)) stop("could not move the inputs into place")
 }
+in_md5 <- unname(tools::md5sum(f_in))
 inputs <- readRDS(f_in)
 tbl_inputs_whole(inputs, key, placed)
 f_air <- fill_files(file.path("data", "temp_fill"))[["air"]]
@@ -108,6 +109,7 @@ head <- c(
   sprintf("gauge code: %s", code$gauge),
   sprintf("logger code: %s", code$logger),
   sprintf("logger key: %s (%s)", key, paste(names(tbl_series), tbl_series, collapse = ", ")),
+  sprintf("logger inputs: %s md5 %s", basename(f_in), in_md5),
   sprintf("gsdd %s; cd %s; province run %s; glacier cache %s; lake cache %s", utils::packageVersion("gsdd"), tbl_cd,
           basename(key_dir), fr$provenance$glacier, fr$provenance$lake),
   sprintf("codes, traits and related gauges made again by the logger path identical to the frame's at: %s",

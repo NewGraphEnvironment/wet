@@ -470,3 +470,26 @@ test_that("tbl_code_files is what the logger script sources, takes and reaches, 
   planted[[2]] <- c(planted[[2]], parse(text = "f <- function() wet:::wet_zone_soft()"))
   expect_identical(setdiff(r_files(planted), listed("^R/")), "R/wet_zone_soft.R")
 })
+
+test_that("tbl_key moves with the script and every file of the package its reads go through", {
+  testthat::skip_if_not_installed("codetools")
+  l <- local_tbl_lib()
+  root <- normalizePath(testthat::test_path("..", ".."))
+  at <- withr::local_tempdir()
+  for (f in c(l$tbl_code_files, grep("[.]csv$", list.files(file.path(root, "inst"), recursive = TRUE), value = TRUE))) {
+    f <- if (file.exists(file.path(root, f))) f else file.path("inst", f)
+    dir.create(dirname(file.path(at, f)), recursive = TRUE, showWarnings = FALSE)
+    file.copy(file.path(root, f), file.path(at, f))
+  }
+  withr::local_dir(at)
+  key <- l$tbl_key("q")
+  expect_identical(l$tbl_key("q"), key)
+  expect_false(l$tbl_key("r") == key)
+  for (f in c("scripts/temp_baseline_loggers.R", grep("^R/", l$tbl_code_files, value = TRUE))) {
+    was <- readLines(f)
+    writeLines(c(was, "# moved"), f)
+    expect_false(l$tbl_key("q") == key, label = f)
+    file.copy(file.path(root, f), f, overwrite = TRUE)
+  }
+  expect_identical(l$tbl_key("q"), key)
+})
