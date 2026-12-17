@@ -26,7 +26,7 @@ Decided in this plan (mechanism, each with its reason):
 - **FWA codes are the fundamental watershed's**: `wscode_ltree` and `localcode_ltree` of the `fwa_streams_watersheds_lut` polygon, as `wet_station_snap()` gives the gauges', read with the segment's `stream_order` and `edge_type` in one query.
 - **Stream order is printed in two bins**, 1–4 and 5 and over (2 sites are on order 1 or 2, too few for a bin of their own).
 - **Sites whose fold holds no gauge train on every gauge** in the blocked pool (the three Nechako sites whose `nearest_hydat` is in 08KE); the report counts them. A site's fold comes from its nearest HYDAT station, which may lie in another sub-sub-drainage than its catchment; that limit goes into the research text.
-- **The run** is on m1, from this worktree with `data/temp_baseline`, `data/temp_fill`, `data/wb`, `data/wb_small_basin` linked to the main checkout's (as #213 ran), `WET_PGHOST=127.0.0.1`; the cut of upstream means is made where the full province run is.
+- **The run** is where the validation's pinned caches and the gauge frame are, from a worktree with `data/temp_baseline`, `data/temp_fill`, `data/wb`, `data/wb_small_basin` linked to the main checkout's (as #213 ran); the cut of upstream means is made where the full province run is.
 
 ## Open decisions
 
@@ -69,7 +69,7 @@ A commit of its own: the rule file (header and functions) and the script's stub,
   - the report `data/checks/temp_baseline_loggers.txt`, naming the gauge frame, both code md5s, the logger key and each series' version, byte-identical on a rerun
 - [ ] `tbl_code_files` in the logger lib and the tests that derive it (scripts and R objects; a planted take turns them red), now that the script body exists
 - [ ] A dry run on made-up sites before any real site is scored: a test drives the script's functions on a toy frame and three toy sites and reads the report's sections
-- [ ] The upstream means: the first real pass stops and lists the logger sites' watersheds where m1's bundle lacks them; cut them from the full province run (decision 7), as move 37 cut its 280; the next pass writes the frame
+- [ ] The upstream means: the first real pass stops and lists the logger sites' watersheds where that machine's bundle lacks them; cut them from the full province run (decision 7), as move 37 cut its 280; the next pass writes the frame
 - [ ] The real run, twice, byte-identical; commit the report. A site-year left out is counted in it
 - [ ] Hold three of the report's numbers to another path: one site's benchmark GSDD error from an open-loop run of the parameters `wet_temp_fill(screen = FALSE)`'s own fit reports for it, against `wet_temp_gsdd()` of its observed days; one site's leak-free training set listed by hand from the frame; the transfer difference recomputed from the two tracked reports
 

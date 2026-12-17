@@ -28,7 +28,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - The gauge frame `df0de9be8a` keeps 08EE003 and 08EE013, so the two Upper Bulkley sites beside them (0.02 and 0.42 km in the registry) drop by the 0.5 km test. 08JA023 (Skins Lake Spillway) is dropped from the frame as not snapped; Nadina Lake is 0.498 km from 08JB007, which the frame keeps. Both logger sites there are unplaced.
 - Folds of the placed sites by `nearest_hydat`: 08JA 10, 08JB 6, 08JC 6, 08JE 7, 08KE 3 (Nechako); 08EE 17, 08ED 1 (Upper Bulkley). Gauges in those folds: 08JA 1, 08JB 4, 08JC 2, 08JE 1, 08KE none, 08EE 6, 08ED 2.
 - Truth years on logger days (`truth_years()` of `scripts/temp_fill_validate.R` on `wet_temp_daily()` of the placed sites, 2002–2025; a count, no score): at least 16 sites hold one (15 after the distance drop), from 1 to 6 each. The run's summary lines were cut by a `tail`; the per-site table's last 16 entries were read. So the 10-site floor of the drafted rule is not at risk on truth years alone.
-- `wet_temp_daily()` on the 45 placed sites takes about 10 minutes cold on m1.
+- `wet_temp_daily()` on the 45 placed sites takes about 10 minutes cold on the machine that holds the validation's pinned caches.
 - The gauge code md5 recomputed from the tree is `a67cac25…`, the tracked reports' (the review's probe), and cd 0.6.13 is installed.
 - The alignment check requires every `wet_fill_prepare()` call in a scope script to pass `365, 0.1^2` by position as literals or that file's own constants (`scripts/temperature_bayesian_alignment_check.R:464-487`).
 

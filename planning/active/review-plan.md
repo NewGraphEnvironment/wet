@@ -19,7 +19,7 @@ A Plan agent read the draft against #295, #253 (its `## Plan` and its finding of
 - **G6. Nothing reproduced the trait path.** Folded: the two Upper Bulkley sites on 08EE013's and 08EE003's segments must give those gauges' frame rows exactly, and the both-directions builder must rebuild `fr$related`.
 - **G7. The shoulders-only season and the bootstrap were undefined.** Folded: shoulders-only is "not a truth year, every missing day in 1 March–15 May or 1 October–30 November"; the bootstrap resamples scored logger sites with the gauge statistic fixed.
 - **G8. The cross-check through `wet_temp_fill()` must pass `screen = FALSE`**, and the stored predictions are compared on mean, sd and df. Folded.
-- **G9. The worktree holds no data.** Folded: the run is on m1 with the data directories linked to the main checkout, as #213 ran; the cd version is read from the tracked gauge report.
+- **G9. The worktree holds no data.** Folded: the run is where the validation's pinned caches are, with the data directories linked to the main checkout, as #213 ran; the cd version is read from the tracked gauge report.
 - **Decision 6, stale comments.** Folded: two comments listing users of the lib and of `scripts/temp_fill_validate.R` go stale and stay so.
 - **Alignment step.** Folded: registry, values and anchors for every new constant; rows for the new modelling choices; the figures trap (a figure with a unit stated in both research files); the `CLAUDE.md` scope sentence.
 
