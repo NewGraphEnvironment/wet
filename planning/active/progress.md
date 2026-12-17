@@ -95,4 +95,5 @@ mandate; the merge stays with me.
 
 ## Phase 3, 2026-12-17
 - Completed: Phase 2's last box; the logger sites' section in `research/station_temperature_fill.md`, the network-model file, the index, `CLAUDE.md`, `NEWS.md`; the alignment check on both files; #253's and #295's bodies
-- Next: the branch review from round 5, the archive, the PR
+- Review round 5 (the whole branch): the key of the cached inputs widened to all the code that reads them and their md5 printed; four sentences corrected. Two reads afresh from the archive, the cube and the atlas: the inputs, and the report, byte-identical, and equal to the first run's data
+- Next: the enumeration that ends the review, the archive, the PR

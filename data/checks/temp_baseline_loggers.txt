@@ -2,8 +2,9 @@ The whole-station temperature baseline on the small-stream logger sites (#253): 
 rule scripts/temp_baseline_loggers_rule.R as registered at 20845f71 (md5 f0baad0267dd16cbd00060bf206108fa)
 gauge frame: df0de9be8a
 gauge code: a67cac2568a0f63d91abde5ea38ae929
-logger code: 510f3f5287646e9a1b7d849b7b37b5ba
-logger key: 945071b640 (nhg 15053907, ubr 20261204)
+logger code: 13694155d29e5f9e776c1e3035685cc2
+logger key: f2191e5704 (nhg 15053907, ubr 20261204)
+logger inputs: inputs_f2191e5704.rds md5 c9d8700834e2c91276bdc74ce24d4418
 gsdd 0.3.0.9007; cd 0.6.13; province run 768876badf; glacier cache glacier_ws_a2874d628d.rds; lake cache lake_ws_37795e2f7b.rds
 codes, traits and related gauges made again by the logger path identical to the frame's at: 08EE013, 08EE003
 
