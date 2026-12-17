@@ -195,9 +195,8 @@ move 44 now waits on PR #337 too · the research check
 #265's in batch 46) · open issues and pull requests across the organisation on the provisional discharge archive and the
 station snap: the water temperature archive's repository has one open issue on its discharge parameter, on stored
 provisional values replaced after archiving, and none on all-zero records or day stamps; knowledge's low-flow work in
-life-stage windows, merged on 2026-12-17 after the report, reads `wet_station_snap()`'s `lake` (setting it to `NA` where a
-snap is refused) and `wet_station_daily()`, so batch 56's choice and #339's reach it, and either leaves its workaround
-harmless · #346
+life-stage windows, merged on 2026-12-17 after the report, reads `wet_station_snap()`'s `lake`, setting it to `NA` where a
+snap is refused, so batch 56's choice reaches it and either leaves that harmless · #346
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
@@ -1302,7 +1301,7 @@ Gate: none for the owner.
 - #246: each cell's elevation in the air temperature lookup; waits on cd publishing the cell elevation on its daily cube's grid.
 - #252: a second Skeena logger series; held until the owner settles the issue's wording and scope.
 - #325: air2stream with discharge at the gauges, planned and built on its own branch outside any move; its pull request,
-  PR #337, closes it (the reach model starts from the three-parameter form). Move 45 waits on its merge.
+  PR #337, closes it (the reach model starts from the three-parameter form). Moves 44 and 45 wait on its merge.
 - #336: the fill's refit with `rho` on its cap carries a departure across the year before a station's record (found by
   move 37); the owner picks among its options, none chosen. Whichever ships edits `R/wet_temp_fill.R`, in the baseline's
   code list, so it reruns the fill's validation and the baseline's recovery; it is placed in a move once chosen.
