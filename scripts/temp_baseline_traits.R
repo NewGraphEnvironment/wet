@@ -32,7 +32,8 @@
 #
 # Needs fwapg (WET_PG*), the province run's upstream means for the stations' watersheds (the
 # machine with the full run, or a bundle cut to the watersheds this script lists when it stops),
-# and data/temp_fill/ (scripts/temp_fill_validate.R's caches).
+# and data/temp_fill/ (scripts/temp_fill_validate.R's caches as read on its fill_read_date, through
+# its fill_files() and fill_load(), taken by parse(); the report names both files and their md5s).
 # Writes data/temp_baseline/frame_<key>.rds and the tracked report
 # data/checks/temp_baseline_frame.txt, which names the frame and is byte-identical on a rerun.
 
@@ -48,16 +49,11 @@ out_dir <- file.path("data", "temp_baseline")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 # ---- truth station-years ----------------------------------------------------------------------
-f_water <- file.path("data", "temp_fill", "water_2002_2025.rds")
-f_air <- file.path("data", "temp_fill", "air_2002_2025.rds")
-if (!all(file.exists(f_water, f_air))) {
-  stop("data/temp_fill/ has no water and air caches: run scripts/temp_fill_validate.R", call. = FALSE)
-}
-water <- readRDS(f_water)
-air <- readRDS(f_air)
-water <- water[water$station_number %in% air$id, ]
 v <- new.env()
-tb_take("scripts/temp_fill_validate.R", "truth_years", v)
+tb_take("scripts/temp_fill_validate.R", c("truth_years", "fill_read_date", "fill_files", "fill_load"), v)
+inputs <- v$fill_load(v$fill_files(file.path("data", "temp_fill")))
+water <- inputs$water
+air <- inputs$air
 ty <- v$truth_years(water)
 ty <- ty[order(ty$station_number, ty$year), ]
 rownames(ty) <- NULL
@@ -66,15 +62,21 @@ stopifnot(nrow(ty) > 0, !anyDuplicated(ty))
 n_truth <- c(station_years = nrow(ty), stations = length(unique(ty$station_number)))
 # a sensor reading one value all season is not a truth year
 stuck_sd <- 0.1
-season_sd <- vapply(seq_len(nrow(ty)), function(i) {
-  x <- water[water$station_number == ty$station_number[i], ]
-  stats::sd(x$t_mean_c[x$date >= as.Date(paste0(ty$year[i], "-03-01")) &
-                         x$date <= as.Date(paste0(ty$year[i], "-11-30"))])
-}, numeric(1))
-stopifnot(all(is.finite(season_sd)))
-stuck <- ty[season_sd < stuck_sd, ]
-ty <- ty[season_sd >= stuck_sd, ]
-rownames(ty) <- NULL
+# the truth station-years split into those kept and those whose season reads one value
+truth_split <- function(water, ty) {
+  season_sd <- vapply(seq_len(nrow(ty)), function(i) {
+    x <- water[water$station_number == ty$station_number[i], ]
+    stats::sd(x$t_mean_c[x$date >= as.Date(paste0(ty$year[i], "-03-01")) &
+                           x$date <= as.Date(paste0(ty$year[i], "-11-30"))])
+  }, numeric(1))
+  stopifnot(all(is.finite(season_sd)))
+  kept <- ty[season_sd >= stuck_sd, ]
+  rownames(kept) <- NULL
+  list(kept = kept, stuck = ty[season_sd < stuck_sd, ])
+}
+ts <- truth_split(water, ty)
+stuck <- ts$stuck
+ty <- ts$kept
 all_stations <- sort(unique(c(ty$station_number, stuck$station_number)))
 
 # enough record to fit, exactly as wet_temp_fill() decides it
@@ -165,38 +167,45 @@ if (!file.exists(f_lk)) {
 DBI::dbDisconnect(conn)
 
 # ---- upstream means -------------------------------------------------------------------------------
-cols_up <- c("watershed_feature_id", "elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max",
-             "bc_fraction", "coverage", "upstream_area_m2")
-ids <- d$watershed_feature_id[d$accepted]
-up <- do.call(rbind, lapply(sort(list.files(file.path(key_dir, "upstream"), "\\.rds$", full.names = TRUE)),
-                            function(f) {
-                              x <- readRDS(f)
-                              x[x$watershed_feature_id %in% ids, cols_up]
-                            }))
-lost <- setdiff(ids, up$watershed_feature_id)
-if (length(lost)) {
-  f_need <- file.path(out_dir, "watersheds_needed.txt")
-  writeLines(format(sort(ids), scientific = FALSE, trim = TRUE), f_need)
-  stop(length(lost), " of the stations' ", length(ids), " watersheds are not in ", file.path(key_dir, "upstream"),
-       ": run where the full province run is, or cut a bundle to the watersheds in ", f_need, call. = FALSE)
+# the province run's upstream means at the watersheds `ids`; a watershed the run's upstream/ lacks
+# stops it, after every id is written to watersheds_needed.txt in `out_dir`
+upstream_read <- function(ids, key_dir, out_dir) {
+  cols_up <- c("watershed_feature_id", "elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max",
+               "bc_fraction", "coverage", "upstream_area_m2")
+  up <- do.call(rbind, lapply(sort(list.files(file.path(key_dir, "upstream"), "\\.rds$", full.names = TRUE)),
+                              function(f) {
+                                x <- readRDS(f)
+                                x[x$watershed_feature_id %in% ids, cols_up]
+                              }))
+  lost <- setdiff(ids, up$watershed_feature_id)
+  if (length(lost)) {
+    f_need <- file.path(out_dir, "watersheds_needed.txt")
+    writeLines(format(sort(ids), scientific = FALSE, trim = TRUE), f_need)
+    stop(length(lost), " of the stations' ", length(ids), " watersheds are not in ", file.path(key_dir, "upstream"),
+         ": run where the full province run is, or cut a bundle to the watersheds in ", f_need, call. = FALSE)
+  }
+  stopifnot(!anyDuplicated(up$watershed_feature_id))
+  up
 }
-stopifnot(!anyDuplicated(up$watershed_feature_id))
+up <- upstream_read(d$watershed_feature_id[d$accepted], key_dir, out_dir)
 d <- merge(d, up, by = "watershed_feature_id", all.x = TRUE)
 d <- d[order(d$station_number), ]
 rownames(d) <- NULL
 d$area_km2 <- d$upstream_area_m2 / 1e6
 d$log_area <- log10(d$area_km2)
 
-cover <- function(w, col) {
+# the share of each station's upstream area that column `col` of the per-watershed table `w`
+# covers, from the stations' codes and areas; NA where a station is not accepted
+cover <- function(w, col, wscode, localcode, area_m2, accepted) {
   w <- w[w[[col]] > 0 & !is.na(w$wscode) & !is.na(w$localcode), ]
-  vapply(seq_len(nrow(d)), function(i) {
-    if (!d$accepted[i]) return(NA_real_)
-    sum(w[[col]][wet:::wet_fwa_upstream(d$wscode[i], d$localcode[i], w$wscode, w$localcode)])
-  }, numeric(1)) / d$upstream_area_m2
+  vapply(seq_along(wscode), function(i) {
+    if (!accepted[i]) return(NA_real_)
+    sum(w[[col]][wet:::wet_fwa_upstream(wscode[i], localcode[i], w$wscode, w$localcode)])
+  }, numeric(1)) / area_m2
 }
 stamp("glacier and lake cover upstream of each station")
-d$glacier <- cover(readRDS(g$f_gl), "glacier_m2")
-d$lake_cover <- cover(readRDS(f_lk), "lake_m2")
+d$glacier <- cover(readRDS(g$f_gl), "glacier_m2", d$wscode, d$localcode, d$upstream_area_m2, d$accepted)
+d$lake_cover <- cover(readRDS(f_lk), "lake_m2", d$wscode, d$localcode, d$upstream_area_m2, d$accepted)
 ok <- d$accepted
 stopifnot(all(d$glacier[ok] >= 0), all(d$glacier[ok] <= 1.01), all(d$lake_cover[ok] >= 0),
           all(d$lake_cover[ok] <= 1.01))
@@ -282,6 +291,7 @@ lines <- c(
   sprintf("frame: %s", key),
   sprintf("HYDAT %s; province run %s; glacier cache %s; lake cache %s", release, basename(key_dir),
           basename(g$f_gl), basename(f_lk)),
+  tb_inputs_line(inputs$files),
   sprintf("lake cover reads %d FWA lakes (%.0f km2) and %d manmade waterbodies (%.0f km2)",
           lk_table$n[lk_table$tbl == "fwa_lakes_poly"], lk_table$m2[lk_table$tbl == "fwa_lakes_poly"] / 1e6,
           lk_table$n[lk_table$tbl == "fwa_manmade_waterbodies_poly"],

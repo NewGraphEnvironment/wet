@@ -233,7 +233,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 34 | #291 | 39, 40: diagnostics on the blended fit, the bundles and reports on the blended build (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/338 | D | 28, 36, 39 | fable then opus |
 | - [x] 35 | #292 | 42: mean annual discharge on link's minimal network (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/304 | D | 28 | opus |
 | - [x] 36 | #293 | 43: archived planning text that names internal tooling (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/303 | P | — | sonnet |
-| - [ ] 37 | #294 | 44, 50: the temperature baseline rerun on the screened fill, the station water temperature pointers (2 issues) | open | G | 36, 39, 43 | opus |
+| - [x] 37 | #294 | 44, 50: the temperature baseline rerun on the screened fill, the station water temperature pointers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/340 | G | 36, 39, 43 | opus |
 | - [ ] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | open | G | 36, 37, 39 | opus |
 | - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
 | - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38, 39 | opus |
@@ -986,7 +986,7 @@ that rule, or by a later pass.
 
 ### 44. The temperature baseline rerun on the screened fill
 
-- [ ] Carried by move 37, #294
+- [x] Carried by move 37, #294 (merged in https://github.com/NewGraphEnvironment/wet/pull/340)
 
 #276 reruns the whole-station temperature baseline's frame, recovery and scores on the fill move 20 ships (screened days
 beside a gap, an ordered read, the pinned validation caches), pointing the baseline scripts and `scripts/temp_fill_parity.R`
@@ -1098,7 +1098,7 @@ Gate: none for the owner; whether either report reruns is the plan's, recorded w
 
 ### 50. The station water temperature pointers
 
-- [ ] Carried by move 37, #294
+- [x] Carried by move 37, #294 (merged in https://github.com/NewGraphEnvironment/wet/pull/340)
 
 #312 takes the water temperature archive's station count and its read date from `research/station_water_temperature.md`,
 as move 43 leaves it, into `CLAUDE.md`'s "Data Sources" line, which gives 306 stations measured 2026-10-03, and rewrites

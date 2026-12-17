@@ -1,7 +1,8 @@
 Whole-station temperature baseline (#213): air2stream parameters predicted from catchment traits
-frame: edfbc29809
-code: 8f553ae291efdcd13a0044ae1e52aecf
+frame: df0de9be8a
+code: a67cac2568a0f63d91abde5ea38ae929
 gsdd 0.3.0.9007
+inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
 stations 209; truth station-years 889; read by the statistic 889 at 209 stations; left out (no GSDD in some series) 0
 
 ## Scores by run (GSDD in degC-days, daily RMSE and bias in degC)
@@ -10,11 +11,11 @@ gap is to the benchmark, the station's own parameters; b. is blocked CV, lf. the
                  run gsdd_mae gsdd_mae_median_station gsdd_mae_station_year gsdd_bias rmse     bias gap gap_pct
            benchmark     97.5                    91.1                   114     -9.09 1.25 -0.04463   0       0
         blocked mean    412.8                   351.4                   390   -117.67 2.38 -0.39989 315     324
-  blocked regression    293.9                   233.1                   277     -7.09 1.94 -0.03237 196     201
-       blocked donor    308.2                   249.5                   300    -26.73 1.94 -0.11664 211     216
+  blocked regression    293.9                   233.1                   277     -7.10 1.94 -0.03237 196     201
+       blocked donor    308.2                   249.5                   300    -26.74 1.94 -0.11664 211     216
        leakfree mean    414.1                   352.2                   393   -122.48 2.39 -0.41542 317     325
- leakfree regression    298.0                   233.4                   284      1.22 1.96 -0.00672 201     206
-      leakfree donor    319.7                   271.7                   308    -23.80 2.07 -0.10813 222     228
+ leakfree regression    298.0                   233.4                   284      1.21 1.96 -0.00672 201     206
+      leakfree donor    319.7                   271.7                   308    -23.81 2.07 -0.10813 222     228
 
 ## The rule's outcome
 Baseline: regression
@@ -56,7 +57,7 @@ station-years the hidden-season holdout of scripts/temp_fill_validate.R also sco
    08E       17    112.12  339.0        197.5  265.27   339.3         197.2   270.29
    08F        9    106.05  481.4        318.3  452.19   481.4         318.3   452.19
    08G       16     96.70  290.8        326.2  332.92   290.8         326.2   332.92
-   08H       23     81.32  547.0        321.1  398.80   547.3         319.6   398.76
+   08H       23     81.37  547.0        321.2  398.85   547.3         319.6   398.81
    08J        9     94.82  512.4        367.5  207.22   527.6         398.2   227.59
    08K        8    128.79  305.3        224.1  217.83   301.6         232.2   231.55
    08L       30    101.92  454.3        370.3  338.38   451.9         373.2   338.20
@@ -69,22 +70,22 @@ station-years the hidden-season holdout of scripts/temp_fill_validate.R also sco
 ## GSDD mean absolute error by station, by lake outlet (a lake of 100 ha or more within 3 km upstream, draining most of the basin) (degC-days)
              class stations benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
        lake outlet       32    101.81  622.5        405.8   471.9   625.6         407.5    479.3
- not a lake outlet      177     96.68  374.9        273.6   278.7   375.9         278.2    290.9
+ not a lake outlet      177     96.69  374.9        273.6   278.7   375.9         278.2    290.9
 
 ## GSDD mean absolute error by station, by lake and reservoir cover of the upstream area (degC-days)
      class stations benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
-  1 to 5 %       82    103.35  358.7        315.6   319.1   362.7         322.8    347.6
+  1 to 5 %       82    103.36  358.7        315.6   319.1   362.7         322.8    347.7
   over 5 %       31     97.86  617.1        322.6   348.3   622.4         331.6    350.2
  under 1 %       96     92.32  393.1        266.0   286.0   390.8         265.9    286.1
 
 ## GSDD mean absolute error by station, by glacier cover of the upstream area (degC-days)
  class stations benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
-  none      113     86.12    467        324.4   345.9   465.7         324.2    347.0
+  none      113     86.13    467        324.4   345.9   465.7         324.2    347.0
   some       96    110.83    349        257.9   263.9   353.4         267.2    287.7
 
 ## GSDD mean absolute error by station, by HYDAT regulation flag (degC-days)
      class stations benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
    natural      136     99.05  372.3        258.3   267.4   371.1         260.3    271.4
- regulated       67     96.34  490.9        366.7   378.9   497.3         375.5    406.6
+ regulated       67     96.35  490.9        366.7   378.9   497.3         375.5    406.6
  unflagged        6     74.14  459.6        286.0   445.2   461.7         285.9    445.5
 
