@@ -30,10 +30,11 @@ stub <- function(e, answer) {
 }
 
 # a hydromosaic-shaped bulk NetCDF: basin_name[outlet] as text, water_temp[outlet, time]
-write_nc <- function(file, ids, domain, days = 3L, variable = "water_temp") {
+write_nc <- function(file, ids, domain, days = 3L, variable = "water_temp", units = "days since 1950-01-01",
+                     step = 1) {
   d_out <- ncdf4::ncdim_def("outlet", "", seq_along(ids), create_dimvar = FALSE)
   d_chr <- ncdf4::ncdim_def("nchar", "", 1:12, create_dimvar = FALSE)
-  d_t <- ncdf4::ncdim_def("time", "days since 1950-01-01", 0:(days - 1L), calendar = "gregorian")
+  d_t <- ncdf4::ncdim_def("time", units, step * (0:(days - 1L)), calendar = "gregorian")
   v_b <- ncdf4::ncvar_def("basin_name", "", list(d_chr, d_out), prec = "char")
   v_w <- ncdf4::ncvar_def(variable, "degC", list(d_out, d_t), missval = -9999, prec = "double")
   nc <- ncdf4::nc_create(file, list(v_b, v_w))
@@ -259,4 +260,17 @@ test_that("a 200 whose file does not read is kept as .bad, stops the run and is 
   expect_length(e$calls, 1L)
   expect_length(list.files(dir, "[.]nc[.]bad$", recursive = TRUE), 1L)
   expect_length(list.files(dir, "[.]nc$", recursive = TRUE), 0L)
+})
+
+test_that("nc_read takes a time axis in days, or in hours of whole days, and refuses anything else", {
+  e <- cs_env()
+  f <- withr::local_tempfile(fileext = ".nc")
+  write_nc(f, 9000001L, "Columbia", units = "hours since 1950-01-01 00:00:00", step = 24)
+  expect_equal(e$nc_read(f, "water_temp")$dates, as.Date("1950-01-01") + 0:2)
+  g <- withr::local_tempfile(fileext = ".nc")
+  write_nc(g, 9000001L, "Columbia", units = "hours since 1950-01-01 00:00:00", step = 12)
+  expect_error(e$nc_read(g, "water_temp"), "not a whole day of hours")
+  h <- withr::local_tempfile(fileext = ".nc")
+  write_nc(h, 9000001L, "Columbia", units = "minutes since 1950-01-01")
+  expect_error(e$nc_read(h, "water_temp"), "not days or hours")
 })

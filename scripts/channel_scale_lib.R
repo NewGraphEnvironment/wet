@@ -238,10 +238,18 @@ nc_read <- function(f, variable) {
   nc <- ncdf4::nc_open(f)
   on.exit(ncdf4::nc_close(nc))
   ids <- as.integer(trimws(ncdf4::ncvar_get(nc, "basin_name")))
-  tv <- ncdf4::ncvar_get(nc, "time")
+  tv <- as.vector(ncdf4::ncvar_get(nc, "time"))
   tu <- ncdf4::ncatt_get(nc, "time", "units")$value
-  stopifnot(grepl("^days since [0-9]{4}-[0-9]{2}-[0-9]{2}", tu))
-  origin <- as.Date(sub("^days since ([0-9-]+).*$", "\\1", tu))
+  # days, or hours in whole days: PCIC's Columbia water_temp counts hours since 1950-01-01 at
+  # midnight (read 2026-12-17), every other file read so far days
+  if (!grepl("^(days|hours) since [0-9]{4}-[0-9]{2}-[0-9]{2}( 00:00(:00)?)?$", tu)) {
+    stop(f, ": time is in ", tu, ", not days or hours since a midnight", call. = FALSE)
+  }
+  origin <- as.Date(sub("^[a-z]+ since ([0-9-]+).*$", "\\1", tu))
+  if (startsWith(tu, "hours")) {
+    if (any(tv %% 24 != 0)) stop(f, ": a time step is not a whole day of hours", call. = FALSE)
+    tv <- tv %/% 24
+  }
   cal <- ncdf4::ncatt_get(nc, "time", "calendar")
   if (cal$hasatt && !tolower(cal$value) %in% c("standard", "gregorian", "proleptic_gregorian")) {
     stop(f, " is on a ", cal$value, " calendar", call. = FALSE)
