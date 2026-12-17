@@ -285,9 +285,17 @@ test_that("a days label stepping by 24 is read as hours, noted, and held to the 
   li <- function(id) data.frame(model = "PNWNAmet", scenario = "historical", variable = "water_temp",
                                 start_time = "1950-01-01", end_time = "1950-01-03", num_times = 3L)
   expect_silent(e$check_days(x, li, "PNWNAmet", "historical", "water_temp"))
+  # a listing whose end carries the same mislabel (1950-01-01 + 48 days) passes for a noted file
+  li_mis <- function(id) transform(li(id), end_time = "1950-02-18")
+  expect_silent(e$check_days(x, li_mis, "PNWNAmet", "historical", "water_temp"))
+  expect_error(e$check_days(x, function(id) transform(li(id), end_time = "1950-02-19"), "PNWNAmet", "historical",
+                            "water_temp"), "not its listing's")
   g <- withr::local_tempfile(fileext = ".nc")
   write_nc(g, 9000001L, "Fraser")
-  expect_true(is.na(e$nc_read(g, "water_temp")$time_note))
+  xg <- e$nc_read(g, "water_temp")
+  expect_true(is.na(xg$time_note))
+  # the mislabelled end is no excuse for a file read as labelled
+  expect_error(e$check_days(xg, li_mis, "PNWNAmet", "historical", "water_temp"), "not its listing's")
   h <- withr::local_tempfile(fileext = ".nc")
   write_nc(h, 9000001L, "BCCOAST", units = "days since 1950-01-01 00:00:00", step = 2)
   expect_error(e$check_days(e$nc_read(h, "water_temp"), li, "PNWNAmet", "historical", "water_temp"), "gap")

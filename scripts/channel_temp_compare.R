@@ -381,6 +381,8 @@ out <- c(
   sprintf("bulk files whose time axis is labelled days and counted in hours, read as hours and held to the listings: %d%s",
           length(time_noted), if (length(time_noted)) paste0(" (", paste(sprintf("%s x %d", names(table(time_noted)),
                                                                          as.vector(table(time_noted))), collapse = ", "), ")") else ""),
+  sprintf("outlets whose listing ends PNWNAmet's water_temp after 2100 (the same mislabel; held by start and count): %d",
+          sum(vapply(runs, function(l) any(l$model == "PNWNAmet" & as.Date(l$end_time) > as.Date("2100-12-31")), TRUE))),
   log_line,
   sprintf("PCIC access: %s", "read politely (#240 decision 1a): WET_CHANNEL_FETCH=1, one request at a time at least 10 s apart, waits on 429 and 503, user agent naming wet and its repository, the lock"),
   "",

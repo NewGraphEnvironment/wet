@@ -245,7 +245,7 @@ nc_read <- function(f, variable) {
   # Kettle and Okanagan files count hours since 1950-01-01 at midnight, the Fraser file days, and
   # the coast file is labelled days while its values step by 24, so it counts hours. A days label
   # whose every step is exactly 24 from a whole day is read as hours and noted; check_days() then
-  # holds the days to the outlet's listing.
+  # holds the days to the outlet's listing, whose end may carry the same mislabel.
   if (!grepl("^(days|hours) since [0-9]{4}-[0-9]{2}-[0-9]{2}( 00:00(:00)?)?$", tu)) {
     stop(f, ": time is in ", tu, ", not days or hours since a midnight", call. = FALSE)
   }
@@ -414,13 +414,18 @@ bulk <- function(ids, model, scenario, variable, dir, f_log, fetch, served = sta
 
 # A bulk series checked against each outlet's listing row for its run: the days the listing
 # names, both ends, and none missing. `li` is a function of an outlet id giving its listing.
+# For a file read as hours under a days label (nc_read()'s time_note), the listing's end may
+# carry the same mislabel, start + 24 (n - 1) days: PCIC's coast listing of PNWNAmet's water_temp
+# ends 3461-12-25 (read 2026-12-17). Its start and count must still match.
 check_days <- function(x, li, model, scenario, variable) {
   if (any(diff(x$dates) != 1)) stop("a ", model, " ", scenario, " ", variable, " series leaves a gap", call. = FALSE)
+  ends <- max(x$dates)
+  if (!is.null(x$time_note) && !is.na(x$time_note)) ends <- c(ends, min(x$dates) + 24 * (length(x$dates) - 1L))
   for (j in seq_along(x$ids)) {
     l <- li(x$ids[j])
     l <- l[l$model == model & l$scenario == scenario & l$variable == variable, ]
     if (nrow(l) != 1L || l$num_times != length(x$dates) || as.Date(l$start_time) != min(x$dates) ||
-          as.Date(l$end_time) != max(x$dates)) {
+          !as.Date(l$end_time) %in% ends) {
       stop("outlet ", x$ids[j], "'s ", model, " ", scenario, " ", variable, " series is not its listing's",
            call. = FALSE)
     }
