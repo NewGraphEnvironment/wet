@@ -66,8 +66,8 @@ A commit of its own: the rule file (header and functions) and the script's stub,
 
 ## Phase 2: The logger frame and its scores
 
-- [ ] Before building: the member re-check, as in Phase 1
-- [ ] `scripts/temp_baseline_loggers.R`, the body, in the rule's order:
+- [x] Before building: the member re-check, as in Phase 1
+- [x] `scripts/temp_baseline_loggers.R`, the body, in the rule's order:
   - the rule file held to its registering commit; `tbl_code_files` hashed before and after loading; the gauge pool's recovery guard (`tb_recovery_first()`: the recovery report is HEAD's copy, PASS twice, names the code as loaded and the gauge frame `df0de9be8a`); the gauge scores from `data/temp_baseline/scores_<frame>.rds`, refused unless their `frame` and `code` are the run's, `data/checks/temp_baseline.txt` is HEAD's copy (`tb_committed()`) and their statistics are its, and `tb_verdict()` on them names the stored baseline;
   - sites from the registries and placement files; water through `wet_temp_daily()` over the gauges' window (2002–2025), warnings as errors, every placed site returning rows, no NA `t_mean_c`; air from `cd::cd_extract_daily()` at the registry's coordinates, `tmean`, under the cd version the tracked gauge report's inputs line names (0.6.13); both cached under `data/temp_baseline/loggers/` by a key over the registries, manifests, placement files, `R/wet_logger_daily.R`, `R/wet_temp_daily.R` and cd's version;
   - each placed site's fundamental watershed, its FWA codes, `stream_order` and `edge_type` from its placement segment (one read of fwapg, cached under the same key); its eight traits by `upstream_read()` and `cover()` taken from `scripts/temp_baseline_traits.R` (upstream means from the province run the gauge frame names, `768876badf`, asserted; `upstream_read()` given `data/temp_baseline/loggers/` so its `watersheds_needed.txt` does not overwrite the gauge list), the glacier and lake caches the frame's provenance names; its fold; its related gauges;
@@ -76,10 +76,10 @@ A commit of its own: the rule file (header and functions) and the script's stub,
   - predictions by `tbl_cv_test()` on θ from `fr$fit`, after asserting that every gauge passed through it gets the stored `tb_cv()` mean, sd and df to `1e-10`;
   - scores by `tb_score()` and `tb_statistic()`; the verdict by `tbl_verdict()`; the context tables;
   - the report `data/checks/temp_baseline_loggers.txt`, naming the gauge frame, both code md5s, the logger key and each series' version, byte-identical on a rerun
-- [ ] `tbl_code_files` in the logger lib and the tests that derive it (scripts and R objects; a planted take turns them red), now that the script body exists
-- [ ] A dry run on made-up sites before any real site is scored: a test drives the script's functions on a toy frame and three toy sites and reads the report's sections
-- [ ] The upstream means: the first real pass stops and lists the logger sites' watersheds where that machine's bundle lacks them; cut them from the full province run (decision 7), as move 37 cut its 280; the next pass writes the frame
-- [ ] The real run, twice, byte-identical; commit the report. A site-year left out is counted in it
+- [x] `tbl_code_files` in the logger lib and the tests that derive it (scripts and R objects; a planted take turns them red), now that the script body exists
+- [x] A dry run on made-up sites before any real site is scored: a test drives the script's functions on a toy frame and three toy sites and reads the report's sections
+- [x] The upstream means: the first real pass stops and lists the logger sites' watersheds where that machine's bundle lacks them; cut them from the full province run (decision 7), as move 37 cut its 280; the next pass writes the frame
+- [x] The real run, twice, byte-identical; commit the report. A site-year left out is counted in it
 - [ ] Hold three of the report's numbers to another path: one site's benchmark GSDD error from an open-loop run of the parameters `wet_temp_fill(screen = FALSE)`'s own fit reports for it, against `wet_temp_gsdd()` of its observed days; one site's leak-free training set listed by hand from the frame; the transfer difference recomputed from the two tracked reports
 
 ## Phase 3: Research, the alignment check and the pointers

@@ -1,0 +1,118 @@
+The whole-station temperature baseline on the small-stream logger sites (#253): sites that never train
+rule scripts/temp_baseline_loggers_rule.R as registered at 20845f71 (md5 f0baad0267dd16cbd00060bf206108fa)
+gauge frame: df0de9be8a
+gauge code: a67cac2568a0f63d91abde5ea38ae929
+logger code: 510f3f5287646e9a1b7d849b7b37b5ba
+logger key: 945071b640 (nhg 15053907, ubr 20261204)
+gsdd 0.3.0.9007; cd 0.6.13; province run 768876badf; glacier cache glacier_ws_a2874d628d.rds; lake cache lake_ws_37795e2f7b.rds
+codes, traits and related gauges made again by the logger path identical to the frame's at: 08EE013, 08EE003
+
+sites 50; placed 44; kept 28, truth station-years 62; scored 28 on 62 station-years; left out (no GSDD in some series) 0
+truth years dropped as a sensor reading one value: 0
+kept sites by the leg that placed them: checked 1, name 25, nearest 2
+kept sites sharing a segment, all of them in: none
+scored sites whose fold holds no gauge, so every gauge trains in the blocked pool: 1
+scored sites whose nearest frame gauge is neither upstream nor downstream of them, nor on their watershed: 17 of 28
+
+## Scores by run (GSDD in degC-days, daily RMSE and bias in degC)
+gsdd_mae is the rule's statistic: the mean over sites of each site's mean absolute GSDD error; gauge_pool
+is the same at the gauges (data/checks/temp_baseline.txt); b. is blocked, lf. the leak-free pool below
+                 run gsdd_mae gsdd_mae_median_site gsdd_mae_site_year gsdd_bias  rmse      bias gauge_pool less_gauge
+           benchmark    90.26                 77.8              90.84     26.41 1.277 -0.002592      97.47     -7.208
+        blocked mean   327.87                320.4             342.35    127.92 2.381  0.565984     412.81    -84.938
+  blocked regression   245.87                218.3             236.98     85.24 1.858  0.343543     293.86    -47.994
+       blocked donor   245.10                196.2             297.28    218.86 2.097  0.849451     308.24    -63.140
+       leakfree mean   333.51                322.3             345.51    121.60 2.391  0.545105     414.15    -80.639
+ leakfree regression   250.44                218.3             237.82     87.37 1.864  0.346968     297.98    -47.544
+      leakfree donor   245.02                242.1             296.62    213.12 2.138  0.831746     319.74    -74.716
+
+## The rule's outcomes
+1. The gauge rule read on the logger pool (the baseline stays the gauge pool's, regression):
+  Baseline: donor
+    regression beats the population mean by 82.0 (blocked) and 83.1 (leak-free) degC-days: displaces it
+    donor beats the population mean by 82.8 (blocked) and 88.5 (leak-free) degC-days: displaces it
+  Gap from the baseline to the own-parameter benchmark (90.3 degC-days): 154.8 blocked (172 %), 154.8 leak-free (171 %)
+  Close (within 50 degC-days in both pools): not close
+2. Transfer, regression, logger pool less gauge pool: -48.0 blocked, -47.5 leak-free degC-days
+  The gauge score at sites outside the gauge network (within 50 degC-days in both pools): holds
+
+## Beside the rule, deciding nothing
+90 % bootstrap interval on the transfer difference (10000 resamples of the sites): -88.2 to -8.0 blocked, -90.3 to -5.7 leak-free
+gauge pool at the 189 gauges whose upstream area is inside the scored sites' range (15.9 to 47001.5 km2):
+ benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
+     95.03  407.9        297.9   313.3     408         299.8    316.7
+mean daily RMSE on the observed days of a season, over the 30 shoulders-only seasons at 22 sites:
+ benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
+      1.45   2.46         2.16     2.2    2.49          2.21     2.34
+
+## GSDD mean absolute error by site, by series (degC-days)
+ class sites benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
+   nhg    19     92.40  350.4        258.9   223.2   358.7         265.6    223.1
+   ubr     9     85.76  280.4        218.4   291.4   280.4         218.4    291.4
+
+## GSDD mean absolute error by site, by stream order (degC-days)
+      class sites benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
+     1 to 4     6     97.17    386        192.1   241.6   388.4         188.4    239.2
+ 5 and over    22     88.38    312        260.5   246.1   318.5         267.4    246.6
+
+## GSDD mean absolute error by site, by tercile of upstream area (degC-days)
+                      class sites benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
+   smallest (16 to 128 km2)     9     75.94  493.5        278.6   370.2   487.4         264.8    369.3
+    middle (162 to 596 km2)     9    110.99  261.8        217.7   186.9   265.9         216.0    186.3
+ largest (864 to 47002 km2)    10     84.50  238.3        241.8   185.0   255.8         268.5    186.0
+
+## Scored sites (in_fold: the gauges of its fold; related: the gauges above, below or on its watershed)
+                           site                                     name order edge   km2     leg fold in_fold related years benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
+                    NHG_01FW001         Kuzkwa River below Tezzeron Lake     6 1250  1421    name 08JE       1      10     2      75.5  184.3        105.7   190.5   197.6         116.0    189.8
+                    NHG_01FW004         Stellako River above Fraser Lake     6 1250  4029    name 08JB       4      14     1     224.1  360.8        298.0   154.5   377.1         352.1    239.5
+                    NHG_01FW005                 Nechako River at Miworth     8 1250 47002    name 08KE       0      17     1      64.4  355.5        361.2     2.0   391.6         477.3     21.7
+                    NHG_01FW006          Glacier Creek above Nadina Lake     5 1250   128 checked 08JB       4      14     1       3.0  354.5         86.6    19.9   342.1          68.0     53.5
+                    NHG_01FW007            Otter Creek below Finger Lake     4 1000   195 nearest 08JA       1       8     3     136.3  248.2        166.7   144.0   261.9         172.8    123.1
+                    NHG_01FW012         Nadina River above Francois Lake     6 1250   514    name 08JB       4      14     1     140.1  376.9        267.4    96.8   389.6         259.4    106.5
+                    NHG_01FW013          Nechako River off Dellwood Road     8 1250 25488    name 08JC       2      15     1     132.2  338.4        432.9   195.0   366.9         454.5     44.4
+                    NHG_01FW015         Stuart River above Nechako River     7 1250 14886    name 08JC       2      11     1      27.9  266.0        377.3   197.4   279.6         404.2    328.6
+                    NHG_01FW017        Nechako River above Cluculz Creek     8 1250 26208    name 08JC       2      15     1     183.1  359.8        389.7   169.8   388.1         416.4      6.3
+                    NHG_01FW019        Middle River above Trembleur Lake     7 1250  7094    name 08JE       1      11     1      41.2  244.8        108.9   174.5   255.8         135.9    258.5
+                    NHG_01FW020          Tsilcoh River above Pinchi Lake     6 1000   439    name 08JE       1      10     1     105.4   81.4        191.2    29.8    68.1         188.5     30.2
+                    NHG_01FW022        Chilako River above Nechako River     6 1250  3353    name 08JC       2       8     1       8.7  165.2         51.7   246.6   178.5          30.7    249.8
+                    NHG_01FW023         Kazchek Creek above Middle River     6 1250   864    name 08JE       1      10     2      43.1  100.4        257.1   468.9   115.3         262.6    471.3
+                    NHG_01NE001          Kasalka Creek above Tahtsa Lake     4 1450   228    name 08JA       1      11     1     136.7  365.1         96.1   239.0   375.8         101.1    245.7
+                    NHG_01NE002 Whitesail Middle Creek above Tahtsa Reac     5 1000    42 nearest 08JA       1      11     1     121.9  747.7        439.1   411.1   736.0         415.5    369.7
+                    NHG_01NE003                            Whiting Creek     5 1000    48    name 08JA       1      11     2      79.0  779.9        464.2   458.9   769.6         442.8    462.9
+                    NHG_01NE004          Rhine Creek above Sweeney Creek     3 1000    16    name 08JA       1      11     3      95.8  506.3        196.0   245.0   496.2         162.7    244.8
+                    NHG_01NE005         Laventie Creek above Tahtsa Lake     5 1250    86    name 08JA       1      11     1      95.3  643.7        447.4   626.1   633.9         420.6    622.6
+                    NHG_01NE006   Chedakuz Creek above Nechako Reservoir     6 1000   596    name 08JA       1      11     2      41.8  178.2        181.2   170.9   190.9         165.3    169.4
+         UBR_BUCKCRABOVEBRIDGE1                Buck Creek Above Bridge 1     5 1000   458    name 08EE       6       4     3     114.6  185.7        389.7   283.3   185.7         389.7    283.3
+        UBR_BUCKCRBELOWBESSEMER          Buck Creek below Bessemer Creek     3 1000    56    name 08EE       6       4     1      66.2  144.0        237.9     5.5   144.0         237.9      5.5
+ UBR_BULKLEYRIVERBELOWMCQUARRIE         Bulkley River Below McQuarrie Ck     6 1250  1365    name 08EE       6       3     1      44.9    7.6         35.5    50.4     7.6          35.5     50.4
+        UBR_CROWCREEKABOVEMAXAN                  Crow Ck Above Maxan FSR     4 1000    61    name 08EE       6       3     6      71.4  519.5        144.6   340.1   519.5         144.6    340.1
+                     UBR_FOXYCR                  Foxy Ck Above Maxan FSR     4 1000    96    name 08EE       6       3     5      76.5  533.1        311.2   475.9   533.1         311.2    475.9
+           UBR_MAXANCRBELOWFOXY                   Maxan Ck Below Foxy Ck     5 1000   336    name 08EE       6       3     3     120.1  302.4        198.7   372.1   302.4         198.7    372.1
+    UBR_MCQUARRIEABOVENORTHROAD           McQuarrie Creek Above North Rd     5 1000    70    name 08EE       6       3     5      74.2  212.4        180.0   749.1   212.4         180.0    749.1
+                UBR_RICHFIELDCR                Richfield Ck Above Hwy 16     5 1000   162    name 08EE       6       3     5      47.8  355.3        131.0   139.9   355.3         131.0    139.9
+          UBR_UBRBELOWBULKLEYLK         Bulkley River Below Bulkley Lake     6 1000   581    name 08EE       6       3     6     156.1  263.3        337.4   206.0   263.3         337.4    206.0
+
+## Dropped sites (22)
+                 station_number                               name n_days n_years                                                                                      reason
+                    NHG_01FW002  Endako River above Stellako River   1005       0                                                                               no truth year
+                    NHG_01FW003  Cheslatta Lake above Sather Creek      0       0                          not placed: no candidate on the named stream and none within 100 m
+                    NHG_01FW008  Cheslatta River below Murray Lake    716       0                                                                               no truth year
+                    NHG_01FW009                        Nadina Lake      0       0                          not placed: no candidate on the named stream and none within 100 m
+                    NHG_01FW010                Skins Lake Spillway      0       0                          not placed: no candidate on the named stream and none within 100 m
+                    NHG_01FW011     Tachie River above Stuart Lake   1125       0                                                                               no truth year
+                    NHG_01FW014     Nadina River above Nadina Lake      0       0 not placed: the nearest candidate is not its stream, and its point does not settle which is
+                    NHG_01FW016   Necoslie River above Stuart Lake    909       0                                                                               no truth year
+                    NHG_01FW018     Chilako River below Tatuk Lake    779       0                                                                               no truth year
+                    NHG_01FW021     Pinchi Creek above Stuart Lake   1218       0                                                                               no truth year
+                    NHG_01FW024 McMillan Creek above Nechako River    411       0                                                                               no truth year
+                    NHG_01FW025     Nechako River at Pulpmill Road    389       0                                                                               no truth year
+                    NHG_02FW002                          Ness Lake      0       0                          not placed: no candidate on the named stream and none within 100 m
+        UBR_BUCKCRABOVEBESSEMER    Buck Creek above Bessemer Creek    728       0                                                                               no truth year
+            UBR_BUCKCRATHOUSTON              Buck Creek at Houston   2468       1                                               0.42 km from 08EE013, a gauge the frame keeps
+         UBR_BUCKCRBELOWBRIDGE1          Buck Creek below Bridge 1    371       0                                                                               no truth year
+           UBR_BUCKCRNEARGOOSLY         Buck Creek Near Goosly FSR    412       0                                                                               no truth year
+ UBR_BULKLEYRIVERABOVEMCQUARRIE   Bulkley River Above McQuarrie Ck    591       0                                                                               no truth year
+    UBR_BULKLEYRIVERNEARHOUSTON         Bulkley River Near Houston   2371       4                                               0.02 km from 08EE003, a gauge the frame keeps
+     UBR_GROUNDWATERSIDECHANNEL           Groundwater Side Channel      0       0                          not placed: no candidate on the named stream and none within 100 m
+      UBR_MCQUARRIECKABOVEHWY16       McQuarrie Creek Above Hwy 16    984       0                                                                               no truth year
+       UBR_MORICERIVERATWALCOTT        Morice River at Walcott FSR   2036       0                                                                               no truth year

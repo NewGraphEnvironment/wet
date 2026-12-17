@@ -36,6 +36,16 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 Of the 4 sites placed by the "nearest" leg, two are on order 1 trickles beside the stream they are named for: NHG_01FW006 on segment 701179145 (0.25 km², 15.1 m) where 701178968 (order 5, 128.3 km², watershed 10366167) runs 24.2 m away, and NHG_01FW014 on 701170735 (0.06 km², 78.3 m) where 701170730 (order 5, 51.3 km², watershed 10133107) runs 329.4 m away. The other two (NHG_01FW007, 195 km²; NHG_01NE002, 42 km²) are right. They are also the only two placed sites on order 1 or 2, so no logger site is on a small stream by the article's definition. **Corrected by review round 4:** the Nadina River above the lake is named on the atlas (blue line 356363472, 118 km² where it enters the lake, 799 m from the point), and 701170730 is another stream, an unnamed tributary with its own mouth, so the point does not settle NHG_01FW014's stream and it is left unplaced. The snap read only the 5 nearest streams, and the river is the 8th. All 44 sites then placed were listed against their names, stream orders, areas and the largest stream within 300 m: each is on its named stream, or the only sizeable one at its point. The full province run holds both larger watersheds, wholly inside BC and on the grids. The holder's metadata gives coordinates to 4 decimals and no drainage area.
 
+## The logger pool's scores (2026-12-17, `data/checks/temp_baseline_loggers.txt`, rule 20845f71, logger key 945071b640)
+
+- 44 of 50 sites placed, 28 kept with 62 truth station-years (19 Nechako, 9 Upper Bulkley), all 28 scored, none left out. Dropped: 6 unplaced, 2 beside 08EE003 and 08EE013, 14 with no truth year. The earlier count of "at least 16 sites with a truth year" came from a table cut short; it is 30 before the distance test.
+- Baseline (regression): 245.9 blocked and 250.4 leak-free, against 293.9 and 298.0 at the gauges. Own parameters 90.3 against 97.5. Population mean 327.9 and 333.5; donor 245.1 and 245.0.
+- Outcome 1: on the logger pool both trait candidates displace the mean (regression by 82.0 and 83.1, donor by 82.8 and 88.5); read on the loggers alone the rule would name the donor; not close (gap 154.8 and 154.8). The baseline stays the gauge pool's regression.
+- Outcome 2: the transfer difference is -48.0 blocked and -47.5 leak-free, within 50 in both, so the gauge score **holds** at sites outside the gauge network. It holds narrowly and on the good side: the loggers are scored better than the gauges, not worse. The 90 % bootstrap interval is -88.2 to -8.0 and -90.3 to -5.7, so the registered margin is inside the interval: another draw of sites could fall outside 50.
+- By size: the regression misses by 278.6 (blocked) at the smallest third (16 to 128 km2), 217.7 in the middle and 241.8 at the largest. At the 6 sites on order 3 or 4 it is 192.1. No site is on order 1 or 2, so small streams stay untested.
+- 17 of the 28 sites have a nearest frame gauge that is not on their stream; 1 site (Nechako at Miworth) has no gauge in its fold. The sites are in two basins, and several are on one river (four on the Nechako), so they are not 28 independent tests.
+- Identity checks passed: the two sites on 08EE013's and 08EE003's segments remake those gauges' frame rows exactly, and every gauge passed through the logger path gets its stored prediction.
+
 ## Errors Encountered
 
 | Error | Resolution |
@@ -43,3 +53,4 @@ Of the 4 sites placed by the "nearest" leg, two are on order 1 trickles beside t
 | The truth-year count's summary lines were lost to `tail -15` on a 10-minute run | Read the per-site table that survived; enough to settle the 10-site question |
 | A scripted edit of `task_plan.md` matched an inline mention of `## Open decisions` and cut decisions 7, 9, 10 and the "Decided in this plan" list | Found by review round 2 before any commit; restored from HEAD and the edit redone on the heading line |
 | `system.file()` given several names leaves out the absent one | One call per name in `tbl_series_files()` |
+| The Nechako series report halted on a syntax error that is in no version of the script | Its header had been edited while it ran (`Rscript` reads a script as it goes); rerun untouched |

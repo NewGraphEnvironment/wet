@@ -117,13 +117,22 @@ choices <- list(
   sim_coverage         = c("scripts/temp_baseline_recover.R", "acc$cover[r, j] <- colMeans(sim$theta >= iv$lo & sim$theta <= iv$hi)"),
   sim_size             = c("scripts/temp_baseline_recover.R", "n_sim <- 1600"),
   leak_check           = c("scripts/temp_baseline_recover.R", "acc$leak[r, j] <- colMeans(e^2 - (cv[[m]]$mean - theta_alt)^2)"),
-  e2e_departure        = c("scripts/temp_baseline_recover.R", "sigma <- fr$fit$rmse_open * sqrt(1 - rho^2)  # innovations that give the departure its observed spread")
+  e2e_departure        = c("scripts/temp_baseline_recover.R", "sigma <- fr$fit$rmse_open * sqrt(1 - rho^2)  # innovations that give the departure its observed spread"),
+  logger_test_only     = c("scripts/temp_baseline_loggers_lib.R", "tr <- fold != fold_site"),
+  logger_fold          = c("scripts/temp_baseline_loggers_lib.R", "substr(nearest_hydat, 1, 4)"),
+  logger_related       = c("scripts/temp_baseline_loggers_lib.R", "out[i, ] <- up | down"),
+  logger_near_gauge    = c("scripts/temp_baseline_loggers_lib.R", "tbl_near <- function(km) km <= tbl_near_km"),
+  logger_transfer      = c("scripts/temp_baseline_loggers_rule.R", "within <- abs(diff) <= tbl_transfer"),
+  logger_min_sites     = c("scripts/temp_baseline_loggers_rule.R", "tbl_min_sites <- 10    # scored sites a verdict needs"),
+  logger_boot          = c("scripts/temp_baseline_loggers_lib.R", "i <- matrix(sample.int(nrow(b), nrow(b) * tbl_boot_n, replace = TRUE), nrow(b))")
 )
 
 # the files whose formals and top-level numeric constants must each be covered, and the functions whose formals
 scope <- c("R/wet_temp_fill.R", "R/wet_temp_gsdd.R", "R/wet_donor_mean.R", "R/wet_cv_folds.R",
            "scripts/temp_fill_validate.R", "scripts/temp_baseline.R", "scripts/temp_baseline_lib.R",
-           "scripts/temp_baseline_rule.R", "scripts/temp_baseline_traits.R", "scripts/temp_baseline_recover.R")
+           "scripts/temp_baseline_rule.R", "scripts/temp_baseline_traits.R", "scripts/temp_baseline_recover.R",
+           "scripts/temp_baseline_loggers.R", "scripts/temp_baseline_loggers_lib.R",
+           "scripts/temp_baseline_loggers_rule.R")
 scope_formals <- c(wet_temp_fill = "R/wet_temp_fill.R", wet_temp_gsdd = "R/wet_temp_gsdd.R")
 # each formal with a default and each top-level numeric constant in `scope`, and the choice that covers it
 registry <- c(
@@ -134,7 +143,9 @@ registry <- c(
   wet_screen_k = "edge_screen", wet_screen_j = "edge_screen", tb_k = "donor_k", tb_level = "interval_level",
   tb_close = "rule_close", tb_displace = "rule_displace", tb_digits = "rule_tie", min_frac = "kept_stations",
   stuck_sd = "truth_stuck", n_sim = "sim_size", n_e2e = "sim_size", seed = "sim_size",
-  share = "sim_known_values", z_max = "leak_check"
+  share = "sim_known_values", z_max = "leak_check", tbl_near_km = "logger_near_gauge",
+  tbl_transfer = "logger_transfer", tbl_min_sites = "logger_min_sites", tbl_boot_n = "logger_boot",
+  tbl_boot_seed = "logger_boot"
 )
 # and the value each is set to, as R deparses it: a value changed on a line no anchor holds fails here
 registry_values <- c(
@@ -143,7 +154,8 @@ registry_values <- c(
   end_date = "as.Date(\"1972-11-30\")", wet_air_gap = "3", r2 = "0.1^2", screen = "TRUE", wet_fill_gap = "3",
   wet_screen_k = "4", wet_screen_j = "1", tb_k = "5", tb_level = "0.9",
   tb_close = "50", tb_displace = "10", tb_digits = "1", min_frac = "0.95", stuck_sd = "0.1", n_sim = "1600",
-  n_e2e = "5", seed = "213", share = "c(traits = 0.5, network = 0.25, noise = 0.25)", z_max = "3"
+  n_e2e = "5", seed = "213", share = "c(traits = 0.5, network = 0.25, noise = 0.25)", z_max = "3",
+  tbl_near_km = "0.5", tbl_transfer = "50", tbl_min_sites = "10", tbl_boot_n = "10000", tbl_boot_seed = "253"
 )
 
 # each figure the files state: its text as written, where it comes from, and a literal found once there
