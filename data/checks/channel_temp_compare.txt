@@ -1,0 +1,350 @@
+# PCIC's channel-scale water temperature at the stations (#240, #219)
+
+## Provenance
+rule: scripts/channel_temp_rule.R registered at 80e61738 (2026-12-17 07:20:01 UTC)
+first fetch: 2026-12-17 13:29:34 UTC
+code commit: 3da21b53
+baseline: data/checks/temp_baseline.txt; frame df0de9be8a; code a67cac2568a0f63d91abde5ea38ae929; baseline candidate regression
+inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
+routed: pcic.discharge_monthly (PNWNAmet historical 1981-2010), built by NewGraphEnvironment/fwapg at 5d50cc1
+table: 40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s
+listings: 168 outlets (<data root>/channel_scale/listing), md5 of md5s 842d9b9a560768a8483c8520b63adcbf
+bulk files: 109 (<data root>/channel_scale/bulk), md5 of md5s 5fed7531530da55ef42a91c4da56f1c8
+bulk files whose time axis is labelled days and counted in hours, read as hours and held to the listings: 1 (PNWNAmet BCCOAST x 1)
+outlets whose listing ends PNWNAmet's water_temp after 2100 (the same mislabel; held by start and count): 61
+requests logged: 225 (200 x 185, 422 x 40), 516.9 MiB, 17.3 minutes (<data root>/logs/240/channel_temp_fetch.tsv)
+PCIC access: read politely (#240 decision 1a): WET_CHANNEL_FETCH=1, one request at a time at least 10 s apart, waits on 429 and 503, user agent naming wet and its repository, the lock
+
+## Counts
+stations in the frame: 209 (natural 136, regulated 67, unflagged 6)
+with an outlet placed on their own segment: 168 (natural 111, regulated 54, unflagged 3), at 168 outlets; PCIC lake outlets 4
+outlets by PCIC's served domain: BCCOAST 61, Columbia 20, Fraser 56, Kettle 4, Okanagan 14, Peace 13
+without one: 41; each with its reason and the nearest placed outlet downstream (FWA area at its point over the station's area, deciding nothing):
+  07EE007  natural   its sub-basin's outlet is on another segment   down 206000708  ratio 1.00
+  07EF002  regulated its sub-basin's outlet is on another segment   down 206009735  ratio 1.09
+  07FD002  regulated its sub-basin's outlet is on another segment   down 207015478  ratio 1.00
+  07FD019  natural   its sub-basin's outlet is on another segment   down 207004585  ratio 1.02
+  08DB013  natural   its sub-basin's outlet is on another segment   down  12001175  ratio 870.29
+  08EB005  natural   its sub-basin's outlet is on another segment   down   8014957  ratio 1.00
+  08EB007  natural   its sub-basin's outlet is on another segment   down   8008183  ratio 1.01
+  08ED001  natural   its sub-basin's outlet is on another segment   down   8014143  ratio 1.00
+  08FA007  natural   its sub-basin's outlet is on another segment   down   8012834  ratio 1.01
+  08FF006  natural   its sub-basin's outlet is on another segment   down   8005800  ratio 1.38
+  08GA030  regulated its sub-basin's outlet is on another segment   down   9001069  ratio 1.04
+  08GD010  natural   its sub-basin's outlet is on another segment   down   9004331  ratio 1.00
+  08HA003  natural   its sub-basin's outlet is on another segment   down   9000230  ratio 1.00
+  08HA069  natural   its sub-basin's outlet is on another segment   down   9000060  ratio 1.26
+  08HB017  regulated its sub-basin's outlet is on another segment   down   9001582  ratio 1.00
+  08HC006  natural   its sub-basin's outlet is on another segment   down   9008550  ratio 0.99
+  08HD033  regulated its sub-basin's outlet is on another segment   down   9008660  ratio 1.64
+  08HD034  unflagged its sub-basin's outlet is on another segment   down   9009550  ratio 1.00
+  08JB002  natural   its sub-basin's outlet is on another segment   down   1007675  ratio 1.00
+  08JB007  regulated its sub-basin's outlet is on another segment   down   1008084  ratio 1.00
+  08KH006  natural   its sub-basin's outlet is on another segment   down   2003823  ratio 1.00
+  08LE108  natural   its sub-basin's outlet is on another segment   down   3008922  ratio 1.00
+  08LF100  natural   its sub-basin's outlet is on another segment   down   3003001  ratio 1.98
+  08LG006  regulated its sub-basin's outlet is on another segment   down   3008886  ratio 1.00
+  08LG070  unflagged its sub-basin's outlet is on another segment   down   3001351  ratio 1.00
+  08MA002  natural   its sub-basin's outlet is on another segment   down   4008752  ratio 1.00
+  08MB007  natural   its sub-basin's outlet is on another segment   down   4003296  ratio 1.04
+  08MC049  regulated its sub-basin's outlet is on another segment   down   4005542  ratio 1.00
+  08ME023  natural   its sub-basin's outlet is on another segment   down   4003150  ratio 1.02
+  08MG027  natural   its sub-basin's outlet is on another segment   down   4008392  ratio 1.01
+  08MH141  natural   its sub-basin's outlet is on another segment   down   4000585  ratio 1.16
+  08MH149  regulated its sub-basin's outlet is on another segment   down   4008274  ratio 1.01
+  08NE130  unflagged its sub-basin's outlet is on another segment   down   5022330  ratio 0.99
+  08NH127  regulated its sub-basin's outlet is on another segment   down   5023997  ratio 1.00
+  08NL050  natural   its sub-basin's outlet is on another segment   down   6002273  ratio 0.99
+  08NM002  regulated its sub-basin's outlet is on another segment   down   6002370  ratio 1.00
+  08NM050  regulated its sub-basin's outlet is on another segment   down   6002263  ratio 1.00
+  08NM143  regulated its sub-basin's outlet is on another segment   down   6003419  ratio 1.00
+  08NM241  natural   its sub-basin's outlet is on another segment   down   6002591  ratio 1.58
+  10AC005  natural   no routed weights on its segment               down         -  ratio -
+  10CD004  natural   no routed weights on its segment               down         -  ratio -
+outlets listing each run's water_temp (PNWNAmet historical; GCMs historical, ssp245):
+  PNWNAmet       168
+  CNRM-ESM2-1    168
+  FGOALS-g3      168
+  IPSL-CM6A-LR   168
+  MIROC-ES2L     168
+  MPI-ESM1-2-HR  168
+  MRI-ESM2-0     168
+  NorESM2-LM     168
+  TaiESM1        107
+  UKESM1-0-LL    168
+truth station-years at stations with an outlet: 731; up to 2012 (pool 1): 18 at 15 stations (natural 7)
+
+## The rule's outcome
+Pool 1, PNWNAmet against the baseline (7 natural stations; a verdict needs 10): too few to tell
+  GSDD mean absolute error by station: PNWNAmet 567.7, baseline 248.3 blocked and 260.7 leak-free; gain -319.4 and -307.0 (needs 10 in both)
+Pool 2, CMIP6 (historical, ssp245) degree days over 66 natural stations: not close enough (too few stations inside the GCMs' range; the median bias is outside the band)
+  inside the GCMs' range: 0.091 (needs 0.70); median bias 147.7 degC-days (needs within +-50)
+
+## Pool 1: PNWNAmet against the baseline, paired station-years up to 2012
+station-years read: 18 at 15 stations; left out (no GSDD in some series): 0
+GSDD mean absolute error by station (degC-days), over the station-years every series below has a GSDD:
+              series natural   all
+            PNWNAmet   567.7 458.6
+  blocked regression   248.3 345.3
+ leakfree regression   260.7 363.9
+           benchmark   182.7 140.7
+        blocked mean   366.1 387.9
+       leakfree mean   370.9 397.0
+       blocked donor   251.6 288.7
+      leakfree donor   204.2 273.4
+per station-year (degC-days; daily RMSE in degC on the baseline's days):
+ station year     class    obs PNWNAmet blocked leakfree days days_baseline rmse rmse_baseline
+ 07EC002 2012   natural 1619.8   1487.9  1506.5   1510.5  275           275 1.79          1.59
+ 07FA004 2011 regulated 1932.2   1661.8  2420.1   2448.5  275           275 3.92          3.28
+ 07FA004 2012 regulated 1697.5   2096.1  2560.1   2600.6  273           273 4.61          5.12
+ 08HB034 2005 regulated 3591.0   3261.1  3554.6   3554.6  275           275 1.80          1.52
+ 08HB034 2006 regulated 3401.5   3172.1  3545.9   3545.9  272           272 1.70          1.50
+ 08JA017 2012 regulated 2363.2   2143.6  2950.7   3029.0  275           275 3.04          2.51
+ 08JB003 2011   natural 2323.4   1814.2  2352.8   2406.8  268           268 4.10          1.01
+ 08JC001 2012 regulated 2290.1   2276.6  3028.1   3054.4  275           275 3.32          2.96
+ 08JC002 2012 regulated 2584.0   2315.0  2929.7   2984.0  270           270 3.93          2.13
+ 08KH030 2012   natural 1189.0   1647.7  1282.6   1269.4  275           275 2.21          0.97
+ 08LE031 2012   natural 2998.8   3780.9  3034.3   3030.0  275           275 4.51          1.45
+ 08LF051 2012   natural 3042.3   3781.5  2809.3   2757.0  275           275 4.04          1.94
+ 08MF040 2011 regulated 2358.0   2672.0  2167.8   2326.3  245           245 2.20          0.97
+ 08MF040 2012 regulated 2478.3   3107.3  2472.8   2641.7  274           274 2.71          1.24
+ 08NG065 2012   natural 3304.7   2130.6  2337.8   2335.8  275           275 4.23          3.28
+ 08NH118 2011 regulated 2578.5   2282.8  1818.5   1818.5  273           273 4.15          2.92
+ 08NK002 2011   natural 1896.8   2075.4  1630.2   1630.2  274           274 2.14          1.47
+ 08NM085 2012 regulated 3831.0   4852.2  3685.0   3685.0  274           274 4.38          1.35
+daily, natural: 7 station-years, 1917 days: RMSE 3.46 degC, bias 0.03 degC (the baseline's leak-free regression, its daily RMSE averaged over the same station-years 1.67)
+daily, all classes: 18 station-years, 4898 days: RMSE 3.43 degC, bias -0.01 degC (the baseline's leak-free regression, its daily RMSE averaged over the same station-years 2.07)
+every day PNWNAmet and a station share (context), natural: 17 stations, 9286 days: RMSE 2.82 degC, bias -0.10 degC
+every day PNWNAmet and a station share (context), all classes: 31 stations, 19003 days: RMSE 3.49 degC, bias -0.01 degC
+
+## Pool 2: CMIP6 (historical, ssp245) degree days, unpaired
+stations: 168 with an outlet; scored 97 (natural 66, regulated 29, unflagged 2); not scored 71 (under 3 truth years or 8 GCMs)
+truth years left out by the NA clause: 0
+GCMs: CNRM-ESM2-1, FGOALS-g3, IPSL-CM6A-LR, MIROC-ES2L, MPI-ESM1-2-HR, MRI-ESM2-0, NorESM2-LM, TaiESM1, UKESM1-0-LL; stations with 9: 54, with 8: 43
+inside the GCMs' range and median bias (degC-days), by class:
+     class stations inside median_bias
+   natural       66  0.091       147.7
+ regulated       29  0.207       -87.9
+ unflagged        2  0.000       603.5
+each GCM's median over natural stations of its mean minus the observed mean (degC-days), deciding nothing:
+  CNRM-ESM2-1    71.7
+  FGOALS-g3      137.6
+  IPSL-CM6A-LR   113.7
+  MIROC-ES2L     84.8
+  MPI-ESM1-2-HR  74.9
+  MRI-ESM2-0     142.7
+  NorESM2-LM     21.7
+  TaiESM1        459.5
+  UKESM1-0-LL    206.2
+
+## Breakdowns of pool 2's natural stations, deciding nothing
+WSC sub-drainage:
+ class stations inside median_bias
+   07E        6  0.167       -17.3
+   08C        4  0.250       126.0
+   08D        2  0.000      -158.5
+   08E        9  0.111       331.3
+   08F        5  0.000      -409.4
+   08G        5  0.000      -838.3
+   08H        8  0.000      -934.6
+   08J        3  0.000      -333.7
+   08K        5  0.000       786.6
+   08L        7  0.000       264.0
+   08M        4  0.250       668.8
+   08N        6  0.333       -27.5
+   08O        2  0.000      -681.6
+lake outlet (the baseline's: a lake of 100 ha or more within 3 km upstream):
+             class stations inside median_bias
+       lake outlet        7  0.143      -211.8
+ not a lake outlet       59  0.085       166.5
+lake and reservoir cover of the upstream area:
+     class stations inside median_bias
+  1 to 5 %       25  0.080       387.0
+  over 5 %        6  0.167      -364.5
+ under 1 %       35  0.086      -166.9
+glacier cover of the upstream area:
+ class stations inside median_bias
+  none       22  0.045      -507.1
+  some       44  0.114       188.0
+PCIC lake outlet (pcic.fwa_crosswalk.islake):
+                  class stations inside median_bias
+ not a PCIC lake outlet       65  0.092       163.0
+       PCIC lake outlet        1  0.000      -395.3
+PCIC's served domain:
+    class stations inside median_bias
+  BCCOAST       35  0.057      -435.6
+ Columbia        5  0.400       -73.9
+   Fraser       19  0.053       446.3
+   Kettle        1  0.000       441.4
+    Peace        6  0.167       -17.3
+
+## Pool 2 per station
+ station     class years left_out gcms    obs gcm_min gcm_max    bias inside
+ 07EA004   natural    12        0    9 1751.0  1373.0  1549.3  -290.3     no
+ 07EA005   natural     1        0    9 1655.0   846.9  1448.6  -381.4      -
+ 07EB002   natural     9        0    9 1246.2  1445.1  1635.1   311.9     no
+ 07EC002   natural     3        0    9 1757.0  1480.2  1721.2  -166.9     no
+ 07EC003   natural     3        0    9 1917.9  1506.3  1981.0  -227.2    yes
+ 07EC004   natural    10        0    9 1517.3  1553.4  1754.4   132.4     no
+ 07EE010   natural     9        0    9 1570.4  2197.4  2594.9   739.3     no
+ 07EF004   natural     1        0    9 1209.7  1396.8  1934.6   548.7      -
+ 07FA004 regulated    10        0    9 1995.5  1843.2  2115.6   -29.8    yes
+ 07FB003   natural     1        0    9 2090.3  1683.5  2139.3   -95.4      -
+ 07FB008   natural     1        0    9 2636.4  2525.8  3017.5   175.1      -
+ 07FC003   natural     1        0    9 2379.8  2485.5  3081.7   506.6      -
+ 07FD010 regulated     9        0    9 2423.7  1930.0  2145.4  -409.0     no
+ 08CD001   natural     3        0    8 1926.0  1853.5  2091.3    89.0    yes
+ 08CE001   natural     3        0    8 1732.6  2448.1  2731.6   842.1     no
+ 08CE005   natural     3        0    8 1651.2  1659.0  1995.2   163.0     no
+ 08CG001   natural     4        0    8 1526.3   987.2  1149.3  -435.6     no
+ 08DA005   natural     7        0    8  709.3   862.2   983.3   238.1     no
+ 08DB001   natural     4        0    8 1937.1  1327.3  1527.8  -555.1     no
+ 08EB003   natural     1        0    8 1817.0  2033.0  2752.9   411.3      -
+ 08EB004   natural     6        0    8 2108.4  2310.8  2582.0   387.0     no
+ 08EC001   natural     5        0    8 2329.0  2168.9  2384.9   -60.4    yes
+ 08EC004 regulated     7        0    8 2566.8  2055.0  2314.9  -382.1     no
+ 08EC013   natural     4        0    8 2406.2  1765.0  2396.0  -211.8     no
+ 08ED002   natural     2        0    8 2135.0  1717.1  1936.9  -291.7      -
+ 08EE003   natural     7        0    8 2340.7  4542.6  4761.6  2331.1     no
+ 08EE004   natural     3        0    8 2210.9  2312.3  2759.4   331.3     no
+ 08EE005   natural     5        0    8 2428.7  2545.5  2696.2   166.5     no
+ 08EE012   natural     4        0    8 1313.1   785.4   870.8  -489.6     no
+ 08EE013   natural     5        0    8 2023.4  2502.7  2711.3   553.8     no
+ 08EE020   natural     2        0    8 1221.7  1113.7  1208.7   -57.0      -
+ 08EG016 regulated     1        0    8 3142.2  1945.7  2456.5  -827.4      -
+ 08EG019   natural     6        0    8 2000.3  2185.9  2419.2   359.9     no
+ 08FB004   natural     1        0    8 2111.1  1147.2  1605.5  -682.7      -
+ 08FB006   natural    10        0    8 2994.7  2492.2  2656.2  -409.4     no
+ 08FB011 unflagged     4        0    8 2082.8  1603.2  1910.3  -241.6     no
+ 08FC003   natural     7        0    8 2411.7  5645.0  5972.0  3327.2     no
+ 08FF001   natural     9        0    8 2284.9  1540.6  1714.9  -651.4     no
+ 08FF002   natural     9        0    8 1978.5  1399.6  1614.3  -489.3     no
+ 08FF003   natural     9        0    8 1631.1  1222.5  1316.9  -358.0     no
+ 08GA010 regulated     2        0    8 2547.9  1795.3  2179.2  -481.5      -
+ 08GA026   natural     1        0    8 3320.4  1397.5  1991.7 -1602.2      -
+ 08GA031 regulated     2        0    8 2477.8  1900.1  2361.8  -278.7      -
+ 08GA043 regulated     1        0    8 2717.7  2322.1  2956.1   -89.0      -
+ 08GA047   natural     7        0    8 3023.1  1681.0  1842.9 -1276.5     no
+ 08GA076 regulated     1        0    8 2484.8  1234.6  1626.2 -1024.4      -
+ 08GA077   natural    10        0    8 2065.7  1412.2  1774.2  -545.6     no
+ 08GA079   natural     1        0    8 2257.3  1316.7  1814.8  -643.7      -
+ 08GB013   natural     9        0    8 2342.4  1429.6  1566.6  -838.3     no
+ 08GC008   natural     2        0    8 2966.4  2034.1  3110.6  -336.5      -
+ 08GD004   natural     2        0    8 1989.7  1802.5  1986.1   -79.6      -
+ 08GD008   natural     1        0    8 2022.4  1436.9  1885.8  -462.5      -
+ 08GE002   natural     9        0    8 1618.8  2501.8  2719.5   974.2     no
+ 08GF007   natural     8        0    8 2480.3  1298.3  1455.6 -1111.3     no
+ 08HA001   natural     8        0    8 3311.2  3687.2  4058.3   529.1     no
+ 08HA002 regulated    10        0    8 4213.0  3666.3  3861.4  -502.8     no
+ 08HA010   natural     4        0    8 3181.0  2061.1  2487.1  -923.2     no
+ 08HA011 regulated     4        0    8 3999.2  4190.7  4768.2   443.7     no
+ 08HA070   natural     8        0    8 2510.0  1458.0  1675.2  -945.9     no
+ 08HA072   natural     9        0    8 2251.1  1162.8  1355.0  -997.7     no
+ 08HB014   natural     9        0    8 3279.9  2326.1  2900.1  -667.4     no
+ 08HB023 regulated     7        0    8 3777.7  3736.8  4055.5    93.1    yes
+ 08HB032   natural     8        0    8 3747.0  2370.0  2594.1 -1252.5     no
+ 08HB034 regulated    11        0    8 3523.6  3022.4  3267.9  -334.6     no
+ 08HB048   natural    10        0    8 2789.6  1570.7  1778.4 -1099.7     no
+ 08HC001 regulated     1        0    8 3464.6  2113.0  2967.7  -936.9      -
+ 08HD006 regulated     2        0    8 2970.0  2690.7  3245.7   -23.5      -
+ 08HD032 unflagged    10        0    8 2486.3  3518.5  4147.3  1448.6     no
+ 08HD035 regulated     2        0    8 3525.2  3755.7  4406.9   690.3      -
+ 08HF004   natural     3        0    8 2502.2  1747.0  2064.3  -559.3     no
+ 08HF014 regulated     4        0    8 3355.9  1788.8  2016.7 -1442.3     no
+ 08JA017 regulated     9        0    9 2752.8  2182.9  2540.2  -467.1     no
+ 08JB003   natural    10        0    9 2689.6  2292.7  2542.7  -333.7     no
+ 08JB008 regulated     4        0    9 2514.5  2065.4  2312.7  -312.5     no
+ 08JC001 regulated    13        0    9 2689.5  2246.7  2461.0  -348.6     no
+ 08JC002 regulated     2        0    9 2872.0  1921.8  2846.9  -746.8      -
+ 08JD006   natural     3        0    9 1381.5  1732.9  2257.2   664.9     no
+ 08JE001   natural     6        0    9 2717.4  2244.0  2617.3  -395.3     no
+ 08KA013   natural     1        0    9 1511.9  2445.4  3179.2  1203.9      -
+ 08KB001   natural     6        0    9 2117.2  2454.1  2715.5   405.7     no
+ 08KB003   natural     6        0    9 1604.4  2389.5  2628.3   826.2     no
+ 08KD007   natural     5        0    9 2181.2  3145.4  3392.9  1058.6     no
+ 08KH019   natural     4        0    9 2392.2  2887.2  3410.7   786.6     no
+ 08KH020 regulated     4        0    9 2844.4  2765.9  3035.2    14.8    yes
+ 08KH030   natural     5        0    9 1289.3  1667.7  1870.9   515.2     no
+ 08LB024   natural     1        0    9 2197.9  2542.2  3070.4   556.4      -
+ 08LB064   natural     8        0    9 2556.8  2674.4  2969.7   225.9     no
+ 08LB069   natural     1        0    9 2743.0  3200.5  3847.3   656.1      -
+ 08LB072 regulated     1        0    9 2739.1  2891.9  3443.4   287.3      -
+ 08LB076   natural     6        0    9 1456.6  2354.4  2720.0  1118.1     no
+ 08LB078 regulated    10        0    9 2379.1  2636.8  2906.4   382.1     no
+ 08LC039 regulated     7        0    9 2765.6  2593.9  2842.2   -27.6    yes
+ 08LC042 regulated     3        0    9 3080.9  2466.7  2738.7  -395.6     no
+ 08LE020 regulated     1        0    9 2816.1  2638.6  3191.0    25.7      -
+ 08LE024   natural     3        0    9 2457.0  2554.8  2957.5   218.8     no
+ 08LE027   natural     3        0    9 2604.6  2657.3  3076.2   209.6     no
+ 08LE031   natural    10        0    9 3240.3  3634.5  3826.6   446.3     no
+ 08LE077   natural     1        0    9 2290.0  2628.5  3136.6   487.6      -
+ 08LF002 regulated     1        0    9 2560.4  3356.9  4647.4  1449.8      -
+ 08LF007 regulated     5        0    9 2345.0  2846.6  3341.9   758.1     no
+ 08LF027 regulated     6        0    9 2907.6  3185.9  3744.4   582.6     no
+ 08LF033   natural     4        0    9 3055.3  3455.5  3865.8   525.7     no
+ 08LF051   natural    12        0    9 3358.9  3584.3  3734.7   264.0     no
+ 08LF094   natural     1        0    9 2218.6  2536.2  3248.2   483.6      -
+ 08LF099   natural     1        0    9 2217.5  3186.3  4408.5  1510.7      -
+ 08LG010 regulated     8        0    9 2670.1  4335.0  4840.1  1843.9     no
+ 08LG016   natural     1        0    9 1530.8  1968.0  2904.8   770.8      -
+ 08LG017 regulated     1        0    9 3363.7  3135.4  3757.0   -30.1      -
+ 08LG041 regulated     3        0    9 3340.0  2919.0  3333.8  -261.3     no
+ 08LG056   natural     1        0    9 2031.6  3331.5  4024.1  1482.2      -
+ 08LG065 regulated     9        0    9 3205.9  3287.3  3547.1   164.2     no
+ 08MA001   natural     8        0    9 2468.2  3194.4  3639.2   959.5     no
+ 08MB012   natural     4        0    9 2376.8  3944.4  4636.3  1696.9     no
+ 08MC018 regulated     6        0    9 2784.1  2381.4  2806.5   -87.9    yes
+ 08MD013 regulated     2        0    9 2776.9  2896.1  3283.3   338.2      -
+ 08ME025   natural     2        0    9 2168.6  1740.0  2334.8   -77.1      -
+ 08MF005 regulated     7        0    9 3023.7  3137.2  3472.4   384.4     no
+ 08MF040 regulated     8        0    9 2703.7  2897.2  3261.9   375.0     no
+ 08MF062   natural     1        0    9 1536.2  1776.3  2429.3   539.3      -
+ 08MF068   natural     1        0    9 2691.4  2421.0  3069.6    20.7      -
+ 08MF073 regulated     1        0    9 3615.3  3155.3  3861.4   -88.3      -
+ 08MF074 regulated     2        0    9 3448.9  3051.7  3857.5    46.4      -
+ 08MF075 regulated     1        0    9 3401.3  3135.6  3936.8   192.1      -
+ 08MF076 regulated     1        0    9 3207.3  2974.6  3782.7   259.9      -
+ 08MG005   natural     1        0    9 2135.0  2125.2  2758.0   162.8      -
+ 08MG022   natural     7        0    9 3609.1  3555.4  3915.5   215.7    yes
+ 08MH166   natural     4        0    9 2287.7  2485.2  2751.5   378.0     no
+ 08NB005   natural     7        0    9 2494.7  1922.0  2220.6  -409.6     no
+ 08NB021   natural     3        0    9 1462.4  1312.5  1549.4   -73.9    yes
+ 08ND012   natural     3        0    9 1948.3  1860.6  2159.3    18.9    yes
+ 08NE006   natural     1        0    9 1923.8  1736.9  2086.5  -130.9      -
+ 08NE039   natural     1        0    9 2267.3  3613.6  4587.9  1867.3      -
+ 08NE087   natural     1        0    9 1883.2  1758.9  2269.6   104.0      -
+ 08NE110   natural     1        0    9 2242.9  1819.3  2252.0  -216.1      -
+ 08NE114   natural     1        0    9 1594.2  2035.5  2512.5   657.7      -
+ 08NF001   natural     1        0    9 1545.4  1575.8  1976.9   122.3      -
+ 08NG065   natural    10        0    9 2599.2  2106.7  2413.0  -342.3     no
+ 08NH005   natural     1        0    9 1931.3  1795.7  2243.4   -38.6      -
+ 08NH007   natural     1        0    9 2676.2  1864.5  2345.9  -514.2      -
+ 08NH118 regulated    10        0    9 2714.9  2362.8  2657.4  -199.3     no
+ 08NH119   natural     1        0    9 1616.1  1694.4  1992.4   161.0      -
+ 08NH132   natural     1        0    9 1329.1  1406.4  1896.9   173.7      -
+ 08NJ013   natural     1        0    9 3247.1  2709.0  3194.6  -239.1      -
+ 08NJ026   natural     1        0    9 2007.4  1730.8  2269.8  -110.8      -
+ 08NJ061   natural     1        0    9 1684.2  1565.1  2075.6    78.6      -
+ 08NJ160   natural     1        0    9 1921.9  2041.8  2428.5   176.3      -
+ 08NK002   natural    11        0    9 2120.6  2309.6  2591.2   304.7     no
+ 08NL045 regulated     1        0    9 2532.9  2216.7  2929.7    47.4      -
+ 08NM037 regulated     1        0    9 2006.0  1931.5  2588.4   297.9      -
+ 08NM065 regulated     1        0    9 4064.3  3683.1  4344.9    33.5      -
+ 08NM085 regulated    11        0    9 3925.1  4623.1  5040.6   867.0     no
+ 08NM116 regulated     1        0    9 3009.9  2420.5  3103.8  -335.3      -
+ 08NM160 regulated     1        0    9 3654.9  3969.3  4766.3   810.5      -
+ 08NM165 regulated     1        0    9 1713.1  2008.0  2653.6   572.3      -
+ 08NM171   natural     1        0    9 1431.4  1462.0  1900.9   197.1      -
+ 08NM172   natural     1        0    9 1529.2  1276.5  1733.5  -105.9      -
+ 08NM174   natural     1        0    9 2242.3  1791.6  2184.0  -290.3      -
+ 08NM200 regulated    10        0    9 3021.6  2478.5  3262.1  -224.3    yes
+ 08NM232 regulated     1        0    9 2179.1  2070.4  2577.3   199.6      -
+ 08NM247 regulated     4        0    9 4078.0  4391.9  4654.9   461.6     no
+ 08NM248 unflagged     1        0    9 2735.2  2822.6  3699.6   467.2      -
+ 08NN002   natural     4        0    9 2829.8  2917.4  3584.4   441.4     no
+ 08NN003 regulated     4        0    9 2611.4  2033.4  2363.9  -434.2     no
+ 08NN023   natural     1        0    9 1588.6  1947.6  2559.2   570.3      -
+ 08NN026 regulated     4        0    9 2641.7  2061.0  2463.6  -368.3     no
+ 08OA002   natural     9        0    8 3176.6  2590.8  2796.1  -524.7     no
+ 08OA004   natural     1        0    8 2511.5  1072.6  1474.2 -1196.5      -
+ 08OB002   natural     5        0    8 3224.2  2210.1  2502.3  -838.5     no
