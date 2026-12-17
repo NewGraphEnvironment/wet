@@ -113,7 +113,7 @@ There was no plan gate in this pane: the coordinator dispatched this park, and i
 - [x] Tests pass (2026-12-17: full suite 0 failed, 5,378 passed, 5 skipped)
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
