@@ -193,9 +193,11 @@ is keyed on, so once PR #337 merges any edit batch 52 makes to it stales #325's 
 move 44 now waits on PR #337 too · the research check
 (the same seven files flagged as the last pass found, each settled by an earlier pass; `runoff_prior_art.md`, by age, is
 #265's in batch 46) · open issues and pull requests across the organisation on the provisional discharge archive and the
-station snap: the water temperature archive's repository has no open work on its discharge parameter; knowledge's low-flow
-work in life-stage windows reads `wet_station_snap()`'s `lake` (setting it to `NA` where a snap is refused) and
-`wet_station_daily()`, so batch 56's choice and #339's reach it, and either leaves its workaround harmless · #346
+station snap: the water temperature archive's repository has one open issue on its discharge parameter, on stored
+provisional values replaced after archiving, and none on all-zero records or day stamps; knowledge's low-flow work in
+life-stage windows, merged on 2026-12-17 after the report, reads `wet_station_snap()`'s `lake` (setting it to `NA` where a
+snap is refused) and `wet_station_daily()`, so batch 56's choice and #339's reach it, and either leaves its workaround
+harmless · #346
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
@@ -1177,7 +1179,7 @@ comment fix included) stales `data/checks/temp_flow_inputs_20260717.txt`, `data/
 text also goes where wet describes the provisional source (`CLAUDE.md`'s "Station flow after HYDAT",
 `research/station_flow_departure.md`).
 
-**Touches:** `R/wet_temp_daily.R`, `man/wet_temp_daily.Rd`, `R/wet_station_daily.R`, `man/wet_station_daily.Rd`, `tests/testthat/test-wet_station_daily.R`, `CLAUDE.md`, `research/station_flow_departure.md`, `scripts/temp_flow_inputs.R`, `scripts/temp_flow_lib.R`, `data/checks/temp_flow_inputs_20260717.txt`, `data/checks/temp_flow_recover.txt`, `data/checks/temp_flow_20260717.txt` (each of the last eight only where the gate's choices reach it), and a new `scripts/station_day_stamps.R` with its report under the checks folder, if the label check is kept as a script (named at the plan gate)
+**Touches:** `R/wet_temp_daily.R`, `man/wet_temp_daily.Rd`, `R/wet_station_daily.R`, `man/wet_station_daily.Rd`, `tests/testthat/test-wet_station_daily.R`, `CLAUDE.md`, `research/station_flow_departure.md`, `scripts/temp_flow_inputs.R`, `scripts/temp_flow_lib.R`, `data/checks/temp_flow_inputs_20260717.txt`, `data/checks/temp_flow_recover.txt`, `data/checks/temp_flow_20260717.txt` (each of the last seven only where the gate's choices reach it), and a new `scripts/station_day_stamps.R` with its report under the checks folder, if the label check is kept as a script (named at the plan gate)
 
 Gate: #339's choice is the owner's (drop, flag or document an all-zero provisional record), since each changes or
 explains what `wet_station_daily()` returns; whether #325's input chain reruns on the archive as it then stands or its
