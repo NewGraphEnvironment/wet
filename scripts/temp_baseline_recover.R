@@ -154,9 +154,9 @@ stopifnot(exact_err[["regression"]] < 1e-8)
 
 # ---- part 2: end to end ------------------------------------------------------------------------------
 stamp("part 2: ", n_e2e, " end-to-end sets")
-water <- readRDS(file.path("data", "temp_fill", "water_2002_2025.rds"))
-air <- readRDS(file.path("data", "temp_fill", "air_2002_2025.rds"))
-water <- water[water$station_number %in% st$station_number, ]
+inputs <- fill_load(fill_files(file.path("data", "temp_fill")))
+water <- inputs$water[inputs$water$station_number %in% st$station_number, ]
+air <- inputs$air
 air <- air[air$id %in% st$station_number, ]
 pool_of <- stats::setNames(substr(st$station_number, 1, 3), st$station_number)
 series <- wet:::wet_fill_prepare(water, air, pool_of, NULL, NULL, 365, 0.1^2)$series[st$station_number]
@@ -240,6 +240,7 @@ lines <- c(
   "Recovery run of the whole-station temperature baseline (#213)",
   sprintf("frame: %s", fr$key),
   sprintf("code: %s", code),
+  tb_inputs_line(inputs$files),
   sprintf("stations %d; seed %d; %d parameter sets; %d end-to-end sets", n, seed, n_sim, n_e2e),
   sprintf("theta's variance: %s", paste(sprintf("%s %.0f %%", names(share), 100 * share), collapse = ", ")),
   "",
