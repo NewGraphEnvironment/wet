@@ -78,3 +78,10 @@ mandate; the merge stays with me.
 - Phase 3: the dry run counted at least 143 requests; the owner chose all runs paced 10 s apart with the repo URL in the user agent (90bd978d). The fetch met two PCIC time-axis forms the reader did not take (Columbia and others in hours; the coast labelled days, counted in hours, its listings likewise), fixed at d46b7384, 5a5ab8c1 and 3da21b53. Report 197fa9c7; rerun byte-identical; request count matched from the files.
 - Phase 4: access decision in CLAUDE.md and `research/pcic_hydrology.md` (eb165d8a); findings in `research/pcic_channel_scale.md` (c9b82597).
 - Logs: `data/logs/240/` in m1's main checkout (dry run, five fetch runs, the rerun, the parity run, the fetch log).
+
+### Review state at 2026-12-17 17:30 UTC (before a compaction)
+
+- `/code-check branch`: rounds 1-5 run (`review-round1.md` to `review-round5.md`), each round's fixes committed; round 2 and round 4 found defects inside the previous round's fixes, so the loop ends only on an enumeration. Rounds 3-5 each enumerated report tokens, derived identifiers and changed prose; round 5 found two sentences short of the logs a second time, which edf94fa2 cut. Next: round 6, a fix-review plus the enumeration; if it finds nothing, write the verdict with ENDED=enumeration, INSIDE=yes, ESET naming the enumerated set and its size from round 6's table.
+- A report regeneration started 17:20 UTC (`data/logs/240/channel_temp_rerun6.log`) after c9717629: only the `code commit:` line is expected to change; commit the report when it ends, check the fetch log md5 equals `.fetch_log_md5_before_rerun6`. edf94fa2 changed research only, so the report needs no further run.
+- After the verdict: `/planning-archive`, `/gh-pr-push` (PR body: Closes #240; move 25 sources `scripts/channel_scale_lib.R` and its listing/bulk caches, and repoints scenario-basis's listing directory when it reruns), wait for checks.
+- Owed to the owner in the final message: the PCIC time-axis note drafted (not sent); the dry-run figure "at least 143" was an estimate, and the pilot's figure "2,349 in 79 minutes back to back" said in chat was 2,347 hydromosaic requests in six bursts.
