@@ -316,9 +316,11 @@ bulk_plan <- function(ids, model, scenario, variable, dir, served, batch_max = 5
 
 # One run's series at `ids`, in the batches bulk_batches() gives; a batch hydromosaic answers
 # with a 422 is halved (a split marker kept), an outlet with no series alone is returned
-# missing (a missing marker kept). Each NetCDF is kept; a kept one is reused. A failed answer
-# other than a 422 is retried three times, 30 s apart and longer; a 429 or 503 is waited on
-# (polite_request()). With `fetch = FALSE` a batch not in the cache stops the script.
+# missing (a missing marker kept). Each NetCDF is kept; a kept one is reused. A request that
+# fails in transfer (no answer, or a status other than 200 and 422) is retried three times, 30 s
+# apart and longer; a 429 or 503 is waited on (polite_request()); a 200 whose file does not read
+# is kept as <batch>.nc.bad and stops the script, not asked again. With `fetch = FALSE` a batch
+# not in the cache stops the script.
 bulk <- function(ids, model, scenario, variable, dir, f_log, fetch, served = stats::setNames(character(), character()),
                  host = pcic_host, batch_max = 500L, wait = Sys.sleep) {
   d <- bulk_run_dir(dir, model, scenario, variable)
@@ -355,7 +357,18 @@ bulk <- function(ids, model, scenario, variable, dir, f_log, fetch, served = sta
                             length(b), basename(f), body = as.character(body), wait = wait)
         code <- r$code
         if (code == 422L) break
-        if (code == 200L && !inherits(try(nc_read(tmp, variable), silent = TRUE), "try-error")) break
+        if (code == 200L) {
+          # a 200 that does not read is the same answer next time: kept to look at, never asked again
+          ok <- tryCatch({
+            nc_read(tmp, variable)
+            TRUE
+          }, error = function(e) conditionMessage(e))
+          if (isTRUE(ok)) break
+          bad <- paste0(f, ".bad")
+          file.rename(tmp, bad)
+          stop("batch ", nm, " of ", model, " ", scenario, " ", variable, " answered 200 with a file that does not read (",
+               ok, "); kept as ", bad, call. = FALSE)
+        }
         code <- -1L
         if (try < 3L) wait(try * 30)
       }

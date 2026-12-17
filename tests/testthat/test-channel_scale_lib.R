@@ -248,3 +248,15 @@ test_that("requests are paced at least pcic_pause seconds apart, the first not d
   expect_lte(waited, 10)
   expect_match(e$pcic_user_agent, "^wet \\(\\+https://github.com/NewGraphEnvironment/wet\\)$")
 })
+
+test_that("a 200 whose file does not read is kept as .bad, stops the run and is not asked again", {
+  e <- cs_env()
+  local_lock()
+  stub(e, function(url, body, k) list(code = 200L, write = function(f) writeLines("not a netcdf", f)))
+  dir <- withr::local_tempdir()
+  expect_error(e$bulk(9000001L, "PNWNAmet", "historical", "water_temp", dir, file.path(dir, "log.tsv"), fetch = TRUE,
+                      served = c(`9000001` = "BCCOAST")), "answered 200 with a file that does not read")
+  expect_length(e$calls, 1L)
+  expect_length(list.files(dir, "[.]nc[.]bad$", recursive = TRUE), 1L)
+  expect_length(list.files(dir, "[.]nc$", recursive = TRUE), 0L)
+})
