@@ -75,9 +75,9 @@ There was no plan gate in this pane: the coordinator dispatched this park, and i
 
 - [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 240 <branch> --batch 26` (T from `soul_published_tree`). Build nothing of this batch on a non-zero exit or any line but `FREE`: write the line under `## Open decisions` and stop. (2026-12-17: `FREE #219`, rc 0.)
 - [x] Read the owner's answers in #240's body (the last `### Answered at the plan gate` subsection), record them under `## Decided at the gate`, move them out of `## Open decisions`, and ask what is still listed there before the phase that needs it.
-- [ ] Write `scripts/channel_temp_rule.R`: the population, the pools, the statistics, the thresholds the owner chose, the NA-GSDD clause, the "known before registration" list, and a verdict function `ct_verdict()`.
-- [ ] Write `tests/testthat/test-channel_temp_rule.R`. Cover each verdict, each boundary (a value exactly on a threshold counts), "too few to tell", the 8-GCM coast, and regulated stations kept out of the verdict.
-- [ ] Commit the rule alone. Its registering commit is written into the compare script's header in Phase 3.
+- [x] Write `scripts/channel_temp_rule.R`: the population, the pools, the statistics, the thresholds the owner chose, the NA-GSDD clause, the "known before registration" list, and a verdict function `ct_verdict()`.
+- [x] Write `tests/testthat/test-channel_temp_rule.R`. Cover each verdict, each boundary (a value exactly on a threshold counts), "too few to tell", the 8-GCM coast, and regulated stations kept out of the verdict.
+- [x] Commit the rule alone. Its registering commit is written into the compare script's header in Phase 3.
 
 ## Phase 2: The shared PCIC reader
 
