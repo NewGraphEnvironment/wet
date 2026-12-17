@@ -115,13 +115,13 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Step 7: no umbrella is filed; the two bodies' new `## Batch` headings at column 1, each new member row directly under its table's last row; edit #341 and #308 with `gh issue edit <N> --body-file` from the scanned drafts, then run the tick check on a copy, the lanes and the model read over `planning/backlog.md`; no closure, so no closure comment
 - [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait` (move 45 opens if PR #337 has merged), commit `planning/backlog.md`
 - [x] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #346` outside any code span (no closures to add)
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #346` outside any code span (no closures to add)
 
 ## Validation
 
 - [x] Tests pass (no code changes; the sweep's own checks: coverage, tick on a copy, lanes, model)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: step 5's coverage check (every frozen issue placed, #346 exempt); the tick check on a copy (every open move ticks cleanly, including the two grown ones); `lanes` prints no `CLASH` the report did not name (one exception, from review round 4: batch 52's conditional Touches gained `research/station_temperature_fill.md`, which adds `CLASH 23 44`, already ordered since move 23 waits on move 45 and move 45 on move 44; `findings.md` records it); the model read names a rubric word for every open move; step 6's scan is clean on the file and both umbrella drafts; `members_check.sh --list` on the edited #341 reading #339 under batch 52 and #345 under batch 56, and on #308 #344 under batch 57.
