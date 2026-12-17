@@ -186,8 +186,7 @@ since the report, by move 37's pull request) · **Produced by:** a read of every
 record included; #344: the `**Issues:**` list in the header of `research/discharge_publish.md` names no #274, while its "A dataset
 with no time column" paragraph cites it; #345: `wet_snap_lake()` in `R/wet_station_snap.R` computes `lake` on every picked
 candidate without reading `accepted`, which `wet_snap_pick()` has already set, so a refused snap carries a flag computed for
-another stream; wet's analyses read `lake` only on accepted snaps, and the snap-sweep diagnostic prints it for every
-station) · since the last pass, move 34 merged (PR #338), the last pass's own pull request (PR
+another stream; wet's analyses read `lake` only on accepted snaps) · since the last pass, move 34 merged (PR #338), the last pass's own pull request (PR
 #343) and, after the report, move 37 (PR #340); #325's pull request (PR #337) is open, and moves 24 and 38 are claimed · on #325's branch `R/wet_station_daily.R` is one of the files its inputs cache
 is keyed on, so once PR #337 merges any edit batch 52 makes to it stales #325's three reports and the cache move 45 reads:
 move 44 now waits on PR #337 too · the research check
@@ -325,7 +324,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 54 | #342 | the seasonal form at glacier and snowmelt streams: #331 | 1 | the rule registered before any score: the group, the margin, the holdout; predicted parameters or the logger pool | — | reuses the discharge work's forms and the baseline's frame and holdout, in new scripts only, so the recovery's hashed code is untouched |
 | 55 | #342 | floodplain share and groundwater as baseline traits: #332, #333 | 2 | the groundwater measure, picked once each candidate is read; the floodplain layer and its coverage; each rule registered before any score; a trait that passes enters the published catchment tree only through its own issue | — | both add an upstream-share trait by the catchment traits' recipe, in one side table keyed to the baseline's frame, scored on batch 54's holdout by the same new scripts |
 | 56 | #341 | the lake flag on a refused snap: #345 | 1 | the owner's: `lake` set to `NA` where `accepted` is `FALSE`, or the help saying it describes the snapped candidate, since a caller outside wet reads it | — | an edit under `R/` that moves no wet output, landing before batch 53's donor rerun so its cache is built once |
-| 57 | #308 | the discharge file's header: #344 | 1 | — | likely | a one-line edit to a research file on the catchment tree, whose Postgres load the line cites, in the move that writes up the catchment tree's reader |
+| 57 | #308 | the discharge file's header: #344 | 1 | — | likely | a one-line edit to the discharge research file's header, adding the issue that loaded the catchment tree into Postgres, in the move that writes up the catchment tree's reader |
 
 ### 1. Province inputs and run comparison
 
@@ -1178,7 +1177,7 @@ comment fix included) stales `data/checks/temp_flow_inputs_20260717.txt`, `data/
 text also goes where wet describes the provisional source (`CLAUDE.md`'s "Station flow after HYDAT",
 `research/station_flow_departure.md`).
 
-**Touches:** `R/wet_temp_daily.R`, `man/wet_temp_daily.Rd`, `R/wet_station_daily.R`, `man/wet_station_daily.Rd`, `tests/testthat/test-wet_station_daily.R`, `CLAUDE.md`, `research/station_flow_departure.md`, `scripts/temp_flow_inputs.R`, `scripts/temp_flow_lib.R`, `data/checks/temp_flow_inputs_20260717.txt`, `data/checks/temp_flow_recover.txt`, `data/checks/temp_flow_20260717.txt` (each of the last seven only where the gate's choices reach it), and a new `scripts/station_day_stamps.R` with its report under the checks folder, if the label check is kept as a script (named at the plan gate)
+**Touches:** `R/wet_temp_daily.R`, `man/wet_temp_daily.Rd`, `R/wet_station_daily.R`, `man/wet_station_daily.Rd`, `tests/testthat/test-wet_station_daily.R`, `CLAUDE.md`, `research/station_flow_departure.md`, `scripts/temp_flow_inputs.R`, `scripts/temp_flow_lib.R`, `data/checks/temp_flow_inputs_20260717.txt`, `data/checks/temp_flow_recover.txt`, `data/checks/temp_flow_20260717.txt`, `research/station_temperature_fill.md` (each of the last eight only where the gate's choices reach it; the research file quotes the three reports' numbers on #325's branch), and a new `scripts/station_day_stamps.R` with its report under the checks folder, if the label check is kept as a script (named at the plan gate)
 
 Gate: #339's choice is the owner's (drop, flag or document an all-zero provisional record), since each changes or
 explains what `wet_station_daily()` returns; whether #325's input chain reruns on the archive as it then stands or its
@@ -1255,8 +1254,7 @@ watershed group the frame holds; each trait's rule registered before any score; 
 #345: `wet_station_snap()` returns `lake` for a station whose snap it refused (`accepted = FALSE`), computed against the
 refused candidate's upstream area, not the gauge's, so it can be `TRUE` or `FALSE` for a stream the gauge is not on
 (08KD001 `TRUE`, 08EC014 `FALSE` in knowledge's low-flow run, which now sets it to `NA` where a snap is refused). wet's
-analyses read `lake` only on accepted snaps (the snap-sweep diagnostic prints it for every station, and its tracked report
-lists only an accepted one), so no wet output moves. The edit is under `R/`, so it lands before batch 53
+analyses read `lake` only on accepted snaps, so no wet output moves. The edit is under `R/`, so it lands before batch 53
 reruns the donor test, whose cache is keyed on every file there, as batch 52's do.
 
 **Touches:** `R/wet_station_snap.R`, `man/wet_station_snap.Rd`, `tests/testthat/test-wet_station_snap.R`
