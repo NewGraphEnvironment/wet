@@ -439,3 +439,34 @@ test_that("a code file that moves while it is loaded stops the run, whichever li
   }
   expect_identical(l$tbl_code_same(ok), ok)
 })
+
+test_that("tbl_code_files is what the logger script sources, takes and reaches, less the gauges' own list", {
+  testthat::skip_if_not_installed("codetools")
+  l <- local_tbl_lib()
+  root <- testthat::test_path("..", "..")
+  own <- c("scripts/temp_baseline_loggers.R", "scripts/temp_baseline_loggers_lib.R",
+           "scripts/temp_baseline_loggers_rule.R")
+  ex <- stats::setNames(lapply(file.path(root, own), parse, keep.source = FALSE), own)
+  listed <- function(d) sort(grep(d, l$tbl_code_files, value = TRUE), method = "radix")
+  # the scripts: the script itself, and every path it or its lib sources or takes from
+  scripts <- function(ex) {
+    sort(setdiff(unique(c(own[1], unlist(lapply(ex, walk_scripts)))), l$tb_code_files), method = "radix")
+  }
+  expect_identical(scripts(ex), listed("^scripts/"))
+  planted <- ex
+  planted[[1]] <- c(planted[[1]], parse(text = 'tb_take("scripts/wb_cv_lib.R", "share_related", tk)'))
+  expect_identical(setdiff(scripts(planted), listed("^scripts/")), "scripts/wb_cv_lib.R")
+  # the package: the files of every wet object the three name, or that what they take names, reach
+  file_of <- walk_wet_files(root)
+  tk <- unlist(lapply(as.list(l$tk), function(o) if (is.function(o)) all.names(body(o))))
+  r_files <- function(ex) {
+    entry <- intersect(unique(c(unlist(lapply(ex, all.names)), tk)), names(file_of))
+    # wet_md5_text() builds the md5 itself, so a change to it moves every md5: it needs no entry
+    at <- file_of[setdiff(walk_wet(entry, file_of), "wet_md5_text")]
+    sort(setdiff(unique(paste0("R/", at)), l$tb_code_files), method = "radix")
+  }
+  expect_identical(r_files(ex), listed("^R/"))
+  planted <- ex
+  planted[[2]] <- c(planted[[2]], parse(text = "f <- function() wet:::wet_zone_soft()"))
+  expect_identical(setdiff(r_files(planted), listed("^R/")), "R/wet_zone_soft.R")
+})
