@@ -72,11 +72,12 @@ in a shared day's mean (degC).
   hour forward); 0 earlier days the later record does not keep.
 
 ## Placement
-From nhg_15053907_placement.csv (main-flow tree of 4,510,368 rows when placed): 28 of 32 sites placed; by leg: checked 2, name 24, nearest 2.
-On the tree: on tree 28.
+From nhg_15053907_placement.csv (main-flow tree of 4,510,368 rows when placed): 27 of 32 sites placed; by leg: checked 1, name 24, nearest 2.
+On the tree: on tree 27.
   unplaced: NHG_01FW003 (no candidate on the named stream and none within 100 m)
   unplaced: NHG_01FW009 (no candidate on the named stream and none within 100 m)
   unplaced: NHG_01FW010 (no candidate on the named stream and none within 100 m)
+  unplaced: NHG_01FW014 (the nearest candidate is not its stream, and its point does not settle which is)
   unplaced: NHG_02FW002 (no candidate on the named stream and none within 100 m)
   site         leg       dist_m  stream                          blue_line   measure_m  wsg tree          
   NHG_01FW001  name        11.7  Kuzkwa River                    356362700     28791.6 LTRE on tree       
@@ -92,7 +93,7 @@ On the tree: on tree 28.
   NHG_01FW011  name        56.0  Tachie River                    356363076      9046.3 LTRE on tree       
   NHG_01FW012  name        12.2  Nadina River                    356363472     42229.8 FRAN on tree       
   NHG_01FW013  name        50.1  Nechako River                   356362759    116936.1 NECR on tree       
-  NHG_01FW014  checked    329.4  (unnamed)                       356362246       813.7 FRAN on tree       
+  NHG_01FW014  -              -  (unnamed)                               -           -    - -             
   NHG_01FW015  name        56.8  Stuart River                    356364095     46873.5 STUR on tree       
   NHG_01FW016  name         7.3  Necoslie River                  356358624      5834.0 STUR on tree       
   NHG_01FW017  name        32.1  Nechako River                   356362759     98137.1 NECR on tree       

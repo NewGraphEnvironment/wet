@@ -34,12 +34,12 @@ Answered by the owner at the plan gate, 2026-12-17 (#295's body):
 
 Answered by the owner during the build, 2026-12-17:
 
-- **2. Two Nechako sites on the wrong stream** (found by review round 3): option a, correct both rows before the rule is registered. NHG_01FW006 moves from a 0.25 km² trickle to the 128 km² stream 24 m from its coordinates, NHG_01FW014 from 0.06 km² to 51 km²; leg "checked" in `scripts/temp_loggers.R`, the Nechako series report rerun, both watersheds added to the cut of upstream means. After it 37 of the 45 placed sites are on stream order 5 to 8, 8 on order 3 or 4 and none on order 1 or 2.
+- **2. Two Nechako sites on the wrong stream** (found by review round 3): option a, correct both rows before the rule is registered. NHG_01FW006 moves from a 0.25 km² trickle to the 128 km² stream 24 m from its coordinates, leg "checked" in `scripts/temp_loggers.R`, the Nechako series report rerun, its watershed added to the cut of upstream means. **NHG_01FW014 is left unplaced instead** (review round 4): the question told the owner it had the same error, which was wrong. Its nearest sizeable stream is an unnamed tributary of the lake (51 km², 329 m); the Nadina River above the lake, named on the atlas, is 799 m away; the point settles neither, and the site is too short to be scored under any placement. After both, 44 sites are placed: 36 on stream order 5 to 8, 8 on order 3 or 4 and none on order 1 or 2; every one was listed against its stream before the rule was registered.
 
 Corrected at the build:
 
 - **The registering commit's sha goes into the script only.** The script holds the rule file to that commit's blob, so the rule file cannot also carry the sha, as Phase 1 first said; `scripts/departure_donors.R` and `scripts/station_hydat_join.R` hold theirs the same way.
-- **Only two watersheds were cut:** the 280-watershed cut move 37 made covered the logger sites as first placed; the two corrected sites' were added from the same full province run (282; the 280 rows unchanged).
+- **Only two watersheds were cut:** the 280-watershed cut move 37 made covered the logger sites as first placed; two more, at the streams near the two corrected sites, were added from the same full province run (282; one of them unused; the 280 rows unchanged).
 - **The rule fixes its own inputs** (the series versions, the gauge frame, the window, the air and the versions of cd and gsdd), which the script holds (review rounds 1 and 2).
 
 ## Phase 1: The logger pool's rule, registered before any logger score
