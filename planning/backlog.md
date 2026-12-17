@@ -188,7 +188,7 @@ with no time column" paragraph cites it; #345: `wet_snap_lake()` in `R/wet_stati
 candidate without reading `accepted`, which `wet_snap_pick()` has already set, so a refused snap carries a flag computed for
 another stream; wet's analyses read `lake` only on accepted snaps, and the snap-sweep diagnostic prints it for every
 station) · since the last pass, move 34 merged (PR #338), the last pass's own pull request (PR
-#343) and, after the report, move 37 (PR #340); #325's pull request (PR #337) is open, and move 24 is claimed · on #325's branch `R/wet_station_daily.R` is one of the files its inputs cache
+#343) and, after the report, move 37 (PR #340); #325's pull request (PR #337) is open, and moves 24 and 38 are claimed · on #325's branch `R/wet_station_daily.R` is one of the files its inputs cache
 is keyed on, so once PR #337 merges any edit batch 52 makes to it stales #325's three reports and the cache move 45 reads:
 move 44 now waits on PR #337 too · the research check
 (the same seven files flagged as the last pass found, each settled by an earlier pass; `runoff_prior_art.md`, by age, is
