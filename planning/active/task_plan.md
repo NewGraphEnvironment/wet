@@ -102,11 +102,11 @@ There was no plan gate in this pane: the coordinator dispatched this park, and i
 ## Phase 4: The findings written
 
 - [ ] Revise the water temperature section of `research/pcic_channel_scale.md`: the scores by pool and breakdown, the rule's outcome as the rule wrote it, and the header line. Cite PCIC as `research/pcic_hydrology.md`'s "Terms" records.
-- [ ] Record the access decision where it is still said to be pending:
+- [x] Record the access decision where it is still said to be pending:
   - `CLAUDE.md`'s two PCIC bullets in "Data Sources";
   - `research/pcic_hydrology.md`'s "Access and robots.txt" (the lock included);
   - `research/README.md`'s rows.
-- [ ] `CLAUDE.md`'s Scripts list: add the compare script's bullet, and correct the scenario-basis bullet ("copies the pilot's helpers") to name the shared lib.
+- [x] `CLAUDE.md`'s Scripts list: add the compare script's bullet, and correct the scenario-basis bullet ("copies the pilot's helpers") to name the shared lib.
 
 ## Validation
 
