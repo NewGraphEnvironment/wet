@@ -179,6 +179,24 @@ its stamps · #339 (`wet_station_daily()` reads an all-zero provisional discharg
 report and is left for the next pass; it edits `R/wet_station_daily.R`, which batch 52 (move 44) also edits ahead of
 batch 53's donor rerun · #329
 
+**Verified:** 2026-12-16 against 56 open issues, re-listed at the go on 2026-12-17 against 53 (#276, #294 and #312 closed
+since the report, by move 37's pull request) · **Produced by:** a read of every open issue the file did not place
+(#339, #344 and #345, filed since the last pass's report) and their comments · each premise read against the tree at
+33f396ea (#339: `wet_provisional_daily()` in `R/wet_station_daily.R` returns every provisional day as read, an all-zero
+record included; #344: the `**Issues:**` list in the header of `research/discharge_publish.md` names no #274, while its "A dataset
+with no time column" paragraph cites it; #345: `wet_snap_lake()` in `R/wet_station_snap.R` computes `lake` on every picked
+candidate without reading `accepted`, which `wet_snap_pick()` has already set, so a refused snap carries a flag computed for
+another stream; wet's analyses read `lake` only on accepted snaps, and the snap-sweep diagnostic prints it for every
+station) · since the last pass, move 34 merged (PR #338), the last pass's own pull request (PR
+#343) and, after the report, move 37 (PR #340); #325's pull request (PR #337) is open, and move 24 is claimed · on #325's branch `R/wet_station_daily.R` is one of the files its inputs cache
+is keyed on, so once PR #337 merges any edit batch 52 makes to it stales #325's three reports and the cache move 45 reads:
+move 44 now waits on PR #337 too · the research check
+(the same seven files flagged as the last pass found, each settled by an earlier pass; `runoff_prior_art.md`, by age, is
+#265's in batch 46) · open issues and pull requests across the organisation on the provisional discharge archive and the
+station snap: the water temperature archive's repository has no open work on its discharge parameter; knowledge's low-flow
+work in life-stage windows reads `wet_station_snap()`'s `lake` (setting it to `NA` where a snap is refused) and
+`wet_station_daily()`, so batch 56's choice and #339's reach it, and either leaves its workaround harmless · #346
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -238,9 +256,9 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
 | - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38, 39 | opus |
 | - [ ] 41 | #307 | 47: the rest of the archived planning text (1 issue) | open | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
-| - [ ] 42 | #308 | 48: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed (2 issues) | open | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
+| - [ ] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | open | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
-| - [ ] 44 | #341 | 51, 52, 53: station sources on the blended build, the UTC-7 day stamps, the joined gauges in the departure scripts (5 issues) | open | B | 34, 37, 38, 40, 41, 42 | opus |
+| - [ ] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the lake flag on a refused snap (7 issues) | **waiting** on PR #337 | B | 34, 37, 38, 40, 41, 42 | opus |
 | - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | **waiting** on PR #337 | G | 34, 37, 38, 40, 41, 42, 44 | fable then opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
@@ -301,10 +319,12 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 49 | #313 | the station water temperature file re-read: #309 | 1 | — | likely | one research file re-read against the reader and the archive as they stand; no open move edits it |
 | 50 | #294 | the station water temperature pointers: #312 | 1 | — | likely | two water temperature pointer lines in the files batch 44 edits for the same subject, `CLAUDE.md` and `research/README.md`; they read the file move 43 re-reads, so the move waits on it |
 | 51 | #341 | station sources on the blended build: #335, #321 | 2 | a provincial year found not to measure the gauge's flow goes to the owner (keep, flag or drop its days); the join's registered rule changes only by a dated amendment | — | one session over the regulation snapshot, the provincial days and HYDAT; the regulation rerun changes the status md5 the join table records, so the join reruns once, after #321 says what its two years are |
-| 52 | #341 | the UTC-7 stations' day stamps in the readers: #317, #319 | 2 | — | likely | both came from move 43's re-read and need one read of the archive's stamps by station; their edits under `R/` land before batch 53's donor rerun, whose cache is keyed on every file there |
-| 53 | #341 | the joined gauges in the departure scripts: #316 | 1 | the owner's: provincial days admitted by a dated amendment to the site script's registered rule ("HYDAT approved days only") and to the donor rule, each day counted once | — | reads the join batch 51 checks, and rebuilds the donor test's cache once, after batch 52 |
+| 52 | #341 | the UTC-7 stations' day stamps and all-zero records in the readers: #317, #319, #339 | 3 | the owner's: an all-zero provisional record dropped, flagged in `status` or documented, since each changes or explains what `wet_station_daily()` returns; and whether #325's input chain reruns on the archive as it then stands or keeps its reports as its record | — | #319 and #339 need one read of the archive's provisional records by station, and #317 is a help fix from the same re-read; they follow PR #337's merge, whose input cache is keyed on `R/wet_station_daily.R`; their edits under `R/` land before batch 53's donor rerun, whose cache is keyed on every file there |
+| 53 | #341 | the joined gauges in the departure scripts: #316 | 1 | the owner's: provincial days admitted by a dated amendment to the site script's registered rule ("HYDAT approved days only") and to the donor rule, each day counted once | — | reads the join batch 51 checks, and rebuilds the donor test's cache once, after batches 52 and 56 |
 | 54 | #342 | the seasonal form at glacier and snowmelt streams: #331 | 1 | the rule registered before any score: the group, the margin, the holdout; predicted parameters or the logger pool | — | reuses the discharge work's forms and the baseline's frame and holdout, in new scripts only, so the recovery's hashed code is untouched |
 | 55 | #342 | floodplain share and groundwater as baseline traits: #332, #333 | 2 | the groundwater measure, picked once each candidate is read; the floodplain layer and its coverage; each rule registered before any score; a trait that passes enters the published catchment tree only through its own issue | — | both add an upstream-share trait by the catchment traits' recipe, in one side table keyed to the baseline's frame, scored on batch 54's holdout by the same new scripts |
+| 56 | #341 | the lake flag on a refused snap: #345 | 1 | the owner's: `lake` set to `NA` where `accepted` is `FALSE`, or the help saying it describes the snapped candidate, since a caller outside wet reads it | — | an edit under `R/` that moves no wet output, landing before batch 53's donor rerun so its cache is built once |
+| 57 | #308 | the discharge file's header: #344 | 1 | — | likely | a one-line edit to a research file on the catchment tree, whose Postgres load the line cites, in the move that writes up the catchment tree's reader |
 
 ### 1. Province inputs and run comparison
 
@@ -1133,7 +1153,7 @@ this reason and for #316's, which the plan attributes apart. #335 was filed by m
 Gate: a provincial year found not to measure the gauge's flow goes to the owner (keep, flag or drop its days), never decided
 by the plan; the join's registered rule changes only by a dated amendment.
 
-### 52. The UTC-7 stations' day stamps in the readers
+### 52. The UTC-7 stations' day stamps and all-zero records in the readers
 
 - [ ] Carried by move 44, #341
 
@@ -1144,12 +1164,25 @@ UTC, local midnight: at the 16 UTC-7 stations with flow in the Peace and the Lia
 measures whether those days' date labels match the day each mean covers. Both came from move 43's re-read and need one
 read of the archive's stamps by station. Their edits under `R/` land before batch 53 reruns the donor test, whose cache is
 keyed on every file there, so that cache is built once. `R/wet_bcenv_daily.R`'s header gives UTC-7 for the provincial files
-as the Peace and Liard drainages, and the plan reads it against the same table.
+as the Peace and Liard drainages, and the plan reads it against the same table. #339 joins them: `wet_station_daily()`
+returns 08MG022's provisional discharge (Harrison River below Morris Creek, no HYDAT discharge) as 0 on every one of its
+1,400 days, most likely a level-only gauge. The same read of the archive's provisional discharge by station counts the
+stations whose every day is 0, and the reader drops them, flags them in `status` or documents the case. #325's inputs
+script drops such a record itself; the plan says whether that filter stays once #325's pull request (PR #337) has merged.
+#339 was filed by #325's work, which no move carries. On #325's branch `R/wet_station_daily.R` is one of the files
+`scripts/temp_flow_lib.R` keys its inputs cache on, so once PR #337 merges, any edit this batch makes to the reader (the
+comment fix included) stales `data/checks/temp_flow_inputs_20260717.txt`, `data/checks/temp_flow_recover.txt`,
+`data/checks/temp_flow_20260717.txt` and the cache move 45 reads: this batch follows that merge (move 44 waits on PR
+#337), and its plan reruns #325's chain or leaves those reports as #325's record. If #339 is documented or flagged, the
+text also goes where wet describes the provisional source (`CLAUDE.md`'s "Station flow after HYDAT",
+`research/station_flow_departure.md`).
 
-**Touches:** `R/wet_temp_daily.R`, `man/wet_temp_daily.Rd`, `R/wet_station_daily.R`, and a new `scripts/station_day_stamps.R` with its report under the checks folder, if the label check is kept as a script (named at the plan gate)
+**Touches:** `R/wet_temp_daily.R`, `man/wet_temp_daily.Rd`, `R/wet_station_daily.R`, `man/wet_station_daily.Rd`, `tests/testthat/test-wet_station_daily.R`, `CLAUDE.md`, `research/station_flow_departure.md`, `scripts/temp_flow_inputs.R`, `scripts/temp_flow_lib.R`, `data/checks/temp_flow_inputs_20260717.txt`, `data/checks/temp_flow_recover.txt`, `data/checks/temp_flow_20260717.txt` (each of the last eight only where the gate's choices reach it), and a new `scripts/station_day_stamps.R` with its report under the checks folder, if the label check is kept as a script (named at the plan gate)
 
-Gate: none for the owner, unless the label check finds days labelled a day off: the fix, which changes what
-`wet_station_daily()` returns at those stations, then goes to the owner.
+Gate: #339's choice is the owner's (drop, flag or document an all-zero provisional record), since each changes or
+explains what `wet_station_daily()` returns; whether #325's input chain reruns on the archive as it then stands or its
+reports stay as #325's record; and, if the label check finds days labelled a day off, the fix, which
+changes what it returns at those stations, goes to the owner too.
 
 ### 53. The joined gauges in the departure scripts
 
@@ -1167,7 +1200,7 @@ numbers move, the chinook sites bundle and the comparison article follow. The bu
 another version of the site script, so an edit to it reruns all seven site runs and their snow runs, and the plan says
 whether the reports' rule line changes at every site or only where a box holds a joined gauge. `scripts/departure_pcic.R`
 scores 1951–2012, before any provincial day, so it stays #122's record. Split from move 26, so it joins a move other than that one. It follows batch 51, which
-says what Five Mile Creek's two provincial years are, and batch 52, whose `R/` edits rekey the donor test's cache. Move 34
+says what Five Mile Creek's two provincial years are, and batches 52 and 56, whose `R/` edits rekey the donor test's cache. Move 34
 rebuilds the chinook sites bundle and edits the comparison article and `research/chinook_sites.md`, so this move waits on it.
 
 **Touches:** `scripts/departure_site.R`, `scripts/departure_donors.R`, `scripts/departure_donors_rule.R`, `tests/testthat/test-departure_donors_rule.R`, `data/checks/departure_site_naver_bulk_20260717.txt`, `data/checks/departure_site_naver_cotr_20260717.txt`, `data/checks/departure_site_snow_naver_bulk_20260717.txt`, `data/checks/departure_site_snow_naver_cotr_20260717.txt`, `data/checks/departure_donors_20260717_20261028.txt`, `inst/vignette-data/chinook_sites_values.rds`, `vignettes/articles/flow-change-sparse-gauges.Rmd`, `research/chinook_sites.md`, `research/station_sources.md`, `CLAUDE.md`
@@ -1214,6 +1247,35 @@ Gate: the groundwater measure, picked once each candidate is read; which floodpl
 watershed group the frame holds; each trait's rule registered before any score; a trait that passes enters
 `wet_segment_traits()` and the published catchment tree only through its own issue (stored data, the owner's).
 
+### 56. The lake flag on a refused snap
+
+- [ ] Carried by move 44, #341
+
+#345: `wet_station_snap()` returns `lake` for a station whose snap it refused (`accepted = FALSE`), computed against the
+refused candidate's upstream area, not the gauge's, so it can be `TRUE` or `FALSE` for a stream the gauge is not on
+(08KD001 `TRUE`, 08EC014 `FALSE` in knowledge's low-flow run, which now sets it to `NA` where a snap is refused). wet's
+analyses read `lake` only on accepted snaps (the snap-sweep diagnostic prints it for every station, and its tracked report
+lists only an accepted one), so no wet output moves. The edit is under `R/`, so it lands before batch 53
+reruns the donor test, whose cache is keyed on every file there, as batch 52's do.
+
+**Touches:** `R/wet_station_snap.R`, `man/wet_station_snap.Rd`, `tests/testthat/test-wet_station_snap.R`
+
+Gate (the owner's): `lake = NA` where `accepted` is `FALSE`, or `?wet_station_snap` saying `lake` describes the snapped
+candidate and means something only where `accepted`; a caller outside wet reads it.
+
+### 57. The discharge file's header
+
+- [ ] Carried by move 42, #308
+
+#344: the `**Issues:**` list in the header of `research/discharge_publish.md` names no #274, though its "A dataset with no
+time column" paragraph (the catchment traits loaded into Postgres) cites it. The plan adds it in order, between #266 and
+#279, and touches nothing else. Found in the review of move 34's merge, so it joins a move other than that one: move
+42, which writes up the catchment tree's reader.
+
+**Touches:** `research/discharge_publish.md`
+
+Gate: none for the owner.
+
 ## Singles
 
 - #14: transboundary flow; no shared cost with any batch.
@@ -1251,6 +1313,9 @@ watershed group the frame holds; each trait's rule registered before any score; 
 
 ## Closed and transferred
 
+- #294: closed since the report, by move 37's pull request (PR #340), which carried batches 44 and 50.
+- #276: closed since the report, by PR #340 (batch 44): the whole-station baseline and the Skeena comparison rerun on the screened fill.
+- #312: closed since the report, by PR #340 (batch 50): `CLAUDE.md`'s station count and the research index row follow the findings file.
 - #263: closed by this pass's pull request: done, its last ask the upload of the blended build, live since 2026-12-15 (a1f0a66c).
 - #44: closed by this pass's pull request: done with #263's upload; the map without steps at zone lines is live.
 - #283: closed by this pass's pull request: done, the air tree rebuilt with the pinned point live since 2026-12-15 (cb9767d6).

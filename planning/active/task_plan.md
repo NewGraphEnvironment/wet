@@ -110,10 +110,10 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass (on the owner's yes)
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
-- [ ] `/backlog-sweep` step 5 (re-list against the frozen set, apply each `GO-CLOSED` / `GO-NEW` / `GO-MERGED` as a fact), then write the pass into `planning/backlog.md` exactly as the draft this plan reports (the script in `findings.md` under "The draft's changes" reproduces it from the file at 33f396ea), with `SWEEP_ISSUE=346` in the coverage check; then step 6: draft the two edited umbrella bodies to `$GD/umbrella_341.md` and `$GD/umbrella_308.md` from the live bodies plus the edits above (after the go stamp), `UMBRELLAS=2`, and scan the file and both drafts
-- [ ] Step 7: no umbrella is filed; the two bodies' new `## Batch` headings at column 1, each new member row directly under its table's last row; edit #341 and #308 with `gh issue edit <N> --body-file` from the scanned drafts, then run the tick check on a copy, the lanes and the model read over `planning/backlog.md`; no closure, so no closure comment
-- [ ] Step 8 on this branch, never the default branch: `prwaits`/`unwait` (move 45 opens if PR #337 has merged), commit `planning/backlog.md`
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
+- [x] `/backlog-sweep` step 5 (re-list against the frozen set, apply each `GO-CLOSED` / `GO-NEW` / `GO-MERGED` as a fact), then write the pass into `planning/backlog.md` exactly as the draft this plan reports (the script in `findings.md` under "The draft's changes" reproduces it from the file at 33f396ea), with `SWEEP_ISSUE=346` in the coverage check; then step 6: draft the two edited umbrella bodies to `$GD/umbrella_341.md` and `$GD/umbrella_308.md` from the live bodies plus the edits above (after the go stamp), `UMBRELLAS=2`, and scan the file and both drafts
+- [x] Step 7: no umbrella is filed; the two bodies' new `## Batch` headings at column 1, each new member row directly under its table's last row; edit #341 and #308 with `gh issue edit <N> --body-file` from the scanned drafts, then run the tick check on a copy, the lanes and the model read over `planning/backlog.md`; no closure, so no closure comment
+- [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait` (move 45 opens if PR #337 has merged), commit `planning/backlog.md`
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #346` outside any code span (no closures to add)
 

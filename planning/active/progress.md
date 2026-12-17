@@ -65,3 +65,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-17
+- Resumed; merged origin/main (move 37's merge, v0.13.2); only `planning/backlog.md` (move 37's tick) and `CLAUDE.md` (station count, baseline caches) moved among the plan's files, neither changing the draft
+- Owner's go: the resume instruction. Step 5 re-list: #276, #294, #312 closed since the report (PR #340); written as closed
+- Pass written to `planning/backlog.md`; #341 and #308 bodies edited; checks clean (coverage, scan, members, tick, lanes, model)
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
