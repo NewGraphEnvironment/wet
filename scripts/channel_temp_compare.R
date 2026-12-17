@@ -8,9 +8,11 @@
 #
 # PCIC's robots.txt disallows /hydromosaic; the owner chose to read it politely (#240, decision
 # 1a): no request unless WET_CHANNEL_FETCH=1, then one at a time through
-# scripts/channel_scale_lib.R (a wait on every 429 and 503, user agent `wet`, the lock), each
+# scripts/channel_scale_lib.R (at least 10 s apart, a wait on every 429 and 503, a user agent naming wet
+# and its repository, the lock), each
 # logged to <data root>/logs/240/channel_temp_fetch.tsv. WET_CHANNEL_DRY=1 asks nothing: it
-# prints the listings and bulk requests a fetching run would make, and stops. With neither, the
+# prints a lower bound on the listings and bulk requests a fetching run would make (a batch
+# halved on a 422 asks again), and stops. With neither, the
 # run reads only the cache and stops on anything it lacks.
 #
 # Inputs: the holdout frame and scores the tracked data/checks/temp_baseline.txt names (under
@@ -21,6 +23,12 @@
 # (<data root>/channel_scale/bulk/). Connection from WET_PG*.
 # Report: data/checks/channel_temp_compare.txt, byte-identical on a rerun from the cache.
 # Findings: research/pcic_channel_scale.md.
+#
+# A misquote in the rule's "known before registration" list, found in code review after the
+# fetch: it gives the baseline's daily RMSE as 1.94 degC for regression in both pools, where
+# data/checks/temp_baseline.txt prints 1.94 blocked and 1.96 leak-free. No threshold or statistic
+# reads it; the rule file is left as registered, since an amendment would move its registration
+# after the first request.
 
 f_rule <- "scripts/channel_temp_rule.R"
 rule_commit <- "80e617389d296b62fdb6e7cbe684bc1029e862e6"
@@ -340,7 +348,7 @@ n_list <- vapply(models, function(m) sum(vapply(runs, function(l) m %in% l$model
 dom_of <- function(o) unname(outlet_domain[as.character(o)])
 
 breakdown <- function(cls, sub) {
-  out <- do.call(rbind, lapply(sort(unique(cls)), function(g) {
+  out <- do.call(rbind, lapply(sort(unique(cls), method = "radix"), function(g) {
     i <- cls == g
     data.frame(class = g, stations = sum(i), inside = f3(mean(sub$inside[i])), median_bias = f1(stats::median(sub$bias[i])))
   }))
@@ -415,8 +423,11 @@ out <- c(
   sprintf("with an outlet placed on their own segment: %d (natural %d, regulated %d, unflagged %d), at %d outlets; PCIC lake outlets %d",
           nrow(st_o), sum(st_o$class == "natural"), sum(st_o$class == "regulated"), sum(st_o$class == "unflagged"),
           length(outlets), sum(st_o$pcic_lake %in% TRUE)),
-  sprintf("outlets by PCIC's served domain: %s",
-          paste(sprintf("%s %d", names(table(dom_of(outlets))), as.vector(table(dom_of(outlets)))), collapse = ", ")),
+  sprintf("outlets by PCIC's served domain: %s", local({
+    d <- dom_of(outlets)
+    u <- sort(unique(d), method = "radix")
+    paste(sprintf("%s %d", u, vapply(u, function(k) sum(d == k), 1L)), collapse = ", ")
+  })),
   sprintf("without one: %d; each with its reason and the nearest placed outlet downstream (FWA area at its point over the station's area, deciding nothing):",
           nrow(no_out)),
   sprintf("  %-8s %-9s %-46s down %9s  ratio %s", no_out$station_number, no_out$class, no_out$reason,
@@ -459,7 +470,7 @@ out <- c(
   "",
   "## Breakdowns of pool 2's natural stations, deciding nothing",
   "WSC sub-drainage:", breakdown(substr(nat2$station_number, 1, 3), nat2),
-  "lake outlet (the baseline's: a lake of 100 ha or more within 3 km upstream):",
+  "lake outlet (the baseline's: a lake of 100 ha or more within 3 km upstream, draining most of the basin):",
   breakdown(ifelse(nat2$lake %in% TRUE, "lake outlet", "not a lake outlet"), nat2),
   "lake and reservoir cover of the upstream area:", breakdown(cut3(nat2$lake_cover), nat2),
   "glacier cover of the upstream area:", breakdown(ifelse(nat2$glacier > 0, "some", "none"), nat2),

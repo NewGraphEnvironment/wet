@@ -334,8 +334,8 @@ bulk_plan <- function(ids, model, scenario, variable, dir, served, batch_max = 5
 # One run's series at `ids`, in the batches bulk_batches() gives; a batch hydromosaic answers
 # with a 422 is halved (a split marker kept), an outlet with no series alone is returned
 # missing (a missing marker kept). Each NetCDF is kept; a kept one is reused. A request that
-# fails in transfer (no answer, or a status other than 200 and 422) is retried three times, 30 s
-# apart and longer; a 429 or 503 is waited on (polite_request()); a 200 whose file does not read
+# fails in transfer (no answer, or a status other than 200 and 422) is tried three times in all,
+# 30 s then 60 s apart; a 429 or 503 is waited on (polite_request()); a 200 whose file does not read
 # is kept as <batch>.nc.bad and stops the script, not asked again. With `fetch = FALSE` a batch
 # not in the cache stops the script.
 bulk <- function(ids, model, scenario, variable, dir, f_log, fetch, served = stats::setNames(character(), character()),
