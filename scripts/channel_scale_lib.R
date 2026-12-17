@@ -6,9 +6,10 @@
 # its script's commit.
 #
 # PCIC's robots.txt disallows /hydromosaic for every agent; the owner chose to read it politely
-# (#240, decision 1a, 2026-12-17): one request at a time, a wait on every 429 and 503 (its
-# Retry-After when sent), the user agent `wet`, every request logged, and only when the caller
-# turns fetching on. With fetching off, a listing or batch not in the cache stops the script.
+# (#240, decision 1a, 2026-12-17): one request at a time, at least pcic_pause seconds apart
+# (the owner, 2026-12-17), a wait on every 429 and 503 (its Retry-After when sent), a user agent
+# naming wet and its repository, every request logged, and only when the caller turns fetching
+# on. With fetching off, a listing or batch not in the cache stops the script.
 #
 # The lock. Before its first request a process takes `pcic.lock/` (a directory, created
 # atomically) under <data root>/channel_scale/, its `owner` file naming pid, host and start
@@ -18,7 +19,8 @@
 # gridded reads (/data/) do not take it.
 
 pcic_host <- "https://services.pacificclimate.org"
-pcic_user_agent <- "wet"
+pcic_user_agent <- "wet (+https://github.com/NewGraphEnvironment/wet)"
+pcic_pause <- 10   # seconds from one request's end to the next one's start
 
 md5_text <- function(x) {
   f <- tempfile()
@@ -147,12 +149,18 @@ fetch_guard <- function(log, reg_utc) {
   min(t)
 }
 
-# One request, logged, holding the lock, waiting on a 429 or 503 (its Retry-After, else 60 s
-# doubling) and stopping after five such refusals in a row. Returns h_curl()'s answer.
+# One request, logged, holding the lock, at least pcic_pause seconds after this process's
+# previous one ended, waiting on a 429 or 503 (its Retry-After, else 60 s doubling) and stopping
+# after five such refusals in a row. Returns h_curl()'s answer.
 polite_request <- function(url, file, f_log, what, n, logged_as, body = NULL, timeout = 1800, wait = Sys.sleep) {
   pcic_lock_hold()
   for (k in 1:5) {
+    if (!is.null(pcic_lock_state$last)) {
+      gap <- pcic_pause - as.numeric(difftime(Sys.time(), pcic_lock_state$last, units = "secs"))
+      if (gap > 0) wait(gap)
+    }
     r <- h_curl(url, file, body = body, timeout = timeout)
+    pcic_lock_state$last <- Sys.time()
     fetch_log(f_log, "services", what, n, r$code, r$bytes, r$secs, logged_as)
     if (!r$code %in% c(429L, 503L)) return(r)
     if (k == 5L) stop(what, " refused five times in a row (", r$code, ")", call. = FALSE)

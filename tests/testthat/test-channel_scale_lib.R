@@ -9,6 +9,7 @@ cs_env <- function() {
   e <- new.env()
   sys.source(file.path(scripts, "channel_scale_lib.R"), envir = e)
   e$calls <- list()
+  e$pcic_pause <- 0   # the pacing test sets its own
   e$h_curl <- function(url, file, body = NULL, timeout = 1800) {
     stop("a request was made with no stub answer: ", url)
   }
@@ -229,4 +230,21 @@ test_that("check_days holds a series to its listing's days", {
   expect_silent(e$check_days(x, li, "PNWNAmet", "historical", "water_temp"))
   bad <- function(id) transform(li(id), num_times = 4L)
   expect_error(e$check_days(x, bad, "PNWNAmet", "historical", "water_temp"), "not its listing's")
+})
+
+test_that("requests are paced at least pcic_pause seconds apart, the first not delayed", {
+  e <- cs_env()
+  local_lock()
+  e$pcic_pause <- 10
+  stub(e, function(url, body, k) list(code = 200L, write = listing_json))
+  waited <- numeric()
+  dir <- withr::local_tempdir()
+  w <- function(s) waited <<- c(waited, s)
+  e$listing(1000001L, dir, file.path(dir, "log.tsv"), fetch = TRUE, wait = w)
+  expect_length(waited, 0L)
+  e$listing(1000002L, dir, file.path(dir, "log.tsv"), fetch = TRUE, wait = w)
+  expect_length(waited, 1L)
+  expect_gt(waited, 5)
+  expect_lte(waited, 10)
+  expect_match(e$pcic_user_agent, "^wet \\(\\+https://github.com/NewGraphEnvironment/wet\\)$")
 })
