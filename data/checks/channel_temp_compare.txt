@@ -3,7 +3,7 @@
 ## Provenance
 rule: scripts/channel_temp_rule.R registered at 80e61738 (2026-12-17 07:20:01 UTC)
 first fetch: 2026-12-17 13:29:34 UTC
-code commit: 9d62666d
+code commit: d43e4039
 baseline: data/checks/temp_baseline.txt; frame df0de9be8a; code a67cac2568a0f63d91abde5ea38ae929; baseline candidate regression
 inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
 gsdd 0.3.0.9007
@@ -115,8 +115,8 @@ per station-year (degC-days; daily RMSE in degC on the baseline's days):
  08NH118 2011 regulated 2578.5   2282.8  1818.5   1818.5  273           273 4.15          2.92
  08NK002 2011   natural 1896.8   2075.4  1630.2   1630.2  274           274 2.14          1.47
  08NM085 2012 regulated 3831.0   4852.2  3685.0   3685.0  274           274 4.38          1.35
-daily, natural: 7 station-years, 1917 days: RMSE 3.46 degC, bias 0.03 degC (the baseline's leak-free regression, its daily RMSE averaged over the same station-years 1.67)
-daily, all classes: 18 station-years, 4898 days: RMSE 3.43 degC, bias -0.01 degC (the baseline's leak-free regression, its daily RMSE averaged over the same station-years 2.07)
+daily, natural: 7 station-years, 1917 days: RMSE 3.46 degC, bias 0.03 degC (the baseline's leak-free regression over its 1917 days of the same station-years: RMSE 1.83 degC); both pooled over days
+daily, all classes: 18 station-years, 4898 days: RMSE 3.43 degC, bias -0.01 degC (the baseline's leak-free regression over its 4898 days of the same station-years: RMSE 2.33 degC); both pooled over days
 every day PNWNAmet and a station share (context), natural: 17 stations, 9286 days: RMSE 2.82 degC, bias -0.10 degC
 every day PNWNAmet and a station share (context), all classes: 31 stations, 19003 days: RMSE 3.49 degC, bias -0.01 degC
 
