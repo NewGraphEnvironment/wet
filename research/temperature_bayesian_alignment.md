@@ -1,6 +1,6 @@
 # How the water-temperature baseline stands against Bayesian practice
 
-**Verified:** 2026-11-27; the screen's row and the fill's figures 2026-12-03 · **Issues:** #218 (this review); #222 for the screen beside a gap, read beside #217's file on a network model; it reads what #40 (the gap fill) and #213 (the whole-station baseline) built, for the roadmap #214 · **Produced by:** the code at this commit, read line by line; the `statistics` store (McElreath 2020 and Gelman et al. 2013, searched through cred); every quote that cites a page checked on that page, every choice held to its line, every formal and numeric constant in scope to its value, and every number written with a unit or a sign to its source by `scripts/temperature_bayesian_alignment_check.R` (log `data/checks/temperature_bayesian_alignment_*.txt`) · **Status:** review complete; nothing was refitted and no figure is new.
+**Verified:** 2026-11-27; the screen's row and the fill's figures 2026-12-03; the baseline's figures 2026-12-15, rerun on the archive read of 2026-12-03 (#276) · **Issues:** #218 (this review); #222 for the screen beside a gap, read beside #217's file on a network model; it reads what #40 (the gap fill) and #213 (the whole-station baseline) built, for the roadmap #214 · **Produced by:** the code at this commit, read line by line; the `statistics` store (McElreath 2020 and Gelman et al. 2013, searched through cred); every quote that cites a page checked on that page, every choice held to its line, every formal and numeric constant in scope to its value, and every number written with a unit or a sign to its source by `scripts/temperature_bayesian_alignment_check.R` (log `data/checks/temperature_bayesian_alignment_*.txt`) · **Status:** review complete; nothing was refitted and no figure is new.
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman et al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones. Quotes are short and only where a passage decides a row; each carries its citekey, the form the check reads. The method's numbers are in `research/station_temperature_fill.md` and the tracked reports it names; this file quotes only the ones a row turns on.
 
@@ -113,12 +113,12 @@ Each row is a choice the code makes, with the line that makes it (held there by 
 | `gsdd_season` | `R/wet_temp_gsdd.R:79` | gsdd's season rule and window, inherited | outside the books |
 | `gsdd_daily_mean` | `R/wet_temp_gsdd.R:53` | degree days from the daily mean, one series per station | outside the books |
 | `gsdd_no_interval` | `R/wet_temp_gsdd.R:34` | no interval carried into GSDD | differs |
-| `fill_holdout` | `scripts/temp_fill_validate.R:143` | the fill tested by hiding days of a station, its peers left in | aligned |
-| `fill_rule` | `scripts/temp_fill_validate.R:427` | the fill's rule, registered before its first run | outside the books |
-| `truth_complete` | `scripts/temp_fill_validate.R:137` | truth seasons observed throughout, no gap over two days | differs by design |
-| `gsdd_year_interp` | `scripts/temp_fill_validate.R:156` | the truth's gaps of one or two days interpolated | outside the books |
-| `truth_stuck` | `scripts/temp_baseline_traits.R:68` | a season whose readings barely vary dropped as a stuck sensor | differs by design |
-| `kept_stations` | `scripts/temp_baseline_traits.R:46` | stations kept only when snapped and almost wholly inside BC and the grids | differs by design |
+| `fill_holdout` | `scripts/temp_fill_validate.R:166` | the fill tested by hiding days of a station, its peers left in | aligned |
+| `fill_rule` | `scripts/temp_fill_validate.R:450` | the fill's rule, registered before its first run | outside the books |
+| `truth_complete` | `scripts/temp_fill_validate.R:160` | truth seasons observed throughout, no gap over two days | differs by design |
+| `gsdd_year_interp` | `scripts/temp_fill_validate.R:179` | the truth's gaps of one or two days interpolated | outside the books |
+| `truth_stuck` | `scripts/temp_baseline_traits.R:64` | a season whose readings barely vary dropped as a stuck sensor | differs by design |
+| `kept_stations` | `scripts/temp_baseline_traits.R:47` | stations kept only when snapped and almost wholly inside BC and the grids | differs by design |
 | `trait_set` | `scripts/temp_baseline_lib.R:29` | the eight catchment traits | outside the books |
 | `theta_transform` | `scripts/temp_baseline_lib.R:95` | parameters predicted as equilibrium intercept, slope and logit rate | outside the books |
 | `cand_mean` | `scripts/temp_baseline_lib.R:137` | the population mean, with its predictive spread for a new station | aligned |
@@ -136,9 +136,9 @@ Each row is a choice the code makes, with the line that makes it (held there by 
 | `pool_blocked` | `scripts/temp_baseline_lib.R:195` | a fold's stations held out together, every model refitted | aligned |
 | `pool_leakfree` | `scripts/temp_baseline_lib.R:197` | each station held out with its upstream and downstream neighbours removed | aligned |
 | `related_pairs` | `scripts/wb_cv_lib.R:227` | neighbours are the stations upstream or downstream on the FWA | aligned |
-| `open_loop_run` | `scripts/temp_baseline.R:149` | the station run on point parameters, no departure and no interval | differs |
-| `benchmark_own` | `scripts/temp_baseline.R:133` | the benchmark is a station's own parameters, fitted on the season scored | differs |
-| `theta_coverage` | `scripts/temp_baseline.R:186` | interval coverage checked against the station's own fitted parameters | differs |
+| `open_loop_run` | `scripts/temp_baseline.R:139` | the station run on point parameters, no departure and no interval | differs |
+| `benchmark_own` | `scripts/temp_baseline.R:123` | the benchmark is a station's own parameters, fitted on the season scored | differs |
+| `theta_coverage` | `scripts/temp_baseline.R:176` | interval coverage checked against the station's own fitted parameters | differs |
 | `statistic_station` | `scripts/temp_baseline_lib.R:310` | the statistic: mean absolute GSDD error per station, stations weighted equally | differs by design |
 | `statistic_paired` | `scripts/temp_baseline_lib.R:306` | only station-years where every run has a GSDD | outside the books |
 | `rule_displace` | `scripts/temp_baseline_rule.R:9` | a trait candidate displaces the mean only by a margin, in both pools | outside the books |
@@ -169,4 +169,4 @@ These are the departures above that a fuller model of stream temperature on the 
 5. **Intervals are plug-in** (`plugin_interval`, `theta_coverage`). The fill's interval covered 89 to 94 % at a nominal 95 %; parameter uncertainty would widen it.
 6. **Air temperature and the observations are exact** (`air_exact`, `obs_sd_fixed`, `observed_untouched`). Their errors are in no interval, and their effect on the fit is not measured.
 
-What a fuller model would keep: the held-out design (`pool_blocked`, `pool_leakfree`, `related_pairs`), recovery on simulated data first (`sim_known_values`, `sim_coverage`, `leak_check`), and a rule written before the first score. The baseline's scores on the same frame are the yardstick (`data/temp_baseline/scores_edfbc29809.rds`, `research/station_temperature_fill.md`).
+What a fuller model would keep: the held-out design (`pool_blocked`, `pool_leakfree`, `related_pairs`), recovery on simulated data first (`sim_known_values`, `sim_coverage`, `leak_check`), and a rule written before the first score. The baseline's scores on the same frame are the yardstick (`data/temp_baseline/scores_df0de9be8a.rds`, `research/station_temperature_fill.md`).

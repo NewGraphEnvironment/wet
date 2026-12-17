@@ -330,10 +330,10 @@ tb_code_md5 <- function(root = ".") {
 }
 # Load what a score runs, and return the md5 of what was loaded. The caller hashes this lib
 # before sourcing it and passes that md5 in. Here every file tb_code_md5() names is hashed, then
-# `load` runs (the package loaded, the rule sourced and `gsdd_year` taken from
-# scripts/temp_fill_validate.R into `envir`), then every file is hashed again. A file that moved
-# in between stops the run, and the md5 returned is of the first hashes, the ones taken before
-# anything was loaded, never a later read.
+# `load` runs (the package loaded, the rule sourced and `gsdd_year`, `fill_read_date`, `fill_files`
+# and `fill_load` taken from scripts/temp_fill_validate.R into `envir`), then every file is hashed
+# again. A file that moved in between stops the run, and the md5 returned is of the first hashes,
+# the ones taken before anything was loaded, never a later read.
 tb_code_load <- function(lib_md5, envir = parent.frame(), load = tb_code_loader) {
   pre <- tools::md5sum(tb_code_files)
   if (anyNA(pre)) stop("missing: ", paste(tb_code_files[is.na(pre)], collapse = ", "), call. = FALSE)
@@ -349,13 +349,42 @@ tb_code_load <- function(lib_md5, envir = parent.frame(), load = tb_code_loader)
 tb_code_loader <- function(envir) {
   devtools::load_all(quiet = TRUE)
   sys.source("scripts/temp_baseline_rule.R", envir = envir)
-  tb_take("scripts/temp_fill_validate.R", "gsdd_year", envir)
+  tb_take("scripts/temp_fill_validate.R", c("gsdd_year", "fill_read_date", "fill_files", "fill_load"), envir)
 }
 tb_code_same <- function(md5) {
   if (!identical(tb_code_md5(), md5)) {
     stop("a file tb_code_md5() names changed while this ran: nothing was written, run it again", call. = FALSE)
   }
   invisible(md5)
+}
+
+# The report line naming the water and air caches a run read (scripts/temp_fill_validate.R's
+# fill_files(), as fill_load() returns them) and each file's md5.
+tb_inputs_line <- function(files) {
+  stopifnot(length(files) == 2L, all(file.exists(files)))
+  sprintf("inputs %s (md5 %s), %s (md5 %s)", basename(files[1]), unname(tools::md5sum(files[1])),
+          basename(files[2]), unname(tools::md5sum(files[2])))
+}
+
+# Recovery first (A2 of the rule in scripts/temp_baseline.R): stop unless the recovery report
+# `f_recover` is HEAD's copy, ran on the frame `fr` and under the code md5 `code`, and says PASS for
+# the leak-free check and for that check's ability to fail.
+tb_recovery_first <- function(fr, code, f_recover = file.path("data", "checks", "temp_baseline_recover.txt")) {
+  if (!file.exists(f_recover)) stop(f_recover, " is missing: run scripts/temp_baseline_recover.R", call. = FALSE)
+  if (!tb_committed(f_recover)) {
+    stop(f_recover, " is not committed as it stands: commit the recovery run before scoring", call. = FALSE)
+  }
+  rec <- readLines(f_recover)
+  named <- function(tag) sub(paste0("^", tag, ": "), "", grep(paste0("^", tag, ": "), rec, value = TRUE))
+  if (!identical(named("frame"), fr$key)) stop("the recovery ran on another frame: ", named("frame"), call. = FALSE)
+  if (!identical(named("code"), code)) {
+    stop("the code a score depends on changed since the recovery run: run scripts/temp_baseline_recover.R again",
+         call. = FALSE)
+  }
+  if (!any(grepl("^Leak-free check .*: PASS$", rec)) || !any(grepl("^The check can fail .*: PASS$", rec))) {
+    stop("the recovery's leak-free check did not pass, or was not shown to be able to fail", call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 # Is `f` committed exactly as it stands: the file's blob is the one HEAD holds at that path. Not

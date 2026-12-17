@@ -1,3 +1,7 @@
+# wet (development version)
+
+* No function changed. The whole-station water temperature baseline and its recovery run are run again on the water temperature archive as read on 2026-12-03, and the comparison with the Skeena network model on the fill as it now ships, which screens a reading beside a gap that is not water (#276). Their scripts read that read's two caches and its validation scores, never the archive itself, and the reports name both caches. `CLAUDE.md` gives the archive's station count from its 2026-12-14 re-read, and the research index names the findings file's logger sections (#312).
+
 # wet 0.13.1
 
 * No function changed. The articles, the README and the reports that read the published flow now read the blended build live since 2026-12-15, where the water balance's zone adjustment fades across a 20 km band at zone lines. "Stream Discharge per Segment" says the adjustment beats raw precipitation less evapotranspiration on headwater basins by little and on nested ones by more, with the band's width, and its scores move slightly (routed PCIC is closer at 176 of 283 gauges; the balance's yearly error 27.3 % on those gauges). The diagnostics behind the water balance's research notes were rerun on it, the small-basin and licensed-use checks each under a dated amendment that states the new baselines: every registered verdict holds (#291, #284, #285).
