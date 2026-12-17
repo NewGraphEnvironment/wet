@@ -78,3 +78,4 @@ mandate; the merge stays with me.
 - origin/main (the #346 backlog pass) merged at 23f30669; no file the plan names moved since the park
 - Open decision 1 answered in #295's body (option a) and recorded; no open decisions left
 - Phase 1 built and reviewed in three rounds (`review-round1.md` to `review-round3.md`), not registered: round 3 found two sites placed on the wrong stream, written as open decision 2, which the rule's text waits on
+- Open decision 2 answered (option a): both Nechako placements corrected, the series report rerun (only its placement lines moved), the two watersheds added to the cut (282, kept beside the old one); the rule's series md5 and its counts updated

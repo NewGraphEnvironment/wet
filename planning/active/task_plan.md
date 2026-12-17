@@ -32,18 +32,15 @@ Answered by the owner at the plan gate, 2026-12-17 (#295's body):
 
 - **1. The transfer outcome's wording:** option a. The registered rule says the gauge score "holds at sites outside the gauge network", with the scores by stream order printed beside it, not "on small streams" as the gate drafted it.
 
+Answered by the owner during the build, 2026-12-17:
+
+- **2. Two Nechako sites on the wrong stream** (found by review round 3): option a, correct both rows before the rule is registered. NHG_01FW006 moves from a 0.25 km² trickle to the 128 km² stream 24 m from its coordinates, NHG_01FW014 from 0.06 km² to 51 km²; leg "checked" in `scripts/temp_loggers.R`, the Nechako series report rerun, both watersheds added to the cut of upstream means. After it 37 of the 45 placed sites are on stream order 5 to 8, 8 on order 3 or 4 and none on order 1 or 2.
+
 Corrected at the build:
 
 - **The registering commit's sha goes into the script only.** The script holds the rule file to that commit's blob, so the rule file cannot also carry the sha, as Phase 1 first said; `scripts/departure_donors.R` and `scripts/station_hydat_join.R` hold theirs the same way.
-- **No cut of upstream means is needed:** the 280-watershed cut move 37 made covers the logger sites' 44 (all found, every one wholly inside BC and on the grids).
+- **Only two watersheds were cut:** the 280-watershed cut move 37 made covered the logger sites as first placed; the two corrected sites' were added from the same full province run (282; the 280 rows unchanged).
 - **The rule fixes its own inputs** (the series versions, the gauge frame, the window, the air and the versions of cd and gsdd), which the script holds (review rounds 1 and 2).
-
-## Open decisions
-
-2. Two Nechako sites are placed on the wrong stream in the tracked placement file (found in review round 3, checked against the Freshwater Atlas 2026-12-17). "Glacier Creek above Nadina Lake" (NHG_01FW006) sits on an unnamed 0.25 km² trickle 15 m away; a 128 km² stream of order 5 with glacier runs 24 m from the same coordinates. It has 714 days and a complete season, so it would be scored on the wrong catchment. "Nadina River above Nadina Lake" (NHG_01FW014) has the same error (0.06 km² for 51 km²) but drops for too few days. What does the rule do with them?
-   a. Correct both rows before the rule is registered (a "checked" placement in `scripts/temp_loggers.R`, the series report rerun, the two watersheds added to the cut), so the site is scored on its own catchment (recommended)
-   b. Leave the site out by name in the rule, and file an issue to correct the placement later
-   c. Score it where it is placed
 
 ## Phase 1: The logger pool's rule, registered before any logger score
 
@@ -64,6 +61,7 @@ A commit of its own: the rule file (header and functions) and the script's stub,
   - `tbl_cv_test(x, th, fold, x_new, fold_new, related_new, pool)`: the held-out prediction of sites that never train, by `tb_predict()`; blocked trains on rows with `fold != fold_new[i]`, leak-free on those less `related_new[i, ]`. For a training row passed as a new site it returns `tb_cv()`'s mean, sd and df for that row to `all.equal(tolerance = 1e-10)`, in both pools and for every candidate; a site whose fold no training row has trains on every row; inputs that do not line up are refused
   - the logger's fold from `nearest_hydat`; `related_new` between sites and gauges from FWA codes (`wet:::wet_fwa_upstream()`, both directions); the near-gauge test at its boundary; the shoulders-only season test; the report's writer, so the dry run can read its sections
   - it restates no constant the scope already holds: `stuck_sd` and `min_frac` taken by `tb_take()` from `scripts/temp_baseline_traits.R`; every `wet:::wet_fill_prepare()` call passes `365, 0.1^2` literally by position, as the alignment check requires of a scope script
+- [x] Correct the two Nechako placements before the rule is registered (decision 2): `scripts/temp_loggers.R`, the placement file, `data/checks/temp_loggers_nhg_15053907.txt`, `research/station_water_temperature.md`
 - [ ] `/code-check` on the diff; the registering commit; then the commit that writes its sha into the script
 
 ## Phase 2: The logger frame and its scores

@@ -8,7 +8,8 @@
 #   the candidate on the stream the site's name gives (leg "name"). Loggers carry no drainage
 #   area, so the rule's area leg never applies; a site with no candidate on its named stream
 #   takes the nearest candidate within nearest_m (100 m), leg "nearest", or stays unplaced with
-#   the reason. Each placed site is given its segment on fwapg's main-flow tree
+#   the reason. A site in `checked` takes the candidate named there instead, leg "checked": its
+#   stream has no name on the atlas and the nearest candidate is a trickle beside it (#295). Each placed site is given its segment on fwapg's main-flow tree
 #   (whse_basemapping.fwa_stream_networks_mainflow_tree): the snapped segment where the tree
 #   holds it ("on tree"), else the tree segment on the same blue line nearest by measure
 #   ("same blue line"), else none ("off tree"). Refused without the tree table; its row count is
@@ -43,6 +44,12 @@ reg_path <- file.path(out_dir, sprintf("%s_%s_sites.csv", series, version))
 place_path <- file.path(out_dir, sprintf("%s_%s_placement.csv", series, version))
 report <- file.path("data", "checks", sprintf("temp_loggers_%s_%s.txt", series, version))
 nearest_m <- 100
+# sites whose nearest candidate is not their stream, each with the candidate that is, read against
+# the atlas on 2026-12-17. Upstream areas are fwapg's, for the record.
+checked <- c(
+  NHG_01FW006 = 701178968,  # Glacier Creek above Nadina Lake: 128 km2, order 5, 24 m; nearest is 0.25 km2, 15 m
+  NHG_01FW014 = 701170730   # Nadina River above Nadina Lake: 51 km2, order 5, 329 m; nearest is 0.06 km2, 78 m
+)
 same_site_km <- 0.5
 reg <- wet_logger_sites(series, version)
 reg_md5 <- unname(tools::md5sum(reg_path))
@@ -70,6 +77,15 @@ if (place) {
   pick <- do.call(rbind, lapply(seq_len(nrow(reg)), function(i) {
     c_i <- cand[cand$station_number == reg$station_number[i], , drop = FALSE]
     p <- rg_snap_pick(c_i, reg$name[i], NA_real_)
+    if (reg$station_number[i] %in% names(checked)) {
+      j <- which(c_i$linear_feature_id == checked[[reg$station_number[i]]])
+      if (length(j) != 1L || p$accepted) {
+        stop(reg$station_number[i], "'s checked segment is not one of its candidates, or its name now places it")
+      }
+      return(data.frame(accepted = TRUE, leg = "checked", linear_feature_id = c_i$linear_feature_id[j],
+                        distance_m = c_i$distance_m[j], upstream_area_km2 = c_i$upstream_area_km2[j],
+                        area_ratio = NA_real_, reason = ""))
+    }
     if (!p$accepted && p$reason == "no candidate on the named stream and no drainage area") {
       near <- c_i[!is.na(c_i$watershed_feature_id) & c_i$distance_m <= nearest_m, , drop = FALSE]
       if (nrow(near)) {
