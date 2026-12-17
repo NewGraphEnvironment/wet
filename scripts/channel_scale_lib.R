@@ -233,19 +233,28 @@ listing_seed <- function(subids, dir, from) {
 }
 
 # ---- bulk series --------------------------------------------------------------------------------
-# Outlet ids, days, values and PCIC's served domain of a bulk NetCDF
+# Outlet ids, days, values and PCIC's served domain of a bulk NetCDF. `time_note` is NA, or says
+# the time axis was read as hours under a days label (below).
 nc_read <- function(f, variable) {
   nc <- ncdf4::nc_open(f)
   on.exit(ncdf4::nc_close(nc))
   ids <- as.integer(trimws(ncdf4::ncvar_get(nc, "basin_name")))
   tv <- as.vector(ncdf4::ncvar_get(nc, "time"))
   tu <- ncdf4::ncatt_get(nc, "time", "units")$value
-  # days, or hours in whole days: PCIC's Columbia water_temp counts hours since 1950-01-01 at
-  # midnight (read 2026-12-17), every other file read so far days
+  # days, or hours in whole days. Read 2026-12-17 in PNWNAmet's water_temp: the Peace, Columbia,
+  # Kettle and Okanagan files count hours since 1950-01-01 at midnight, the Fraser file days, and
+  # the coast file is labelled days while its values step by 24, so it counts hours. A days label
+  # whose every step is exactly 24 from a whole day is read as hours and noted; check_days() then
+  # holds the days to the outlet's listing.
   if (!grepl("^(days|hours) since [0-9]{4}-[0-9]{2}-[0-9]{2}( 00:00(:00)?)?$", tu)) {
     stop(f, ": time is in ", tu, ", not days or hours since a midnight", call. = FALSE)
   }
   origin <- as.Date(sub("^[a-z]+ since ([0-9-]+).*$", "\\1", tu))
+  time_note <- NA_character_
+  if (startsWith(tu, "days") && length(tv) > 1L && all(diff(tv) == 24) && tv[1] %% 24 == 0) {
+    tu <- sub("^days", "hours", tu)
+    time_note <- "labelled days, counted in hours"
+  }
   if (startsWith(tu, "hours")) {
     if (any(tv %% 24 != 0)) stop(f, ": a time step is not a whole day of hours", call. = FALSE)
     tv <- tv %/% 24
@@ -260,7 +269,7 @@ nc_read <- function(f, variable) {
   if (dn[1] == length(ids) && dn[2] == length(tv)) v <- t(v) else stopifnot(dn[1] == length(tv), dn[2] == length(ids))
   dom <- ncdf4::ncatt_get(nc, 0, "domain")
   list(ids = ids, dates = origin + tv, v = matrix(v, nrow = length(tv)),
-       domain = if (dom$hasatt) dom$value else NA_character_)
+       domain = if (dom$hasatt) dom$value else NA_character_, time_note = time_note)
 }
 
 # PCIC's served domain of each outlet, from the `domain` attribute of every NetCDF under

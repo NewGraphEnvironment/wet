@@ -220,6 +220,7 @@ li_of <- function(id) lis[[as.character(id)]]
 series <- list()   # series[[model]][[outlet]] = list(dates, v)
 bulk_files <- character()
 outlet_domain <- character()   # PCIC's served domain, from the files read
+time_noted <- character()      # files whose days label counts hours (nc_read()), by model and domain
 for (m in models) {
   sc_m <- if (m == "PNWNAmet") "historical" else ct_scenario
   ids <- outlets[vapply(runs, function(l) m %in% l$model, TRUE)]
@@ -232,6 +233,7 @@ for (m in models) {
     check_days(x, li_of, m, sc_m, "water_temp")
     for (j in seq_along(x$ids)) series[[m]][[as.character(x$ids[j])]] <- list(dates = x$dates, v = x$v[, j])
     outlet_domain[as.character(x$ids)] <- x$domain
+    if (!is.na(x$time_note)) time_noted <- c(time_noted, paste(m, x$domain))
   }
 }
 pcic_lock_release()
@@ -376,8 +378,11 @@ out <- c(
   paste("table:", routed_fp),
   sprintf("listings: %d outlets (<data root>/channel_scale/listing), md5 of md5s %s", length(outlets), md5_of(li_files)),
   sprintf("bulk files: %d (<data root>/channel_scale/bulk), md5 of md5s %s", length(bulk_files), md5_of(bulk_files)),
+  sprintf("bulk files whose time axis is labelled days and counted in hours, read as hours and held to the listings: %d%s",
+          length(time_noted), if (length(time_noted)) paste0(" (", paste(sprintf("%s x %d", names(table(time_noted)),
+                                                                         as.vector(table(time_noted))), collapse = ", "), ")") else ""),
   log_line,
-  sprintf("PCIC access: %s", "read politely (#240 decision 1a): one request at a time, waits on 429 and 503, user agent wet, the lock, WET_CHANNEL_FETCH=1"),
+  sprintf("PCIC access: %s", "read politely (#240 decision 1a): WET_CHANNEL_FETCH=1, one request at a time at least 10 s apart, waits on 429 and 503, user agent naming wet and its repository, the lock"),
   "",
   "## Counts",
   sprintf("stations in the frame: %d (natural %d, regulated %d, unflagged %d)", nrow(st), sum(st$class == "natural"),

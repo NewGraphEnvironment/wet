@@ -35,7 +35,11 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - The scenario-basis parity rerun (Phase 2) matched the tracked report in every computed line. Its `bundle:` line differs because move 34 rebuilt `inst/vignette-data/monthly_values.rds` on `main` (18c1cbe6) after the report was written; move 25's rerun picks that up.
 - Under decision 2a the paired pool is 7 natural stations on frame `df0de9be8a`, so pool 1 reads "too few to tell" by construction.
 
+- The dry run (2026-12-17 07:37 UTC, no request): 168 outlets; 95 listings seeded from the pilot, 73 to request; served domains known at 95 outlets, inferred from the prefix at 68, unknown at 5 (prefix 5); 70 bulk batches (7 per run, 10 runs); at least 143 requests, up to about 220 with halving. The owner chose to fetch every run paced 10 s apart, with the repo URL in the user agent (`data/logs/240/channel_temp_dry.log`).
+- PCIC's Columbia `water_temp` file (PNWNAmet) counts time in hours since 1950-01-01 00:00, 24 apart; the Fraser and coast files and every streamflow file the pilot read count days. Found when the first fetch's Columbia batch answered 200 with a file the reader refused.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| First fetch stopped: `bulk download failed for b5_3946c2e4ab3f` after three 200 answers of 2,611,208 bytes each; the retry loop deleted each body | A 200 that does not read is now kept as `.nc.bad` and stops the run, never asked again; one more request kept it; the cause was the hours time axis; `nc_read()` reads whole-day hours; the kept body moved into place. That batch cost 4 requests where 1 was needed |

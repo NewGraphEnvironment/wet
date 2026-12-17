@@ -274,3 +274,21 @@ test_that("nc_read takes a time axis in days, or in hours of whole days, and ref
   write_nc(h, 9000001L, "Columbia", units = "minutes since 1950-01-01")
   expect_error(e$nc_read(h, "water_temp"), "not days or hours")
 })
+
+test_that("a days label stepping by 24 is read as hours, noted, and held to the listing", {
+  e <- cs_env()
+  f <- withr::local_tempfile(fileext = ".nc")
+  write_nc(f, 9000001L, "BCCOAST", units = "days since 1950-01-01 00:00:00", step = 24)
+  x <- e$nc_read(f, "water_temp")
+  expect_equal(x$dates, as.Date("1950-01-01") + 0:2)
+  expect_equal(x$time_note, "labelled days, counted in hours")
+  li <- function(id) data.frame(model = "PNWNAmet", scenario = "historical", variable = "water_temp",
+                                start_time = "1950-01-01", end_time = "1950-01-03", num_times = 3L)
+  expect_silent(e$check_days(x, li, "PNWNAmet", "historical", "water_temp"))
+  g <- withr::local_tempfile(fileext = ".nc")
+  write_nc(g, 9000001L, "Fraser")
+  expect_true(is.na(e$nc_read(g, "water_temp")$time_note))
+  h <- withr::local_tempfile(fileext = ".nc")
+  write_nc(h, 9000001L, "BCCOAST", units = "days since 1950-01-01 00:00:00", step = 2)
+  expect_error(e$check_days(e$nc_read(h, "water_temp"), li, "PNWNAmet", "historical", "water_temp"), "gap")
+})
