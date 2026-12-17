@@ -28,15 +28,26 @@ Decided in this plan (mechanism, each with its reason):
 - **Sites whose fold holds no gauge train on every gauge** in the blocked pool (the three Nechako sites whose `nearest_hydat` is in 08KE); the report counts them. A site's fold comes from its nearest HYDAT station, which may lie in another sub-sub-drainage than its catchment; that limit goes into the research text.
 - **The run** is where the validation's pinned caches and the gauge frame are, from a worktree with `data/temp_baseline`, `data/temp_fill`, `data/wb`, `data/wb_small_basin` linked to the main checkout's (as #213 ran); the cut of upstream means is made where the full province run is.
 
+Answered by the owner at the plan gate, 2026-12-17 (#295's body):
+
+- **1. The transfer outcome's wording:** option a. The registered rule says the gauge score "holds at sites outside the gauge network", with the scores by stream order printed beside it, not "on small streams" as the gate drafted it.
+
+Corrected at the build:
+
+- **The registering commit's sha goes into the script only.** The script holds the rule file to that commit's blob, so the rule file cannot also carry the sha, as Phase 1 first said; `scripts/departure_donors.R` and `scripts/station_hydat_join.R` hold theirs the same way.
+- **No cut of upstream means is needed:** the 280-watershed cut move 37 made covers the logger sites' 44 (all found, every one wholly inside BC and on the grids).
+- **The rule fixes its own inputs** (the series versions, the gauge frame, the window, the air and the versions of cd and gsdd), which the script holds (review rounds 1 and 2).
+
 ## Open decisions
 
-1. The transfer outcome as the gate drafted it reads "the gauge score holds on small streams". #253's finding of 2026-12-15 shows 35 of the 45 placed sites are on stream order 5 to 8 and 2 on order 1 or 2, so the plan rewords it to "holds at sites outside the gauge network" before the rule is registered, and prints the scores by stream order beside it. Which wording does the registered rule carry?
-   a. "at sites outside the gauge network", with the stream-order table (recommended: the claim the sites can support)
-   b. "on small streams", as drafted at the gate, with the stream-order table beside it
+2. Two Nechako sites are placed on the wrong stream in the tracked placement file (found in review round 3, checked against the Freshwater Atlas 2026-12-17). "Glacier Creek above Nadina Lake" (NHG_01FW006) sits on an unnamed 0.25 km² trickle 15 m away; a 128 km² stream of order 5 with glacier runs 24 m from the same coordinates. It has 714 days and a complete season, so it would be scored on the wrong catchment. "Nadina River above Nadina Lake" (NHG_01FW014) has the same error (0.06 km² for 51 km²) but drops for too few days. What does the rule do with them?
+   a. Correct both rows before the rule is registered (a "checked" placement in `scripts/temp_loggers.R`, the series report rerun, the two watersheds added to the cut), so the site is scored on its own catchment (recommended)
+   b. Leave the site out by name in the rule, and file an issue to correct the placement later
+   c. Score it where it is placed
 
 ## Phase 1: The logger pool's rule, registered before any logger score
 
-A commit of its own: the rule file (header and functions) and the script's stub, with no script able to score. Its sha is written into the rule file and the script's header in the next commit, as #213's was.
+A commit of its own: the rule file (header and functions) and the script's stub, with no script able to score. Its sha is written into the script in the next commit.
 
 - [ ] Before building: `bash "$T/skills/_shared/members_check.sh" NewGraphEnvironment/wet 295 295-backlog-move-38-the-temperature-baseline --batch 45` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
 - [ ] `scripts/temp_baseline_loggers_rule.R`: the header that registers the rule, the thresholds and the verdict. The rule:
@@ -44,7 +55,7 @@ A commit of its own: the rule file (header and functions) and the script's stub,
   - **Truth.** The gauge frame's truth-year filter on the site's kept days (`truth_years()` of `scripts/temp_fill_validate.R`: 1 March to 30 November observed, no gap longer than 2 days; then the season-sd test at `stuck_sd`, `truth_split()` of `scripts/temp_baseline_traits.R`).
   - **Held out.** A logger site never trains. Each candidate (`mean`, `regression`, `donor`) is fitted on the gauge frame's stations and predicts the site in two pools: blocked, without the gauges of the WSC sub-sub-drainage of the site's `nearest_hydat` (its first four characters; with no gauge there, every gauge trains); leak-free, without those and without the gauges upstream or downstream of it by FWA codes. The report counts the sites whose nearest gauge is not upstream or downstream of them.
   - **Run, benchmark, scores, statistic.** As the gauge rule: open-loop air2stream on the site's own daily air over the calendar `wet:::wet_fill_prepare()` gives it; the benchmark is the site's own parameters from that preparation; the statistic is the mean over sites of the site's mean absolute GSDD error over its truth years, on the site-years in which the observed year and every run have a GSDD. A scored site is one with at least one such site-year.
-  - **Outcomes.** (1) The gauge rule's verdict (`tb_verdict()`, 10 and 50 °C-days) read on the logger pool's scores and the logger benchmark, reported; the baseline stays the one the gauge pool names. (2) Transfer: the gauge score holds at sites outside the gauge network (the wording is open decision 1) when the absolute difference, unrounded, between the gauge baseline's logger-pool statistic and its gauge-pool statistic is at most 50 °C-days in both pools (exactly 50 holds); in one pool only is reported as that, and does not hold. (3) With fewer than 10 scored sites the report prints the scores and no verdict.
+  - **Outcomes.** (1) The gauge rule's verdict (`tb_verdict()`, 10 and 50 °C-days) read on the logger pool's scores and the logger benchmark, reported; the baseline stays the one the gauge pool names. (2) Transfer: the gauge score holds at sites outside the gauge network when the absolute difference, unrounded, between the gauge baseline's logger-pool statistic and its gauge-pool statistic is at most 50 °C-days in both pools (exactly 50 holds); in one pool only is reported as that, and does not hold. (3) With fewer than 10 scored sites the report prints the scores and no verdict.
   - **Printed beside the rule, deciding nothing.** The scores by series; by stream order (1–4, 5 and over) and by upstream-area tercile of the scored sites; the gauge pool's statistic at the gauges whose upstream area is inside the scored sites' range; a bootstrap interval on the transfer difference, resampling scored logger sites with the gauge statistic held fixed (`tbl_boot_n`, `tbl_boot_seed`); daily RMSE on the observed days of the shoulders-only seasons (not a truth year, and every missing 1 March to 30 November day in 1 March to 15 May or 1 October to 30 November).
   - Constants: `tbl_near_km`, `tbl_transfer`, `tbl_min_sites`, `tbl_boot_n`, `tbl_boot_seed` (names used nowhere else in the alignment check's scope). `tbl_verdict(logger_scores, logger_benchmark, gauge_scores, gauge_benchmark, n_sites)`, pure, calling `tb_verdict()` unchanged for both pools' verdicts.
 - [ ] `tests/testthat/test-temp_baseline_loggers_rule.R`: each outcome, each threshold on its boundary (50 holds, 10 sites gives a verdict, 9 none), the one-pool case, a gauge baseline other than the logger pool's own; a restored defect (the transfer read on one pool) turns a test red
@@ -53,7 +64,7 @@ A commit of its own: the rule file (header and functions) and the script's stub,
   - `tbl_cv_test(x, th, fold, x_new, fold_new, related_new, pool)`: the held-out prediction of sites that never train, by `tb_predict()`; blocked trains on rows with `fold != fold_new[i]`, leak-free on those less `related_new[i, ]`. For a training row passed as a new site it returns `tb_cv()`'s mean, sd and df for that row to `all.equal(tolerance = 1e-10)`, in both pools and for every candidate; a site whose fold no training row has trains on every row; inputs that do not line up are refused
   - the logger's fold from `nearest_hydat`; `related_new` between sites and gauges from FWA codes (`wet:::wet_fwa_upstream()`, both directions); the near-gauge test at its boundary; the shoulders-only season test; the report's writer, so the dry run can read its sections
   - it restates no constant the scope already holds: `stuck_sd` and `min_frac` taken by `tb_take()` from `scripts/temp_baseline_traits.R`; every `wet:::wet_fill_prepare()` call passes `365, 0.1^2` literally by position, as the alignment check requires of a scope script
-- [ ] `/code-check` on the diff; the registering commit; then the commit that writes its sha into the rule file and the script's header
+- [ ] `/code-check` on the diff; the registering commit; then the commit that writes its sha into the script
 
 ## Phase 2: The logger frame and its scores
 

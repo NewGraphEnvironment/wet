@@ -32,8 +32,14 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - The gauge code md5 recomputed from the tree is `a67cac25…`, the tracked reports' (the review's probe), and cd 0.6.13 is installed.
 - The alignment check requires every `wet_fill_prepare()` call in a scope script to pass `365, 0.1^2` by position as literals or that file's own constants (`scripts/temperature_bayesian_alignment_check.R:464-487`).
 
+## Two Nechako sites on the wrong stream (2026-12-17, review round 3, probed)
+
+Of the 4 sites placed by the "nearest" leg, two are on order 1 trickles beside the stream they are named for: NHG_01FW006 on segment 701179145 (0.25 km², 15.1 m) where 701178968 (order 5, 128.3 km², watershed 10366167) runs 24.2 m away, and NHG_01FW014 on 701170735 (0.06 km², 78.3 m) where 701170730 (order 5, 51.3 km², watershed 10133107) runs 329.4 m away. The other two (NHG_01FW007, 195 km²; NHG_01NE002, 42 km²) are right. They are also the only two placed sites on order 1 or 2, so no logger site is on a small stream by the article's definition. The full province run holds both larger watersheds, wholly inside BC and on the grids. The holder's metadata gives coordinates to 4 decimals and no drainage area.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | The truth-year count's summary lines were lost to `tail -15` on a 10-minute run | Read the per-site table that survived; enough to settle the 10-site question |
+| A scripted edit of `task_plan.md` matched an inline mention of `## Open decisions` and cut decisions 7, 9, 10 and the "Decided in this plan" list | Found by review round 2 before any commit; restored from HEAD and the edit redone on the heading line |
+| `system.file()` given several names leaves out the absent one | One call per name in `tbl_series_files()` |

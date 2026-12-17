@@ -72,3 +72,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Resume, 2026-12-17
+
+- origin/main (the #346 backlog pass) merged at 23f30669; no file the plan names moved since the park
+- Open decision 1 answered in #295's body (option a) and recorded; no open decisions left
+- Phase 1 built and reviewed in three rounds (`review-round1.md` to `review-round3.md`), not registered: round 3 found two sites placed on the wrong stream, written as open decision 2, which the rule's text waits on
