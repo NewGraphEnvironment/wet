@@ -29,6 +29,12 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - Move 34 (#291) merged on 2026-12-16 (PR #338), so this move's wait on it is met; the tracked channel-scale report was named as the record of its build, not rerun.
 - #322 (the lines saying no request until PCIC answers) is closed; `CLAUDE.md` says how PCIC's paths are read is settled when move 24 or 25 is planned.
 
+## Measured while building (2026-12-17)
+
+- PCIC's served domains (the `domain` attribute of the pilot's 346 NetCDFs, 247 outlets): subid prefixes 1-4 are `Fraser`, 6 `Okanagan`, 7, 8, 9 and 12 `BCCOAST`, 206 and 207 `Peace`, and prefix 5 mixes `Columbia` (56) and `Kettle` (6). Batching by prefix put Columbia and Kettle outlets in one batch, which hydromosaic answers with a 422; the lib batches by served domain, infers it from a prefix whose known outlets share one, and halves only where it cannot (prefix 5's unknown outlets).
+- The scenario-basis parity rerun (Phase 2) matched the tracked report in every computed line. Its `bundle:` line differs because move 34 rebuilt `inst/vignette-data/monthly_values.rds` on `main` (18c1cbe6) after the report was written; move 25's rerun picks that up.
+- Under decision 2a the paired pool is 7 natural stations on frame `df0de9be8a`, so pool 1 reads "too few to tell" by construction.
+
 ## Errors Encountered
 
 | Error | Resolution |

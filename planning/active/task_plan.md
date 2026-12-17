@@ -81,9 +81,9 @@ There was no plan gate in this pane: the coordinator dispatched this park, and i
 
 ## Phase 2: The shared PCIC reader
 
-- [ ] Write `scripts/channel_scale_lib.R`, as "The fetch layer" above says. The generic helpers move from `scripts/scenario_basis_lib.R`, which sources it. It adds `bulk`, `nc_read` and `check_days` with domain batching, the fetch switch and the lock. The listing cache is seeded from the pilot's listings.
-- [ ] Prove the move changed nothing: rerun `scripts/scenario_basis.R` from the cache with fetching off. The report must equal the tracked one but for its commit line, and the fetch log must gain no row. Commit no report.
-- [ ] testthat tests for the switch, the lock and domain batching, using a stubbed transport, then restore each defect and watch its test fail. No real request.
+- [x] Write `scripts/channel_scale_lib.R`, as "The fetch layer" above says. The generic helpers move from `scripts/scenario_basis_lib.R`, which sources it. It adds `bulk`, `nc_read` and `check_days` with domain batching, the fetch switch and the lock. The listing cache is seeded from the pilot's listings.
+- [x] Prove the move changed nothing: rerun `scripts/scenario_basis.R` from the cache with fetching off. The report must equal the tracked one but for its commit line, and the fetch log must gain no row. Commit no report. (2026-12-17 at e62937d2: every line equal but the commit line and the bundle's md5, which move 34's rebuild moved on `main` at 18c1cbe6; no fetch log written; log `data/logs/240/scenario_basis_parity.log`.)
+- [x] testthat tests for the switch, the lock and domain batching, using a stubbed transport, then restore each defect and watch its test fail. No real request.
 
 ## Phase 3: The comparison
 
