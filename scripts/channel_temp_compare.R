@@ -177,6 +177,8 @@ for (s in sort(need)) {
   dir.create(dirname(f_area), recursive = TRUE, showWarnings = FALSE)
   saveRDS(area[order(area$subid), ], f_area)
 }
+area <- area[order(area$subid), ]   # one row order whether read or grown here, for the md5 below
+rownames(area) <- NULL
 DBI::dbDisconnect(conn)
 no_out$ratio <- area$area_km2[match(no_out$down, area$subid)] / no_out$area_km2
 outlets <- sort(unique(stats::na.omit(st$outlet)))
@@ -227,6 +229,7 @@ li_of <- function(id) lis[[as.character(id)]]
 # ---- series --------------------------------------------------------------------------------------
 series <- list()   # series[[model]][[outlet]] = list(dates, v)
 bulk_files <- character()
+bulk_what <- character()       # each file's run, as the fetch log names it
 outlet_domain <- character()   # PCIC's served domain, from the files read
 time_noted <- character()      # files whose days label counts hours (nc_read()), by model and domain
 for (m in models) {
@@ -236,6 +239,7 @@ for (m in models) {
   b <- bulk(ids, m, sc_m, "water_temp", bulk_dir, f_log, fetch, served = served)
   if (length(b$missing)) stop(m, " has no water_temp at listed outlets ", paste(b$missing, collapse = ", "), call. = FALSE)
   bulk_files <- c(bulk_files, b$files)
+  bulk_what <- c(bulk_what, rep(paste(m, sc_m, "water_temp"), length(b$files)))
   series[[m]] <- list()
   for (x in b$series) {
     check_days(x, li_of, m, sc_m, "water_temp")
@@ -247,13 +251,7 @@ for (m in models) {
 pcic_lock_release()
 # every bulk file scored was answered 200, for its run, after the rule was registered, in this log
 local({
-  what <- vapply(bulk_files, function(f) {
-    m <- models[bulk_run_dir(bulk_dir, models, ifelse(models == "PNWNAmet", "historical", ct_scenario), "water_temp") ==
-                  dirname(f)]
-    if (length(m) != 1L) stop(f, " is in no run's directory", call. = FALSE)
-    paste(m, if (m == "PNWNAmet") "historical" else ct_scenario, "water_temp")
-  }, "")
-  bad <- bulk_unlogged(bulk_files, what, read_fetch_log(f_log), rule_utc)
+  bad <- bulk_unlogged(bulk_files, bulk_what, read_fetch_log(f_log), rule_utc)
   if (length(bad)) stop("bulk files with no 200 for their run in ", f_log, " after the rule: ",
                         paste(basename(bad), collapse = ", "), call. = FALSE)
 })
@@ -375,9 +373,10 @@ for (cl in c("natural", "all")) {
 }
 dsum <- function(cls) {
   d <- daily[daily$class %in% cls & daily$n > 0, ]
-  sprintf("%d station-years, %d days: RMSE %s degC, bias %s degC (the baseline's leak-free %s, its daily RMSE averaged over the same station-years %s)",
+  # both RMSEs pooled over days: each station-year's RMSE squared, weighted by its days
+  sprintf("%d station-years, %d days: RMSE %s degC, bias %s degC (the baseline's leak-free %s over its %d days of the same station-years: RMSE %s degC); both pooled over days",
           nrow(d), sum(d$n), f2(sqrt(sum(d$rmse^2 * d$n) / sum(d$n))), f2(sum(d$bias * d$n) / sum(d$n)), baseline,
-          f2(mean(d$rmse_baseline)))
+          sum(d$n_baseline), f2(sqrt(sum(d$rmse_baseline^2 * d$n_baseline) / sum(d$n_baseline))))
 }
 shr <- function(cls) {
   d <- shared[shared$class %in% cls, ]
