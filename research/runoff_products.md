@@ -1,6 +1,6 @@
 # Other groups' runoff products at the calibration gauges, and the disagreement log
 
-**Verified:** 2026-11-27 · **Issues:** #243 (backlog move 27), #225; #244 (GEOGLOWS v2) and #245 (the BC Water Tool's modelled estimates) append to the log · **Produced by:** `scripts/runoff_products_compare.R` → `data/checks/runoff_products_compare_20260717.txt`, under the rule `scripts/runoff_products_rule.R`, registered at a5e867c before the script or any product value existed (thresholds the owner's, 2026-11-27). The shipped fit (HYDAT 2026-07-17, province run 768876badf). Run logs and the fetch log: `data/logs/243/`. Two runs gave byte-identical reports. · **Status:** TerraClimate runoff and the isolines scored; GEOGLOWS v2 and the Water Tool's estimates open.
+**Verified:** 2026-11-27 · **Issues:** #243 (backlog move 27), #225; #244 (GEOGLOWS v2) and #245 (the BC Water Tool's modelled estimates) append to the log · **Produced by:** `scripts/runoff_products_compare.R` → `data/checks/runoff_products_compare_20260717.txt`, under the rule `scripts/runoff_products_rule.R`, registered at a5e867c before the script or any product value existed (thresholds the owner's, 2026-11-27). The fit before blending (HYDAT 2026-07-17, province run 768876badf), shipped when the report ran; not rerun on the blended fit, which #297 rebuilds it on. Run logs and the fetch log: `data/logs/243/`. Two runs gave byte-identical reports. · **Status:** TerraClimate runoff and the isolines scored; GEOGLOWS v2 and the Water Tool's estimates open.
 
 ## The answer
 
