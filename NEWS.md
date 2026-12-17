@@ -1,3 +1,7 @@
+# wet (development version)
+
+* No function changed. The whole-station water temperature baseline is scored at 28 logger sites outside the gauge network, which never train, under a rule registered first: its regression on catchment traits misses a season's degree days there by 246 °C-days, against 294 at the gauges, so the gauge score holds there, within the registered margin of 50. The sites are mostly on mid-sized streams, none on stream order 1 or 2 (#253). Two Nechako loggers were placed on the wrong stream: `NHG_01FW006` moves to the larger stream beside it, and `NHG_01FW014`, whose coordinates settle no stream, is now unplaced (#295).
+
 # wet 0.13.2
 
 * No function changed. The whole-station water temperature baseline and its recovery run are run again on the water temperature archive as read on 2026-12-03, and the comparison with the Skeena network model on the fill as it now ships, which screens a reading beside a gap that is not water (#276). Their scripts read that read's two caches and its validation scores, never the archive itself, and the reports name both caches. `CLAUDE.md` gives the archive's station count from its 2026-12-14 re-read, and the research index names the findings file's logger sections (#312).

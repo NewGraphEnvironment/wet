@@ -1,6 +1,6 @@
 # Gap-filled water temperature at stations, and GSDD
 
-**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-12-15 (the Skeena parity), 2026-12-15 (stations with no record) · **Issues:** #40, #213, #222 and #247 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276, which found #336) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; the Skeena parity and the whole-station holdout read the same archive and cube (`fill_files()`, `fill_load()`); gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`
+**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-12-15 (the Skeena parity), 2026-12-15 (stations with no record), 2026-12-17 (the logger sites) · **Issues:** #40, #213, #253 (the logger sites), #222 and #247 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276, which found #336) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; the Skeena parity and the whole-station holdout read the same archive and cube (`fill_files()`, `fill_load()`); gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`
 
 ## The method
 
@@ -15,16 +15,16 @@
   - The recommended pool is the WSC sub-drainage (`substr(station_number, 1, 3)`).
   - The Skeena network model's shared weekly term was still correlated at about 0.9 over 300 km, so a basin-sized pool fits.
 
-**Why `S + u` and not one recursion.** The first form, as planned, put the air2stream recursion itself in the Kalman state and fitted it by its one-step likelihood. That likelihood rewards persistence: a3 came out at 0.02–0.13, so the recursion drifted over a long gap. At the 18 08E stations with at least 1000 days, it only tied open-loop on a whole missing season (RMSE 1.28 vs 1.27 °C). Without peers it lost (1.69). Splitting `S`, fitted to the level, from `u`, fitted to persistence, gave 0.99 on the same holdouts. Both runs are in the archive's findings. The plan review had predicted this.
+**Why `S + u` and not one recursion.** The first form, as planned, put the air2stream recursion itself in the Kalman state and fitted it by its one-step likelihood. That likelihood rewards persistence: a3 came out at 0.02–0.13, so the recursion drifted over a long gap. At the 18 08E stations with at least 1000 days, it only tied open-loop on a whole missing season (RMSE 1.28 vs 1.27 °C). Without peers it lost (1.69). Splitting `S`, fitted to the level, from `u`, fitted to persistence, gave 0.99 on the same holdouts.
 
 **Guards found on real data:**
 - A station reading a constant 4.0 °C (08LG048, 2024–2025, likely a stuck sensor) fitted σ ≈ 10⁻²¹⁶, and the smoother divided 0 by 0. Now ρ ≤ 0.999 and σ ≥ 0.01 °C.
 - An air series with a hole longer than 3 days that overlaps a station's calendar leaves the station unfilled, with a warning.
-- cd's daily cube covers −140.05 to −113.95 °E and 47.95 to 60.05 °N (read from its 2025 `tmean` file on 2026-12-03, cd 0.6.13). For a point outside it `cd_extract_daily()` warns and returns NA cells, so the validation drops each station whose air is all NA and names it. Until cd fixed its northern row (NewGraphEnvironment/cd#123) the cube stopped short of 60 °N and an outside point stopped the whole call, which left 10DA001 (Petitot River, 59.989 °N) out of the October validation, six truth station-years with it.
+- cd's daily cube covers −140.05 to −113.95 °E and 47.95 to 60.05 °N (read from its 2025 `tmean` file on 2026-12-03, cd 0.6.13). For a point outside it `cd_extract_daily()` warns and returns NA cells, so the validation drops each station whose air is all NA and names it.
 
 ## Held-out skill at the stations
 
-Measured 2026-12-03 on the archive read that day (`scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt`; the October run, 999 station-years on the archive read 2026-10-07, is in git history), with the screen for days beside a gap (below) on, as `wet_temp_fill()` ships.
+Measured 2026-12-03 on the archive read that day (`scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt`), with the screen for days beside a gap (below) on, as `wet_temp_fill()` ships.
 
 **Truth set:** 1,005 station-years at 258 stations in which 1 Mar – 30 Nov is observed, with no gap longer than 2 days. These are year-round ECCC gauges, mostly rivers, not seasonal creek loggers.
 
@@ -59,7 +59,7 @@ Mean daily RMSE is in °C. Each step adds something: the smoother on short gaps,
 
 So, as the rule says: **for a whole missing season, the fill is closer day by day but its GSDD is no better than open-loop air2stream.** It ships for the short gaps and shoulders, where it wins on every measure. The GSDD loss is concentrated in the Peace (07E, 07F) and in 08F, 08G, 08L and 09A; in ten of the other eleven sub-drainages the fill's GSDD is better, and in 10A (one station, no peers) equal.
 
-**The first run said PASS, and was wrong.** Its GSDD came from `gsdd_vctr()` with `complete = FALSE`, while `gsdd::gsdd()`, and so `wet_temp_gsdd()`, uses `complete = TRUE`. That made the truth NA at 403 of 897 station-years, all of them seasons still above 4 °C at the end of November. Its "paired" GSDD means also averaged different station-years. The script now computes GSDD with `wet_temp_gsdd()` itself and pairs the means. Nothing else changed between the two runs except robustness fixes to the fit's starting values and the ρ/σ caps. Those moved the season RMSE of `full` from 1.09 to 1.12 °C.
+**A GSDD score has to use `wet_temp_gsdd()` itself.** The first run took it from `gsdd_vctr()` with `complete = FALSE`, which made the truth NA at 403 of 897 station-years still above 4 °C at the end of November, and wrongly said PASS.
 
 **Intervals.** Coverage is 0.89–0.94 against a nominal 0.95. The interval is plug-in (no parameter uncertainty) and per day, so summing `t_lo_c` or `t_hi_c` does not bound GSDD.
 
@@ -73,10 +73,10 @@ The fill restarts from every observed day, so the last one before a gap sets whe
 
 **The screen.** Registered before any screened fill was scored, in `scripts/temp_edge_rule.R` at e9ed8b02 (the owner's constants): the last observed day before a gap of at least 3 days is tested by its change in departure from the day before, the first after it by its change into the next day; it is dropped when that change is beyond 4 of the station's spread (the scaled MAD of its other one-day changes) while the pool's peers observed on the same two days moved by a median of less than 1 of theirs. A day with no peer is kept. The flags come once from every station's first fit, the flagged stations are fitted again without those days, and each dropped day is filled with its gap where `from` and `to` reach it and returned as read where they do not. Amendment 1, dated in the rule file after the first scored run (from code review), keeps the days of a station the drop would leave short of `min_days`; on the archive it keeps none. `wet_temp_fill(screen = TRUE)` runs it, lists what it dropped in the attribute `screened`, and is held to the rule file's reference flagger by test.
 
-**What it drops and what it costs.** On the stations' whole records it drops 63 days at 29 of 255 stations (08JC002 9, 08DB001 and 08MC018 6 each), Simpson Creek's 24 August 2020 among them, and not its neighbours. On the validation's holdouts, paired by station-year, the screen moves mean daily RMSE by −0.001, 0.000, +0.003 and +0.004 °C (season, shoulders, 30 days, 7 days) and GSDD mean absolute error by −0.22, −0.13, +0.17 and +0.03 °C-days, inside the registered margins of 0.01 °C and 1 °C-day on every shape, so it ships on by default. Its cost on clean gaps: it dropped a real reading beside the hidden days in 7 to 34 of the 903 to 983 station-years per shape, and the fill missed those readings by 1.1 to 1.9 °C on average. In the article's year the screen lowers the fill's start from 14.6 to 9.5 °C.
+**What it drops and what it costs.** On the stations' whole records it drops 63 days at 29 of 255 stations (08JC002 9, 08DB001 and 08MC018 6 each), Simpson Creek's 24 August 2020 among them, and not its neighbours. On the validation's holdouts, paired by station-year, the screen moves mean daily RMSE by −0.001, 0.000, +0.003 and +0.004 °C (season, shoulders, 30 days, 7 days) and GSDD mean absolute error by −0.22, −0.13, +0.17 and +0.03 °C-days, inside the registered margins of 0.01 °C and 1 °C-day on every shape, so it ships on by default. Its cost on clean gaps: it dropped a real reading beside the hidden days in 7 to 34 of the 903 to 983 station-years per shape, and the fill missed those readings by 1.1 to 1.9 °C on average.
 
+The peer test assumes the pool's peers share the day's weather: two peers with independent noise can give a median z over 1 and keep a planted jump.
 
-The peer test assumes the pool's peers share the day's weather. With few peers whose day-to-day noise is their own, the median of their z can reach 1 by chance: in a constructed test, two peers with independent noise gave a median z of 1.15, so a planted jump at the station was kept. A pool of loosely coupled stations keeps more edges than one of close neighbours.
 ## GSDD against the Skeena network model
 
 `hill_etal2025Spatialstream`: 17 stations, 2015–2024, a weekly Stan network model whose GSDD holds each day at its week's predicted mean and runs `gsdd_vctr(complete = TRUE)` on each calendar year. The comparison runs in steps that change one thing at a time:
@@ -135,26 +135,47 @@ GSDD error is the mean over stations of each station's mean absolute error, in �
 
 **What the scores show.**
 - **The traits carry about a third of the signal.** Held out, the regression explains 30 % of the variance in the equilibrium intercept, 33 % in the slope and 19 % in the response rate (leak-free). The population mean also runs cold, by 118 to 122 °C-days on average; the regression's mean error is within 8.
-- **Neighbours on the same stream help the nearest-stations mean more than the regression.** Removing them costs the nearest-stations mean 11.5 °C-days and the regression 4.1. That is what neighbours are worth to these two candidates. What a model built to use the network adds is #223's question.
+- **Neighbours on the same stream help the nearest-stations mean more than the regression.** Removing them costs the nearest-stations mean 11.5 °C-days and the regression 4.1. What a model built to use the network adds is #223's question.
 - **Lake outlets are where traits fail.** At the 32 lake outlets the regression misses by 408 °C-days leak-free, against 278 elsewhere; the benchmark is the same at both (102 and 97). Lake cover as a share of the basin does not capture a lake at the gauge.
-- **Regulated stations are worse** (376 against 260 at natural ones), with the same benchmark at both (96 and 99).
-- **Glacier-fed stations are not worse.** With a glacier upstream the regression misses by 267, and by 324 without. The benchmark is worse there (111 against 86).
+- **Regulated stations are worse** (376 against 260 at natural ones, benchmarks alike); **glacier-fed stations are not** (267 against 324 without a glacier, though their benchmark is worse, 111 against 86).
 - **By sub-drainage** the regression's leak-free error runs from 159 (08O, 3 stations) to 398 (08J, 9). In 07F (7 stations) and 08G (16) it loses to the population mean: 344 against 145, and 326 against 291.
 
 **Beside the hidden-season score above.** On the 822 station-years both score, the station's own parameters miss GSDD by 119 °C-days when fitted to the whole record and by 130 when that season is hidden (means over station-years). So the benchmark here is in-sample by about 11 °C-days.
 
 **Recovery, run first** (`data/checks/temp_baseline_recover.txt`). On the real traits, folds and network, parameters were simulated from known trait relationships plus a part shared between flow-connected stations plus noise, 1,600 times.
 - The regression is unbiased and its error reaches the floor the simulation set (1.286 against 1.246 for the intercept, leak-free). In the leak-free pool the nearest-stations mean is biased by 2 to 5 % of each parameter's spread (0.5 to 4 % in blocked cross-validation), and the population mean by under 1 % in both. Each candidate's 90 % interval holds the simulated value 89.6 to 90.2 % of the time.
-- Replacing only the held-out station's network part changes no candidate's leak-free error (largest |z| 1.0, in Monte Carlo standard errors). The same test on three pools known to leak shows the nearest-stations mean using its neighbours: blocked cross-validation, where the related stations of other folds stay in training (z −7.8 to −8.5), a pool that removes only upstream neighbours (−4.1 to −4.7) and one that removes only downstream ones (−5.0 to −5.8). So the check can fail, on a half-broken pool too, and in the leak-free pool it does not. It rests on the nearest-stations mean: the regression shows the blocked leak only faintly (−1.5 to −3.0) and the population mean not at all.
+- Replacing only the held-out station's network part changes no candidate's leak-free error (largest |z| 1.0, in Monte Carlo standard errors). The same test on three pools known to leak (blocked cross-validation, and pools that remove only upstream or only downstream neighbours) shows the nearest-stations mean using its neighbours (z −4.1 to −8.5), so the check can fail, on a half-broken pool too. It rests on that candidate: the regression shows the blocked leak only faintly.
 - End to end on five simulated sets, through the fit and the GSDD scoring, the refit returns the simulated parameters to about a tenth of their spread at the median station.
-- The first end-to-end run drew each station's departure from its fitted `rho` and `sigma`, which at the 19 stations with `rho` at or above 0.99 implies a departure of up to 17.8 °C where the observed one is at most 3.1. Refitting such a series sends `a3` toward 0 and `a1 / a3` into the hundreds, and one such station ruins a mean or a regression. The simulation now gives the departure its observed spread. The real fits hold no such station (intercepts from −2.2 to 7.5 °C), but the ratio is fragile wherever `a3` is poorly identified, and any wider pool has to be checked for it.
+- The simulation gives each departure its observed spread: drawn from a fitted `rho` at or above 0.99 (19 stations) it runs to 17.8 °C where the observed one is at most 3.1, the refit sends `a3` toward 0, and one such station ruins a mean or a regression. The real fits hold no such station, but `a1 / a3` is fragile wherever `a3` is poorly identified.
 
 **On the real fits each candidate's interval holds the station's own parameters** 87 to 94 % of the time at a nominal 90 %. The intervals stop at the parameters: none is carried to daily temperature or GSDD.
 
 **Limits.**
-- The stations are gauges, mostly rivers, and the 49 dropped are not a random draw: lake-level gauges, small creeks and transboundary rivers are under-represented.
+- The stations are gauges, mostly rivers (the logger sites are below), and the 49 dropped are not a random draw: lake-level gauges, small creeks and transboundary rivers are under-represented.
 - The simulation tests the path, not the size: it draws the three parameters independently, though at the real fits the intercept and slope offset each other (correlation −0.49).
 - Kriging on the stream network, the candidate that would use neighbours on purpose, is scored on this frame under this rule in #223. The scores it is set beside are in `data/temp_baseline/scores_df0de9be8a.rds`.
+
+### The logger sites: places outside the gauge network
+
+**Verified:** 2026-12-17 · **Issues:** #253, #295 · **Produced by:** `scripts/temp_baseline_loggers.R` → `data/checks/temp_baseline_loggers.txt`, its rule in `scripts/temp_baseline_loggers_rule.R` (registered at 20845f71, before any logger site was scored)
+
+**The gauge score holds there, narrowly.** The gauge-trained candidates predicted the Nechako and Upper Bulkley logger sites, which never train. The regression misses GSDD by 245.9 °C-days blocked and 250.4 leak-free, 48.0 and 47.5 less than at the gauges; the registered margin is 50 either way, in both pools. A 90 % interval from resampling the sites runs from 88 to 8 less (blocked), so other sites could have fallen outside the margin, on the side of a smaller miss.
+
+| | blocked | leak-free |
+|---|---|---|
+| own parameters | 90.3 | |
+| population mean | 327.9 | 333.5 |
+| regression on traits | 245.9 | 250.4 |
+| nearest-stations mean | 245.1 | 245.0 |
+
+**Scored:** 28 of 50 sites, on 62 complete seasons. Six sites have no settled stream, two sit beside a gauge already in the frame, and 14 have no complete season.
+
+**What it does not show.**
+- **Small streams.** No placed site is on stream order 1 or 2; the scored basins run from 16 to 47,000 km², and the regression does worst on the smallest third (279 blocked, against 218 and 242).
+- **Other regions.** The sites are in two basins, several on one river.
+- **A better baseline.** Read on these sites alone the gauge rule would name the nearest-stations mean, by under 6 °C-days; the baseline stays the gauges' regression, and it is still not close to a site's own parameters.
+
+A site's fold comes from its nearest HYDAT station, which for 17 of the 28 is not on its stream.
 
 ## Using it
 
@@ -166,6 +187,6 @@ GSDD error is the mean over stations of each station's mean absolute error, in �
 
 - No hierarchical fit: each station is alone, and a sparse one is fitted only from 365 observed days.
 - No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges.
-- Validation is at ECCC gauges only; no logger series was held out.
+- The fill's validation is at ECCC gauges only; loggers were held out of the whole-station baseline alone.
 - The interval has no parameter uncertainty.
-- At a station with no record: no network model (#223), no interval on GSDD, and no small-stream loggers in the holdout (#215).
+- At a station with no record: no network model (#223), no interval on GSDD, and no site on a stream of order 1 or 2 in the holdout.

@@ -92,3 +92,7 @@ mandate; the merge stays with me.
 - Next: Phase 2's last box (three of the report's numbers held to another path), then Phase 3: `research/station_temperature_fill.md` (3,817 words is its cap: pay for new text by cutting), `research/temperature_network_model.md` line 53 (its order counts are stale: now 0 on order 1 or 2, 8 on 3 or 4, 36 on 5 to 8 of 44), `research/README.md`, `CLAUDE.md` (order of the logger scripts; `checked` in `scripts/temp_loggers.R`; alignment scope), `NEWS.md`, #253's and #295's bodies (the decisions on the two placements, and "outside the gauge network, mostly mid-sized streams")
 - Then: `/code-check branch` from round 5 (rounds 1 to 4 are on disk; rounds 2 and 4 found defects inside a fix, so the loop ends by enumeration, not a clean round), `/planning-archive`, `/gh-pr-push`; the PR body says the owner's "correct both" was carried out for one site and the other left unplaced, and why; file an issue on which stream NHG_01FW014 is in
 - To run here: `WET_PGHOST=127.0.0.1`; `data/wb/768876badf/upstream` links to the 282-watershed cut `upstream_bundle_768876badf_295`
+
+## Phase 3, 2026-12-17
+- Completed: Phase 2's last box; the logger sites' section in `research/station_temperature_fill.md`, the network-model file, the index, `CLAUDE.md`, `NEWS.md`; the alignment check on both files; #253's and #295's bodies
+- Next: the branch review from round 5, the archive, the PR
