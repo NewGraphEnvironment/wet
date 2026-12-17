@@ -11,8 +11,9 @@
 # scripts/channel_scale_lib.R (at least 10 s apart, a wait on every 429 and 503, a user agent naming wet
 # and its repository, the lock), each
 # logged to <data root>/logs/240/channel_temp_fetch.tsv. WET_CHANNEL_DRY=1 asks nothing: it
-# prints a lower bound on the listings and bulk requests a fetching run would make (a batch
-# halved on a 422 asks again), and stops. With neither, the
+# prints an estimate of the listings and bulk requests a fetching run would make, and stops. It
+# errs both ways: an outlet not yet listed is counted in every run (too many), and a batch
+# halved on a 422 asks again (too few). With neither, the
 # run reads only the cache and stops on anything it lacks.
 #
 # Inputs: the holdout frame and scores the tracked data/checks/temp_baseline.txt names (under
@@ -221,9 +222,9 @@ if (dry) {
               sum(as.character(outlets) %in% names(served)),
               sum(!as.character(outlets) %in% names(served) & !grepl("^prefix ", batch_key(outlets, served))),
               sum(grepl("^prefix ", batch_key(outlets, served)))),
-      "bulk requests by run (at least one each; a batch of unknown domain may be halved on a 422; outlets not yet listed counted as listing every run):\n", sep = "")
+      "bulk requests by run (one each; a batch of unknown domain may be halved on a 422 and ask again; outlets not yet listed counted as listing every run):\n", sep = "")
   print(plan, row.names = FALSE)
-  cat(sprintf("requests: %d listings + %d bulk = %d at least\n", length(uncached), sum(plan$batches),
+  cat(sprintf("requests, an estimate erring both ways: %d listings + %d bulk = %d\n", length(uncached), sum(plan$batches),
               length(uncached) + sum(plan$batches)))
   quit(save = "no", status = 0)
 }
