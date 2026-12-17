@@ -46,6 +46,12 @@ Of the 4 sites placed by the "nearest" leg, two are on order 1 trickles beside t
 - 17 of the 28 sites have a nearest frame gauge that is not on their stream; 1 site (Nechako at Miworth) has no gauge in its fold. The sites are in two basins, and several are on one river (three on the Nechako), so they are not 28 independent tests.
 - Identity checks passed: the two sites on 08EE013's and 08EE003's segments remake those gauges' frame rows exactly, and every gauge passed through the logger path gets its stored prediction.
 
+Held to another path, none of it through the logger lib (2026-12-17):
+
+- UBR_FOXYCR's benchmark error, from `wet_temp_fill(screen = FALSE)`'s own parameters and the recursion written out by hand: 76.5 °C-days over 2020 to 2024, the report's 76.5.
+- NHG_01NE004's leak-free training set, from fwapg's `FWA_Upstream` in both directions: 11 related gauges, the report's 11, and the mean of the remaining gauges' parameters equal to the stored prediction at every digit printed.
+- The transfer difference, from the two tracked reports' tables: -48.03 and -47.56, the report's -48.0 and -47.5 (the tables' second decimal is rounded).
+
 ## Errors Encountered
 
 | Error | Resolution |

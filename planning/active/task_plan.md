@@ -80,7 +80,7 @@ A commit of its own: the rule file (header and functions) and the script's stub,
 - [x] A dry run on made-up sites before any real site is scored: a test drives the script's functions on a toy frame and three toy sites and reads the report's sections
 - [x] The upstream means: the first real pass stops and lists the logger sites' watersheds where that machine's bundle lacks them; cut them from the full province run (decision 7), as move 37 cut its 280; the next pass writes the frame
 - [x] The real run, twice, byte-identical; commit the report. A site-year left out is counted in it
-- [ ] Hold three of the report's numbers to another path: one site's benchmark GSDD error from an open-loop run of the parameters `wet_temp_fill(screen = FALSE)`'s own fit reports for it, against `wet_temp_gsdd()` of its observed days; one site's leak-free training set listed by hand from the frame; the transfer difference recomputed from the two tracked reports
+- [x] Hold three of the report's numbers to another path: one site's benchmark GSDD error from an open-loop run of the parameters `wet_temp_fill(screen = FALSE)`'s own fit reports for it, against `wet_temp_gsdd()` of its observed days; one site's leak-free training set listed by hand from the frame; the transfer difference recomputed from the two tracked reports
 
 ## Phase 3: Research, the alignment check and the pointers
 
