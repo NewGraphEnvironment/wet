@@ -168,7 +168,7 @@ GSDD error is the mean over stations of each station's mean absolute error, in Â
 | regression on traits | 245.9 | 250.4 |
 | nearest-stations mean | 245.1 | 245.0 |
 
-**Scored:** 28 of 50 sites, on 62 complete seasons. Six sites have no settled stream, two sit beside a gauge already in the frame, and 14 have no complete season.
+**Scored:** 28 of 50 sites, on 62 complete seasons. Six sites could not be placed on a stream (four of them lake sites), two sit beside a gauge already in the frame, and 14 have no complete season.
 
 **What it does not show.**
 - **Small streams.** No placed site is on stream order 1 or 2; the scored basins run from 16 to 47,000 kmÂ², and the regression's miss does not rank by size: 279, 218 and 242 from the smallest third to the largest blocked, 265, 216 and 269 leak-free.
