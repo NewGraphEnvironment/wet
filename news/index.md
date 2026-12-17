@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.13.2
 
 - No function changed. The whole-station water temperature baseline and
   its recovery run are run again on the water temperature archive as
