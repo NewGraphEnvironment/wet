@@ -1,5 +1,20 @@
 # Changelog
 
+## wet (development version)
+
+- No function changed. The whole-station water temperature baseline and
+  its recovery run are run again on the water temperature archive as
+  read on 2026-12-03, and the comparison with the Skeena network model
+  on the fill as it now ships, which screens a reading beside a gap that
+  is not water
+  ([\#276](https://github.com/NewGraphEnvironment/wet/issues/276)).
+  Their scripts read that read’s two caches and its validation scores,
+  never the archive itself, and the reports name both caches.
+  `CLAUDE.md` gives the archive’s station count from its 2026-12-14
+  re-read, and the research index names the findings file’s logger
+  sections
+  ([\#312](https://github.com/NewGraphEnvironment/wet/issues/312)).
+
 ## wet 0.13.1
 
 - No function changed. The articles, the README and the reports that
