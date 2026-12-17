@@ -111,8 +111,8 @@ There was no plan gate in this pane: the coordinator dispatched this park, and i
 ## Validation
 
 - [x] Tests pass (2026-12-17: full suite 0 failed, 5,378 passed, 5 skipped)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:
