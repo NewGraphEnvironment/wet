@@ -69,5 +69,6 @@ mandate; the merge stays with me.
 ## Phase 1, 2026-12-17
 - Resumed; merged origin/main (move 37's merge, v0.13.2); only `planning/backlog.md` (move 37's tick) and `CLAUDE.md` (station count, baseline caches) moved among the plan's files, neither changing the draft
 - Owner's go: the resume instruction. Step 5 re-list: #276, #294, #312 closed since the report (PR #340); written as closed
-- Pass written to `planning/backlog.md`; #341 and #308 bodies edited; checks clean (coverage, scan, members, tick, lanes, model)
+- Pass written to `planning/backlog.md`; #341 and #308 bodies edited; checks clean at the build (coverage, scan, members, tick, lanes, model); review round 4 then added one `CLASH`, moves 23 and 44, ordered through move 45
 - Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+- `/code-check branch`: five rounds (findings 1, 2, 2, 3, 1; round 3's inside round 2's fix), ended by round 5's enumeration of 123 sentences and fact copies; every finding fixed in the file, in #341's body or here
