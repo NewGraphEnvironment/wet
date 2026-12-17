@@ -6,7 +6,7 @@ One batch, 26, one member: #219, PCIC's channel-scale water temperature at the g
 
 ## Decided at the gate
 
-There was no plan gate in this pane: the coordinator dispatched this park, and its plan gate reads this file. Each line below was decided while planning (2026-12-16) as a mechanism, most of them corrected by the Plan review (`review-plan.md`). The decisions that belong to the owner are under `## Open decisions`.
+There was no plan gate in this pane: the coordinator dispatched this park, and its plan gate reads this file. Each line below was decided while planning (2026-12-16) as a mechanism, most of them corrected by the Plan review (`review-plan.md`). The decisions that belonged to the owner were answered at the plan gate (below).
 
 - **Population: the baseline's holdout frame.** The stations are those of the frame the tracked `data/checks/temp_baseline.txt` names at build time, so the numbers sit in one table with the baseline's, by #219's "the same truth set and breakdowns". Both frames on disk hold 209 stations: `edfbc29809` on `main`, `df0de9be8a` on move 37's branch.
   - A station's outlet follows the pilot's definition: the sub-basin its segment belongs to (`pcic.segment_weights.subid`), when that outlet is placed (flag NULL) on the station's own segment.
@@ -62,20 +62,19 @@ There was no plan gate in this pane: the coordinator dispatched this park, and i
 - **PCIC's terms and citation** come from `research/pcic_hydrology.md`'s "Terms" section (read 2026-11-25), with its page re-read only to check the date.
 - **Out of scope** (#219): PCIC's temperature as a covariate in a network model, a future degree-day product, and dissolved oxygen.
 
-## Open decisions
-
-1. How is PCIC's `/hydromosaic` read, given that its robots.txt disallows the path for every agent and PCIC had not answered by mid-December 2026 (the owner set that date on 2026-12-14)?
-   a. Read politely now, as the note to PCIC said it would: one request at a time, waiting on every 429 and 503, a user agent naming wet, and only when `WET_CHANNEL_FETCH=1` is set, every request logged. The dry run's count of requests is put to the owner before the first one; it is about 73 listings plus the bulk requests for 168 outlets × 9 or 10 runs, batched by served domain. (Recommended.)
-   b. Build, register and test everything, and run from the cache only. The comparison then reports "not run" until the owner says read.
-   c. Write to PCIC once more before any request, and leave this move waiting until it answers.
-2. The registered rule's thresholds, written into `scripts/channel_temp_rule.R` before any number is read.
-   a. As proposed (recommended), with every verdict taken on HYDAT-natural stations and regulated stations reported as a breakdown. PNWNAmet against the baseline: it beats the baseline when, over the paired station-years, the mean over stations of each station's mean absolute GSDD error is at least 10 degC-days below the baseline's in both pools (the baseline's own displacement margin), and the verdict reads "too few to tell" with fewer than 10 natural stations in the paired pool. CMIP6 degree days: close enough to trust a change over time when, over natural stations with at least 3 truth years, at least 0.7 of the stations have their observed mean GSDD inside the range of the GCMs' means over the same years (exchangeable members put it inside 0.8 of the time with 9 GCMs, 0.78 with 8), and the median over stations of the GCM-median mean minus the observed mean is within ±50 degC-days (the baseline's "close" band). Not a distance threshold alone: the review measured a median interannual SD of 152 degC-days, so a one-year mean set against another weather's same year fails one whatever the model.
-   b. Other thresholds, or regulated stations kept in the verdicts, as the owner names.
+- **Answered at the plan gate (the owner, #240's body, 2026-12-17):**
+  - Decision 1, how PCIC's `/hydromosaic` is read: **a.** Read politely now: one request at a time, waiting on every 429 and 503, a user agent naming wet, only when `WET_CHANNEL_FETCH=1` is set, every request logged; the dry run's count of requests is put to the owner before the first one.
+  - Decision 2, the registered rule's thresholds: **a.** Every verdict on HYDAT-natural stations, regulated stations a breakdown. PNWNAmet beats the baseline when, over the paired station-years, the mean over stations of each station's mean absolute GSDD error is at least 10 degC-days below the baseline's in both pools; "too few to tell" under 10 natural stations in the paired pool. CMIP6 is close enough to trust a change over time when, over natural stations with at least 3 truth years, at least 0.7 of them have their observed mean GSDD inside the range of the GCMs' means over the same years, and the median over stations of the GCM-median mean minus the observed mean is within ±50 degC-days.
+- **Corrections at the resume (2026-12-17), from what moved on `main` since the park.** Move 37 (PR #340) merged as v0.13.2, so Phase 3's wait is met.
+  - The tracked `data/checks/temp_baseline.txt` now names frame `df0de9be8a`, code `a67cac25`, and an `inputs` line naming `water_2002_2025_20261203.rds` and `air_2002_2025_20261203_cd0.6.13.rds` with their md5s. The baseline reads the water through `fill_files()` and `fill_load()` (`scripts/temp_fill_validate.R`, taken by `tb_take()`). The guard on the observed water is therefore: take those two functions the same way, and refuse unless the files they name have the md5s the tracked report's `inputs` line prints.
+  - Re-measured on `df0de9be8a`: 168 stations with an outlet (168 distinct, share 1); 731 truth station-years at them; the paired pool (to 2012) is 18 station-years at 15 stations, 7 HYDAT-natural and 8 regulated. Under 2a the PNWNAmet verdict is therefore "too few to tell" whatever the numbers; the scores are still printed. 111 of the 168 are natural (54 regulated, 3 unflagged), and 66 natural ones have at least 3 truth years, the CMIP6 test's population.
+  - `scripts/scenario_basis.R` keeps its listing directory (`<data root>/scenario_basis/listing`): its tracked report prints that path in its "not run" line, so moving it would break the parity proof. The shared cache under `<data root>/channel_scale/listing/` is this move's; move 25 repoints scenario-basis when it reruns, and the PR body says so.
+  - The lib's user agent is `wet`, as `wet_pcic_fetch()` sends since #169, for every script that sources it.
 
 ## Phase 1: The rule, registered before any number
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 240 <branch> --batch 26` (T from `soul_published_tree`). Build nothing of this batch on a non-zero exit or any line but `FREE`: write the line under `## Open decisions` and stop.
-- [ ] Read the owner's answers in #240's body (the last `### Answered at the plan gate` subsection), record them under `## Decided at the gate`, move them out of `## Open decisions`, and ask what is still listed there before the phase that needs it.
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 240 <branch> --batch 26` (T from `soul_published_tree`). Build nothing of this batch on a non-zero exit or any line but `FREE`: write the line under `## Open decisions` and stop. (2026-12-17: `FREE #219`, rc 0.)
+- [x] Read the owner's answers in #240's body (the last `### Answered at the plan gate` subsection), record them under `## Decided at the gate`, move them out of `## Open decisions`, and ask what is still listed there before the phase that needs it.
 - [ ] Write `scripts/channel_temp_rule.R`: the population, the pools, the statistics, the thresholds the owner chose, the NA-GSDD clause, the "known before registration" list, and a verdict function `ct_verdict()`.
 - [ ] Write `tests/testthat/test-channel_temp_rule.R`. Cover each verdict, each boundary (a value exactly on a threshold counts), "too few to tell", the 8-GCM coast, and regulated stations kept out of the verdict.
 - [ ] Commit the rule alone. Its registering commit is written into the compare script's header in Phase 3.
@@ -88,7 +87,7 @@ There was no plan gate in this pane: the coordinator dispatched this park, and i
 
 ## Phase 3: The comparison
 
-- [ ] Before building: PR #340 (move 37) has merged, and `origin/main` is merged in. If it is still open, write that under `## Open decisions` and stop.
+- [x] Before building: PR #340 (move 37) has merged, and `origin/main` is merged in. If it is still open, write that under `## Open decisions` and stop.
 - [ ] Write `scripts/channel_temp_compare.R`:
   - it holds the rule to its registering commit and stops on any fetch-log row older than it (`fetch_guard()`);
   - it checks the baseline's inputs as "Guards on the baseline's inputs" says;
