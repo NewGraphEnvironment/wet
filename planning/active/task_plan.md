@@ -89,15 +89,15 @@ There was no plan gate in this pane: the coordinator dispatched this park, and i
 ## Phase 3: The comparison
 
 - [x] Before building: PR #340 (move 37) has merged, and `origin/main` is merged in. If it is still open, write that under `## Open decisions` and stop.
-- [ ] Write `scripts/channel_temp_compare.R`:
+- [x] Write `scripts/channel_temp_compare.R`:
   - it holds the rule to its registering commit and stops on any fetch-log row older than it (`fetch_guard()`);
   - it checks the baseline's inputs as "Guards on the baseline's inputs" says;
   - it writes the counts section, finds the outlets and reads the observed water;
   - it fetches `water_temp` through the lib only where listed, and only under the access the owner chose in decision 1;
   - it scores the paired pool (GSDD through `gsdd_year()`, daily on the baseline's days) and the unpaired pool;
   - it writes the breakdowns, and `ct_verdict()`'s outcome in the rule's words.
-- [ ] Dry run (no request): print the planned listings and bulk requests. Under decision 1's choice, run it with its log under `data/logs/240/` and write `data/checks/channel_temp_compare.txt`.
-- [ ] Rerun from the cache. The report must be byte-identical and add no fetch-log row. Count the requests independently, from the `.nc`, `.missing` and `.split` files and listings this run created, against the report's count.
+- [x] Dry run (no request): print the planned listings and bulk requests. Under decision 1's choice, run it with its log under `data/logs/240/` and write `data/checks/channel_temp_compare.txt`.
+- [x] Rerun from the cache. The report must be byte-identical and add no fetch-log row. Count the requests independently, from the `.nc`, `.missing` and `.split` files and listings this run created, against the report's count. (2026-12-17: byte-identical, fetch log unchanged; 73 new listings + 109 NetCDFs + 40 split markers + the 3 discarded Columbia answers = 225, the report's count.)
 
 ## Phase 4: The findings written
 
@@ -110,7 +110,7 @@ There was no plan gate in this pane: the coordinator dispatched this park, and i
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass (2026-12-17: full suite 0 failed, 5,378 passed, 5 skipped)
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

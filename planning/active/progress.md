@@ -69,3 +69,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-17 (resume, run to PR)
+
+- Merged origin/main (move 37's v0.13.2 among it); corrected the plan for the frame `df0de9be8a` and the water read through `fill_files()`/`fill_load()`; recorded the owner's gate answers 1a and 2a.
+- Phase 1: the rule registered alone at 80e61738 with 46 test expectations, each boundary shown to fail when moved.
+- Phase 2: `scripts/channel_scale_lib.R` (e62937d2), tests f8273f8e; scenario-basis parity from the cache, equal but for the commit line and the bundle md5 move 34 moved.
+- Phase 3: the dry run counted at least 143 requests; the owner chose all runs paced 10 s apart with the repo URL in the user agent (90bd978d). The fetch met two PCIC time-axis forms the reader did not take (Columbia and others in hours; the coast labelled days, counted in hours, its listings likewise), fixed at d46b7384, 5a5ab8c1 and 3da21b53. Report 197fa9c7; rerun byte-identical; request count matched from the files.
+- Phase 4: access decision in CLAUDE.md and `research/pcic_hydrology.md` (eb165d8a); findings in `research/pcic_channel_scale.md` (c9b82597).
+- Logs: `data/logs/240/` in m1's main checkout (dry run, five fetch runs, the rerun, the parity run, the fetch log).
