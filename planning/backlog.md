@@ -238,7 +238,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 21 | #237 | 23: daily air temperature at every segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/259 | H | — | fable then opus |
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31, 37, 38, 45 | fable then opus |
-| - [ ] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | open | J | 34 | opus |
+| - [x] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/350 | J | 34 | opus |
 | - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | open | J | 24, 34, 40 | sonnet |
 | - [x] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/320 | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
@@ -690,7 +690,7 @@ before any real score.
 
 ### 26. PCIC's water temperature at the stations
 
-- [ ] Carried by move 24, #240
+- [x] Carried by move 24, #240 (merged in https://github.com/NewGraphEnvironment/wet/pull/350)
 
 #219 compares PCIC's channel-scale water temperature with station records wherever a station's segment holds a placed
 outlet, in daily error and in degree days, with the baseline's truth set and breakdowns. Waits on move 34, whose
