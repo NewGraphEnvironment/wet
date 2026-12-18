@@ -1,5 +1,21 @@
 # Changelog
 
+## wet 0.13.3
+
+- No function changed. PCIC’s routed water temperature (hydromosaic’s
+  `water_temp`) is scored at the stations against the whole-station
+  baseline under a rule registered before any value was read
+  (`scripts/channel_temp_rule.R`): on the paired years to 2012 it reads
+  “too few to tell” at 7 natural stations, its degree-day error there
+  more than twice the baseline’s, and the 9 CMIP6 models are not close
+  enough in degree days to trust a change over time at the stations
+  (`data/checks/channel_temp_compare.txt`,
+  `research/pcic_channel_scale.md`). One shared, polite hydromosaic
+  reader, `scripts/channel_scale_lib.R`, now serves the PCIC scripts,
+  and its tests and the rule’s ship with the package’s tests
+  ([\#240](https://github.com/NewGraphEnvironment/wet/issues/240),
+  [\#219](https://github.com/NewGraphEnvironment/wet/issues/219)).
+
 ## wet 0.13.2
 
 - No function changed. The whole-station water temperature baseline and

@@ -224,13 +224,13 @@ The software, each cited:
   2026a](#ref-bookdown)) render the article, all in R ([R Core Team
   2025](#ref-base)).
 
-This build ran on `wet` 0.13.2, `cd` 0.6.13 (commit aa84d2b) and `gq`
+This build ran on `wet` 0.13.3, `cd` 0.6.13 (commit aa84d2b) and `gq`
 0.25.2 (commit 2e40b8d). To cite `wet`:
 
 Irvine A (2026). *wet: Stream Flow and Water Temperature for the BC
 Freshwater Atlas*. New Graph Environment Ltd.
 <doi:10.5281/zenodo.23305781> <https://doi.org/10.5281/zenodo.23305781>.
-Version 0.13.2, <https://github.com/NewGraphEnvironment/wet>.
+Version 0.13.3, <https://github.com/NewGraphEnvironment/wet>.
 
 ### Data
 

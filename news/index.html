@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wet</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,10 @@
       <small>Source: <a href="https://github.com/NewGraphEnvironment/wet/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.13.3" id="wet-0133">wet 0.13.3<a class="anchor" aria-label="anchor" href="#wet-0133"></a></h2>
+<ul><li>No function changed. PCIC’s routed water temperature (hydromosaic’s <code>water_temp</code>) is scored at the stations against the whole-station baseline under a rule registered before any value was read (<code>scripts/channel_temp_rule.R</code>): on the paired years to 2012 it reads “too few to tell” at 7 natural stations, its degree-day error there more than twice the baseline’s, and the 9 CMIP6 models are not close enough in degree days to trust a change over time at the stations (<code>data/checks/channel_temp_compare.txt</code>, <code>research/pcic_channel_scale.md</code>). One shared, polite hydromosaic reader, <code>scripts/channel_scale_lib.R</code>, now serves the PCIC scripts, and its tests and the rule’s ship with the package’s tests (<a href="https://github.com/NewGraphEnvironment/wet/issues/240" class="external-link">#240</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/219" class="external-link">#219</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.13.2" id="wet-0132">wet 0.13.2<a class="anchor" aria-label="anchor" href="#wet-0132"></a></h2>
 <ul><li>No function changed. The whole-station water temperature baseline and its recovery run are run again on the water temperature archive as read on 2026-12-03, and the comparison with the Skeena network model on the fill as it now ships, which screens a reading beside a gap that is not water (<a href="https://github.com/NewGraphEnvironment/wet/issues/276" class="external-link">#276</a>). Their scripts read that read’s two caches and its validation scores, never the archive itself, and the reports name both caches. <code>CLAUDE.md</code> gives the archive’s station count from its 2026-12-14 re-read, and the research index names the findings file’s logger sections (<a href="https://github.com/NewGraphEnvironment/wet/issues/312" class="external-link">#312</a>).</li>
