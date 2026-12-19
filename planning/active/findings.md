@@ -53,7 +53,40 @@ The catchment traits tree's report (`data/checks/segment_traits_768876badf.txt`)
 
 First-party packages, by the staleness check: cd 0.6.13 is current and is the rule's pin. wet's installed copy is behind, which the scripts do not read (`devtools::load_all()`). Nothing this work uses needs an install.
 
+## Corrected at the resume, 2026-12-19
+
+The plan read "the river's own segment" at 08MH141 and 08NM050 as the one inside the gauge's present polygon (701621541, 707355666). By the picker the plan itself defines (the nearest on the named stream, on its own line, with a polygon, area within 10 %), it is 701621626 at 08MH141 (13.6 m, polygon 8898955, 49.31 km²) and 707355445 at 08NM050 (18.8 m, polygon 10637825, 5,945.4 km²). All three gauges would change polygon. Polygons 7712431, 9823778, 8898955 and 10637825 were cut from the full province run into a new bundle beside the old one (286 watersheds; `data/logs/353/cut.log`).
+
+## The Nadina River logger: what the holder published (read 2026-12-19)
+
+| source | what it says of NHG_01FW014 |
+|---|---|
+| site sheet (`01FW014_NadinaRiverAboveNadinaLake.pdf`) | name, 53.901, -127.1039, 934 m, deployed 2022-07-14; no reach, no photograph |
+| site table and read-me | the same name, point and elevation |
+| map (`NechakoMap_WTMP.png`, 1742 x 1255) | the whole Nechako watershed, about 3 pixels a km; a marker is about 5 km across |
+| record page (zenodo.org/records/15053907; robots.txt allows it; one request, `data/logs/353/holder_fetch.tsv`) | the data format and "A map of the sites is also attached"; names no site, cites no report |
+
+The atlas's elevation at each candidate's nearest point: the trickle 958 m, the tributary 938.5 m, the river's line through the lake and the river above it both 928.5 m, against the sheet's 934 m. Nothing settles it under decision 4 (a): unplaced.
+
+The wider look (20 candidates in the same 1,000 m, both series): the name leg places one site otherwise than the placement files, NHG_01FW014 itself, on the lake line 701169493. So "look further" would gain no other site, and no issue is filed for it (`data/logs/353/logger_candidates.log`).
+
+## The three gauges measured, 2026-12-19 (`data/checks/temp_baseline_own_line.txt`)
+
+The script reproduced both committed reports first, statistics and verdict text. Then, against "as it is":
+
+| arrangement | gauge pool | logger pool | verdicts | by the bar |
+|---|---|---|---|---|
+| on the river's own segment | no printed digit moves; largest shift 0.019 °C-days | regression +0.017 blocked, +0.018 leak-free; nearest-stations mean +0.002 leak-free; each crosses a second decimal | none changes | moved |
+| dropped (206 gauges, 869 station-years) | regression +1.86 blocked, +1.89 leak-free | regression +1.40 and +1.98; nearest-stations mean leak-free +4.89 | none changes | moved |
+
+- **The traits are the river's already.** At the river's own segment every trait differs from the frame's by under 0.01 of its standard deviation over the frame's gauges, and each gauge's own regression error moves by 0.1 to 2.5 °C-days.
+- **The segment is not.** Published mean annual flow at the snapped segment against the river's own, beside the gauge's 1981-2010 mean, m³/s: 08KH006 0.28, 221, 240; 08MH141 0.99, 8.9, 6.6; 08NM050 0.007, 21.0, 16.8.
+- **Why the snap chose them.** It scores candidates by upstream area alone before distance. At 08MH141 and 08NM050 the river itself is the nearest named candidate and passes the area test (ratios 1.005 and 0.998), and loses by a fraction of a per cent (0.996 and 0.999). At 08KH006 the river's nearest segment has no lookup polygon, and `fwa_indexpoint()` offers one candidate a stream, so its next segment, 62 m away, is never offered.
+- 08NM050's lake-outlet flag would turn on at the river's own segment. It enters a breakdown, never a score.
+- The planted error (1 % on elevation at 08KH006) moved that gauge's regression error 176.76 to 175.94 and the unrounded statistic in both pools; the picker's test fails 3 checks with the own-line test dropped. Logs `data/logs/353/own_line_*`.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `s.index("## Open decisions")` matched the words inside a sentence, not the heading | anchor on the whole heading line, newlines included |

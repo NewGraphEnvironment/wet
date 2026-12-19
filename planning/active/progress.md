@@ -5,7 +5,16 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `353-backlog-move-46-the-baseline-frame-s-gau` off origin/main
 - Scaffolded PWF baseline from issue #353 with the drafted phases
-- Next: parked 2026-12-19; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-19; paste the block under
+
+## Phases 1 and 3, 2026-12-19 (resumed)
+
+- Merged origin/main (v0.13.5); no file the plan edits in code had moved. The owner's four answers recorded, all (a)
+- Phase 1: `own_line_pick()`, its test, and the measurement; the bar is crossed by hundredths in the logger pool, so Phase 2 waits on open decision 5
+- Phase 3: nothing the holder published settles the logger's stream; it stays unplaced, #348's body rewritten
+- Next: decision 5, then Phase 2; Phase 4 does not run unless the frame changes
+
+### Resume into a fresh session
 
 ### Resume
 
