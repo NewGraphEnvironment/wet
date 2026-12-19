@@ -21,8 +21,8 @@ sb_env <- function(env = parent.frame()) {
 }
 
 listing_body <- function(file, rows = data.frame(model = "PNWNAmet", scenario = "historical", variable = "streamflow",
-                                                  start_time = "1950-01-01", end_time = "2012-12-31",
-                                                  num_times = 23011L)) {
+                                                 start_time = "1950-01-01", end_time = "2012-12-31",
+                                                 num_times = 23011L)) {
   writeLines(jsonlite::toJSON(rows), file)
 }
 
@@ -180,8 +180,10 @@ test_that("with fetching off, listing_retry() makes no request", {
   e <- sb_env()
   listing_stub(e, 200L)
   dir <- withr::local_tempdir()
-  expect_error(e$listing_retry(1000001L, dir, file.path(dir, "log.tsv"), fetch = FALSE, wait = function(s) stop("waited")),
-               "fetching is off")
+  expect_error(
+    e$listing_retry(1000001L, dir, file.path(dir, "log.tsv"), fetch = FALSE, wait = function(s) stop("waited")),
+    "fetching is off"
+  )
   expect_length(e$calls, 0L)
 })
 
@@ -248,8 +250,8 @@ r4_case <- function(e) {
   pnw <- row("PNWNAmet", "historical", "2012-12-31", 23011L)
   g <- row("g", "historical, ssp245", "2099-12-31", 54787L)
   none <- pnw[0, ]
-  listings <- list(rbind(pnw, g), rbind(pnw, g), pnw, rbind(none, g), rbind(pnw, row("g", "historical, ssp245",
-                                                                                   "2099-12-31", 100L)))
+  listings <- list(rbind(pnw, g), rbind(pnw, g), pnw, rbind(none, g),
+                   rbind(pnw, row("g", "historical, ssp245", "2099-12-31", 100L)))
   names(listings) <- ids
   list(ids = ids, xw = xw, listing_of = function(id) listings[[as.character(id)]])
 }
@@ -263,7 +265,8 @@ test_that("rule 4 reports A, B and placed A by domain and flag, and the listing 
   d <- file.path(raw, "g_historical_ssp245_streamflow")
   dir.create(d)
   writeLines("", file.path(d, paste0(e$batch_name(1000001L), ".missing")))   # marked missing, but listed with a series
-  res <- e$rule4(x$xw, x$ids, x$listing_of, f, raw, "g", "historical, ssp245", c("Fraser", "Coast", "Columbia", "Peace"))
+  res <- e$rule4(x$xw, x$ids, x$listing_of, f, raw, "g", "historical, ssp245",
+                 c("Fraser", "Coast", "Columbia", "Peace"))
   r <- res$runs
   expect_equal(r$a, 2L)                                                     # 8000001 (none) and 200000001 (fails)
   expect_equal(r$fails_day, 1L)

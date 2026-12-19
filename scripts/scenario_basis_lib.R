@@ -175,7 +175,9 @@ rule4 <- function(xw, ids, listing_of, listing_files, pilot_raw, models, scenari
   })
   lst <- do.call(rbind, rows)
   key <- paste(lst$subid, lst$model, lst$scenario)
-  if (anyDuplicated(key)) stop("two streamflow rows for one run at outlet ", lst$subid[duplicated(key)][1], call. = FALSE)
+  if (anyDuplicated(key)) {
+    stop("two streamflow rows for one run at outlet ", lst$subid[duplicated(key)][1], call. = FALSE)
+  }
   listing_md5 <- md5_text(sort(unname(tools::md5sum(listing_files))))
   x <- xw[match(ids, xw$subid), ]
   in_s <- x$flag_txt != "no_series"
@@ -212,7 +214,8 @@ rule4 <- function(xw, ids, listing_of, listing_files, pilot_raw, models, scenari
       if (length(marked) != length(marks)) stop("a missing marker in ", d, " names no single outlet", call. = FALSE)
       kept <- kept[kept %in% ids | !kept %in% xw$subid]
       marked <- marked[marked %in% ids]
-      bulk_bad <- as.integer(c(kept[!has[match(kept, x$subid)] %in% TRUE], marked[has[match(marked, x$subid)] %in% TRUE]))
+      bulk_bad <- as.integer(c(kept[!has[match(kept, x$subid)] %in% TRUE],
+                               marked[has[match(marked, x$subid)] %in% TRUE]))
     }
     verdict <- if (!any(a) && !any(b)) {
       "runs as the job stands"
