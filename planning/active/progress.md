@@ -137,3 +137,26 @@ mandate; the merge stays with me.
 - `<data root>/channel_scale/pcic.lock/` is removed by hand only when no reader process is
   running anywhere (a renamed host reads as another's lock).
 - Edit nothing in `wet-241-fetch` while it runs.
+
+## Phase 3, 2026-12-19 (listings running)
+
+- Members check before building: `FREE` #4 and #205.
+- The last of the 312 RCP 8.5 files was read at 22:11Z. At 22:13Z the request log held 731
+  rows, one of them not 200 (the transfer above, whose retry was read).
+- Listings started in the same run, at decision 2(a)'s 10 s pause (`pcic_pause` unchanged):
+  48,396 of 48,716 to fetch. At the pace of the first 166 they are in around 2026-12-25.
+- **Rule 5 preview, not the record** (cache only, `script commit: 37daf2d4`, 22:13Z to 22:42Z;
+  the tracked report was restored after): RCP 4.5 median |dQ|/Qobs 0.031, dNSE -0.009, pass;
+  RCP 8.5 0.030, -0.009, pass; verdict "the Fraser builds on CMIP5 gridded". PNWNAmet's
+  accumulated flow equals the pilot's at the four parity gauges. Phase 4 runs it again after
+  code-check.
+- A report run takes 28 minutes with rule 5 alone, so Phase 4's two runs take about an hour,
+  plus rule 4's reading of the listings.
+- origin/main has moved (PR #357, #307): merge it before the PR.
+
+### When the listings are cached
+
+- Start at Phase 3's second unchecked box: every outlet has a listing, the request log holds no
+  unexplained refusal or 404. Then remove the worktree `wet-241-fetch` and end `wet241_fetch`.
+- Then Phase 4, validation, `/code-check branch`, `/planning-archive`, `/gh-pr-push`. The merge
+  is the owner's.
