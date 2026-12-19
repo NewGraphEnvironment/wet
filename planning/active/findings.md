@@ -66,7 +66,76 @@ Closes #244, #258 and #265 when it merges; #285 gets a comment with its link.
 - `scripts/pcic_coverage.R:258` prints "GEOGLOWS v2: no report scores it yet" into `data/checks/pcic_coverage_20260717.txt:33`.
 - The upstream draft on terra's per-polygon cost that #258's body names is open.
 
+## Phase 1 (2026-12-19)
+
+- Batch 46's member read FREE before building. The worktree's `data/wb` is move 34's reduced cut of `042b51cc4a` (36 files, md5s equal to the source's); a direct read gives `code_md5` = `score_code_md5` (df3280b5), 315 gauges at month 0, `wb_mm` = `cv_ann`, 283 shared gauges.
+- Probe (logged to `logs/299/probe_fetch.tsv`, no Q chunk): the yearly `.zmetadata` is 4caa3f39, the crosswalk report's. The daily Q is [31747, 6838900] in chunks of 31047 x 50, blosc zstd, shuffle -1; its time runs to 2026-12-01.
+- **The plan's zstd proof did not hold as written:** the daily `time` is blosc lz4, so decoding it proves nothing about Q's zstd. Proved instead on a synthetic store with Q's compressor object (zstd, shuffle -1): a window decodes to the source's values exactly.
+- **GDAL 3.13.0's `gdalmdimtranslate` exits 0 when a chunk fails to decompress** and leaves netCDF's default fill (9.97e36) there, which is not the store's NaN fill, so the rule's missing-value test would take it as a discharge. `decode()` stops on any output but the progress bar; a test corrupts a chunk and sees it stop.
+- Guards seen to stop, no Q fetched: the rule file with a byte appended (Amendment 1's message) and with its first line edited (the byte-prefix message), both from the script; a `river_id` chunk altered in the second fetch (from a rehearsal copy of the script); the table's text md5, gauges md5, one area, longitude or latitude moved by 1e-12 of itself, a gauge dropped, and an expected md5 altered (`tests/testthat/test-runoff_products_geoglows.R`).
+- A rehearsal of the whole script in a scratch worktree, with Q's fetch and read replaced by made-up values, ran to the report before any discharge was read. Against the first report, each gauge's observed, routed, TerraClimate and isoline values are identical; 260 gauges' balance errors moved with blending; no gauge changed zone.
+
+## terra's exact extract, re-measured (#258, 2026-12-19)
+
+`terra::extract(exact = TRUE)`, terra 1.9.50 (GDAL 3.13.0), the first 50 SALR fundamental watersheds by id (median 0.13 km2, largest 0.70 km2), EPSG:3005 against the same raster and polygons labelled `"local"`; medians of 5 runs, on a 10-core machine other work was loading (load average about 9.5). On lon/lat at 0.01 degrees: 0.28 ms per polygon.
+
+| cell | cells per polygon | projected, ms per polygon (range) | `"local"`, ms per polygon | speed-up | largest fraction difference |
+|---|---|---|---|---|---|
+| 10 m | 1,919 | 129 (110-141) | 38.4 | 3.4 | 3.0e-6 |
+| 25 m | 348 | 68 (68-72) | 10.7 | 6.4 | 4.8e-7 |
+| 50 m | 104 | 70 (64-74) | 3.4 | 20 | 1.3e-7 |
+| 100 m | 35 | 76 (71-83) | 1.3 | 57 | 5.2e-8 |
+| 250 m | 10 | 67 (62-74) | 0.74 | 90 | 7.2e-8 |
+| 1 km | 2.8 | 78 (73-81) | 0.44 | 177 | 1.1e-7 |
+| 4 km | 1.2 | 73 (72-74) | 0.40 | 183 | 8.6e-9 |
+
+- Projected less `"local"` is 57 to 91 ms per polygon at every cell size, so the projected path costs a near-fixed amount per polygon on top of the work per cell. It scales with the number of polygons (1 km: 0.75, 1.78 and 3.39 s for 10, 25 and 50) and hardly with their size (250 m: 0.62 s for the 10 smallest, 0.74 s for the 10 largest), nor with the raster's extent (3.6 s for the 50 on the province-wide 1 km grid, 0.047 s `"local"`).
+- The speed-up therefore depends on cells per polygon. The cause is not established: the script times calls, and on an equal-area grid the fractions agree either way.
+
+<details><summary>The timing script (repeated with cells of 10, 25, 50 and 100 m)</summary>
+
+```r
+# #258: terra::extract(exact = TRUE), projected CRS against the "local" label against lon/lat
+suppressMessages(devtools::load_all(quiet = TRUE))
+conn <- DBI::dbConnect(RPostgres::Postgres(), host = "127.0.0.1", port = 5432, dbname = "fwapg", user = "postgres",
+                       password = "postgres", connect_timeout = 10)
+p <- wet_ws_geom(conn, "SALR"); DBI::dbDisconnect(conn)
+p <- p[order(p$watershed_feature_id), ][1:50, ]
+cat("terra", as.character(packageVersion("terra")), "GDAL", terra::gdal(), "polygons", nrow(p), "median km2",
+    median(terra::expanse(p)) / 1e6, "range", range(terra::expanse(p)) / 1e6, "\n")
+relabel <- function(x) { x <- terra::deepcopy(x); terra::crs(x) <- "local"; x }
+grid <- function(v, res) {
+  r <- terra::rast(terra::align(terra::ext(v) + 4 * res, res), resolution = res, crs = terra::crs(v))
+  terra::values(r) <- seq_len(terra::ncell(r)); r
+}
+tm <- function(r, v, n = 5) { t <- replicate(n, { gc(FALSE); system.time(terra::extract(r, v, exact = TRUE))[["elapsed"]] }); t }
+invisible(terra::extract(grid(p, 1000), p[1, ], exact = TRUE))   # warm up
+pl <- relabel(p)
+out <- NULL
+for (res in c(250, 1000, 4000)) {
+  r <- grid(p, res); rl <- relabel(r)
+  a <- terra::extract(r, p, exact = TRUE); b <- terra::extract(rl, pl, exact = TRUE)
+  same <- nrow(a) == nrow(b) && all(a$ID == b$ID) && all(a[[2]] == b[[2]])
+  ta <- tm(r, p); tb <- tm(rl, pl)
+  out <- rbind(out, data.frame(cell_m = res, rows = nrow(a), cells_per_poly = nrow(a) / 50, proj_ms_poly = 1000 * median(ta) / 50,
+    proj_lo = 1000 * min(ta) / 50, proj_hi = 1000 * max(ta) / 50, local_ms_poly = 1000 * median(tb) / 50,
+    speedup = median(ta) / median(tb), same_cells = same, max_frac_diff = if (same) max(abs(a$fraction - b$fraction)) else NA))
+}
+g <- terra::project(p, "EPSG:4326"); rg <- grid(g, 0.01)
+tg <- tm(rg, g); cat("lon/lat 0.01 deg: ms per polygon", 1000 * median(tg) / 50, "rows", nrow(terra::extract(rg, g, exact = TRUE)), "\n")
+print(out, digits = 4, row.names = FALSE)
+r <- grid(p, 1000)
+cat("by polygon count at 1 km (projected), s:", sapply(c(10, 25, 50), function(n) median(tm(r, p[1:n, ], 3))), "\n")
+o <- order(terra::expanse(p)); cat("smallest 10 / largest 10 polygons at 250 m, s:", median(tm(grid(p, 250), p[o[1:10], ], 3)), median(tm(grid(p, 250), p[o[41:50], ], 3)), "\n")
+big <- terra::rast("<WET_DATA_ROOT>/runoff_products/isolines_2197094c35.tif")[[1]]
+cat("on the province-wide 1 km isoline grid, s for 50:", median(tm(big, p, 3)), " local:", median(tm(relabel(big), pl, 3)), "\n")
+```
+
+</details>
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| The daily `time` array is lz4, so it could not prove the zstd decode | A synthetic zstd store with Q's compressor object |
+| `gdalmdimtranslate` exits 0 on a failed decompression | `decode()` stops on any output but the progress bar |

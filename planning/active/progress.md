@@ -5,7 +5,12 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `299-backlog-move-40-geoglows-scored-at-the-g` off origin/main
 - Scaffolded PWF baseline from issue #299 with the drafted phases
-- Next: parked 2026-12-19; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-19; paste the block under ## Phase 1 and the code of Phases 2 and 3, 2026-12-19
+
+- Resumed; nothing the plan names had moved on main. Bundle copied and held, stores probed, zstd proved on a synthetic store, guards seen to stop, the script rehearsed on made-up flow; terra re-measured.
+- Next: a review of the scoring code before any discharge is read (the branch review's round 1), then the run.
+
+### Resume into a fresh session
 
 ### Resume
 
