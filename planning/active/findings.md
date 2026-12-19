@@ -216,7 +216,9 @@ Round 3 named the mechanism behind rounds 2's and 3's findings: a fact written b
 | TerraClimate "theirs" (2) | both "13 zones" | yes |
 | The other 17 | unchanged; round 3 read each copy against its source | yes |
 
-The sentence on GEOGLOWS's pattern by region was reworded in round 2 and found short again in round 3, so it was cut to what section 10 shows instead of reworded again. Cut with it: the exception for the Northern Interior Plains, and the inference that smoothed mountain precipitation explains the pattern.
+The sentence on GEOGLOWS's pattern by region was reworded in round 2 and found short again in round 3, so it was cut to what section 10 shows instead of reworded again. Round 4 walked the 24 again, agreed on each, and added 13 the list had missed: 12 agree, and the thirteenth, GEOGLOWS's independence of gauges, was stated wider in one summary sentence than its documentation goes (it assimilates no observed flow; whether its model was calibrated to gauges is not stated). That sentence now says what the section below it says. The review ends on this walk of 37 repeated facts.
+
+Cut with the pattern's region words: the exception for the Northern Interior Plains, and the inference that smoothed mountain precipitation explains the pattern.
 
 ## Errors Encountered
 

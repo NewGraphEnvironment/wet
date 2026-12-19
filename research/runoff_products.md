@@ -10,7 +10,7 @@ At the 315 calibration gauges, **TerraClimate's runoff runs a median 33 % below 
 
 **GEOGLOWS v2's flow is a median 20 % below observed** at the 217 gauges matched to one of its reaches (middle half −41 to +3 %; 32 % within ±20 %), where the balance is −4 % and 53 % of gauges within ±20 %. The two medians are 17 points apart, under the rule's 20, so province-wide the verdict is "not material". That is a statement about medians, not a pass: GEOGLOWS runs a median 37 % high at the quarter of these gauges with the least observed runoff and 49 % low at the quarter with the most, and the two offset. It is "theirs" in six zones, high on the Fraser Plateau (+45 %) and low in the Lower Kootenay and Lower Columbia basins, the eastern and central South Coast Mountains and Eastern Vancouver Island (−25 to −45 %).
 
-So the isolines, drawn from the same gauges for an earlier period, match the gauges better than the held-out balance does. TerraClimate and GEOGLOWS, which use no gauge, miss them more. TerraClimate's monthly shape is off too (median per-gauge share NSE 0.55 against the balance's 0.94 and routed PCIC's 0.89, at the 283 gauges routed PCIC shares).
+So the isolines, drawn from the same gauges for an earlier period, match the gauges better than the held-out balance does. TerraClimate, which uses no gauge, and GEOGLOWS, which by its documentation assimilates no observed flow, miss them more. TerraClimate's monthly shape is off too (median per-gauge share NSE 0.55 against the balance's 0.94 and routed PCIC's 0.89, at the 283 gauges routed PCIC shares).
 
 ## TerraClimate runoff
 

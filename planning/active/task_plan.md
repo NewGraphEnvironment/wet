@@ -76,8 +76,8 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 ## Validation
 
 - [x] Tests pass (`tests/testthat/test-runoff_products_rule.R` unchanged and green)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:
