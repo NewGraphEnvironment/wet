@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wet</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,10 @@
       <small>Source: <a href="https://github.com/NewGraphEnvironment/wet/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.13.6" id="wet-0136">wet 0.13.6<a class="anchor" aria-label="anchor" href="#wet-0136"></a></h2>
+<ul><li>No function changed. <code>scripts/segment_traits_lib.R</code> now says that the air build reads its datum step from it, so an edit there stales both published trees, and gives the province’s measured shift. The catchment build’s point check, <code>trait_check_points()</code>, counts a missing or NA recomputed point as a difference, where an NA used to stop the check. The two published trees’ segment points are compared (<code>scripts/segment_point_trees.R</code>, <code>data/checks/segment_point_trees.txt</code>): all 4,907,441 segments are in both, and every point is equal. The catchment reader’s time over HTTPS is in <code>research/catchment_traits_segments.md</code>, and the research files say both trees are published (<a href="https://github.com/NewGraphEnvironment/wet/issues/308" class="external-link">#308</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/302" class="external-link">#302</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/249" class="external-link">#249</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/344" class="external-link">#344</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.13.5" id="wet-0135">wet 0.13.5<a class="anchor" aria-label="anchor" href="#wet-0135"></a></h2>
 <ul><li>No function changed. GEOGLOWS v2’s flow is scored at the calibration gauges beside TerraClimate’s runoff, the 1961–1990 runoff isolines, the held-out balance and routed PCIC, in the runoff products report rebuilt on the blended fit, under the amendment registered before any GEOGLOWS discharge was read (<code>scripts/runoff_products_compare.R</code>). At the 217 gauges matched to one of its reaches it runs a median 20 % below observed, high at the quarter of them with the least observed runoff and low at the quarter with the most. <code>research/runoff_products.md</code> states what terra’s exact extract costs on a projected CRS as it was measured, and <code>research/runoff_prior_art.md</code> is re-read against its sources (<a href="https://github.com/NewGraphEnvironment/wet/issues/299" class="external-link">#299</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/244" class="external-link">#244</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/258" class="external-link">#258</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/265" class="external-link">#265</a>).</li>

@@ -1,5 +1,23 @@
 # Changelog
 
+## wet 0.13.6
+
+- No function changed. `scripts/segment_traits_lib.R` now says that the
+  air build reads its datum step from it, so an edit there stales both
+  published trees, and gives the province’s measured shift. The
+  catchment build’s point check, `trait_check_points()`, counts a
+  missing or NA recomputed point as a difference, where an NA used to
+  stop the check. The two published trees’ segment points are compared
+  (`scripts/segment_point_trees.R`,
+  `data/checks/segment_point_trees.txt`): all 4,907,441 segments are in
+  both, and every point is equal. The catchment reader’s time over HTTPS
+  is in `research/catchment_traits_segments.md`, and the research files
+  say both trees are published
+  ([\#308](https://github.com/NewGraphEnvironment/wet/issues/308),
+  [\#302](https://github.com/NewGraphEnvironment/wet/issues/302),
+  [\#249](https://github.com/NewGraphEnvironment/wet/issues/249),
+  [\#344](https://github.com/NewGraphEnvironment/wet/issues/344)).
+
 ## wet 0.13.5
 
 - No function changed. GEOGLOWS v2’s flow is scored at the calibration
