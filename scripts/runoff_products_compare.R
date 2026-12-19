@@ -664,8 +664,10 @@ qk_d <- q_keys(gd, i_d, j_d)
 stamp("fetching ", length(qk_y), " yearly and ", length(qk_d), " daily Q chunks")
 for (k in c(qk_y, qk_d)) get_key(k)
 
-# The Q chunks have no md5 to be held to, so what pairs them with a reach is fetched
-# again after the last of them: a store rewritten while this run fetched stops here.
+# The Q chunks have no md5 to be held to, so what pairs them with a reach (the yearly
+# .zmetadata and both stores' river_id) is fetched again after the last of them, and
+# the run stops if any of it changed while it fetched. A store whose values alone
+# were rewritten is seen only by the plumbing check, at the reaches it reads.
 again <- c(paste0(zs_y, "/.zmetadata"), gy$rid_keys, gd$rid_keys)
 for (k in again) get_key(k, file.path(mirror, "second_fetch"))
 moved <- again[md5(file.path(mirror, "second_fetch", again)) != md5(file.path(mirror, again))]
