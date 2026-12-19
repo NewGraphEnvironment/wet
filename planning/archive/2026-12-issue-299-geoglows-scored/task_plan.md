@@ -69,7 +69,7 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 ## Owed at the end (reported, done after merge)
 
 - [ ] #285: a comment with this PR's link (the issue is closed; nothing to tick).
-- [ ] Logs: `logs/267/` and `logs/299/` sit under `WET_DATA_ROOT` (the main checkout's `data/`); check this worktree's own `data/logs/` holds nothing before it is removed, and move anything there into the main checkout's.
+- [x] Logs: `logs/267/` and `logs/299/` sit under `WET_DATA_ROOT` (the main checkout's `data/`); check this worktree's own `data/logs/` holds nothing before it is removed, and move anything there into the main checkout's.
 - [ ] The worktree's copied `data/wb` goes with the worktree; the runs' `raw/geoglows_run/` directories are kept, their size reported, their removal the owner's.
 - [ ] The upstream draft on terra's per-polygon cost that #258's body names: a comment with the re-measured numbers from this move's archived `findings.md`.
 
@@ -78,7 +78,7 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 - [x] Tests pass (`tests/testthat/test-runoff_products_rule.R` unchanged and green)
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 - The rule: the compare script refuses a rule file not equal to the file at d8233ea3 or not beginning with the file at a5e867c (restore an edit and see it stop); `scripts/runoff_products_rule.R` unchanged on the branch (`git diff origin/main -- scripts/runoff_products_rule.R` empty).
