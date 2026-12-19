@@ -1,5 +1,23 @@
 # Changelog
 
+## wet (development version)
+
+- No function changed. GEOGLOWS v2’s flow is scored at the calibration
+  gauges beside TerraClimate’s runoff, the 1961–1990 runoff isolines,
+  the held-out balance and routed PCIC, in the runoff products report
+  rebuilt on the blended fit, under the amendment registered before any
+  GEOGLOWS discharge was read (`scripts/runoff_products_compare.R`). At
+  the 217 gauges matched to one of its reaches it runs a median 20 %
+  below observed, high at the quarter of them with the least observed
+  runoff and low at the quarter with the most.
+  `research/runoff_products.md` states what terra’s exact extract costs
+  on a projected CRS as it was measured, and
+  `research/runoff_prior_art.md` is re-read against its sources
+  ([\#299](https://github.com/NewGraphEnvironment/wet/issues/299),
+  [\#244](https://github.com/NewGraphEnvironment/wet/issues/244),
+  [\#258](https://github.com/NewGraphEnvironment/wet/issues/258),
+  [\#265](https://github.com/NewGraphEnvironment/wet/issues/265)).
+
 ## wet 0.13.4
 
 - No function changed. The whole-station water temperature baseline is
