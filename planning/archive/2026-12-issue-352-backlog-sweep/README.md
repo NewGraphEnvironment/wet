@@ -1,0 +1,5 @@
+## Outcome
+
+The backlog sweep of 2026-12-19 placed the two issues filed since the last pass, both found by move 38's build, in a new move rather than closing anything. #351 (three gauges in the whole-station temperature baseline's frame sit off their watershed's own line) and #348 (the stream of the Nechako logger NHG_01FW014) became batch 58, carried by move 46 (#353), which waits on move 38 and which move 45 (#342) now waits on: both correct what move 38's logger pool rule holds fixed, so one dated amendment and one rerun serve them, and folding them into move 45, as the first draft did, would have made them wait on PR #337 and four moves they do not need (the plan review's finding). #342's body was edited to wait on move 46. No closures; 53 of 53 frozen issues placed, the sweep's own exempt. The branch review ran three rounds and found one stale copy of the changed wait in the backlog's batch 54 section, fixed; the third round checked every copy of each changed fact in the backlog and in the umbrella bodies.
+
+Closed by: the pull request for branch 352-backlog-sweep-2026-12-19
