@@ -122,7 +122,9 @@ mandate; the merge stays with me.
   answer (status 0 at 4.2 of 15.8 MB, `ACCESS1-0_rcp45` BASEFLOW 1987, 19:57:55Z) and its retry
   40 seconds later was read. The check's verdict is that RCP 8.5 is scored too, so its other 312
   files are fetching; the listings follow.
-- Next: `calendar` and `domain` from the 12 runs' subsets, then `research/pcic_hydrology.md`.
+- The 24 one-year subsets (12 runs x RUNOFF, BASEFLOW) all read `calendar` standard and `domain`
+  `columbia`; "COLUMBIA+PEACE+FRASER" is in the `title`, which the 2026-09-25 notes had and the
+  research file had put under the attribute. `research/pcic_hydrology.md` revised; Phase 2 done.
 
 ### The running fetch
 

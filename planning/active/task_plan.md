@@ -66,9 +66,9 @@ The owner's answers are recorded under "Decisions" below. The Plan review has ru
 - [x] **First**, before the fetch takes the lock: #205's grid, in a short process that sources the lib and calls `polite_request()` on `wet_pcic_url("RUNOFF")` with `.dds` and with `.ascii?lat,lon`, logged to `logs/241/`, the responses kept beside the log. `polite_request()` returns a non-200 without stopping: check `code == 200` and the body. The process exits, releasing the lock. Skip under decision 1(b).
 - [x] Start the fetch from a detached worktree at the committed code (`WET_SCENARIO_FETCH=1`, or `listings` under decision 1(b) or no answer), in a detached terminal session that outlives the Claude session, under `caffeinate -is`, on the machine that holds the PNWNAmet cache and the fwapg database, output to `logs/241/`. Edit nothing in that worktree while it runs. Record the worktree, session name and log in `progress.md`.
 - [x] Check the first few requests: one at a time, at least 10 s apart, days accepted, the lock held. The resume block says how to tell a dead run (the request log's last row older than 30 minutes with work left), how to restart it (the same command; the cache resumes it), and when `pcic.lock/` may be removed by hand (no reader process anywhere; a renamed host reads as another's lock).
-- [ ] Wait until the log shows all 408 files (hours, not days), then read `calendar` and `domain` from the 12 runs' subsets with `ncdump -h`.
+- [x] Wait until the log shows all 408 files (hours, not days), then read `calendar` and `domain` from the 12 runs' subsets with `ncdump -h`.
 - [x] #205's Salmon Climate Impacts Portal: start at PCIC's analysis-tools page on `www.uvic.ca`; read that host's robots.txt first, and that of any `services.pacificclimate.org` path before asking for it. Where no allowed page states the claim, say it is unverified, with the date.
-- [ ] Revise `research/pcic_hydrology.md` in place with what was read and its date: the four claims, the `**Verified:**` line, and "Access and robots.txt" (how `/data/` is now read, decision 1's answer). Commit.
+- [x] Revise `research/pcic_hydrology.md` in place with what was read and its date: the four claims, the `**Verified:**` line, and "Access and robots.txt" (how `/data/` is now read, decision 1's answer). Commit.
 
 ## Phase 3: rule 4's listings (needs open decision 2)
 
