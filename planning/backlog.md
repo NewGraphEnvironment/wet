@@ -1237,7 +1237,7 @@ degree-day error at the 70 glacier stations from 144.9 to 135.7 °C-days. A rule
 (glacier share upstream, and the snowmelt date or not), the margin and the holdout; the five parameters are predicted from
 catchment traits and scored on data those numbers were not drawn from (the whole-station holdout's predicted parameters, or
 the logger pool), beside the three-parameter baseline in the group and outside it. It reuses #325's forms (`scripts/temp_flow_forms.R`, `scripts/temp_flow_lib.R`, read, not
-edited), so the move waits on PR #337's merge, and the baseline's frame and holdout as moves 37 and 38 leave them. As PR
+edited), so the move waits on PR #337's merge, and the baseline's frame and holdout as moves 37, 38 and 46 leave them. As PR
 #337 did, it is new scripts only, so no file the recovery report hashes changes and neither the recovery nor the baseline
 reruns. The kriging (move 23) predicts the same parameters, so it waits on this move.
 
