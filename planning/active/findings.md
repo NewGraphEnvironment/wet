@@ -47,7 +47,7 @@ files (0 in READMEs); local paths 172 lines in 102 files (4 in READMEs). `planni
 above the synced block: 1 line. All match the plan's counts.
 
 After the pass: archive README path lines 4 to 0; archive path lines 172 to 168; archive name lines unchanged (169);
-`planning/backlog.md` 9 to 0; `CLAUDE.md` above the synced block 1 to 0. Fourteen lines changed in six files. The
+`planning/backlog.md` 9 to 0; `CLAUDE.md` above the synced block 1 to 0. Fourteen lines reworded in six files, and the `CLAUDE.md` rule line that gained the clause is a fifteenth changed line. The
 removed-span comparison (numbers and code spans of 13 hunks, removed and added spans stripped as pairs) found none
 differing, and failed on one digit and on one code span changed by hand.
 

@@ -81,7 +81,7 @@ No plan gate in this pane; these are mechanism, decided while drafting and after
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion: the README follows the rule, and this issue's own records are reworded first,
-      whatever the answers (the member-check command and the resume block's checkout path among them)
+      whatever the answers (the member-check command, the resume block's checkout path and the review round files among them)
 
 ## Counted at 29af034f (2026-12-19)
 
