@@ -5,6 +5,11 @@
 # scripts/temp_baseline_lib.R (tb_take()); the functions that call wet's internals need the
 # package loaded when they run. Nothing at its top level touches a database or a file. Tested by
 # tests/testthat/test-segment_traits_lib.R.
+#
+# Shared with the air tree (#296): scripts/air_publish.R sources this file for trait_point_pipeline
+# alone (without temp_baseline_lib.R), so the air tree's segment_cell points are the catchment
+# tree's. The file is in both trait_code_files and air_code_files: an edit to it, a comment
+# included, stales both built trees, and each tree's next republish reruns its own BUILD first.
 
 # The tree, its one dataset and the Hive keys of its parts (decision 1 at #270's plan gate).
 trait_bucket <- "fresh-bc"
@@ -20,6 +25,12 @@ trait_point <- "midpoint along the line, half its length in BC Albers, to WGS 84
 # Washington-Oregon HARN grid (when the database image ships it) to points whose area meets that
 # grid's, about 2 % of segments south of 49.46 N, moving them up to 2.3e-5 degrees, and sf, without
 # the grid, does not. EPSG:1188 (NAD83 to WGS 84 (1), no shift) is what both choose elsewhere.
+# The air build reads this constant too (scripts/air_publish.R sources this file for it, #296), so
+# a segment has one point in both trees: an edit to it, or to anything else in this file, stales
+# both trees (the file is in trait_code_files and in air_code_files). What leaving the step to the
+# database moved, on the air tree's province build: 92,881 of 4,907,441 segments (1.9 %), none north
+# of 49.4637 N, by up to 2.481e-5 degrees (2.27 m), as data/checks/air_point_compare_2025.txt
+# records. scripts/segment_point_trees.R compares the two published trees' points.
 trait_point_pipeline <- paste("+proj=pipeline +step +inv +proj=aea +lat_0=45 +lon_0=-126 +lat_1=50 +lat_2=58.5",
                               "+x_0=1000000 +y_0=0 +ellps=GRS80 +step +proj=unitconvert +xy_in=rad +xy_out=deg")
 
@@ -186,9 +197,10 @@ trait_run_dir <- function(wb_root) {
   keys
 }
 
-# The files whose change since the build's commit stales a built tree: what the build and its
+# The files whose change since the build's commit stales the catchment tree: what the build and its
 # checks run, the scripts tb_take() reads from, the receipt declaration, and the tracked frame
-# report tb_frame_read() takes the frame's key from (tb_frame_report).
+# report tb_frame_read() takes the frame's key from (tb_frame_report). This file is also in the air
+# tree's list (air_code_files), which holds its own files and this one: a change here stales both.
 # tests/testthat/test-segment_traits_lib.R derives the same list from the calls the scripts
 # make, so a new dependency fails that test rather than passing the upload's guard.
 trait_code_files <- c(
@@ -205,6 +217,22 @@ trait_check_line <- function(name, x) {
   sprintf("%s: compared %d, differing %d, largest difference %s -> %s", name, x$compared, x$differing,
           if (is.null(x$largest) || is.na(x$largest)) "-" else format(signif(x$largest, 6)),
           if (x$differing == 0L) "pass" else "FAIL")
+}
+
+# The point check's tolerance, in degrees, in either coordinate (the air build's air_point_tol is
+# its own and left alone; both are 1e-7).
+trait_point_tol <- 1e-7
+
+# Each sampled segment's stored point against its point made again apart from the build: `stored`
+# and `recomputed` data.frame(linear_feature_id, point_x, point_y), matched by id. Compared is the
+# number of stored ids; one missing from `recomputed`, or more than trait_point_tol degrees off in
+# either coordinate (NA included), differs once. Returns compared, differing and the largest
+# difference (NA when no difference is a number).
+trait_check_points <- function(stored, recomputed) {
+  i <- match(stored$linear_feature_id, recomputed$linear_feature_id)
+  d <- pmax(abs(recomputed$point_x[i] - stored$point_x), abs(recomputed$point_y[i] - stored$point_y))
+  list(compared = nrow(stored), differing = sum(is.na(d) | d > trait_point_tol),
+       largest = if (all(is.na(d))) NA_real_ else max(d, na.rm = TRUE))
 }
 
 # The frame's kept stations (linear_feature_id, watershed_feature_id, the eight traits) against

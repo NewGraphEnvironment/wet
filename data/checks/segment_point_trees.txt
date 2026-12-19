@@ -1,0 +1,14 @@
+# The segment points of the air tree and of the catchment tree, by scripts/segment_point_trees.R
+
+air tree (air_temperature/fwa/v1, segment_cell): tree parts md5 5d56e3b1b68c172b8528c44e2063d323
+catchment tree (catchment/fwa/v1, segment_traits): tree parts md5 e03da9dd748252dabf0fa53fac9da59c
+
+segments in the air tree: 4,907,441; in the catchment tree: 4,907,441
+segments in both trees: 4,907,441
+segments in the air tree only: 0; in the catchment tree only: 0
+segments whose watershed group differs: 0
+points differing at all: 0
+points differing over 1e-09 degrees: 0
+points differing over 1e-07 degrees: 0
+largest difference: 0 degrees
+the two trees hold one point per segment: yes

@@ -349,10 +349,11 @@ if (!all(sf::st_geometry_type(sfc) == "LINESTRING")) stop("a sampled segment is 
 mid <- sf::st_coordinates(sf::st_transform(sf::st_line_sample(sfc, sample = 0.5), "EPSG:4326",
                                             pipeline = trait_point_pipeline))
 stopifnot(nrow(mid) == length(sfc))
-ref <- back[match(geo$linear_feature_id, back$linear_feature_id), c("point_x", "point_y")]
-d_pt <- pmax(abs(mid[, "X"] - ref$point_x), abs(mid[, "Y"] - ref$point_y))
-chk_point <- list(compared = length(pt_ids), differing = sum(!(d_pt <= 1e-7)) + length(pt_ids) - nrow(geo),
-                  largest = max(d_pt))
+# the stored rows of the sampled ids, held to the points made again; an id the database did not return
+# is a missing row, one difference (trait_check_points())
+chk_point <- trait_check_points(
+  back[match(pt_ids, back$linear_feature_id), c("linear_feature_id", "point_x", "point_y")],
+  data.frame(linear_feature_id = geo$linear_feature_id, point_x = mid[, "X"], point_y = mid[, "Y"]))
 
 # every segment accounted for, and the main-flow tree's counts held to the ones measured apart
 # from the build (planning/archive/2026-12-issue-270-*/findings.md) when the tree table is that build
