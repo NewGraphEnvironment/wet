@@ -160,3 +160,11 @@ mandate; the merge stays with me.
   unexplained refusal or 404. Then remove the worktree `wet-241-fetch` and end `wet241_fetch`.
 - Then Phase 4, validation, `/code-check branch`, `/planning-archive`, `/gh-pr-push`. The merge
   is the owner's.
+
+## Before the listings are in, 2026-12-19
+
+- `rule4()`, unchanged, ran at full size in 66 s (48 s of it `listing()`): 774 cached listings
+  recycled over all 48,716 outlets, read from a copy. It is not too slow, so it was not changed.
+  The real run reads 48,716 distinct files, so it may be somewhat slower.
+- Fixed the coverage report's GEOGLOWS line (#355) in `scripts/pcic_coverage.R`; the report is
+  rerun after rules 4 and 5, which it reads.

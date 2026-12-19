@@ -75,7 +75,7 @@ The owner's answers are recorded under "Decisions" below. The Plan review has ru
 - [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 241 241-backlog-move-25-the-registered-scenario --batch 27` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
 - [x] The fetch goes on into the listings (decision 2(b): set `pcic_pause <- 1` in the script for the listing loop only, never in the lib; 2(c): no listing run here). It takes days: the session does not wait. Commit what is done, record the run in `progress.md` with a resume block, and report that the move resumes when the listings are cached.
 - [ ] On resume: every outlet of the crosswalk has a cached listing; the log holds no request before the registration and no unexplained refusal or 404 (remove `[]` files an outage wrote and fetch them again). Then remove the detached worktree and end its session.
-- [ ] If `rule4()` is too slow on 48,716 listings, speed up only the reading and binding, and hold that step's result identical to the unchanged code's on 2,000 listings.
+- [x] If `rule4()` is too slow on 48,716 listings, speed up only the reading and binding, and hold that step's result identical to the unchanged code's on 2,000 listings.
 
 ## Phase 4: score, report and write up
 
