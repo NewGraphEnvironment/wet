@@ -255,7 +255,7 @@ rep <- c(
           nrow(g0), sum(tb$gauges > 0), sum(g0$scored), far_low),
   "",
   "products #5 names that are not in this table, and why:",
-  "  GEOGLOWS v2: no report scores it yet",
+  "  GEOGLOWS v2: scored at the calibration gauges by zone, not by group (runoff_products_compare)",
   "  TerraClimate runoff: scored at the calibration gauges by zone, not by group (runoff_products_compare)",
   "  the 1961-1990 runoff isolines: scored at the calibration gauges by zone, not by group (runoff_products_compare)",
   "  the BC Water Tool's modelled estimates: not released (the Province's; contact goes through the owner)",
