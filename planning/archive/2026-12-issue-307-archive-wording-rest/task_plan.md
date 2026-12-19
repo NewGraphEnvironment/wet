@@ -41,7 +41,7 @@ No plan gate in this pane; these are mechanism, decided while drafting and after
 
 ## Phase 1: reword what the gate chose
 
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 307 307-backlog-move-41-the-rest-of-the-archived --batch 47`
+- [x] Before building: the batch-members check for #307 and batch 47 (its helper script is kept outside the repo)
       (`T` as `/planning-init` step 2 sets it). On a non-zero exit or any line but `FREE`, build nothing of this batch:
       write the line under `## Open decisions` and stop
 - [x] Read the owner's answers in #307's last `### Answered at the plan gate`, record them here and move them out of
@@ -78,9 +78,9 @@ No plan gate in this pane; these are mechanism, decided while drafting and after
 - [x] The name search over the added lines (the commit message and PR text are checked again before they are posted) of `git diff origin/main...HEAD`, over `git log origin/main..HEAD --format=%B`
       and over each issue or pull request text before it is posted finds nothing (the member-check command above, until
       the archive step rewords it, is the one exception)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion: the README follows the rule, and this issue's own records are reworded first,
+- [x] `/code-check` clean (three rounds, enumeration) (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion: the README follows the rule, and this issue's own records are reworded first,
       whatever the answers (the member-check command, the resume block's checkout path and the review round files among them)
 
 ## Counted at 29af034f (2026-12-19)
