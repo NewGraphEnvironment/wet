@@ -23,14 +23,14 @@ trait_source <- "wet_upstream"
 trait_point <- "midpoint along the line, half its length in BC Albers, to WGS 84 degrees by EPSG:1188 (no shift)"
 # The datum step from BC Albers to degrees, pinned: left to PROJ, PostGIS applies the US
 # Washington-Oregon HARN grid (when the database image ships it) to points whose area meets that
-# grid's, about 2 % of segments south of 49.46 N, moving them up to 2.3e-5 degrees, and sf, without
-# the grid, does not. EPSG:1188 (NAD83 to WGS 84 (1), no shift) is what both choose elsewhere.
+# grid's, and sf, without the grid, does not. EPSG:1188 (NAD83 to WGS 84 (1), no shift) is what
+# both choose elsewhere. On the air tree's province build the grid moved 92,881 of 4,907,441
+# segments (1.9 %), none north of 49.4637 N, by up to 2.481e-5 degrees (2.27 m), as
+# data/checks/air_point_compare_2025.txt records.
 # The air build reads this constant too (scripts/air_publish.R sources this file for it, #296), so
 # a segment has one point in both trees: an edit to it, or to anything else in this file, stales
-# both trees (the file is in trait_code_files and in air_code_files). What leaving the step to the
-# database moved, on the air tree's province build: 92,881 of 4,907,441 segments (1.9 %), none north
-# of 49.4637 N, by up to 2.481e-5 degrees (2.27 m), as data/checks/air_point_compare_2025.txt
-# records. scripts/segment_point_trees.R compares the two published trees' points.
+# both trees (the file is in trait_code_files and in air_code_files).
+# scripts/segment_point_trees.R compares the two published trees' points.
 trait_point_pipeline <- paste("+proj=pipeline +step +inv +proj=aea +lat_0=45 +lon_0=-126 +lat_1=50 +lat_2=58.5",
                               "+x_0=1000000 +y_0=0 +ellps=GRS80 +step +proj=unitconvert +xy_in=rad +xy_out=deg")
 
