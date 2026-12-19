@@ -25,7 +25,7 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 
 ## Phase 1: Before building
 
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 299 <branch> --batch 46` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Before building: the check that batch 46's member is free (no other session, branch or pull request on it). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
 - [x] Read the owner's answers first: the issue body's last `### Answered at the plan gate` subsection, if any; record each under "Decided at the gate" and move it out of `## Open decisions`.
 - [x] The worktree's `data/`: `data/wb` holding the blended fit's reduced bundle (one complete run, `042b51cc4a`, and `stations_20260717.rds`), copied from move 34's bundle or cut again on the machine with the full province run; `data/hydz` linked to the main checkout's. Then, by a direct read and no run of a script: `wb_key_dir()` names `042b51cc4a`; `cv_aet-cfu.rds`'s `code_md5` equals `score_code_md5`; month 0 of `inst/vignette-data/monthly_values.rds` has 315 gauges, its `wb_mm` equal to `cv_ann`, its provenance naming `042b51cc4a`; 283 gauges where routed PCIC carries at least a fifth of observed flow. Any of these failing: stop, the state under `## Open decisions`.
 - [x] `score_code_md5` read by sourcing `scripts/wb_score_md5.R` (or as the tracked validation report prints it); the copy holds `fits.rds`, `cv_aet-cfu.rds`, `aet_winner.txt`, `pooled_variant.txt` and `pooled_test.txt`, the decision files `score_code_md5` hashes.
@@ -36,9 +36,9 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 
 - [x] Re-measure on terra 1.9.50: per-polygon time of `terra::extract(exact = TRUE)` for 50 SALR FWA polygons on EPSG:3005 at 250 m, 1 km and 4 km cells, projected against the `"local"` label, and on lon/lat near 1 km; whether the projected cost is fixed per polygon; the speed-up per cell size; how far the fractions agree. Scratch script and table in `findings.md`.
 - [x] Reword the comment in `scripts/runoff_products_compare.R`'s `sample_group()` (now lines 308–313): the measured cost on a projected CRS and the label's speed-up by cell size; the cause left open; BC Albers is equal-area, so the planar fractions are the area fractions either way. Comment only.
-- [ ] Reword `research/runoff_products.md`, "Sampling on BC Albers with terra", the same way, the "about 100 times" replaced by the measured range, citing this move's archived `findings.md` by its exact path.
-- [ ] Reword the `scripts/runoff_products_compare.R` bullet in `CLAUDE.md` where it states the cause; the `research/README.md` row's "terra's slow exact extract on a projected CRS" stays if still true.
-- [ ] Grep for every other copy of the claim (`ellipsoid`, `100 times`, `exact extract`) outside `planning/archive/` and `planning/backlog.md` and fix each.
+- [x] Reword `research/runoff_products.md`, "Sampling on BC Albers with terra", the same way, the "about 100 times" replaced by the measured range, citing this move's archived `findings.md` by its exact path.
+- [x] Reword the `scripts/runoff_products_compare.R` bullet in `CLAUDE.md` where it states the cause; the `research/README.md` row's "terra's slow exact extract on a projected CRS" stays if still true.
+- [x] Grep for every other copy of the claim (`ellipsoid`, `100 times`, `exact extract`) outside `planning/archive/` and `planning/backlog.md` and fix each.
 
 ## Phase 3: GEOGLOWS scored and the report rebuilt (#244, #258)
 
@@ -48,23 +48,23 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 - [x] The GEOGLOWS reads in the order decided above, into the run's own directory: both stores' metadata through `rp_geo_json()`, `rp_geo_meta_same()`, `rp_geo_zarray()`, `rp_geo_zattrs()` and `rp_geo_fill()`; time's stamps and calendar; river_id's ids, order and uniqueness; the md5 hold against the crosswalk report; every Q chunk of the matched reaches (yearly) and of the reaches `rp_geo_plumbing_pick()` takes (daily) with a 200; the second fetch of the yearly `.zmetadata`, yearly river_id and daily river_id, held equal; then the decode.
 - [x] Scores: `rp_geo_mean()` per matched reach, depth by `rp_depth_mm()` over `DSContArea`, `rp_error()` against `obs`, `rp_verdict()` and `rp_judge()` per zone and province-wide with `err_period = NULL`; the error over each gauge's own complete years (each 1981–2010 year with all 12 months holding at least 20 days of flow, from the same HYDAT read that makes `cal$obs`, and held to it: the years' day-weighted mean equals `cal$obs`), per gauge and as each zone's median; the plumbing check by `rp_geo_daily_mean()` under `rp_geo_plumbing`, stopping above it.
 - [x] The report: title and header comment name GEOGLOWS, the crosswalk and both fetch logs; the fit named by province run (`basename(key_dir)`, `042b51cc4a`) and scoring md5, as the amendment asks; the rule line naming a5e867c and Amendment 1 at d8233ea3, as the crosswalk report does; the Versions statement (GEOGLOWS has no verdict under the rule as first registered) and the sanity line for the TerraClimate and isoline verdicts; section 1 every bucket object read with its md5 (chunks by count and key-and-md5 digest), the fill as read, and the licence lines with `licenses.md` fetched in the run and its md5 named (model output CC BY 4.0, TDX-Hydro CC BY-SA 4.0, and the ECMWF statements it lists for ERA5-derived use); section 2 gauges scored and not, the unmatched by zone and reason; section 4 GEOGLOWS's annual error beside the balance and routed PCIC at the same gauges; section 8 its verdicts with stability; section 9 its evidence per material disagreement, or "none" in a line; section 10 per gauge (river id, area ratio, distance, annual values, the own-years error, attribution); a GEOGLOWS section for the own-years error's zone medians; a GEOGLOWS plumbing section (each checked reach's y, d and percentage, and the largest); the area ratio by region (about 0.86 in 07E–07F, 1.15–1.18 in 08C–08D) stated.
-- [ ] `/code-check` on the script, then commit it.
-- [ ] Run on the blended fit (`WET_DATA_ROOT=<main checkout>/data Rscript scripts/runoff_products_compare.R 6`, log under `logs/299/`); check `logs/243/runoff_products_fetch.tsv` gained no row; from `logs/267/geoglows_fetch.tsv`, this run's second-fetch rows of the yearly `.zmetadata` and river_id come after every Q chunk row of the run, and its Q rows with status 200 number the chunk counts the report prints; the run log shows the decode after "second fetch equal". Commit the report.
-- [ ] Run again at once (it fetches afresh, as the amendment asks); compare the daily `.zmetadata` md5 of the two runs in the fetch log (a change: run the pair again); `git diff --exit-code` on the report.
+- [x] `/code-check` on the script, then commit it (the branch review's round 1, before any discharge was read).
+- [x] Run on the blended fit (`WET_DATA_ROOT=<main checkout>/data Rscript scripts/runoff_products_compare.R 6`, log under `logs/299/`); check `logs/243/runoff_products_fetch.tsv` gained no row; from `logs/267/geoglows_fetch.tsv`, this run's second-fetch rows of the yearly `.zmetadata` and river_id come after every Q chunk row of the run, and its Q rows with status 200 number the chunk counts the report prints; the run log shows the decode after "second fetch equal". Commit the report.
+- [x] Run again at once (it fetches afresh, as the amendment asks); compare the daily `.zmetadata` md5 of the two runs in the fetch log (a change: run the pair again); `git diff --exit-code` on the report.
 
 ## Phase 4: The research files on the rebuilt report (#244, #258, #285's ask)
 
-- [ ] `research/runoff_products.md`: every figure re-read against the rebuilt report (the balance moved with blending, so TerraClimate's and the isolines' verdicts may move); a GEOGLOWS section (what was read, the crosswalk and its regional area ratio, coverage, independence, access, attribution, and that the bucket's streams files declare EPSG:3857 while its unit boundaries declare EPSG:4326); its disagreement-log rows, or a line saying none; the header's Verified date, Produced by (province run `042b51cc4a`, Amendment 1 at d8233ea3, `logs/267/`, `logs/299/`) and Status.
-- [ ] `research/README.md` (the runoff products row); `research/pcic_scenarios.md:38` (GEOGLOWS now scored); `research/water_balance_method.md:11` (the runoff products report no longer on the fit before blending).
-- [ ] `CLAUDE.md`: the `scripts/runoff_products_compare.R` bullet (three products, the amendment, the crosswalk table, both fetch logs, the run's own fetch directory) and a bullet for `scripts/geoglows_crosswalk.R`.
-- [ ] soul's research-file check on each research file changed.
-- [ ] File the issue for `scripts/pcic_coverage.R:258`'s stale line, naming move 40, placed nowhere in `planning/backlog.md`.
+- [x] `research/runoff_products.md`: every figure re-read against the rebuilt report (the balance moved with blending, so TerraClimate's and the isolines' verdicts may move); a GEOGLOWS section (what was read, the crosswalk and its regional area ratio, coverage, independence, access, attribution, and that the bucket's streams files declare EPSG:3857 while its unit boundaries declare EPSG:4326); its disagreement-log rows, or a line saying none; the header's Verified date, Produced by (province run `042b51cc4a`, Amendment 1 at d8233ea3, `logs/267/`, `logs/299/`) and Status.
+- [x] `research/README.md` (the runoff products row); `research/pcic_scenarios.md:38` (GEOGLOWS now scored); `research/water_balance_method.md:11` (the runoff products report no longer on the fit before blending).
+- [x] `CLAUDE.md`: the `scripts/runoff_products_compare.R` bullet (three products, the amendment, the crosswalk table, both fetch logs, the run's own fetch directory) and a bullet for `scripts/geoglows_crosswalk.R`.
+- [x] The research-file size and section check on each research file changed.
+- [x] File the issue for `scripts/pcic_coverage.R:258`'s stale line, naming move 40, placed nowhere in `planning/backlog.md`.
 
 ## Phase 5: The prior-art file re-read (#265)
 
-- [ ] Re-read each [S] claim in `research/runoff_prior_art.md` against its linked source (read date per section), each [I] against what wet now measures; mark those wet has since measured and point to where (the balance on CGIAR AET, the MOD16 challenger, climr's reference period, TerraClimate, the isolines and GEOGLOWS scored, the gauged-basin and nested-gauge practice in use).
-- [ ] Revise in place: what is known now first; section dates where only part was re-read; no claim dropped to shorten it; GEOGLOWS's row carries a "Scored:" note like its neighbours'.
-- [ ] Its row in `research/README.md`; the research-file check on it; the Verified date moved only over what was re-read, and `findings.md` lists each claim re-read with its source, read date and verdict (kept, revised, measured since), so a claim with no row shows as unread.
+- [x] Re-read each [S] claim in `research/runoff_prior_art.md` against its linked source (read date per section), each [I] against what wet now measures; mark those wet has since measured and point to where (the balance on CGIAR AET, the MOD16 challenger, climr's reference period, TerraClimate, the isolines and GEOGLOWS scored, the gauged-basin and nested-gauge practice in use).
+- [x] Revise in place: what is known now first; section dates where only part was re-read; no claim dropped to shorten it; GEOGLOWS's row carries a "Scored:" note like its neighbours'.
+- [x] Its row in `research/README.md`; the research-file check on it; the Verified date moved only over what was re-read, and `findings.md` lists each claim re-read with its source, read date and verdict (kept, revised, measured since), so a claim with no row shows as unread.
 
 ## Owed at the end (reported, done after merge)
 
@@ -75,7 +75,7 @@ No plan gate in this pane: this park was launched for the coordinator's plan gat
 
 ## Validation
 
-- [ ] Tests pass (`tests/testthat/test-runoff_products_rule.R` unchanged and green)
+- [x] Tests pass (`tests/testthat/test-runoff_products_rule.R` unchanged and green)
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

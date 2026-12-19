@@ -24,7 +24,9 @@
 # <WET_DATA_ROOT>/runoff_products/raw/geoglows_run/<UTC start>/, logged to
 # <WET_DATA_ROOT>/logs/267/geoglows_fetch.tsv, and decoded only from there, by the
 # GDAL terra links (its gdalmdimtranslate). No discharge value is decoded before
-# every check that reads none has passed and every chunk has been fetched.
+# the checks on the crosswalk table, the gauges and both stores' metadata, time and
+# river_id have passed and every chunk has been fetched; the checks on TerraClimate
+# and on the first two products' verdicts run after.
 # Stages 1-3 are cached under <WET_DATA_ROOT>/runoff_products/. Stage 1's .tif
 # files are named for their inputs' md5s and parameters, not this script's code:
 # after changing stage 1 here, remove them. Stage 2 is keyed on the md5 of the

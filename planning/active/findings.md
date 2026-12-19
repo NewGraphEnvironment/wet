@@ -141,6 +141,8 @@ Kept: the source says it as the file did. Revised: the source or a measurement c
 |---|---|---|
 | Chapman's ET is CGIAR's, adjusted by land cover (Table 3); 600 m grid | the paper's PDF | kept |
 | 45 stations, unregulated, at least 5 years; leave-one-out after Moore et al. (2011); MAE 16 %, 78 % within 20 %, monthly NSE 0.92 | the paper's PDF | kept; our LOO and blocked scores added |
+| PCIC channel-scale: "Coast + Fraser now" | `pcic_hydrology.md` | revised: all four domains listed by 2026-11-23; scored and used |
+| PCIC gridded VIC-GL | `pcic_hydrology.md` | kept; scored |
 | climr's mosaic from 1981-2010 climatologies at 2.5 km, documented as 1961-1990 | climr's mosaic article, `downscale.R`; `downscale()` at one point | kept; resolved: the returned row is labelled 1961_1990 and wet takes it so |
 | BC Water Tool's results per fundamental watershed | the ERD script | kept; estimates not released (#245) |
 | climr not on CRAN; 0.2.2; Apache 2.0; last push | CRAN (404), DESCRIPTION, GitHub's API | kept; last push revised to 2026-11-03 |
@@ -176,6 +178,28 @@ Kept: the source says it as the file did. Revised: the source or a measurement c
 | Parajka 2013; Arsenault 2023 | the PDFs | revised with what each covers |
 | The validation protocol | `data/checks/wb_validation_aet-cfu_20260717.txt`, `scripts/wb_cv_lib.R` | measured: which items are in use and which are not |
 | `cd` has no ERA5-Land evaporation or runoff | `cd` 0.6.13 | kept |
+
+## The scoring run (2026-12-19)
+
+- Two runs, 10:37 and 10:40 UTC, each fetching 120 objects afresh (31 of them Q chunks: 26 yearly, 5 daily), all answered 200. In each, the yearly `.zmetadata` and river_id were fetched first (rows 1 and 11) and again after the last Q chunk (rows 86 and 87, the last Q chunk at 85), and the run log puts the decode after "second fetch equal". The daily `.zmetadata` was the same in both (6c3f0e63).
+- The second report is byte-identical to the first (`git diff --exit-code`). `logs/243/runoff_products_fetch.tsv` gained no row.
+- Against the report on the fit before blending: sample keys, isoline cell counts, sections 6 and 7, and every gauge's zone, observed, routed, TerraClimate and isoline values are identical; 260 gauges' balance errors moved.
+- One change to `scripts/runoff_products_compare.R` after the first Q value was decoded, to its header comment alone (round 2: it said every check that reads no discharge passes before the decode; TerraClimate's plumbing check, its four-term split and the comparison of the first two products' verdicts with the rule as first registered run after it, and passed in every run). The report was rebuilt for its code-commit line. `scripts/runoff_products_rule.R` is unchanged on the branch.
+
+## Claims in the changed documents, by evidence
+
+| Claim | Evidence |
+|---|---|
+| The 30 rows of the disagreement log | generated from the report's sections 8 and 9, then compared back by script: 30 rows, none differing, missing or extra |
+| Zone names in the log | the province's zone file (one typed from memory was wrong and corrected: zone 18 is the Upper Columbia Basin) |
+| Medians, middle halves and shares in "The answer" | report section 4, the BC rows; monthly shares section 5 |
+| Zones per verdict: TerraClimate theirs 13, unstable theirs 1; isolines not material 17, unstable 2 and 1 "ours", too few 7; GEOGLOWS theirs 6 | section 8, counted |
+| Yearly against daily store within 0.002 % at five reaches | section 3, largest 0.0012 % |
+| 217 matched, 89 and 9 not; none of 10 in zones 5 and 6, one of nine in zone 7 | section 2 |
+| Area ratios by region | section 11 |
+| Driest and wettest quarters, +37 and -49 % | computed from section 10's 217 rows: quarters of 54, 54, 54 and 55 gauges, medians +36.5, -10.7, -28.2 and -49.4 |
+| Own years: -21 % province-wide; zone 15 +45 to +61 the largest move with a verdict | section 8 |
+| terra's cost | the table above |
 
 ## Errors Encountered
 

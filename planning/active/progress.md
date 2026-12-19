@@ -10,6 +10,13 @@
 - Resumed; nothing the plan names had moved on main. Bundle copied and held, stores probed, zstd proved on a synthetic store, guards seen to stop, the script rehearsed on made-up flow; terra re-measured.
 - Next: a review of the scoring code before any discharge is read (the branch review's round 1), then the run.
 
+## Phases 2 to 5, 2026-12-19
+
+- The scoring code reviewed before any discharge was read (round 1, clean), then run twice; the report is byte-identical across the pair.
+- Commits: 1b5b9554 (the code and tests), e494d550 (a comment), 717bf352 (the report), 6db839ac (the research files, CLAUDE.md, NEWS).
+- #355 filed for the coverage report's stale GEOGLOWS line.
+- Next: the branch review's remaining rounds, the archive, the PR.
+
 ### Resume into a fresh session
 
 ### Resume
