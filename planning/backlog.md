@@ -271,7 +271,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 37 | #294 | 44, 50: the temperature baseline rerun on the screened fill, the station water temperature pointers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/340 | G | 36, 39, 43 | opus |
 | - [x] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/349 | G | 36, 37, 39 | opus |
 | - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
-| - [ ] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | open | L | 29, 34, 36, 37, 38, 39 | opus |
+| - [x] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/356 | L | 29, 34, 36, 37, 38, 39 | opus |
 | - [ ] 41 | #307 | 47: the rest of the archived planning text (1 issue) | open | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
 | - [ ] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | open | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
@@ -1062,7 +1062,7 @@ seasonal record is scored, the thresholds drafted at move 31's gate).
 
 ### 46. GEOGLOWS scored at the gauges, the terra wording, and the prior-art re-read
 
-- [ ] Carried by move 40, #299
+- [x] Carried by move 40, #299 (merged in https://github.com/NewGraphEnvironment/wet/pull/356)
 
 #297 is move 29's second pull request, filed by its first (PR #298, which closes #267) as move 29's plan gate decided
 (2026-12-06): `scripts/runoff_products_compare.R` scores GEOGLOWS v2 through the reach crosswalk the first built, under the
