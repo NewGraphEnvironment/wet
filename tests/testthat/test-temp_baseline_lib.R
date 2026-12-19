@@ -435,22 +435,8 @@ test_that("committed means the file is HEAD's blob, whatever git status would sa
 test_that("every wet object the scoring path reaches is defined in a file the code md5 names", {
   l <- local_tb_lib()
   testthat::skip_if_not_installed("codetools")
-  find_globals <- utils::getFromNamespace("findGlobals", "codetools")
   root <- testthat::test_path("..", "..")
-  ns <- asNamespace("wet")
-  # where each object of the package is defined: every top-level assignment in R/, read from
-  # the files, so a constant counts as much as a function and no source reference is needed
-  defs <- do.call(rbind, lapply(list.files(file.path(root, "R"), "[.]R$", full.names = TRUE), function(f) {
-    ex <- parse(f, keep.source = FALSE)
-    nm <- unlist(lapply(ex, function(e) {
-      if (is.call(e) && (identical(e[[1]], as.name("<-")) || identical(e[[1]], as.name("="))) && is.name(e[[2]])) {
-        as.character(e[[2]])
-      }
-    }))
-    if (length(nm)) data.frame(name = nm, file = basename(f))
-  }))
-  expect_false(anyDuplicated(defs$name) > 0)
-  file_of <- stats::setNames(defs$file, defs$name)
+  file_of <- walk_wet_files(root)
   # entry points: every wet object named in the scoring path's own files; of
   # scripts/temp_fill_validate.R only what tb_code_loader() takes is read (not fill_read(), which
   # reads the archive through wet_temp_daily() and is never on the scoring path)
@@ -467,16 +453,7 @@ test_that("every wet object the scoring path reaches is defined in a file the co
   entry <- intersect(named, names(file_of))
   expect_true(all(c("wet_fill_prepare", "wet_a2s_fit", "wet_a2s_run", "wet_donor_mean", "wet_fwa_upstream",
                     "wet_temp_gsdd", "wet_md5_text") %in% entry))
-  reached <- character()
-  todo <- entry
-  while (length(todo)) {
-    n <- todo[1]
-    todo <- todo[-1]
-    if (n %in% reached) next
-    reached <- c(reached, n)
-    obj <- get(n, ns)
-    if (is.function(obj)) todo <- c(todo, intersect(find_globals(obj, merge = TRUE), names(file_of)))
-  }
+  reached <- walk_wet(entry, file_of)
   # a constant the fill reads is reached, so the walk is not of functions alone
   expect_true("wet_air_gap" %in% reached)
   # wet_md5_text() builds the md5 itself, so a change to it moves every md5: it needs no entry
@@ -488,32 +465,8 @@ test_that("every wet object the scoring path reaches is defined in a file the co
 test_that("tb_code_files' scripts are what the scoring and recovery scripts source and take", {
   l <- local_tb_lib()
   root <- testthat::test_path("..", "..")
-  # every scripts/ path a call to source(), sys.source() or tb_take() names as its first
-  # argument, or that is assigned to `lib`, anywhere in the expressions given
-  named_scripts <- function(ex) {
-    out <- character()
-    walk <- function(e) {
-      if (is.call(e)) {
-        f <- e[[1]]
-        if (is.name(f) && as.character(f) %in% c("source", "sys.source", "tb_take") && length(e) > 1 &&
-              is.character(e[[2]])) {
-          out <<- c(out, e[[2]])
-        }
-        if (is.name(f) && as.character(f) %in% c("<-", "=") && identical(e[[2]], as.name("lib")) &&
-              is.character(e[[3]])) {
-          out <<- c(out, e[[3]])
-        }
-        args <- as.list(e)[-1]
-        for (i in seq_along(args)) if (!identical(args[[i]], quote(expr = ))) walk(args[[i]])
-      } else if (is.expression(e) || is.list(e) || is.pairlist(e)) {
-        for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
-      }
-    }
-    walk(ex)
-    unique(grep("^scripts/", out, value = TRUE))
-  }
   derive <- function(scoring, loader) {
-    sort(unique(c(names(scoring), unlist(lapply(scoring, named_scripts)), named_scripts(body(loader)))),
+    sort(unique(c(names(scoring), unlist(lapply(scoring, walk_scripts)), walk_scripts(body(loader)))),
          method = "radix")
   }
   entry <- c("scripts/temp_baseline.R", "scripts/temp_baseline_recover.R")

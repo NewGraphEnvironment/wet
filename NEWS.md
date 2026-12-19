@@ -1,3 +1,7 @@
+# wet (development version)
+
+* No function changed. The whole-station water temperature baseline is scored at 28 logger sites outside the gauge network, which never train, under a rule registered first: its regression on catchment traits misses a season's degree days there by 246 °C-days, against 294 at the gauges, so the gauge score holds there, within the registered margin of 50. The sites are mostly on mid-sized streams, none on stream order 1 or 2 (#253). Two Nechako loggers were placed on the wrong stream: `NHG_01FW006` moves to the larger stream beside it, and `NHG_01FW014`, whose coordinates settle no stream, is now unplaced (#295).
+
 # wet 0.13.3
 
 * No function changed. PCIC's routed water temperature (hydromosaic's `water_temp`) is scored at the stations against the whole-station baseline under a rule registered before any value was read (`scripts/channel_temp_rule.R`): on the paired years to 2012 it reads "too few to tell" at 7 natural stations, its degree-day error there more than twice the baseline's, and the 9 CMIP6 models are not close enough in degree days to trust a change over time at the stations (`data/checks/channel_temp_compare.txt`, `research/pcic_channel_scale.md`). One shared, polite hydromosaic reader, `scripts/channel_scale_lib.R`, now serves the PCIC scripts, and its tests and the rule's ship with the package's tests (#240, #219).

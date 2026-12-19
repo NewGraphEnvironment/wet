@@ -151,6 +151,13 @@ Each row is a choice the code makes, with the line that makes it (held there by 
 | `sim_size` | `scripts/temp_baseline_recover.R:61` | how many simulated sets, and the seed | outside the books |
 | `leak_check` | `scripts/temp_baseline_recover.R:116` | a leak test that swaps a held-out station's network part, and a bar for it | outside the books |
 | `e2e_departure` | `scripts/temp_baseline_recover.R:166` | the end-to-end departure given its observed spread, not its fitted noise | differs by design |
+| `logger_test_only` | `scripts/temp_baseline_loggers_lib.R:139` | the logger sites held out whole from a model fitted to the gauges, and never trained on | aligned |
+| `logger_fold` | `scripts/temp_baseline_loggers_lib.R:61` | a logger site's fold taken from its nearest gauge's sub-sub-drainage, which may not be its own catchment's | outside the books |
+| `logger_related` | `scripts/temp_baseline_loggers_lib.R:75` | the gauges upstream of a logger site, downstream of it or on its watershed removed in the leak-free pool | aligned |
+| `logger_near_gauge` | `scripts/temp_baseline_loggers_lib.R:54` | a logger site beside a gauge the frame keeps left out, the place being scored already | differs by design |
+| `logger_transfer` | `scripts/temp_baseline_loggers_rule.R:137` | the gauge score said to hold elsewhere when the two pools' scores are within a margin, in both pools, with no uncertainty in the verdict | outside the books |
+| `logger_min_sites` | `scripts/temp_baseline_loggers_rule.R:114` | no verdict on fewer scored sites than a set count | outside the books |
+| `logger_boot` | `scripts/temp_baseline_loggers_lib.R:380` | an interval on the transfer difference from resampling the logger sites, the gauges' score held fixed; printed, deciding nothing | differs |
 
 ## Out of scope, and why
 
