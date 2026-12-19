@@ -133,6 +133,50 @@ cat("on the province-wide 1 km isoline grid, s for 50:", median(tm(big, p, 3)), 
 
 </details>
 
+## The prior-art file, claim by claim (#265, sources read 2026-12-19 unless a date is given)
+
+Kept: the source says it as the file did. Revised: the source or a measurement changed the text. Measured: `wet` has since measured it, and the file points to where.
+
+| Claim | Source read | Verdict |
+|---|---|---|
+| Chapman's ET is CGIAR's, adjusted by land cover (Table 3); 600 m grid | the paper's PDF | kept |
+| 45 stations, unregulated, at least 5 years; leave-one-out after Moore et al. (2011); MAE 16 %, 78 % within 20 %, monthly NSE 0.92 | the paper's PDF | kept; our LOO and blocked scores added |
+| climr's mosaic from 1981-2010 climatologies at 2.5 km, documented as 1961-1990 | climr's mosaic article, `downscale.R`; `downscale()` at one point | kept; resolved: the returned row is labelled 1961_1990 and wet takes it so |
+| BC Water Tool's results per fundamental watershed | the ERD script | kept; estimates not released (#245) |
+| climr not on CRAN; 0.2.2; Apache 2.0; last push | CRAN (404), DESCRIPTION, GitHub's API | kept; last push revised to 2026-11-03 |
+| climr's access, `pre_cache()`, reference maps, the one normal period 2001_2020 | `database.R`, `data-lists.R`, NEWS | kept |
+| climr's observed years "1901-2023/24" | README | revised: three series with their own years |
+| A normal from `obs_years` | wet's `wet_climr_normals()` | measured |
+| 247 variable codes, no AET or runoff; Eref and CMD formulas | `variables.csv`, `calc_Eref_CMD.R` | kept |
+| "climr 0.2.2 does not compute Eref or CMD" (2026-09-26) | `downscale(vars = c("Eref_07", "CMD_07"))` at one point | revised: the monthly codes compute; the bare names are not codes |
+| climr's raster route and centroid warning | `climr_with_rasters`, `downscale` reference | kept; the route is measured |
+| CGIAR soil-water balance: AET, 30 arc-seconds; CC0 | figshare's API | kept, the snippet now the source; CC0 stands on the 2026-09-26 read, the API gives no licence now |
+| CGIAR ET0 v3 | the paper, figshare's API | revised: v3.1 replaces v3.0, which was biased |
+| TerraClimate 1/24 degree, 1958 on, CC0, variables | product page, paper | kept; the page gives the cell as about 4 km (1/30 degree) and no licence, so CC0 stands on the 2026-09-26 read; measured as AET and as runoff |
+| MOD16A3GF 500 m, Penman-Monteith, from 2000 | NASA's collection record (the catalogue page answered empty) | kept; revised: Terra's acquisitions ended 2026-12-01; measured |
+| GLEAM4 0.1 degree, 1980-2023, CC BY-NC-ND 4.0 | the paper, gleam.eu | revised: the NC-ND licence is the article's; the paper says CC BY for the data and the site restricts commercial use; release 4.3a reaches 2024 |
+| ClimateNA grids: 1 km, 1991-2020, Hargreaves | product page | kept; the terms file not opened, still unverified |
+| GEOGLOWS: from 1940, ERA5, 7 million reaches, CC BY 4.0 | AWS registry, the bucket's `licenses.md` | kept; TDX-Hydro's licence added; scored |
+| GloFAS from 1979, 0.05 degree, licence; 1,996 gauges of at least 500 km2 | EWDS page, ECMWF's calibration page | revised: v5.0 operational since 2026-07-30, from 1980; the calibration page linked |
+| TerraClimate has no glacier or groundwater terms | the paper | kept: the paper describes neither; its monthly shape is measured |
+| Isolines: historical, OGL-BC; six streamflow inventories | open.canada, the BC catalogue, the inventory page | kept; scored |
+| RiverATLAS: WaterGAP 2.2, sMAPE 35 %, CC BY 4.0 | the paper, hydrosheds | kept |
+| GRADES-hydroDL: 2.94 million reaches, 0.25 degree LSTM, CC BY-NC-SA; GRADES deprecated | reachhydro's two pages | kept; "no longer recommended" is the page's wording |
+| GRUN: 1902-2014, 0.5 degree, catchments to 2,500 km2 | the paper, figshare's API | kept; 10 km2 floor and the later ensemble added |
+| Moore et al. 2012 | Crossref's abstract | kept, marked as the abstract |
+| Eaton & Moore 2010 | none | not re-read |
+| Canada1Water: free for research and decisions; 1 x 1 degree tiles | its site, Zenodo | kept; the data framework is CC BY 4.0; the tile size was not re-found |
+| ECCC's NSRPS and GEM-Hydro | open.canada, the paper's abstract | kept; the MSC open data link answered 404 at its old address |
+| Kovacek & Weijs: 712 catchments, kNN near the neural network; code CC BY 4.0 | the EGU26 abstract, Zenodo | kept |
+| hess-2024-355 withdrawn | the preprint page | kept |
+| HYDAT counts | HYDAT 2026-07-17 | revised: 1,076, 657, 462, 462 and 85 (were 1,074, 655, 460, 445 and 87); use in wet added |
+| HYSETS 14,425; Caravan 4,621 of HYSETS; CAMELS-SPAT 1,426; BCUB 1.2 million, 1 km2 | the four papers, OSF, Zenodo | kept |
+| Kovacek's table: 1,017 and 1,308 rows; 561 Canadian by prefix | the two CSVs | kept |
+| Roberts 2017; Stedinger & Tasker 1985 | Crossref's abstracts | kept; the second was from memory and is now read |
+| Parajka 2013; Arsenault 2023 | the PDFs | revised with what each covers |
+| The validation protocol | `data/checks/wb_validation_aet-cfu_20260717.txt`, `scripts/wb_cv_lib.R` | measured: which items are in use and which are not |
+| `cd` has no ERA5-Land evaporation or runoff | `cd` 0.6.13 | kept |
+
 ## Errors Encountered
 
 | Error | Resolution |
