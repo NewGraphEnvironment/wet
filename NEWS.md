@@ -1,3 +1,7 @@
+# wet (development version)
+
+* No function changed. GEOGLOWS v2's flow is scored at the calibration gauges beside TerraClimate's runoff, the 1961–1990 runoff isolines, the held-out balance and routed PCIC, in the runoff products report rebuilt on the blended fit, under the amendment registered before any GEOGLOWS discharge was read (`scripts/runoff_products_compare.R`). At the 217 gauges matched to one of its reaches it runs a median 20 % below observed, high at the quarter of them with the least observed runoff and low at the quarter with the most. `research/runoff_products.md` states what terra's exact extract costs on a projected CRS as it was measured, and `research/runoff_prior_art.md` is re-read against its sources (#299, #244, #258, #265).
+
 # wet 0.13.4
 
 * No function changed. The whole-station water temperature baseline is scored at 28 logger sites outside the gauge network, which never train, under a rule registered first: its regression on catchment traits misses a season's degree days there by 246 °C-days, against 294 at the gauges, so the gauge score holds there, within the registered margin of 50. The sites are mostly on mid-sized streams, none on stream order 1 or 2 (#253). Two Nechako loggers were placed on the wrong stream: `NHG_01FW006` moves to the larger stream beside it, and `NHG_01FW014`, whose coordinates settle no stream, is now unplaced (#295).
