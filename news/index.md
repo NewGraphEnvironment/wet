@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.13.5
 
 - No function changed. GEOGLOWS v2’s flow is scored at the calibration
   gauges beside TerraClimate’s runoff, the 1961–1990 runoff isolines,
