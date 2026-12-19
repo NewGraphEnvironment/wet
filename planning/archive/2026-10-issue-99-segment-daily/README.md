@@ -13,7 +13,7 @@ Published `discharge/fwa/v1/segment_daily` (#99): every FWA segment's mean flow 
 ## Evidence
 
 - `data/checks/segment_daily_output_20260717.txt`, `data/checks/discharge_publish_20260717.txt` (the BUILD after the upload; the pre-upload report is at 608147e), `data/checks/segment_output_20260717.txt`
-- `data/logs/99/*` on m4's worktree `~/Projects/repo/wet-99` (the probe, both daily runs and both BUILDs), not yet moved (Owed)
+- `data/logs/99/*` on m4's #99 worktree (the probe, both daily runs and both BUILDs), not yet moved (Owed)
 - `review-*.md` in this directory: the plan review, crate rounds 1–3 and code rounds 1–4
 
 ## Owed

@@ -15,7 +15,7 @@ The same class stands in wet#76 and in link (link#356, filed here). No shared co
 
 ## Evidence
 
-m4: `~/Projects/repo/wet/data/logs/101/` (segment and BUILD logs, part md5s before and after, `segcmp.*`). m1: `data/logs/101/`. Reports: `data/checks/{pcic_routed_compare,segment_output,discharge_publish}_20260717.txt`.
+m4: the main checkout's `data/logs/101/` (segment and BUILD logs, part md5s before and after, `segcmp.*`). m1: `data/logs/101/`. Reports: `data/checks/{pcic_routed_compare,segment_output,discharge_publish}_20260717.txt`.
 
 Closed by: PR (this branch, `101-read-routed-pcic-from-fwapg-s-pcic-schem`)
 
