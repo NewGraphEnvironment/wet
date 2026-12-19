@@ -272,7 +272,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/349 | G | 36, 37, 39 | opus |
 | - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
 | - [x] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/356 | L | 29, 34, 36, 37, 38, 39 | opus |
-| - [ ] 41 | #307 | 47: the rest of the archived planning text (1 issue) | open | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
+| - [x] 41 | #307 | 47: the rest of the archived planning text (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/357 | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
 | - [ ] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | open | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
 | - [ ] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the lake flag on a refused snap (7 issues) | **waiting** on PR #337 | B | 34, 37, 38, 40, 41, 42 | opus |
@@ -1081,7 +1081,7 @@ discharge value is read is a dated Amendment 2.
 
 ### 47. The rest of the archived planning text
 
-- [ ] Carried by move 41, #307
+- [x] Carried by move 41, #307 (merged in https://github.com/NewGraphEnvironment/wet/pull/357)
 
 #301 is the remainder of move 36's pass, which reworded the eight archive READMEs that named an internal checker or the
 repository holding it: lines in archived planning files, mostly the working and review records of each issue, that name a
