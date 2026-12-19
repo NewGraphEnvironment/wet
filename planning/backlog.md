@@ -197,6 +197,23 @@ provisional values replaced after archiving, and none on all-zero records or day
 life-stage windows, merged on 2026-12-17 after the report, reads `wet_station_snap()`'s `lake`, setting it to `NA` where a
 snap is refused, so batch 56's choice reaches it and either leaves that harmless · #346
 
+**Verified:** 2026-12-19 against 53 open issues · **Produced by:** a read of every open issue the file did not place
+(#348 and #351, filed since the last pass's report, both by move 38's build) and their comments · each premise read
+against `origin/main` at 4d4a5161 and move 38's branch (PR #349): #351: `routed_own_line_sql` in `scripts/pcic_routed_lib.R` is the
+own-line test, which `scripts/temp_baseline_traits.R` does not make, and move 38's third review round names the three kept
+gauges it fails (08MH141, 08KH006, 08NM050), two of them side channels carrying under a fifth of their segment's
+observed flow by `research/water_balance_method.md`; #348: on `origin/main` the Nechako placement file still places
+NHG_01FW014 by the nearest leg on a 0.06 km² trickle 78 m away, and move 38's branch leaves it unplaced with its reason ·
+both edits reach move 38's logger pool rule, which holds the gauge frame's key and one md5 over the series' files, the
+placement file among them, so after move 38's merge either is a dated amendment to that rule, and one amendment serves
+both; the frame script and the frame report are in the catchment tree's code list, so a frame change stales that tree ·
+since the last pass, move 24 merged (PR #350); PR #337 (#325) and move 38's pull request (PR #349) are open, and moves 44
+and 45 still wait on PR #337 · the research check (the same seven files flagged as the last pass found, each settled by
+an earlier pass) · open issues and pull requests across the organisation on side channels and on the Nechako logger: the
+fwapg fork has open work on side channels, asking among other things whether some side-channel codes are wrong, which
+bears on why a gauge's segment reads as off its own line and which the new move does not wait on; knowledge's age-0
+length work reads station temperatures and none of the placement; nothing open on the Nadina River's loggers · #352
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -259,7 +276,8 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | open | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
 | - [ ] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the lake flag on a refused snap (7 issues) | **waiting** on PR #337 | B | 34, 37, 38, 40, 41, 42 | opus |
-| - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | **waiting** on PR #337 | G | 34, 37, 38, 40, 41, 42, 44 | fable then opus |
+| - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | **waiting** on PR #337 | G | 34, 37, 38, 40, 41, 42, 44, 46 | fable then opus |
+| - [ ] 46 | #353 | 58: the baseline frame's gauges off their own line, and the Nadina River logger's stream (2 issues) | open | G | 38 | fable then opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -325,6 +343,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 55 | #342 | floodplain share and groundwater as baseline traits: #332, #333 | 2 | the groundwater measure, picked once each candidate is read; the floodplain layer and its coverage; each rule registered before any score; a trait that passes enters the published catchment tree only through its own issue | — | both add an upstream-share trait by the catchment traits' recipe, in one side table keyed to the baseline's frame, scored on batch 54's holdout by the same new scripts |
 | 56 | #341 | the lake flag on a refused snap: #345 | 1 | the owner's: `lake` set to `NA` where `accepted` is `FALSE`, or the help saying it describes the snapped candidate, since a caller outside wet reads it | — | an edit under `R/` that moves no wet output, landing before batch 53's donor rerun so its cache is built once |
 | 57 | #308 | the discharge file's header: #344 | 1 | — | likely | a one-line edit to the discharge research file's header, adding the issue that loaded the catchment tree into Postgres, in the move that writes up the catchment tree's reader |
+| 58 | #353 | the baseline frame's gauges off their own line, and the Nadina River logger's stream: #351, #348 | 2 | the owner's: the three gauges kept on the river's polygon, reassigned or dropped, with a margin for "a score moves"; a frame change landing before or after the catchment tree's next upload; the logger's stream from the holder's published sheet, a question to the holder only on the owner's word for its wording, and #348 closed or kept if neither settles it; a dated amendment to the logger pool's rule for both | — | both correct what move 38's logger pool rule holds fixed (the gauge frame and the series' files), so one amendment and one rerun serve them, before move 45 scores on the frame and the logger pool |
 
 ### 1. Province inputs and run comparison
 
@@ -1274,6 +1293,40 @@ time column" paragraph (the catchment traits loaded into Postgres) cites it. The
 **Touches:** `research/discharge_publish.md`
 
 Gate: none for the owner.
+
+### 58. The baseline frame's gauges off their own line, and the Nadina River logger's stream
+
+- [ ] Carried by move 46, #353
+
+Two corrections move 38's review found in what its logger pool rule holds fixed. #351: three of the 209 gauges the
+whole-station baseline's frame keeps (08MH141, 08KH006, 08NM050) sit on segments `routed_own_line_sql` reads as off their
+watershed's own line, so the stream-to-watershed lookup gives them another line's polygon and the frame takes their
+traits from it; the logger pool tests own-line for its sites and the gauge frame does not. Two of the three are side
+channels carrying under a fifth of their segment's observed flow, so the river's polygon the lookup gives may be the
+right catchment, and a side channel may have no polygon of its own; the catchment tree already keeps such segments'
+traits and flags them `other_line`. The batch first reads what each gauge's traits would be from the polygon of the
+stream it sits on (the province run's upstream means for those polygons, from the full run or a bundle cut to them) and
+how far each pool's scores move; only on the owner's choice does the frame's code change, which reruns the recovery, the
+baseline, the logger pool and the Bayesian alignment check, and stales the catchment tree, whose code list names the
+frame script and its report. #348: the Nechako logger NHG_01FW014 ("Nadina River above Nadina Lake") is left unplaced by
+move 38, its coordinates settling no stream; the batch finds the stream from the holder's site sheet or report, puts its
+segment in `checked`, reruns `place` and the series report. `place` reads the 5 nearest candidates by the station
+regulation rule's registered constant, and the named river was the 8th, so placing it there needs a count local to
+`scripts/temp_loggers.R`, not a change to that rule. The site has no complete growing season, so no score moves. Either
+edit changes what move 38's logger pool rule fixes (the gauge frame's key, and the md5 over the series' files), so the
+two land as one dated amendment, which moves the commit the logger script names, and one logger pool rerun. Records that
+name the frame as it stands (move 24's channel temperature report among them) stay as their own builds' record. Both
+issues name move 38's umbrella, so they join a move other than that one, and the move waits on move 38; move 45 waits on
+it, since its batches score on the frame and the logger pool. Members: #351, #348.
+
+**Touches:** each only where the gate's choices reach it: `scripts/temp_loggers.R`, `inst/extdata/temp_loggers/nhg_15053907_placement.csv`, `data/checks/temp_loggers_nhg_15053907.txt`, `scripts/temp_baseline_loggers_rule.R`, `scripts/temp_baseline_loggers.R`, `data/checks/temp_baseline_loggers.txt`, `tests/testthat/test-temp_baseline_loggers_lib.R`, `scripts/temp_baseline_traits.R`, `data/checks/temp_baseline_frame.txt`, `data/checks/temp_baseline_recover.txt`, `data/checks/temp_baseline.txt`, `scripts/temperature_bayesian_alignment_check.R`, `research/temperature_bayesian_alignment.md`, `research/station_temperature_fill.md`, `research/station_water_temperature.md`, `research/catchment_traits_segments.md`, `CLAUDE.md`, and the alignment check's new dated log under the checks folder
+
+Gate (the owner's): the three gauges kept on the river's polygon (as the catchment tree keeps `other_line` segments),
+reassigned to the polygon of the stream they sit on, or dropped, read beside how far each pool's scores move and a margin
+set first (the baseline rule's 10 °C-day displacement, or another); a frame change landing before the catchment tree's
+next upload, with its BUILD rerun, or after it; the logger's stream from the holder's published site sheet, a question
+to the holder only on the owner's word for its wording, and if neither settles it #348 closed with that reason or kept
+open; a dated amendment to the logger pool's rule moving its series md5, and its gauge frame key if the frame changes.
 
 ## Singles
 

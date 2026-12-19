@@ -91,10 +91,10 @@ The backlog text this pass writes is in `findings.md`, "The pass as drafted", wi
 
 ## Phase 1: Write the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
-- [ ] `/backlog-sweep` step 5 (re-list against the frozen set, apply `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as facts; apply `findings.md`'s drafted diff to `planning/backlog.md`; the coverage check with `SWEEP_ISSUE=352`), then step 6 (draft the new umbrella's body and #342's edited body as `umbrella_*.md` under the git dir after the go, `UMBRELLAS=2`, and the scan)
-- [ ] Step 7: file move 46's umbrella with the title and body above (changed only where the go changed them), write its number in place of `#9046` in the Moves row, the `## Order` row and batch 58's carry line (move 45's body names move 46 by its move number, so it needs none); edit #342's body; run the tick check on a copy, the lanes (fill move 46's lane from it) and the model read; no closure to comment
-- [ ] Step 8 on this branch, never the default branch (open any move whose PR merged meanwhile with `prwaits`/`unwait`; commit `Backlog pass: 1 moves, 1 batches, 0 closures`)
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
+- [x] `/backlog-sweep` step 5 (re-list against the frozen set, apply `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as facts; apply `findings.md`'s drafted diff to `planning/backlog.md`; the coverage check with `SWEEP_ISSUE=352`), then step 6 (draft the new umbrella's body and #342's edited body as `umbrella_*.md` under the git dir after the go, `UMBRELLAS=2`, and the scan)
+- [x] Step 7: file move 46's umbrella with the title and body above (changed only where the go changed them), write its number in place of `#9046` in the Moves row, the `## Order` row and batch 58's carry line (move 45's body names move 46 by its move number, so it needs none); edit #342's body; run the tick check on a copy, the lanes (fill move 46's lane from it) and the model read; no closure to comment
+- [x] Step 8 on this branch, never the default branch (open any move whose PR merged meanwhile with `prwaits`/`unwait`; commit `Backlog pass: 1 moves, 1 batches, 0 closures`)
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #352`, outside any code span
 

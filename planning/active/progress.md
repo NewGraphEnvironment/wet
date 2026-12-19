@@ -78,3 +78,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-19
+- Resumed from the park: nothing moved on main, the issue held no answers, the plan no open decisions
+- Step 5's re-list: 53 open against 53 frozen, no GO-CLOSED, GO-NEW or GO-MERGED; moves 44 and 45 still wait on PR #337
+- Applied the drafted pass; coverage check: all 53 frozen issues placed (#352 exempt); scan of the file and both bodies clean
+- Filed move 46's umbrella as #353 and wrote it in place of the stand-in; edited #342's `Order:` line and batch 54's "Why here"
+- Tick check on a copy clean; lanes as the report named them, no `UNKNOWN`; model column read clean
+- Commits: the pass commit below
