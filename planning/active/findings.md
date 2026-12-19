@@ -1,0 +1,59 @@
+# Findings — Backlog move 46: The baseline frame's gauges off their own line, and the Nadina River logger's stream (#353)
+
+## Issue context
+
+**If we do it:** three gauges in the whole-station temperature baseline take their catchment traits from the right polygon, or are known to be fine as they are, and the Nechako logger NHG_01FW014 gets a stream, before the seasonal form and the candidate traits are scored on that frame. **If we never do:** those gauges' traits stay the river's polygon's, unexamined, under every later score, and the logger stays unplaced.
+
+Order: `planning/backlog.md`, move 46. One phase per batch, one PR. It waited on move 38 (#295, PR #349, merged 2026-12-19), whose logger pool rule it amends and whose `checked` placement it extends. Move 45 (#342) waits on this move, since its batches score on the frame and the logger pool.
+
+Batch 58, "the baseline frame's gauges off their own line, and the Nadina River logger's stream": the full text is `planning/backlog.md`, "### 58.", and #353's body. Members:
+
+| issue | title |
+|---|---|
+| #351 | Three gauges in the temperature baseline frame sit off their watershed's own line |
+| #348 | Settle which stream the Nechako logger NHG_01FW014 is in |
+
+#353 carries one comment, the claim notice; #351 and #348 carry none (read 2026-12-19).
+
+## Read before the plan, 2026-12-19 (probes, not the measurement)
+
+From the frame `df0de9be8a` as it stands where the pinned caches are, and fwapg:
+
+| gauge | name | segment | edge type | order | polygon | gauge area, km² | polygon's upstream area, km² | area ratio | truth years |
+|---|---|---|---|---|---|---|---|---|---|
+| 08KH006 | Quesnel River near Quesnel | 702643498 | 1100 | 1 | 9040036 | 11,560 | 11,570.7 | 1.0009 | 12 |
+| 08MH141 | Coquitlam River above Coquitlam Lake | 701621540 | 1100 | 1 | 7814152 | 49.09 | 48.90 | 0.9961 | 1 |
+| 08NM050 | Okanagan River at Penticton | 707355669 | 1450 | 2 | 7670600 | 5,956 | 5,949.6 | 0.9989 | 7 |
+
+- How each fails `routed_own_line_sql`: the two edge type 1100 segments have `blue_line_key != watershed_key` (side channels carrying the river's watershed code); 08NM050's is a 12 m connector whose own code (300.432687.631186, a tributary: 4 polygons, 1.28 km²) is not its polygon's (300.432687, the Okanagan River's).
+- What else each polygon holds, by `fwa_streams_watersheds_lut`: 7814152 also holds three Coquitlam River segments on their own line (701621541, 61 m from the gauge's point, the same distance as the side channel; 701621414; 701621255). 7670600 also holds the Okanagan River segment 707355666, on its own line, 179 m away. 9040036 holds the side channel alone: the nearest Quesnel River segment (702643420, 23 m) has no lookup row, and the next (702643531, 62 m) is in polygon 7712431.
+- Why the snap is on these segments: `wet_station_snap()` scores the candidates `fwa_indexpoint()` returns by how close their upstream area is to the gauge's, then distance, then `linear_feature_id` (`R/wet_station_snap.R:126-135`). The polygon is chosen by area; the segment is whichever nearby stream's nearest point falls in it. Not yet measured: the candidate lists themselves (Phase 1 prints them).
+- 08KH006 and 08MH141 are also calibration gauges in the water balance's stations file, on the same segments and polygons; the frame script stops if a station that file holds is snapped elsewhere (`scripts/temp_baseline_traits.R:114-129`). 08NM050 is in neither of that file's tables.
+- The frame's key covers every field, `linear_feature_id` included, so moving a gauge to another segment of the same polygon changes the key with no trait changed.
+- The logger pool's transfer holds by 2.0 and 2.5 °C-days: -48.0 blocked and -47.5 leak-free against a margin of 50 (`data/checks/temp_baseline_loggers.txt`, the 295 archive's README).
+
+The Nechako logger NHG_01FW014:
+
+- The holder's package (version 15053907) is in wet's cache. Its site sheet (`01FW014_NadinaRiverAboveNadinaLake.pdf`, in the supplementary archive) and `Site_Metadata.txt` give: site name "Nadina River Above Nadina Lake", 53.901, -127.1039, 934 m, deployed 2022-07-14, record 2023-08-16 to 2024-06-13. Nothing else places it: no description of the reach, no photograph caption, no stream name beyond the site's. The Nadina Lake site of the same package (01FW009) is at 933 m.
+- Not yet read: the package's map (`NechakoMap_WTMP.png`, same archive), the record page's description, any report it cites.
+- `scripts/temp_loggers.R:91-94` stops when a `checked` segment is not among the site's candidates, and the candidates are the station regulation rule's 5 (`rg_snap_candidates`); the Nadina River above the lake (701166570) was the 8th line by distance (the 295 archive's `review-round4.md`).
+- Placements as they stand: Nechako 27 of 32 (24 by name, 2 nearest, 1 checked; 4 with "no candidate on the named stream and none within 100 m", three of them lake or spillway sites; NHG_01FW014 unplaced with its own reason); Upper Bulkley 17 of 18.
+- `fwa_indexpoint()` gives one candidate a stream, its nearest point. At the logger's point, with 1,000 m and 20 candidates, it returns 14 rows; the only named one is the Nadina River's line through the lake (701169493, edge type 1200, 539.1 m). The segment above the lake (701166570, 798.7 m, watershed 9823778, on its own line) is in no candidate list of any length, so a `checked` entry naming it has to be read by its id. Probed after the plan review said so (its B1).
+- Main-flow tree: 701166570 and 701169493 are on it. Of the gauges' segments, 702643498 (08KH006's side channel) is not; 701621540 and 707355669 are, and so are the three river segments 702643531, 701621541 and 707355666.
+
+What reads the frame by segment: PR #337 (#325) reads modelled daily flow (`wet_segment_daily()`) at each frame station's `linear_feature_id` and keys its inputs on the frame key, so the three gauges' flow there is their side channel's or connector's, and a frame change stales its reports. `research/water_balance_method.md:250` already lists 08KH006 and 08MH141 among the gauges carrying under 20 % of observed flow on their segment.
+
+What else quotes the baseline's printed scores: the alignment check's `figures` (`scripts/temperature_bayesian_alignment_check.R:173-176`), and `data-raw/temperature_vignette_data.R:391-407`, which copies the station count and each run's `gsdd_mae` into the temperature article's bundle.
+
+The logger inputs' key (`tbl_key()`, `scripts/temp_baseline_loggers_lib.R:534-538`) covers the md5 of `scripts/temp_baseline_loggers.R`, so moving `rule_commit` alone makes the next run read the water, the air and the segments afresh.
+
+What holds the logger pool rule's fixed inputs, so what an amendment touches: `tbl_series_md5` and `tbl_gauge_frame` in `scripts/temp_baseline_loggers_rule.R:106-107`; `rule_commit` in `scripts/temp_baseline_loggers.R:37`; the frame key in `tests/testthat/test-temp_baseline_loggers_lib.R:325-330`. `scripts/temp_baseline_traits.R` is in `tbl_code_files`, in `trait_code_files` (with `data/checks/temp_baseline_frame.txt`) and in the alignment check's `scope`; it is not in `tb_code_files`, but the recovery report and the baseline's report name the frame key.
+
+The catchment traits tree's report (`data/checks/segment_traits_768876badf.txt`) names frame `edfbc29809` at commit 930a3e36: files in its code list have changed since (the frame script and the frame report among them, under move 37), so its rebuild is already owed before this move.
+
+First-party packages, by the staleness check: cd 0.6.13 is current and is the rule's pin. wet's installed copy is behind, which the scripts do not read (`devtools::load_all()`). Nothing this work uses needs an install.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
