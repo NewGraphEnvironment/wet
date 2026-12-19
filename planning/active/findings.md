@@ -182,7 +182,7 @@ Kept: the source says it as the file did. Revised: the source or a measurement c
 ## The scoring run (2026-12-19)
 
 - Two runs, 10:37 and 10:40 UTC, each fetching 120 objects afresh (31 of them Q chunks: 26 yearly, 5 daily), all answered 200. In each, the yearly `.zmetadata` and river_id were fetched first (rows 1 and 11) and again after the last Q chunk (rows 86 and 87, the last Q chunk at 85), and the run log puts the decode after "second fetch equal". The daily `.zmetadata` was the same in both (6c3f0e63).
-- The second report is byte-identical to the first (`git diff --exit-code`). `logs/243/runoff_products_fetch.tsv` gained no row.
+- The second report is byte-identical to the first (`git diff --exit-code`), and a third run at 10:48 UTC, after a comment changed in the script, moved its code-commit line alone. `logs/243/runoff_products_fetch.tsv` gained no row.
 - Against the report on the fit before blending: sample keys, isoline cell counts, sections 6 and 7, and every gauge's zone, observed, routed, TerraClimate and isoline values are identical; 260 gauges' balance errors moved.
 - One change to `scripts/runoff_products_compare.R` after the first Q value was decoded, to its header comment alone (round 2: it said every check that reads no discharge passes before the decode; TerraClimate's plumbing check, its four-term split and the comparison of the first two products' verdicts with the rule as first registered run after it, and passed in every run). The report was rebuilt for its code-commit line. `scripts/runoff_products_rule.R` is unchanged on the branch.
 

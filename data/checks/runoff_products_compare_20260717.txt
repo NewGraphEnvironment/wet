@@ -2,7 +2,7 @@
 
 The rule: scripts/runoff_products_rule.R, registered before this script or any product value existed; its Amendment 1 adds GEOGLOWS v2,
 registered before any GEOGLOWS discharge value was read.
-Rule md5 7651ebecd06851b040eff70b651c913e (registered at a5e867cf, Amendment 1 at d8233ea3). Code commit e494d550 (the last commit to R, scripts, data-raw, inst/vignette-data, DESCRIPTION).
+Rule md5 7651ebecd06851b040eff70b651c913e (registered at a5e867cf, Amendment 1 at d8233ea3). Code commit 0e9bb02a (the last commit to R, scripts, data-raw, inst/vignette-data, DESCRIPTION).
 Versions: GEOGLOWS has no verdict under the rule as first registered, which has no way to score a reach product. TerraClimate's and the
 isolines' verdicts, computed again with the functions as first registered, are the same, so section 8 gives them once.
 Fit: province run 042b51cc4a, cv_aet-cfu.rds under scoring md5 df3280b5; gauges and routed PCIC from inst/vignette-data/monthly_values.rds (md5 b926997c1eeef8c37ae318434aa0ce93), held equal to the fit.
