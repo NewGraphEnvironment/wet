@@ -117,6 +117,12 @@ mandate; the merge stays with me.
   48,716.
 - First requests: one at a time, days accepted, lock held (`owner` names the process). File
   birth and last-write times show 10.05 to 10.15 s idle before each request.
+- Gridded so far (2026-12-19 21:09Z): the 360 RCP 4.5 files and the 48 of the RCP 8.5 check were
+  in by 21:07Z, 88 minutes after the first request. One transfer of the 408 got no complete
+  answer (status 0 at 4.2 of 15.8 MB, `ACCESS1-0_rcp45` BASEFLOW 1987, 19:57:55Z) and its retry
+  40 seconds later was read. The check's verdict is that RCP 8.5 is scored too, so its other 312
+  files are fetching; the listings follow.
+- Next: `calendar` and `domain` from the 12 runs' subsets, then `research/pcic_hydrology.md`.
 
 ### The running fetch
 
