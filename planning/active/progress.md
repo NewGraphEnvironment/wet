@@ -13,7 +13,8 @@
 ## Phases 2 to 5, 2026-12-19
 
 - The scoring code reviewed before any discharge was read (round 1, clean), then run twice; the report is byte-identical across the pair.
-- Commits: 1b5b9554 (the code and tests), e494d550 (a comment), 717bf352 (the report), 6db839ac (the research files, CLAUDE.md, NEWS).
+- Commits: 1b5b9554 (the code and tests), e494d550 (a comment), 717bf352 (the report), 6db839ac (the research files, CLAUDE.md, NEWS), 0e9bb02a (round 2's fixes), e5759990 (the report rebuilt for its code-commit line).
+- Branch review: round 1 clean, round 2 six findings, all fixed, none inside an earlier fix; round 3 is running over the whole branch.
 - #355 filed for the coverage report's stale GEOGLOWS line.
 - Next: the branch review's remaining rounds, the archive, the PR.
 
