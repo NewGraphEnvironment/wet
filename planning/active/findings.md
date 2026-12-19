@@ -201,6 +201,23 @@ Kept: the source says it as the file did. Revised: the source or a measurement c
 | Own years: -21 % province-wide; zone 15 +45 to +61 the largest move with a verdict | section 8 |
 | terra's cost | the table above |
 
+## Facts stated in more than one place, walked after round 3
+
+Round 3 named the mechanism behind rounds 2's and 3's findings: a fact written by hand in several places, and a fix that edits the copy a reviewer quoted. The set is the 24 repeated facts it listed across `runoff_products.md`, `runoff_prior_art.md`, `research/README.md`, `NEWS.md`, `CLAUDE.md`, `pcic_hydrology.md` and the script's header. After this round's fixes:
+
+| Repeated fact | What was done | Copies agree |
+|---|---|---|
+| GEOGLOWS's pattern (5 copies) | region words cut everywhere; every copy now states the quarters by observed runoff, computed from section 10 | yes |
+| Licences to confirm (7 table rows and the closing list) | GRUN added; the list is the seven rows marked unverified, conflicting or resting on an older read | yes |
+| Where PCIC's gridded score is (2) | both name `water_balance_method.md` section 0 | yes |
+| How the channel-scale product is reached (2) | the portal, as `pcic_hydrology.md` has it | yes |
+| What passes before discharge is decoded (2) | `CLAUDE.md` takes the script header's words | yes |
+| Routed PCIC the default published flow (2) | both "on most segments" | yes |
+| TerraClimate "theirs" (2) | both "13 zones" | yes |
+| The other 17 | unchanged; round 3 read each copy against its source | yes |
+
+The sentence on GEOGLOWS's pattern by region was reworded in round 2 and found short again in round 3, so it was cut to what section 10 shows instead of reworded again. Cut with it: the exception for the Northern Interior Plains, and the inference that smoothed mountain precipitation explains the pattern.
+
 ## Errors Encountered
 
 | Error | Resolution |
