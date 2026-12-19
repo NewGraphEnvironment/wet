@@ -273,7 +273,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
 | - [x] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/356 | L | 29, 34, 36, 37, 38, 39 | opus |
 | - [x] 41 | #307 | 47: the rest of the archived planning text (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/357 | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
-| - [ ] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | open | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
+| - [x] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/358 | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
 | - [ ] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the lake flag on a refused snap (7 issues) | **waiting** on PR #337 | B | 34, 37, 38, 40, 41, 42 | opus |
 | - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | **waiting** on PR #337 | G | 34, 37, 38, 40, 41, 42, 44, 46 | fable then opus |
@@ -1100,7 +1100,7 @@ in scope.
 
 ### 48. The shared point said in the catchment lib, and the two trees' points compared
 
-- [ ] Carried by move 42, #308
+- [x] Carried by move 42, #308 (merged in https://github.com/NewGraphEnvironment/wet/pull/358)
 
 #302 is move 39's follow-up: once the catchment tree is uploaded, `scripts/segment_traits_lib.R` says that the air build
 reads `trait_point_pipeline`, and the two published trees' `point_x` and `point_y` are compared segment for segment
@@ -1283,7 +1283,7 @@ candidate and means something only where `accepted`; a caller outside wet reads 
 
 ### 57. The discharge file's header
 
-- [ ] Carried by move 42, #308
+- [x] Carried by move 42, #308 (merged in https://github.com/NewGraphEnvironment/wet/pull/358)
 
 #344: the `**Issues:**` list in the header of `research/discharge_publish.md` names no #274, though its "A dataset with no
 time column" paragraph (the catchment traits loaded into Postgres) cites it. The plan adds it in order, between #266 and
