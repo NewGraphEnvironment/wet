@@ -92,3 +92,21 @@ mandate; the merge stays with me.
 - `/code-check` on the staged diff: three rounds (`review-p1-round1..3.md`), round 1 found the
   report's rule 4 table reading columns `rule4()` no longer returned, and a lock refusal logged as
   requests; rounds 2 and 3 clean.
+- Also added beyond the plan: `wet.pcic_base` points at the refusing address in every mode and is
+  lifted only inside the fetch block, so a missing PNWNAmet file cannot be asked for unpaced
+  before the parity check.
+- Offline rerun from the committed code (2c8ffde7): against the baseline only `script commit:`,
+  `PCIC access:`, rule 4's `not run:` line and rule 5's `CMIP5 score:` line differ; the rules
+  still resolve to 4fd260e; the tracked report restored. The baseline also differed from the
+  tracked report in the `bundle:` md5 (b926997c1eeef8c37ae318434aa0ce93), a rebuilt bundle.
+
+## Phase 2, 2026-12-19
+
+- #205's grid: three requests to `/data/` before the fetch, one at a time at least 10 s apart,
+  logged in `<data root>/logs/241/grid_probe/requests.tsv`: the `.dds`, the lat/lon values, and,
+  beyond the plan, one day of RUNOFF over the whole grid to see which cells hold values (35,041
+  of 182,032, the Peace, Fraser and Columbia when mapped).
+- #205's portal: read from its page on `www.uvic.ca` (robots.txt read first).
+- `research/pcic_hydrology.md`: grid, portal and `/data/` access revised. Calendar, domain and
+  the `**Verified:**` line wait on the 12 runs' files.
+- Next: start the fetch from the detached worktree `wet-241-fetch`.
