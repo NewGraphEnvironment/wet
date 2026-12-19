@@ -28,7 +28,7 @@ No plan gate in this pane: the plan was drafted by a parked-for-the-coordinator 
 - [x] The catchment reader timed over HTTPS (the promise at `research/catchment_traits_segments.md` line 66, which #249's backlog entry carries; #249's body asks nothing of it): `wet_segment_traits()` on one segment and on one watershed group (BULK, 32,472 segments) and a second, smaller group from the published tree, asserting the segments returned are the ones asked for, each repeated (the first run counted separately, and saying whether it includes duckdb's `INSTALL httpfs`), written with its date and method but no machine, network or place into "Size and time", replacing the promise
 - [x] Research and `CLAUDE.md` wording for both trees being published: the Status line of `research/air_temperature_segments.md`, the cells at lines 18, 22 and 25 of `research/temperature_network_model.md` (the catchment rows and the air row), `research/catchment_traits_segments.md` (its Status line already says published); `Verified` headers dated the day written, `Issues` gaining #302 and #308, `Produced by` gaining `scripts/segment_point_trees.R`; `CLAUDE.md` names the new script and report beside the air and catchment paragraphs, says the lib comment and `trait_check_points()` exist, and lists both trees in "Published by wet" (line 111, which names only the discharge prefix); `research/README.md` rows only where a file's summary moves
 - [ ] The PR body names the departures from the backlog row's touches (`scripts/segment_traits.R`, `tests/testthat/test-segment_traits_lib.R`, `research/temperature_network_model.md`, `research/README.md`) and carries `Fixes #308` with the three members' `Fixes`; row 42 of `planning/backlog.md` is ticked after the merge
-- [ ] `devtools::test()` with the upload-guard tests (`test-air_publish_lib.R`, `test-segment_traits_lib.R`) green
+- [x] `devtools::test()` with the upload-guard tests (`test-air_publish_lib.R`, `test-segment_traits_lib.R`) green
 
 ## Phase 2: Batch 57, the discharge file's header (#344)
 
@@ -41,9 +41,9 @@ No plan gate in this pane: the plan was drafted by a parked-for-the-coordinator 
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
-- [ ] The comparison reads both live manifests anonymously; its report names each tree's live parts digest, equal to the one the tracked live-build line names
-- [ ] The comparison fails on a planted difference (a point nudged, a segment dropped from one tree, a changed watershed group, in test frames), and the report is byte-identical on a rerun
+- [x] The comparison reads both live manifests anonymously; its report names each tree's live parts digest, equal to the one the tracked live-build line names
+- [x] The comparison fails on a planted difference (a point nudged, a segment dropped from one tree, a changed watershed group, in test frames), and the report is byte-identical on a rerun
