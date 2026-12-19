@@ -1,4 +1,4 @@
-# wet (development version)
+# wet 0.13.4
 
 * No function changed. The whole-station water temperature baseline is scored at 28 logger sites outside the gauge network, which never train, under a rule registered first: its regression on catchment traits misses a season's degree days there by 246 °C-days, against 294 at the gauges, so the gauge score holds there, within the registered margin of 50. The sites are mostly on mid-sized streams, none on stream order 1 or 2 (#253). Two Nechako loggers were placed on the wrong stream: `NHG_01FW006` moves to the larger stream beside it, and `NHG_01FW014`, whose coordinates settle no stream, is now unplaced (#295).
 
