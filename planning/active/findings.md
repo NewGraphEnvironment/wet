@@ -28,3 +28,9 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - A cached Fraser subset is about 24 MB; its header carries `time:calendar = "standard"` and `domain` (read from the PNWNAmet RUNOFF file).
 - `<data root>/wb_small_basin/` holds one glacier cache.
 - The data volume had 440 GB free.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| Recording the gate answers cut `task_plan.md` from the first `## Open decisions`, which is quoted inside Phase 1's first box, so Phases 1 to 4 and Validation were dropped | Restored from the park commit and the edit redone on the heading at line start (`^## Open decisions$`); the commit was unpushed and amended. Phase 1's items were re-checked against the code, since the three review rounds were pointed at the cut file |

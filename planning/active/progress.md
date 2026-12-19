@@ -78,3 +78,17 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-19
+
+- Members check: `FREE #4`, `FREE #205`.
+- Baseline, offline: only the `script commit:` and `bundle:` lines differ from the tracked report
+  (`<data root>/logs/241/scenario_basis_baseline.txt`).
+- Rule 4's dry check on the pilot's 247 listings reproduces `research/pcic_scenarios.md`: TaiESM1
+  lacks 74 placed coast outlets under both SSPs, the other 16 runs stand, no bulk disagreement
+  (`logs/241/rule4_dry_check.log`).
+- One change of mechanism from the plan: the pacing sits in the replaced transport, so the
+  package's own retries are paced too, and the request-log hook only logs.
+- `/code-check` on the staged diff: three rounds (`review-p1-round1..3.md`), round 1 found the
+  report's rule 4 table reading columns `rule4()` no longer returned, and a lock refusal logged as
+  requests; rounds 2 and 3 clean.

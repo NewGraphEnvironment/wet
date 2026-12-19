@@ -9,9 +9,8 @@ four claims).
 
 ## Before anything
 
-Read the owner's answers to "Open decisions" below, in #241's body under the last
-`### Answered at the plan gate`, record them here, and ask what is still listed before the phase
-that needs it. The Plan review has run (`review-plan.md`); do not run it again.
+The owner's answers are recorded under "Decisions" below. The Plan review has run
+(`review-plan.md`); do not run it again.
 
 **How to get `T` for the member re-check:**
 `S=$(dirname "$(readlink ~/.claude/commands)"); . "$S/skills/_shared/soul_shared.sh"; T=$(soul_published_tree "$S")`
@@ -48,17 +47,17 @@ that needs it. The Plan review has run (`review-plan.md`); do not run it again.
 
 ## Phase 1: fetch and score separated, no request made
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 241 241-backlog-move-25-the-registered-scenario --batch 27` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
-- [ ] Baseline: run `scripts/scenario_basis.R` as it stands, offline, with `WET_DATA_ROOT` set and `WET_FWAPG_COMMIT=5d50cc1`. Only the `script commit:` and `bundle:` lines may differ from the tracked report. Keep a copy under `logs/241/`, then restore the tracked report; Phase 4 is what commits it.
-- [ ] `scripts/scenario_basis_lib.R` line 6 becomes `source("scripts/channel_scale_lib.R", local = TRUE)`, so a test that loads the lib into an environment can stub the transport. Run its test from the repo root with `pcic_host` and `wet.pcic_base` set to an address that refuses, `h_curl` stubbed, `wet:::wet_http_disk` mocked and `wet.pcic_lock` in a temporary directory, and assert first that `environment(e$polite_request)` is that environment. **No real request in any test.**
-- [ ] In the lib, a wrapper for the gridded fetch: `pcic_lock_hold()`; wait out `pcic_pause` since the last request's end; the request-log hook logs, records that end, and sleeps `pcic_pause` after a 429 or 503 (the package's own retries are not otherwise paced). Retry a status 0 or 5xx other than 503 after 30, 60 and 120 s, then stop; never retry "not NetCDF" or "other days".
-- [ ] In the lib, a wrapper for `listing()`: retry only a message ending `answered 0` or `answered 5..` (30, 60, 120 s), never "refused five times" or a lock error; stop after 3 consecutive listings answered 404, naming the `[]` files to remove (a 404 is cached as "no series" for good). Tests for pacing, lock, both retries, the 404 stop, and no request with the switch off.
-- [ ] Move `day_pass()` and `rule4()` into the lib, taking the crosswalk rows, the listing directory and the pilot's cache as arguments, and make rule 4 report all its registered rule asks: B by domain and by flag, A's **placed** outlets by domain, and the outlet ids where listing and bulk disagree, per run; print them in the report.
-- [ ] Check rule 4 with no request: seed a temporary listing directory from the pilot's 247 listings (`listing_seed()`), run it over those outlets only. It must give TaiESM1 "lacks series the crosswalk places" under both SSPs (74 coast outlets), the other 16 runs "runs as the job stands", and no bulk disagreement (`research/pcic_scenarios.md`, rule 4).
-- [ ] `scripts/scenario_basis.R`'s switch: `WET_SCENARIO_FETCH=1` fetches `/data/` then listings and exits; `listings` fetches listings only and asks `/data/` nothing. Order in `1`: registration and fetch guards; PNWNAmet parity from the cache (the rule requires it before any CMIP5 file is asked for); close the database; CMIP5 RCP 4.5 files; the RCP 8.5 check files; the other RCP 8.5 years only if the check says; then the listings (shared `channel_scale/listing/`, seeded from the pilot's). It prints how many of each are left before the first request.
-- [ ] In the fetch run only, send the reader's user agent on gridded requests by replacing `wet_http_disk` in the loaded namespace (`utils::assignInNamespace()`), with `pcic_user_agent`; test that the replacement is the one called.
-- [ ] Without the switch the report comes from the cache alone and makes no request (the `wet.pcic_request_log` option unset, `wet.pcic_base` refusing). A missing gridded file is told apart by the refused connection, not by copying `wet_pcic_fetch()`'s file name. Rule 4 runs when every listing is cached and rule 5 when every file it needs is cached; otherwise `not run: …` and `CMIP5 score: not run: …` (the prefixes `pcic_coverage.R` greps), including when RCP 8.5 must be scored and its 312 files are absent. When RCP 8.5 is scored, print its files' md5s and each GCM's own statistics; reset `r85_files` in each check.
-- [ ] The `PCIC access:` line and the header comment are derived from the log, never the switch: `PCIC access: no request logged`, or `PCIC access: requests made one at a time by the shared reader's manners (research/pcic_hydrology.md, "Access and robots.txt")`.
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 241 241-backlog-move-25-the-registered-scenario --batch 27` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Baseline: run `scripts/scenario_basis.R` as it stands, offline, with `WET_DATA_ROOT` set and `WET_FWAPG_COMMIT=5d50cc1`. Only the `script commit:` and `bundle:` lines may differ from the tracked report. Keep a copy under `logs/241/`, then restore the tracked report; Phase 4 is what commits it.
+- [x] `scripts/scenario_basis_lib.R` line 6 becomes `source("scripts/channel_scale_lib.R", local = TRUE)`, so a test that loads the lib into an environment can stub the transport. Run its test from the repo root with `pcic_host` and `wet.pcic_base` set to an address that refuses, `h_curl` stubbed, `wet:::wet_http_disk` mocked and `wet.pcic_lock` in a temporary directory, and assert first that `environment(e$polite_request)` is that environment. **No real request in any test.**
+- [x] In the lib, a wrapper for the gridded fetch: `pcic_lock_hold()`; wait out `pcic_pause` since the last request's end; the request-log hook logs, records that end, and sleeps `pcic_pause` after a 429 or 503 (the package's own retries are not otherwise paced). Retry a status 0 or 5xx other than 503 after 30, 60 and 120 s, then stop; never retry "not NetCDF" or "other days".
+- [x] In the lib, a wrapper for `listing()`: retry only a message ending `answered 0` or `answered 5..` (30, 60, 120 s), never "refused five times" or a lock error; stop after 3 consecutive listings answered 404, naming the `[]` files to remove (a 404 is cached as "no series" for good). Tests for pacing, lock, both retries, the 404 stop, and no request with the switch off.
+- [x] Move `day_pass()` and `rule4()` into the lib, taking the crosswalk rows, the listing directory and the pilot's cache as arguments, and make rule 4 report all its registered rule asks: B by domain and by flag, A's **placed** outlets by domain, and the outlet ids where listing and bulk disagree, per run; print them in the report.
+- [x] Check rule 4 with no request: seed a temporary listing directory from the pilot's 247 listings (`listing_seed()`), run it over those outlets only. It must give TaiESM1 "lacks series the crosswalk places" under both SSPs (74 coast outlets), the other 16 runs "runs as the job stands", and no bulk disagreement (`research/pcic_scenarios.md`, rule 4).
+- [x] `scripts/scenario_basis.R`'s switch: `WET_SCENARIO_FETCH=1` fetches `/data/` then listings and exits; `listings` fetches listings only and asks `/data/` nothing. Order in `1`: registration and fetch guards; PNWNAmet parity from the cache (the rule requires it before any CMIP5 file is asked for); close the database; CMIP5 RCP 4.5 files; the RCP 8.5 check files; the other RCP 8.5 years only if the check says; then the listings (shared `channel_scale/listing/`, seeded from the pilot's). It prints how many of each are left before the first request.
+- [x] In the fetch run only, send the reader's user agent on gridded requests by replacing `wet_http_disk` in the loaded namespace (`utils::assignInNamespace()`), with `pcic_user_agent`; test that the replacement is the one called.
+- [x] Without the switch the report comes from the cache alone and makes no request (the `wet.pcic_request_log` option unset, `wet.pcic_base` refusing). A missing gridded file is told apart by the refused connection, not by copying `wet_pcic_fetch()`'s file name. Rule 4 runs when every listing is cached and rule 5 when every file it needs is cached; otherwise `not run: …` and `CMIP5 score: not run: …` (the prefixes `pcic_coverage.R` greps), including when RCP 8.5 must be scored and its 312 files are absent. When RCP 8.5 is scored, print its files' md5s and each GCM's own statistics; reset `r85_files` in each check.
+- [x] The `PCIC access:` line and the header comment are derived from the log, never the switch: `PCIC access: no request logged`, or `PCIC access: requests made one at a time by the shared reader's manners (research/pcic_hydrology.md, "Access and robots.txt")`.
 - [ ] Commit, then rerun offline: the numbers equal the baseline's and only the lines this phase rewrote differ. `rule_registration()` still names 4fd260e. Restore the tracked report.
 
 ## Phase 2: the `/data/` reads, rule 5's files and #205 (needs open decision 1)
@@ -101,18 +100,14 @@ Each change is proved by: the offline rerun equal to the baseline; the rule regi
 retry and the 404 stop; the fetch log (the pause between requests, none before the registration);
 two byte-identical reports from the cache that add no log row; rule 5's parity lines unchanged.
 
-## Open decisions
+## Decisions
 
-1. **How should PCIC's `/data/` be read for the Fraser check?** PCIC's robots.txt disallows that path and no answer has come from them. The check needs about 410 one-year files (about 9.5 GiB), or about 720 (16 GiB) if the second emissions pathway must be scored too.
-   - (a) Recommended: by the manners you set for the other path: one request at a time at least 10 s apart, waiting when PCIC asks for less, naming wet and its repository, every request logged. Nothing is deleted; a request once made cannot be taken back.
-   - (b) Make no request there until PCIC answers. The river-outlet listings check still runs and the pull request ships it; the Fraser stays undecided, claims read only there keep their September date, and both member issues stay open.
-   If not answered: no request is made to `/data/`; the build runs everything else, as (b).
-2. **The listings check asks PCIC once for each of 48,716 river outlets, which is about 6 days of continuous requests at your 10 s pause. Run it like that?** You chose that pause for a run of 143 requests.
-   - (a) Recommended: yes. It runs unattended and picks up where it stopped; this pull request waits about 6 days, and no other PCIC read runs from this Mac meanwhile.
-   - (b) Shorten the pause to 1 s for listings only. About 15 hours; PCIC gets about one request a second, small ones (the pilot asked 247 back to back with no refusal).
-   - (c) Ship the Fraser check and the research file now and file the listings check as its own issue. This pull request does not wait; the province-wide scenario build stays blocked until that issue runs.
-   If not answered: the build runs it at 10 s, as (a).
-3. **After the checks run, the coverage report still says they have not. Rerun it here and fix its one stale line about another product (#355, not part of this move)?**
-   - (a) Recommended: rerun it with the line fixed; this pull request also closes #355. The report and its map are rewritten, and the old ones stay in git.
-   - (b) rerun it and leave #355 for later. The report is rewritten still carrying that stale line.
-   If not answered: it is rerun with the line fixed, as (a).
+The owner's answers at the plan gate (#241's body, "Answered at the plan gate, 2026-12-19"):
+
+1. **PCIC's `/data/` for the Fraser check: (a).** Read by the manners set for `/hydromosaic`: one
+   request at a time at least 10 s apart, waiting when PCIC asks, naming wet and its repository,
+   every request logged.
+2. **The listings check: (a).** Run at the 10 s pause, unattended; the pull request waits about
+   6 days, and no other PCIC read runs from this Mac meanwhile.
+3. **The coverage report: (a).** Rerun it with the stale line fixed; the pull request also closes
+   #355.
