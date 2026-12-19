@@ -110,3 +110,22 @@ mandate; the merge stays with me.
 - `research/pcic_hydrology.md`: grid, portal and `/data/` access revised. Calendar, domain and
   the `**Verified:**` line wait on the 12 runs' files.
 - Next: start the fetch from the detached worktree `wet-241-fetch`.
+- Fetch started 2026-12-19T19:34:59Z (first request 19:39:40Z, after the PNWNAmet side): detached
+  worktree `wet-241-fetch` at d91df09d, tmux session `wet241_fetch`, output
+  `<data root>/logs/241/fetch_run.log`, requests `<data root>/logs/169/scenario_basis_fetch.tsv`.
+  It prints: RCP 4.5 360 files, RCP 8.5 check 48, other years 312 if scored, listings 48,396 of
+  48,716.
+- First requests: one at a time, days accepted, lock held (`owner` names the process). File
+  birth and last-write times show 10.05 to 10.15 s idle before each request.
+
+### The running fetch
+
+- Command, from the worktree (tmux session `wet241_fetch`, under `caffeinate -is`):
+  `env WET_SCENARIO_FETCH=1 WET_DATA_ROOT=<data root> WET_FWAPG_COMMIT=5d50cc1
+  WET_PGHOST=<local fwapg> caffeinate -is Rscript scripts/scenario_basis.R >> <data
+  root>/logs/241/fetch_run.log 2>&1`.
+- Dead run: the request log's last row is older than 30 minutes with work left. Read the end of
+  `fetch_run.log` for why, then start the same command again; the cache resumes it.
+- `<data root>/channel_scale/pcic.lock/` is removed by hand only when no reader process is
+  running anywhere (a renamed host reads as another's lock).
+- Edit nothing in `wet-241-fetch` while it runs.

@@ -34,3 +34,9 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | Error | Resolution |
 |-------|------------|
 | Recording the gate answers cut `task_plan.md` from the first `## Open decisions`, which is quoted inside Phase 1's first box, so Phases 1 to 4 and Validation were dropped | Restored from the park commit and the edit redone on the heading at line start (`^## Open decisions$`); the commit was unpushed and amended. Phase 1's items were re-checked against the code, since the three review rounds were pointed at the cut file |
+
+## The request log's `secs` on gridded rows includes the 10 s pause
+
+`wet_pcic_fetch()` starts its timer before the transport, and the paced transport waits inside
+it. `utc` is stamped when the request ends. So two rows about 13 s apart do not show the pause;
+file birth and last-write times do (10.05 to 10.15 s idle, 2026-12-19). `R/` is not edited here.
