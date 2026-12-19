@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wet</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -201,7 +201,7 @@ in each part’s path, not the file, so read with
 the Freshwater Atlas, where <code><a href="../reference/wet_segment_monthly.html">wet_segment_monthly()</a></code> also
 reads it when given the connection:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">conn</span> <span class="op">&lt;-</span> <span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbConnect.html" class="external-link">dbConnect</a></span><span class="op">(</span><span class="fu">RPostgres</span><span class="fu">::</span><span class="fu"><a href="https://rpostgres.r-dbi.org/reference/Postgres.html" class="external-link">Postgres</a></span><span class="op">(</span><span class="op">)</span>, dbname <span class="op">=</span> <span class="st">"fwapg"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">conn</span> <span class="op">&lt;-</span> <span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbConnect.html" class="external-link">dbConnect</a></span><span class="op">(</span><span class="fu">RPostgres</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/RPostgres/man/Postgres.html" class="external-link">Postgres</a></span><span class="op">(</span><span class="op">)</span>, dbname <span class="op">=</span> <span class="st">"fwapg"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/wet_db_load.html">wet_db_load</a></span><span class="op">(</span><span class="va">conn</span>, <span class="va">cat</span><span class="op">)</span>   <span class="co"># discharge.fwa_v1_segment_monthly</span></span></code></pre></div>
 <p>Besides flow (<code>q_m3s</code>) a row carries
 <code>runoff_mm</code>, the same water as a depth over the area upstream
@@ -653,7 +653,7 @@ renders the article, all in R <span class="citation">(<a href="#ref-base">R Core
 <p>How the balance is built, and each of its choices tested: <a href="https://github.com/NewGraphEnvironment/wet/blob/main/research/water_balance_method.md" class="external-link">the
 water balance method</a>. To cite this package:</p>
 <p>Irvine A (2026). <em>wet: Stream Flow and Water Temperature for the
-BC Freshwater Atlas</em>. New Graph Environment Ltd. <a href="doi:10.5281/zenodo.23305781" class="uri">doi:10.5281/zenodo.23305781</a> <a href="https://doi.org/10.5281/zenodo.23305781" class="external-link uri">https://doi.org/10.5281/zenodo.23305781</a>. Version 0.13.3,
+BC Freshwater Atlas</em>. New Graph Environment Ltd. <a href="doi:10.5281/zenodo.23305781" class="uri">doi:10.5281/zenodo.23305781</a> <a href="https://doi.org/10.5281/zenodo.23305781" class="external-link uri">https://doi.org/10.5281/zenodo.23305781</a>. Version 0.13.4,
 <a href="https://github.com/NewGraphEnvironment/wet" class="external-link uri">https://github.com/NewGraphEnvironment/wet</a>.</p>
 <div class="section level3">
 <h3 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>

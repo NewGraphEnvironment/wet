@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.13.4
 
 - No function changed. The whole-station water temperature baseline is
   scored at 28 logger sites outside the gauge network, which never
