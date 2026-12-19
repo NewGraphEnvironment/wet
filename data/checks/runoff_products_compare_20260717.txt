@@ -1,9 +1,12 @@
-# TerraClimate runoff and the 1961-1990 runoff isolines at the calibration gauges (#243, #225), HYDAT 20260717
+# TerraClimate runoff, the 1961-1990 runoff isolines and GEOGLOWS v2 at the calibration gauges (#243, #225, #244), HYDAT 20260717
 
-The rule: scripts/runoff_products_rule.R, registered before this script or any product value existed.
-Rule commit a5e867cf, md5 86c789502042e6d310afa9ea00fae4f0. Code commit 01e52b2b (the last commit to R, scripts, data-raw, inst/vignette-data, DESCRIPTION).
-Fit: cv_aet-cfu.rds under scoring md5 df3280b5; gauges and routed PCIC from inst/vignette-data/monthly_values.rds (md5 a8093a1a76704e5365a0392ae4ac8c0e), held equal to the fit.
-Both products are references here, never inputs. Error is modelled over observed, in %; within is |error| <= 20 %.
+The rule: scripts/runoff_products_rule.R, registered before this script or any product value existed; its Amendment 1 adds GEOGLOWS v2,
+registered before any GEOGLOWS discharge value was read.
+Rule md5 7651ebecd06851b040eff70b651c913e (registered at a5e867cf, Amendment 1 at d8233ea3). Code commit e494d550 (the last commit to R, scripts, data-raw, inst/vignette-data, DESCRIPTION).
+Versions: GEOGLOWS has no verdict under the rule as first registered, which has no way to score a reach product. TerraClimate's and the
+isolines' verdicts, computed again with the functions as first registered, are the same, so section 8 gives them once.
+Fit: province run 042b51cc4a, cv_aet-cfu.rds under scoring md5 df3280b5; gauges and routed PCIC from inst/vignette-data/monthly_values.rds (md5 b926997c1eeef8c37ae318434aa0ce93), held equal to the fit.
+The products are references here, never inputs. Error is modelled over observed, in %; within is |error| <= 20 %.
 
 ## 1. Inputs
 
@@ -16,10 +19,45 @@ Isolines: WHSE_WATER_MANAGEMENT.HYDZ_ANNUAL_RUNOFF_LINE (OGL-BC), 66 lines (the 
   cells with a value: TIN 1234489, inverse distance 1161809; flat-triangle cells (TIN within 0.001 mm of a level) 408582.
 Samples: TerraClimate 666ff278b6, isolines 5176108a9b, over 236 watershed groups; upstream means over 14 first-level codes: 100 200 300 400 500 600 800 900 910 920 930 940 950 960.
 
+GEOGLOWS v2: the retrospective simulation, as fetched from s3://geoglows-v2/ in this run, taken as not bias-corrected (inferred from
+  GEOGLOWS's documentation; no page names the yearly store). Reaches from data/checks/geoglows_crosswalk_20260717.txt,
+  table geoglows_xwalk_9dc25d21d7.rds (canonical text md5 76da1cfba7a3017512fb010efa0cbbfd), held to this fit's stations, areas and HYDAT locations.
+  Chunks of one array are given by count and the md5 of their key and md5 lines; each chunk's md5 is in logs/267/geoglows_fetch.tsv.
+  retrospective/yearly-timeseries.zarr/.zmetadata        4caa3f3913668fd381d8c0529d3c8a55
+  retrospective/yearly-timeseries.zarr/.zattrs           99914b932bd37a50b983c5e7c90ae93b
+  retrospective/yearly-timeseries.zarr/.zgroup           ffc65c0c093a84ef8f41a5f79c66c999
+  retrospective/yearly-timeseries.zarr/Q/.zarray         f72a16eb9f42f401b4fd36c809dec9c2
+  retrospective/yearly-timeseries.zarr/Q/.zattrs         cc0a8d0e735277f04a0d4408087cea62
+  retrospective/yearly-timeseries.zarr/river_id/.zarray  bb314e9f6b6afe64bf6f2d73e741af78
+  retrospective/yearly-timeseries.zarr/river_id/.zattrs  aa4b58baf77f680ada17f2e9efb5c7c0
+  retrospective/yearly-timeseries.zarr/time/.zarray      6f30f00beac545a7a276a6eccf76dc1a
+  retrospective/yearly-timeseries.zarr/time/.zattrs      6e7e834f555ab7de747f3b04d85b1a1d
+  retrospective/yearly-timeseries.zarr/time: 1 chunk     58457862dd16a245c5b456578c016434
+  retrospective/yearly-timeseries.zarr/river_id: 1 chunk 58f186874bfbc7187bb0e0070622d720
+  retrospective/yearly-timeseries.zarr/Q: 26 chunks      59d83092d50e5b54d517238a911ddfae
+  Q is 85 x 6838900 in chunks of 85 x 5000; fill value as read NaN.
+  retrospective/daily.zarr/.zmetadata                    6c3f0e63e7c89cff43a6881a89eb4e05
+  retrospective/daily.zarr/.zattrs                       99914b932bd37a50b983c5e7c90ae93b
+  retrospective/daily.zarr/.zgroup                       ffc65c0c093a84ef8f41a5f79c66c999
+  retrospective/daily.zarr/Q/.zarray                     f2ad613d5e4c924de358603a94bf465d
+  retrospective/daily.zarr/Q/.zattrs                     271a4007c0b6d0f94a11e61727ce7036
+  retrospective/daily.zarr/river_id/.zarray              41ad6a5ad277e3ed85d5e71d3f59a5a9
+  retrospective/daily.zarr/river_id/.zattrs              aa4b58baf77f680ada17f2e9efb5c7c0
+  retrospective/daily.zarr/time/.zarray                  873c36643cb74bfdb4846e6b54bd6a62
+  retrospective/daily.zarr/time/.zattrs                  7644aee043e72e9bec275acd173f5596
+  retrospective/daily.zarr/time: 2 chunks                56baca514ec580044a7ea4677e20753b
+  retrospective/daily.zarr/river_id: 32 chunks           64f626d84a503c0430113bdc24749dda
+  retrospective/daily.zarr/Q: 5 chunks                   833382c615e8fd9d1c8c708870c57899
+  Q is 31747 x 6838900 in chunks of 31047 x 50; fill value as read NaN.
+  licenses.md                                            d57045f175bf89da8976246171badb93
+  Licence: GEOGLOWS v2 model output CC BY 4.0; its TDX-Hydro hydrography CC BY-SA 4.0; the ERA5 runoff it routes CC BY 4.0, copyright European
+  Centre for Medium-Range Weather Forecasts (ECMWF), www.ecmwf.int; ECMWF accepts no liability for any error or omission in the data. Here its
+  yearly means are averaged over 1981-2010 and divided by each reach's drainage area.
+
 ## 2. Gauges each product scores
 
 315 calibration gauges (19 lake outlets); routed PCIC's shared set 283. A product is scored where it covers at least 95 % of the basin.
-TerraClimate scores 315; isolines (both surfaces) 292.
+TerraClimate scores 315; isolines (both surfaces) 292. GEOGLOWS scores the 217 the crosswalk matched to a reach.
 
 Not scored, with each product's coverage and the reason, which is the only way a cell has no value: for TerraClimate, a cell the file leaves empty;
 for the isolines, a cell beyond the TIN's triangulation or more than 50 km from an isoline vertex. The lake-outlet flag is shown beside, not tested.
@@ -80,111 +118,284 @@ By zone: gauges, TerraClimate not scored, isolines not scored
   zone 28:  16 gauges, TerraClimate  0, isolines  0
   zone 29:  13 gauges, TerraClimate  0, isolines  0
 
-## 3. Plumbing check: TerraClimate's runoff against the province run's ppt_tc - aet_tc
+GEOGLOWS, not scored: 89 gauges with reaches within 1000 m and none within 10 % of the gauge's FWA area, 9 with no reach within 1000 m.
+By zone: gauges, matched, no reach near in area, no reach within the radius
+  zone 01:  12 gauges,  2, 10,  0
+  zone 02:   5 gauges,  4,  1,  0
+  zone 03:  21 gauges, 14,  7,  0
+  zone 04:   5 gauges,  5,  0,  0
+  zone 05:   7 gauges,  0,  7,  0
+  zone 06:   3 gauges,  0,  3,  0
+  zone 07:   9 gauges,  1,  8,  0
+  zone 08:  23 gauges,  7, 15,  1
+  zone 09:   7 gauges,  5,  2,  0
+  zone 10:   9 gauges,  4,  4,  1
+  zone 11:   2 gauges,  2,  0,  0
+  zone 12:   3 gauges,  2,  1,  0
+  zone 13:  10 gauges, 10,  0,  0
+  zone 14:  22 gauges, 22,  0,  0
+  zone 15:  19 gauges, 19,  0,  0
+  zone 16:   6 gauges,  6,  0,  0
+  zone 17:   4 gauges,  2,  1,  1
+  zone 18:  12 gauges, 12,  0,  0
+  zone 19:  11 gauges, 11,  0,  0
+  zone 20:  10 gauges,  9,  1,  0
+  zone 21:  13 gauges,  8,  5,  0
+  zone 22:  15 gauges, 12,  3,  0
+  zone 23:   8 gauges,  7,  1,  0
+  zone 24:   9 gauges,  7,  2,  0
+  zone 25:  16 gauges, 16,  0,  0
+  zone 26:  13 gauges, 11,  2,  0
+  zone 27:  12 gauges,  3,  7,  2
+  zone 28:  16 gauges, 12,  3,  1
+  zone 29:  13 gauges,  4,  6,  3
+
+Each unmatched gauge, with the area ratio (reach over FWA) and distance of its candidate nearest in area:
+station  zone   ratio  dist m  reason
+08CG001  01     1.169     966  no eligible reach
+08CG004  01     1.168     375  no eligible reach
+08CG005  01     1.175      22  no eligible reach
+08CG006  01     1.133     182  no eligible reach
+08DA005  01     1.158      24  no eligible reach
+08DB001  01     1.150      82  no eligible reach
+08DB013  01     1.447      39  no eligible reach
+08DB014  01     2.430     865  no eligible reach
+08DD001  01     1.148     346  no eligible reach
+08EG017  01     0.811     413  no eligible reach
+08CD001  02     1.220      47  no eligible reach
+07EA005  03     0.891      35  no eligible reach
+07EA007  03     0.886      34  no eligible reach
+07EC003  03     0.886     548  no eligible reach
+07FA003  03     0.879      41  no eligible reach
+07FA006  03     0.877      17  no eligible reach
+08CA003  03     1.191     104  no eligible reach
+10CB001  03     0.888     432  no eligible reach
+08CA001  05     1.185      79  no eligible reach
+08CA002  05     1.181     216  no eligible reach
+08CB001  05     1.187     836  no eligible reach
+08CC001  05     1.176     729  no eligible reach
+08CE001  05     1.187      43  no eligible reach
+08CF001  05     1.191     543  no eligible reach
+08EB005  05     1.133      37  no eligible reach
+07FC003  06     0.876       5  no eligible reach
+07FD001  06     0.856     727  no eligible reach
+07FD004  06     0.855     659  no eligible reach
+07EF004  07     0.857      11  no eligible reach
+07FB001  07     0.837      43  no eligible reach
+07FB002  07     0.837     218  no eligible reach
+07FB003  07     0.891     747  no eligible reach
+07FB004  07     0.846      14  no eligible reach
+07FB006  07     0.830     743  no eligible reach
+07FB008  07     0.850      11  no eligible reach
+07FB009  07     0.866      17  no eligible reach
+07EC002  08     0.867     245  no eligible reach
+07EC004  08     0.864     534  no eligible reach
+07ED001  08     0.829      37  no eligible reach
+07ED003  08     0.835     584  no eligible reach
+07EE009  08     0.819      21  no eligible reach
+07EE010  08     0.819      56  no eligible reach
+08EE008  08     1.107       3  no eligible reach
+08EE012  08     1.519     317  no eligible reach
+08EE013  08     1.107      23  no eligible reach
+08EE025  08         -       -  no candidate
+08EE028  08     3.101     282  no eligible reach
+08EF001  08     1.110     349  no eligible reach
+08JC017  08     0.827      29  no eligible reach
+08JD006  08     1.756     909  no eligible reach
+08JE004  08     1.105      10  no eligible reach
+08KE032  08     1.133      19  no eligible reach
+08EE020  09     1.141      30  no eligible reach
+08JA015  09     1.130       1  no eligible reach
+08DB011  10     1.116     145  no eligible reach
+08EG011  10     1.120     109  no eligible reach
+08FF002  10     1.115      20  no eligible reach
+08FF003  10     1.112      32  no eligible reach
+08FF006  10         -       -  no candidate
+07EE007  12     0.831      81  no eligible reach
+08LF084  17     1.213      17  no eligible reach
+08LG066  17         -       -  no candidate
+08NK026  20     2.007      55  no eligible reach
+08NH016  21     1.198       6  no eligible reach
+08NH115  21   176.619     888  no eligible reach
+08NJ129  21     3.199      22  no eligible reach
+08NJ130  21     1.792       9  no eligible reach
+08NJ168  21     1.142      11  no eligible reach
+08NE087  22     1.139     106  no eligible reach
+08NH138  22    14.080     973  no eligible reach
+08NJ162  22   9608.223     877  no eligible reach
+08NM142  23     1.118       3  no eligible reach
+08NM240  24     3.494       2  no eligible reach
+08NM241  24     3.494      10  no eligible reach
+08FA002  26     0.088     132  no eligible reach
+08GE003  26     1.188      30  no eligible reach
+08GA047  27         -       -  no candidate
+08GA077  27     0.874     276  no eligible reach
+08GA079  27     1.206     161  no eligible reach
+08GF005  27     1.303       9  no eligible reach
+08GF006  27     8.818     903  no eligible reach
+08MH076  27     1.275      23  no eligible reach
+08MH141  27     1.134      24  no eligible reach
+08MH154  27     1.636      77  no eligible reach
+08MH166  27         -       -  no candidate
+08HB025  28     1.143       3  no eligible reach
+08HB089  28     1.142       4  no eligible reach
+08HC006  28         -       -  no candidate
+08HF004  28     0.853      31  no eligible reach
+08HA069  29     2.524       5  no eligible reach
+08HA072  29     1.653      14  no eligible reach
+08HB048  29         -       -  no candidate
+08HB086  29     1.174     142  no eligible reach
+08HE007  29         -       -  no candidate
+08HE008  29     1.639       4  no eligible reach
+08HE010  29     2.417     788  no eligible reach
+08HF006  29     0.870     350  no eligible reach
+08HF013  29         -       -  no candidate
+
+## 3. Plumbing checks
+
+TerraClimate's runoff against the province run's ppt_tc - aet_tc.
 
 Median |q - (ppt_tc - aet_tc)| / (ppt_tc - aet_tc): 0.70 % at the 314 gauges TerraClimate covers fully (bound 5 %: passed); 0.92 % at the other 1.
 ppt_tc and aet_tc are bilinear on the 30" grid and filled from climr and CGIAR where TerraClimate is empty, so only full cover tests the sampling.
+
+GEOGLOWS's yearly store against its daily store, 1981-2010 mean at 5 of the 217 matched reaches, by area (bound 0.5 %: passed); largest 0.0012 %.
+    river_id     area km2    yearly m3/s     daily m3/s    diff %
+   720120011         18.6         0.2224         0.2224    0.0012
+   720127678        141.7         0.9636         0.9636    0.0003
+   720157468        484.7         8.7060         8.7060    0.0001
+   720177193       2172.9        85.7989        85.7989    0.0000
+   720189487      55968.2       707.4353       707.4353    0.0000
 
 ## 4. Annual error, % (median [middle half], share within +-20 %), each beside the balance and routed PCIC at the same gauges
 
 Routed PCIC over those gauges that are also among its 283 shared gauges. A row whose product scores fewer than 5 gauges in its zone is marked * and not read.
 
-BC   TerraClimate n 315   -33.0 [ -45.5,  -13.3]  23 % | balance   -3.6 [ -15.8,  +24.4]  53 % | routed n 283   -2.6 [ -12.8,  +12.8]  65 %
-BC   isolines TIN  n 292    +1.8 [ -14.0,  +17.8]  61 % | balance   -4.5 [ -15.8,  +24.7]  52 % | routed n 270   -2.5 [ -13.1,  +13.7]  64 %
+BC   TerraClimate n 315   -33.0 [ -45.5,  -13.3]  23 % | balance   -2.4 [ -16.4,  +22.4]  53 % | routed n 283   -2.6 [ -12.8,  +12.8]  65 %
+BC   isolines TIN  n 292    +1.8 [ -14.0,  +17.8]  61 % | balance   -3.4 [ -16.4,  +22.4]  53 % | routed n 270   -2.5 [ -13.1,  +13.7]  64 %
 BC   isolines IDW  n 292    +1.3 [ -14.9,  +17.5]  60 %
+BC   GEOGLOWS v2   n 217   -20.2 [ -40.5,   +3.4]  32 % | balance   -3.6 [ -16.5,  +20.2]  53 % | routed n 191   -4.0 [ -13.3,  +11.8]  67 %
 
-01   TerraClimate n  12   -38.4 [ -43.9,  -27.2]   8 % | balance  -13.4 [ -16.9,  +31.3]  50 % | routed n  10   +3.0 [  -5.2,   +9.3]  90 %
-01   isolines TIN  n  10   -12.7 [ -14.5,  +14.8]  50 % | balance  -13.4 [ -16.8,  +21.9]  50 % | routed n   8   +7.6 [  -1.3,  +10.2]  88 %
+01   TerraClimate n  12   -38.4 [ -43.9,  -27.2]   8 % | balance  -12.1 [ -14.8,  +24.8]  58 % | routed n  10   +3.0 [  -5.2,   +9.3]  90 %
+01   isolines TIN  n  10   -12.7 [ -14.5,  +14.8]  50 % | balance  -12.1 [ -14.7,  +15.1]  60 % | routed n   8   +7.6 [  -1.3,  +10.2]  88 %
 01   isolines IDW  n  10   -11.4 [ -14.0,  +28.1]  50 %
-02   TerraClimate n   5   -38.6 [ -45.7,  -30.2]   0 % | balance  -21.9 [ -29.8,   -9.9]  20 % | routed n   1   -8.4 [  -8.4,   -8.4] 100 %
-02*  isolines TIN  n   3    +6.4 [  -9.1,  +34.1]  33 % | balance  -29.8 [ -33.7,   -1.1]   0 % | routed n   0                        -     -
+01*  GEOGLOWS v2   n   2   -39.9 [ -52.3,  -27.5]  50 % | balance  +17.6 [  +1.6,  +33.5]  50 % | routed n   2   +1.4 [  -2.7,   +5.4] 100 %
+02   TerraClimate n   5   -38.6 [ -45.7,  -30.2]   0 % | balance  -21.9 [ -29.2,   -9.9]  20 % | routed n   1   -8.4 [  -8.4,   -8.4] 100 %
+02*  isolines TIN  n   3    +6.4 [  -9.1,  +34.1]  33 % | balance  -29.2 [ -33.4,   +0.4]   0 % | routed n   0                        -     -
 02*  isolines IDW  n   3    +7.0 [  -8.8,  +31.4]  33 %
-03   TerraClimate n  21   -39.5 [ -47.3,  -27.8]   5 % | balance   +7.3 [ -11.0,  +15.2]  71 % | routed n  10   -5.5 [ -11.3,   +2.0]  90 %
-03   isolines TIN  n  14    +0.4 [ -12.6,  +21.1]  64 % | balance   +6.4 [ -14.3,  +14.5]  79 % | routed n   9   -4.9 [  -7.5,   +3.6]  89 %
+02*  GEOGLOWS v2   n   4   -21.6 [ -27.9,  -18.4]  50 % | balance  -25.5 [ -31.3,   -8.9]   0 % | routed n   0                        -     -
+03   TerraClimate n  21   -39.5 [ -47.3,  -27.8]   5 % | balance   +7.6 [ -11.0,  +15.6]  71 % | routed n  10   -5.5 [ -11.3,   +2.0]  90 %
+03   isolines TIN  n  14    +0.4 [ -12.6,  +21.1]  64 % | balance   +6.8 [ -13.8,  +15.1]  79 % | routed n   9   -4.9 [  -7.5,   +3.6]  89 %
 03   isolines IDW  n  14    +1.5 [ -12.6,  +14.3]  64 %
-04   TerraClimate n   5   -64.7 [ -67.4,  -41.8]   0 % | balance  -32.9 [ -38.7,  -18.5]  40 % | routed n   0                        -     -
-04*  isolines TIN  n   4    +4.3 [  -0.0,   +7.3] 100 % | balance  -28.6 [ -39.8,  -11.9]  50 % | routed n   0                        -     -
+03   GEOGLOWS v2   n  14    -3.6 [  -6.7,   +6.5]  93 % | balance  +14.3 [  +6.4,  +22.6]  64 % | routed n   4   +3.7 [ -10.6,  +17.4]  75 %
+04   TerraClimate n   5   -64.7 [ -67.4,  -41.8]   0 % | balance  -32.9 [ -38.7,  -17.3]  40 % | routed n   0                        -     -
+04*  isolines TIN  n   4    +4.3 [  -0.0,   +7.3] 100 % | balance  -28.0 [ -39.8,  -11.1]  50 % | routed n   0                        -     -
 04*  isolines IDW  n   4    -6.2 [ -16.8,   +4.1] 100 %
-05   TerraClimate n   7   -33.8 [ -35.8,  -31.7]   0 % | balance   -7.3 [ -20.0,   +0.8]  71 % | routed n   7   -4.8 [  -8.7,   -1.9] 100 %
+04   GEOGLOWS v2   n   5   -35.2 [ -37.2,  -32.3]  20 % | balance  -32.9 [ -38.7,  -17.3]  40 % | routed n   0                        -     -
+05   TerraClimate n   7   -33.8 [ -35.8,  -31.7]   0 % | balance   -6.9 [ -19.7,   +1.5]  71 % | routed n   7   -4.8 [  -8.7,   -1.9] 100 %
 05*  isolines TIN  n   1   -14.1 [ -14.1,  -14.1] 100 % | balance  -26.6 [ -26.6,  -26.6]   0 % | routed n   1   -4.8 [  -4.8,   -4.8] 100 %
 05*  isolines IDW  n   1   -21.5 [ -21.5,  -21.5]   0 %
-06*  TerraClimate n   3   -18.4 [ -26.4,  -16.4]  67 % | balance  +28.0 [  +8.9,  +32.9]  33 % | routed n   3  +25.0 [ +18.1,  +64.8]  33 %
-06*  isolines TIN  n   2   +70.2 [ +69.6,  +70.9]   0 % | balance  +13.9 [  +1.8,  +25.9]  50 % | routed n   2  +18.1 [ +14.7,  +21.6]  50 %
+05*  GEOGLOWS v2   n   0                         -     - | balance                        -     - | routed n   0                        -     -
+06*  TerraClimate n   3   -18.4 [ -26.4,  -16.4]  67 % | balance  +28.0 [  +8.9,  +30.3]  33 % | routed n   3  +25.0 [ +18.1,  +64.8]  33 %
+06*  isolines TIN  n   2   +70.2 [ +69.6,  +70.9]   0 % | balance  +11.2 [  +0.5,  +21.9]  50 % | routed n   2  +18.1 [ +14.7,  +21.6]  50 %
 06*  isolines IDW  n   2   +67.8 [ +64.7,  +70.8]   0 %
+06*  GEOGLOWS v2   n   0                         -     - | balance                        -     - | routed n   0                        -     -
 07   TerraClimate n   9   -38.4 [ -43.3,  -30.7]  11 % | balance   -5.2 [  -8.2,  +29.8]  56 % | routed n   9   -1.9 [  -3.1,  +19.5]  67 %
 07   isolines TIN  n   9   +18.7 [ +15.6,  +28.8]  56 % | balance   -5.2 [  -8.2,  +29.8]  56 % | routed n   9   -1.9 [  -3.1,  +19.5]  67 %
 07   isolines IDW  n   9   +17.4 [  -4.7,  +20.0]  67 %
-08   TerraClimate n  23   -25.6 [ -42.6,  -11.9]  30 % | balance  +16.1 [  -8.3,  +35.6]  43 % | routed n  22   -1.0 [ -11.7,  +19.6]  68 %
-08   isolines TIN  n  21    +9.4 [  -5.9,  +24.6]  52 % | balance  +18.0 [  +2.3,  +42.3]  38 % | routed n  20   -0.5 [ -12.3,  +23.2]  65 %
+07*  GEOGLOWS v2   n   1   +58.9 [ +58.9,  +58.9]   0 % | balance   -8.2 [  -8.2,   -8.2] 100 % | routed n   1  -54.8 [ -54.8,  -54.8]   0 %
+08   TerraClimate n  23   -25.6 [ -42.6,  -11.9]  30 % | balance  +12.2 [  -6.8,  +35.9]  43 % | routed n  22   -1.0 [ -11.7,  +19.6]  68 %
+08   isolines TIN  n  21    +9.4 [  -5.9,  +24.6]  52 % | balance  +16.6 [  +4.1,  +36.2]  38 % | routed n  20   -0.5 [ -12.3,  +23.2]  65 %
 08   isolines IDW  n  21    +6.8 [ -10.8,  +11.3]  62 %
-09   TerraClimate n   7   -13.0 [ -28.2,   -8.6]  57 % | balance  -25.2 [ -30.0,   -8.9]  43 % | routed n   7   -9.9 [ -18.8,   -9.8]  71 %
-09   isolines TIN  n   7   +10.7 [ -10.9,  +19.7]  57 % | balance  -25.2 [ -30.0,   -8.9]  43 % | routed n   7   -9.9 [ -18.8,   -9.8]  71 %
+08   GEOGLOWS v2   n   7   -13.4 [ -32.3,  +29.9]  43 % | balance  +26.1 [  +9.2,  +31.4]  43 % | routed n   7   -2.5 [  -8.0,   +5.8]  71 %
+09   TerraClimate n   7   -13.0 [ -28.2,   -8.6]  57 % | balance  -24.5 [ -30.4,   -8.2]  43 % | routed n   7   -9.9 [ -18.8,   -9.8]  71 %
+09   isolines TIN  n   7   +10.7 [ -10.9,  +19.7]  57 % | balance  -24.5 [ -30.4,   -8.2]  43 % | routed n   7   -9.9 [ -18.8,   -9.8]  71 %
 09   isolines IDW  n   7    +8.1 [  -7.7,  +18.4]  71 %
-10   TerraClimate n   9   -31.1 [ -39.1,  -20.2]  22 % | balance  -11.1 [ -22.1,   -4.7]  56 % | routed n   9   -1.1 [  -7.7,  +22.9]  56 %
-10   isolines TIN  n   9    +2.8 [  -3.9,  +13.4]  67 % | balance  -11.1 [ -22.1,   -4.7]  56 % | routed n   9   -1.1 [  -7.7,  +22.9]  56 %
+09   GEOGLOWS v2   n   5   -37.4 [ -41.5,  -23.4]   0 % | balance  -10.0 [ -24.5,   -6.4]  60 % | routed n   5   -9.9 [  -9.9,   -9.7]  80 %
+10   TerraClimate n   9   -31.1 [ -39.1,  -20.2]  22 % | balance  -11.1 [ -22.1,   -3.9]  56 % | routed n   9   -1.1 [  -7.7,  +22.9]  56 %
+10   isolines TIN  n   9    +2.8 [  -3.9,  +13.4]  67 % | balance  -11.1 [ -22.1,   -3.9]  56 % | routed n   9   -1.1 [  -7.7,  +22.9]  56 %
 10   isolines IDW  n   9    +6.2 [  -2.4,  +10.3]  67 %
+10*  GEOGLOWS v2   n   4   -48.6 [ -58.8,  -37.4]   0 % | balance  -12.5 [ -16.2,   +3.6]  50 % | routed n   4  +18.9 [ +10.4,  +31.5]  50 %
 11*  TerraClimate n   2   -15.1 [ -15.6,  -14.6] 100 % | balance   +5.8 [  -3.1,  +14.6]  50 % | routed n   2  +13.1 [  +9.4,  +16.9]  50 %
 11*  isolines TIN  n   2    -2.2 [  -3.8,   -0.6] 100 % | balance   +5.8 [  -3.1,  +14.6]  50 % | routed n   2  +13.1 [  +9.4,  +16.9]  50 %
 11*  isolines IDW  n   2    -4.6 [  -5.0,   -4.2] 100 %
-12*  TerraClimate n   3   -65.7 [ -67.5,  -60.5]   0 % | balance  -29.0 [ -32.0,  -28.3]   0 % | routed n   3   -9.5 [ -20.8,   -6.0]  67 %
-12*  isolines TIN  n   3    -7.5 [  -9.1,   -6.1] 100 % | balance  -29.0 [ -32.0,  -28.3]   0 % | routed n   3   -9.5 [ -20.8,   -6.0]  67 %
+11*  GEOGLOWS v2   n   2   -57.5 [ -59.8,  -55.1]   0 % | balance   +5.8 [  -3.1,  +14.6]  50 % | routed n   2  +13.1 [  +9.4,  +16.9]  50 %
+12*  TerraClimate n   3   -65.7 [ -67.5,  -60.5]   0 % | balance  -28.3 [ -31.9,  -28.0]   0 % | routed n   3   -9.5 [ -20.8,   -6.0]  67 %
+12*  isolines TIN  n   3    -7.5 [  -9.1,   -6.1] 100 % | balance  -28.3 [ -31.9,  -28.0]   0 % | routed n   3   -9.5 [ -20.8,   -6.0]  67 %
 12*  isolines IDW  n   3    -3.6 [  -5.2,   -1.1] 100 %
-13   TerraClimate n  10   -43.7 [ -47.7,  -39.8]   0 % | balance  -14.5 [ -19.3,  -10.9]  80 % | routed n  10   -6.5 [ -11.5,   -1.2]  80 %
-13   isolines TIN  n  10    +8.3 [  +1.3,  +13.9]  80 % | balance  -14.5 [ -19.3,  -10.9]  80 % | routed n  10   -6.5 [ -11.5,   -1.2]  80 %
+12*  GEOGLOWS v2   n   2   -54.1 [ -54.9,  -53.3]   0 % | balance  -31.7 [ -33.6,  -29.7]   0 % | routed n   2  -20.8 [ -26.4,  -15.1]  50 %
+13   TerraClimate n  10   -43.7 [ -47.7,  -39.8]   0 % | balance  -14.0 [ -18.5,  -10.5]  80 % | routed n  10   -6.5 [ -11.5,   -1.2]  80 %
+13   isolines TIN  n  10    +8.3 [  +1.3,  +13.9]  80 % | balance  -14.0 [ -18.5,  -10.5]  80 % | routed n  10   -6.5 [ -11.5,   -1.2]  80 %
 13   isolines IDW  n  10    +8.5 [  +1.1,  +16.5]  80 %
-14   TerraClimate n  22   -34.8 [ -41.8,  -21.7]  14 % | balance   -3.9 [ -15.2,  +21.8]  55 % | routed n  21   -9.3 [ -15.4,   -5.5]  81 %
-14   isolines TIN  n  22    +1.8 [ -10.1,   +8.8]  82 % | balance   -3.9 [ -15.2,  +21.8]  55 % | routed n  21   -9.3 [ -15.4,   -5.5]  81 %
+13   GEOGLOWS v2   n  10   -27.1 [ -33.2,  -21.4]  20 % | balance  -14.0 [ -18.5,  -10.5]  80 % | routed n  10   -6.5 [ -11.5,   -1.2]  80 %
+14   TerraClimate n  22   -34.8 [ -41.8,  -21.7]  14 % | balance   -4.7 [ -14.9,  +20.7]  55 % | routed n  21   -9.3 [ -15.4,   -5.5]  81 %
+14   isolines TIN  n  22    +1.8 [ -10.1,   +8.8]  82 % | balance   -4.7 [ -14.9,  +20.7]  55 % | routed n  21   -9.3 [ -15.4,   -5.5]  81 %
 14   isolines IDW  n  22    +1.7 [ -11.3,   +7.9]  77 %
-15   TerraClimate n  19    -2.9 [ -29.7,  +21.4]  26 % | balance   -2.2 [  -7.8,  +12.1]  58 % | routed n  18   +2.3 [  -7.6,  +17.1]  61 %
-15   isolines TIN  n  19    +3.3 [ -11.7,  +31.1]  53 % | balance   -2.2 [  -7.8,  +12.1]  58 % | routed n  18   +2.3 [  -7.6,  +17.1]  61 %
+14   GEOGLOWS v2   n  22   -22.9 [ -35.4,  -12.8]  36 % | balance   -4.7 [ -14.9,  +20.7]  55 % | routed n  21   -9.3 [ -15.4,   -5.5]  81 %
+15   TerraClimate n  19    -2.9 [ -29.7,  +21.4]  26 % | balance   -4.6 [ -19.9,  +14.3]  53 % | routed n  18   +2.3 [  -7.6,  +17.1]  61 %
+15   isolines TIN  n  19    +3.3 [ -11.7,  +31.1]  53 % | balance   -4.6 [ -19.9,  +14.3]  53 % | routed n  18   +2.3 [  -7.6,  +17.1]  61 %
 15   isolines IDW  n  19    +9.0 [ -10.7,  +29.7]  53 %
-16   TerraClimate n   6    -9.7 [ -24.1,  +17.8]  33 % | balance  -10.7 [ -16.6,   -4.7]  67 % | routed n   6  -15.6 [ -20.4,   -6.5]  50 %
-16   isolines TIN  n   6    -8.2 [ -21.3,   +0.1]  50 % | balance  -10.7 [ -16.6,   -4.7]  67 % | routed n   6  -15.6 [ -20.4,   -6.5]  50 %
+15   GEOGLOWS v2   n  19   +44.6 [ +25.6, +115.3]  26 % | balance   -4.6 [ -19.9,  +14.3]  53 % | routed n  18   +2.3 [  -7.6,  +17.1]  61 %
+16   TerraClimate n   6    -9.7 [ -24.1,  +17.8]  33 % | balance  -10.6 [ -20.5,   -3.9]  50 % | routed n   6  -15.6 [ -20.4,   -6.5]  50 %
+16   isolines TIN  n   6    -8.2 [ -21.3,   +0.1]  50 % | balance  -10.6 [ -20.5,   -3.9]  50 % | routed n   6  -15.6 [ -20.4,   -6.5]  50 %
 16   isolines IDW  n   6   -16.2 [ -29.4,  -13.6]  67 %
-17*  TerraClimate n   4  +141.3 [+104.6, +244.1]   0 % | balance  +47.6 [ +37.1,  +58.0]   0 % | routed n   4  -14.9 [ -66.2,  +63.6]   0 %
-17*  isolines TIN  n   4   +25.9 [  -7.6,  +76.6]  25 % | balance  +47.6 [ +37.1,  +58.0]   0 % | routed n   4  -14.9 [ -66.2,  +63.6]   0 %
+16   GEOGLOWS v2   n   6    -6.9 [ -25.4,   +6.3]  50 % | balance  -10.6 [ -20.5,   -3.9]  50 % | routed n   6  -15.6 [ -20.4,   -6.5]  50 %
+17*  TerraClimate n   4  +141.3 [+104.6, +244.1]   0 % | balance  +42.9 [ +29.3,  +58.0]   0 % | routed n   4  -14.9 [ -66.2,  +63.6]   0 %
+17*  isolines TIN  n   4   +25.9 [  -7.6,  +76.6]  25 % | balance  +42.9 [ +29.3,  +58.0]   0 % | routed n   4  -14.9 [ -66.2,  +63.6]   0 %
 17*  isolines IDW  n   4   +25.8 [ -17.9,  +83.6]  25 %
-18   TerraClimate n  12   -20.8 [ -36.2,   -7.3]  50 % | balance  -10.5 [ -16.5,   -1.1]  58 % | routed n  12   +8.6 [  -0.8,  +12.2]  92 %
-18   isolines TIN  n  12    -2.3 [  -8.5,  +26.5]  58 % | balance  -10.5 [ -16.5,   -1.1]  58 % | routed n  12   +8.6 [  -0.8,  +12.2]  92 %
+17*  GEOGLOWS v2   n   2  +551.1 [+365.8, +736.4]   0 % | balance  +47.3 [ +38.7,  +56.0]   0 % | routed n   2  +42.3 [ -11.2,  +95.9]   0 %
+18   TerraClimate n  12   -20.8 [ -36.2,   -7.3]  50 % | balance   -8.8 [ -16.1,   +0.0]  67 % | routed n  12   +8.6 [  -0.8,  +12.2]  92 %
+18   isolines TIN  n  12    -2.3 [  -8.5,  +26.5]  58 % | balance   -8.8 [ -16.1,   +0.0]  67 % | routed n  12   +8.6 [  -0.8,  +12.2]  92 %
 18   isolines IDW  n  12    -2.2 [ -11.2,  +26.8]  50 %
-19   TerraClimate n  11   -37.0 [ -42.9,  -30.4]   9 % | balance  -14.0 [ -22.2,  -10.2]  45 % | routed n  11   +8.9 [  +1.0,  +20.2]  73 %
-19   isolines TIN  n  11   +11.2 [  -6.4,  +22.8]  27 % | balance  -14.0 [ -22.2,  -10.2]  45 % | routed n  11   +8.9 [  +1.0,  +20.2]  73 %
+18   GEOGLOWS v2   n  12   -33.7 [ -43.1,  -15.7]  42 % | balance   -8.8 [ -16.1,   +0.0]  67 % | routed n  12   +8.6 [  -0.8,  +12.2]  92 %
+19   TerraClimate n  11   -37.0 [ -42.9,  -30.4]   9 % | balance  -17.8 [ -22.0,   -7.4]  55 % | routed n  11   +8.9 [  +1.0,  +20.2]  73 %
+19   isolines TIN  n  11   +11.2 [  -6.4,  +22.8]  27 % | balance  -17.8 [ -22.0,   -7.4]  55 % | routed n  11   +8.9 [  +1.0,  +20.2]  73 %
 19   isolines IDW  n  11   +10.8 [  -6.4,  +23.1]  27 %
-20   TerraClimate n  10   -42.9 [ -44.8,  -33.9]  20 % | balance   -9.4 [ -11.3,  +36.3]  40 % | routed n   7  -22.0 [ -30.2,   +6.0]  29 %
-20   isolines TIN  n   8    -0.2 [  -6.4,  +24.5]  75 % | balance  -10.5 [ -17.4,   +2.0]  50 % | routed n   7  -22.0 [ -30.2,   +6.0]  29 %
+19   GEOGLOWS v2   n  11    -9.7 [ -18.4,  +13.1]  73 % | balance  -17.8 [ -22.0,   -7.4]  55 % | routed n  11   +8.9 [  +1.0,  +20.2]  73 %
+20   TerraClimate n  10   -42.9 [ -44.8,  -33.9]  20 % | balance  -12.1 [ -14.1,  +34.7]  40 % | routed n   7  -22.0 [ -30.2,   +6.0]  29 %
+20   isolines TIN  n   8    -0.2 [  -6.4,  +24.5]  75 % | balance  -13.0 [ -17.8,   -0.5]  50 % | routed n   7  -22.0 [ -30.2,   +6.0]  29 %
 20   isolines IDW  n   8    +2.0 [  -6.4,  +26.9]  75 %
-21   TerraClimate n  13   -22.6 [ -35.2,  -15.8]  15 % | balance   +1.9 [  -8.5,  +52.1]  69 % | routed n  13   +0.3 [  -7.8,  +43.5]  62 %
-21   isolines TIN  n  13    -2.1 [ -11.7,   +9.5]  62 % | balance   +1.9 [  -8.5,  +52.1]  69 % | routed n  13   +0.3 [  -7.8,  +43.5]  62 %
+20   GEOGLOWS v2   n   9   -28.1 [ -37.7,   -7.7]  22 % | balance  -12.2 [ -14.2,  +35.0]  33 % | routed n   6  -16.6 [ -31.3,  +11.6]  33 %
+21   TerraClimate n  13   -22.6 [ -35.2,  -15.8]  15 % | balance  +12.1 [  -5.8,  +52.1]  69 % | routed n  13   +0.3 [  -7.8,  +43.5]  62 %
+21   isolines TIN  n  13    -2.1 [ -11.7,   +9.5]  62 % | balance  +12.1 [  -5.8,  +52.1]  69 % | routed n  13   +0.3 [  -7.8,  +43.5]  62 %
 21   isolines IDW  n  13    +2.8 [ -11.7,  +17.9]  62 %
-22   TerraClimate n  15   -22.5 [ -35.1,  -17.5]  33 % | balance   +0.2 [ -10.4,  +19.0]  53 % | routed n  14   -0.2 [  -9.1,  +11.8]  79 %
-22   isolines TIN  n  15    +0.1 [ -11.5,  +17.4]  67 % | balance   +0.2 [ -10.4,  +19.0]  53 % | routed n  14   -0.2 [  -9.1,  +11.8]  79 %
+21   GEOGLOWS v2   n   8   -27.0 [ -36.0,  -18.9]  38 % | balance   -1.3 [  -8.3,  +10.3] 100 % | routed n   8   -6.0 [ -11.5,   -0.7]  88 %
+22   TerraClimate n  15   -22.5 [ -35.1,  -17.5]  33 % | balance   -4.3 [ -14.7,  +12.7]  67 % | routed n  14   -0.2 [  -9.1,  +11.8]  79 %
+22   isolines TIN  n  15    +0.1 [ -11.5,  +17.4]  67 % | balance   -4.3 [ -14.7,  +12.7]  67 % | routed n  14   -0.2 [  -9.1,  +11.8]  79 %
 22   isolines IDW  n  15    +0.1 [ -10.8,  +18.1]  73 %
-23   TerraClimate n   8    -0.7 [  -9.9,  +26.9]  50 % | balance   +4.5 [  -5.2,  +41.0]  50 % | routed n   8   -0.0 [ -11.1,  +15.8]  75 %
-23   isolines TIN  n   8   -14.7 [ -31.4,   +8.5]  50 % | balance   +4.5 [  -5.2,  +41.0]  50 % | routed n   8   -0.0 [ -11.1,  +15.8]  75 %
+22   GEOGLOWS v2   n  12   -38.6 [ -53.0,  -27.0]  17 % | balance   -7.6 [ -18.1,   +4.9]  75 % | routed n  11   -6.5 [ -10.6,   +7.4]  91 %
+23   TerraClimate n   8    -0.7 [  -9.9,  +26.9]  50 % | balance   +4.2 [  -5.2,  +41.6]  50 % | routed n   8   -0.0 [ -11.1,  +15.8]  75 %
+23   isolines TIN  n   8   -14.7 [ -31.4,   +8.5]  50 % | balance   +4.2 [  -5.2,  +41.6]  50 % | routed n   8   -0.0 [ -11.1,  +15.8]  75 %
 23   isolines IDW  n   8   -20.3 [ -34.3,   +5.5]  38 %
+23   GEOGLOWS v2   n   7   +29.1 [  -7.3,  +35.5]  43 % | balance   +3.2 [  -7.7,  +18.7]  57 % | routed n   7   +0.7 [  -5.4,  +24.0]  71 %
 24   TerraClimate n   9   -12.5 [ -14.4,  +15.2]  78 % | balance  +36.4 [ +22.3, +115.2]  22 % | routed n   9  +21.2 [ +14.1,  +52.0]  22 %
 24   isolines TIN  n   9    -8.2 [ -23.9,  +16.0]  56 % | balance  +36.4 [ +22.3, +115.2]  22 % | routed n   9  +21.2 [ +14.1,  +52.0]  22 %
 24   isolines IDW  n   9    -6.1 [ -23.9,  +16.5]  44 %
-25   TerraClimate n  16   -59.3 [ -66.6,  -45.3]   6 % | balance   +8.9 [ -15.1,  +59.6]  31 % | routed n  16  -12.0 [ -19.0,   -1.8]  69 %
-25   isolines TIN  n  16    +6.0 [  -5.7,  +14.0]  75 % | balance   +8.9 [ -15.1,  +59.6]  31 % | routed n  16  -12.0 [ -19.0,   -1.8]  69 %
+24   GEOGLOWS v2   n   7   +76.0 [ +31.6, +185.4]  14 % | balance  +58.5 [ +31.5, +143.1]   0 % | routed n   7  +24.5 [ +16.6,  +63.5]  14 %
+25   TerraClimate n  16   -59.3 [ -66.6,  -45.3]   6 % | balance   +9.0 [ -14.5,  +61.4]  31 % | routed n  16  -12.0 [ -19.0,   -1.8]  69 %
+25   isolines TIN  n  16    +6.0 [  -5.7,  +14.0]  75 % | balance   +9.0 [ -14.5,  +61.4]  31 % | routed n  16  -12.0 [ -19.0,   -1.8]  69 %
 25   isolines IDW  n  16    +5.4 [  -9.5,  +14.8]  69 %
-26   TerraClimate n  13   -55.1 [ -64.9,  -50.1]   0 % | balance   -0.7 [ -14.8,  +26.6]  54 % | routed n  13   -4.3 [ -25.8,   +9.5]  46 %
-26   isolines TIN  n  13    +6.3 [ -13.6,  +19.7]  77 % | balance   -0.7 [ -14.8,  +26.6]  54 % | routed n  13   -4.3 [ -25.8,   +9.5]  46 %
+25   GEOGLOWS v2   n  16   -42.8 [ -55.7,  -17.8]  19 % | balance   +9.0 [ -14.5,  +61.4]  31 % | routed n  16  -12.0 [ -19.0,   -1.8]  69 %
+26   TerraClimate n  13   -55.1 [ -64.9,  -50.1]   0 % | balance   -1.4 [ -14.6,  +26.2]  54 % | routed n  13   -4.3 [ -25.8,   +9.5]  46 %
+26   isolines TIN  n  13    +6.3 [ -13.6,  +19.7]  77 % | balance   -1.4 [ -14.6,  +26.2]  54 % | routed n  13   -4.3 [ -25.8,   +9.5]  46 %
 26   isolines IDW  n  13    +8.7 [ -12.6,  +21.1]  62 %
-27   TerraClimate n  12   -53.6 [ -62.1,  -12.2]  33 % | balance   -9.3 [ -14.7,   +0.5]  83 % | routed n   9  -21.7 [ -24.1,   +1.4]  22 %
-27   isolines TIN  n  12    -4.7 [ -11.3,   +8.1]  83 % | balance   -9.3 [ -14.7,   +0.5]  83 % | routed n   9  -21.7 [ -24.1,   +1.4]  22 %
+26   GEOGLOWS v2   n  11   -44.5 [ -49.9,  -39.8]   0 % | balance   -1.4 [ -13.2,  +20.5]  64 % | routed n  11   -4.3 [ -24.5,  +11.2]  45 %
+27   TerraClimate n  12   -53.6 [ -62.1,  -12.2]  33 % | balance   -8.5 [ -14.3,   +0.6]  83 % | routed n   9  -21.7 [ -24.1,   +1.4]  22 %
+27   isolines TIN  n  12    -4.7 [ -11.3,   +8.1]  83 % | balance   -8.5 [ -14.3,   +0.6]  83 % | routed n   9  -21.7 [ -24.1,   +1.4]  22 %
 27   isolines IDW  n  12    -3.2 [  -8.5,  +11.7]  83 %
-28   TerraClimate n  16   -15.9 [ -33.0,   -5.8]  56 % | balance   +9.3 [ -10.0,  +26.0]  50 % | routed n  16   -4.0 [  -8.8,   +5.0]  69 %
-28   isolines TIN  n  16    +1.1 [ -24.0,  +15.2]  44 % | balance   +9.3 [ -10.0,  +26.0]  50 % | routed n  16   -4.0 [  -8.8,   +5.0]  69 %
+27*  GEOGLOWS v2   n   3    +0.1 [ -21.3,  +40.9]  33 % | balance   -6.2 [ -14.8,   -5.2]  67 % | routed n   2  -25.7 [ -27.7,  -23.7]   0 %
+28   TerraClimate n  16   -15.9 [ -33.0,   -5.8]  56 % | balance  +11.5 [ -12.0,  +21.8]  50 % | routed n  16   -4.0 [  -8.8,   +5.0]  69 %
+28   isolines TIN  n  16    +1.1 [ -24.0,  +15.2]  44 % | balance  +11.5 [ -12.0,  +21.8]  50 % | routed n  16   -4.0 [  -8.8,   +5.0]  69 %
 28   isolines IDW  n  16    -0.3 [ -25.5,  +15.0]  50 %
-29   TerraClimate n  13   -43.3 [ -55.1,  -21.1]  23 % | balance   +8.8 [ -10.8,  +14.4]  62 % | routed n  13   -4.0 [ -20.9,   +8.4]  54 %
-29   isolines TIN  n  13   -21.9 [ -41.2,  -10.2]  31 % | balance   +8.8 [ -10.8,  +14.4]  62 % | routed n  13   -4.0 [ -20.9,   +8.4]  54 %
+28   GEOGLOWS v2   n  12   -24.5 [ -33.9,  -11.1]  33 % | balance  +11.5 [  -4.0,  +21.8]  50 % | routed n  12   -2.5 [  -7.3,  +12.2]  67 %
+29   TerraClimate n  13   -43.3 [ -55.1,  -21.1]  23 % | balance   +6.1 [  -9.3,  +23.5]  54 % | routed n  13   -4.0 [ -20.9,   +8.4]  54 %
+29   isolines TIN  n  13   -21.9 [ -41.2,  -10.2]  31 % | balance   +6.1 [  -9.3,  +23.5]  54 % | routed n  13   -4.0 [ -20.9,   +8.4]  54 %
 29   isolines IDW  n  13   -21.9 [ -34.7,  -10.2]  15 %
+29*  GEOGLOWS v2   n   4   -47.0 [ -53.5,  -42.9]   0 % | balance   -6.1 [ -13.2,   +1.2]  75 % | routed n   4  -11.8 [ -17.7,   -1.6]  75 %
 
 ## 5. TerraClimate's months: median per-gauge NSE (monthly runoff) and share NSE (twelve monthly shares)
 
-At the 315 gauges TerraClimate scores: TerraClimate monthly 0.44, share 0.55; balance monthly 0.81, share 0.94.
-At the 283 of them in routed PCIC's shared set: TerraClimate monthly 0.45, share 0.55; balance 0.82, 0.94; routed PCIC 0.82, 0.89.
+At the 315 gauges TerraClimate scores: TerraClimate monthly 0.44, share 0.55; balance monthly 0.82, share 0.94.
+At the 283 of them in routed PCIC's shared set: TerraClimate monthly 0.45, share 0.55; balance 0.83, 0.94; routed PCIC 0.82, 0.89.
 
 ## 6. The isolines: TIN against inverse distance, and the flat-triangle share
 
@@ -260,38 +471,71 @@ zone   n    IDW-TIN %   flat share
 ## 8. Verdicts (median annual error, %, product and balance over the product's scored gauges)
 
 zone   n      TC     bal  TerraClimate                 |   n     TIN     IDW     bal  period  isolines (TIN)                               isolines (IDW)
-BC   315  -33.0   -3.6  theirs                       | 292   +1.8   +1.3   -4.5   +0.2  not material                                 not material
-01    12  -38.4  -13.4  theirs                       |  10  -12.7  -11.4  -13.4  -10.4  not material                                 not material
-02     5  -38.6  -21.9  not material                 |   3   +6.4   +7.0  -29.8   +5.6  too few                                      too few
-03    21  -39.5   +7.3  theirs                       |  14   +0.4   +1.5   +6.4      -  not material                                 not material
-04     5  -64.7  -32.9  unresolved                   |   4   +4.3   -6.2  -28.6      -  too few                                      too few
-05     7  -33.8   -7.3  theirs                       |   1  -14.1  -21.5  -26.6      -  too few                                      too few
-06     3  -18.4  +28.0  too few                      |   2  +70.2  +67.8  +13.9  +68.1  too few                                      too few
+BC   315  -33.0   -2.4  theirs                       | 292   +1.8   +1.3   -3.4   +0.2  not material                                 not material
+01    12  -38.4  -12.1  theirs                       |  10  -12.7  -11.4  -12.1  -10.4  not material                                 not material
+02     5  -38.6  -21.9  not material                 |   3   +6.4   +7.0  -29.2   +5.6  too few                                      too few
+03    21  -39.5   +7.6  theirs                       |  14   +0.4   +1.5   +6.8      -  not material                                 not material
+04     5  -64.7  -32.9  unresolved                   |   4   +4.3   -6.2  -28.0      -  too few                                      too few
+05     7  -33.8   -6.9  theirs                       |   1  -14.1  -21.5  -26.6      -  too few                                      too few
+06     3  -18.4  +28.0  too few                      |   2  +70.2  +67.8  +11.2  +68.1  too few                                      too few
 07     9  -38.4   -5.2  theirs                       |   9  +18.7  +17.4   -5.2      -  unstable (not material), surface-dependent   not material
-08    23  -25.6  +16.1  theirs                       |  21   +9.4   +6.8  +18.0   +5.0  not material                                 not material
-09     7  -13.0  -25.2  not material                 |   7  +10.7   +8.1  -25.2      -  unstable (ours)                              unstable (ours)
+08    23  -25.6  +12.2  theirs                       |  21   +9.4   +6.8  +16.6   +5.0  not material                                 not material
+09     7  -13.0  -24.5  not material                 |   7  +10.7   +8.1  -24.5      -  unstable (ours)                              unstable (ours)
 10     9  -31.1  -11.1  unstable (theirs)            |   9   +2.8   +6.2  -11.1   +4.2  not material                                 not material
 11     2  -15.1   +5.8  too few                      |   2   -2.2   -4.6   +5.8      -  too few                                      too few
-12     3  -65.7  -29.0  too few                      |   3   -7.5   -3.6  -29.0      -  too few                                      too few
-13    10  -43.7  -14.5  theirs                       |  10   +8.3   +8.5  -14.5   +3.4  not material                                 not material
-14    22  -34.8   -3.9  theirs                       |  22   +1.8   +1.7   -3.9   -0.0  not material                                 not material
-15    19   -2.9   -2.2  not material                 |  19   +3.3   +9.0   -2.2   +6.8  not material                                 not material
-16     6   -9.7  -10.7  not material                 |   6   -8.2  -16.2  -10.7   -7.3  not material                                 not material
-17     4 +141.3  +47.6  too few                      |   4  +25.9  +25.8  +47.6      -  too few                                      too few
-18    12  -20.8  -10.5  not material                 |  12   -2.3   -2.2  -10.5   -7.1  not material                                 not material
-19    11  -37.0  -14.0  unstable (theirs)            |  11  +11.2  +10.8  -14.0      -  not material                                 not material
-20    10  -42.9   -9.4  theirs                       |   8   -0.2   +2.0  -10.5   -5.0  not material                                 not material
-21    13  -22.6   +1.9  theirs                       |  13   -2.1   +2.8   +1.9   -2.8  not material                                 not material
-22    15  -22.5   +0.2  theirs                       |  15   +0.1   +0.1   +0.2   -2.3  not material                                 not material
-23     8   -0.7   +4.5  not material                 |   8  -14.7  -20.3   +4.5  -15.6  unstable (not material), surface-dependent   unstable (theirs)
+12     3  -65.7  -28.3  too few                      |   3   -7.5   -3.6  -28.3      -  too few                                      too few
+13    10  -43.7  -14.0  theirs                       |  10   +8.3   +8.5  -14.0   +3.4  not material                                 not material
+14    22  -34.8   -4.7  theirs                       |  22   +1.8   +1.7   -4.7   -0.0  not material                                 not material
+15    19   -2.9   -4.6  not material                 |  19   +3.3   +9.0   -4.6   +6.8  not material                                 not material
+16     6   -9.7  -10.6  not material                 |   6   -8.2  -16.2  -10.6   -7.3  not material                                 not material
+17     4 +141.3  +42.9  too few                      |   4  +25.9  +25.8  +42.9      -  too few                                      too few
+18    12  -20.8   -8.8  not material                 |  12   -2.3   -2.2   -8.8   -7.1  not material                                 not material
+19    11  -37.0  -17.8  unstable (not material)      |  11  +11.2  +10.8  -17.8      -  not material                                 not material
+20    10  -42.9  -12.1  theirs                       |   8   -0.2   +2.0  -13.0   -5.0  not material                                 not material
+21    13  -22.6  +12.1  theirs                       |  13   -2.1   +2.8  +12.1   -2.8  not material                                 not material
+22    15  -22.5   -4.3  unstable (not material)      |  15   +0.1   +0.1   -4.3   -2.3  not material                                 not material
+23     8   -0.7   +4.2  not material                 |   8  -14.7  -20.3   +4.2  -15.6  unstable (not material), surface-dependent   unstable (theirs)
 24     9  -12.5  +36.4  ours                         |   9   -8.2   -6.1  +36.4  -11.1  ours                                         ours
-25    16  -59.3   +8.9  theirs                       |  16   +6.0   +5.4   +8.9   +3.8  not material                                 not material
-26    13  -55.1   -0.7  theirs                       |  13   +6.3   +8.7   -0.7   +3.5  not material                                 not material
-27    12  -53.6   -9.3  theirs                       |  12   -4.7   -3.2   -9.3   -8.8  not material                                 not material
-28    16  -15.9   +9.3  not material                 |  16   +1.1   -0.3   +9.3   +1.0  not material                                 not material
-29    13  -43.3   +8.8  theirs                       |  13  -21.9  -21.9   +8.8      -  theirs (period untested)                     theirs (period untested)
+25    16  -59.3   +9.0  theirs                       |  16   +6.0   +5.4   +9.0   +3.8  not material                                 not material
+26    13  -55.1   -1.4  theirs                       |  13   +6.3   +8.7   -1.4   +3.5  not material                                 not material
+27    12  -53.6   -8.5  theirs                       |  12   -4.7   -3.2   -8.5   -8.8  not material                                 not material
+28    16  -15.9  +11.5  not material                 |  16   +1.1   -0.3  +11.5   +1.0  not material                                 not material
+29    13  -43.3   +6.1  theirs                       |  13  -21.9  -21.9   +6.1      -  theirs (period untested)                     theirs (period untested)
 
 period: the TIN's median error with its values multiplied by the zone's period ratio (section 7).
+
+GEOGLOWS v2, over the matched gauges; own: the median error over each gauge's own complete years (those behind its observed runoff), deciding nothing.
+zone   n     GEO     bal     own  GEOGLOWS v2
+BC   217  -20.2   -3.6  -20.8  not material
+01     2  -39.9  +17.6  -39.7  too few
+02     4  -21.6  -25.5  -14.7  too few
+03    14   -3.6  +14.3   +5.3  not material
+04     5  -35.2  -32.9  -31.4  not material
+05     0      -      -      -  too few
+06     0      -      -      -  too few
+07     1  +58.9   -8.2  +80.1  too few
+08     7  -13.4  +26.1  -13.1  unstable (ours)
+09     5  -37.4  -10.0  -41.4  unstable (theirs)
+10     4  -48.6  -12.5  -48.6  too few
+11     2  -57.5   +5.8  -58.0  too few
+12     2  -54.1  -31.7  -53.6  too few
+13    10  -27.1  -14.0  -25.9  not material
+14    22  -22.9   -4.7  -22.9  unstable (not material)
+15    19  +44.6   -4.6  +60.9  theirs
+16     6   -6.9  -10.6  -22.3  not material
+17     2 +551.1  +47.3 +652.9  too few
+18    12  -33.7   -8.8  -34.4  unstable (theirs)
+19    11   -9.7  -17.8   -9.1  not material
+20     9  -28.1  -12.2  -31.1  unstable (not material)
+21     8  -27.0   -1.3  -31.0  theirs
+22    12  -38.6   -7.6  -38.6  theirs
+23     7  +29.1   +3.2  +33.9  unstable (theirs)
+24     7  +76.0  +58.5  +76.0  unstable (not material)
+25    16  -42.8   +9.0  -42.9  theirs
+26    11  -44.5   -1.4  -44.8  theirs
+27     3   +0.1   -6.2   +0.1  too few
+28    12  -24.5  +11.5  -24.8  theirs
+29     4  -47.0   -6.1  -47.2  too few
 
 ## 9. Evidence for each material disagreement
 
@@ -300,89 +544,101 @@ precipitation ppt_tc - p_yr; AET -(aet_tc - aet_cfu); TerraClimate's storage and
 Each column is that term's median, so the four sum to the gap at every gauge but their medians need not sum to the gap's median.
 TerraClimate uses no gauge.
 zone verdict                          gap       P     AET storage zone adj
-BC   theirs                          -197    -202     +85      +3     -50
-01   theirs                          -583    -467    +112      +9    -196
-03   theirs                          -213    -138     +53      +2    -142
+BC   theirs                          -196    -202     +85      +3     -57
+01   theirs                          -524    -467    +112      +9    -202
+03   theirs                          -216    -138     +53      +2    -139
 04   unresolved                       -63     -32     -23      +2      -0
-05   theirs                          -158    -147     +64      +3     -77
+05   theirs                          -161    -147     +64      +3     -79
 07   theirs                          -157    -196     +29      +4      -0
-08   theirs                          -122    -126     +60      +3     -56
-10   unstable (theirs)               -534    -624    +123      +8      -0
-13   theirs                          -214    -282     +79      +5      -0
-14   theirs                          -204    -151     +75      +4    -142
-19   unstable (theirs)                -89    -147    +104      +2     -34
-20   theirs                          -184    -173    +104      +2    -129
-21   theirs                          -260    -346    +111      +3      -0
-22   theirs                          -204    -171    +107      +6    -203
-24   ours                            -102    -210     +73      +2      -0
-25   theirs                          -675    -546    +147      +2    -299
-26   theirs                         -1358   -1017    +144      +2    -491
-27   theirs                         -1535   -1404    +100      +1    -119
-29   theirs                         -1414   -1126     +98      +3    -408
+08   theirs                          -126    -126     +60      +3     -57
+10   unstable (theirs)               -525    -624    +123      +8      -0
+13   theirs                          -226    -282     +79      +5     -11
+14   theirs                          -202    -151     +75      +4    -139
+20   theirs                          -180    -173    +104      +2    -111
+21   theirs                          -261    -346    +111      +3     -63
+24   ours                             -90    -210     +73      +2      -0
+25   theirs                          -689    -546    +147      +2    -302
+26   theirs                         -1382   -1017    +144      +2    -465
+27   theirs                         -1553   -1404    +100      +1    -140
+29   theirs                         -1635   -1126     +98      +3    -629
 
 Isolines: drawn from Water Survey of Canada gauges, for 1961-1990; the period ratio and the period-scaled median are in sections 7 and 8.
 zone verdict                                          TIN     bal   ratio  period
-09   unstable (ours)                               +10.7  -25.2       -      -
+09   unstable (ours)                               +10.7  -24.5       -      -
 24   ours                                           -8.2  +36.4   0.968  -11.1
-29   theirs (period untested)                      -21.9   +8.8       -      -
+29   theirs (period untested)                      -21.9   +6.1       -      -
+
+GEOGLOWS: assimilates no observed flow, by its documentation, and is taken as not bias-corrected (section 1); it routes ERA5 runoff.
+ratio: the median drainage area of the matched reaches over the gauges' FWA area; gap: the median of its runoff less the balance's, mm.
+zone verdict                          GEO     bal     own   ratio     gap
+08   unstable (ours)                -13.4   +26.1   -13.1   1.078     -50
+09   unstable (theirs)              -37.4   -10.0   -41.4   1.083    -145
+15   theirs                         +44.6    -4.6   +60.9   1.018     +76
+18   unstable (theirs)              -33.7    -8.8   -34.4   1.015    -179
+21   theirs                         -27.0    -1.3   -31.0   1.003    -289
+22   theirs                         -38.6    -7.6   -38.6   1.012    -390
+23   unstable (theirs)              +29.1    +3.2   +33.9   0.980     +68
+25   theirs                         -42.8    +9.0   -42.9   1.008    -552
+26   theirs                         -44.5    -1.4   -44.8   0.999   -1074
+28   theirs                         -24.5   +11.5   -24.8   0.999    -350
 
 ## 10. Per gauge (annual mm; errors in %)
 
 station  zone     obs    bal routed   tc_mm     tc    tin    idw   flat  lake  tc_cv iso_cv
-08CG001  01      1551  -12.9   +6.4     978  -37.0  -14.6  -14.6   0.46    no  1.000  1.000
-08CG004  01      1279  -13.9   -0.4     769  -39.9  -11.5  -11.4   0.30    no  1.000  1.000
-08CG005  01      1786  -15.9   +8.7    1024  -42.7   -6.3   -5.8   0.21    no  1.000  1.000
-08CG006  01      2917  -34.8  +12.5    1354  -53.6  -32.1  -31.4   0.80    no  1.000  1.000
-08DA005  01      2280  -31.8  -13.4    1108  -51.4  -14.0  -12.3   0.62    no  1.000  1.000
-08DB001  01      1332  -16.8   -5.6     759  -43.0      -      -   0.11    no  1.000  0.899
-08DB013  01      1435  +46.6      -    1282  -10.6  +21.8  +39.4   0.00    no  1.000  1.000
-08DB014  01      1029 +116.0      -    1364  +32.5  +70.3  +94.4   0.00    no  1.000  1.000
-08DC006  01      2574  -17.1   +9.5    1377  -46.5  -22.3  -22.3   1.00    no  1.000  1.000
-08DD001  01      2257   +9.0   -4.1    1611  -28.6  -14.0  -11.4   0.68    no  1.000  1.000
-08EB004  01       753  +47.4   -6.7     477  -36.7      -      -   0.00    no  1.000  0.911
-08EG017  01      1258  +26.2  +28.6     970  -22.9  +24.6  +58.9   0.00    no  1.000  1.000
+08CG001  01      1551  -11.6   +6.4     978  -37.0  -14.6  -14.6   0.46    no  1.000  1.000
+08CG004  01      1279  -12.5   -0.4     769  -39.9  -11.5  -11.4   0.30    no  1.000  1.000
+08CG005  01      1786  -14.8   +8.7    1024  -42.7   -6.3   -5.8   0.21    no  1.000  1.000
+08CG006  01      2917  -34.7  +12.5    1354  -53.6  -32.1  -31.4   0.80    no  1.000  1.000
+08DA005  01      2280  -31.0  -13.4    1108  -51.4  -14.0  -12.3   0.62    no  1.000  1.000
+08DB001  01      1332  -15.0   -5.6     759  -43.0      -      -   0.11    no  1.000  0.899
+08DB013  01      1435  +50.3      -    1282  -10.6  +21.8  +39.4   0.00    no  1.000  1.000
+08DB014  01      1029 +121.1      -    1364  +32.5  +70.3  +94.4   0.00    no  1.000  1.000
+08DC006  01      2574  -14.4   +9.5    1377  -46.5  -22.3  -22.3   1.00    no  1.000  1.000
+08DD001  01      2257  +10.6   -4.1    1611  -28.6  -14.0  -11.4   0.68    no  1.000  1.000
+08EB004  01       753  +49.5   -6.7     477  -36.7      -      -   0.00    no  1.000  0.911
+08EG017  01      1258  +16.6  +28.6     970  -22.9  +24.6  +58.9   0.00    no  1.000  1.000
 08CD001  02       324   -9.9   -8.4     226  -30.2      -      -   1.00    no  1.000  0.942
-09AA013  02       505  +27.6      -     370  -26.7  +61.8  +55.7   0.00   yes  1.000  0.994
-10AC002  02       467  -29.8      -     254  -45.7   +6.4   +7.0   0.84    no  1.000  0.999
+09AA013  02       505  +30.1      -     370  -26.7  +61.8  +55.7   0.00   yes  1.000  0.994
+10AC002  02       467  -29.2      -     254  -45.7   +6.4   +7.0   0.84    no  1.000  0.999
 10AC005  02       662  -37.6      -     307  -53.6  -24.5  -24.5   1.00    no  1.000  1.000
 10AC006  02       388  -21.9      -     238  -38.6      -      -   0.56    no  1.000  0.829
-07EA002  03       687  -24.0  -19.9     295  -57.1  -27.2  -27.2   1.00    no  1.000  1.000
-07EA004  03       451  +17.0  +25.0     278  -38.3  +11.8  +10.8   0.80    no  1.000  1.000
-07EA005  03       530   +4.7  -12.5     287  -45.9      -      -   0.73    no  1.000  0.880
-07EA007  03       584  -15.8   -6.1     306  -47.5  -14.3  -14.3   1.00    no  1.000  1.000
-07EB002  03       612  -15.4   -7.5     305  -50.1  -18.3  -18.3   1.00    no  1.000  1.000
-07EC003  03       482   -0.4   -4.9     251  -47.9   +3.8   +3.8   1.00    no  1.000  1.000
-07FA003  03       308  -17.4   +3.6     223  -27.8  +29.8  +41.0   0.06    no  1.000  0.984
-07FA005  03       355   +5.5  +14.9     265  -25.3  +24.2  +31.9   0.31    no  1.000  1.000
+07EA002  03       687  -25.1  -19.9     295  -57.1  -27.2  -27.2   1.00    no  1.000  1.000
+07EA004  03       451  +18.0  +25.0     278  -38.3  +11.8  +10.8   0.80    no  1.000  1.000
+07EA005  03       530   +5.2  -12.5     287  -45.9      -      -   0.73    no  1.000  0.880
+07EA007  03       584  -16.4   -6.1     306  -47.5  -14.3  -14.3   1.00    no  1.000  1.000
+07EB002  03       612  -14.8   -7.5     305  -50.1  -18.3  -18.3   1.00    no  1.000  1.000
+07EC003  03       482   -0.9   -4.9     251  -47.9   +3.8   +3.8   1.00    no  1.000  1.000
+07FA003  03       308  -16.6   +3.6     223  -27.8  +29.8  +41.0   0.06    no  1.000  0.984
+07FA005  03       355   +6.0  +14.9     265  -25.3  +24.2  +31.9   0.31    no  1.000  1.000
 07FA006  03       245  -11.0   -2.6     188  -23.2  +41.3  +43.8   0.11    no  1.000  0.991
-08CA003  03       540  +12.4  -16.2     285  -47.3   -7.4   -7.4   1.00    no  1.000  1.000
-10AC004  03       347  +11.9      -     267  -23.1      -      -   0.13    no  1.000  0.843
-10BA001  03       424  +15.1      -     258  -39.0      -      -   0.61    no  1.000  0.788
-10BB002  03       410  +24.0      -     251  -38.8      -      -   0.96    no  1.000  0.859
-10BE004  03       536  +28.9      -     286  -46.5   -6.6   -6.6   1.00    no  1.000  1.000
-10BE007  03       437   +7.3      -     227  -48.1   +4.4  +14.4   0.21    no  1.000  1.000
-10BE008  03        77  +57.4      -     119  +53.8      -      -   0.00    no  1.000  0.635
-10BE009  03       175  +58.7      -     159   -9.3  +79.2  +14.1   0.00    no  1.000  0.954
-10BE010  03       490  +15.2      -     266  -45.6   -2.9   -0.8   0.69    no  1.000  1.000
-10BE011  03       297   +9.7      -     171  -42.3  -16.8  -32.6   0.00    no  1.000  1.000
-10BE012  03       340   +5.7      -     206  -39.5      -      -   0.19    no  1.000  0.731
-10CB001  03       382  -21.2      -     258  -32.5      -      -   0.37    no  1.000  0.912
+08CA003  03       540  +13.4  -16.2     285  -47.3   -7.4   -7.4   1.00    no  1.000  1.000
+10AC004  03       347  +13.2      -     267  -23.1      -      -   0.13    no  1.000  0.843
+10BA001  03       424  +15.4      -     258  -39.0      -      -   0.61    no  1.000  0.788
+10BB002  03       410  +24.2      -     251  -38.8      -      -   0.96    no  1.000  0.859
+10BE004  03       536  +31.1      -     286  -46.5   -6.6   -6.6   1.00    no  1.000  1.000
+10BE007  03       437   +7.6      -     227  -48.1   +4.4  +14.4   0.21    no  1.000  1.000
+10BE008  03        77  +37.7      -     119  +53.8      -      -   0.00    no  1.000  0.635
+10BE009  03       175  +54.5      -     159   -9.3  +79.2  +14.1   0.00    no  1.000  0.954
+10BE010  03       490  +15.6      -     266  -45.6   -2.9   -0.8   0.69    no  1.000  1.000
+10BE011  03       297   +7.9      -     171  -42.3  -16.8  -32.6   0.00    no  1.000  1.000
+10BE012  03       340   +4.5      -     206  -39.5      -      -   0.19    no  1.000  0.731
+10CB001  03       382  -21.4      -     258  -32.5      -      -   0.37    no  1.000  0.912
 10CC002  04       197  -32.9      -      69  -64.7      -      -   0.19    no  0.978  0.542
-10CD001  04       333  -18.5      -     194  -41.8   +1.9   +3.6   0.15    no  1.000  0.964
+10CD001  04       333  -17.3      -     194  -41.8   +1.9   +3.6   0.15    no  1.000  0.964
 10CD003  04       139   +7.8      -     108  -22.7   +6.7   +5.4   0.00    no  1.000  1.000
 10CD004  04       247  -43.1      -      80  -67.4   +9.0  -19.0   0.00    no  1.000  1.000
 10CD005  04       238  -38.7      -      75  -68.6   -5.8  -16.1   0.00    no  1.000  1.000
-08CA001  05       548  -13.3   -1.6     393  -28.3      -      -   0.61    no  1.000  0.176
-08CA002  05       548   +2.6   -0.0     359  -34.6      -      -   0.64    no  1.000  0.486
-08CB001  05       533   -7.3   -8.3     335  -37.0      -      -   0.76    no  1.000  0.773
+08CA001  05       548  -12.8   -1.6     393  -28.3      -      -   0.61    no  1.000  0.176
+08CA002  05       548   +3.4   -0.0     359  -34.6      -      -   0.64    no  1.000  0.486
+08CB001  05       533   -6.9   -8.3     335  -37.0      -      -   0.76    no  1.000  0.773
 08CC001  05       654  -26.6   -4.8     433  -33.8  -14.1  -21.5   0.41    no  1.000  0.991
-08CE001  05       454   -1.0  -13.5     307  -32.4      -      -   0.80    no  1.000  0.840
-08CF001  05       587  +13.3   -9.1     405  -31.0      -      -   0.66    no  1.000  0.871
-08EB005  05       894  -38.1   -2.3     391  -56.2      -      -   0.18    no  1.000  0.235
+08CE001  05       454   -0.4  -13.5     307  -32.4      -      -   0.80    no  1.000  0.840
+08CF001  05       587  +14.4   -9.1     405  -31.0      -      -   0.66    no  1.000  0.871
+08EB005  05       894  -37.2   -2.3     391  -56.2      -      -   0.18    no  1.000  0.235
 07FC003  06        90  -10.2  +25.0      74  -18.4  +71.6  +73.8   0.15    no  1.000  1.000
-07FD001  06        86  +37.9  +11.3      74  -14.3  +68.9  +61.7   0.25    no  1.000  1.000
+07FD001  06        86  +32.6  +11.3      74  -14.3  +68.9  +61.7   0.25    no  1.000  1.000
 07FD004  06        53  +28.0 +104.5      35  -34.4      -      -     NA    no  1.000  0.000
-07EF004  07       525  +70.2  +84.0     323  -38.4   -4.8   -4.7   0.98    no  1.000  1.000
+07EF004  07       525 +107.0  +84.0     323  -38.4   -4.8   -4.7   0.98    no  1.000  1.000
 07FB001  07       475   -5.2   -3.1     269  -43.3  +16.9  +17.4   0.32    no  1.000  1.000
 07FB002  07       472   -6.4   -2.1     274  -41.9  +28.8  +29.4   0.23    no  1.000  1.000
 07FB003  07       670  -25.0  -10.4     346  -48.4  +15.6  +18.2   0.22    no  1.000  1.000
@@ -391,256 +647,501 @@ station  zone     obs    bal routed   tc_mm     tc    tin    idw   flat  lake  t
 07FB006  07       755  -13.5   +1.0     356  -52.8  +14.2  +14.6   0.48    no  1.000  1.000
 07FB008  07       235  +33.7  +19.5     163  -30.7  +18.7  +20.0   0.67    no  1.000  1.000
 07FB009  07       270  +29.8   -1.9     196  -27.3  +48.6  +59.4   0.00    no  1.000  1.000
-07EC002  08       533  -19.6  -14.2     244  -54.3   -5.9   -6.1   0.94    no  1.000  1.000
-07EC004  08       581  -36.7   +1.2     245  -57.7  -13.9  -13.9   1.00    no  1.000  1.000
-07ED001  08       401   +2.3  -14.4     204  -49.2   +5.8   +9.8   0.20    no  1.000  0.998
-07ED003  08       388   +6.7  -17.4     210  -45.9   +4.2   +7.6   0.13    no  1.000  0.959
-07EE009  08       496  +28.9   -0.7     362  -27.0  +24.3   +7.8   0.00    no  1.000  1.000
-07EE010  08       364  +16.1  -13.1     271  -25.6  +12.4  +14.8   0.00   yes  1.000  1.000
-08EC013  08       230  +12.0   -4.0     167  -27.6      -      -   0.11   yes  1.000  0.935
-08EE008  08       449  +44.8  +23.0     393  -12.5  +24.6  +11.3   0.00    no  1.000  1.000
-08EE012  08       631  +20.0  +34.1     423  -33.0  -19.7  -20.7   0.49    no  1.000  1.000
-08EE013  08       238  -18.9  +35.2     211  -11.5 +122.0 +110.2   0.04    no  1.000  1.000
-08EE025  08       180  +85.3 +199.9     296  +64.0 +268.1 +177.4   0.00    no  1.000  1.000
-08EE028  08       894  -39.7      -     493  -44.8  -28.5  -44.1   0.00    no  1.000  1.000
-08EF001  08       675  -19.5   -1.4     403  -40.3      -      -   0.12    no  1.000  0.729
-08JA016  08       468   +3.9  -21.0     395  -15.5  +32.6   +6.8   0.00    no  1.000  1.000
-08JB002  08       145  +42.3   +9.3     219  +51.4 +208.1 +207.9   0.00    no  1.000  1.000
-08JB003  08       133  +42.9   +2.3     177  +33.2 +153.9 +150.8   0.01   yes  1.000  1.000
-08JC017  08       135  +60.4   -3.0     101  -25.0  -25.8  -25.8   1.00    no  1.000  1.000
-08JD006  08       731  -37.5  -10.6     312  -57.4  -23.1  -31.6   0.00    no  1.000  1.000
-08JE001  08       285   +2.7   -2.5     171  -40.0   +9.4   +5.8   0.20   yes  1.000  0.983
-08JE004  08       180  +18.0   -0.4     150  -16.5   +0.4   +7.5   0.00    no  1.000  1.000
-08KC001  08       205  +25.8  -12.0     182  -11.0   +4.0   -8.2   0.00    no  1.000  1.000
-08KC003  08       224  +24.3  +23.9     197  -12.3  +13.0  -10.8   0.00    no  1.000  1.000
-08KE032  08       210  +83.4  +29.9     218   +3.7  +10.1   -4.8   0.00    no  1.000  1.000
-08ED001  09      1266   -7.0   -9.7    1143   -9.7  +10.7   +8.1   0.00   yes  1.000  1.000
-08ED002  09      1235   -6.7   -9.9    1142   -7.5  +17.6  +17.9   0.00   yes  1.000  1.000
-08EE004  09       561  -10.9   -9.9     538   -4.2  +47.7  +48.0   0.04    no  1.000  1.000
+07EC002  08       533  -18.1  -14.2     244  -54.3   -5.9   -6.1   0.94    no  1.000  1.000
+07EC004  08       581  -34.4   +1.2     245  -57.7  -13.9  -13.9   1.00    no  1.000  1.000
+07ED001  08       401   +6.1  -14.4     204  -49.2   +5.8   +9.8   0.20    no  1.000  0.998
+07ED003  08       388  +10.7  -17.4     210  -45.9   +4.2   +7.6   0.13    no  1.000  0.959
+07EE009  08       496  +36.3   -0.7     362  -27.0  +24.3   +7.8   0.00    no  1.000  1.000
+07EE010  08       364  +22.3  -13.1     271  -25.6  +12.4  +14.8   0.00   yes  1.000  1.000
+08EC013  08       230  +11.9   -4.0     167  -27.6      -      -   0.11   yes  1.000  0.935
+08EE008  08       449  +37.8  +23.0     393  -12.5  +24.6  +11.3   0.00    no  1.000  1.000
+08EE012  08       631  +12.2  +34.1     423  -33.0  -19.7  -20.7   0.49    no  1.000  1.000
+08EE013  08       238  -17.7  +35.2     211  -11.5 +122.0 +110.2   0.04    no  1.000  1.000
+08EE025  08       180 +120.4 +199.9     296  +64.0 +268.1 +177.4   0.00    no  1.000  1.000
+08EE028  08       894  -43.5      -     493  -44.8  -28.5  -44.1   0.00    no  1.000  1.000
+08EF001  08       675  -18.4   -1.4     403  -40.3      -      -   0.12    no  1.000  0.729
+08JA016  08       468   +6.6  -21.0     395  -15.5  +32.6   +6.8   0.00    no  1.000  1.000
+08JB002  08       145  +36.2   +9.3     219  +51.4 +208.1 +207.9   0.00    no  1.000  1.000
+08JB003  08       133  +35.7   +2.3     177  +33.2 +153.9 +150.8   0.01   yes  1.000  1.000
+08JC017  08       135  +57.5   -3.0     101  -25.0  -25.8  -25.8   1.00    no  1.000  1.000
+08JD006  08       731  -34.1  -10.6     312  -57.4  -23.1  -31.6   0.00    no  1.000  1.000
+08JE001  08       285   +4.1   -2.5     171  -40.0   +9.4   +5.8   0.20   yes  1.000  0.983
+08JE004  08       180  +16.6   -0.4     150  -16.5   +0.4   +7.5   0.00    no  1.000  1.000
+08KC001  08       205  +27.2  -12.0     182  -11.0   +4.0   -8.2   0.00    no  1.000  1.000
+08KC003  08       224  +26.1  +23.9     197  -12.3  +13.0  -10.8   0.00    no  1.000  1.000
+08KE032  08       210  +65.9  +29.9     218   +3.7  +10.1   -4.8   0.00    no  1.000  1.000
+08ED001  09      1266   -6.4   -9.7    1143   -9.7  +10.7   +8.1   0.00   yes  1.000  1.000
+08ED002  09      1235   -5.6   -9.9    1142   -7.5  +17.6  +17.9   0.00   yes  1.000  1.000
+08EE004  09       561  -10.0   -9.9     538   -4.2  +47.7  +48.0   0.04    no  1.000  1.000
 08EE020  09      1234  -35.9  -11.5     721  -41.6  -34.8  -28.1   0.00    no  1.000  1.000
-08EF005  09      1128  -25.2   +0.9     837  -25.8   -9.1  -13.1   0.00    no  1.000  1.000
-08JA015  09      2046  -25.7  -26.1    1417  -30.7  -12.7   -2.3   0.00    no  1.000  1.000
-08JA028  09       786  -34.4  -29.1     684  -13.0  +21.7  +18.9   0.00   yes  1.000  1.000
-08DB010  10      1428  +43.0  +57.6    1214  -15.0  +37.4  +40.1   0.13    no  1.000  1.000
-08DB011  10      2971  -37.1   -7.7    1276  -57.1  -32.7  -32.7   1.00    no  1.000  1.000
-08EG011  10      2020   -4.7   -1.1    1391  -31.1   -2.0   -0.9   0.00    no  1.000  1.000
+08EF005  09      1128  -24.5   +0.9     837  -25.8   -9.1  -13.1   0.00    no  1.000  1.000
+08JA015  09      2046  -26.0  -26.1    1417  -30.7  -12.7   -2.3   0.00    no  1.000  1.000
+08JA028  09       786  -34.7  -29.1     684  -13.0  +21.7  +18.9   0.00   yes  1.000  1.000
+08DB010  10      1428  +47.5  +57.6    1214  -15.0  +37.4  +40.1   0.13    no  1.000  1.000
+08DB011  10      2971  -33.0   -7.7    1276  -57.1  -32.7  -32.7   1.00    no  1.000  1.000
+08EG011  10      2020   -3.9   -1.1    1391  -31.1   -2.0   -0.9   0.00    no  1.000  1.000
 08EG012  10      3699  -23.2  +15.0    1922  -48.0   +2.8   +6.4   0.27    no  1.000  1.000
-08FE003  10      2599  -12.5  +22.9    1725  -33.6   -6.4   -8.9   0.00    no  1.000  1.000
+08FE003  10      2599  -13.9  +22.9    1725  -33.6   -6.4   -8.9   0.00    no  1.000  1.000
 08FF001  10      2051  -11.1   -3.5    1495  -27.1   +7.1  +10.3   0.09    no  1.000  1.000
 08FF002  10      1941   +6.2  -22.0    1548  -20.2  +13.4   +6.2   0.00    no  1.000  1.000
 08FF003  10      3075  -22.1   -9.4    1872  -39.1   -3.9   -2.4   0.63    no  1.000  1.000
 08FF006  10      2189   -8.4  +24.4    2057   -6.1  +37.0  +37.0   1.00    no  1.000  1.000
 08OA002  11      1955  -11.9   +5.7    1639  -16.2   +0.9   -3.8   0.03    no  1.000  1.000
 08OB002  11      3170  +23.4  +20.6    2725  -14.0   -5.4   -5.4   1.00   yes  1.000  1.000
-07EE007  12       938  -29.0   -2.4     419  -55.3   -7.5   -6.9   0.45    no  1.000  1.000
-08KB003  12      1330  -27.5   -9.5     456  -65.7   -4.6   -3.6   0.45    no  1.000  1.000
-08KB006  12      1435  -35.0  -32.1     440  -69.3  -10.8   +1.3   0.00    no  1.000  1.000
-08KA001  13      1059  -18.6  -18.0     641  -39.5   +4.1   +3.7   0.09    no  1.000  1.000
-08KA004  13       771  -11.7   -2.2     487  -36.9  +14.0  +14.2   0.44    no  1.000  1.000
-08KA005  13       884  -17.2  +15.6     525  -40.6  +12.5  +13.3   0.56    no  1.000  1.000
-08KA007  13       820  -19.5   -4.5     477  -41.8  +13.4  +17.2   0.53   yes  1.000  1.000
-08KA008  13       922  -27.1   -8.5     483  -47.6   -3.0   +2.0   0.30    no  1.000  1.000
-08KA009  13      1026  -24.7  -27.7     536  -47.7   +2.1   -2.4   0.00    no  1.000  1.000
+07EE007  12       938  -28.3   -2.4     419  -55.3   -7.5   -6.9   0.45    no  1.000  1.000
+08KB003  12      1330  -27.8   -9.5     456  -65.7   -4.6   -3.6   0.45    no  1.000  1.000
+08KB006  12      1435  -35.6  -32.1     440  -69.3  -10.8   +1.3   0.00    no  1.000  1.000
+08KA001  13      1059  -16.2  -18.0     641  -39.5   +4.1   +3.7   0.09    no  1.000  1.000
+08KA004  13       771  -10.9   -2.2     487  -36.9  +14.0  +14.2   0.44    no  1.000  1.000
+08KA005  13       884  -16.3  +15.6     525  -40.6  +12.5  +13.3   0.56    no  1.000  1.000
+08KA007  13       820  -19.2   -4.5     477  -41.8  +13.4  +17.2   0.53   yes  1.000  1.000
+08KA008  13       922  -26.2   -8.5     483  -47.6   -3.0   +2.0   0.30    no  1.000  1.000
+08KA009  13      1026  -24.6  -27.7     536  -47.7   +2.1   -2.4   0.00    no  1.000  1.000
 08KA012  13       756   -3.6  +51.7     549  -27.4  +32.2  +32.2   1.00    no  1.000  1.000
-08KA013  13       933  -10.7   -0.8     463  -50.4  +48.8  +51.6   0.51    no  1.000  1.000
+08KA013  13       933   -9.4   -0.8     463  -50.4  +48.8  +51.6   0.51    no  1.000  1.000
 08KB001  13       771  -11.8  -12.0     419  -45.6   +1.0   +0.8   0.33    no  1.000  1.000
-08NC004  13      1522  -10.6   -9.9     720  -52.7   -9.7   -9.4   0.41    no  1.000  1.000
-08KD006  14       403  +18.1   -2.7     354  -12.2   +8.9   +7.0   0.07    no  1.000  1.000
-08KD007  14       606   -1.4  -11.2     455  -25.0  +16.4  +18.7   0.27    no  1.000  1.000
-08KE009  14       398  -33.4  -10.1     290  -27.1   -6.2  -11.2   0.00    no  1.000  1.000
-08KE024  14       663  -16.8   -7.6     426  -35.9  -14.2  -24.6   0.00    no  1.000  1.000
-08KH001  14       686  -22.8   -1.9     434  -36.7   +9.7   +9.4   0.09   yes  1.000  1.000
+08NC004  13      1522  -10.4   -9.9     720  -52.7   -9.7   -9.4   0.41    no  1.000  1.000
+08KD006  14       403  +15.2   -2.7     354  -12.2   +8.9   +7.0   0.07    no  1.000  1.000
+08KD007  14       606   -2.4  -11.2     455  -25.0  +16.4  +18.7   0.27    no  1.000  1.000
+08KE009  14       398  -34.3  -10.1     290  -27.1   -6.2  -11.2   0.00    no  1.000  1.000
+08KE024  14       663  -16.4   -7.6     426  -35.9  -14.2  -24.6   0.00    no  1.000  1.000
+08KH001  14       686  -22.9   -1.9     434  -36.7   +9.7   +9.4   0.09   yes  1.000  1.000
 08KH003  14       904  -20.5  -12.1     518  -42.7   +5.2   +6.6   0.12    no  1.000  1.000
-08KH006  14       655  -25.1      -     399  -39.1   +7.0   +6.9   0.08    no  1.000  1.000
-08KH030  14      1063  -10.2  +29.3     604  -43.2  +23.8  +26.4   0.04    no  1.000  1.000
-08LA001  14       683   -6.5   -9.3     432  -36.8   -0.7   -0.9   0.18    no  1.000  1.000
-08LA007  14      1384  -19.2  -12.0     646  -53.3   -6.3   -4.7   0.40   yes  1.000  1.000
-08LB038  14      1251  +34.3  -22.6     703  -43.8  -18.7  -20.1   0.75    no  1.000  1.000
-08LB047  14      1061  +35.3   -6.7     647  -39.0   +0.4   +0.6   0.44    no  1.000  1.000
-08LB064  14       681  +14.9   -7.2     460  -32.4   +3.3   +2.7   0.20    no  1.000  1.000
-08LC040  14       226  +50.1  -16.9     295  +30.5  -22.1  -13.6   0.00    no  1.000  1.000
-08LD001  14       700  +23.1   +6.9     550  -21.5  +16.6  +18.4   0.03   yes  1.000  1.000
-08LE024  14      1266   -9.8   -3.9     839  -33.7  +16.1  +17.2   0.09    no  1.000  1.000
-08LE027  14      1429  -10.4  -19.1     813  -43.1   -2.7   -1.5   0.22    no  1.000  1.000
-08LE031  14       608  +13.4   -6.9     510  -16.2   +6.6   +6.7   0.24    no  1.000  1.000
-08LE077  14       413  +29.7  -38.5     358  -13.4  -69.2  -69.5   0.42    no  1.000  1.000
-08LE108  14       181 +183.2  -24.7     297  +64.2  -44.7  -44.7   1.00    no  1.000  1.000
-08LF051  14       436  +12.5   -5.5     339  -22.2   +8.6   +8.2   0.30    no  1.000  1.000
-08ND019  14      1691  -10.4  -15.4     905  -46.5  -11.3  -11.3   1.00    no  1.000  1.000
-08FC003  15       130   -2.8  -43.7     161  +23.8  +60.6  +62.5   0.00    no  1.000  1.000
-08GD008  15       110   +7.7   +3.2     120   +9.0 +104.4 +110.6   0.04    no  1.000  1.000
-08JA014  15       185  -35.7   -9.0     124  -33.2   -5.8   +8.2   0.00    no  1.000  1.000
-08KE016  15        97  -32.9   +1.4      51  -47.4  -28.8  -34.4   0.00    no  1.000  1.000
-08KF001  15        44  +93.4  +22.8      28  -37.1  +24.5  +18.7   0.56    no  1.000  1.000
-08KG001  15        84   +4.0  -10.6      55  -34.1  +11.3  +10.0   0.22    no  1.000  1.000
-08KG003  15        64  +41.4      -      49  -23.5  +35.2  +37.5   0.00    no  1.000  1.000
-08LA027  15        91   -5.9  +39.3     165  +81.8   +3.3   +9.0   0.00    no  1.000  1.000
-08LB012  15        78   -7.4   -2.3     112  +43.3   -8.6  -19.3   0.00    no  1.000  1.000
-08LB024  15       181  -43.0  -24.9     203  +12.0  -18.5   -8.4   0.00    no  1.000  1.000
-08LE075  15       174   -7.9 +106.0     186   +6.9  -14.7  -12.9   0.00    no  1.000  1.000
+08KH006  14       655  -25.4      -     399  -39.1   +7.0   +6.9   0.08    no  1.000  1.000
+08KH030  14      1063  -10.3  +29.3     604  -43.2  +23.8  +26.4   0.04    no  1.000  1.000
+08LA001  14       683   -7.0   -9.3     432  -36.8   -0.7   -0.9   0.18    no  1.000  1.000
+08LA007  14      1384  -19.5  -12.0     646  -53.3   -6.3   -4.7   0.40   yes  1.000  1.000
+08LB038  14      1251  +34.6  -22.6     703  -43.8  -18.7  -20.1   0.75    no  1.000  1.000
+08LB047  14      1061  +34.8   -6.7     647  -39.0   +0.4   +0.6   0.44    no  1.000  1.000
+08LB064  14       681  +14.3   -7.2     460  -32.4   +3.3   +2.7   0.20    no  1.000  1.000
+08LC040  14       226  +32.9  -16.9     295  +30.5  -22.1  -13.6   0.00    no  1.000  1.000
+08LD001  14       700  +22.5   +6.9     550  -21.5  +16.6  +18.4   0.03   yes  1.000  1.000
+08LE024  14      1266   -9.9   -3.9     839  -33.7  +16.1  +17.2   0.09    no  1.000  1.000
+08LE027  14      1429  -10.7  -19.1     813  -43.1   -2.7   -1.5   0.22    no  1.000  1.000
+08LE031  14       608  +13.0   -6.9     510  -16.2   +6.6   +6.7   0.24    no  1.000  1.000
+08LE077  14       413  +27.5  -38.5     358  -13.4  -69.2  -69.5   0.42    no  1.000  1.000
+08LE108  14       181 +184.4  -24.7     297  +64.2  -44.7  -44.7   1.00    no  1.000  1.000
+08LF051  14       436  +11.6   -5.5     339  -22.2   +8.6   +8.2   0.30    no  1.000  1.000
+08ND019  14      1691   -9.9  -15.4     905  -46.5  -11.3  -11.3   1.00    no  1.000  1.000
+08FC003  15       130   -4.6  -43.7     161  +23.8  +60.6  +62.5   0.00    no  1.000  1.000
+08GD008  15       110  +20.9   +3.2     120   +9.0 +104.4 +110.6   0.04    no  1.000  1.000
+08JA014  15       185  -33.5   -9.0     124  -33.2   -5.8   +8.2   0.00    no  1.000  1.000
+08KE016  15        97  -48.4   +1.4      51  -47.4  -28.8  -34.4   0.00    no  1.000  1.000
+08KF001  15        44  +48.7  +22.8      28  -37.1  +24.5  +18.7   0.56    no  1.000  1.000
+08KG001  15        84  -18.7  -10.6      55  -34.1  +11.3  +10.0   0.22    no  1.000  1.000
+08KG003  15        64  +10.0      -      49  -23.5  +35.2  +37.5   0.00    no  1.000  1.000
+08LA027  15        91  -10.4  +39.3     165  +81.8   +3.3   +9.0   0.00    no  1.000  1.000
+08LB012  15        78  -21.1   -2.3     112  +43.3   -8.6  -19.3   0.00    no  1.000  1.000
+08LB024  15       181  -41.3  -24.9     203  +12.0  -18.5   -8.4   0.00    no  1.000  1.000
+08LE075  15       174   -9.4 +106.0     186   +6.9  -14.7  -12.9   0.00    no  1.000  1.000
 08MA001  15       412   -2.2   -3.4     257  -37.6  +40.1  +38.0   0.00    no  1.000  1.000
-08MA006  15       254  -34.1  +17.7     187  -26.3  +27.0  +20.7   0.00    no  1.000  1.000
-08MB005  15       169  +25.3  +10.3     126  -25.7  +63.7  +60.3   0.09    no  1.000  1.000
-08MB006  15       187  +65.1  +14.5     241  +28.6  +22.0  +21.9   0.00    no  1.000  1.000
-08MB007  15       452   +1.8  -35.6     404  -10.6  -16.0  -15.4   0.00    no  1.000  1.000
-08MC045  15        66  +12.6  +15.6      64   -2.9   +2.3   -3.3   0.08    no  1.000  1.000
-08ME025  15       236  +11.6 +185.1     288  +21.9  -18.8  -29.5   0.00    no  1.000  1.000
-08NM174  15       181   -7.7   +0.1     219  +20.9   -7.5   -2.4   0.04    no  1.000  1.000
-08KH010  16       783   -4.4  -21.3     565  -27.8  -12.1  -18.2   0.00    no  1.000  1.000
-08KH019  16       192  +35.6 +115.8     254  +32.1   -4.3  -14.1   0.00    no  1.000  1.000
-08LA028  16       286  -16.9  -17.6     356  +24.5  -45.3  -44.3   0.00    no  1.000  1.000
-08LB020  16       400   -5.5   -4.1     391   -2.2  +32.3  +15.1   0.01    no  1.000  1.000
-08LB069  16       577  -15.8  -13.7     479  -17.1   +1.6  -13.4   0.00    no  1.000  1.000
-08LB076  16       747  -28.7  -22.2     549  -26.4  -24.4  -33.1   0.00    no  1.000  1.000
+08MA006  15       254  -25.9  +17.7     187  -26.3  +27.0  +20.7   0.00    no  1.000  1.000
+08MB005  15       169  +18.4  +10.3     126  -25.7  +63.7  +60.3   0.09    no  1.000  1.000
+08MB006  15       187  +76.2  +14.5     241  +28.6  +22.0  +21.9   0.00    no  1.000  1.000
+08MB007  15       452  +10.1  -35.6     404  -10.6  -16.0  -15.4   0.00    no  1.000  1.000
+08MC045  15        66  +42.6  +15.6      64   -2.9   +2.3   -3.3   0.08    no  1.000  1.000
+08ME025  15       236   +8.2 +185.1     288  +21.9  -18.8  -29.5   0.00    no  1.000  1.000
+08NM174  15       181   -6.8   +0.1     219  +20.9   -7.5   -2.4   0.04    no  1.000  1.000
+08KH010  16       783   -3.2  -21.3     565  -27.8  -12.1  -18.2   0.00    no  1.000  1.000
+08KH019  16       192  +32.3 +115.8     254  +32.1   -4.3  -14.1   0.00    no  1.000  1.000
+08LA028  16       286  -22.3  -17.6     356  +24.5  -45.3  -44.3   0.00    no  1.000  1.000
+08LB020  16       400   -6.0   -4.1     391   -2.2  +32.3  +15.1   0.01    no  1.000  1.000
+08LB069  16       577  -15.2  -13.7     479  -17.1   +1.6  -13.4   0.00    no  1.000  1.000
+08LB076  16       747  -27.3  -22.2     549  -26.4  -24.4  -33.1   0.00    no  1.000  1.000
 08LF081  17        20  +64.6 +149.4     112 +465.6 +151.6 +151.6   1.00    no  1.000  1.000
-08LF084  17        88  +39.4  +35.0     239 +170.2  -30.6  -43.4   0.00    no  1.000  1.000
-08LG056  17        55  +30.2  -64.8     100  +81.5   +0.1   -9.4   0.19    no  1.000  1.000
+08LF084  17        88  +27.0  +35.0     239 +170.2  -30.6  -43.4   0.00    no  1.000  1.000
+08LG056  17        55  +30.1  -64.8     100  +81.5   +0.1   -9.4   0.19    no  1.000  1.000
 08LG066  17        62  +55.8  -70.3     132 +112.4  +51.6  +60.9   0.00    no  1.000  1.000
-08NA002  18       492  +21.1   -0.3     474   -3.7  +51.6  +51.3   0.58    no  1.000  1.000
-08NA006  18       687  -11.9  +10.1     529  -23.0  -23.8  -24.7   0.82    no  1.000  1.000
-08NB005  18       537   -1.3   +3.5     492   -8.4  +29.7  +29.4   0.61    no  1.000  1.000
-08NB012  18       890  -27.5  -17.2     579  -34.9   -5.4   -2.8   0.23    no  1.000  1.000
-08NB013  18      1643  -14.8   +7.1    1122  -31.7   -8.7   -8.7   1.00    no  1.000  1.000
-08NB014  18      1340   -5.2  +17.9    1092  -18.5   +9.2   +9.3   0.88    no  1.000  1.000
-08NB015  18      1021  -20.0  -13.1     598  -41.4   -8.4   -2.5   0.38    no  1.000  1.000
+08NA002  18       492  +20.2   -0.3     474   -3.7  +51.6  +51.3   0.58    no  1.000  1.000
+08NA006  18       687  -10.4  +10.1     529  -23.0  -23.8  -24.7   0.82    no  1.000  1.000
+08NB005  18       537   -2.4   +3.5     492   -8.4  +29.7  +29.4   0.61    no  1.000  1.000
+08NB012  18       890  -26.4  -17.2     579  -34.9   -5.4   -2.8   0.23    no  1.000  1.000
+08NB013  18      1643   -7.7   +7.1    1122  -31.7   -8.7   -8.7   1.00    no  1.000  1.000
+08NB014  18      1340   -0.5  +17.9    1092  -18.5   +9.2   +9.3   0.88    no  1.000  1.000
+08NB015  18      1021  -18.5  -13.1     598  -41.4   -8.4   -2.5   0.38    no  1.000  1.000
 08NB016  18       653  -15.3  +11.7     658   +0.8   -2.8  -23.4   0.00    no  1.000  1.000
-08NB019  18      1126   -0.4  +10.3    1065   -5.4  +25.4  +25.9   0.70    no  1.000  1.000
-08ND018  18      1848   -9.0   -2.2    1046  -43.4  -18.8  -18.8   1.00    no  1.000  1.000
-08NF001  18       354  +43.0  +45.3     326   -7.9  +41.4  +41.4   1.00    no  1.000  1.000
-08NF002  18       510  -23.4  +14.0     305  -40.1   -1.9   -1.9   1.00    no  1.000  1.000
-08NA045  19       342  +29.1   +4.5     352   +2.9  +85.9  +84.3   0.59   yes  1.000  1.000
-08NF005  19       725  +11.6   -0.9     362  -50.0  -31.0  -31.0   1.00    no  1.000  1.000
-08NF006  19       703  -14.0  -10.7     323  -54.0  -28.8  -28.8   1.00    no  1.000  1.000
-08NG053  19       478  -11.8  +12.9     318  -33.3  +11.2  +10.8   0.90    no  1.000  1.000
-08NG065  19       460   -8.7   +2.8     318  -30.9  +21.8  +22.5   0.85    no  1.000  1.000
-08NK002  19       460  -22.3   +8.9     290  -37.0   +8.7   +8.7   0.99    no  1.000  1.000
-08NK016  19       416  -20.5  +32.1     292  -29.8  +20.1  +20.1   0.99    no  1.000  1.000
-08NK018  19       390  -12.9  +33.9     279  -28.4  +28.2  +28.2   1.00    no  1.000  1.000
-08NK019  19       404  -26.9  -17.4     248  -38.7  +23.8  +23.8   1.00    no  1.000  1.000
-08NK022  19       462  -22.1  +14.7     289  -37.5   +8.2   +8.2   1.00    no  1.000  1.000
+08NB019  18      1126   +1.6  +10.3    1065   -5.4  +25.4  +25.9   0.70    no  1.000  1.000
+08ND018  18      1848  -10.0   -2.2    1046  -43.4  -18.8  -18.8   1.00    no  1.000  1.000
+08NF001  18       354  +49.4  +45.3     326   -7.9  +41.4  +41.4   1.00    no  1.000  1.000
+08NF002  18       510  -20.7  +14.0     305  -40.1   -1.9   -1.9   1.00    no  1.000  1.000
+08NA045  19       342  +25.9   +4.5     352   +2.9  +85.9  +84.3   0.59   yes  1.000  1.000
+08NF005  19       725   +2.2   -0.9     362  -50.0  -31.0  -31.0   1.00    no  1.000  1.000
+08NF006  19       703  -17.8  -10.7     323  -54.0  -28.8  -28.8   1.00    no  1.000  1.000
+08NG053  19       478   -7.8  +12.9     318  -33.3  +11.2  +10.8   0.90    no  1.000  1.000
+08NG065  19       460   -6.9   +2.8     318  -30.9  +21.8  +22.5   0.85    no  1.000  1.000
+08NK002  19       460  -23.0   +8.9     290  -37.0   +8.7   +8.7   0.99    no  1.000  1.000
+08NK016  19       416  -19.7  +32.1     292  -29.8  +20.1  +20.1   0.99    no  1.000  1.000
+08NK018  19       390  -11.3  +33.9     279  -28.4  +28.2  +28.2   1.00    no  1.000  1.000
+08NK019  19       404  -28.2  -17.4     248  -38.7  +23.8  +23.8   1.00    no  1.000  1.000
+08NK022  19       462  -21.1  +14.7     289  -37.5   +8.2   +8.2   1.00    no  1.000  1.000
 08NK027  19       632  -31.0  +25.7     334  -47.1  -20.9  -20.9   0.97    no  1.000  1.000
-08NG012  20       645   -8.5  -28.0     433  -33.0   +7.4  +10.6   0.59    no  1.000  1.000
-08NG046  20       818  -10.7  -32.4     519  -36.6   -1.0   +3.5   0.38   yes  1.000  1.000
-08NG076  20       285  +91.0  +17.3     257   -9.6  +75.7  +75.7   1.00    no  1.000  1.000
-08NG077  20      1056  -34.9  -40.9     579  -45.2   -5.3   -5.3   0.98    no  1.000  1.000
+08NG012  20       645  -12.2  -28.0     433  -33.0   +7.4  +10.6   0.59    no  1.000  1.000
+08NG046  20       818  -14.2  -32.4     519  -36.6   -1.0   +3.5   0.38   yes  1.000  1.000
+08NG076  20       285  +58.9  +17.3     257   -9.6  +75.7  +75.7   1.00    no  1.000  1.000
+08NG077  20      1056  -28.4  -40.9     579  -45.2   -5.3   -5.3   0.98    no  1.000  1.000
 08NG078  20       221  +33.6  +27.7     232   +5.3 +126.6 +126.6   1.00    no  1.000  1.000
-08NH120  20       587  -38.1      -     333  -43.2  -14.8  -14.8   1.00    no  1.000  1.000
-08NK020  20       497  -11.6   -5.3     285  -42.6   +0.6   +0.6   1.00    no  1.000  1.000
-08NK026  20       553  -10.2  -22.0     286  -48.3   -9.6   -9.6   1.00    no  1.000  1.000
-08NP003  20       622  +63.1      -     351  -43.5      -      -   1.00    no  1.000  0.676
-08NP004  20       628  +37.2      -     338  -46.2      -      -   1.00    no  1.000  0.209
-08NH005  21       914   -5.9   -1.0     720  -21.2   +9.5   +9.5   1.00    no  1.000  1.000
+08NH120  20       587  -36.6      -     333  -43.2  -14.8  -14.8   1.00    no  1.000  1.000
+08NK020  20       497  -13.7   -5.3     285  -42.6   +0.6   +0.6   1.00    no  1.000  1.000
+08NK026  20       553  -11.9  -22.0     286  -48.3   -9.6   -9.6   1.00    no  1.000  1.000
+08NP003  20       622  +59.8      -     351  -43.5      -      -   1.00    no  1.000  0.676
+08NP004  20       628  +35.0      -     338  -46.2      -      -   1.00    no  1.000  0.209
+08NH005  21       914   -5.8   -1.0     720  -21.2   +9.5   +9.5   1.00    no  1.000  1.000
 08NH016  21       566  +18.0  +15.1     410  -27.6  -11.7  -11.7   1.00    no  1.000  1.000
 08NH084  21       664   -9.7   -7.8     392  -41.0  -24.7  -24.7   1.00    no  1.000  1.000
 08NH115  21       280  +52.1 +109.9     314  +11.9  +78.3  +78.3   1.00    no  1.000  1.000
-08NH130  21      1016  -10.6  -11.0     648  -36.2   -1.6   -1.6   1.00    no  1.000  1.000
-08NH131  21      1219  -10.8  -21.1     655  -46.3  -18.0  -18.0   1.00    no  1.000  1.000
-08NH132  21      1108   -8.5   -4.3     787  -29.0   -9.8   -9.8   1.00    no  1.000  1.000
-08NJ026  21       806   +1.9   +0.3     623  -22.6   -2.1   +5.8   0.00    no  1.000  1.000
+08NH130  21      1016   +3.2  -11.0     648  -36.2   -1.6   -1.6   1.00    no  1.000  1.000
+08NH131  21      1219  +12.1  -21.1     655  -46.3  -18.0  -18.0   1.00    no  1.000  1.000
+08NH132  21      1108   -8.4   -4.3     787  -29.0   -9.8   -9.8   1.00    no  1.000  1.000
+08NJ026  21       806   +9.6   +0.3     623  -22.6   -2.1   +5.8   0.00    no  1.000  1.000
 08NJ061  21       973   -8.3  -13.1     631  -35.2   -4.8   +2.8   0.13    no  1.000  1.000
-08NJ129  21       412 +145.9 +157.2     528  +28.2  +21.3  +21.3   0.99    no  1.000  1.000
-08NJ130  21       413 +132.8 +150.5     525  +27.3  +21.1  +21.1   1.00    no  1.000  1.000
-08NJ160  21       803  +17.7  +12.5     676  -15.8   +7.5  +17.9   0.11    no  1.000  1.000
-08NJ168  21       795  +54.0  +43.5     623  -21.6  -36.5  -37.1   0.83    no  1.000  1.000
-08ND012  22      1287  +12.3   +5.7     942  -26.8  +16.6  +16.6   1.00    no  1.000  1.000
-08ND013  22      1432   +7.5   -0.5    1192  -16.7   -4.5   -4.4   0.71    no  1.000  1.000
-08NE001  22      1732  -23.1  -18.1    1128  -34.9  -18.4  -18.2   0.83    no  1.000  1.000
-08NE006  22      1336   -4.0   -9.7     911  -31.8   +1.2   +1.4   0.48    no  1.000  1.000
-08NE008  22       858  +25.6  +29.2     933   +8.8  +18.2  +16.6   0.72    no  1.000  1.000
-08NE039  22       490  -14.1      -     317  -35.3  -26.2  -18.6   0.00    no  1.000  1.000
-08NE087  22       379  +71.0  +75.0     443  +16.7  +18.5  +31.8   0.00    no  1.000  1.000
-08NE114  22       885  +42.2  -11.6     501  -43.3  -43.5  -43.5   1.00    no  1.000  1.000
-08NE117  22      1498   -6.8  -12.6     963  -35.7   +0.1   +0.1   1.00    no  1.000  1.000
-08NH007  22      1083   +0.2   +9.0     884  -18.3  +28.0  +28.6   0.63    no  1.000  1.000
-08NH119  22      1480  -33.5  +12.7     930  -37.2   -3.6   -1.9   0.69    no  1.000  1.000
-08NH138  22      1254   -1.8   +0.2    1009  -19.6   +8.7  +19.6   0.00    no  1.000  1.000
-08NJ013  22       863   +1.4   -6.5     687  -20.4   -1.3   -1.5   0.19    no  1.000  1.000
-08NJ162  22       309  +41.3  +76.2     425  +37.4  +61.6  +61.6   1.00    no  1.000  1.000
-08NN023  22       604  -28.2   -7.2     468  -22.5  -31.7  -17.2   0.00    no  1.000  1.000
-08NE077  23       602   +1.5   +0.7     625   +3.8   -8.3  -17.0   0.00    no  1.000  1.000
-08NE110  23       406  +31.6  +40.4     568  +40.0  +16.6  +23.1   0.02    no  1.000  1.000
-08NM142  23       130  +91.7  -14.1     267 +104.9  +12.1   +4.9   0.00    no  1.000  1.000
-08NN002  23       464  -28.2   -0.7     330  -29.0  -31.2  -34.3   0.00    no  1.000  1.000
+08NJ129  21       412 +173.5 +157.2     528  +28.2  +21.3  +21.3   0.99    no  1.000  1.000
+08NJ130  21       413 +162.3 +150.5     525  +27.3  +21.1  +21.1   1.00    no  1.000  1.000
+08NJ160  21       803  +19.2  +12.5     676  -15.8   +7.5  +17.9   0.11    no  1.000  1.000
+08NJ168  21       795  +63.5  +43.5     623  -21.6  -36.5  -37.1   0.83    no  1.000  1.000
+08ND012  22      1287   +8.8   +5.7     942  -26.8  +16.6  +16.6   1.00    no  1.000  1.000
+08ND013  22      1432   +3.6   -0.5    1192  -16.7   -4.5   -4.4   0.71    no  1.000  1.000
+08NE001  22      1732  -28.6  -18.1    1128  -34.9  -18.4  -18.2   0.83    no  1.000  1.000
+08NE006  22      1336  -11.0   -9.7     911  -31.8   +1.2   +1.4   0.48    no  1.000  1.000
+08NE008  22       858  +17.2  +29.2     933   +8.8  +18.2  +16.6   0.72    no  1.000  1.000
+08NE039  22       490  -15.7      -     317  -35.3  -26.2  -18.6   0.00    no  1.000  1.000
+08NE087  22       379  +64.6  +75.0     443  +16.7  +18.5  +31.8   0.00    no  1.000  1.000
+08NE114  22       885  +16.5  -11.6     501  -43.3  -43.5  -43.5   1.00    no  1.000  1.000
+08NE117  22      1498  -13.8  -12.6     963  -35.7   +0.1   +0.1   1.00    no  1.000  1.000
+08NH007  22      1083   -4.3   +9.0     884  -18.3  +28.0  +28.6   0.63    no  1.000  1.000
+08NH119  22      1480  -34.8  +12.7     930  -37.2   -3.6   -1.9   0.69    no  1.000  1.000
+08NH138  22      1254   -6.7   +0.2    1009  -19.6   +8.7  +19.6   0.00    no  1.000  1.000
+08NJ013  22       863   +2.2   -6.5     687  -20.4   -1.3   -1.5   0.19    no  1.000  1.000
+08NJ162  22       309  +34.8  +76.2     425  +37.4  +61.6  +61.6   1.00    no  1.000  1.000
+08NN023  22       604  -25.3   -7.2     468  -22.5  -31.7  -17.2   0.00    no  1.000  1.000
+08NE077  23       602   +5.1   +0.7     625   +3.8   -8.3  -17.0   0.00    no  1.000  1.000
+08NE110  23       406  +32.3  +40.4     568  +40.0  +16.6  +23.1   0.02    no  1.000  1.000
+08NM142  23       130 +105.2  -14.1     267 +104.9  +12.1   +4.9   0.00    no  1.000  1.000
+08NN002  23       464  -29.8   -0.7     330  -29.0  -31.2  -34.3   0.00    no  1.000  1.000
 08NN015  23       474   -2.8  -10.1     429   -9.5  -50.5  -57.8   0.13    no  1.000  1.000
 08NN019  23       304  -12.6  -16.1     270  -11.2  -32.0  -34.3   0.54    no  1.000  1.000
-08NN022  23       262   +7.5   +7.6     248   -5.1  -21.0  -23.6   0.72    no  1.000  1.000
+08NN022  23       262   +3.2   +7.6     248   -5.1  -21.0  -23.6   0.72    no  1.000  1.000
 08NN028  23       186  +69.4  +88.5     229  +22.6   +7.4   +7.3   0.91    no  1.000  1.000
 08LG016  24       263  +36.4  +21.2     225  -14.4  -23.9  -23.9   1.00    no  1.000  1.000
-08LG064  24       166  +76.6  +52.0     192  +15.2  +16.6  +20.2   0.32    no  1.000  1.000
-08NL036  24       169 +144.9  +75.1     240  +41.8  +16.0  +16.5   0.03    no  1.000  1.000
+08LG064  24       166  +58.5  +52.0     192  +15.2  +16.6  +20.2   0.32    no  1.000  1.000
+08NL036  24       169 +171.0  +75.1     240  +41.8  +16.0  +16.5   0.03    no  1.000  1.000
 08NL050  24       186  +26.5  -37.5     151  -18.6   -8.2   -6.1   0.36    no  1.000  1.000
 08NM134  24       128 +115.2  +12.0     117   -8.5  +12.3   +9.6   0.00    no  1.000  1.000
 08NM171  24       239  +22.3  +24.5     210  -12.5  -16.7  -16.5   0.96    no  1.000  1.000
 08NM173  24        50 +391.4 +120.8      90  +82.1 +159.0 +146.9   0.16    no  1.000  1.000
 08NM240  24       349   +7.5  +14.1     285  -18.2  -55.0  -46.1   0.00    no  1.000  1.000
 08NM241  24       329  +14.0  +21.0     285  -13.3  -52.3  -42.8   0.00    no  1.000  1.000
-08FB006  25       330 +199.9  +10.8     351   +6.6  +57.3  +58.8   0.00    no  1.000  1.000
-08FB007  25       766  +60.8   -7.7     463  -39.6   +1.7   -0.7   0.00    no  1.000  1.000
-08GD004  25      1503   -1.7   +7.3     440  -70.7  +12.6  +12.6   0.12    no  1.000  1.000
-08GD007  25      1007   +6.0  -14.5     391  -61.2   +5.6   +4.6   0.00    no  1.000  1.000
+08FB006  25       330 +197.1  +10.8     351   +6.6  +57.3  +58.8   0.00    no  1.000  1.000
+08FB007  25       766  +61.1   -7.7     463  -39.6   +1.7   -0.7   0.00    no  1.000  1.000
+08GD004  25      1503   -0.9   +7.3     440  -70.7  +12.6  +12.6   0.12    no  1.000  1.000
+08GD007  25      1007   +6.2  -14.5     391  -61.2   +5.6   +4.6   0.00    no  1.000  1.000
 08GE002  25      1618  +11.8  -13.5     539  -66.7  +18.4  +18.2   0.24    no  1.000  1.000
-08LG008  25       402  +47.8  -45.7     203  -49.4  -15.9  -15.3   0.10    no  1.000  1.000
-08LG048  25       665  +74.1  -17.7     273  -58.9   +6.5   +6.2   0.24    no  1.000  1.000
-08MA002  25       641  -10.3  -14.0     354  -44.8  +42.2  +40.8   0.00   yes  1.000  1.000
-08ME023  25      2724  -64.2  -25.4     625  -77.0  -34.5  -28.8   0.01   yes  1.000  1.000
-08ME027  25      1364  -34.3  -50.9     550  -59.7   +2.2   -7.6   0.00    no  1.000  1.000
-08ME028  25      1632  -46.3   -8.3     547  -66.5  -14.4  -21.1   0.00    no  1.000  1.000
-08MF062  25      1195  +47.8  +63.2     352  -70.5  -16.3  -16.3   1.00    no  1.000  1.000
-08MF065  25      1571   +1.3  -23.0     689  -56.1   -2.8   +1.2   0.00    no  1.000  1.000
-08MG005  25      1856  -29.2   -4.8     641  -65.5  +10.3  +13.6   0.12    no  1.000  1.000
-08NL024  25       355  +99.8   +8.5     222  -37.5  +38.7  +41.7   0.10    no  1.000  1.000
-08NL071  25       808  +59.3  -10.5     441  -45.5   +7.4  +10.5   0.29    no  1.000  1.000
-08FA002  26      2520  +46.2   -0.3    1245  -50.6  +41.2  +39.7   0.21   yes  1.000  1.000
-08FB004  26      1734  -23.1  -30.5     913  -47.3  -13.6  -12.6   0.00    no  1.000  1.000
-08FB005  26      1772  -14.8  -23.2     885  -50.1   -9.1   +8.7   0.00    no  1.000  1.000
-08FB009  26      2100  +26.6  +13.0    1307  -37.8  +21.6  +25.3   0.00    no  1.000  1.000
-08GA071  26      2689   -0.7  -25.8     862  -67.9  +12.4  +14.4   0.17    no  1.000  1.000
-08GA072  26      2074   +4.0   -4.3     938  -54.8   +6.3   -0.7   0.09    no  1.000  1.000
-08GA075  26      2827  +15.8   -2.4    1269  -55.1  +19.7  +21.1   0.21    no  1.000  1.000
-08GB013  26      3447  -15.6  -28.1    1211  -64.9  -16.5  -14.4   0.47    no  1.000  1.000
-08GE003  26      3952  -30.1  -51.4     890  -77.5   +1.2   +1.2   1.00    no  1.000  1.000
-08MF068  26      1323  +41.0  +32.2     508  -61.6  -18.0  -24.4   0.39    no  1.000  1.000
-08MG013  26      1756   -5.6   -7.3     764  -56.5   +9.2  +12.9   0.18   yes  1.000  1.000
-08MG026  26      1267  +42.7  +95.4     874  -31.0  +58.6  +57.8   0.77    no  1.000  1.000
-08MH147  26      3708  -10.8   +9.5    1150  -69.0  -15.7  -18.5   0.07    no  1.000  1.000
-08GA047  27      1087  +65.0  +26.9    1123   +3.3   -2.9   -8.0   0.30    no  1.000  1.000
-08GA077  27      3527  -14.0  -25.6    1476  -58.2  +11.7  +12.0   0.74    no  1.000  1.000
-08GA079  27      3427  -11.3  -23.6    1526  -55.5  +15.5  +15.6   0.81    no  1.000  1.000
-08GF005  27      3848  -12.1   -5.6    1279  -66.8  -22.9  -22.0   0.00    no  1.000  1.000
-08GF006  27      3143   +6.5  +23.5    1213  -61.4  -34.5  -36.4   0.00    no  1.000  1.000
-08MG001  27      3119   -6.7  -21.7    1110  -64.4  -11.1  -10.2   0.36    no  1.000  1.000
+08LG008  25       402  +36.2  -45.7     203  -49.4  -15.9  -15.3   0.10    no  1.000  1.000
+08LG048  25       665  +78.5  -17.7     273  -58.9   +6.5   +6.2   0.24    no  1.000  1.000
+08MA002  25       641  -10.1  -14.0     354  -44.8  +42.2  +40.8   0.00   yes  1.000  1.000
+08ME023  25      2724  -64.4  -25.4     625  -77.0  -34.5  -28.8   0.01   yes  1.000  1.000
+08ME027  25      1364  -37.8  -50.9     550  -59.7   +2.2   -7.6   0.00    no  1.000  1.000
+08ME028  25      1632  -48.6   -8.3     547  -66.5  -14.4  -21.1   0.00    no  1.000  1.000
+08MF062  25      1195  +51.4  +63.2     352  -70.5  -16.3  -16.3   1.00    no  1.000  1.000
+08MF065  25      1571   +4.2  -23.0     689  -56.1   -2.8   +1.2   0.00    no  1.000  1.000
+08MG005  25      1856  -27.7   -4.8     641  -65.5  +10.3  +13.6   0.12    no  1.000  1.000
+08NL024  25       355  +98.7   +8.5     222  -37.5  +38.7  +41.7   0.10    no  1.000  1.000
+08NL071  25       808  +62.4  -10.5     441  -45.5   +7.4  +10.5   0.29    no  1.000  1.000
+08FA002  26      2520  +47.4   -0.3    1245  -50.6  +41.2  +39.7   0.21   yes  1.000  1.000
+08FB004  26      1734  -24.5  -30.5     913  -47.3  -13.6  -12.6   0.00    no  1.000  1.000
+08FB005  26      1772  -14.6  -23.2     885  -50.1   -9.1   +8.7   0.00    no  1.000  1.000
+08FB009  26      2100  +26.2  +13.0    1307  -37.8  +21.6  +25.3   0.00    no  1.000  1.000
+08GA071  26      2689   -1.4  -25.8     862  -67.9  +12.4  +14.4   0.17    no  1.000  1.000
+08GA072  26      2074   +2.8   -4.3     938  -54.8   +6.3   -0.7   0.09    no  1.000  1.000
+08GA075  26      2827  +14.8   -2.4    1269  -55.1  +19.7  +21.1   0.21    no  1.000  1.000
+08GB013  26      3447  -16.5  -28.1    1211  -64.9  -16.5  -14.4   0.47    no  1.000  1.000
+08GE003  26      3952  -31.1  -51.4     890  -77.5   +1.2   +1.2   1.00    no  1.000  1.000
+08MF068  26      1323  +42.8  +32.2     508  -61.6  -18.0  -24.4   0.39    no  1.000  1.000
+08MG013  26      1756   -5.7   -7.3     764  -56.5   +9.2  +12.9   0.18   yes  1.000  1.000
+08MG026  26      1267  +41.3  +95.4     874  -31.0  +58.6  +57.8   0.77    no  1.000  1.000
+08MH147  26      3708  -11.9   +9.5    1150  -69.0  -15.7  -18.5   0.07    no  1.000  1.000
+08GA047  27      1087  +66.4  +26.9    1123   +3.3   -2.9   -8.0   0.30    no  1.000  1.000
+08GA077  27      3527  -13.5  -25.6    1476  -58.2  +11.7  +12.0   0.74    no  1.000  1.000
+08GA079  27      3427  -10.8  -23.6    1526  -55.5  +15.5  +15.6   0.81    no  1.000  1.000
+08GF005  27      3848  -11.7   -5.6    1279  -66.8  -22.9  -22.0   0.00    no  1.000  1.000
+08GF006  27      3143   +7.0  +23.5    1213  -61.4  -34.5  -36.4   0.00    no  1.000  1.000
+08MG001  27      3119   -6.2  -21.7    1110  -64.4  -11.1  -10.2   0.36    no  1.000  1.000
 08MH006  27      2501  -23.4  -29.7    1525  -39.0   +6.9   +8.4   0.00    no  1.000  1.000
 08MH076  27      1731   -1.5  -24.1    1429  -17.4   -6.8   -6.4   0.00    no  1.000  1.000
-08MH141  27      4277  -18.0      -    1411  -67.0   -6.5   -6.5   1.00    no  1.000  1.000
+08MH141  27      4277  -17.9      -    1411  -67.0   -6.5   -6.5   1.00    no  1.000  1.000
 08MH154  27      1000  -16.7      -    1082   +8.2  -11.8   +0.0   0.00    no  1.000  1.000
-08MH155  27       896   -7.4      -     994  +11.0   -1.2  +11.6   0.00    no  1.000  1.000
+08MH155  27       896   -4.2      -     994  +11.0   -1.2  +11.6   0.00    no  1.000  1.000
 08MH166  27      3265  +14.2   +1.4    1573  -51.8  +15.5  +17.1   0.28    no  1.000  1.000
-08HA001  28      1680   +2.7   -3.8    1360  -19.0   -1.4   -3.1   0.02    no  1.000  1.000
-08HA003  28      1328  +18.5   +8.5    1242   -6.5  +17.6  +19.1   0.03    no  1.000  1.000
-08HB024  28      2280  -12.3  -21.5    1313  -42.4  -16.5  -18.9   0.01    no  1.000  1.000
-08HB025  28      1989   -8.7   -7.4    1333  -33.0  -27.3  -31.6   0.01    no  1.000  1.000
-08HB032  28       796  +30.2  +23.5     843   +5.9  +26.0  +25.6   0.92    no  1.000  1.000
-08HB074  28      2689  -19.5  -18.0    1553  -42.3  -20.2  -24.6   0.00    no  1.000  1.000
-08HB075  28      1469   -9.2  -13.1    1103  -24.9  -25.3  -31.9   0.40    no  1.000  1.000
-08HB089  28      1445   -6.1   -5.3    1182  -18.2  -23.9  -30.8   0.32    no  1.000  1.000
-08HC002  28      2955  -21.6   -1.2    1975  -33.2   +5.9   +3.5   0.00    no  1.000  1.000
-08HC006  28      3406  -42.2  -45.7    1755  -48.5  -26.8  -28.3   0.00    no  1.000  1.000
-08HD007  28      1038  +62.9  +32.3    1528  +47.3  +57.1  +48.9   0.32    no  1.000  1.000
-08HD011  28      1471  +24.5   +3.9    1382   -6.0   +3.6   +5.5   0.07    no  1.000  1.000
-08HD015  28      1635  +15.9   -5.4    1547   -5.4  +21.8  +14.5   0.03    no  1.000  1.000
-08HF004  28      1954  +76.4   +1.5    1930   -1.2   +8.3   +2.6   0.25    no  1.000  1.000
-08HF005  28      2476  +21.8   -4.3    2164  -12.6  +14.5  +16.5   0.01    no  1.000  1.000
-08HF012  28      2649  +54.5  +28.2    2290  -13.5  -24.5  -24.5   1.00    no  1.000  1.000
-08HA010  29      2622  -10.8  +14.5    1830  -30.2  -13.3  -20.0   0.05    no  1.000  1.000
-08HA069  29      4714  -36.8  -27.3    2002  -57.5  -47.7  -56.8   0.00    no  1.000  1.000
-08HA070  29      3527  -22.6   -7.0    1885  -46.6  -27.7  -25.0   0.00    no  1.000  1.000
-08HA072  29      1743  +47.9   +3.2    1655   -5.1  +42.0  +23.7   0.00    no  1.000  1.000
-08HB014  29      3839   -7.3  -16.6    2146  -44.1  -21.9  -21.9   1.00    no  1.000  1.000
-08HB048  29      2528  +14.4   +8.4    2198  -13.1  +18.7  +18.7   1.00    no  1.000  1.000
-08HB086  29      5523  -12.9  -22.0    2152  -61.0  -30.7  -27.6   0.20    no  1.000  1.000
-08HE007  29      6127   -4.6  -29.2    2750  -55.1  -42.1  -34.7   0.00    no  1.000  1.000
-08HE008  29      2994  +91.7  +47.8    2361  -21.1  +29.9  +32.5   0.33    no  1.000  1.000
-08HE009  29      6210  +14.3  -20.9    2652  -57.3  -45.2  -51.7   0.00    no  1.000  1.000
-08HE010  29      4454   +8.8   +0.7    2524  -43.3  -10.2  -10.2   1.00    no  1.000  1.000
-08HF006  29      3400  +10.7   -4.0    2242  -34.1  -41.2  -41.2   1.00    no  1.000  1.000
-08HF013  29      2530  +26.3  +33.8    2266  -10.4  -19.9  -21.0   0.44    no  1.000  1.000
+08HA001  28      1680   +2.1   -3.8    1360  -19.0   -1.4   -3.1   0.02    no  1.000  1.000
+08HA003  28      1328  +21.2   +8.5    1242   -6.5  +17.6  +19.1   0.03    no  1.000  1.000
+08HB024  28      2280  -16.6  -21.5    1313  -42.4  -16.5  -18.9   0.01    no  1.000  1.000
+08HB025  28      1989  -10.5   -7.4    1333  -33.0  -27.3  -31.6   0.01    no  1.000  1.000
+08HB032  28       796  +98.1  +23.5     843   +5.9  +26.0  +25.6   0.92    no  1.000  1.000
+08HB074  28      2689  -27.7  -18.0    1553  -42.3  -20.2  -24.6   0.00    no  1.000  1.000
+08HB075  28      1469  +10.0  -13.1    1103  -24.9  -25.3  -31.9   0.40    no  1.000  1.000
+08HB089  28      1445  +13.4   -5.3    1182  -18.2  -23.9  -30.8   0.32    no  1.000  1.000
+08HC002  28      2955  -27.2   -1.2    1975  -33.2   +5.9   +3.5   0.00    no  1.000  1.000
+08HC006  28      3406  -48.4  -45.7    1755  -48.5  -26.8  -28.3   0.00    no  1.000  1.000
+08HD007  28      1038  +66.2  +32.3    1528  +47.3  +57.1  +48.9   0.32    no  1.000  1.000
+08HD011  28      1471  +23.5   +3.9    1382   -6.0   +3.6   +5.5   0.07    no  1.000  1.000
+08HD015  28      1635  +13.1   -5.4    1547   -5.4  +21.8  +14.5   0.03    no  1.000  1.000
+08HF004  28      1954  +26.1   +1.5    1930   -1.2   +8.3   +2.6   0.25    no  1.000  1.000
+08HF005  28      2476   +0.3   -4.3    2164  -12.6  +14.5  +16.5   0.01    no  1.000  1.000
+08HF012  28      2649  +18.5  +28.2    2290  -13.5  -24.5  -24.5   1.00    no  1.000  1.000
+08HA010  29      2622  -10.7  +14.5    1830  -30.2  -13.3  -20.0   0.05    no  1.000  1.000
+08HA069  29      4714  -35.3  -27.3    2002  -57.5  -47.7  -56.8   0.00    no  1.000  1.000
+08HA070  29      3527  -20.7   -7.0    1885  -46.6  -27.7  -25.0   0.00    no  1.000  1.000
+08HA072  29      1743  +46.6   +3.2    1655   -5.1  +42.0  +23.7   0.00    no  1.000  1.000
+08HB014  29      3839   -1.5  -16.6    2146  -44.1  -21.9  -21.9   1.00    no  1.000  1.000
+08HB048  29      2528  +23.5   +8.4    2198  -13.1  +18.7  +18.7   1.00    no  1.000  1.000
+08HB086  29      5523   -9.3  -22.0    2152  -61.0  -30.7  -27.6   0.20    no  1.000  1.000
+08HE007  29      6127   -7.6  -29.2    2750  -55.1  -42.1  -34.7   0.00    no  1.000  1.000
+08HE008  29      2994  +71.5  +47.8    2361  -21.1  +29.9  +32.5   0.33    no  1.000  1.000
+08HE009  29      6210   +9.3  -20.9    2652  -57.3  -45.2  -51.7   0.00    no  1.000  1.000
+08HE010  29      4454   +6.1   +0.7    2524  -43.3  -10.2  -10.2   1.00    no  1.000  1.000
+08HF006  29      3400  +16.5   -4.0    2242  -34.1  -41.2  -41.2   1.00    no  1.000  1.000
+08HF013  29      2530  +35.2  +33.8    2266  -10.4  -19.9  -21.0   0.44    no  1.000  1.000
+
+GEOGLOWS v2 at its matched gauges (attribution and licence: section 1). ratio: the reach's drainage area over the gauge's FWA area;
+geo: error over 1981-2010; own: error over the gauge's own complete years.
+station  zone   river_id   ratio  dist m     obs  geo_mm    geo years    own
+08DC006  01    720101594   0.973     268    2574     908  -64.7    18  -64.4
+08EB004  01    720109592   1.067      34     753     640  -15.1    30  -15.1
+09AA013  02    810281512   0.910      17     505     431  -14.6    26  -17.5
+10AC002  02    820297856   0.920     125     467     358  -23.5    13  -11.9
+10AC005  02    820335495   0.911      17     662     389  -41.3    30  -41.3
+10AC006  02    820365008   0.928      69     388     312  -19.7    12  -11.6
+07EA002  03    820281854   0.915     160     687     582  -15.2    17  -10.3
+07EA004  03    820237554   1.099     451     451     530  +17.3    30  +17.3
+07EB002  03    820208001   0.906     148     612     529  -13.6    30  -13.6
+07FA005  03    820199942   0.932     751     355     423  +19.1    28  +15.7
+10AC004  03    820313943   0.959       2     347     314   -9.3    15   -6.4
+10BA001  03    820304588   0.922     110     424     400   -5.7    12   +2.2
+10BB002  03    820379847   0.908      93     410     436   +6.5    13  +13.8
+10BE004  03    820292505   0.931     494     536     530   -1.1    30   -1.1
+10BE007  03    820331446   0.960      49     437     407   -6.9    30   -6.9
+10BE008  03    820238689   0.959      85      77     184 +138.3    15 +152.0
+10BE009  03    820266923   0.955       8     175     187   +6.5    30   +6.5
+10BE010  03    820323396   0.922     141     490     478   -2.5    12   +4.1
+10BE011  03    820307251   0.952     334     297     278   -6.2    12   +7.9
+10BE012  03    820322019   0.931     125     340     324   -4.7    11  +10.4
+10CC002  04    820363752   0.910      38     197     124  -37.2    22  -28.7
+10CD001  04    820343582   0.908      94     333     320   -4.0    30   -4.0
+10CD003  04    820258902   0.995      73     139      83  -40.5    30  -40.5
+10CD004  04    820254934   0.915      10     247     167  -32.3    28  -31.4
+10CD005  04    820226703   0.950      58     238     154  -35.2    27  -34.9
+07FB005  07    820091175   0.910      47     233     370  +58.9    19  +80.1
+08EC013  08    720125466   1.096      35     230     243   +5.6    30   +5.6
+08JA016  08    720125642   1.063      21     468     376  -19.6    12  -13.1
+08JB002  08    720216879   0.966      73     145     261  +80.4    29  +79.4
+08JB003  08    720175208   1.070     150     133     205  +54.2    30  +54.2
+08JE001  08    720157314   1.078     907     285     247  -13.4    30  -13.4
+08KC001  08    720183140   1.079      26     205     102  -50.1    25  -49.9
+08KC003  08    720103728   1.098     142     224     123  -45.0    18  -48.3
+08ED001  09    720169272   0.929     477    1266     711  -43.9    29  -43.6
+08ED002  09    720173220   1.083       9    1235     723  -41.5    30  -41.5
+08EE004  09    720111664   1.087      46     561     448  -20.2    30  -20.2
+08EF005  09    720139453   1.093     130    1128     707  -37.4    30  -37.4
+08JA028  09    720171328   1.069     201     786     602  -23.4    10  -41.4
+08DB010  10    720056025   1.075      23    1428     970  -32.0    14  -28.6
+08EG012  10    720177159   1.099      56    3699    1438  -61.1    30  -61.1
+08FE003  10    720179228   1.052      86    2599    1093  -58.0    30  -58.0
+08FF001  10    720177193   1.088      48    2051    1246  -39.2    30  -39.2
+08OA002  11    720185178   1.042     278    1955     923  -52.8    29  -53.0
+08OB002  11    720127699   1.083      51    3170    1199  -62.2    26  -63.0
+08KB003  12    720189078   1.074     188    1330     632  -52.5    30  -52.5
+08KB006  12    720121614   0.974     413    1435     635  -55.8    26  -54.8
+08KA001  13    720173306   1.066      18    1059     759  -28.3    30  -28.3
+08KA004  13    720206953   1.065     155     771     633  -17.8    30  -17.8
+08KA005  13    720185210   1.056     619     884     681  -23.0    30  -23.0
+08KA007  13    720165404   1.043     526     820     649  -20.8    30  -20.8
+08KA008  13    720157468   1.069      65     922     567  -38.6    15  -43.3
+08KA009  13    720141546   1.011     836    1026     715  -30.2    30  -30.2
+08KA012  13    720159463   1.048      59     756     668  -11.6    14  -21.9
+08KA013  13    720201042   1.084       3     933     691  -25.9    13  -23.5
+08KB001  13    720216877   1.071      84     771     508  -34.1    30  -34.1
+08NC004  13    720179318   1.086      14    1522     769  -49.5    27  -49.6
+08KD006  14    720197038   1.074       4     403     335  -16.9    25  -17.5
+08KD007  14    720220847   1.058     633     606     508  -16.3    29  -15.6
+08KE009  14    720209033   1.058      79     398     352  -11.6    18   -5.7
+08KE024  14    720181280   1.063       9     663     684   +3.1    29   +4.1
+08KH001  14    720167427   1.055      51     686     537  -21.6    30  -21.6
+08KH003  14    720205116   1.055     228     904     671  -25.8    14  -22.0
+08KH006  14    720193195   1.046     163     655     497  -24.1    30  -24.1
+08KH030  14    720169391   1.072      57    1063     709  -33.3    10  -34.9
+08LA001  14    720221094   1.038      33     683     490  -28.2    30  -28.2
+08LA007  14    720185331   1.052      46    1384     726  -47.6    14  -46.5
+08LB038  14    720183350   1.061       9    1251     657  -47.5    27  -48.8
+08LB047  14    720207214   1.034      30    1061     679  -36.0    30  -36.0
+08LB064  14    720175526   1.033      68     681     515  -24.4    30  -24.4
+08LC040  14    720143863   1.087     221     226     230   +1.5    29   +1.8
+08LD001  14    720197360   0.990     142     700     550  -21.5    28  -23.8
+08LE024  14    720223154   1.003     244    1266     618  -51.2    30  -51.2
+08LE027  14    720189393   1.022      27    1429     673  -52.9    30  -52.9
+08LE031  14    720209285   1.003     116     608     508  -16.5    30  -16.5
+08LE077  14    720129909   1.017      21     413     439   +6.1    28   +6.3
+08LE108  14    720120011   1.017       2     181     377 +108.7    24  +94.3
+08LF051  14    720189487   1.010     931     436     399   -8.5    30   -8.5
+08ND019  14    720147691   1.060      43    1691     693  -59.0    25  -54.9
+08FC003  15    720175334   1.042     730     130     335 +157.9    30 +157.9
+08GD008  15    720149669   1.008       8     110     363 +229.0    28 +223.0
+08JA014  15    720127678   0.976     972     185     215  +16.1    25  +26.5
+08KE016  15    720234845   1.060       8      97     106   +8.9    29   +7.3
+08KF001  15    720207074   1.027      97      44      64  +44.6    13  +60.9
+08KG001  15    720191162   1.050     971      84     113  +35.1    30  +35.1
+08KG003  15    720183262   1.005     740      64     143 +121.7    15 +117.4
+08LA027  15    720145711   1.052      17      91     195 +113.9    12  +54.5
+08LB012  15    720157706   1.001      59      78     112  +43.3    24  +61.3
+08LB024  15    720161630   0.985       7     181     413 +127.8    28 +131.1
+08LE075  15    720151799   1.090      22     174     239  +37.9    20  +72.3
+08MA001  15    720205181   1.016      24     412     388   -6.0    30   -6.0
+08MA006  15    720149673   1.028       1     254     482  +89.4    30  +89.4
+08MB005  15    720159571   1.035     989     169     233  +38.2    30  +38.2
+08MB006  15    720189367   1.004     278     187     406 +116.8    30 +116.8
+08MB007  15    720171540   1.051       4     452     508  +12.3    30  +12.3
+08MC045  15    720109909   0.973     865      66      58  -11.7    11  -24.2
+08ME025  15    720137844   1.009      23     236     426  +80.0    28  +78.2
+08NM174  15    720143872   1.018       3     181     293  +62.1    29  +56.8
+08KH010  16    720179363   1.051       3     783     647  -17.3    30  -17.3
+08KH019  16    720159522   0.969      12     192     242  +25.9    28  +23.9
+08LA028  16    720109994   1.071      33     286     307   +7.3    11  -27.3
+08LB020  16    720153688   1.013       7     400     414   +3.4    30   +3.4
+08LB069  16    720181455   1.011      20     577     415  -28.1    30  -28.1
+08LB076  16    720175494   1.008       8     747     445  -40.4    28  -40.8
+08LF081  17    720141833   1.033     273      20     203 +921.8    18 +1122.0
+08LG056  17    720155733   1.060       8      55     155 +180.4    28 +183.9
+08NA002  18    720215188   1.007      71     492     462   -6.1    30   -6.1
+08NA006  18    720179470   1.016      60     687     486  -29.3    30  -29.3
+08NB005  18    720199290   1.013      53     537     475  -11.7    30  -11.7
+08NB012  18    720185398   1.023      10     890     541  -39.2    27  -39.5
+08NB013  18    720135787   1.036      35    1643     702  -57.3    14  -56.0
+08NB014  18    720169511   1.007     572    1340     715  -46.7    30  -46.7
+08NB015  18    720167526   1.025      33    1021     593  -41.9    15  -41.3
+08NB016  18    720135800   1.023      14     653     528  -19.2    28  -18.9
+08NB019  18    720177464   1.013      26    1126     698  -38.0    26  -39.5
+08ND018  18    720125861   1.024     453    1848     791  -57.2    18  -56.7
+08NF001  18    720177528   1.011      19     354     301  -14.8    30  -14.8
+08NF002  18    720237126   1.002      46     510     428  -16.0    14  -16.0
+08NA045  19    720179575   0.998     197     342     452  +32.2    15  +39.0
+08NF005  19    720133903   1.011      42     725     539  -25.7    18  -24.7
+08NF006  19    720179550   1.003      42     703     518  -26.3    14  -26.5
+08NG053  19    720165728   0.999     114     478     430   -9.9    15   -9.1
+08NG065  19    720183614   0.996       4     460     415   -9.7    30   -9.7
+08NK002  19    720159817   0.987      41     460     497   +8.1    30   +8.1
+08NK016  19    720185573   0.992     938     416     492  +18.2    30  +18.2
+08NK018  19    720171681   0.993      26     390     396   +1.7    30   +1.7
+08NK019  19    720175656   0.932     748     404     481  +19.1    18  +14.8
+08NK022  19    720124064   0.994      43     462     377  -18.4    30  -18.4
+08NK027  19    720191469   1.038      83     632     516  -18.3    14  -18.1
+08NG012  20    720183616   0.997      40     645     470  -27.2    14  -27.2
+08NG046  20    720157823   0.988      50     818     560  -31.5    14  -31.3
+08NG076  20    720185587   1.020      15     285     376  +32.1    30  +32.1
+08NG077  20    720171697   1.016      16    1056     601  -43.1    30  -43.1
+08NG078  20    720161837   0.950     227     221     215   -2.5    14   -0.4
+08NH120  20    720139988   0.986      11     587     330  -43.7    30  -43.7
+08NK020  20    720197491   0.965      50     497     459   -7.7    14  -13.9
+08NP003  20    720134067   0.976      18     622     447  -28.1    15  -31.1
+08NP004  20    720140021   0.966       6     628     391  -37.7    30  -37.7
+08NH005  21    720137952   1.016      23     914     735  -19.5    30  -19.5
+08NH084  21    720173739   1.031      20     664     571  -14.1    30  -14.1
+08NH130  21    720209357   1.017      31    1016     605  -40.5    30  -40.5
+08NH131  21    720161734   0.907     325    1219     621  -49.1    23  -49.0
+08NH132  21    720157796   1.036       7    1108     725  -34.6    30  -34.6
+08NJ026  21    720128065   0.987      24     806     594  -26.2    15  -34.3
+08NJ061  21    720070521   0.983      26     973     702  -27.8    23  -27.8
+08NJ160  21    720157813   0.990      17     803     667  -16.9    30  -16.9
+08ND012  22    720199270   0.986     212    1287     747  -42.0    30  -42.0
+08ND013  22    720193387   1.028      35    1432     735  -48.6    30  -48.6
+08NE001  22    720191427   1.012      43    1732     729  -57.9    15  -57.6
+08NE006  22    720159736   1.025      28    1336     630  -52.8    30  -52.8
+08NE008  22    720179532   1.017      10     858     760  -11.4    27  -12.5
+08NE039  22    720173758   0.990       3     490     540  +10.1    30  +10.1
+08NE114  22    720130088   0.979      30     885     574  -35.1    30  -35.1
+08NE117  22    720171632   1.018      48    1498     695  -53.6    15  -47.1
+08NH007  22    720179570   1.006      37    1083     714  -34.1    23  -35.1
+08NH119  22    720179539   1.016       1    1480     671  -54.7    30  -54.7
+08NJ013  22    720181646   0.989      23     863     611  -29.2    30  -29.2
+08NN023  22    720159808   1.012      16     604     481  -20.4    30  -20.4
+08NE077  23    720147866   0.902      70     602     533  -11.5    30  -11.5
+08NE110  23    720141920   0.973      13     406     556  +36.9    25  +33.9
+08NN002  23    720183676   0.980     948     464     438   -5.7    30   -5.7
+08NN015  23    720197485   0.993      19     474     432   -8.9    30   -8.9
+08NN019  23    720116159   0.973      12     304     409  +34.2    30  +34.2
+08NN022  23    720147916   0.990      43     262     338  +29.1    15  +47.4
+08NN028  23    720094359   0.986      20     186     690 +269.9    13 +158.5
+08LG016  24    720163740   0.982       0     263     255   -2.9    30   -2.9
+08LG064  24    720151817   0.979      80     166     233  +40.2    18  +72.2
+08NL036  24    720157849   0.978      85     169     533 +215.1    18 +264.4
+08NL050  24    720159829   0.984       6     186     326  +76.0    30  +76.0
+08NM134  24    720112178   0.981      10     128     327 +155.7    30 +155.7
+08NM171  24    720167781   1.005      10     239     295  +23.0    30  +23.0
+08NM173  24    720120109   0.981      31      50     324 +553.7    30 +553.7
+08FB006  25    720183325   0.995      37     330     510  +54.7    29  +55.6
+08FB007  25    720175384   1.005     192     766     576  -24.8    29  -24.5
+08GD004  25    720149740   1.019      42    1503     682  -54.6    29  -54.9
+08GD007  25    720159617   1.024      21    1007     584  -42.0    13  -41.9
+08GE002  25    720244955   1.035      48    1618     667  -58.8    28  -59.3
+08LG008  25    720201417   0.987      24     402     441   +9.7    27  +18.8
+08LG048  25    720159782   0.912       5     665     523  -21.3    30  -21.3
+08MA002  25    720199275   1.046     149     641     520  -19.0    30  -19.0
+08ME023  25    720116028   1.011      26    2724     646  -76.3    29  -76.5
+08ME027  25    720199369   1.028       8    1364     628  -54.0    15  -51.8
+08ME028  25    720123967   1.062      36    1632     567  -65.3    15  -64.7
+08MF062  25    720151877   1.034      19    1195     674  -43.6    27  -43.8
+08MF065  25    720167707   1.000      52    1571     779  -50.4    24  -52.2
+08MG005  25    720207344   1.005      32    1856     703  -62.1    29  -62.2
+08NL024  25    720169743   0.998      21     355     488  +37.6    30  +37.6
+08NL071  25    720163791   1.003       5     808     694  -14.2    30  -14.2
+08FB004  26    720175380   1.047      10    1734    1017  -41.3    26  -41.3
+08FB005  26    720169436   1.002     360    1772     943  -46.8    14  -44.8
+08FB009  26    720129760   1.028      91    2100    1297  -38.2    15  -37.2
+08GA071  26    720203401   1.000      41    2689    1039  -61.4    29  -61.7
+08GA072  26    720175632   0.995      33    2074     963  -53.6    28  -54.6
+08GA075  26    720207412   0.999       3    2827    1569  -44.5    15  -44.8
+08GB013  26    720173676   1.007      50    3447    1956  -43.3    17  -43.8
+08MF068  26    720171737   0.998     552    1323     816  -38.3    21  -41.9
+08MG013  26    720163807   0.996      25    1756     915  -47.9    29  -48.6
+08MG026  26    720153801   0.981      18    1267     955  -24.7    13  -31.8
+08MH147  26    720151876   0.998       7    3708    1781  -52.0    24  -52.8
+08MG001  27    720175709   0.982      24    3119    1791  -42.6    24  -43.4
+08MH006  27    720112224   0.958      21    2501    2502   +0.1    30   +0.1
+08MH155  27    720161845   1.079      17     896    1627  +81.7    25  +78.8
+08HA001  28    720165834   0.998      37    1680    1122  -33.2    30  -33.2
+08HA003  28    720177757   0.966      26    1328    1148  -13.5    30  -13.5
+08HB024  28    720161802   1.013      10    2280    1683  -26.2    28  -25.7
+08HB032  28    720209452   1.007       6     796     320  -59.8    22  -60.4
+08HB074  28    720130051   1.000      53    2689    1878  -30.2    28  -30.5
+08HB075  28    720141940   1.046       6    1469    1303  -11.3    25  -12.9
+08HC002  28    720161781   0.983       6    2955    1887  -36.1    25  -36.1
+08HD007  28    720155777   0.972      37    1038    1468  +41.5    30  +41.5
+08HD011  28    720161762   0.949      31    1471    1611   +9.5    30   +9.5
+08HD015  28    720175631   0.914      11    1635    1462  -10.6    28  -11.8
+08HF005  28    720187520   1.057      37    2476    1912  -22.8    20  -24.0
+08HF012  28    720120008   1.080       5    2649    1530  -42.2    12  -41.9
+08HA010  29    720149996   1.016      33    2622    1451  -44.7    24  -45.0
+08HA070  29    720112285   1.073      60    3527    2197  -37.7    12  -37.9
+08HB014  29    720140043   1.011     599    3839    1942  -49.4    30  -49.4
+08HE009  29    720094262   0.908     424    6210    2123  -65.8    12  -65.5
+
+## 11. GEOGLOWS v2: the crosswalk's drainage areas by region
+
+The reach's drainage area (DSContArea) over the gauge's FWA area, by Water Survey of Canada sub-drainage: the matched reach, or where none is
+within the rule's 10 % the candidate nearest in area. A ratio off 1 over a whole region is a difference between the two drainage maps.
+  sub  gauges  matched  median   least    most
+  07E      14        3   0.865   0.819   1.099
+  07F      14        2   0.861   0.830   0.932
+  08C      12        0   1.183   1.133   1.220
+  08D       8        2   1.149   0.973   2.430
+  08E      17        7   1.103   0.811   3.101
+  08F      12        8   1.042   0.088   1.115
+  08G      14        8   1.019   0.874   8.818
+  08H      29       16   1.013   0.853   2.524
+  08J      10        6   1.069   0.827   1.756
+  08K      28       27   1.058   0.969   1.133
+  08L      29       27   1.017   0.912   1.213
+  08M      25       21   1.013   0.958   1.636
+  08N      81       69   1.007   0.902 9608.223
+  08O       2        2   1.063   1.042   1.083
+  09A       1        1   0.910   0.910   0.910
+  10A       4        4   0.924   0.911   0.959
+  10B       9        9   0.931   0.908   0.960
+  10C       6        5   0.913   0.888   0.995
