@@ -14,8 +14,8 @@ and link on each batch's subject
 **Verified:** 2026-11-22 against 24 open issues · **Produced by:** a read of every open issue the file did
 not place (#171, #176, #177, #178, #181, #182) and its comments, and #67, open after move 4 merged · each premise
 grepped against the tree at ddfae39 (#171: `scripts/segment_daily_output.R`'s `own` still lacks `R/wet_segment_daily.R`,
-`scripts/vignette_data_lib.R` and `scripts/segment_group.R`; #177: neither segment reader returns `pick`) · soul's
-`research_check.sh` (four files flagged as grown into logs: `water_balance_method.md`, `discharge_publish.md`,
+`scripts/vignette_data_lib.R` and `scripts/segment_group.R`; #177: neither segment reader returns `pick`) · the
+research-file size and section check (four files flagged as grown into logs: `water_balance_method.md`, `discharge_publish.md`,
 `station_flow_departure.md`, `monthly_error.md`) · open issues and pull requests in knowledge, fwapg and fresh on each
 new batch's subject
 
@@ -23,15 +23,15 @@ new batch's subject
 not place (#190, #191, #192, each split from move 8 at its plan gate) and its comments, and #144's body, edited at the
 same gate to say it was split from move 8 too · each premise grepped against move 8's branch (`research/station_sources.md`,
 "Two copies that part in 2021" and "Also found"; `R/wet_station_select.R` leaves out stations with no HYDAT regulation
-record) · the tree unchanged since ddfae39 but for this file · soul's `research_check.sh` (the same four files flagged,
+record) · the tree unchanged since ddfae39 but for this file · the research-file size and section check (the same four files flagged,
 each already carried by #181, #183, #184 or #185) · open issues and pull requests across the organisation on the provincial
 portal, Hakai, station regulation and the station list (none outside this repository)
 
 **Verified:** 2026-11-25 against 25 open issues · **Produced by:** a read of every open issue the file did
 not place (#44, #178, #190, #192, #198, #199, #202) and its comments · move 7's wait read against
 `research/pcic_channel_scale.md`, whose verdict (2026-11-23) is in: the coast, Columbia and Peace build on CMIP6 routed
-through fwapg's crosswalk, the Fraser falls back to CMIP5 gridded, to be scored first, so move 7 opens · soul's
-`research_check.sh` (six files flagged; three new issues filed for the three no issue carried: #205 `pcic_hydrology.md`
+through fwapg's crosswalk, the Fraser falls back to CMIP5 gridded, to be scored first, so move 7 opens · the
+research-file size and section check (six files flagged; three new issues filed for the three no issue carried: #205 `pcic_hydrology.md`
 and #206 `fwapg_mad_method.md` by age, #207 `station_sources.md` by size) · open issues and pull requests across the
 organisation on Hakai, the Aquarius portal, the zone adjustment, non-HYDAT donors and the publish chain (none outside this
 repository)
@@ -41,7 +41,7 @@ not place (#4 and #205, left open in batch 10 when move 7 merged; #213 to #219 a
 from move 17 while the pass was open) and its comments · each premise read against the tree at faf26fd (#224:
 `R/wet_temp_daily.R` takes `avg()` twice with no order; #226: `data/checks/wb_term_diagnose_20260717.txt` names the old
 cache key; #227: `R/wet_station_list.R` documents `hydat_site` and no join) · #213 closed by its own pull request (PR
-#231) before the file was written, so the two moves that read what it built are open · soul's `research_check.sh` (five
+#231) before the file was written, so the two moves that read what it built are open · the research-file size and section check (five
 files flagged, each already carried by #181, #183, #184, #206 or #207) · open issues and pull requests across the
 organisation on water temperature, the stream network check, daily air temperature and the station registries: the
 network check on every watershed group is still open on the fwapg fork, which move 23 waits on, and cd has an open
@@ -57,7 +57,7 @@ owner, in #242) · each premise read against the tree at 1afc90d (#76: `wet_stat
 fwapg fork's tie-break in `fwa_indexpoint()` it waited on was closed on 2026-11-19; the owner deferred its one effect,
 08KD006's new snap, to the next HYDAT release's refit on 2026-10-27 (#133), so it stays a single; #247:
 `scripts/temp_fill_validate.R` and `research/station_temperature_fill.md` still state the 59.95° N edge) · the research
-check, `research_check.sh` (six files flagged: `water_balance_method.md` is #261's; `runoff_prior_art.md`, by age, gets a re-verify
+check (six files flagged: `water_balance_method.md` is #261's; `runoff_prior_art.md`, by age, gets a re-verify
 issue in batch 33; `chinook_sites.md`, `discharge_publish.md` and `station_sources.md`, by words alone, were consolidated
 between 2026-11-26 and 2026-11-28 (moves 17 and 12), and the method move 12 recorded keeps known facts over the word count; and `temperature_bayesian_alignment.md`, by
 words alone, is one row per modelling choice, held to its lines by a check script: no issue for those four) · open issues
@@ -76,7 +76,7 @@ October caches by name; #277: the live test in `tests/testthat/test-wet_station_
 of its first pull request, merged on 2026-11-28 (PR #250), and batch 30 has no branch yet; moves 28 and 32 are in
 flight, and move 20's pull request edits `R/wet_temp_fill.R`, which move 32's catchment build guards, so that build runs
 after it merges (it merged on 2026-12-04, before this pass was written, closing #222, #224, #236 and #247) · the air temperature tree is built and not uploaded (its build report cannot read its live
-manifest), which #274's edit to `R/wet_db_load.R` meets · the research check, `research_check.sh` (seven files flagged:
+manifest), which #274's edit to `R/wet_db_load.R` meets · the research check (seven files flagged:
 `water_balance_method.md`, by words alone, was consolidated by move 12 and verified 2026-12-03; `runoff_prior_art.md`, by
 age, is #265's in batch 33; `chinook_sites.md`, `discharge_publish.md`, `station_sources.md` and
 `temperature_bayesian_alignment.md`, by words alone, as the last pass found: no issue for those five; and, after move 20's merge,
@@ -224,7 +224,7 @@ repo's PR, and no other condition) when that PR merges; `/compact-prep` names th
 move whose `waits on` names a move not yet ticked. A plan that defers one of its batches sets that
 section's first line to `- [ ] Not yet in a move`: the tick leaves it open and says so, and `next`
 names it once the move is done, for the next pass to place. A `NONE` from
-`backlog_moves.sh next` that names batch sections means those batches have no move yet, and a
+the next-move check that names batch sections means those batches have no move yet, and a
 plain `NONE` is not the end either while an open issue is named nowhere here (`/compact-prep`
 counts them): run `/backlog-sweep` again, the backlog is not finished.
 
@@ -272,8 +272,8 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 38 | #295 | 45: the temperature baseline on the logger pool (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/349 | G | 36, 37, 39 | opus |
 | - [x] 39 | #296 | 41: the air tree's segment point (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/306 | Q | — | opus |
 | - [x] 40 | #299 | 46: GEOGLOWS scored at the gauges, the terra wording, the prior-art re-read: move 29's second pull request (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/356 | L | 29, 34, 36, 37, 38, 39 | opus |
-| - [ ] 41 | #307 | 47: the rest of the archived planning text (1 issue) | open | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
-| - [ ] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | open | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
+| - [x] 41 | #307 | 47: the rest of the archived planning text (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/357 | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
+| - [x] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/358 | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
 | - [ ] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the lake flag on a refused snap (7 issues) | **waiting** on PR #337 | B | 34, 37, 38, 40, 41, 42 | opus |
 | - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | **waiting** on PR #337 | G | 34, 37, 38, 40, 41, 42, 44, 46 | fable then opus |
@@ -1081,7 +1081,7 @@ discharge value is read is a dated Amendment 2.
 
 ### 47. The rest of the archived planning text
 
-- [ ] Carried by move 41, #307
+- [x] Carried by move 41, #307 (merged in https://github.com/NewGraphEnvironment/wet/pull/357)
 
 #301 is the remainder of move 36's pass, which reworded the eight archive READMEs that named an internal checker or the
 repository holding it: lines in archived planning files, mostly the working and review records of each issue, that name a
@@ -1100,7 +1100,7 @@ in scope.
 
 ### 48. The shared point said in the catchment lib, and the two trees' points compared
 
-- [ ] Carried by move 42, #308
+- [x] Carried by move 42, #308 (merged in https://github.com/NewGraphEnvironment/wet/pull/358)
 
 #302 is move 39's follow-up: once the catchment tree is uploaded, `scripts/segment_traits_lib.R` says that the air build
 reads `trait_point_pipeline`, and the two published trees' `point_x` and `point_y` are compared segment for segment
@@ -1283,7 +1283,7 @@ candidate and means something only where `accepted`; a caller outside wet reads 
 
 ### 57. The discharge file's header
 
-- [ ] Carried by move 42, #308
+- [x] Carried by move 42, #308 (merged in https://github.com/NewGraphEnvironment/wet/pull/358)
 
 #344: the `**Issues:**` list in the header of `research/discharge_publish.md` names no #274, though its "A dataset with no
 time column" paragraph (the catchment traits loaded into Postgres) cites it. The plan adds it in order, between #266 and

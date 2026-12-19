@@ -395,3 +395,56 @@ test_that("the upload guard's file list is what the build runs and reads", {
                            if ("tb_frame_read" %in% run_names) e$tb_frame_report)))
   expect_setequal(e$trait_code_files, derived)
 })
+
+test_that("the point check passes equal points and counts a moved, missing or NA point once each (#308)", {
+  e <- trait_lib()
+  stored <- data.frame(linear_feature_id = c(10, 20, 30), point_x = c(-123.1, -124.2, -125.3),
+                       point_y = c(49.1, 50.2, 54.3))
+  expect_identical(e$trait_point_tol, 1e-7)
+  ok <- e$trait_check_points(stored, stored[3:1, ])
+  expect_identical(c(ok$compared, ok$differing), c(3L, 0L))
+  expect_identical(ok$largest, 0)
+  expect_match(e$trait_check_line("midpoint", ok), "-> pass$")
+  # one point moved by about the shift the HARN grid makes (the largest on the province, 2.48e-5 degrees)
+  m <- stored
+  m$point_x[2] <- m$point_x[2] + 2.3e-5
+  r <- e$trait_check_points(stored, m)
+  expect_identical(r$differing, 1L)
+  expect_equal(r$largest, 2.3e-5, tolerance = 1e-6)
+  expect_match(e$trait_check_line("midpoint", r), "-> FAIL$")
+  # just inside the tolerance passes
+  m <- stored
+  m$point_y[1] <- m$point_y[1] + 0.5e-7
+  expect_identical(e$trait_check_points(stored, m)$differing, 0L)
+  # a sampled segment the recomputed points lack counts once, and the largest still reads
+  gone <- e$trait_check_points(stored, stored[-3, ])
+  expect_identical(c(gone$compared, gone$differing), c(3L, 1L))
+  expect_identical(gone$largest, 0)
+  # an NA recomputed coordinate counts once, the line says FAIL (it is no error), and the others still count
+  m <- stored
+  m$point_y[3] <- NA
+  na <- e$trait_check_points(stored, m)
+  expect_identical(na$differing, 1L)
+  expect_match(e$trait_check_line("midpoint", na), "-> FAIL$")
+  # a missing row and an NA row are two differences, a moved one a third
+  m <- stored[-1, ]
+  m$point_y[m$linear_feature_id == 30] <- NA
+  m$point_x[m$linear_feature_id == 20] <- m$point_x[m$linear_feature_id == 20] + 1e-5
+  expect_identical(e$trait_check_points(stored, m)$differing, 3L)
+  # nothing recomputed at all: every sampled segment differs, the largest is NA and the line still prints
+  none <- e$trait_check_points(stored, stored[0, ])
+  expect_identical(none$differing, 3L)
+  expect_true(is.na(none$largest))
+  expect_match(e$trait_check_line("midpoint", none), "largest difference - -> FAIL$")
+})
+
+test_that("the build script counts its point check through trait_check_points(), read from the code (#308)", {
+  d <- testthat::test_path("..", "..", "scripts")
+  testthat::skip_if_not(dir.exists(d), "scripts/ is not in the installed package")
+  code <- getParseData(parse(file.path(d, "segment_traits.R"), keep.source = TRUE))
+  calls <- code$text[code$token == "SYMBOL_FUNCTION_CALL"]
+  expect_true("trait_check_points" %in% calls)
+  # the old inline count, which an NA in the differences turned into NA, and its missing-row term, are gone
+  syms <- code$text[code$token == "SYMBOL"]
+  expect_false("d_pt" %in% syms)
+})
