@@ -86,3 +86,6 @@ mandate; the merge stays with me.
 - Filed move 46's umbrella as #353 and wrote it in place of the stand-in; edited #342's `Order:` line and batch 54's "Why here"
 - Tick check on a copy clean; lanes as the report named them, no `UNKNOWN`; model column read clean
 - Commits: the pass commit below
+
+## Validation, 2026-12-19
+- `/code-check branch`: 3 rounds. Round 1 found one stale copy (batch 54's section still named moves 37 and 38; fixed in ded8c3f5); rounds 2 and 3 clean, round 3 enumerating every copy of the facts the pass changed. No defect inside a fix; verdict `clean` at ded8c3f5

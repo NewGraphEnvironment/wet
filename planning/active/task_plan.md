@@ -95,14 +95,14 @@ The backlog text this pass writes is in `findings.md`, "The pass as drafted", wi
 - [x] `/backlog-sweep` step 5 (re-list against the frozen set, apply `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as facts; apply `findings.md`'s drafted diff to `planning/backlog.md`; the coverage check with `SWEEP_ISSUE=352`), then step 6 (draft the new umbrella's body and #342's edited body as `umbrella_*.md` under the git dir after the go, `UMBRELLAS=2`, and the scan)
 - [x] Step 7: file move 46's umbrella with the title and body above (changed only where the go changed them), write its number in place of `#9046` in the Moves row, the `## Order` row and batch 58's carry line (move 45's body names move 46 by its move number, so it needs none); edit #342's body; run the tick check on a copy, the lanes (fill move 46's lane from it) and the model read; no closure to comment
 - [x] Step 8 on this branch, never the default branch (open any move whose PR merged meanwhile with `prwaits`/`unwait`; commit `Backlog pass: 1 moves, 1 batches, 0 closures`)
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #352`, outside any code span
 
 ## Validation
 
-- [ ] Tests pass (none touched: the pass changes only `planning/`)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (none touched: the pass changes only `planning/`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Proved by: step 5's coverage check (every frozen issue placed, #352 exempt), step 6's scan clean, step 7's tick check on a copy (every open move ticks cleanly) and lanes (no `UNKNOWN`, no `CLASH` the report did not name), and `backlog_moves.sh next` printing the move the report ranks first.
