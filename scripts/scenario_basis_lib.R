@@ -154,6 +154,14 @@ listing_retry <- function(subid, dir, f_log, fetch, wait = Sys.sleep) {
   li
 }
 
+# The listings whose last request in the log answered 404: those an empty "[]" in the cache stands
+# for. A 404 removed and asked again with a 200 is not one, and two 404s for one outlet are one.
+last_404 <- function(log) {
+  if (is.null(log)) return(0L)                        # read_fetch_log() of a root with no log
+  q <- log[log$what == "listing", ]
+  sum(!duplicated(q$file, fromLast = TRUE) & q$code == 404)
+}
+
 # ---- rule 4: what each CMIP6 run lacks against the stored crosswalk -----------------------------
 day_pass <- function(li, gcm) {
   s <- as.Date(li$start_time)

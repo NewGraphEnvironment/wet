@@ -452,8 +452,7 @@ if (is.null(r4)) {
   rep <- c(
     rep,
     rule4_lines(r4, domains),
-    sprintf("listings answered 404 in the request log, each cached as empty: %d",
-            sum(log$what == "listing" & log$code == 404)),
+    sprintf("listings whose last logged request answered 404, each cached as empty: %d", last_404(log)),
     sprintf(paste("listings the request log holds no request for, from earlier caches: %d (the channel-scale",
                   "pilot's, some fetched before these rules were registered, or the temperature comparison's;",
                   "a listing holds no flow value)"), sum(!basename(listing_ids) %in% asked))

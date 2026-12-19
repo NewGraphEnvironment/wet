@@ -235,6 +235,16 @@ test_that("three listings in a row answered 404 stop the run and name their file
   expect_no_match(err, "/3.json.gz", fixed = TRUE)
 })
 
+test_that("last_404() counts the listings still answered 404, not the 404 requests", {
+  e <- sb_env()
+  log <- data.frame(what = c("listing", "listing", "listing", "listing", "listing", "run RUNOFF 1981"),
+                    code = c(404L, 404L, 200L, 404L, 404L, 404L),
+                    file = c("1.json.gz", "2.json.gz", "2.json.gz", "3.json.gz", "3.json.gz", "x.nc"))
+  expect_equal(e$last_404(log), 2L)                  # 1 and 3: 2 was asked again, and 3 is one listing
+  expect_equal(e$last_404(log[0, ]), 0L)
+  expect_equal(e$last_404(NULL), 0L)
+})
+
 # ---- rule 4 -------------------------------------------------------------------------------------
 # Five outlets: 1000001 (Fraser, placed), 5000001 (Columbia, placed), 8000001 (Coast, placed),
 # 9000001 (Coast, no_series) and 2000001 is Peace (200000000 and up). GCM "g" lacks a placed series at
