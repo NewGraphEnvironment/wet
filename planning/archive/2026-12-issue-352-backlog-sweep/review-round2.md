@@ -7,7 +7,7 @@
 
 ## What was checked (all held)
 
-- **Parser.** I ran soul's `backlog_moves.sh` read-only on `planning/backlog.md`:
+- **Parser.** I ran the backlog parser, `backlog_moves.sh`, read-only on `planning/backlog.md`:
   - `list` reads move 46 as `open … G 38 fable then opus`, and move 45 as waiting with `…, 44, 46`.
   - `unplaced` is empty, and `next` is `/planning-init #295`.
   - `lanes` shows no `UNKNOWN`. Move 46's only `UNORDERED` clashes are the four accepted in round 1.

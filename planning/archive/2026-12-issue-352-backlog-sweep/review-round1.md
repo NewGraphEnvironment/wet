@@ -7,7 +7,7 @@
 
 ## What was checked (all held unless listed under Findings)
 
-- **Parser.** Ran soul's `backlog_moves.sh` on `planning/backlog.md` with the read-only verbs:
+- **Parser.** Ran the backlog parser, `backlog_moves.sh`, on `planning/backlog.md` with the read-only verbs:
   - `list` reads move 46 as `open 46 #353 … G 38 fable then opus`, and move 45 as waiting with 46 in its `waits on`.
   - `unplaced` prints nothing.
   - `next` prints `/planning-init #295`.
