@@ -42,8 +42,8 @@ No plan gate in this pane: the plan was drafted by a parked-for-the-coordinator 
 ## Validation
 
 - [x] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 - [x] The comparison reads both live manifests anonymously; its report names each tree's live parts digest, equal to the one the tracked live-build line names
 - [x] The comparison fails on a planted difference (a point nudged, a segment dropped from one tree, a changed watershed group, in test frames), and the report is byte-identical on a rerun
