@@ -39,3 +39,16 @@ Outside the archive, `planning/backlog.md` and a hand-written line of `CLAUDE.md
 
 **Also to decide:** whether that rule covers internal slash commands. It says a check is never named by "the internal tool", while its steps list internal scripts, private repositories and their files.
 
+
+## Recount at 29af034f, no main movement since the park (2026-12-19)
+
+Counts only; the patterns stay outside the repo. Archive, leaving out move 36's own: internal names 169 lines in 96
+files (0 in READMEs); local paths 172 lines in 102 files (4 in READMEs). `planning/backlog.md`: 9 lines. `CLAUDE.md`
+above the synced block: 1 line. All match the plan's counts.
+
+After the pass: archive README path lines 4 to 0; archive path lines 172 to 168; archive name lines unchanged (169);
+`planning/backlog.md` 9 to 0; `CLAUDE.md` above the synced block 1 to 0. Fourteen lines changed in six files. The
+removed-span comparison (numbers and code spans of 13 hunks, removed and added spans stripped as pairs) found none
+differing, and failed on one digit and on one code span changed by hand.
+
+The `CLAUDE.md` rule for new archive READMEs gained one clause (decision 4(a)): a command name may be written.

@@ -147,7 +147,7 @@ The README, and the website copy taken from it, say in plain language what wet t
 
 **Why:** the steer at #75 (2026-10-16): plain language, discharge and temperature, not too much detail, big picture. The website copies the README.
 
-**How to apply:** when drafting README text, an opening paragraph, a figure caption or the GitHub About, cut method detail and qualifiers, and aim for the previous README's word count or less. The section order and what stays out are soul's `readme.md`.
+**How to apply:** when drafting README text, an opening paragraph, a figure caption or the GitHub About, cut method detail and qualifiers, and aim for the previous README's word count or less. The section order and what stays out are the shared README convention's.
 
 ### Place-specific work is keyed on a site table
 
@@ -167,7 +167,7 @@ An article says "chinook salmon life history timing window" at its first use in 
 
 ### An archive README names a check by what it does
 
-A README under `planning/archive/` names a check by what it does ("the research-file size and section check"), never by the internal tool or the private repository that runs it, and a shared convention by its subject ("the writing convention"), never by its file or the repository that holds it.
+A README under `planning/archive/` names a check by what it does ("the research-file size and section check"), never by the internal tool or the private repository that runs it, and a shared convention by its subject ("the writing convention"), never by its file or the repository that holds it. A command name such as `/code-check` may be written: it says what it does.
 
 **Why:** #293, 2026-12-07: this repo is public, `planning/` included; a reader cannot open an internal tool, so its name tells them nothing.
 
