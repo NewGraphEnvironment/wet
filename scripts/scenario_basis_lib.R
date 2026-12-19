@@ -239,7 +239,8 @@ rule4 <- function(xw, ids, listing_of, listing_files, pilot_raw, models, scenari
     out$bulk_bad <- list(bulk_bad)
     out
   })
-  list(runs = do.call(rbind, res), disagree = disagree, listing_md5 = listing_md5, n_s = sum(in_s))
+  list(runs = do.call(rbind, res), disagree = disagree, listing_md5 = listing_md5, n_s = sum(in_s),
+       n_none = sum(!ids %in% lst$subid))
 }
 
 # the report's lines for rule4()'s result
@@ -249,6 +250,7 @@ rule4_lines <- function(r4, domains) {
   in_order <- function(x) vapply(x, function(v) paste(v[domains], collapse = "/"), "")
   c(
     sprintf("listings: md5 of md5s %s", r4$listing_md5),
+    sprintf("outlets whose listing holds no streamflow series at all: %d", r4$n_none),
     sprintf("outlets where PNWNAmet's listing and S disagree: %d", nrow(r4$disagree)),
     if (nrow(r4$disagree)) sprintf("  %d %s %s", r4$disagree$subid, r4$disagree$domain, r4$disagree$flag_txt),
     paste("model          scenario             A     B  fails day  no series  >100  A placed  A Fraser  A Coast",

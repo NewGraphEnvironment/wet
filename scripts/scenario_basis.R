@@ -385,6 +385,8 @@ if (fetching) {
 # ---- rule 4, from the cache ----------------------------------------------------------------------
 listing_ids <- file.path(listing_dir, paste0(xw$subid, ".json.gz"))
 r4 <- if (n_listing_missing() == 0L) {
+  # rule 4 sets the listings against the pilot's bulk cache: without it, no run would be compared
+  if (!dir.exists(pilot_raw)) stop("the pilot's bulk cache is not under ", pilot_raw, call. = FALSE)
   rule4(xw, xw$subid, function(id) listing(id, listing_dir, f_log, FALSE), listing_ids, pilot_raw,
         gcms6, ssps, domains)
 }
@@ -418,8 +420,8 @@ first_fetch <- fetch_guard(log, reg$utc)   # again at the end, so a run that fet
 access_line <- paste("requests made one at a time by the shared reader's manners",
                      "(research/pcic_hydrology.md, \"Access and robots.txt\")")
 log_line <- if (is.null(log)) "requests logged: none" else {
-  sprintf("requests logged: %d, %.1f MiB, %.1f minutes (<data root>/logs/169/scenario_basis_fetch.tsv)", nrow(log),
-          sum(as.numeric(log$bytes)) / 2^20, sum(as.numeric(log$secs)) / 60)
+  sprintf("requests logged: %d, %.1f MiB (<data root>/logs/169/scenario_basis_fetch.tsv)", nrow(log),
+          sum(as.numeric(log$bytes)) / 2^20)
 }
 fmt <- function(x, d = 3) ifelse(is.na(x), "-", formatC(x, format = "f", digits = d))
 pilot_dom <- grep("^Fraser ", pilot[grep("^## Domains", pilot):length(pilot)], value = TRUE)[1]
@@ -446,7 +448,16 @@ if (is.null(r4)) {
   rep <- c(rep, sprintf("not run: %d of %d listings are not cached (<data root>/channel_scale/listing)",
                         n_listing_missing(), nrow(xw)))
 } else {
-  rep <- c(rep, rule4_lines(r4, domains))
+  asked <- log$file[log$what == "listing"]
+  rep <- c(
+    rep,
+    rule4_lines(r4, domains),
+    sprintf("listings answered 404 in the request log, each cached as empty: %d",
+            sum(log$what == "listing" & log$code == 404)),
+    sprintf(paste("listings the request log holds no request for, from earlier caches: %d (the channel-scale",
+                  "pilot's, some fetched before these rules were registered, or the temperature comparison's;",
+                  "a listing holds no flow value)"), sum(!basename(listing_ids) %in% asked))
+  )
 }
 rep <- c(rep,
   "",

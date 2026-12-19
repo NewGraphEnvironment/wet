@@ -17,8 +17,8 @@
 #     report's;
 #   - fwapg's pcic schema (crosswalk and segment weights) and watershed groups;
 #   - PCIC's gridded PNWNAmet run: one day of the cached Peace, Fraser and Columbia
-#     subsets under <data root>/pcic/ (no request: how PCIC's /data/ is read is settled when
-#     backlog move 25, which reads it, is planned, #169, #315);
+#     subsets under <data root>/pcic/ (no request; how PCIC's /data/ is read is in
+#     research/pcic_hydrology.md, "Access and robots.txt");
 #   - the channel-scale pilot's report (CMIP6 GCMs by domain) and
 #     scripts/scenario_basis.R's (rules 4 and 5);
 #   - the calibration gauges and their month-0 errors (inst/vignette-data/monthly_values.rds).

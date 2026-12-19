@@ -281,6 +281,19 @@ test_that("rule 4 reports A, B and placed A by domain and flag, and the listing 
   expect_match(r$verdict, "^lacks series the crosswalk places; listing and bulk disagree at 1 outlets$")
   expect_equal(res$n_s, 4L)
   expect_equal(nrow(res$disagree), 0L)
+  expect_equal(res$n_none, 0L)
+})
+
+test_that("rule 4 counts, and its report prints, the outlets whose listing holds no streamflow series", {
+  e <- sb_env()
+  x <- r4_case(e)
+  f <- withr::local_tempfile()
+  writeLines("x", f)
+  dom <- c("Fraser", "Coast", "Columbia", "Peace")
+  empty <- function(id) if (id %in% x$ids[c(2, 4)]) x$listing_of(x$ids[3])[0, ] else x$listing_of(id)
+  res <- e$rule4(x$xw, x$ids, empty, f, withr::local_tempdir(), "g", "historical, ssp245", dom)
+  expect_equal(res$n_none, 2L)
+  expect_in("outlets whose listing holds no streamflow series at all: 2", e$rule4_lines(res, dom))
 })
 
 test_that("rule 4's report has a row per run in each of its tables, with the counts by domain", {
