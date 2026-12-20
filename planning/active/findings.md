@@ -77,7 +77,7 @@ The script reproduced both committed reports first, statistics and verdict text.
 
 | arrangement | gauge pool | logger pool | verdicts | by the bar |
 |---|---|---|---|---|
-| on the river's own segment | no printed digit moves; largest shift 0.019 °C-days | regression +0.017 blocked, +0.018 leak-free; nearest-stations mean +0.002 leak-free; each crosses a second decimal | none changes | moved |
+| on the river's own segment | no rule statistic prints differently; largest shift 0.019 °C-days (the report's other means were not compared: round 3 found the leak-free regression's mean error printing 1.18 for 1.21) | regression +0.017 blocked, +0.018 leak-free; nearest-stations mean +0.002 leak-free; each crosses a second decimal | none changes | moved |
 | dropped (206 gauges, 869 station-years) | regression +1.86 blocked, +1.89 leak-free | regression +1.40 and +1.98; nearest-stations mean leak-free +4.89 | none changes | moved |
 
 - **The traits are the river's already.** At the river's own segment every trait differs from the frame's by under 0.01 of its standard deviation over the frame's gauges, and each gauge's own regression error moves by 0.1 to 2.5 °C-days.

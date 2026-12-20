@@ -21,6 +21,13 @@
 - Merged origin/main (v0.13.6)
 - Next: `/code-check branch`, then the archive
 
+## Review, 2026-12-20
+
+- `/code-check branch`: round 1 (2 findings), round 2 (2), round 3 (3, two of them inside earlier fixes, so the loop ends on an enumeration, not a clean round). Every finding was in prose; none in the script, its test or its report
+- The score claim ("moves by no more than 0.02 °C-days") was cut, not reworded again: only the rule's statistics were compared
+- The whole suite passed on the merged tree; `devtools::document()` changed nothing
+- Next: round 4 over every claim, the verdict (step 4b), `/planning-archive`, `/gh-pr-push`
+
 ### Resume into a fresh session
 
 ### Resume
