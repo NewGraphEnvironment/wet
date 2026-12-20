@@ -27,7 +27,7 @@
 - The score claim ("moves by no more than 0.02 °C-days") was cut, not reworded again: only the rule's statistics were compared
 - The whole suite passed on the merged tree; `devtools::document()` changed nothing
 - Round 4 walked all 37 changed sentences: one false claim, in two places. "Modelled flow" at the three segments is wrong for the default source (routed PCIC) alone; the water balance's is the river's. Corrected in #361 and #351 too
-- Next: round 5 over the corrected sentences and every copy of the flow fact, the verdict (step 4b), `/planning-archive`, `/gh-pr-push`
+- Round 5 found no defect in a committed file, and one claim each in #351's and #361's bodies, both corrected. The loop ended on the enumeration: 37 changed sentences (round 4, the two that failed walked again in round 5) and the 22 places that state flow at the three segments
 
 ### Resume into a fresh session
 

@@ -98,24 +98,24 @@ Not run: Phase 2 left the frame and Phase 3 the placement file as they were. Onl
 
 ## Phase 5: Close out
 
-- [ ] `devtools::test()` whole, from a committed tree; `lintr` compared per file against `origin/main`; `devtools::document()` changes nothing.
-- [ ] A `NEWS.md` bullet under the development heading, and `Bump: patch` in the pull request's body.
-- [ ] What the pull request ends, by branch (review, G11). #351: named as done unless Phase 2 stopped for the owner. #348: named as done when the logger is placed or left unplaced under decision 4 (a) or (b); left open under (c) with nothing settled. #353: named as done only when both members are; otherwise it stays open and the report says which member is left and why.
-- [ ] The worktree's `data/logs/353/` copied into the main checkout's `data/logs/`.
-- [ ] The archive README carries `## Measurement` and `## Evidence` (the log prefix), wrong turns kept.
+- [x] `devtools::test()` whole, from a committed tree; `lintr` compared per file against `origin/main`; `devtools::document()` changes nothing.
+- [x] A `NEWS.md` bullet under the development heading, and `Bump: patch` in the pull request's body.
+- [x] What the pull request ends, by branch (review, G11). #351: named as done unless Phase 2 stopped for the owner. #348: named as done when the logger is placed or left unplaced under decision 4 (a) or (b); left open under (c) with nothing settled. #353: named as done only when both members are; otherwise it stays open and the report says which member is left and why.
+- [x] The worktree's `data/logs/353/` copied into the main checkout's `data/logs/`.
+- [x] The archive README carries `## Measurement` and `## Evidence` (the log prefix), wrong turns kept.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Only if the frame changed: the catchment traits tree's BUILD rerun where the full province run is, with the new frame file copied there; its upload stays the owner's.
-- [ ] Only if the frame or the logger pool's report changed: #342's body and PR #337 told which frame key and logger pool report they now score on.
-- [ ] Only if the baseline's printed scores or station count moved and the temperature article's bundle could not be rebuilt in the build: that rebuild.
+- [x] (Did not arise.) Only if the frame changed: the catchment traits tree's BUILD rerun where the full province run is, with the new frame file copied there; its upload stays the owner's.
+- [x] (Did not arise.) Only if the frame or the logger pool's report changed: #342's body and PR #337 told which frame key and logger pool report they now score on.
+- [x] (Did not arise.) Only if the baseline's printed scores or station count moved and the temperature article's bundle could not be rebuilt in the build: that rebuild.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
