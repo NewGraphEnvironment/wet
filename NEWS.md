@@ -1,3 +1,7 @@
+# wet 0.13.6
+
+* No function changed. `scripts/segment_traits_lib.R` now says that the air build reads its datum step from it, so an edit there stales both published trees, and gives the province's measured shift. The catchment build's point check, `trait_check_points()`, counts a missing or NA recomputed point as a difference, where an NA used to stop the check. The two published trees' segment points are compared (`scripts/segment_point_trees.R`, `data/checks/segment_point_trees.txt`): all 4,907,441 segments are in both, and every point is equal. The catchment reader's time over HTTPS is in `research/catchment_traits_segments.md`, and the research files say both trees are published (#308, #302, #249, #344).
+
 # wet 0.13.5
 
 * No function changed. GEOGLOWS v2's flow is scored at the calibration gauges beside TerraClimate's runoff, the 1961–1990 runoff isolines, the held-out balance and routed PCIC, in the runoff products report rebuilt on the blended fit, under the amendment registered before any GEOGLOWS discharge was read (`scripts/runoff_products_compare.R`). At the 217 gauges matched to one of its reaches it runs a median 20 % below observed, high at the quarter of them with the least observed runoff and low at the quarter with the most. `research/runoff_products.md` states what terra's exact extract costs on a projected CRS as it was measured, and `research/runoff_prior_art.md` is re-read against its sources (#299, #244, #258, #265).
