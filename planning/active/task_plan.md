@@ -14,6 +14,7 @@ The owner's answers (#353's body, "### Answered at the plan gate, 2026-12-19"), 
 2. **How far counts as moved:** (a), a printed digit: a rule statistic of either pool that prints differently from its committed report (one decimal for the gauges, two for the loggers), or a verdict whose words change.
 3. **If the frame changes, before or after the catchment traits tree's rebuild:** (a), before.
 4. **The Nadina River logger:** (a), placed only if what the holder published names the reach or shows the logger against the lake and the river's mouth; a map of the whole watershed does not count. Otherwise it stays unplaced and #348 ends there.
+5. **The scores moved past that bar, by hundredths of a °C-day** (asked 2026-12-19 with the measurement, answered 2026-12-20): leave the three gauges where they are. #351 ends on the measurement, and the segment is filed against the snap (#361).
 
 Corrected at the resume: decision 1's text said the river's own segment is in the gauge's present polygon at two of the three. That is the river's nearest segment *inside that polygon*. By `own_line_pick()` as this plan defines it, the nearest is 701621626 at 08MH141 (14 m, polygon 8898955) and 707355445 at 08NM050 (19 m, polygon 10637825), so all three change polygon; both were cut from the full run with the other two.
 
@@ -29,13 +30,6 @@ Decided in this plan (mechanism, each with its reason):
 - **cd stays at 0.6.13 and gsdd at 0.3.0.9007**, the logger pool rule's pins: the build updates neither.
 - **A question to the holder is drafted in the build's report to the owner, never into the repo**, and nothing is sent.
 - **Research text pays for itself.** `research/station_temperature_fill.md` stood at 3,886 words against the 3,817 move 38 recorded as its cap: what a phase adds there it takes out of text it supersedes, and each of the eight figure literals the alignment check holds to that file still occurs once.
-
-## Open decisions
-
-5. **The scores moved past the bar, by hundredths of a °C-day: leave the three gauges where they are, or move them?** With the three on the river's own segment no verdict changes and every gauge-pool statistic prints as published (largest shift 0.019 °C-days). Three logger-pool statistics print differently in their second decimal: the regression blocked 245.87 to 245.89 and leak-free 250.44 to 250.46, the nearest-stations mean leak-free 245.02 to 245.03. Decision 2's bar is a printed digit, so decision 1 (a) stops here (`data/checks/temp_baseline_own_line.txt`).
-   - (a) Recommended: leave them, as decision 1 (a). The traits differ by under 0.01 of a standard deviation, so the catchments are right. The wrong segment under flow reads is the real defect, and it is filed against the snap.
-   - (b) move them to the river's own segment now: the frame's key changes, and the recovery, the baseline, the logger pool and the alignment check rerun; PR #337's reports go stale.
-   If not answered: Phase 2 is not built and #351 stays open.
 
 ## Phase 1: The three gauges measured (#351)
 
@@ -63,12 +57,12 @@ The branch that runs is decision 1's answer; unanswered, (a).
 
 Under (a):
 
-- [ ] If the "river's own segment" arrangement moved past decision 2's bar: write that under `## Open decisions` in the required shape, build nothing more of this phase, leave #351 open, and go on to Phase 3.
-- [ ] File the issue against the snap: a river's gauge can be snapped to a side channel or a connector in the right polygon, so reads by segment (modelled flow, the main-flow tree: 08KH006's segment is off it) get the wrong line; the three temperature gauges and the water balance's two; what Phase 1 measured. It names move 46 and is placed nowhere in `planning/backlog.md`.
-- [ ] `research/station_temperature_fill.md`, the frame's section: why the three sit where they do, that their polygons are the river's, what moving or dropping them would do, and the open issue. `research/catchment_traits_segments.md` only where a sentence about `other_line` rows at the frame's stations needs it. `CLAUDE.md`: the script and its report, one clause beside the frame script's. #351's body rewritten to say what was found, how "its own reach" was read, and what was chosen.
-- [ ] No file in a code list or in the alignment check's `scope` is in this phase's diff (`git diff --name-only origin/main...HEAD` against the four lists), so nothing reruns for the gauges.
+- [x] (It moved, by hundredths in the logger pool; asked, and the owner chose to leave them: decision 5.) If the "river's own segment" arrangement moved past decision 2's bar: write that under `## Open decisions` in the required shape, build nothing more of this phase, leave #351 open, and go on to Phase 3.
+- [x] File the issue against the snap: a river's gauge can be snapped to a side channel or a connector in the right polygon, so reads by segment (modelled flow, the main-flow tree: 08KH006's segment is off it) get the wrong line; the three temperature gauges and the water balance's two; what Phase 1 measured. It names move 46 and is placed nowhere in `planning/backlog.md`.
+- [x] `research/station_temperature_fill.md`, the frame's section: why the three sit where they do, that their polygons are the river's, what moving or dropping them would do, and the open issue. `research/catchment_traits_segments.md` only where a sentence about `other_line` rows at the frame's stations needs it. `CLAUDE.md`: the script and its report, one clause beside the frame script's. #351's body rewritten to say what was found, how "its own reach" was read, and what was chosen.
+- [x] No file in a code list or in the alignment check's `scope` is in this phase's diff (`git diff --name-only origin/main...HEAD` against the four lists), so nothing reruns for the gauges.
 
-Under (b) or (c):
+Under (b) or (c) (not run: the answer is (a)):
 
 - [ ] If a verdict of either pool changes under the chosen arrangement in Phase 1's report: write that under `## Open decisions`, change nothing in the frame, and go on to Phase 3 (review, O2: the owner chose before a number existed).
 - [ ] Tests first. (b): the frame script takes `own_line_pick()`; the test derives that the measurement script then belongs in `tbl_code_files` and `trait_code_files`, as their derivation tests demand. (c): the reason order, which means first making a function of the inline chain at `scripts/temp_baseline_traits.R:220-225`. A restored defect turns one red.
@@ -93,7 +87,7 @@ Under (b) or (c):
 
 ## Phase 4: One dated amendment to the logger pool's rule, and one rerun
 
-Only if Phase 2 changed the frame or Phase 3 changed the placement file. After both.
+Not run: Phase 2 left the frame and Phase 3 the placement file as they were. Only if Phase 2 changed the frame or Phase 3 changed the placement file. After both.
 
 - [ ] `scripts/temp_baseline_loggers_rule.R`: `---- Amendment 1, <date> (the owner's decision at move 46's plan gate, after the first scored run) ----`, appended as `scripts/station_regulation_rule.R` dates its amendments: which fixed inputs moved (`tbl_series_md5`, for the Nechako placement file's one row; `tbl_gauge_frame`, if the frame changed), why, and what had been seen (the logger pool's scores as first reported, and Phase 1's report). The new values, with the test lines that hold them (`tests/testthat/test-temp_baseline_loggers_lib.R:325-330`, and `test-temp_baseline_loggers_rule.R` if it pins either), in a commit of its own. `/code-check` that commit before the next box: a wording fix afterwards moves the commit, the script, the inputs' key and the report again (review, O4).
 - [ ] `scripts/temp_baseline_loggers.R`: `rule_commit` moves to that commit, and its header and the report's rule line say "registered at 20845f71, Amendment 1 at <sha>".

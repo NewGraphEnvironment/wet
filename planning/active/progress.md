@@ -14,6 +14,13 @@
 - Phase 3: nothing the holder published settles the logger's stream; it stays unplaced, #348's body rewritten
 - Next: decision 5, then Phase 2; Phase 4 does not run unless the frame changes
 
+## Phase 2, 2026-12-20
+
+- Decision 5 answered: the three gauges stay. Filed #361 against the snap, with a census of the water balance's stations (5 of 336 calibration and 3 of 117 test stations off their own line, `data/logs/353/own_line_balance_census.log`)
+- The rerun of the measurement is byte-identical; the whole test suite passed at cb10f894
+- Merged origin/main (v0.13.6)
+- Next: `/code-check branch`, then the archive
+
 ### Resume into a fresh session
 
 ### Resume

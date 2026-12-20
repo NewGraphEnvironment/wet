@@ -41,7 +41,7 @@ The point is the midpoint along the segment's line, at half its length in BC Alb
 | `no_value` | a trait not finite | as computed | 0 | 0 |
 | `own` | none of the above | as computed | 4,380,921 | 4,380,921 |
 
-Every segment off the main-flow tree is `no_watershed` or `other_line`. On the tree, the `no_watershed` and `other_line` counts equal the ones measured on the database before the build (2,941 and 65,634). Of the frame's 209 kept stations, 206 are `own` and 3 `other_line`.
+Every segment off the main-flow tree is `no_watershed` or `other_line`. On the tree, the `no_watershed` and `other_line` counts equal the ones measured on the database before the build (2,941 and 65,634). Of the frame's 209 kept stations, 206 are `own` and 3 `other_line`, whose traits are the river's (`station_temperature_fill.md`).
 
 ## What the checks prove, and what they do not
 
