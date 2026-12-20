@@ -75,3 +75,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Build, 2026-12-20
+
+- Resumed: main had not moved since the park (no plan file changed); #359 holds no answered subsection and the plan no open decisions.
+- Step 5's re-list: 42 open against 42 frozen, no difference; PR #337 still open, move 25 has no pull request yet.
+- The five drafted edits applied to `planning/backlog.md`; coverage (all 42 placed, #359 exempt), public scan clean, tick check clean on a copy, lanes as planned (three new CLASH 25 lines, all UNORDERED, no UNKNOWN), model check clean.
+- #241's body gained the #355 row (guarded by `updatedAt`, one added line), with a comment pointing at its decision 3; #113's body gained "Where it stands (2026-12-20)".
+- Commit `Backlog pass: 0 moves, 0 batches, 0 closures` (acbcd47d), pushed.
+- `/code-check branch`: three rounds. Round 1 found Order row 27's "why here" cell still saying "both" (reworded); round 2 found the reworded clause wider than its source (the coverage rerun reads the published parts over httpfs; the clause was cut); round 3 enumerated the 80 clauses the pass writes, 79 true and #355's check restated only in the backlog, fixed in #355's body (guarded), and noted that move 25's reword grep misses three stale lines in `research/pcic_channel_scale.md`, sent to #241 as a comment. Verdict: ended by enumeration.

@@ -69,14 +69,14 @@ public repo: the file and the umbrella bodies will be scanned before writing
 - [x] Step 7: no umbrellas to file and no closures to comment. The tick check on a copy (pass the copy's path to `tick` and a URL where the URL goes, never the tracked file), the lanes (expect the three CLASH lines above, all UNORDERED, and no `UNKNOWN`), and the model check
 - [x] Then, unless move 25's pull request has merged: #241's body, guarded: read the body and `updatedAt` together, insert the one #355 row after the `| #205 |` row in batch 27's table, check the change is one added line, re-read `updatedAt` just before `gh issue edit 241 --body-file` and stop if it moved (re-read and redo), and copy every other byte unchanged (the body holds a literal `?` and shortened decision lines: do not fix them). Then the comment on #241 above. Then #113's body: its "Where it stands (2026-12-20)" section, by the same read, edit and `updatedAt` check
 - [x] Step 8 on this branch, never the default branch: `prwaits` and `unwait` (PR #337 still open makes `unwait` print `NONE`, exit 3, which is expected; merged, it opens moves 44 and 45), commit `Backlog pass: 0 moves, 0 batches, 0 closures`, push
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying Closes #359 outside any code span (no agreed closures). No commit message or PR text of this branch puts a closing keyword before #355 or #113: #355 closes with move 25's pull request, and a closing line for it here would make move 25's member re-check read it as held by another pull request
 
 ## Validation
 
-- [ ] Tests pass (no code changes; none run beyond the sweep's own checks)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no code changes; none run beyond the sweep's own checks)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Each change is proved by: the coverage check printing every frozen issue placed (#359 exempt); the tick check ticking every open move cleanly on a copy; the lanes check printing the three CLASH lines above and no `UNKNOWN`; the public scan clean over `planning/backlog.md`.
