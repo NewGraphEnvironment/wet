@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.13.7
 
 - No function changed. The three gauges in the whole-station water
   temperature baseline whose segment is a side channel or a connector
