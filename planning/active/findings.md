@@ -82,7 +82,7 @@ The script reproduced both committed reports first, statistics and verdict text.
 - **The traits are the river's already.** At the river's own segment every trait differs from the frame's by under 0.01 of its standard deviation over the frame's gauges, and each gauge's own regression error moves by 0.1 to 2.5 °C-days.
 - **The segment is not.** Published mean annual flow at the snapped segment against the river's own, beside the gauge's 1981-2010 mean, m³/s: 08KH006 0.28, 221, 240; 08MH141 0.99, 8.9, 6.6; 08NM050 0.007, 21.0, 16.8.
 - **Why the snap chose them.** It scores candidates by upstream area alone before distance. At 08MH141 and 08NM050 the river itself is the nearest named candidate and passes the area test (ratios 1.005 and 0.998), and loses by a fraction of a per cent (0.996 and 0.999). At 08KH006 the river's nearest segment has no lookup polygon, and `fwa_indexpoint()` offers one candidate a stream, so its next segment, 62 m away, is never offered.
-- 08NM050's lake-outlet flag would turn on at the river's own segment. It enters a breakdown, never a score.
+- 08NM050's lake-outlet flag would turn on at the river's own segment. No rule statistic reads it, but the printed lake-outlet breakdown would move: leak-free regression 408 °C-days at 32 outlets to 398 at 33, and 278 to 279 elsewhere (from the stored scores and the report's 93.49; code-check round 1).
 - The planted error (1 % on elevation at 08KH006) moved that gauge's regression error 176.76 to 175.94 and the unrounded statistic in both pools; the picker's test fails 3 checks with the own-line test dropped. Logs `data/logs/353/own_line_*`.
 
 ## Errors Encountered

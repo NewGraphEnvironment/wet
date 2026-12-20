@@ -113,7 +113,7 @@ Of the days in the Mar–Nov windows, 36 % are filled, by the fill as it ships.
 
 That leaves 209 stations and 889 station-years: 136 natural, 67 regulated and 6 unflagged in HYDAT; 135 headwater and 74 nested; 32 lake outlets; 96 with a glacier upstream.
 
-**Three sit off the river's own line** (2026-12-19, #351, `data/checks/temp_baseline_own_line.txt`): 08KH006 and 08MH141 on side channels, 08NM050 on a 12 m connector. The snap matches upstream area, so their polygon and traits are the river's: at its own segment each trait differs by under 0.01 of a standard deviation, no score below moves by more than 0.02 °C-days, and no verdict changes. Modelled flow read at their segments is not the river's (#361).
+**Three sit off the river's own line** (2026-12-19, #351, `data/checks/temp_baseline_own_line.txt`): 08KH006 and 08MH141 on side channels, 08NM050 on a 12 m connector. The snap matches upstream area, so their polygon and traits are the river's: at its own segment each trait differs by under 0.01 of a standard deviation, no mean score of either pool moves by more than 0.02 °C-days, and no verdict changes. (08NM050 would join the lake outlets below, 408 °C-days at 32 becoming 398 at 33.) Modelled flow read at their segments is not the river's (#361).
 
 **What is predicted.** Not `a1`, `a2`, `a3` themselves but the equilibrium intercept `a1 / a3`, the equilibrium slope `a2 / a3` and the response rate `a3` on the logit scale, turned back before the run. Three candidates:
 - the population mean, which is what a model with no covariates gives a new site;
@@ -144,7 +144,7 @@ GSDD error is as above, in °C-days; daily RMSE is the mean over station-years, 
 
 **Beside the hidden-season score above.** On the 822 station-years both score, the station's own parameters miss GSDD by 119 °C-days when fitted to the whole record and by 130 when that season is hidden (means over station-years). So the benchmark here is in-sample by about 11 °C-days.
 
-**Recovery, run first** (`data/checks/temp_baseline_recover.txt`). On the real traits, folds and network, parameters were simulated from known trait relationships plus a part shared between flow-connected stations plus noise, 1,600 times.
+**Recovery, run first** (`data/checks/temp_baseline_recover.txt`). Parameters were simulated on the real traits, folds and network, from known trait relationships plus a network-shared part plus noise, 1,600 times.
 - The regression is unbiased and its error reaches the floor the simulation set (1.286 against 1.246 for the intercept, leak-free). In the leak-free pool the nearest-stations mean is biased by 2 to 5 % of each parameter's spread (0.5 to 4 % in blocked cross-validation), and the population mean by under 1 % in both. Each candidate's 90 % interval holds the simulated value 89.6 to 90.2 % of the time.
 - Replacing only the held-out station's network part changes no candidate's leak-free error (largest |z| 1.0, in Monte Carlo standard errors). The same test on three pools known to leak (blocked cross-validation, and pools that remove only upstream or only downstream neighbours) shows the nearest-stations mean using its neighbours (z −4.1 to −8.5), so the check can fail. It rests on that candidate: the regression shows the blocked leak only faintly.
 - End to end on five simulated sets, through the fit and the GSDD scoring, the refit returns the simulated parameters to about a tenth of their spread at the median station.
@@ -191,4 +191,4 @@ For 17 of the 28 the nearest gauge the baseline trains on is neither upstream no
 - No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges.
 - The fill's validation is at ECCC gauges only; loggers were held out of the whole-station baseline alone.
 - The interval has no parameter uncertainty.
-- At a station with no record: no network model (#223), no interval on GSDD, and on stream order 1 or 2 one gauge (08LE108) and no logger site.
+- At a station with no record: no network model (#223), no interval on GSDD, and on stream order 1 or 2 one creek gauge (08LE108) and no logger site.
