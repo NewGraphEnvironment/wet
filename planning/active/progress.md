@@ -11,7 +11,7 @@
 
 - Merged origin/main (v0.13.5); no file the plan edits in code had moved. The owner's four answers recorded, all (a)
 - Phase 1: `own_line_pick()`, its test, and the measurement; the bar is crossed by hundredths in the logger pool, so Phase 2 waits on open decision 5
-- Phase 3: nothing the holder published settles the logger's stream; it stays unplaced, #348's body rewritten
+- Phase 3: nothing in the holder's package or on its record page settles the logger's stream; it stays unplaced, #348's body rewritten
 - Next: decision 5, then Phase 2; Phase 4 does not run unless the frame changes
 
 ## Phase 2, 2026-12-20

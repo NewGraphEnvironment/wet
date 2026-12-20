@@ -62,7 +62,8 @@ The plan read "the river's own segment" at 08MH141 and 08NM050 as the one inside
 | source | what it says of NHG_01FW014 |
 |---|---|
 | site sheet (`01FW014_NadinaRiverAboveNadinaLake.pdf`) | name, 53.901, -127.1039, 934 m, deployed 2022-07-14; no reach, no photograph |
-| site table and read-me | the same name, point and elevation |
+| site table | the same name, point and elevation |
+| read-me | does not mention the site |
 | map (`NechakoMap_WTMP.png`, 1742 x 1255) | the whole Nechako watershed, about 3 pixels a km; a marker is about 5 km across |
 | record page (zenodo.org/records/15053907; robots.txt allows it; one request, `data/logs/353/holder_fetch.tsv`) | the data format and "A map of the sites is also attached"; names no site, cites no report |
 

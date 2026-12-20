@@ -1,6 +1,6 @@
 # wet (development version)
 
-* No function changed. The three gauges in the whole-station water temperature baseline whose segment is a side channel or a connector (Quesnel River near Quesnel, Coquitlam River above Coquitlam Lake, Okanagan River at Penticton) are measured on the river's own segment (`scripts/temp_baseline_own_line.R`): their catchment traits are the river's already, no mean score of either pool moves by more than 0.02 °C-days and no verdict changes, so the baseline stands. Modelled flow read at their segments is the side channel's, not the river's (#361). The Nechako logger NHG_01FW014 stays unplaced: nothing its holder has published says which stream it is in (#351, #348).
+* No function changed. The three gauges in the whole-station water temperature baseline whose segment is a side channel or a connector (Quesnel River near Quesnel, Coquitlam River above Coquitlam Lake, Okanagan River at Penticton) are measured on the river's own segment (`scripts/temp_baseline_own_line.R`): their catchment traits are the river's already, no mean score of either pool moves by more than 0.02 °C-days and no verdict changes, so the baseline stands. Modelled flow read at their segments is the side channel's, not the river's (#361). The Nechako logger NHG_01FW014 stays unplaced: neither its holder's data package nor the package's record page says which stream it is in (#351, #348).
 
 # wet 0.13.6
 
