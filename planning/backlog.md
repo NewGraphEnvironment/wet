@@ -214,6 +214,22 @@ fwapg fork has open work on side channels, asking among other things whether som
 bears on why a gauge's segment reads as off its own line and which the new move does not wait on; knowledge's age-0
 length work reads station temperatures and none of the placement; nothing open on the Nadina River's loggers · #352
 
+**Verified:** 2026-12-20 against 42 open issues · **Produced by:** a read of every open issue the file did not place
+(#355, filed on 2026-12-19 by move 40's plan) and its comments · its premise read against `origin/main` at da2d8d91
+(`scripts/pcic_coverage.R` and `data/checks/pcic_coverage_20260717.txt` still print "GEOGLOWS v2: no report scores it
+yet") and against move 25's branch, which already replaces the line in the script and plans the report's rerun, under
+the owner's answer at its plan gate (2026-12-19) that its pull request closes #355 too, so #355 joins batch 27 and the
+batch's Touches gain the files that branch edits · since the last pass's report, its own pull request (PR #354), move 38
+(PR #349), move 40 (PR #356), move 41 (PR #357) and move 42 (PR #358) merged; PR #337 (#325) is still open, so moves 44
+and 45 still wait on it; moves 25 and 46 are claimed, move 25 building on its branch and move 46 parked · the research
+check (seven files flagged, by words alone: the six an earlier pass settled, and `station_water_temperature.md`, at 3,045
+words after move 38's logger edits and re-read by move 43 on 2026-12-14, settled by the same method, so no issue;
+`runoff_prior_art.md` is no longer flagged after move 40) · open issues and pull requests across the organisation on
+GEOGLOWS and the PCIC coverage report: none outside this repository bears on #355; the fwapg fork's open question on
+routing PCIC's flow on the FWA bears on scenarios, not on the line · #113's upstream report was closed as fixed on
+2026-11-19, the fix shipping in duckdb-r 2.0.1 (released 2026-11-25), so no reply is owed; its retest and the research
+note's update remain · #359
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -256,7 +272,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31, 37, 38, 45 | fable then opus |
 | - [x] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/350 | J | 34 | opus |
-| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | open | J | 24, 34, 40 | sonnet |
+| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (3 issues) | open | J | 24, 34, 40 | sonnet |
 | - [x] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/320 | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
@@ -312,7 +328,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 24 | #238 | what we can bring, written down, and the baseline read against Bayesian practice: #217, #218 | 2 | the first file's name and wording, proposed to the owner before it is written; where the books are read from | — | one reading of the baseline's scripts and scores serves both files |
 | 25 | #239 | kriging on the stream network: #223 | 1 | where the SSN build lives; a basin with more than one outlet; the tail-down part of the simulation first | — | reuses the baseline's frame, statistic and registered rule |
 | 26 | #240 | PCIC's water temperature at the stations: #219 | 1 | the rule, registered before any number; whether the pilot's cache already holds the temperature series | — | reuses the channel-scale pilot's fetcher and the baseline's truth set |
-| 27 | #241 | the registered scenario checks, and the research file re-read: #4, #205 | 2 | a failed Fraser check returns to the owner; the scenario build is filed as its own issue | — | both read paths PCIC's robots.txt disallows, so one logged session serves both |
+| 27 | #241 | the registered scenario checks, and the research file re-read: #4, #205, #355 | 3 | a failed Fraser check returns to the owner; the scenario build is filed as its own issue | — | both read paths PCIC's robots.txt disallows, so one logged session serves both |
 | 28 | #209 | the term check under the current PCIC fetch: #226 | 1 | none beyond #226's order | — | the small-basin check the candidates are read beside cannot run until this cache is rekeyed; same machine, same fit |
 | 29 | #242 | a newer provincial pin, and Hakai's other four watersheds: #232, #233 | 2 | the snapshot date; the check that the new copy's early 2021 is the portal's | — | one registry rebuild and one regulation rerun; both split from move 17 |
 | 30 | #242 | a HYDAT gauge continued by the provincial station at its site, the live chaining test: #227, #277 | 2 | the owner's: provincial days under the HYDAT number, or a helper; a same-flow check first | — | extends the chaining rule moves 13 and 17 settle, and both edit the station-flow test file |
@@ -730,13 +746,19 @@ Fraser gauges) are run, and #205's four claims still dated September are re-read
 the plan files it as its own issue. Waits on move 24, so one session reads from PCIC at a time; how PCIC's paths are read
 is settled when the move is planned (the owner, 2026-12-14).
 
-**Touches:** `scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`, `research/pcic_scenarios.md`, `research/pcic_hydrology.md`
+**Touches:** `scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`, `research/pcic_scenarios.md`, `research/pcic_hydrology.md`, `scripts/scenario_basis_lib.R`, a new `tests/testthat/test-scenario_basis_lib.R`, `scripts/pcic_coverage.R`, `data/checks/pcic_coverage_20260717.txt`, `research/pcic_channel_scale.md`, `research/README.md`, `CLAUDE.md`, and `research/pcic_coverage.png` only if the coverage group table's md5 moves
 
 Gate: under rule 5's fail, the choice in the Fraser returns to the owner with both generations' scores. `scripts/scenario_basis.R`
 reads only the gauge table of `inst/vignette-data/monthly_values.rds` (segment, area, observed and routed flow), none of
 which batch 40's rebuild of that bundle (move 34) changes, so it does not wait on it for that; it waits on move 34 because a
 rerun there of the coverage report moves `research/pcic_scenarios.md`, which this batch edits; and on move 40 (#297, move 29's
 second pull request), which edits one line of it (the owner, 2026-12-06).
+
+The 2026-12-20 pass folds in #355: the coverage report still says no report scores GEOGLOWS v2, which move 40 made
+false. Move 25 reruns that report after rules 4 and 5 and has already replaced the line on its branch, and the owner
+decided at its plan gate (2026-12-19) that its pull request closes #355. Since the same rerun reports rules 4 and 5
+as run, more than #355's one line moves in that report: its check reads as the GEOGLOWS line written as its neighbours.
+Members add #355.
 
 ### 28. The term check under the current PCIC fetch
 
@@ -1336,7 +1358,9 @@ open; a dated amendment to the logger pool's rule moving its series md5, and its
   new snap, to the next HYDAT release's refit (2026-10-27, #133); it rides that refit, which reruns `scripts/wb_stations.R`
   on a migrated database.
 - #111: waits on fwapg's decision on the default downstream walk.
-- #113: retest the duckdb icu autoload on duckdb 2.0; an upstream reply needs the owner's approval.
+- #113: the duckdb icu autoload; the upstream report was closed as fixed on 2026-11-19, the fix shipping in duckdb-r
+  2.0.1, so no reply is owed. What is left is a retest on 2.0.1, the research note updated with it, and whether the
+  `epoch_ms()` workaround and the `LOAD icu` advice can go.
 - #118: the frame; closes with its components.
 - #124: CABIN; stands alone.
 - #137: the chinook section in the Maxan article; waits on knowledge's per-stream salmon records table. The article is unlisted on the site but linked from the comparison article.
