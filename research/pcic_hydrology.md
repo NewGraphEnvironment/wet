@@ -6,7 +6,7 @@
 
 - The data service moved from `data.pacificclimate.org` to **`services.pacificclimate.org`**. The old host answers 301 to the same path on the new one (2026-11-25, on `/robots.txt` and the catalog), so any client must follow redirects. `curl -o` without `-L` saves the redirect page: fwapg's `extras/discharge/discharge.sh` still requests the old host without `-L` (on fwapg's `main` and `newgraph`, 2026-11-25).
 - Gridded catalog: `https://services.pacificclimate.org/portal/hydro_model_out/catalog/catalog.json`, 169 datasets (13 runs × 13 variables), each an OPeNDAP URL (2026-11-25).
-- OPeNDAP: `https://services.pacificclimate.org/data/hydro_model_out/<file>.nc`, with suffixes `.das`, `.dds`, `.ascii?`, and `.nc?VAR[t0:t1][y0:y1][x0:x1]` for a NetCDF subset. `wet_pcic_url()` / `wet_pcic_fetch()` implement this. robots.txt disallows `/data/` (below); it is read by the manners under "Access and robots.txt" (`.dds`, `.ascii` and `.nc` answered on 2026-12-19).
+- OPeNDAP: `https://services.pacificclimate.org/data/hydro_model_out/<file>.nc`, with suffixes `.das`, `.dds`, `.ascii?`, and `.nc?VAR[t0:t1][y0:y1][x0:x1]` for a NetCDF subset. `wet_pcic_url()` / `wet_pcic_fetch()` implement this. robots.txt disallows `/data/` (below); the fetch run of `scripts/scenario_basis.R` reads it by the manners under "Access and robots.txt", and any other call is unpaced (`.dds`, `.ascii` and `.nc` answered on 2026-12-19).
 
 ## Gridded runs (`hydro_model_out`)
 

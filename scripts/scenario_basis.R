@@ -408,10 +408,15 @@ if (n_miss) {
     r5 <- list(r45 = score_set("rcp45"), r85chk = chk$table, r85_files = chk$files, r85_scored = scored_85)
     if (scored_85) r5$r85 <- score_set("rcp85")
     r5$pass <- r5$r45$pass && (!scored_85 || r5$r85$pass)
-    keep <- fr$glacier <= glacier_cut
-    r5$no_glacier <- c(stat_ann = stats::median(r5$r45$s$stat_ann[keep]), d_nse = stats::median(r5$r45$s$d_nse[keep]),
-                       n = sum(keep))
   }
+}
+
+# the two figures the rules report beside each scored set, deciding nothing; `s` is in `fr`'s order
+beside_lines <- function(s, rcp) {
+  keep <- fr$glacier <= glacier_cut
+  c(sprintf("median signed annual difference, %s (deciding nothing): %s", rcp, fmt(stats::median(s$s$signed))),
+    sprintf("without the %d gauges more than 5 %% glacier, %s (deciding nothing): |dQ|/Qobs %s, dNSE %s",
+            sum(!keep), rcp, fmt(stats::median(s$s$stat_ann[keep])), fmt(stats::median(s$s$d_nse[keep]))))
 }
 
 # ---- report ---------------------------------------------------------------------------------------
@@ -492,9 +497,7 @@ if (is.null(r5)) {
     "each GCM alone (deciding nothing): |dQ|/Qobs, dNSE",
     sprintf("  %-12s %s %s", rownames(r5$r45$per_gcm), fmt(r5$r45$per_gcm[, "stat_ann"]),
             fmt(r5$r45$per_gcm[, "d_nse"])),
-    sprintf("median signed annual difference (deciding nothing): %s", fmt(stats::median(r5$r45$s$signed))),
-    sprintf("without the %d gauges more than 5 %% glacier (deciding nothing): |dQ|/Qobs %s, dNSE %s",
-            nrow(fr) - r5$no_glacier[["n"]], fmt(r5$no_glacier[["stat_ann"]]), fmt(r5$no_glacier[["d_nse"]])),
+    beside_lines(r5$r45, "RCP 4.5"),
     "RCP 8.5 against RCP 4.5, largest daily cell difference (mm) and the larger scale_factor:",
     sprintf("  %-12s %d %-8s %10s %10s%s", r5$r85chk$gcm, r5$r85chk$year, r5$r85chk$variable, fmt(r5$r85chk$max_diff, 6),
             fmt(r5$r85chk$step, 6), ifelse(r5$r85chk$year == r85_report_only, "  (reported only)", "")),
@@ -505,7 +508,8 @@ if (is.null(r5)) {
               r5$r85$n_files, r5$r85$md5),
       "each GCM alone under RCP 8.5 (deciding nothing): |dQ|/Qobs, dNSE",
       sprintf("  %-12s %s %s", rownames(r5$r85$per_gcm), fmt(r5$r85$per_gcm[, "stat_ann"]),
-              fmt(r5$r85$per_gcm[, "d_nse"])))
+              fmt(r5$r85$per_gcm[, "d_nse"])),
+      beside_lines(r5$r85, "RCP 8.5"))
     else "RCP 8.5 not scored: its 1981, 1993 and 2005 equal RCP 4.5's within the packing step",
     sprintf("verdict: %s", if (r5$pass) "the Fraser builds on CMIP5 gridded"
             else "DECISION TO USER: neither generation meets rule 2 in the Fraser"))
