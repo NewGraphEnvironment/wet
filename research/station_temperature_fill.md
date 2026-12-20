@@ -102,7 +102,7 @@ Of the days in the Mar–Nov windows, 36 % are filled, by the fill as it ships.
 
 **Verified:** 2026-12-15 · **Issues:** #213, #276 (rerun on the 2026-12-03 read: its rule's statistics and verdict unchanged) · HYDAT 2026-07-17, province run `768876badf`, frame `df0de9be8a`
 
-**The answer.** Hide a station's whole record, predict its three air2stream parameters from its catchment, and run the model on its own air temperature. The best of three predictions misses a growing season's degree days by about 295 °C-days; the station's own parameters miss by 97, and the population's mean parameters by 413. Each figure is the mean, over 209 held-out stations, of the station's mean absolute GSDD error over its complete seasons. Catchment traits recover about a third of what a record gives, and the gap that is left, about 200 °C-days, is twice the width of the band the cutthroat thresholds turn on (800 to 900 degree days). Traits alone cannot place a reach on one side of that band.
+**The answer.** Hide a station's whole record, predict its three air2stream parameters from its catchment, and run the model on its own air temperature. The best of three predictions misses a growing season's degree days by about 295 °C-days; the station's own parameters miss by 97, and the population's mean parameters by 413. Each is the mean, over 209 held-out stations, of the station's mean absolute GSDD error over its complete seasons. Catchment traits recover about a third of what a record gives, and the gap that is left, about 200 °C-days, is twice the width of the band the cutthroat thresholds turn on (800 to 900 degree days). Traits alone cannot place a reach on one side of that band.
 
 **What was held out.** The 258 stations and 1,005 station-years of the fill's validation, less 49 stations:
 - 18 with fewer than 365 observed days, which `wet_temp_fill()` does not fit;
@@ -113,7 +113,7 @@ Of the days in the Mar–Nov windows, 36 % are filled, by the fill as it ships.
 
 That leaves 209 stations and 889 station-years: 136 natural, 67 regulated and 6 unflagged in HYDAT; 135 headwater and 74 nested; 32 lake outlets; 96 with a glacier upstream.
 
-**Three of the 209 sit off the river's own line** (2026-12-19, #351, `data/checks/temp_baseline_own_line.txt`): 08KH006 and 08MH141 on side channels, 08NM050 on a 12 m connector. The snap matches upstream area, so their polygon, and their traits, are the river's: at the river's own segment each trait differs by under 0.01 of a standard deviation, no score below moves by more than 0.02 °C-days, and no verdict changes. So they stay. Modelled flow read at their segments is not the river's (#361).
+**Three sit off the river's own line** (2026-12-19, #351, `data/checks/temp_baseline_own_line.txt`): 08KH006 and 08MH141 on side channels, 08NM050 on a 12 m connector. The snap matches upstream area, so their polygon and traits are the river's: at its own segment each trait differs by under 0.01 of a standard deviation, no score below moves by more than 0.02 °C-days, and no verdict changes. Modelled flow read at their segments is not the river's (#361).
 
 **What is predicted.** Not `a1`, `a2`, `a3` themselves but the equilibrium intercept `a1 / a3`, the equilibrium slope `a2 / a3` and the response rate `a3` on the logit scale, turned back before the run. Three candidates:
 - the population mean, which is what a model with no covariates gives a new site;
