@@ -26,7 +26,8 @@
 - `/code-check branch`: round 1 (2 findings), round 2 (2), round 3 (3, two of them inside earlier fixes, so the loop ends on an enumeration, not a clean round). Every finding was in prose; none in the script, its test or its report
 - The score claim ("moves by no more than 0.02 °C-days") was cut, not reworded again: only the rule's statistics were compared
 - The whole suite passed on the merged tree; `devtools::document()` changed nothing
-- Next: round 4 over every claim, the verdict (step 4b), `/planning-archive`, `/gh-pr-push`
+- Round 4 walked all 37 changed sentences: one false claim, in two places. "Modelled flow" at the three segments is wrong for the default source (routed PCIC) alone; the water balance's is the river's. Corrected in #361 and #351 too
+- Next: round 5 over the corrected sentences and every copy of the flow fact, the verdict (step 4b), `/planning-archive`, `/gh-pr-push`
 
 ### Resume into a fresh session
 

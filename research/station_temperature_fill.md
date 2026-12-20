@@ -113,7 +113,7 @@ Of the days in the Mar–Nov windows, 36 % are filled, by the fill as it ships.
 
 That leaves 209 stations and 889 station-years: 136 natural, 67 regulated and 6 unflagged in HYDAT; 135 headwater and 74 nested; 32 lake outlets; 96 with a glacier upstream.
 
-**Three sit off the river's own line** (2026-12-19, #351, `data/checks/temp_baseline_own_line.txt`): 08KH006 and 08MH141 on side channels, 08NM050 on a 12 m connector. The snap matches upstream area, so their polygon and traits are the river's: at its own segment each trait differs by under 0.01 of a standard deviation, and no verdict changes. (08NM050 would join the lake outlets below, 408 °C-days at 32 becoming 398 at 33.) Modelled flow read at their segments is not the river's (#361).
+**Three sit off the river's own line** (2026-12-19, #351, `data/checks/temp_baseline_own_line.txt`): 08KH006 and 08MH141 on side channels, 08NM050 on a 12 m connector. The snap matches upstream area, so their polygon and traits are the river's: at its own segment each trait differs by under 0.01 of a standard deviation, and no verdict changes. (08NM050 would join the lake outlets below, 408 °C-days at 32 becoming 398 at 33.) The flow published by default there (`pick`, routed PCIC) is not the river's; the water balance's is, within 1 % (#361).
 
 **What is predicted.** Not `a1`, `a2`, `a3` themselves but the equilibrium intercept `a1 / a3`, the equilibrium slope `a2 / a3` and the response rate `a3` on the logit scale, turned back before the run. Three candidates:
 - the population mean, which is what a model with no covariates gives a new site;
