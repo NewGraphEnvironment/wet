@@ -1,5 +1,19 @@
 # Changelog
 
+## wet (development version)
+
+- No function changed. The three gauges in the whole-station water
+  temperature baseline whose segment is a side channel or a connector
+  (Quesnel River near Quesnel, Coquitlam River above Coquitlam Lake,
+  Okanagan River at Penticton) are measured on the river’s own segment
+  (`scripts/temp_baseline_own_line.R`): their catchment traits are the
+  river’s already and no verdict changes, so the baseline stands
+  ([\#351](https://github.com/NewGraphEnvironment/wet/issues/351)). The
+  segments are filed against the station snap
+  ([\#361](https://github.com/NewGraphEnvironment/wet/issues/361)). The
+  Nechako logger NHG_01FW014 stays unplaced
+  ([\#348](https://github.com/NewGraphEnvironment/wet/issues/348)).
+
 ## wet 0.13.6
 
 - No function changed. `scripts/segment_traits_lib.R` now says that the
