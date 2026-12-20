@@ -168,3 +168,23 @@ mandate; the merge stays with me.
   The real run reads 48,716 distinct files, so it may be somewhat slower.
 - Fixed the coverage report's GEOGLOWS line (#355) in `scripts/pcic_coverage.R`; the report is
   rerun after rules 4 and 5, which it reads.
+
+## Phase 4 as far as it goes before the listings, 2026-12-19
+
+- Merged origin/main. Full suite at 658fbdda: 5,717 passed, 0 failed, 0 errors, 5 skipped (the
+  live snap tests, on a database behind fwapg#41). lintr: what is left on added lines is
+  `object_usage` in sourced scripts and one indentation quirk on a long `c(...)`.
+- `/code-check branch`, three rounds (`review-round1..3.md`), ended by enumeration of 75 report
+  lines and sentences. Round 1: the report's minutes total, unshown 404s, a silent skip without
+  the pilot's cache, unsaid seeded listings. Round 2: the 404 line counted requests (inside a
+  round 1 fix). Round 3: two side figures on RCP 4.5 alone, two over-wide sentences. All fixed.
+  Round 1's note on wording in planning files is not acted on: the owner's answer on #307
+  keeps working records as they are.
+- Rehearsed both reports end to end in a throwaway worktree at 658fbdda, over a scratch data
+  root with 48,716 listings recycled from the cached ones (rule 4's numbers there mean
+  nothing). Both ran. `scenario_basis.R` takes about 30 minutes, `pcic_coverage.R` about 1,
+  and the second needs the first's report committed. Rule 5's section was identical in two
+  runs. With rule 5 passing, the coverage group table's md5 did not move, so the map needs no
+  redraw if the real verdicts agree.
+- The write-ups after the listings (research, CLAUDE.md, NEWS) will leave the review verdict
+  stale: they need a further round and a new verdict.

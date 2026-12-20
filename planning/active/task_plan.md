@@ -79,8 +79,8 @@ The owner's answers are recorded under "Decisions" below. The Plan review has ru
 
 ## Phase 4: score, report and write up
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 241 241-backlog-move-25-the-registered-scenario --batch 27` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
-- [ ] `devtools::test()`, `lintr` on the changed files and `/code-check branch` **before** the final reports, so a fix does not leave their `script commit:` stale.
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 241 241-backlog-move-25-the-registered-scenario --batch 27` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] `devtools::test()`, `lintr` on the changed files and `/code-check branch` **before** the final reports, so a fix does not leave their `script commit:` stale.
 - [ ] From a clean tree, run the report twice from the cache: no new log row, and the two reports equal (`cmp`). Commit `data/checks/scenario_basis_20260717.txt`.
 - [ ] Rule 5 fail: the report says `DECISION TO USER`; both generations' scores go in the research file, the PR body and the build issue, and the choice is the owner's at the build's gate. Nothing is built.
 - [ ] Rerun `scripts/pcic_coverage.R` (and `pcic_coverage_map.R` if the group table's md5 moves), per open decision 3. Look at the map if it changed.
