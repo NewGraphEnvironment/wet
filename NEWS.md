@@ -1,3 +1,7 @@
+# wet (development version)
+
+* No function changed. The three gauges in the whole-station water temperature baseline whose segment is a side channel or a connector (Quesnel River near Quesnel, Coquitlam River above Coquitlam Lake, Okanagan River at Penticton) are measured on the river's own segment (`scripts/temp_baseline_own_line.R`): their catchment traits are the river's already and no verdict changes, so the baseline stands (#351). The segments are filed against the station snap (#361). The Nechako logger NHG_01FW014 stays unplaced (#348).
+
 # wet 0.13.6
 
 * No function changed. `scripts/segment_traits_lib.R` now says that the air build reads its datum step from it, so an edit there stales both published trees, and gives the province's measured shift. The catchment build's point check, `trait_check_points()`, counts a missing or NA recomputed point as a difference, where an NA used to stop the check. The two published trees' segment points are compared (`scripts/segment_point_trees.R`, `data/checks/segment_point_trees.txt`): all 4,907,441 segments are in both, and every point is equal. The catchment reader's time over HTTPS is in `research/catchment_traits_segments.md`, and the research files say both trees are published (#308, #302, #249, #344).

@@ -102,7 +102,7 @@ Of the days in the Mar–Nov windows, 36 % are filled, by the fill as it ships.
 
 **Verified:** 2026-12-15 · **Issues:** #213, #276 (rerun on the 2026-12-03 read: its rule's statistics and verdict unchanged) · HYDAT 2026-07-17, province run `768876badf`, frame `df0de9be8a`
 
-**The answer.** Hide a station's whole record, predict its three air2stream parameters from its catchment, and run the model on its own air temperature. The best of three predictions misses a growing season's degree days by about 295 °C-days. With the station's own parameters the miss is 97, and with every station given the population's mean parameters it is 413. Each figure is the mean, over 209 held-out stations, of the station's mean absolute GSDD error over its complete seasons. Catchment traits recover about a third of what a record gives, and the gap that is left, about 200 °C-days, is twice the width of the band the cutthroat thresholds turn on (800 to 900 degree days). A per-reach estimate from traits alone cannot place a reach on one side of that band.
+**The answer.** Hide a station's whole record, predict its three air2stream parameters from its catchment, and run the model on its own air temperature. The best of three predictions misses a growing season's degree days by about 295 °C-days; the station's own parameters miss by 97, and the population's mean parameters by 413. Each is the mean, over 209 held-out stations, of the station's mean absolute GSDD error over its complete seasons. Catchment traits recover about a third of what a record gives, and the gap that is left, about 200 °C-days, is twice the width of the band the cutthroat thresholds turn on (800 to 900 degree days). Traits alone cannot place a reach on one side of that band.
 
 **What was held out.** The 258 stations and 1,005 station-years of the fill's validation, less 49 stations:
 - 18 with fewer than 365 observed days, which `wet_temp_fill()` does not fit;
@@ -112,6 +112,8 @@ Of the days in the Mar–Nov windows, 36 % are filled, by the fill as it ships.
 - 07FA008, a 2024 station not in the pinned HYDAT release.
 
 That leaves 209 stations and 889 station-years: 136 natural, 67 regulated and 6 unflagged in HYDAT; 135 headwater and 74 nested; 32 lake outlets; 96 with a glacier upstream.
+
+**Three sit off the river's own line** (2026-12-19, #351, `data/checks/temp_baseline_own_line.txt`): 08KH006 and 08MH141 on side channels, 08NM050 on a 12 m connector. The snap matches upstream area, so their polygon and traits are the river's: at its own segment each trait differs by under 0.01 of a standard deviation, and no verdict changes. (08NM050 would join the lake outlets below, 408 °C-days at 32 becoming 398 at 33.) The flow published by default there (`pick`, routed PCIC) is not the river's; the water balance's is, within 1 % (#361).
 
 **What is predicted.** Not `a1`, `a2`, `a3` themselves but the equilibrium intercept `a1 / a3`, the equilibrium slope `a2 / a3` and the response rate `a3` on the logit scale, turned back before the run. Three candidates:
 - the population mean, which is what a model with no covariates gives a new site;
@@ -129,22 +131,22 @@ That leaves 209 stations and 889 station-years: 136 natural, 67 regulated and 6 
 | regression on traits | **293.9** | **298.0** | 1.94 | 1.96 |
 | nearest-stations mean | 308.2 | 319.7 | 1.94 | 2.07 |
 
-GSDD error is the mean over stations of each station's mean absolute error, in °C-days; daily RMSE is the mean over station-years, in °C, on the observed days of 1 March to 30 November.
+GSDD error is as above, in °C-days; daily RMSE is the mean over station-years, in °C, on the observed days of 1 March to 30 November.
 
-**The rule's outcome, as it wrote it.** Baseline: regression. It beats the population mean by 118.9 °C-days in blocked cross-validation and 116.2 leak-free, and the nearest-stations mean beats it by 104.6 and 94.4, so both displace it; the regression has the lower leak-free score. The gap from the regression to the benchmark is 196.4 °C-days blocked and 200.5 leak-free, about twice the benchmark's own error: **not close**.
+**The rule's outcome.** Baseline: regression. It and the nearest-stations mean both beat the population mean by more than 10 °C-days in both pools, and the regression has the lower leak-free score. Its gap to the benchmark is 196.4 °C-days blocked and 200.5 leak-free, about twice the benchmark's own error: **not close**.
 
 **What the scores show.**
 - **The traits carry about a third of the signal.** Held out, the regression explains 30 % of the variance in the equilibrium intercept, 33 % in the slope and 19 % in the response rate (leak-free). The population mean also runs cold, by 118 to 122 °C-days on average; the regression's mean error is within 8.
-- **Neighbours on the same stream help the nearest-stations mean more than the regression.** Removing them costs the nearest-stations mean 11.5 °C-days and the regression 4.1. What a model built to use the network adds is #223's question.
+- **Neighbours on the same stream help the nearest-stations mean more than the regression.** Removing them costs the nearest-stations mean 11.5 °C-days and the regression 4.1.
 - **Lake outlets are where traits fail.** At the 32 lake outlets the regression misses by 408 °C-days leak-free, against 278 elsewhere; the benchmark is the same at both (102 and 97). Lake cover as a share of the basin does not capture a lake at the gauge.
 - **Regulated stations are worse** (376 against 260 at natural ones, benchmarks alike); **glacier-fed stations are not** (267 against 324 without a glacier, though their benchmark is worse, 111 against 86).
 - **By sub-drainage** the regression's leak-free error runs from 159 (08O, 3 stations) to 398 (08J, 9). In 07F (7 stations) and 08G (16) it loses to the population mean: 344 against 145, and 326 against 291.
 
 **Beside the hidden-season score above.** On the 822 station-years both score, the station's own parameters miss GSDD by 119 °C-days when fitted to the whole record and by 130 when that season is hidden (means over station-years). So the benchmark here is in-sample by about 11 °C-days.
 
-**Recovery, run first** (`data/checks/temp_baseline_recover.txt`). On the real traits, folds and network, parameters were simulated from known trait relationships plus a part shared between flow-connected stations plus noise, 1,600 times.
+**Recovery, run first** (`data/checks/temp_baseline_recover.txt`). Parameters were simulated on the real traits, folds and network, from known trait relationships plus a network-shared part plus noise, 1,600 times.
 - The regression is unbiased and its error reaches the floor the simulation set (1.286 against 1.246 for the intercept, leak-free). In the leak-free pool the nearest-stations mean is biased by 2 to 5 % of each parameter's spread (0.5 to 4 % in blocked cross-validation), and the population mean by under 1 % in both. Each candidate's 90 % interval holds the simulated value 89.6 to 90.2 % of the time.
-- Replacing only the held-out station's network part changes no candidate's leak-free error (largest |z| 1.0, in Monte Carlo standard errors). The same test on three pools known to leak (blocked cross-validation, and pools that remove only upstream or only downstream neighbours) shows the nearest-stations mean using its neighbours (z −4.1 to −8.5), so the check can fail, on a half-broken pool too. It rests on that candidate: the regression shows the blocked leak only faintly.
+- Replacing only the held-out station's network part changes no candidate's leak-free error (largest |z| 1.0, in Monte Carlo standard errors). The same test on three pools known to leak (blocked cross-validation, and pools that remove only upstream or only downstream neighbours) shows the nearest-stations mean using its neighbours (z −4.1 to −8.5), so the check can fail. It rests on that candidate: the regression shows the blocked leak only faintly.
 - End to end on five simulated sets, through the fit and the GSDD scoring, the refit returns the simulated parameters to about a tenth of their spread at the median station.
 - The simulation gives each departure its observed spread: drawn from a fitted `rho` at or above 0.99 (19 stations) it runs to 17.8 °C where the observed one is at most 3.1, the refit sends `a3` toward 0, and one such station ruins a mean or a regression. The real fits hold no such station, but `a1 / a3` is fragile wherever `a3` is poorly identified.
 
@@ -153,7 +155,7 @@ GSDD error is the mean over stations of each station's mean absolute error, in �
 **Limits.**
 - The stations are gauges, mostly rivers (the logger sites are below), and the 49 dropped are not a random draw: lake-level gauges, small creeks and transboundary rivers are under-represented.
 - The simulation tests the path, not the size: it draws the three parameters independently, though at the real fits the intercept and slope offset each other (correlation −0.49).
-- Kriging on the stream network, the candidate that would use neighbours on purpose, is scored on this frame under this rule in #223. The scores it is set beside are in `data/temp_baseline/scores_df0de9be8a.rds`.
+- Kriging on the stream network is scored on this frame under this rule in #223. The scores it is set beside are in `data/temp_baseline/scores_df0de9be8a.rds`.
 
 ### The logger sites: places outside the gauge network
 
@@ -189,4 +191,4 @@ For 17 of the 28 the nearest gauge the baseline trains on is neither upstream no
 - No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges.
 - The fill's validation is at ECCC gauges only; loggers were held out of the whole-station baseline alone.
 - The interval has no parameter uncertainty.
-- At a station with no record: no network model (#223), no interval on GSDD, and almost nothing on small streams: no logger site is on stream order 1 or 2, and of the gauges one creek (08LE108, order 2).
+- At a station with no record: no network model (#223), no interval on GSDD, and on stream order 1 or 2 one creek gauge (08LE108) and no logger site.
