@@ -1,0 +1,167 @@
+The baseline frame's gauges off their watershed's own line (#351): what they sit on, and how far the scores move
+frame: df0de9be8a; gauge code: a67cac2568a0f63d91abde5ea38ae929; logger code: 13694155d29e5f9e776c1e3035685cc2
+logger rule as of 20845f71 (md5 f0baad0267dd16cbd00060bf206108fa); logger inputs: inputs_f2191e5704.rds md5 c9d8700834e2c91276bdc74ce24d4418
+HYDAT 20260717; province run 768876badf; published discharge parts md5 7282f2f303c3cdaa9e08cb494e5a7bd1
+
+gauges 209; on their watershed's own line 206; off it 3: 08KH006, 08MH141, 08NM050
+gauges whose segment the main-flow tree does not hold: 08KH006
+
+## Where they sit (main_line and same_code are the two halves of the own-line test)
+ station                                 name   segment edge order metres main_line same_code on_tree polygon distance_m years
+ 08KH006           QUESNEL RIVER NEAR QUESNEL 702643498 1100     1    317     FALSE      TRUE   FALSE 9040036      117.3    12
+ 08MH141 COQUITLAM RIVER ABOVE COQUITLAM LAKE 701621540 1100     1    209     FALSE      TRUE    TRUE 7814152       60.6     1
+ 08NM050          OKANAGAN RIVER AT PENTICTON 707355669 1450     2     12      TRUE     FALSE    TRUE 7670600      570.8     7
+
+## The snapped segment's own stream
+  08KH006  the river's code: no polygon of its own
+  08MH141  the river's code: no polygon of its own
+  08NM050  300.432687.631186: 4 polygons, 1.28 km2
+
+## The snap's candidates (one a stream, within 1000 m, 5 at most; it takes the area nearest the gauge's)
+ station_number linear_feature_id       gnis_name distance_m watershed_feature_id upstream_area_km2 area_ratio picked
+        08KH006         702643420   Quesnel River      23.13                   NA                NA         NA  FALSE
+        08KH006         702643456            <NA>      61.47              9875247         1.105e+01  9.560e-04  FALSE
+        08KH006         702643291            <NA>      70.99             10630590         6.413e-03  5.547e-07  FALSE
+        08KH006         702643498            <NA>     117.28              9040036         1.157e+04  1.001e+00   TRUE
+        08KH006         702643240            <NA>     127.66             10105855         1.110e+01  9.599e-04  FALSE
+        08MH141         701621626 Coquitlam River      13.59              8898955         4.931e+01  1.005e+00  FALSE
+        08MH141         701621670            <NA>      34.37              9670420         8.308e-01  1.692e-02  FALSE
+        08MH141         701621540            <NA>      60.61              7814152         4.890e+01  9.961e-01   TRUE
+        08MH141         701621761            <NA>     150.78              8900615         2.577e-01  5.250e-03  FALSE
+        08MH141         701621758            <NA>     228.13              8731542         5.241e-01  1.068e-02  FALSE
+        08NM050         707355445  Okanagan River      18.77             10637825         5.945e+03  9.982e-01  FALSE
+        08NM050         707355446            <NA>     179.29             10039292         2.302e-01  3.865e-05  FALSE
+        08NM050         707355346            <NA>     271.64             10037846         1.280e+00  2.149e-04  FALSE
+        08NM050         707355348            <NA>     309.15             10043766         3.415e-01  5.733e-05  FALSE
+        08NM050         707355669            <NA>     570.76              7670600         5.950e+03  9.989e-01   TRUE
+
+## The river's own segment (in_frame_polygon: the river's nearest own segment in the polygon the frame uses)
+ station   segment edge order on_tree  polygon distance_m      km2 gauge_km2  ratio  lake   in_frame_polygon
+ 08KH006 702643531 1250     8    TRUE  7712431       61.5 11620.87  11560.00 1.0053 FALSE               none
+ 08MH141 701621626 1050     5    TRUE  8898955       13.6    49.31     49.09 1.0045 FALSE  701621541, 60.6 m
+ 08NM050 707355445 1250     7    TRUE 10637825       18.8  5945.44   5956.00 0.9982  TRUE 707355666, 179.3 m
+
+## Traits there beside the frame's (sd_of_frame: the difference in standard deviations over the frame's gauges)
+ station           trait       frame       river         diff sd_of_frame
+ 08KH006            elev 1.27142e+03 1.26988e+03 -1.53957e+00     -0.0042
+ 08KH006            e_km 1.32794e+03 1.32764e+03 -2.99618e-01     -0.0012
+ 08KH006            n_km 8.57619e+02 8.57721e+02  1.01550e-01      0.0004
+ 08KH006 snowmelt_doy_50 1.31400e+02 1.31253e+02 -1.47092e-01     -0.0067
+ 08KH006         swe_max 4.21105e+02 4.20001e+02 -1.10436e+00     -0.0027
+ 08KH006        log_area 4.06336e+00 4.06524e+00  1.87856e-03      0.0019
+ 08KH006         glacier 1.73249e-02 1.72501e-02 -7.47776e-05     -0.0012
+ 08KH006      lake_cover 5.24950e-02 5.22866e-02 -2.08400e-04     -0.0077
+ 08MH141            elev 1.02755e+03 1.02502e+03 -2.52690e+00     -0.0069
+ 08MH141            e_km 1.23442e+03 1.23441e+03 -1.01496e-02      0.0000
+ 08MH141            n_km 5.06348e+02 5.06319e+02 -2.90951e-02     -0.0001
+ 08MH141 snowmelt_doy_50 1.42836e+02 1.42790e+02 -4.58578e-02     -0.0021
+ 08MH141         swe_max 1.13283e+03 1.13158e+03 -1.25100e+00     -0.0031
+ 08MH141        log_area 1.68928e+00 1.69295e+00  3.67461e-03      0.0037
+ 08MH141         glacier 0.00000e+00 0.00000e+00  0.00000e+00      0.0000
+ 08MH141      lake_cover 2.33224e-02 2.31259e-02 -1.96500e-04     -0.0073
+ 08NM050            elev 1.09088e+03 1.09129e+03  4.02377e-01      0.0011
+ 08NM050            e_km 1.46468e+03 1.46468e+03  2.93423e-03      0.0000
+ 08NM050            n_km 5.70392e+02 5.70429e+02  3.64199e-02      0.0001
+ 08NM050 snowmelt_doy_50 1.11940e+02 1.11946e+02  5.47242e-03      0.0002
+ 08NM050         swe_max 2.35195e+02 2.35185e+02 -1.08293e-02      0.0000
+ 08NM050        log_area 3.77449e+00 3.77418e+00 -3.01340e-04     -0.0003
+ 08NM050         glacier 0.00000e+00 0.00000e+00  0.00000e+00      0.0000
+ 08NM050      lake_cover 7.28095e-02 7.28598e-02  5.03783e-05      0.0019
+
+## Mean annual flow, m3/s: published at each segment, and the gauge's own over its complete years of 1981-2010
+ station   snapped q_snapped      source     river q_river source_river q_gauge years
+ 08KH006 702643498  0.276460 pcic_routed 702643531 221.371  pcic_routed 240.281    30
+ 08MH141 701621540  0.990612 pcic_routed 701621626   8.931  pcic_routed   6.626    28
+ 08NM050 707355669  0.007056 pcic_routed 707355445  20.992  pcic_routed  16.838    30
+
+Moved: a statistic prints differently from its committed report (gauges one decimal, loggers two), or a verdict's
+words change. The as-it-is arrangement reproduces both committed reports. _diff is unrounded less as it is.
+
+## as it is: 209 gauges, 889 truth station-years; 28 logger sites scored
+           run gauge logger
+     benchmark  97.5  90.26
+        b.mean 412.8 327.87
+  b.regression 293.9 245.87
+       b.donor 308.2 245.10
+       lf.mean 414.1 333.51
+ lf.regression 298.0 250.44
+      lf.donor 319.7 245.02
+Gauge pool:
+  Baseline: regression
+    regression beats the population mean by 118.9 (blocked) and 116.2 (leak-free) degC-days: displaces it
+    donor beats the population mean by 104.6 (blocked) and 94.4 (leak-free) degC-days: displaces it
+  Gap from the baseline to the own-parameter benchmark (97.5 degC-days): 196.4 blocked (201 %), 200.5 leak-free (206 %)
+  Close (within 50 degC-days in both pools): not close
+Logger pool:
+  1. The gauge rule read on the logger pool (the baseline stays the gauge pool's, regression):
+    Baseline: donor
+      regression beats the population mean by 82.0 (blocked) and 83.1 (leak-free) degC-days: displaces it
+      donor beats the population mean by 82.8 (blocked) and 88.5 (leak-free) degC-days: displaces it
+    Gap from the baseline to the own-parameter benchmark (90.3 degC-days): 154.8 blocked (172 %), 154.8 leak-free (171 %)
+    Close (within 50 degC-days in both pools): not close
+  2. Transfer, regression, logger pool less gauge pool: -48.0 blocked, -47.5 leak-free degC-days
+    The gauge score at sites outside the gauge network (within 50 degC-days in both pools): holds
+transfer unrounded: -47.9943 blocked, -47.5439 leak-free
+
+## on the river's own segment: 209 gauges, 889 truth station-years; 28 logger sites scored
+           run gauge gauge_diff logger logger_diff
+     benchmark  97.5     0.0000  90.26      0.0000
+        b.mean 412.8     0.0000 327.87      0.0000
+  b.regression 293.9     0.0047 245.89      0.0169
+       b.donor 308.2    -0.0189 245.10      0.0000
+       lf.mean 414.1     0.0000 333.51      0.0000
+ lf.regression 298.0    -0.0118 250.46      0.0184
+      lf.donor 319.7    -0.0187 245.03      0.0017
+Gauge pool:
+  Baseline: regression
+    regression beats the population mean by 118.9 (blocked) and 116.2 (leak-free) degC-days: displaces it
+    donor beats the population mean by 104.6 (blocked) and 94.4 (leak-free) degC-days: displaces it
+  Gap from the baseline to the own-parameter benchmark (97.5 degC-days): 196.4 blocked (201 %), 200.5 leak-free (206 %)
+  Close (within 50 degC-days in both pools): not close
+Logger pool:
+  1. The gauge rule read on the logger pool (the baseline stays the gauge pool's, regression):
+    Baseline: donor
+      regression beats the population mean by 82.0 (blocked) and 83.0 (leak-free) degC-days: displaces it
+      donor beats the population mean by 82.8 (blocked) and 88.5 (leak-free) degC-days: displaces it
+    Gap from the baseline to the own-parameter benchmark (90.3 degC-days): 154.8 blocked (172 %), 154.8 leak-free (171 %)
+    Close (within 50 degC-days in both pools): not close
+  2. Transfer, regression, logger pool less gauge pool: -48.0 blocked, -47.5 leak-free degC-days
+    The gauge score at sites outside the gauge network (within 50 degC-days in both pools): holds
+transfer unrounded: -47.9820 blocked, -47.5138 leak-free
+By the bar: moved (logger pool: b.regression, lf.regression, lf.donor)
+
+## dropped: 206 gauges, 869 truth station-years; 28 logger sites scored
+           run gauge gauge_diff logger logger_diff
+     benchmark  97.5     0.0747  90.26      0.0000
+        b.mean 414.3     1.5195 327.88      0.0059
+  b.regression 295.7     1.8607 247.27      1.3990
+       b.donor 308.3     0.0890 245.11      0.0084
+       lf.mean 415.4     1.2279 333.68      0.1742
+ lf.regression 299.9     1.8894 252.41      1.9753
+      lf.donor 319.6    -0.0984 249.91      4.8881
+Gauge pool:
+  Baseline: regression
+    regression beats the population mean by 118.6 (blocked) and 115.5 (leak-free) degC-days: displaces it
+    donor beats the population mean by 106.0 (blocked) and 95.7 (leak-free) degC-days: displaces it
+  Gap from the baseline to the own-parameter benchmark (97.5 degC-days): 198.2 blocked (203 %), 202.3 leak-free (207 %)
+  Close (within 50 degC-days in both pools): not close
+Logger pool:
+  1. The gauge rule read on the logger pool (the baseline stays the gauge pool's, regression):
+    Baseline: donor
+      regression beats the population mean by 80.6 (blocked) and 81.3 (leak-free) degC-days: displaces it
+      donor beats the population mean by 82.8 (blocked) and 83.8 (leak-free) degC-days: displaces it
+    Gap from the baseline to the own-parameter benchmark (90.3 degC-days): 154.8 blocked (172 %), 159.6 leak-free (177 %)
+    Close (within 50 degC-days in both pools): not close
+  2. Transfer, regression, logger pool less gauge pool: -48.5 blocked, -47.5 leak-free degC-days
+    The gauge score at sites outside the gauge network (within 50 degC-days in both pools): holds
+transfer unrounded: -48.4560 blocked, -47.4581 leak-free
+By the bar: moved (gauge pool: b.mean, b.regression, b.donor, lf.mean, lf.regression, lf.donor; logger pool: b.mean, b.regression, b.donor, lf.mean, lf.regression, lf.donor)
+
+## GSDD mean absolute error at the three gauges (degC-days)
+ station arrangement benchmark b.mean b.regression b.donor lf.mean lf.regression lf.donor
+ 08KH006    as it is    112.44 128.26       176.76  114.33  141.68        199.25   113.02
+ 08MH141    as it is     38.90 251.90       344.98  317.02  251.90        344.98   317.02
+ 08NM050    as it is    125.67 577.04        93.35  247.44  577.04         93.35   247.44
+ 08KH006       river    112.44 128.26       175.94  114.42  141.68        196.78   113.10
+ 08MH141       river     38.90 251.90       344.32  316.16  251.90        344.32   316.16
+ 08NM050       river    125.67 577.04        93.49  247.51  577.04         93.49   247.51
