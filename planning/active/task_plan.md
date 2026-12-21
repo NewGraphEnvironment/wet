@@ -18,26 +18,29 @@ None. Each of the three issues filed since the last pass has open asks, and no o
 
 ### The moves and their batches
 
-**Folded into an open move: #361 into batch 56 (move 44, #341).** Batch 56 becomes "the snap: the lake flag on a refused snap, and gauges off their watershed's own line", members #345 and #361. Both change what `wet_station_snap()` picks or returns, in `R/wet_station_snap.R` and its test, and both land before batch 53's donor rerun, whose cache is keyed on every file under `R/`. #361 was filed by move 46, so it joins a move other than that one. Its gate (the owner's, at move 44's plan): the rule for a candidate off its watershed's own line, and whether the stations file, the fit and the temperature baseline's frame are rebuilt in this move or the change rides the next HYDAT release's refit (which #76 and #334 already ride). Touches gain a new `scripts/station_snap_own_line.R` and its report. Move 44 grows to 8 issues; its model stays opus and its wait on PR #337 stands.
+**Folded into an open move: #361 into batch 56 (move 44, #341).** Batch 56 becomes "the snap: the lake flag on a refused snap, and gauges off their watershed's own line", members #345 and #361. Both change what `wet_station_snap()` picks or returns, in `R/wet_station_snap.R` and its test, and both land before batch 53's donor rerun, whose cache is keyed on every file under `R/`. #361 was filed by move 46, so it joins a move other than that one. Its gate (the owner's, at move 44's plan): the rule for a candidate off its watershed's own line, and whether the stations file, the fit and the temperature baseline's frame are rebuilt in this move or the change rides the next HYDAT release's refit (which #76 and #334 already ride). The stations a snap change moves are measured with `scripts/station_snap_sweep.R` taught to compare two versions of the snap (or a new script, which the plan says), over every caller of the snap. Move 44 grows to 8 issues; its model stays opus and its wait on PR #337 stands, and it now also waits on move 47 (below). Move 46's gate already left the baseline's three gauges where they are (the owner, 2026-12-20), and the batch's gate says so rather than asking again.
 
-**New move 47 (umbrella to file), lane N, waits on nothing, model opus**: two batches, one PR.
+**New move 47 (umbrella to file), lane N, waits on nothing, model opus**: two batches, one PR. Moves 44 and 45 wait on it (from the Plan review): the snap takes each candidate's area through the lookup batch 60 counts, so batch 56's rule reads that count; and a batch 60 rule that changes a frame gauge's segment changes the baseline's frame, which move 45 scores on.
 
-- **Batch 59: the catchment tree's manifest and the catalogue checks, exported (#363).** Three internals knowledge's low-flow script reaches through `wet:::` (`wet_traits_catalog_url`, `wet_catalog_verify()`, `wet_catalog_digest()`), all in `R/wet_catalog.R` and `R/wet_segment_traits.R`. Gate (the owner's, since another repository reads them): export the three as they are, give `wet_catalog()` a way to name the tree in place of the URL, or leave them internal and say so. Headless: —.
-- **Batch 60: segment area on double-line rivers (#364).** Measured for this pass: the five outlying segments of the upper Bulkley read high (1,103 km² where the river reads 886), because the watershed lookup gives them a river polygon coded downstream of them; the issue reads them as a dip, and a running maximum downstream would keep the wrong values. The batch measures the case province-wide in both trees that read the lookup (the catchment traits and the balance's segment values), then the owner picks how such a segment takes its area, and whether the trees are rebuilt here or by their own issue. Headless: —.
+- **Batch 59: the catchment tree's manifest and the catalogue checks, exported (#363).** Three internals knowledge's low-flow script reaches through `wet:::` (`wet_traits_catalog_url`, `wet_catalog_verify()`, `wet_catalog_digest()`), all in `R/wet_catalog.R` and `R/wet_segment_traits.R`. Both files are in the published trees' build checks, so the edit lands before each tree's next BUILD or reruns it. Gate (the owner's, since another repository reads them): export the three as they are (a promise only a deprecation undoes), give `wet_catalog()` a way to name the tree, or leave them internal and say so (undone by exporting later). Headless: —.
+- **Batch 60: segment area on double-line rivers (#364).** Measured for this pass: the five outlying segments of the upper Bulkley read high (1,103 km² where the river reads 886), because the watershed lookup gives them a river polygon coded downstream of them; the issue reads them as a dip, and a running maximum downstream would keep the wrong values. The batch counts the case province-wide for every reader of the lookup (the catchment traits, the discharge segment table, the snap, and the baseline frame's gauges), then the owner picks how such a segment takes its area, and whether the trees are rebuilt here, overwriting them in place, or by their own issue. #364's body is corrected with the measurement, since knowledge's reader acts on its reading. Headless: —.
 - Model: opus, by the rubric's default clause, "multi-file code with real design choices" (batch 60's measurement and the area rule; batch 59 alone would be sonnet).
+
+**Move 23 opens** (#239, from the Plan review): the fwapg fork closed its network check on every watershed group at 2026-12-21T15:18Z, after this pass's read. The row's state becomes `open`; it still waits on move 45.
 
 ### Ranked top three
 
-1. PR #337's merge (#325, air2stream with discharge): it frees moves 44 and 45, both waiting on it. The merge is the owner's.
-2. Move 47: the one open move nobody has claimed, waiting on nothing.
-3. Move 44, once PR #337 merges: it now also corrects where a gauge is snapped, which decides the routed flow read at up to eight gauges (#361).
+1. Move 47: the one open move nobody has claimed, waiting on nothing, and moves 44 and 45 now wait on it.
+2. PR #337's merge (#325, air2stream with discharge): with move 47 it frees moves 44 and 45. The merge is the owner's.
+3. Move 44, once both have landed: it now also corrects where a gauge is snapped, which decides the routed flow read at up to eight gauges (#361).
 
 No issue names a failure that recurred since it was filed, so the recurrence rule moves nothing.
 
 ### The lanes the pass makes
 
-- `LANES-NEW: CLASH 45 47: research/catchment_traits_segments.md · UNORDERED`. A shared research file, not a dependency: neither move needs the other's merged code, decision or output, so neither waits; whichever merges second brings main in.
-- No existing row's `waits on` changes, and no older batch's Touches line is narrowed. Move 44's new Touches (a new script) add no clash.
+- `CLASH 44 47: CLAUDE.md · ordered 44 waits on 47` and `CLASH 45 47: CLAUDE.md, research/catchment_traits_segments.md · ordered 45 waits on 47`: the waits are real dependencies (batch 60's count, above), not the shared files.
+- `CLASH 25 47: CLAUDE.md · UNORDERED`: a shared file, not a dependency; whichever merges second brings main in.
+- Existing rows whose `waits on` changes: move 44 gains 47, move 45 gains 47. Move 23's state becomes `open`. No older batch's Touches line is narrowed.
 
 ### Research issues
 
@@ -63,6 +66,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 - [ ] Step 7: file move 47's umbrella (`gh issue create --body-file`), write its number in place of `#9001` in the Moves row, the two `## Order` rows and batches 59 and 60's carry lines; edit #341's body by `findings.md`'s "Edit to #341" (body to a file, revised, `gh issue edit --body-file`); run step 7's tick check on a copy (every path passed explicitly), then `lanes`, then the model check
 - [ ] No closure comments: the report proposes none
+- [ ] Edit #364's body (to a file, revised, `gh issue edit --body-file`): add a "Measured" section from `findings.md`'s #364 bullet, saying the outliers read high (1,103 km² where the river reads 886) and naming the five segments, and that a running maximum downstream keeps the wrong values; keep its "If done / If never" line, reworded to match
 - [ ] Step 8 on this branch, never the default branch: `prwaits` and `unwait` for a merged PR, then commit `planning/backlog.md` ("Backlog pass: 1 move, 2 batches, 0 closures"); no ledger write
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 
@@ -77,4 +81,4 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
-Verification: step 5's coverage check prints `COVERAGE: all 42 frozen issues placed`; step 7's tick check prints `TICK: every open move ticks cleanly on a copy`; `lanes` prints `CLASH 45 47` as the only pair involving move 47 and no `UNKNOWN`; the model check names no word outside the rubric; step 6's scan prints `SCAN: clean`.
+Verification: step 5's coverage check prints `COVERAGE: all 42 frozen issues placed`; step 7's tick check prints `TICK: every open move ticks cleanly on a copy`; `lanes` prints the three pairs involving move 47 above (44 and 45 ordered after it, 25 unordered) and no `UNKNOWN`; the model check names no word outside the rubric; step 6's scan prints `SCAN: clean`.
