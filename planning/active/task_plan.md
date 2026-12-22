@@ -74,9 +74,9 @@ Database reads run as parallel shards by watershed group, four at most, and the 
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the exports by a diff that is roxygen and `@export` alone and by tests that ran red first; the count by the fork's own figure, the published parts and the named segments; the documentation by each number read from the report. The PR body carries `Bump: minor` where functions are exported. Test files run in parallel groups, the whole suite once before the PR.

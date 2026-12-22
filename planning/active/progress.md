@@ -112,3 +112,5 @@ mandate; the merge stays with me.
 - Phase 2's plan said four database connections at most. The script starts on four and goes up to seven once the published parts are read; its header says so since review round 3
 - The deliberate break (`WET_SLA_PLANT=1`) was run in Phase 2 and not again after the review's edits, which change neither the class nor a check
 - Review round 4 split edge type 1200 (lines through lakes, wetlands and reservoirs) from 1250 (double-line river) in the report's tables; the report was made again and no other line moved
+- Whole suite on 6e07ba44: 97 files, 5,705 expectations, none failed, 5 skipped (the snap tests that need a newer fwapg migration). After it only `scripts/segment_lut_area_lib.R` and its test changed among tested files, and that test passes
+- Review: five rounds (5, 3, 2, 3 and 0 findings), none inside an earlier round's fix; the last clean
