@@ -47,16 +47,16 @@ Database reads run as parallel shards by watershed group, four at most, and the 
 
 ## Phase 3: What it means, written where readers look
 
-- [ ] `research/catchment_traits_segments.md`: what area a segment in the case carries, the count, the owner's rule, and that a running maximum taken downstream spreads the wrong values; the `log_area` row, the sentence on a segment partway up a polygon, and "The alternative not taken" (which refuses an area from the tree) revised to agree with the owner's answer; the limits of the tree's area
-- [ ] `research/discharge_publish.md`: the same for the balance's flow and routed `runoff_mm`, with the count of published picks
-- [ ] `?wet_segment_traits`: `log_area`, the means and the covers are the polygon's, when that is not the segment's own, and that `"own"` means the segment's own line, not its own polygon (in `R/`, not in the lib's comment, which would stale both trees)
-- [ ] `?wet_segment_monthly` and `?wet_segment_daily`: where the balance's flow, and `runoff_mm` where it is given, rest on such a polygon
-- [ ] `CLAUDE.md`, wet's own part above the generated conventions: the main-flow case, the new script and report, and the exported functions; an issue at its source for the shared rule, which names side channels only; `research/README.md`'s rows where their wording moved
-- [ ] #364's title and body say what the count found (not only river segments); #363's says what was exported
-- [ ] If 2 is (a) and 3 is (a): file one issue for the catchment tree and one for the flow tables, each naming move 47 and placed nowhere in `planning/backlog.md`, with the rule, the reruns from the two searches the move names, and the province run it needs, first confirming where that run is held; the catchment tree's also names the gauges its station check will meet. If 2 is unanswered: one issue with the count and the open question. If 2 is (b): none
-- [ ] Comment on the fork's open lookup issue with the count, the Bulkley example and the split of its 71,402
-- [ ] The umbrellas of moves 44 (#341) and 45 (#342) say what this count settles for them
-- [ ] Tell the project whose script uses the three internals what replaces them, by an issue in its repository
+- [x] `research/catchment_traits_segments.md`: what area a segment in the case carries, the count, the owner's rule, and that a running maximum taken downstream spreads the wrong values; the `log_area` row, the sentence on a segment partway up a polygon, and "The alternative not taken" (which refuses an area from the tree) revised to agree with the owner's answer; the limits of the tree's area
+- [x] `research/discharge_publish.md`: the same for the balance's flow and routed `runoff_mm`, with the count of published picks
+- [x] `?wet_segment_traits`: `log_area`, the means and the covers are the polygon's, when that is not the segment's own, and that `"own"` means the segment's own line, not its own polygon (in `R/`, not in the lib's comment, which would stale both trees)
+- [x] `?wet_segment_monthly` and `?wet_segment_daily`: where the balance's flow, and `runoff_mm` where it is given, rest on such a polygon
+- [x] `CLAUDE.md`, wet's own part above the generated conventions: the main-flow case, the new script and report, and the exported functions; an issue at its source for the shared rule, which names side channels only; `research/README.md`'s rows where their wording moved
+- [x] #364's title and body say what the count found (not only river segments); #363's says what was exported
+- [x] If 2 is (a) and 3 is (a): file one issue for the catchment tree and one for the flow tables, each naming move 47 and placed nowhere in `planning/backlog.md`, with the rule, the reruns from the two searches the move names, and the province run it needs, first confirming where that run is held; the catchment tree's also names the gauges its station check will meet. If 2 is unanswered: one issue with the count and the open question. If 2 is (b): none
+- [x] Comment on the fork's open lookup issue with the count, the Bulkley example and the split of its 71,402
+- [x] The umbrellas of moves 44 (#341) and 45 (#342) say what this count settles for them
+- [x] Tell the project whose script uses the three internals what replaces them, by an issue in its repository
 
 ## Validation
 

@@ -98,3 +98,10 @@ mandate; the merge stays with me.
 - Every number decision 2 rests on came out unchanged, so nothing goes back to the owner
 - Proof: a rerun is byte-identical; with the class read the other way round two checks fail and the script exits 1; the fork's 71,402 is reproduced
 - Next: Phase 3, the documentation and the issues
+
+## Phase 3, 2026-12-22
+
+- Completed: the two research files and their index rows, the three help pages, wet's own part of `CLAUDE.md`, `NEWS.md`
+- Filed: #373 (the catchment tree's area) and #374 (the flow tables, which wait on #370), placed nowhere in the backlog; the shared rule's edit at its source; NewGraphEnvironment/knowledge#509 for the exported functions
+- Edited: #363, #364 (title too), #341 and #342; a comment on NewGraphEnvironment/fwapg#33
+- Next: Validation

@@ -75,6 +75,14 @@ then \code{load/pcic_run.sql} per run), not by upstream fwapg; a table without
 the run's rows is an error. Scoring the table before it is published
 (\code{scripts/pcic_routed_compare.R}) reads it this way.
 
+The balance's flow on a segment is the flow at the outlet of the fundamental
+watershed polygon the Freshwater Atlas's lookup gives it. On 1.2 \% of
+main-flow segments that polygon is coded further down the river, so
+\code{wet_balance} there is the flow of a larger basin
+(\code{\link[=wet_segment_traits]{wet_segment_traits()}}, "The recipe"). \code{pcic_routed} flow does not depend
+on it; the \code{runoff_mm} published beside it, which this function does not
+return, does.
+
 Reading parts with no \code{groups} reads the segment ID column of every part
 (about half a minute for a few segments over HTTPS, and nearly the whole
 1.8 GB for many). The parts are sorted by watershed group, so naming the

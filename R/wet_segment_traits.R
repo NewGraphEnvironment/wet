@@ -18,7 +18,18 @@
 #' `lake_cover`). `bc_fraction` and `coverage` are the shares of the upstream
 #' area inside BC and on the water balance's analysis mask, which stops at the
 #' BC border; the five means are over the part on the mask. Segments that share a polygon share
-#' their traits. The point (`point_x`, `point_y`) is the segment's midpoint
+#' their traits.
+#'
+#' The polygon's outlet is not always at the segment. Where no polygon carries
+#' a segment's own watershed codes, the lookup gives it the polygon it lies
+#' in, and on 1.2 % of main-flow segments that one is coded further down the
+#' river. All eight traits are then the larger basin's: the upstream
+#' area is more than 5 % too large on about two thirds of those segments and
+#' more than double on one in seven. Upstream area can therefore fall from one segment
+#' to the next going downstream. A running maximum does not mend it: it
+#' carries the values that are too large downstream.
+#'
+#' The point (`point_x`, `point_y`) is the segment's midpoint
 #' along its line, in WGS 84 degrees.
 #'
 #' @section Status:
@@ -27,7 +38,8 @@
 #' side channels and connectors; its traits are given), `"partial"` (under
 #' 95 % of the upstream area inside BC or on the mask; the five means are `NA`
 #' where none of it is), `"no_value"` (a trait
-#' is not finite) and `"own"`.
+#' is not finite) and `"own"`. `"own"` means the polygon is on the segment's own
+#' line, not that its outlet is at the segment (see "The recipe").
 #'
 #' @param segments FWA `linear_feature_id`s, whole numbers, none `NA`, none
 #'   twice.
