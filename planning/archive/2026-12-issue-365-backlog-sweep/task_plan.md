@@ -72,13 +72,13 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 3: Close out
 
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #365` outside any code span (no closures to close)
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #365` outside any code span (no closures to close)
 
 ## Validation
 
 - [x] Tests pass (no code changes: `planning/backlog.md` only)
 - [x] `/code-check branch`: five rounds, ended by enumeration (`review-enumeration.md`), not by a clean round
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification: step 5's coverage check prints `COVERAGE: all 42 frozen issues placed`; step 7's tick check prints `TICK: every open move ticks cleanly on a copy`; `lanes` prints the three pairs involving move 47 above (44 and 45 ordered after it, 25 unordered) and no `UNKNOWN`; the model check names no word outside the rubric; step 6's scan prints `SCAN: clean`.
