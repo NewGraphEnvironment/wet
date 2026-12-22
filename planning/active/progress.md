@@ -105,3 +105,9 @@ mandate; the merge stays with me.
 - Filed: #373 (the catchment tree's area) and #374 (the flow tables, which wait on #370), placed nowhere in the backlog; the shared rule's edit at its source; NewGraphEnvironment/knowledge#509 for the exported functions
 - Edited: #363, #364 (title too), #341 and #342; a comment on NewGraphEnvironment/fwapg#33
 - Next: Validation
+
+## Validation, 2026-12-22
+
+- Commits: 237ea53c (Phase 3), then one per review round: eba12f52, b087c880 and the one carrying this entry
+- Phase 2's plan said four database connections at most. The script starts on four and goes up to seven once the published parts are read; its header says so since review round 3
+- The deliberate break (`WET_SLA_PLANT=1`) was run in Phase 2 and not again after the review's edits, which change neither the class nor a check

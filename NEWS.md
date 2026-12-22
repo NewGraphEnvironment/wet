@@ -1,6 +1,6 @@
 # wet (development version)
 
-* `wet_catalog()` takes the name of a published tree, `tree = "discharge"`, `"air_temperature"` or `"catchment"`, so a reader no longer needs a manifest's address. `wet_catalog_verify()`, which checks each part's size and ETag against the manifest, and `wet_catalog_digest()`, one md5 over a build's parts, are exported (#363). On 53,833 main-flow segments (1.2 %) the published upstream area, and the flow that rests on it, are measured further down the river than the segment: `data/checks/segment_lut_area.txt` counts them, `?wet_segment_traits`, `?wet_segment_monthly` and `?wet_segment_daily` say so, and the published numbers have not changed (#364).
+* `wet_catalog()` takes the name of a published tree, `tree = "discharge"`, `"air_temperature"` or `"catchment"`, so a reader no longer needs a manifest's address. `wet_catalog_verify()`, which checks each part's size and ETag against the manifest, and `wet_catalog_digest()`, one md5 over a build's parts, are exported (#363). On 53,833 main-flow segments (1.2 %) the published upstream area, and the flow that rests on it, are those of a watershed polygon coded further down the river than the segment: `data/checks/segment_lut_area.txt` counts them, `?wet_segment_traits`, `?wet_segment_monthly` and `?wet_segment_daily` say so, and the published numbers have not changed (#364).
 
 # wet 0.13.7
 

@@ -23,8 +23,9 @@
 #
 # WET_SLA_PLANT=1 reads the class the other way round, which must fail the checks; its report
 # goes to <WET_DATA_ROOT>/logs/366/. Writes data/checks/segment_lut_area.txt, byte-identical on a
-# rerun over one database and the same live builds, and exits non-zero if a check fails. One to
-# two minutes: the database is read by watershed group on four connections beside the parts.
+# rerun over one database and the same live builds, and exits non-zero if a check fails. Two to
+# four minutes on a busy machine: the database is read by watershed group on four connections while
+# the parts are read, and on up to seven after, beside the script's own.
 
 devtools::load_all(quiet = TRUE)
 source("scripts/pcic_routed_lib.R")
@@ -156,7 +157,7 @@ invisible(parallel::clusterEvalQ(cl, {
 stamp("verifying ", nrow(parts_t) + nrow(parts_q), " parts")
 verified(parallel::clusterApplyLB(cl, verify_jobs, job))
 stamp("reading ", nrow(groups), " groups and the parts")
-# the three part readers first, so four workers are left for the database
+# the three part readers first, so four workers start on the database and these join them when done
 hrefs <- function(source) parts_q$href[parts_q$source == source]
 jobs <- c(list(list(what = "traits", hrefs = parts_t$href), list(what = "flow", hrefs = hrefs("wet_balance")),
                list(what = "flow", hrefs = hrefs("pcic_routed"))),
