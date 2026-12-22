@@ -56,16 +56,16 @@ public repo: the file and the umbrella body will be scanned before writing.
 
 ## Phase 1: Write the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
-- [ ] `/backlog-sweep` step 5: re-list against the frozen set and apply each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as the step says; then apply `findings.md`'s "Patch to `planning/backlog.md`" (`git apply`), adding to its `**Verified:**` paragraph what the re-list found; then step 5's coverage check with `SWEEP_ISSUE=369`
-- [ ] `/backlog-sweep` step 6: draft move 48's umbrella body (`findings.md`, "Umbrella body, move 48") to `$GD/umbrella_48.md` after the go stamp, `UMBRELLAS=1`, then the scan over `planning/backlog.md` and the draft
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
+- [x] `/backlog-sweep` step 5: re-list against the frozen set and apply each `GO-CLOSED`, `GO-NEW` and `GO-MERGED` as the step says; then apply `findings.md`'s "Patch to `planning/backlog.md`" (`git apply`), adding to its `**Verified:**` paragraph what the re-list found; then step 5's coverage check with `SWEEP_ISSUE=369`
+- [x] `/backlog-sweep` step 6: draft move 48's umbrella body (`findings.md`, "Umbrella body, move 48") to `$GD/umbrella_48.md` after the go stamp, `UMBRELLAS=1`, then the scan over `planning/backlog.md` and the draft
 
 ## Phase 2: File and record
 
-- [ ] Step 7: file move 48's umbrella (`gh issue create --body-file`), write its number in place of `#9001` in the Moves row, the two `## Order` rows and batches 61 and 62's carry lines; run step 7's tick check on a copy (every path passed explicitly), then `lanes`, then the model check
-- [ ] No closure comments: the report proposes none
-- [ ] Edit #370's and #368's bodies by `findings.md`'s "Edits to the members' bodies"
-- [ ] Step 8 on this branch, never the default branch: `prwaits` and `unwait` for a merged PR, then commit `planning/backlog.md` ("Backlog pass: 1 move, 2 batches, 0 closures"); no ledger write
+- [x] Step 7: file move 48's umbrella (`gh issue create --body-file`), write its number in place of `#9001` in the Moves row, the two `## Order` rows and batches 61 and 62's carry lines; run step 7's tick check on a copy (every path passed explicitly), then `lanes`, then the model check
+- [x] No closure comments: the report proposes none
+- [x] Edit #370's and #368's bodies by `findings.md`'s "Edits to the members' bodies"
+- [x] Step 8 on this branch, never the default branch: `prwaits` and `unwait` for a merged PR, then commit `planning/backlog.md` ("Backlog pass: 1 move, 2 batches, 0 closures"); no ledger write
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 
 ## Phase 3: Close out
