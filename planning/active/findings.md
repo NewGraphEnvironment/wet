@@ -81,6 +81,36 @@ The fork's `load/fwa_streams_watersheds_lut.sql` matches a segment to a polygon 
 - Logger sites, 2 of 44 with a tree segment: NHG_01FW022 (0.13 %), NHG_01NE003 (5.2 %; 47.7 against 45.3 km²).
 - Accepted calibration snaps, 11 of 336: 07FD004 is 6.3 % off, 08NP004 2.7 %, the other nine under 1 %. The accepted test stations are not counted yet.
 
+## The count, by its script (2026-12-22)
+
+`scripts/segment_lut_area.R` → `data/checks/segment_lut_area.txt`. It gives the probe's numbers above unchanged, so none of decision 2's moved and nothing goes back to the owner. What it adds:
+
+- **How the tree came by its area in the case** (the rule and the polygon are recorded per polygon, in `fwapg.mainflow_tree_area_polygons.method` and beside it): 37,135 segments hold no polygon and carry only what flows in from above, the Bulkley five among them; 15,687 were given the lookup's own polygon, moved up the line to the highest segment lying in it; 199 another polygon; 812 a share by length, an estimate; none a polygon of their own codes. Of the 812, 788 are published at more than double.
+- **Where the polygon's code sits on the ground:** below the segment on its line for 52,764, above it for 578 on 256 lines, on no segment of the line for 491. On the 578 the FWA's local codes run out of order along the line, so "measured further down the river" is true by code and not by place; their gaps are small (quartiles −0.1 %, 0.2 %, 1.2 %) and they hold 55 of the 97 segments that read low.
+- Accepted short-record test stations in the case: 2 of 117 (08DA009 0.6 %, 10BB001 0.1 %). Stations outside HYDAT with a regulation snap: 16 of 204, four of them over 5 % (08MB0001 27 %, 08LF0011 24 %, 08NK0012 8.5 %, 08NM0060 8.1 %).
+- Tree segments by source: 4,451,744 main flow, 58,447 reattached, 177 followed.
+
+## Who reads the lookup
+
+From a search for its name in `R/`, `scripts/` and `data-raw/`, and one for scripts that take `watershed_feature_id` or the area from `wet_station_snap()`. "Counted" says whether the report counts what the rule would change there.
+
+| reader | what it takes | under the rule | counted |
+|---|---|---|---|
+| `scripts/segment_traits.R`, `scripts/segment_traits_lib.R` | the polygon's traits and upstream area, for the catchment tree | `log_area` changes on the case; the build's checks (the frame's 209 stations, status restated from the lookup) must know the rule | yes, all of it |
+| `scripts/segment_output.R`, `scripts/segment_daily_output.R` | the polygon's balance, and its area under routed PCIC's `runoff_mm` | the balance's flow, routed `runoff_mm` and 603 picks change | yes |
+| `scripts/discharge_publish.R`, `scripts/segment_group.R` | the same join again, to check the written parts and to rebuild one group | the checks must make the area by the rule too, or they refuse the new rows | the same segments |
+| `R/wet_station_snap.R` | each candidate's stored area, to choose the stream and accept the snap | nothing: the owner left the baseline and its snaps as they are | accepted snaps, by name; not whether another area would accept or choose differently |
+| through the snap: `scripts/wb_stations.R`, `wb_output.R`, `temp_baseline_traits.R`, `departure_site.R`, `departure_site_snow.R`, `departure_snow_lib.R`, `departure_donors.R`, `departure_pcic.R`, `air_station_check.R`, `station_snap_sweep.R`, `vignette_map_lib.R`, `data-raw/chinook_sites_data.R`, `temperature_vignette_data.R` | the gauge's polygon, its upstream means or the ground above it | nothing | the frame, calibration and test gauges by name |
+| `scripts/temp_baseline_loggers_lib.R`, `temp_baseline_loggers_rule.R` | a logger's polygon and upstream area | nothing (decision 4); two sites listed | yes, by name |
+| `scripts/temp_baseline_own_line.R` | the segment's own-line test | nothing: a record of one frame | no |
+| `scripts/station_regulation_lib.R` | its own copy of the snap, and the published `pick` flow at the segment | a station whose pick is the balance changes its shares with the flow: HRB2634 (1.6 %) and 08LG0013 (0.2 %) | yes, by name |
+| `scripts/pcic_routed_compare.R`, `scripts/runoff_products_compare.R`, `data-raw/segment_vignette_data.R`, `data-raw/monthly_vignette_data.R` | the balance and routed PCIC at calibration gauges | the gauges' balance is the polygon's, so a rebuilt flow table no longer equals it at the 11 gauges in the case; the bundles' equality checks need the rule | yes, by name |
+| `scripts/channel_scale_pilot.R`, `scripts/scenario_basis.R` | gauge polygons, and six worked sites | nothing: records of their runs; none of the six sites is in the case | gauges only |
+| `scripts/mad_basin.R`, `scripts/mad_parity.R` | the join fwapg's own MAD uses | nothing: they reproduce fwapg's numbers | no |
+| `scripts/departure_donors_rule.R`, `R/wet_source_pick.R` | named in a comment | nothing | no |
+
+No wet code calls `fwa_upstreamtrace()` or `fwa_downstreamtrace()`, the two database functions that also read it.
+
 ## What constrains a rebuild
 
 - The catchment build checks its traits at the frame's 209 stations against the frame, `log_area` within a relative 1e-12, so the tree's area at the five gauges fails that check unless the frame takes it too or the check names them.

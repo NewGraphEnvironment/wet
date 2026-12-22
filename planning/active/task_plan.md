@@ -32,16 +32,16 @@ Decision 1 is (a); the boxes for (b) and (c) alone are taken out.
 
 ## Phase 2: Batch 60, the count (#364)
 
-- [ ] Before building: the backlog's members re-check for batch 60, as /planning-init step 4 gives it
-- [ ] List every reader of the lookup in `findings.md`: from a search for its name, and from a search for scripts that take `watershed_feature_id` from the snap's output (`scripts/temp_baseline_traits.R` among them). For each, what the rule would change there, and whether the report counts it
-- [ ] `scripts/segment_lut_area_lib.R` with tests first (`tests/testthat/test-segment_lut_area_lib.R`), on a made-up line: the class of a segment (same code, polygon downstream, polygon upstream, off its line, no polygon, no code), the gap, the falls along a line, and the flow at the tree's area
-- [ ] `scripts/segment_lut_area.R` → `data/checks/segment_lut_area.txt`, inputs under `WET_DATA_ROOT`: segments, km, polygons and groups in the case; the gap by kind of segment and by basin size, at 1, 5, 10, 25, 50 and 100 %; the same for segments whose codes match, as the control; the off-line count
-- [ ] What #364 asks for: the places a line's area falls by more than 1 % going downstream, as published, with the tree's area on the case, and with the tree's area throughout, the Bulkley's line (360873822) named
-- [ ] How the tree came by its area on the case: own-code polygons, a polygon moved up its line, or a share by length (an estimate), as far as the database says; what it does not say is stated
-- [ ] The readers: every frame gauge, placed logger site and accepted snap (calibration and test stations) in the case, by name with both areas; the segments publishing the balance, those with neither source, and the picks that would change
-- [ ] Held to sources apart from it: the fork's published count reproduced (71,402 = 53,848 on their own line and 17,554 off it); the lookup's polygon equal to the published `watershed_feature_id` on every row; the five Bulkley segments and logger NHG_01FW022 as #364 has them
-- [ ] A deliberate break turns a check red (the class read the other way round); a second run is byte-identical
-- [ ] Decision 2's numbers compared with the report's: if one moves by more than 1 %, it goes back to the owner before Phase 3
+- [x] Before building: the backlog's members re-check for batch 60, as /planning-init step 4 gives it
+- [x] List every reader of the lookup in `findings.md`: from a search for its name, and from a search for scripts that take `watershed_feature_id` from the snap's output (`scripts/temp_baseline_traits.R` among them). For each, what the rule would change there, and whether the report counts it
+- [x] `scripts/segment_lut_area_lib.R` with tests first (`tests/testthat/test-segment_lut_area_lib.R`), on a made-up line: the class of a segment (same code, polygon downstream, polygon upstream, off its line, no polygon, no code), the gap, the falls along a line, and the flow at the tree's area
+- [x] `scripts/segment_lut_area.R` → `data/checks/segment_lut_area.txt`, inputs under `WET_DATA_ROOT`: segments, km, polygons and groups in the case; the gap by kind of segment and by basin size, at 1, 5, 10, 25, 50 and 100 %; the same for segments whose codes match, as the control; the off-line count
+- [x] What #364 asks for: the places a line's area falls by more than 1 % going downstream, as published, with the tree's area on the case, and with the tree's area throughout, the Bulkley's line (360873822) named
+- [x] How the tree came by its area on the case: own-code polygons, a polygon moved up its line, or a share by length (an estimate), as far as the database says; what it does not say is stated
+- [x] The readers: every frame gauge, placed logger site and accepted snap (calibration and test stations) in the case, by name with both areas; the segments publishing the balance, those with neither source, and the picks that would change
+- [x] Held to sources apart from it: the fork's published count reproduced (71,402 = 53,848 on their own line and 17,554 off it); the lookup's polygon equal to the published `watershed_feature_id` on every row; the five Bulkley segments and logger NHG_01FW022 as #364 has them
+- [x] A deliberate break turns a check red (the class read the other way round); a second run is byte-identical
+- [x] Decision 2's numbers compared with the report's: if one moves by more than 1 %, it goes back to the owner before Phase 3
 
 Database reads run as parallel shards by watershed group, four at most, and the published parts beside them; the probe took under a minute for each.
 

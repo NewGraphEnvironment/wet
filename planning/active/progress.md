@@ -91,3 +91,10 @@ mandate; the merge stays with me.
 - Resumed: `origin/main` had not moved since the park. The owner answered (a) to all four decisions in the issue body; recorded in `task_plan.md`.
 - Completed: `wet_catalog(tree = )`, the two readers' defaults through it, `wet_catalog_verify()` and `wet_catalog_digest()` exported with one help page. Of the six new test blocks four failed on the code as it was; the other two hold what must not move
 - Smoke test: the live digests of the three trees equal the tracked reports' (discharge 512 parts, air temperature 322, catchment 246)
+
+## Phase 2, 2026-12-22
+
+- Completed: `scripts/segment_lut_area_lib.R` (seven test blocks), `scripts/segment_lut_area.R` and `data/checks/segment_lut_area.txt`; the readers of the lookup listed in `findings.md`
+- Every number decision 2 rests on came out unchanged, so nothing goes back to the owner
+- Proof: a rerun is byte-identical; with the class read the other way round two checks fail and the script exits 1; the fork's 71,402 is reproduced
+- Next: Phase 3, the documentation and the issues
