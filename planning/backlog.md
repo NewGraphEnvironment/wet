@@ -382,7 +382,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 57 | #308 | the discharge file's header: #344 | 1 | — | likely | a one-line edit to the discharge research file's header, adding the issue that loaded the catchment tree into Postgres, in the move that writes up the catchment tree's reader |
 | 58 | #353 | the baseline frame's gauges off their own line, and the Nadina River logger's stream: #351, #348 | 2 | the owner's: the three gauges kept on the river's polygon, reassigned or dropped, with a margin for "a score moves"; a frame change landing before or after the catchment tree's next upload; the logger's stream from the holder's published sheet, a question to the holder only on the owner's word for its wording, and #348 closed or kept if neither settles it; a dated amendment to the logger pool's rule for both | — | both correct what move 38's logger pool rule holds fixed (the gauge frame and the series' files), so one amendment and one rerun serve them, before move 45 scores on the frame and the logger pool |
 | 59 | #366 | the catchment tree's manifest and the catalogue checks, exported: #363 | 1 | the owner's, since another repository reads them: the manifest URL and both helpers exported as they are (a promise only a deprecation undoes), a way for `wet_catalog()` to name the tree, or all three left internal and said so (undone by exporting later); and, since both files are in the published trees' build checks, landing before each tree's next BUILD or rerunning it | — | three internals an outside reader reaches through `wet:::`, all in the catalogue and catchment reader files |
-| 60 | #366 | segment area on double-line rivers: #364 | 1 | the owner's, once the count is in: the area such a segment takes (from its own codes, from the main-flow tree, or the lookup as it stands, documented); a rebuild of the catchment tree (and of the air tree if the shared lib changes) and of the discharge segment tables, each overwriting a published tree in place, in this move or its own issue; a change to the baseline's frame, which amends the logger pool's registered rule; a lookup defect reported to the fwapg fork | — | one province-wide read of the lookup's river polygons against each segment's own codes serves every reader of the lookup (the catchment tree, the monthly and daily segment tables, the snap and the logger sites), before batch 56 sets the snap's rule and before move 45 scores on the frame |
+| 60 | #366 | segment area on double-line rivers: #364 | 1 | the owner's, once the count is in: the area such a segment takes (from its own codes, from the main-flow tree, or the lookup as it stands, documented); a rebuild of the catchment tree (and of the air tree if the shared lib changes) and of the discharge segment tables, each overwriting a published tree in place and rerunning what reads it, in this move or its own issue; a change to the baseline's frame, which amends the logger pool's registered rule; a lookup defect reported to the fwapg fork | — | one province-wide read of the lookup's river polygons against each segment's own codes serves every reader of the lookup (the catchment tree, the monthly and daily segment tables, the snap and the logger sites), before batch 56 sets the snap's rule and before move 45 scores on the frame |
 
 ### 1. Province inputs and run comparison
 
@@ -1461,18 +1461,23 @@ baseline's frame is on (`768876badf`; the shipped fit is on `042b51cc4a`, which 
 is built where that run is still held, or the frame is first rebuilt on the shipped run, and the report then takes that run's
 name. Any change to the frame, by that rebuild or by a rule that changes a frame gauge's segment, reruns what batch 58 lists
 (the recovery, the baseline, the logger pool and the Bayesian alignment check) and needs a dated amendment to the logger
-pool's registered rule, which fixes the frame, so it is the owner's. The main-flow case is written in wet's own part of
-`CLAUDE.md`, above the generated conventions; the shared rule there on side channels' lookup area is generated, so it changes
-only at its source, by an issue. Filed from knowledge's run, which no move carries; the issue's body is corrected with the
-measurement, since knowledge's reader acts on its reading. Members: #364.
+pool's registered rule, which fixes the frame, so it is the owner's. A republish reruns what reads the live build: for the
+discharge tables, what batch 40 lists (the article bundles, the Gosnell site reports, and the group, gauge, coverage and
+channel-scale reports, each rerun or named as the record of the build it read), and for the catchment or the air tree,
+`scripts/segment_point_trees.R`, which expects one catchment report under the checks folder, so a report under a new run's
+name replaces the old one. The main-flow case is written in wet's own part of `CLAUDE.md`, above the generated conventions;
+the shared rule there on side channels' lookup area is generated, so it changes only at its source, by an issue. Filed from
+knowledge's run, which no move carries; the issue's body is corrected with the measurement, since knowledge's reader acts on
+its reading. Members: #364.
 
-**Touches:** `research/catchment_traits_segments.md`, `research/discharge_publish.md`, `CLAUDE.md`, and a new `scripts/segment_lut_area.R` with its report under the checks folder (named at the plan gate); only where the gate's choices reach them, `scripts/segment_traits.R`, `scripts/segment_traits_lib.R`, `tests/testthat/test-segment_traits_lib.R`, `data/checks/segment_traits_768876badf.txt` (or the report under the rebuilt run's name), `scripts/segment_output.R`, `scripts/segment_daily_output.R`, `scripts/discharge_publish.R`, `scripts/segment_group.R`, `data/checks/segment_output_20260717.txt`, `data/checks/segment_daily_output_20260717.txt`, `data/checks/discharge_publish_20260717.txt`, the files batch 58 lists for a frame change, and the air tree's build report
+**Touches:** `research/catchment_traits_segments.md`, `research/discharge_publish.md`, `CLAUDE.md`, and a new `scripts/segment_lut_area.R` with its report under the checks folder (named at the plan gate); only where the gate's choices reach them, `scripts/segment_traits.R`, `scripts/segment_traits_lib.R`, `tests/testthat/test-segment_traits_lib.R`, `data/checks/segment_traits_768876badf.txt` (or the report under the rebuilt run's name), `scripts/segment_output.R`, `scripts/segment_daily_output.R`, `scripts/discharge_publish.R`, `scripts/segment_group.R`, `data/checks/segment_output_20260717.txt`, `data/checks/segment_daily_output_20260717.txt`, `data/checks/discharge_publish_20260717.txt`, the files batch 58 lists for a frame change, the files batch 40 lists for a discharge republish, `data/checks/segment_point_trees.txt`, and the air tree's build report
 
 Gate (the owner's, once the count is in): the area such a segment takes, shown with how many segments change and by how much;
 a rebuild of the catchment tree (and of the air tree, if `scripts/segment_traits_lib.R` changes) and of the discharge segment
-tables, monthly and daily, each overwriting a published tree in place (the earlier parts are not kept), in this move or as
-its own issue; for the catchment tree, which province run it is built on, and so whether the frame is rebuilt first; a frame
-change, with the reruns and the amendment to the logger pool's rule it needs; a lookup defect reported to the fwapg fork.
+tables, monthly and daily, each overwriting a published tree in place (the earlier parts are not kept), in this move, with
+the reruns a republish needs, or as its own issue; for the catchment tree, which province run it is built on, and so whether
+the frame is rebuilt first; a frame change, with the reruns and the amendment to the logger pool's rule it needs; a lookup
+defect reported to the fwapg fork.
 
 ## Singles
 
