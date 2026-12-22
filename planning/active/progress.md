@@ -87,4 +87,12 @@ mandate; the merge stays with me.
 - #364's measurement run again before it was published: the same five segments at 1,103 km², through polygon 7653647. One range corrected in the file and the umbrella: the neighbours below read 1,050 to 1,056 km², not 1,055
 - Umbrella filed as #366 and written in place of the stand-in; #341 and #364 edited, each read back equal to its draft
 - Tick check clean; lanes as the plan names them (25 and 47 unordered, 44 and 45 after 47), no `UNKNOWN`; model check clean; scan clean over the file, the umbrella and both edited bodies
-- Next: `/code-check branch`, archive, PR
+- Next: `/code-check branch`
+
+## Review, 2026-12-22 (UTC)
+
+- `/code-check branch`, five rounds: 4, 2, 3, 1 and 2 findings, all fixed; rounds 3, 4 and 5 each found one inside an earlier fix, so an enumeration ended it (`review-enumeration.md`)
+- The mechanism: lists of what an edit reaches (callers, readers, reruns) written from memory of the file being edited, not from the lists the code holds. Batches 56, 59 and 60 now carry lists taken from the code, or name the search that gives them
+- Bodies edited beyond the plan's #341 and #364, each to agree with the file: #342 (waits on move 47), #363 (the catchment manifest is not the only one named by an internal), #239 (the fwapg check closed)
+- Commits: c6f27b55 (the pass), 17c8a61f, da71c8f7, b24835a8, 6e4f0110 and the one after it (rounds 1 to 5)
+- Next: archive, PR

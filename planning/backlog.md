@@ -1461,16 +1461,20 @@ baseline's frame is on (`768876badf`; the shipped fit is on `042b51cc4a`, which 
 is built where that run is still held, or the frame is first rebuilt on the shipped run, and the report then takes that run's
 name. Any change to the frame, by that rebuild or by a rule that changes a frame gauge's segment, reruns what batch 58 lists
 (the recovery, the baseline, the logger pool and the Bayesian alignment check) and needs a dated amendment to the logger
-pool's registered rule, which fixes the frame, so it is the owner's. A republish reruns what reads the live build: for the
-discharge tables, what batch 40 lists (the article bundles, the Gosnell site reports, and the group, gauge, coverage and
-channel-scale reports, each rerun or named as the record of the build it read), and for the catchment or the air tree,
+pool's registered rule, which fixes the frame, so it is the owner's. A republish of the discharge tables leaves every output
+that read the build before it to be rerun or named as that build's record. The plan takes that list from two searches, not
+from this text: the scripts, articles and README that call `wet_catalog()`, `wet_catalog_digest()`, `vd_published()`,
+`wet_segment_monthly()` or `wet_segment_daily()`, or read the table loaded from the build in Postgres, and what reads the
+bundles they write under the vignette data folder, the README's figure among them. Move 25 reruns one of them, the PCIC
+coverage report, which refuses to run until the publish report on its branch is the live build's, so a republish here goes
+after move 25 merges, or move 25 brings it in first. A republish of the catchment or the air tree reruns
 `scripts/segment_point_trees.R`, which expects one catchment report under the checks folder, so a report under a new run's
 name replaces the old one. The main-flow case is written in wet's own part of `CLAUDE.md`, above the generated conventions;
 the shared rule there on side channels' lookup area is generated, so it changes only at its source, by an issue. Filed from
 knowledge's run, which no move carries; the issue's body is corrected with the measurement, since knowledge's reader acts on
 its reading. Members: #364.
 
-**Touches:** `research/catchment_traits_segments.md`, `research/discharge_publish.md`, `CLAUDE.md`, and a new `scripts/segment_lut_area.R` with its report under the checks folder (named at the plan gate); only where the gate's choices reach them, `scripts/segment_traits.R`, `scripts/segment_traits_lib.R`, `tests/testthat/test-segment_traits_lib.R`, `data/checks/segment_traits_768876badf.txt` (or the report under the rebuilt run's name), `scripts/segment_output.R`, `scripts/segment_daily_output.R`, `scripts/discharge_publish.R`, `scripts/segment_group.R`, `data/checks/segment_output_20260717.txt`, `data/checks/segment_daily_output_20260717.txt`, `data/checks/discharge_publish_20260717.txt`, the files batch 58 lists for a frame change, the files batch 40 lists for a discharge republish, `data/checks/segment_point_trees.txt`, and the air tree's build report
+**Touches:** `research/catchment_traits_segments.md`, `research/discharge_publish.md`, `CLAUDE.md`, and a new `scripts/segment_lut_area.R` with its report under the checks folder (named at the plan gate); only where the gate's choices reach them, `scripts/segment_traits.R`, `scripts/segment_traits_lib.R`, `tests/testthat/test-segment_traits_lib.R`, `data/checks/segment_traits_768876badf.txt` (or the report under the rebuilt run's name), `scripts/segment_output.R`, `scripts/segment_daily_output.R`, `scripts/discharge_publish.R`, `scripts/segment_group.R`, `data/checks/segment_output_20260717.txt`, `data/checks/segment_daily_output_20260717.txt`, `data/checks/discharge_publish_20260717.txt`, the files batch 58 lists for a frame change, the outputs those two searches find for a discharge republish, `data/checks/segment_point_trees.txt`, and the air tree's build report
 
 Gate (the owner's, once the count is in): the area such a segment takes, shown with how many segments change and by how much;
 a rebuild of the catchment tree (and of the air tree, if `scripts/segment_traits_lib.R` changes) and of the discharge segment

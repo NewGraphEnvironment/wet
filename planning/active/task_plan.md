@@ -68,7 +68,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] No closure comments: the report proposes none
 - [x] Edit #364's body (to a file, revised, `gh issue edit --body-file`): add a "Measured" section from `findings.md`'s #364 bullet, saying the outliers read high (1,103 km² where the river reads 886) and naming the five segments, and that a running maximum downstream keeps the wrong values; keep its "If done / If never" line, reworded to match
 - [x] Step 8 on this branch, never the default branch: `prwaits` and `unwait` for a merged PR, then commit `planning/backlog.md` ("Backlog pass: 1 move, 2 batches, 0 closures"); no ledger write
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 
 ## Phase 3: Close out
 
@@ -76,8 +76,8 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Validation
 
-- [ ] Tests pass (no code changes: `planning/backlog.md` only)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] Tests pass (no code changes: `planning/backlog.md` only)
+- [x] `/code-check branch`: five rounds, ended by enumeration (`review-enumeration.md`), not by a clean round
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
