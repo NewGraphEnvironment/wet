@@ -66,7 +66,7 @@ Start it with `/planning-init <this issue> park review`.
 - **#370, the run:** searched for under every checkout where the full runs are kept or used: absent. There `data/wb/` holds `768876badf` complete (43 GB), with its fit, `pooled_variant.txt` among it.
 - **#370, the fit:** the held copy of `fits.rds` has the published one's md5 (38ae17b5b6cf6dfe22316683d1a6560b). None of the scoring files `scripts/wb_score_md5.R` lists has changed since the fit's validation report.
 - **Move 16's caches** that `scripts/wb_refit_accept.R --run` reads (its distances and 236 group samples) are still held where the full runs are kept.
-- **Who needs `768876badf`:** `scripts/temp_baseline_loggers.R` and `scripts/temp_baseline_own_line.R` stop unless the run they find is the frame's; `scripts/segment_traits.R` reports FAIL on another run; `scripts/temp_baseline_traits.R` checks nothing and would build a frame on whichever run it finds.
+- **Who needs `768876badf`:** `scripts/temp_baseline_loggers.R` and `scripts/temp_baseline_own_line.R` stop unless the run they find is the frame's; `scripts/segment_traits.R` reports FAIL on another run; `scripts/temp_baseline_traits.R` checks nothing and would build a frame on whichever run it finds. Added in code review, from a read of every script that finds the run: `scripts/wb_zone_candidates.R` stops on any other run, and `scripts/wb_share_snow.R` refuses the blended fit by design. `scripts/wb_small_basin.R` and `scripts/wb_gauge_diversion.R` take either run.
 - **Cost, from the refit's record** (`planning/archive/2026-12-issue-266-zone-line-blending/progress.md`): province run 14.6 min; scoring pass A 7 min and pass B 3 min; the daily shape 1 min; `scripts/wb_output.R` 4 min; the monthly table 13 min; the daily table 142 min and 39 GB (58 GB while assembling).
 - **PR #337:** open, and GitHub reads it as conflicting with main.
 - **Move 47:** parked with four questions for the owner; its third asks when the published tables change, and only its answer (c) needs batch 61 first.
@@ -80,6 +80,8 @@ Start it with `/planning-init <this issue> park review`.
 | The first trace followed any script name in a string and reported nine of the 37 as reached | Those are names in the exclusion list and in error messages; the second trace follows `source()` and `parse()` calls only |
 
 ## Umbrella body, move 48
+
+As drafted at the park. The filed body, #371, was corrected in code review: the scoring chain and the daily shape take about 11 min, not 12 (the patch below carries the same minute, corrected in `planning/backlog.md`).
 
 Title: `Backlog move 48: The shipped province run and its fit made again, and the discharge build's code check`
 

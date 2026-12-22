@@ -1512,7 +1512,7 @@ key hashes changes first: #334's wording edits are such a change and stay out. M
 directory went with the run, so a flow rebuild also needs `fits.rds`, `aet_winner.txt`, `pooled_variant.txt` and
 `shape_daily.rds`, then `output/`, which `scripts/wb_output.R` makes from the run's upstream means in about 4 min; the
 diagnostics and the article bundles read `cv_aet-cfu.rds` too. No scoring file has changed since the fit was made, and
-`pooled_variant.txt` is held with the older run's fit, so the scoring chain is run again (two passes, about 11 min, and the
+`pooled_variant.txt` is held with the older run's fit, so the scoring chain is run again (two passes, about 10 min, and the
 daily shape, 1 min) and held to the published `fits.rds`: copying the held `fits.rds` back would prove nothing about the run.
 
 The batch makes the run in a directory of its own, after comparing the R, terra, GDAL and sf versions with those the refit's
@@ -1527,9 +1527,10 @@ back byte-identical. `data/checks/wb_province_run.txt` stays as the first run's 
 Then the run moves into the main checkout in one step with the older run's move, once nothing is found running against
 `data/wb`: every script that finds the run by `wb_key_dir()` or `trait_run_dir()` stops when there are two complete ones, so
 `768876badf` goes one directory deeper, as earlier runs did. It is set aside, never deleted: the temperature baseline's frame
-and the catchment tree are checked on it. After the move the logger scoring, the off-line gauge check and the catchment
-build stop or fail where they find the shipped run in its place, and `scripts/temp_baseline_traits.R` would build a frame on
-the shipped run without a word, so the batch tries once, and writes in `CLAUDE.md`, how such a script is pointed at the
+and the catchment tree are checked on it. After the move five scripts stop or fail where they find the shipped run in its
+place (`scripts/temp_baseline_loggers.R`, `scripts/temp_baseline_own_line.R`, `scripts/segment_traits.R`, and two records of
+the fit before blending, `scripts/wb_zone_candidates.R` and `scripts/wb_share_snow.R`), and
+`scripts/temp_baseline_traits.R` would build a frame on the shipped run without a word, so the batch tries once, and writes in `CLAUDE.md`, how such a script is pointed at the
 set-aside run (a checkout whose own `data/wb` links that run alone), with no edit to `scripts/segment_traits_lib.R`, which
 would stale both trees. The monthly and daily segment tables are not made again here: a rerun writes a new commit into the
 two reports the publish and the article bundles are held to, the daily one takes 39 GB and over two hours, and the next flow
