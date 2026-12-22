@@ -1335,10 +1335,11 @@ the snap treats a candidate off its own line (prefer one on it within the area t
 stream), leaves a gauge on a side channel by name where it is (08GE001), and measures which stations move, with
 `scripts/station_snap_sweep.R` taught to compare two versions of the snap, or a new script if that cannot be done (the plan
 says which), over every station a caller snaps: the water balance's stations (`scripts/wb_stations.R`, and the gauge
-comparison in `scripts/wb_output.R`), the departure scripts and their snow libs, the temperature baseline's frame and the
-logger pool, the article bundles and maps under `data-raw/` and `scripts/vignette_map_lib.R`, and the air station check. The
-station regulation table keeps its own copy of the picker under its registered rule, so it is not rebuilt; the copy stops
-matching, which the lib's comment and `research/station_sources.md` say. `own_line_pick()` in
+comparison in `scripts/wb_output.R`), the departure scripts and their snow libs, the temperature baseline's
+frame, the article bundles and maps under `data-raw/` and `scripts/vignette_map_lib.R`, the air station check, and the
+channel-scale pilot (`scripts/channel_scale_pilot.R`, whose tracked report names its commit, so it is measured and not rerun). The
+station regulation table keeps its own copy of the picker under its registered rule, and `scripts/temp_loggers.R` places the
+logger sites with that copy, so neither moves with the snap nor is rebuilt; the copy stops matching, which the lib's comment and `research/station_sources.md` say. `own_line_pick()` in
 `scripts/temp_baseline_own_line.R` is a measuring rule that nothing uses to place a station. Both edits are under `R/`, so
 they land before batch 53 reruns the donor test, whose cache is keyed on every file there, as batch 52's do. The stations
 file and the fit are rebuilt only on the owner's word; the next HYDAT release's refit, which #76 and #334 ride, is where a
@@ -1415,7 +1416,8 @@ tree in place of the URL), each with an example that runs and a place in the ref
 stay internal. Both files are in the published trees' build checks: `R/wet_catalog.R` in the catchment and air trees' code
 lists, `R/wet_segment_traits.R` in the catchment tree's, and the discharge build compares every file under `R/` with its
 build commit, so the edit lands before each tree's next BUILD or reruns it, which the gate says. The departure donor cache is
-keyed on every file under `R/`, so if this move lands after move 44's donor rerun, that cache is built again. Filed from
+keyed on every file under `R/`, and move 44, whose donor rerun builds it, waits on this move, so
+it is built once. Filed from
 knowledge's run, which no move carries. Members: #363.
 
 **Touches:** `R/wet_catalog.R`, `R/wet_segment_traits.R`, `NAMESPACE`, `man/wet_catalog.Rd`, `tests/testthat/test-wet_catalog.R`, `_pkgdown.yml`, and a new `man/wet_catalog_verify.Rd` (the plan names the help pages)
@@ -1445,7 +1447,8 @@ fork's main-flow tree, which builds each tree segment's area from the watershed 
 documented; a change to the lookup itself is the fwapg fork's to make. The catchment build checks the published traits at
 the baseline frame's stations, so a rule that changes a frame gauge's segment changes the frame too, which move 45 scores
 on: move 45 waits on this move. An edit to `scripts/segment_traits_lib.R` stales both the catchment and the air trees' code
-lists. `CLAUDE.md`'s rule on side channels' lookup area gains the main-flow case. Filed from knowledge's run, which no move
+lists. The main-flow case is written in wet's own part of `CLAUDE.md`, above the generated conventions; the shared
+rule there on side channels' lookup area is generated, so it changes only at its source, by an issue. Filed from knowledge's run, which no move
 carries; the issue's body is corrected with the measurement, since knowledge's reader acts on its reading. Members: #364.
 
 **Touches:** `research/catchment_traits_segments.md`, `research/discharge_publish.md`, `CLAUDE.md`, and a new `scripts/segment_lut_area.R` with its report under the checks folder (named at the plan gate); only where the gate's choices reach them, `scripts/segment_traits.R`, `scripts/segment_traits_lib.R`, `tests/testthat/test-segment_traits_lib.R`, `data/checks/segment_traits_768876badf.txt`, `scripts/segment_output.R`, `data/checks/segment_output_20260717.txt`, and the air tree's build report
