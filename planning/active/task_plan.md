@@ -66,7 +66,7 @@ public repo: the file and the umbrella body will be scanned before writing.
 - [x] No closure comments: the report proposes none
 - [x] Edit #370's and #368's bodies by `findings.md`'s "Edits to the members' bodies"
 - [x] Step 8 on this branch, never the default branch: `prwaits` and `unwait` for a merged PR, then commit `planning/backlog.md` ("Backlog pass: 1 move, 2 batches, 0 closures"); no ledger write
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 
 ## Phase 3: Close out
 
@@ -75,7 +75,7 @@ public repo: the file and the umbrella body will be scanned before writing.
 ## Validation
 
 - [ ] Tests pass (no code changes: `planning/backlog.md` only)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

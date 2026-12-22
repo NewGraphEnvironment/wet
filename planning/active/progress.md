@@ -87,3 +87,9 @@ mandate; the merge stays with me.
 - `planning/backlog.md` patched; coverage 45 of 45, scan clean, every open move ticks on a copy, `lanes` adds the four `CLAUDE.md` pairs of move 48 and no `UNKNOWN`, models in the rubric
 - Filed move 48's umbrella, #371; edited the bodies of #368 and #370 (a "Tasks" heading added in #370, above its checkboxes)
 - Next: `/code-check branch`, archive, PR
+
+## Code check, 2026-12-22
+
+- Four rounds over the branch: 2, 1, 3 and 0 findings, all fragile, all fixed; round 2's was inside round 1's fix, so round 3 enumerated 160 claims (138 true, 8 false in its 3 findings, 14 not checkable from here) and round 4 read round 3's fixes
+- Corrected beside the file: #371 (minutes, batch 62's check bounded), #370 (which copies are held, the run's minutes)
+- Commits: 94316930 (the pass), d6144eba, 59667866, e6ae0e06, c34e5cf9
