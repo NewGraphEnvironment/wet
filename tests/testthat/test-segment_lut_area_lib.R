@@ -66,6 +66,8 @@ test_that("a fall is a place the area drops by more than 1 % going downstream", 
   f <- e$sla_falls(x$blk, x$drm, x$id, x$a_lut)
   expect_identical(c(f$places, f$lines), c(1L, 1L))
   expect_identical(f$by_line, c("10" = 1L))
+  # and says which pair of neighbours falls: the fourth of five, counted up from the mouth
+  expect_identical(f$fall, c(FALSE, FALSE, FALSE, TRUE, FALSE))
   # the tree's area only grows
   expect_identical(e$sla_falls(x$blk, x$drm, x$id, x$a_tree)$places, 0L)
   # a drop of exactly 1 % of the area below is not one, a larger is

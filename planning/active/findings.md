@@ -52,7 +52,7 @@ Read-only, from fwapg (`fwa_stream_networks_sp`, `fwa_streams_watersheds_lut`, `
 The gap is the published area over the tree's, less one, in absolute value; 97 segments read low (under 0.99 of the tree's), the rest high or level.
 
 - Control, segments whose codes match: 38,113 of 4,387,945 differ by more than 1 % and 19,611 by more than 5 %. The tree routes side channels and cut-offs that codes do not, so the tree is a different estimate there, not a correction. The rule touches the case only.
-- Basins over 1,000 km²: 3,685 segments in the case, 441 more than 5 % off.
+- Basins over 1,000 km² by the published area: 3,685 segments in the case, 441 more than 5 % off (3,600 and 371 by the tree's area, as the report sizes basins).
 
 ## Why it happens
 
@@ -66,7 +66,7 @@ The fork's `load/fwa_streams_watersheds_lut.sql` matches a segment to a polygon 
 ## Checked against the fork's own count, and along the lines
 
 - The fork's open issue on the lookup, and its research on the tree, give 71,402 tree segments on a polygon of their own stream at another local code. Reproduced exactly: 53,848 on their own line (the 53,833 and the 15) and 17,554 off it (17,481 reattached side channels, 73 followed).
-- Places where area falls by more than 1 % going downstream, between neighbouring own-line main-flow segments: 4,053 on 2,485 lines as published; 1,773 on 1,345 lines with the tree's area on the case; none with the tree's area throughout. The Bulkley's line (360873822): 6, 0 and 0. So the rule mends the Bulkley and over half the falls, and the rest sit where codes match and the tree routes water differently, or where the two sources meet.
+- Places where area falls by more than 1 % going downstream, between neighbouring own-line main-flow segments: 4,053 on 2,485 lines as published; 1,773 on 1,345 lines with the tree's area on the case; none with the tree's area throughout. The Bulkley's line (360873822): 6, 0 and 0. So the rule mends the Bulkley. Place by place it mends 2,642 of the 4,053, leaves 1,411 and adds 362 where a segment with the tree's area meets one that keeps the published area (counted after review round 1).
 
 ## Flow on the affected segments
 
@@ -83,7 +83,7 @@ The fork's `load/fwa_streams_watersheds_lut.sql` matches a segment to a polygon 
 
 ## The count, by its script (2026-12-22)
 
-`scripts/segment_lut_area.R` → `data/checks/segment_lut_area.txt`. It gives the probe's numbers above unchanged, so none of decision 2's moved and nothing goes back to the owner. What it adds:
+`scripts/segment_lut_area.R` → `data/checks/segment_lut_area.txt`. It gives the probe's numbers above unchanged but one, the basins over 1,000 km², which the probe sized by the published area and the report by the tree's; none of decision 2's moved and nothing goes back to the owner. What it adds:
 
 - **How the tree came by its area in the case** (the rule and the polygon are recorded per polygon, in `fwapg.mainflow_tree_area_polygons.method` and beside it): 37,135 segments hold no polygon and carry only what flows in from above, the Bulkley five among them; 15,687 were given the lookup's own polygon, moved up the line to the highest segment lying in it; 199 another polygon; 812 a share by length, an estimate; none a polygon of their own codes. Of the 812, 788 are published at more than double.
 - **Where the polygon's code sits on the ground:** below the segment on its line for 52,764, above it for 578 on 256 lines, on no segment of the line for 491. On the 578 the FWA's local codes run out of order along the line, so "measured further down the river" is true by code and not by place; their gaps are small (quartiles −0.1 %, 0.2 %, 1.2 %) and they hold 55 of the 97 segments that read low.

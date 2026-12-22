@@ -69,7 +69,8 @@ sla_falls <- function(blk, drm, id, area) {
   same <- blk[-1] == blk[-n]
   fall <- same & area[-1] - area[-n] > sla_fall * area[-n]
   t <- table(blk[-1][fall])
-  list(places = sum(fall), lines = length(t), by_line = stats::setNames(as.integer(t), names(t)))
+  # `fall` is per pair of neighbours in the line's order, so two areas on the same segments compare place by place
+  list(places = sum(fall), lines = length(t), by_line = stats::setNames(as.integer(t), names(t)), fall = fall)
 }
 
 # the area under the rule the owner chose (decision 2, 2026-12-22): the main-flow tree's in the

@@ -2,7 +2,9 @@ Segments whose published upstream area is measured further down their river (#36
 
 catchment tree: live parts md5 e03da9dd748252dabf0fa53fac9da59c, built 2026-12-04T22:59:28Z
 discharge tree: live parts md5 7282f2f303c3cdaa9e08cb494e5a7bd1, built 2026-12-05T01:46:19Z
-fwapg 5d50cc1; baseline frame df0de9be8a; stations file md5 e0f7d84a4fcabb0a689d4ebce42484e4
+fwapg 5d50cc1, the commit the catchment build names, and the discharge build for its routed PCIC
+main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9 over the sources, areas and polygons read (fwapg records no commit for it)
+baseline frame df0de9be8a; stations file md5 e0f7d84a4fcabb0a689d4ebce42484e4
 
 The case (downstream): a segment on its polygon's own line whose lookup polygon has a local code below its own.
 It publishes the area at that polygon's outlet. The gap is the published area over the main-flow tree's, less one.
@@ -62,6 +64,7 @@ There the tree routes side channels and cut-offs that codes do not, so it is ano
 as published                  4,053 places on  2,485 lines; the upper Bulkley's line (360873822): 6
 the tree's area in the case   1,773 places on  1,345 lines; the upper Bulkley's line (360873822): 0
 the tree's area throughout        0 places on      0 lines; the upper Bulkley's line (360873822): 0
+of the 4,053 as published, the tree's area in the case mends 2,642 and leaves 1,411; it adds 362 where the two areas meet
 
 ## How the tree came by its area in the case, with the gap
                                                                   segments      km    >1 %    >5 %   >10 %   >25 %  >50 %  >100 %
