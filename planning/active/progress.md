@@ -78,3 +78,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phases 1 and 2, 2026-12-22 (UTC)
+
+- Resumed at 52b21060; origin/main had not moved since the park, so no plan file was re-read against a change, and the plan had no open decision
+- Re-list: 42 open against 42 frozen, no difference; PR #337 not merged, so moves 44 and 45 stay waiting
+- Patch applied; coverage: all 42 frozen issues placed (the sweep's own, #365, exempt)
+- #364's measurement run again before it was published: the same five segments at 1,103 km², through polygon 7653647. One range corrected in the file and the umbrella: the neighbours below read 1,050 to 1,056 km², not 1,055
+- Umbrella filed as #366 and written in place of the stand-in; #341 and #364 edited, each read back equal to its draft
+- Tick check clean; lanes as the plan names them (25 and 47 unordered, 44 and 45 after 47), no `UNKNOWN`; model check clean; scan clean over the file, the umbrella and both edited bodies
+- Next: `/code-check branch`, archive, PR
