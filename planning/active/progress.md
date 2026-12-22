@@ -85,3 +85,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-22
+
+- Resumed: `origin/main` had not moved since the park. The owner answered (a) to all four decisions in the issue body; recorded in `task_plan.md`.
+- Completed: `wet_catalog(tree = )`, the two readers' defaults through it, `wet_catalog_verify()` and `wet_catalog_digest()` exported with one help page. Of the six new test blocks four failed on the code as it was; the other two hold what must not move
+- Smoke test: the live digests of the three trees equal the tracked reports' (discharge 512 parts, air temperature 322, catchment 246)

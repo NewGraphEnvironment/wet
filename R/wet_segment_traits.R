@@ -55,7 +55,7 @@ wet_segment_traits <- function(segments, groups, catalog = NULL) {
     stop("`groups` must name the watershed groups (four capital letters) that hold the segments", call. = FALSE)
   }
   if (!requireNamespace("duckdb", quietly = TRUE)) stop("install duckdb to read the parquet parts", call. = FALSE)
-  if (is.null(catalog)) catalog <- wet_catalog(getOption("wet.traits_catalog_url", wet_traits_catalog_url))
+  if (is.null(catalog)) catalog <- wet_catalog(tree = "catchment")
   if (!identical(attr(catalog, "id"), wet_traits_id)) {
     stop("the catalog is ", attr(catalog, "id"), ", not the catchment tree ", wet_traits_id, call. = FALSE)
   }

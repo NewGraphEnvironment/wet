@@ -6,57 +6,29 @@ Members: #363 (batch 59), #364 (batch 60). One phase per batch, one PR.
 
 ## Decided at the gate
 
-No gate ran in this pane: these are mechanism, decided while planning on 2026-12-22 and corrected by the Plan review (`review-plan.md`). The owner's forks are under `## Open decisions`.
+No gate ran in this pane: these are mechanism, decided while planning on 2026-12-22 and corrected by the Plan review (`review-plan.md`). The owner's forks are under `## Decided by the owner
 
-- **The case is defined by codes, not by river width.** A segment is in it when it is on its polygon's own line (`routed_own_line_sql`) and the polygon's local code is not the segment's own. #364 found it on double-line rivers; province-wide it also holds single-line, lake and wetland segments (`findings.md`).
-- **The comparison area is the main-flow tree's `upstream_area_ha`,** already in the database. Summing polygons by the segment's own codes was tried and is not offered as a rule: where no polygon carries the segment's code the sum can be zero (444 of the 1,434 Skeena segments in the case).
-- **A new script and lib, not an edit to `scripts/segment_traits_lib.R`,** whose every edit stales the catchment and the air trees.
-- **The measuring script reads live builds,** each verified against its manifest before and after the read, and names their digests, the fwapg commit and the frame (`df0de9be8a`, the tracked one; the published tree was checked on the frame before it).
-- **`wet_catalog_files()` stays internal:** #363 does not ask for it.
-- **Off-line segments are outside the case:** the lookup gives them another line's polygon and `trait_status` already says `other_line`. The report counts them on a line of their own.
-- **The export edit waits for each tree's next BUILD and reruns none.** Both trees already need a BUILD before another upload, since files in their code lists changed after the live builds, so the edit adds nothing.
-- **No new issue on the fwapg fork.** Its open issue on the lookup already records the same 71,402 segments; the build adds this count to it as a comment.
-- **The station snap, the stations file and the fit are not touched.** Eleven accepted calibration gauges are in the case (07FD004 by 6.3 %); move 44's batch 56 decides the snap's rule, and reads this count.
-- **If decision 3 is answered (b) or (c), Phases 2 and 3 are planned again before Phase 3 starts,** since the documentation would describe numbers the rebuild then changes.
-- **The Postgres and `R/` chains named in the issue are not rerun here:** the donor cache is built by move 44 and the flow chain by batch 52's own gate.
+Answered at the plan gate on 2026-12-22, in the issue body.
 
-## Open decisions
-
-1. **How should other projects ask wet for its catchment and air temperature data, and check the files are intact?** Today they reach into wet's private code, which can change without warning. Another project's script already does.
-   - (a) Recommended: by name. They ask wet for the "catchment", "air temperature" or "discharge" data, and use wet's own check that the files are intact. Nothing that works today breaks. Once others rely on it, removing it needs a warning period.
-   - (b) by published web address. wet makes the addresses and the same check public. The same promise, with more names to keep.
-   - (c) not at all. wet says these parts are private; the other project's script can break when wet changes. Opening them later stays possible.
-   If not answered: the build does (a).
-2. **Some stream segments are published with an upstream area measured further down the river. Should they get the stream network's own area instead?** It is 53,833 segments (1.2 % of main-flow segments). 37,102 are more than 5 % off and 7,415 are more than double. 20,497 of them publish a flow worked out from that area. Adding up watersheds by each segment's own code was tried and does not work.
-   - (a) Recommended: yes, for these segments only. Places where a river's area shrinks going downstream drop from 4,053 to 1,773, and to none on the upper Bulkley. About 600 segments would switch from wet's flow to PCIC's. The area would then come from a different source than the other traits on the same row. It can be undone freely until it is published, and by another rebuild after that.
-   - (b) no. Published numbers stay as they are, and wet's help and research files say which segments are affected and how far off they are. Nearly all of them read too high.
-   If not answered: no published number changes; the build documents it as (b) and files one issue that keeps (a) open with the count.
-3. **If 2 is (a): when do the published tables change?** Each table is overwritten when it is rebuilt, and the version before is not kept online.
-   - (a) Recommended: later, as two moves of their own, one for the catchment traits and one for the flow tables. This move ships the count, the documentation and the functions. Published numbers stay as they are until those run.
-   - (b) the catchment traits now, the flow tables later. The traits change for readers once uploaded, and undoing that takes another rebuild. The air temperature data is probably rebuilt too, as it shares code.
-   - (c) both now. Flows change for readers at once, every article and figure that uses them is redone, and it waits for move 25 to merge. Undoing it takes another rebuild, and whether the last flow version can be rebuilt exactly has not been confirmed.
-   If not answered: the build does (a).
-4. **If 2 is (a): should the water temperature baseline's gauges take the new area too?** Five of its 209 gauges are on such segments and would change by at most 0.2 %. Two of the 44 logger sites are too, one by 5 %. Moves 44 and 45 wait on this answer.
-   - (a) Recommended: no. The baseline and its scores stand, and the seven sites are listed as a known exception. It can be revisited at any time.
-   - (b) yes. The baseline and the logger scores are all run again, and the logger rule fixed before scoring has to be amended, with the date. The old scores stay in the history.
-   If not answered: the build does (a).
+1. **How other projects ask wet for its published data, and check the files: (a), by name.** `wet_catalog()` takes the name of a tree ("discharge", "air_temperature", "catchment"), and wet's own check that the files are intact is exported. Nothing that works today breaks.
+2. **The segments whose published area is measured further down the river: (a), they get the stream network's own area,** for these segments only. The rule is decided here and built by the two issues decision 3 files.
+3. **When the published tables change: (a), later, as two moves of their own,** one for the catchment traits and one for the flow tables. This move ships the count, the documentation and the functions; published numbers stay as they are.
+4. **The water temperature baseline's gauges: (a), no.** The baseline and its scores stand, and the seven sites (five gauges, two loggers) are listed as a known exception.
 
 ## Phase 1: Batch 59, the catalogue's names and checks (#363)
 
-Each box names the answers to decision 1 it applies to; with none named it applies to all.
+Decision 1 is (a); the boxes for (b) and (c) alone are taken out.
 
-- [ ] Before building: the backlog's members re-check for batch 59, as /planning-init step 4 gives it
-- [ ] (a) Failing tests first in `tests/testthat/test-wet_catalog.R`: each `tree` (`"discharge"`, `"air_temperature"`, `"catchment"`) reads its own option (`wet.catalog_url`, `wet.air_catalog_url`, `wet.traits_catalog_url`), then its published URL (the fetch mocked); an unknown tree is refused; only where the caller names `tree`, a `manifest` given with it is refused, and so is a manifest whose `id` is another tree's
-- [ ] (a) Tests that nothing moved: `manifest` stays the first argument; `wet_catalog()` and `wet_catalog(path)` read any tree's manifest as today, the option's included; the `manifest` attribute is still the exact URL, which two scripts compare
-- [ ] (a) `R/wet_catalog.R`: the `tree` argument, through one lookup of tree to option, URL and ID. It is a function in that file, evaluated when called: a top-level list would read constants from files that load later. The constants stay, so a script using `wet:::` keeps running
-- [ ] (a) `R/wet_segment_traits.R` and `R/wet_air_daily.R` take their default catalogue through it, their options unchanged
-- [ ] (b) Export the two URL constants with a help page
-- [ ] (a, b) Export `wet_catalog_verify()` and `wet_catalog_digest()`: the diff on the two functions is roxygen and `@export` alone. One help page (`man/wet_catalog_verify.Rd`) with an example that runs offline on a tree in a temporary directory, saying what `ok` and `reason` mean for a URL and a file, that verify checks only the rows it is given, that an ETag is the md5 only for a file uploaded in one part, and that the digest covers the parts, not the receipt or the fit
-- [ ] (c) The help of `wet_catalog()` says the three stay internal
-- [ ] `?wet_catalog` says three trees are published, not two; (a, b) `?wet_db_load`'s example no longer types the catchment tree's URL
-- [ ] `devtools::document()`, `_pkgdown.yml` reference index, `pkgdown::check_pkgdown()`; no lint added against `origin/main`
-- [ ] Smoke test: the live digests of all three trees equal the ones the tracked reports name
-- [ ] The two code-list tests (`test-segment_traits_lib.R`, `test-air_publish_lib.R`) still pass
+- [x] Before building: the backlog's members re-check for batch 59, as /planning-init step 4 gives it
+- [x] Failing tests first in `tests/testthat/test-wet_catalog.R`: each `tree` (`"discharge"`, `"air_temperature"`, `"catchment"`) reads its own option (`wet.catalog_url`, `wet.air_catalog_url`, `wet.traits_catalog_url`), then its published URL (the fetch mocked); an unknown tree is refused; only where the caller names `tree`, a `manifest` given with it is refused, and so is a manifest whose `id` is another tree's
+- [x] Tests that nothing moved: `manifest` stays the first argument; `wet_catalog()` and `wet_catalog(path)` read any tree's manifest as today, the option's included; the `manifest` attribute is still the exact URL, which two scripts compare
+- [x] `R/wet_catalog.R`: the `tree` argument, through one lookup of tree to option, URL and ID. It is a function in that file, evaluated when called: a top-level list would read constants from files that load later. The constants stay, so a script using `wet:::` keeps running
+- [x] `R/wet_segment_traits.R` and `R/wet_air_daily.R` take their default catalogue through it, their options unchanged
+- [x] Export `wet_catalog_verify()` and `wet_catalog_digest()`: the diff on the two functions is roxygen and `@export` alone. One help page (`man/wet_catalog_verify.Rd`) with an example that runs offline on a tree in a temporary directory, saying what `ok` and `reason` mean for a URL and a file, that verify checks only the rows it is given, that an ETag is the md5 only for a file uploaded in one part, and that the digest covers the parts, not the receipt or the fit
+- [x] `?wet_catalog` says three trees are published, not two; `?wet_db_load`'s example no longer types the catchment tree's URL
+- [x] `devtools::document()`, `_pkgdown.yml` reference index, `pkgdown::check_pkgdown()`; no lint added against `origin/main`
+- [x] Smoke test: the live digests of all three trees equal the ones the tracked reports name
+- [x] The two code-list tests (`test-segment_traits_lib.R`, `test-air_publish_lib.R`) still pass
 
 ## Phase 2: Batch 60, the count (#364)
 

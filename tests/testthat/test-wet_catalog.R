@@ -288,3 +288,94 @@ test_that("the bundled air temperature tree reads as a catalog of its two datase
   expect_identical(unique(cat$source), "cd_daily")
   expect_true(all(wet_catalog_verify(cat)$ok))
 })
+
+# the three published trees by name (#363)
+tree_urls <- function() {
+  c(discharge = wet_catalog_url, air_temperature = wet_air_catalog_url, catchment = wet_traits_catalog_url)
+}
+tree_opts <- c(discharge = "wet.catalog_url", air_temperature = "wet.air_catalog_url",
+               catchment = "wet.traits_catalog_url")
+# a served manifest: the shipped one under another tree's ID
+served <- function(id) {
+  m <- jsonlite::read_json(shipped_manifest())
+  m$id <- id
+  charToRaw(jsonlite::toJSON(m, auto_unbox = TRUE, digits = NA, null = "null"))
+}
+local_no_tree_options <- function(env = parent.frame()) {
+  withr::local_options(list(wet.catalog_url = NULL, wet.air_catalog_url = NULL, wet.traits_catalog_url = NULL),
+                       .local_envir = env)
+}
+
+test_that("a named tree reads its own published manifest (#363)", {
+  local_no_tree_options()
+  asked <- character()
+  local_mocked_bindings(curl_fetch_memory = function(url, ...) {
+    asked <<- c(asked, url)
+    list(status_code = 200L, content = served(sub("^https://[^/]+/(.*)/manifest\\.json$", "\\1", url)))
+  }, .package = "curl")
+  for (tree in names(tree_urls())) {
+    cat <- wet_catalog(tree = tree)
+    expect_identical(attr(cat, "manifest"), tree_urls()[[tree]])
+    expect_identical(attr(cat, "id"), paste0(tree, "/fwa/v1"))
+  }
+  expect_identical(asked, unname(tree_urls()))
+})
+
+test_that("a named tree reads its own option first, and only its own (#363)", {
+  for (tree in names(tree_opts)) {
+    local_no_tree_options()
+    f <- withr::local_tempfile(fileext = ".json")
+    writeBin(served(paste0(tree, "/fwa/v1")), f)
+    withr::local_options(stats::setNames(as.list(rep("https://example.org/not-asked.json", 3)), tree_opts))
+    withr::local_options(stats::setNames(list(f), tree_opts[[tree]]))
+    expect_identical(attr(wet_catalog(tree = tree), "manifest"), f)
+  }
+})
+
+test_that("an unknown tree, a tree beside a manifest and another tree's manifest are refused (#363)", {
+  local_no_tree_options()
+  local_mocked_bindings(curl_fetch_memory = function(url, ...) stop("the network was asked"), .package = "curl")
+  for (bad in list("water_temperature", "discharge/fwa/v1", "", NA_character_, 1, character(),
+                   c("discharge", "catchment"))) {
+    expect_error(wet_catalog(tree = bad), "`tree` must be one of")
+  }
+  # no partial match: a tree is a name others will write in their code
+  expect_error(wet_catalog(tree = "catch"), "`tree` must be one of")
+  expect_error(wet_catalog(shipped_manifest(), tree = "discharge"), "not both")
+  withr::local_options(wet.traits_catalog_url = shipped_manifest())
+  expect_error(wet_catalog(tree = "catchment"), "discharge/fwa/v1, not the catchment tree")
+})
+
+test_that("a call that names no tree reads any tree's manifest as before (#363)", {
+  local_no_tree_options()
+  expect_identical(names(formals(wet_catalog))[1], "manifest")
+  air <- system.file("air", "manifest.json", package = "wet")
+  expect_identical(attr(wet_catalog(air), "id"), "air_temperature/fwa/v1")
+  expect_identical(attr(wet_catalog(air), "manifest"), air)
+  withr::local_options(wet.catalog_url = air)
+  expect_identical(attr(wet_catalog(), "id"), "air_temperature/fwa/v1")
+  asked <- NULL
+  withr::local_options(wet.catalog_url = NULL)
+  local_mocked_bindings(curl_fetch_memory = function(url, ...) {
+    asked <<- url
+    list(status_code = 200L, content = served("discharge/fwa/v1"))
+  }, .package = "curl")
+  expect_identical(attr(wet_catalog(), "manifest"), wet_catalog_url)
+  expect_identical(asked, wet_catalog_url)
+})
+
+test_that("the readers take their default catalogue by the tree's name (#363)", {
+  skip_if_not_installed("duckdb")
+  local_no_tree_options()
+  local_mocked_bindings(curl_fetch_memory = function(url, ...) stop("the network was asked"), .package = "curl")
+  withr::local_options(
+    wet.traits_catalog_url = wet_traits_example(file.path(withr::local_tempdir(), "tree")),
+    wet.air_catalog_url = system.file("air", "manifest.json", package = "wet")
+  )
+  expect_identical(wet_segment_traits(1, groups = "AAAA")$trait_status, "own")
+  expect_identical(nrow(wet_air_daily(1, "2002-07-01", "2002-07-02", groups = "AAAA")), 2L)
+})
+
+test_that("the catalogue checks are exported (#363)", {
+  expect_true(all(c("wet_catalog", "wet_catalog_verify", "wet_catalog_digest") %in% getNamespaceExports("wet")))
+})
