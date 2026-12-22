@@ -58,7 +58,7 @@ Such a segment is on its polygon's own line, and its polygon's local code is bel
 | measured further down their river | 53,833 | 46,477 | 37,102 | 20,971 | 7,415 |
 | on a polygon of their own codes | 4,387,945 | 38,113 | 19,611 | 7,128 | 1,078 |
 
-All but 97 of those over 1 % off read high. The gap is widest in small basins: 7,268 of the 7,560 segments under 1 km² are over 5 % off, and 371 of the 3,600 of 1,000 km² and more. The other traits are the same polygon's, so they describe the same larger basin.
+All but 97 of those over 1 % off read high. The gap is widest in small basins: 7,268 of the 7,560 segments under 1 km² are over 5 % off, and 371 of the 3,600 of 1,000 km² and more. The other traits are the same polygon's, so they describe the same basin as the area does.
 
 Along the main-flow tree's lines, area falls by more than 1 % going downstream at 4,053 places. A size class read along a river can flip there. Taking a running maximum downstream makes the area grow, but it keeps the values that read high and carries them to every segment below.
 

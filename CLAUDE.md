@@ -88,7 +88,7 @@ Every article's map layers come from `scripts/vignette_map_lib.R` (#155): lakes 
 
 Results, the ET experiment (#15) that chose the shipped AET, the MOD16 challenger (#18) that did not replace it, the refit (#43) and the snow predictors (#16): `research/water_balance_method.md` §0.
 
-An upstream area read through `fwa_streams_watersheds_lut` is the area at the outlet of the segment's polygon. On 53,833 main-flow segments (1.2 %) that polygon is coded further down the river, so `log_area`, the balance's flow and routed `runoff_mm` there belong to a larger basin, though `trait_status` reads `own` or `partial` (#364). The owner's rule (2026-12-22) gives those segments, and no others, the main-flow tree's `upstream_area_ha`; #373 (catchment tree) and #374 (flow tables) build it, and until they do the published numbers stand. Do not mend it with a running maximum.
+An upstream area read through `fwa_streams_watersheds_lut` is the area at the outlet of the segment's polygon. On 53,833 main-flow segments (1.2 %) that polygon is coded further down the river, so `log_area`, the balance's flow and routed `runoff_mm` there belong to another basin, nearly always a larger one, though `trait_status` reads `own` or `partial` (#364). The owner's rule (2026-12-22) gives those segments, and no others, the main-flow tree's `upstream_area_ha`; #373 (catchment tree) and #374 (flow tables) build it, and until they do the published numbers stand. Do not mend it with a running maximum.
 
 fwapg's stored `fwa_watersheds_upstream_area` is a **stale snapshot**. Use accumulated area, except to reproduce fwapg's own numbers. See `research/fwapg_mad_method.md`.
 

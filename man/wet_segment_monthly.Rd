@@ -78,7 +78,7 @@ the run's rows is an error. Scoring the table before it is published
 The balance's flow on a segment is the flow at the outlet of the fundamental
 watershed polygon the Freshwater Atlas's lookup gives it. On 1.2 \% of
 main-flow segments that polygon is coded further down the river, so
-\code{wet_balance} there is the flow of a larger basin
+\code{wet_balance} there is the flow of another basin, nearly always a larger one
 (\code{\link[=wet_segment_traits]{wet_segment_traits()}}, "The recipe"). \code{pcic_routed} flow does not depend
 on it; the \code{runoff_mm} published beside it, which this function does not
 return, does.

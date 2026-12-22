@@ -27,7 +27,7 @@
 #' The balance's flow on a segment is the flow at the outlet of the fundamental
 #' watershed polygon the Freshwater Atlas's lookup gives it. On 1.2 % of
 #' main-flow segments that polygon is coded further down the river, so
-#' `wet_balance` there is the flow of a larger basin
+#' `wet_balance` there is the flow of another basin, nearly always a larger one
 #' ([wet_segment_traits()], "The recipe"). `pcic_routed` flow does not depend
 #' on it; the `runoff_mm` published beside it, which this function does not
 #' return, does.

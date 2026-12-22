@@ -45,11 +45,12 @@ their traits.
 The polygon's outlet is not always at the segment. Where no polygon carries
 a segment's own watershed codes, the lookup gives it the polygon it lies
 in, and on 1.2 \% of main-flow segments that one is coded further down the
-river. All eight traits are then the larger basin's: the upstream
-area is more than 5 \% too large on about two thirds of those segments and
-more than double on one in seven. Upstream area can therefore fall from one segment
-to the next going downstream. A running maximum does not mend it: it
-carries the values that are too large downstream.
+river. All eight traits are then that polygon's, nearly always a larger
+basin's: the upstream area is more than 5 \% too large on about two thirds
+of those segments and more than double on one in seven. Upstream area can
+therefore fall from one segment to the next going downstream. A running
+maximum does not mend it: it carries the values that are too large
+downstream.
 
 The point (\code{point_x}, \code{point_y}) is the segment's midpoint
 along its line, in WGS 84 degrees.

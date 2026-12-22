@@ -6,7 +6,21 @@ Members: #363 (batch 59), #364 (batch 60). One phase per batch, one PR.
 
 ## Decided at the gate
 
-No gate ran in this pane: these are mechanism, decided while planning on 2026-12-22 and corrected by the Plan review (`review-plan.md`). The owner's forks are under `## Decided by the owner
+No gate ran in this pane: these are mechanism, decided while planning on 2026-12-22 and corrected by the Plan review (`review-plan.md`). The owner's forks are under "Decided by the owner", below.
+
+- **The case is defined by codes, not by river width.** A segment is in it when it is on its polygon's own line (`routed_own_line_sql`) and the polygon's local code is not the segment's own. #364 found it on double-line rivers; province-wide it also holds single-line, lake and wetland segments (`findings.md`).
+- **The comparison area is the main-flow tree's `upstream_area_ha`,** already in the database. Summing polygons by the segment's own codes was tried and is not offered as a rule: where no polygon carries the segment's code the sum can be zero (444 of the 1,434 Skeena segments in the case).
+- **A new script and lib, not an edit to `scripts/segment_traits_lib.R`,** whose every edit stales the catchment and the air trees.
+- **The measuring script reads live builds,** each verified against its manifest before and after the read, and names their digests, the fwapg commit and the frame (`df0de9be8a`, the tracked one; the published tree was checked on the frame before it).
+- **`wet_catalog_files()` stays internal:** #363 does not ask for it.
+- **Off-line segments are outside the case:** the lookup gives them another line's polygon and `trait_status` already says `other_line`. The report counts them on a line of their own.
+- **The export edit waits for each tree's next BUILD and reruns none.** Both trees already need a BUILD before another upload, since files in their code lists changed after the live builds, so the edit adds nothing.
+- **No new issue on the fwapg fork.** Its open issue on the lookup already records the same 71,402 segments; the build adds this count to it as a comment.
+- **The station snap, the stations file and the fit are not touched.** Eleven accepted calibration gauges are in the case (07FD004 by 6.3 %); move 44's batch 56 decides the snap's rule, and reads this count.
+- **If decision 3 is answered (b) or (c), Phases 2 and 3 are planned again before Phase 3 starts,** since the documentation would describe numbers the rebuild then changes.
+- **The Postgres and `R/` chains named in the issue are not rerun here:** the donor cache is built by move 44 and the flow chain by batch 52's own gate.
+
+## Decided by the owner
 
 Answered at the plan gate on 2026-12-22, in the issue body.
 
