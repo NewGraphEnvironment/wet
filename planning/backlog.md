@@ -1507,13 +1507,14 @@ defect reported to the fwapg fork.
 #370: the full province run behind the shipped fit, `042b51cc4a`, was built in a worktree that was removed before the run was
 moved into the main checkout, so it is on no machine; `data/wb/` where the full runs are kept holds `768876badf`, whose zone
 shares are not the published ones. Measured for this pass: the key worked out from today's code and the cached inputs' names
-is `042b51cc4a`, so a rerun of `scripts/wb_province.R 4` should land on it (14.6 min the first time), as long as no file the
-key hashes changes first: #334's wording edits are such a change and stay out. More was lost than the issue lists. The fit
-directory went with the run, so a flow rebuild also needs `fits.rds`, `aet_winner.txt`, `pooled_variant.txt` and
-`shape_daily.rds`, then `output/`, which `scripts/wb_output.R` makes from the run's upstream means in about 4 min; the
-diagnostics and the article bundles read `cv_aet-cfu.rds` too. No scoring file has changed since the fit was made, and
-`pooled_variant.txt` is held with the older run's fit, so the scoring chain is run again (two passes, about 10 min, and the
-daily shape, 1 min) and held to the published `fits.rds`: copying the held `fits.rds` back would prove nothing about the run.
+is `042b51cc4a`, so a rerun of `scripts/wb_province.R 4` should land on it (about 19 min from an empty directory, by the
+first run's log), as long as no file the key hashes changes first: #334's wording edits are such a change and stay out. More
+was lost than the issue lists. The fit directory went with the run, so a flow rebuild also needs `fits.rds`,
+`aet_winner.txt`, `pooled_variant.txt` and `shape_daily.rds`, then `output/`, which `scripts/wb_output.R` makes from the
+run's upstream means in about 4 min; the diagnostics and the article bundles read `cv_aet-cfu.rds` too. No scoring file has
+changed since the fit was made, and `pooled_variant.txt` is held with the older run's fit, so the scoring chain is run again
+(two passes, about 10 min, and the daily shape, 1 min) and held to the published `fits.rds`: copying the held `fits.rds` back
+would prove nothing about the run.
 
 The batch makes the run in a directory of its own, after comparing the R, terra, GDAL and sf versions with those the refit's
 archive records, since the key hashes file names and code, not the database's polygons or the software. It then checks, before
@@ -1549,22 +1550,23 @@ from the published one than 1e-9 relative goes to the owner with its size, befor
 
 - [ ] Carried by move 48, #371
 
-#368: `scripts/discharge_publish.R` stops when a file under `R/` or `scripts/` has changed since a segment table's commit, but
-for those on `publish_own` (`scripts/discharge_publish_own.R`), a list last extended for the zone adjustment
-candidates, with the work since not added.
-`scripts/segment_daily_output.R` holds the monthly table to the same list. Measured for this pass at 01ae2839: 37 files, the
-same for both tables, and none is sourced by the three table scripts or what they source, nor holds a function they call,
-directly or through another function under `R/`, `R/wet_station_daily.R` and `R/wet_station_list.R` included. The batch
-repeats that trace on the tree it is built on, since the open moves and PR #337 add scripts of their own, reads by eye what a
-trace cannot see (a function called by a built name, code run when the package loads), and adds the files that pass, grouped
-by the work they belong to, batch 61's new script among them. A file that fails stays off the list. The list falls behind
-each time a script is added, so the plan decides how that is caught before a build: a check that derives the tables' reach
-from their `source()` calls, as the air and catchment trees' tests derive their code lists, and names each file neither
-reached nor listed. As a test that fails, it would turn PR #337 and moves 23, 44, 45 and 47 red once they bring main in,
-since each adds scripts and none lists the list among its files; so it reports without failing, or the batch adds the line to
-each open move's umbrella and Touches. The tables themselves were removed with the run
-(batch 61), so the next flow rebuild makes them again whatever the list says; the list then decides whether a later change to
-an unrelated file stops the build after it. Filed by the last pass's review, which no move carries. Members: #368.
+#368: `scripts/discharge_publish.R` stops when a file under `R/` or `scripts/` has changed since a segment table's commit,
+but for those on `publish_own` (`scripts/discharge_publish_own.R`), a list last extended for the zone adjustment candidates,
+with the work since not added. `scripts/segment_daily_output.R` holds the monthly table to the same list. Measured for this
+pass at 01ae2839: 37 files, the same for both tables, and none is sourced by the three table scripts or what they source, nor
+holds a function they call, directly or through another function under `R/`, `R/wet_station_daily.R` and
+`R/wet_station_list.R` included. The batch repeats that trace on the tree it is built on, since the open moves and PR #337
+add scripts of their own, reads by eye what a trace cannot see (a function called by a built name, code run when the package
+loads), and adds the files that pass, grouped by the work they belong to, batch 61's new script among them. A file that fails
+stays off the list. The list falls behind each time a script is added, so the plan decides how that is caught before a build:
+a check that derives the tables' reach from their `source()` calls, as the air and catchment trees' tests derive their code
+lists, and names each file added or changed since the tables' commits that is neither reached nor listed (unbounded, it would
+also name 91 files unchanged since, among them the scripts that make the run and the fit, where a change should stop a
+build). As a test that fails, it would turn PR #337 and moves 23, 44, 45 and 47 red once they bring main in, since each adds
+scripts and none lists the list among its files; so it reports without failing, or the batch adds the line to each open
+move's umbrella and Touches. The tables themselves were removed with the run (batch 61), so the next flow rebuild makes them
+again whatever the list says; the list then decides whether a later change to an unrelated file stops the build after it.
+Filed by the last pass's review, which no move carries. Members: #368.
 
 **Touches:** `scripts/discharge_publish_own.R`, `tests/testthat/test-publish_own.R`
 

@@ -67,7 +67,7 @@ Start it with `/planning-init <this issue> park review`.
 - **#370, the fit:** the held copy of `fits.rds` has the published one's md5 (38ae17b5b6cf6dfe22316683d1a6560b). None of the scoring files `scripts/wb_score_md5.R` lists has changed since the fit's validation report.
 - **Move 16's caches** that `scripts/wb_refit_accept.R --run` reads (its distances and 236 group samples) are still held where the full runs are kept.
 - **Who needs `768876badf`:** `scripts/temp_baseline_loggers.R` and `scripts/temp_baseline_own_line.R` stop unless the run they find is the frame's; `scripts/segment_traits.R` reports FAIL on another run; `scripts/temp_baseline_traits.R` checks nothing and would build a frame on whichever run it finds. Added in code review, from a read of every script that finds the run: `scripts/wb_zone_candidates.R` stops on any other run, `scripts/wb_share_snow.R` refuses the blended fit by design, and `scripts/wb_upstream_identity.R` compares every column but the snow ones, zone shares included, with a run set aside before blending. The list was found short twice, so batch 61 no longer carries it: the batch reads the scripts again. `scripts/wb_small_basin.R` and `scripts/wb_gauge_diversion.R` take either run.
-- **Cost, from the refit's record** (`planning/archive/2026-12-issue-266-zone-line-blending/progress.md`): province run 14.6 min; scoring pass A 7 min and pass B 3 min; the daily shape 1 min; `scripts/wb_output.R` 4 min; the monthly table 13 min; the daily table 142 min and 39 GB (58 GB while assembling).
+- **Cost, from the refit's record** (`planning/archive/2026-12-issue-266-zone-line-blending/progress.md`): province run 14.6 min, after a smoke run in the same directory had made its layers, distances and two groups in about 4 min, so about 19 min from an empty one; scoring pass A 7 min and pass B 3 min; the daily shape 1 min; `scripts/wb_output.R` 4 min; the monthly table 13 min; the daily table 142 min and 39 GB (58 GB while assembling).
 - **PR #337:** open, and GitHub reads it as conflicting with main.
 - **Move 47:** parked with four questions for the owner; its third asks when the published tables change, and only its answer (c) needs batch 61 first.
 - **Singles waiting on something outside the file:** the comment counts and update dates of #76, #111, #232, #246, #330, #334 and #336 are unchanged since the last pass; the cell elevation #246 waits on is still an open issue in the climate package.
@@ -81,7 +81,7 @@ Start it with `/planning-init <this issue> park review`.
 
 ## Umbrella body, move 48
 
-As drafted at the park. The filed body, #371, was corrected in code review: the scoring chain and the daily shape take about 11 min, not 12 (the patch below carries the same minute, corrected in `planning/backlog.md`).
+As drafted at the park. The filed body, #371, was corrected in code review: the scoring chain and the daily shape take about 11 min, not 12, and the province run about 19 min from an empty directory, not 14.6; batch 62's check is bounded to the files added or changed since the tables. The patch below is as drafted too, and `planning/backlog.md` holds the corrected text; #370's body says which copies are held (`output/` and the run's `upstream/` are not).
 
 Title: `Backlog move 48: The shipped province run and its fit made again, and the discharge build's code check`
 
