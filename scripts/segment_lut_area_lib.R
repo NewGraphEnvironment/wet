@@ -48,9 +48,11 @@ sla_gap_table <- function(x, label) {
              as.list(stats::setNames(n, sla_gap_names)), check.names = FALSE)
 }
 
+# the atlas draws 1200 through a lake, wetland or reservoir, and 1250 through a double-line river
 sla_kind <- function(edge_type) {
   out <- rep("other edge types", length(edge_type))
-  out[edge_type %in% c(1200, 1250)] <- "river (1200, 1250)"
+  out[edge_type %in% 1250] <- "double-line river (1250)"
+  out[edge_type %in% 1200] <- "line through a lake or wetland (1200)"
   out[edge_type %in% 1000] <- "single line (1000)"
   out[edge_type %in% 1050] <- "wetland (1050)"
   out

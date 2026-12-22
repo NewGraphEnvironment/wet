@@ -99,6 +99,6 @@ test_that("the balance scales with area, and the pick is made again on it", {
 test_that("the edge types are grouped once each", {
   e <- lut_lib()
   expect_identical(e$sla_kind(c(1200, 1250, 1000, 1050, 1450, 2000)),
-                   c("river (1200, 1250)", "river (1200, 1250)", "single line (1000)", "wetland (1050)",
+                   c("line through a lake or wetland (1200)", "double-line river (1250)", "single line (1000)", "wetland (1050)",
                      "other edge types", "other edge types"))
 })

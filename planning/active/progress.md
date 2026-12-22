@@ -111,3 +111,4 @@ mandate; the merge stays with me.
 - Commits: 237ea53c (Phase 3), then one per review round: eba12f52, b087c880 and the one carrying this entry
 - Phase 2's plan said four database connections at most. The script starts on four and goes up to seven once the published parts are read; its header says so since review round 3
 - The deliberate break (`WET_SLA_PLANT=1`) was run in Phase 2 and not again after the review's edits, which change neither the class nor a check
+- Review round 4 split edge type 1200 (lines through lakes, wetlands and reservoirs) from 1250 (double-line river) in the report's tables; the report was made again and no other line moved

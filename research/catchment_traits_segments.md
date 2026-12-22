@@ -51,7 +51,7 @@ Every segment off the main-flow tree is `no_watershed` or `other_line`. On the t
 
 The lookup gives a segment the polygon that carries its own two watershed codes. Where no polygon does, it gives the polygon the segment's midpoint lies in. A polygon that spans several local codes carries the lowest of them, so a segment partway up it reads everything upstream of an outlet coded below the segment. On the upper Bulkley (blue line 360873822) five segments read 1,103 km² where the river's own area is 1,056 km² at one and 882 km² at the other four, so going down the river the area grows, shrinks and grows again.
 
-Such a segment is on its polygon's own line, and its polygon's local code is below its own. There are 53,833 on the main-flow tree (1.2 %), 20,620 km in all 246 watershed groups; 52,280 read `own` and 1,553 `partial`. They are not only wide rivers: 14,654 are river segments (edge types 1200 and 1250), 18,389 single line, 6,794 wetland and 13,996 other types. Against the area the main-flow tree carries for each segment:
+Such a segment is on its polygon's own line, and its polygon's local code is below its own. There are 53,833 on the main-flow tree (1.2 %), 20,620 km in all 246 watershed groups; 52,280 read `own` and 1,553 `partial`. They are not only wide rivers: 8,457 are double-line river (edge type 1250), 6,197 lines the atlas draws through lakes, wetlands and reservoirs (1200), 18,389 single line, 6,794 wetland and 13,996 other types. Against the area the main-flow tree carries for each segment:
 
 | | segments | over 1 % off | over 5 % | over 25 % | over 100 % |
 |---|---:|---:|---:|---:|---:|
@@ -60,13 +60,13 @@ Such a segment is on its polygon's own line, and its polygon's local code is bel
 
 All but 97 of those over 1 % off read high. The gap is widest in small basins: 7,268 of the 7,560 segments under 1 km² are over 5 % off, and 371 of the 3,600 of 1,000 km² and more. The other traits are the same polygon's, so they describe the same basin as the area does.
 
-Along the main-flow tree's lines, area falls by more than 1 % going downstream at 4,053 places. A size class read along a river can flip there. Taking a running maximum downstream makes the area grow, but it keeps the values that read high and carries them to every segment below.
+Along the main-flow tree's lines, area falls by more than 1 % going downstream at 4,053 places. A size class read along a river can flip there. Taking a running maximum downstream makes the area grow, but it keeps the values that read high and carries them downstream until the river's own area reaches them.
 
 **The rule, decided by the owner on 2026-12-22 and not yet built (#373):** these segments take the main-flow tree's own area, and every other segment keeps the area it has. Falls going downstream drop from 4,053 to 1,773, and on the Bulkley from 6 to none. The rule mends 2,642 of the 4,053 and leaves 1,411, most of them between two segments whose polygons carry their own codes. It adds 362, each where a segment with the tree's area meets one that keeps the published area. The tree's area has limits of its own. It gives a whole polygon to the highest segment lying in it, so 37,135 of the 53,833 hold no polygon and carry only what flows in from above, and 15,687 hold the polygon the lookup gives them. At 812 it is a share of a polygon by length, an estimate.
 
 "Further down" is by watershed code. On the ground, the lowest segment of the line that carries the polygon's code is below the segment for 52,764, above it for 578, on lines whose local codes run out of order, and nowhere on the line for 491.
 
-Of the places wet reads a segment's area at a station, 5 of the baseline frame's 209 gauges are on such a segment, none more than 0.2 % off, and 2 of the 44 placed loggers, one 5.2 % off (NHG_01NE003). The baseline and its scores stand as they are.
+For water temperature, 5 of the baseline frame's 209 gauges are on such a segment, none more than 0.2 % off, and 2 of the 44 placed loggers, one 5.2 % off (NHG_01NE003). The baseline and its scores stand as they are. For flow, so are 11 of the 336 accepted calibration gauges (07FD004 the furthest off, 6.3 %), 2 of the 117 short-record test gauges, and 16 of the 204 stations outside HYDAT placed for their regulation status (08MB0001 the furthest, 27 %).
 
 ## What the checks prove, and what they do not
 
