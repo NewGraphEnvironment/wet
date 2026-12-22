@@ -85,7 +85,7 @@ The fork's `load/fwa_streams_watersheds_lut.sql` matches a segment to a polygon 
 
 - The catchment build checks its traits at the frame's 209 stations against the frame, `log_area` within a relative 1e-12, so the tree's area at the five gauges fails that check unless the frame takes it too or the check names them.
 - `log_area` is one trait of eight. The five means and the two covers stay the polygon's whatever the area rule, and cover is a share of the polygon's upstream area.
-- The older province run, `768876badf`, is still held complete (24 basins). Where the full run behind the shipped fit, `042b51cc4a`, is held has not been confirmed: a flow rebuild confirms that first.
+- The older province run, `768876badf`, is still held complete (24 basins). The full run behind the shipped fit, `042b51cc4a`, was looked for on 2026-12-22 and is not in any checkout that runs the province run: a flow rebuild makes it again first (`scripts/wb_province.R`) and holds it to the published `fit/` samples.
 - `R/wet_catalog.R` is in the catchment and air trees' code lists and `R/wet_segment_traits.R` in the catchment tree's, so Phase 1 makes each tree's next upload need a BUILD. Both needed one already: since the live builds, `scripts/segment_traits.R`, `scripts/segment_traits_lib.R` and `R/wet_db_load.R` changed in the catchment tree's list, the last two in the air tree's. Neither has an upload pending.
 
 ## Errors Encountered
