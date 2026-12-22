@@ -1527,18 +1527,18 @@ back byte-identical. `data/checks/wb_province_run.txt` stays as the first run's 
 Then the run moves into the main checkout in one step with the older run's move, once nothing is found running against
 `data/wb`: every script that finds the run by `wb_key_dir()` or `trait_run_dir()` stops when there are two complete ones, so
 `768876badf` goes one directory deeper, as earlier runs did. It is set aside, never deleted: the temperature baseline's frame
-and the catchment tree are checked on it. After the move five scripts stop or fail where they find the shipped run in its
-place (`scripts/temp_baseline_loggers.R`, `scripts/temp_baseline_own_line.R`, `scripts/segment_traits.R`, and two records of
-the fit before blending, `scripts/wb_zone_candidates.R` and `scripts/wb_share_snow.R`), and `scripts/temp_baseline_traits.R`
-would build a frame on the shipped run without a word, so the batch tries once, and writes in `CLAUDE.md`, how such a script
-is pointed at the set-aside run (a checkout whose own `data/wb` links that run alone), with no edit to
-`scripts/segment_traits_lib.R`, which would stale both trees. The monthly and daily segment tables are not made again here: a
-rerun writes a new commit into the two reports the publish and the article bundles are held to, the daily one takes 39 GB and
-over two hours, and the next flow rebuild makes both. `CLAUDE.md` says what each place holds, and its rule on removing a
-worktree, which names run logs only, names the runs under `data/wb` and built trees under `data/publish` too: this is the
-second time a removed worktree took what the record cites. Two open moves need this batch first only if the owner answers so
-at their gates: move 47, if the flow tables change now, and move 44, if batch 56 rebuilds the stations file and the fit in
-that move. Filed while planning move 47, so it joins a move other than that one. Members: #370.
+and the catchment tree are checked on it. After the move a script that needs the older run, or that is a record of the fit
+before blending, stops or fails where it finds the shipped run in its place, and `scripts/temp_baseline_traits.R` would build
+a frame on the shipped run without a word. The batch takes the list from a read of every script that finds the run, not from
+here, then tries once, and writes in `CLAUDE.md`, how such a script is pointed at the set-aside run (a checkout whose own
+`data/wb` links that run alone), with no edit to `scripts/segment_traits_lib.R`, which would stale both trees. The monthly
+and daily segment tables are not made again here: a rerun writes a new commit into the two reports the publish and the
+article bundles are held to, the daily one takes 39 GB and over two hours, and the next flow rebuild makes both. `CLAUDE.md`
+says what each place holds, and its rule on removing a worktree, which names run logs only, names the runs under `data/wb`
+and built trees under `data/publish` too: this is the second time a removed worktree took what the record cites. Two open
+moves need this batch first only if the owner answers so at their gates: move 47, if the flow tables change now, and move 44,
+if batch 56 rebuilds the stations file and the fit in that move. Filed while planning move 47, so it joins a move other than
+that one. Members: #370.
 
 **Touches:** `CLAUDE.md`, `research/water_balance_method.md` (its line on which reruns reproduced), and a new `scripts/wb_run_published.R` with its report under the checks folder (named at the plan gate); only if a rerun moves them, `data/checks/wb_output_20260717.txt`, `data/checks/wb_validation_20260717.txt`, `data/checks/wb_aet_compare_20260717.txt`, `data/checks/wb_pooled_test_20260717.txt`, `data/checks/wb_shape_daily_20260717.txt` and the validation report of each variant
 
