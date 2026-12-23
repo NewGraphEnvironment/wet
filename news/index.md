@@ -1,5 +1,27 @@
 # Changelog
 
+## wet (development version)
+
+- [`wet_catalog()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog.md)
+  takes the name of a published tree, `tree = "discharge"`,
+  `"air_temperature"` or `"catchment"`, so a reader no longer needs a
+  manifest’s address.
+  [`wet_catalog_verify()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog_verify.md),
+  which checks each part’s size and ETag against the manifest, and
+  [`wet_catalog_digest()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog_verify.md),
+  one md5 over a build’s parts, are exported
+  ([\#363](https://github.com/NewGraphEnvironment/wet/issues/363)). On
+  53,833 main-flow segments (1.2 %) the published upstream area, and the
+  flow that rests on it, are those of a watershed polygon coded further
+  down the river than the segment: `data/checks/segment_lut_area.txt`
+  counts them,
+  [`?wet_segment_traits`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.md),
+  [`?wet_segment_monthly`](https://newgraphenvironment.github.io/wet/reference/wet_segment_monthly.md)
+  and
+  [`?wet_segment_daily`](https://newgraphenvironment.github.io/wet/reference/wet_segment_daily.md)
+  say so, and the published numbers have not changed
+  ([\#364](https://github.com/NewGraphEnvironment/wet/issues/364)).
+
 ## wet 0.13.7
 
 - No function changed. The three gauges in the whole-station water

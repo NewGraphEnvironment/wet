@@ -82,6 +82,11 @@ the month weights by how often the period holds each day, so February's
 plain day mean can sit above or below it. Neither has an annual row:
 month 0 is not the mean of the 365 days.
 
+On 1.2 % of main-flow segments the `wet_balance` days are those of a
+basin coded further down the river, nearly always a larger one, as the
+months are
+([`wet_segment_monthly()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_monthly.md)).
+
 ## Where the values come from
 
 From the Postgres table `discharge.fwa_v1_segment_daily` that

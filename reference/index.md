@@ -2,11 +2,16 @@
 
 ## Published discharge
 
-Read the per-segment and per-watershed discharge wet publishes, and load
-it, or the catchment traits, into Postgres.
+Read the per-segment and per-watershed discharge wet publishes, check
+any published tree’s files against its manifest, and load the discharge,
+or the catchment traits, into Postgres.
 
 - [`wet_catalog()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog.md)
-  : Published discharge and air temperature: the parts a manifest lists
+  : Published discharge, air temperature and catchment traits: the parts
+  a manifest lists
+- [`wet_catalog_verify()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog_verify.md)
+  [`wet_catalog_digest()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog_verify.md)
+  : Check published files against their manifest
 - [`wet_db_load()`](https://newgraphenvironment.github.io/wet/reference/wet_db_load.md)
   : Load one scenario of a published dataset into Postgres
 - [`wet_segment_monthly()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_monthly.md)

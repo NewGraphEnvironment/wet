@@ -42,7 +42,7 @@
     <div class="section level2">
       <h2 id="published-discharge">Published discharge<a class="anchor" aria-label="anchor" href="#published-discharge"></a></h2>
 
-      <div class="section-desc"><p>Read the per-segment and per-watershed discharge wet publishes, and load it, or the catchment traits, into Postgres.</p></div>
+      <div class="section-desc"><p>Read the per-segment and per-watershed discharge wet publishes, check any published tree’s files against its manifest, and load the discharge, or the catchment traits, into Postgres.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -54,7 +54,14 @@
           <code><a href="wet_catalog.html">wet_catalog()</a></code>
 
         </dt>
-        <dd>Published discharge and air temperature: the parts a manifest lists</dd>
+        <dd>Published discharge, air temperature and catchment traits: the parts a manifest lists</dd>
+
+        <dt>
+
+          <code><a href="wet_catalog_verify.html">wet_catalog_verify()</a></code> <code><a href="wet_catalog_verify.html">wet_catalog_digest()</a></code>
+
+        </dt>
+        <dd>Check published files against their manifest</dd>
 
         <dt>
 

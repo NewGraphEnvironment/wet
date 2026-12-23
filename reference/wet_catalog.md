@@ -1,18 +1,41 @@
-# Published discharge and air temperature: the parts a manifest lists
+# Published discharge, air temperature and catchment traits: the parts a manifest lists
 
 Reads the `manifest.json` of a published tree and returns one row per
 parquet part, with where to fetch it and how to check it. wet publishes
-two trees, read anonymously over HTTPS: discharge,
-`s3://fresh-bc/discharge/fwa/v1/` (the default), and daily air
-temperature, `s3://fresh-bc/air_temperature/fwa/v1/`
-([`wet_air_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_air_daily.md)
-reads it). The bucket allows no listing, so the manifest is how a reader
-finds the keys.
+three trees, read anonymously over HTTPS and named here by `tree`:
+
+- `"discharge"`:
+
+  Flow per stream segment and per watershed,
+  `s3://fresh-bc/discharge/fwa/v1/`, the default
+  ([`wet_segment_monthly()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_monthly.md)
+  and
+  [`wet_segment_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_daily.md)
+  read it).
+
+- `"air_temperature"`:
+
+  Daily air temperature per segment,
+  `s3://fresh-bc/air_temperature/fwa/v1/`
+  ([`wet_air_daily()`](https://newgraphenvironment.github.io/wet/reference/wet_air_daily.md)
+  reads it).
+
+- `"catchment"`:
+
+  Catchment traits per segment, `s3://fresh-bc/catchment/fwa/v1/`
+  ([`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.md)
+  reads it).
+
+The bucket allows no listing, so the manifest is how a reader finds the
+keys.
 
 ## Usage
 
 ``` r
-wet_catalog(manifest = getOption("wet.catalog_url", wet_catalog_url))
+wet_catalog(
+  manifest = getOption("wet.catalog_url", wet_catalog_url),
+  tree = NULL
+)
 ```
 
 ## Arguments
@@ -20,7 +43,16 @@ wet_catalog(manifest = getOption("wet.catalog_url", wet_catalog_url))
 - manifest:
 
   Path or URL of a `manifest.json`. The default is option
-  `wet.catalog_url`, or else the published discharge manifest.
+  `wet.catalog_url`, or else the published discharge manifest. A
+  manifest of any of the trees is read.
+
+- tree:
+
+  `NULL`, or the published tree to read, `"discharge"`,
+  `"air_temperature"` or `"catchment"`, in place of `manifest`: its
+  manifest is option `wet.catalog_url`, `wet.air_catalog_url` or
+  `wet.traits_catalog_url`, or else the published one, and a manifest
+  there that is another tree's is refused.
 
 ## Value
 
@@ -94,6 +126,8 @@ with `WET_GROUP_FROM=published`).
 
 ## See also
 
+[`wet_catalog_verify()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog_verify.md)
+to check the files against the manifest, and
 [`wet_db_load()`](https://newgraphenvironment.github.io/wet/reference/wet_db_load.md)
 to load one scenario of a dataset into Postgres.
 
@@ -114,4 +148,8 @@ attr(cat, "sources")[c("source", "description")]
 #>        source             description
 #> 1 pcic_routed  Made-up routed values.
 #> 2 wet_balance Made-up balance values.
+if (FALSE) { # \dontrun{
+# the published catchment traits, by the tree's name
+traits <- wet_catalog(tree = "catchment")
+} # }
 ```
