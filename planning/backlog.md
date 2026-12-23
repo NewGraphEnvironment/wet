@@ -328,7 +328,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the snap's lake flag and its gauges off their own line (8 issues) | **waiting** on PR #337 | B | 34, 37, 38, 40, 41, 42, 47 | opus |
 | - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | **waiting** on PR #337 | G | 34, 37, 38, 40, 41, 42, 44, 46, 47 | fable then opus |
 | - [x] 46 | #353 | 58: the baseline frame's gauges off their own line, and the Nadina River logger's stream (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/362 | G | 38 | fable then opus |
-| - [ ] 47 | #366 | 59, 60: the catchment tree's manifest and catalogue checks exported, segment area on double-line rivers (2 issues) | open | N | — | opus |
+| - [x] 47 | #366 | 59, 60: the catchment tree's manifest and catalogue checks exported, segment area on double-line rivers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/375 | N | — | opus |
 | - [ ] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | open | S | — | opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
@@ -1423,7 +1423,7 @@ open; a dated amendment to the logger pool's rule moving its series md5, and its
 
 ### 59. The catchment tree's manifest and the catalogue checks, exported
 
-- [ ] Carried by move 47, #366
+- [x] Carried by move 47, #366 (merged in https://github.com/NewGraphEnvironment/wet/pull/375)
 
 #363: a reader that checks the catchment tree's manifest before it reads (knowledge's segment low-flow script) reaches three
 internals through `wet:::`: `wet_traits_catalog_url`, the manifest's URL; `wet_catalog_verify()`, each part's size and ETag
@@ -1450,7 +1450,7 @@ for each tree's next BUILD or reruns them.
 
 ### 60. Segment area on double-line rivers
 
-- [ ] Carried by move 47, #366
+- [x] Carried by move 47, #366 (merged in https://github.com/NewGraphEnvironment/wet/pull/375)
 
 #364: along the upper Bulkley above the Morice, the catchment tree's upstream area (`log_area`) does not grow steadily
 downstream. Measured for this pass in the published BULK part (built 2026-12-04T22:59:28Z) against the local fwapg: five
