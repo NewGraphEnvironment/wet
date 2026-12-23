@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.14.0
 
 - [`wet_catalog()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog.md)
   takes the name of a published tree, `tree = "discharge"`,
