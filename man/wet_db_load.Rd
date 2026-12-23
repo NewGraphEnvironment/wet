@@ -98,7 +98,7 @@ DBI::dbGetQuery(conn, "
   where scenario = 'historical' and month = 0 and pick
   limit 5")
 # the catchment traits of two watershed groups
-traits <- wet_catalog("https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json")
+traits <- wet_catalog(tree = "catchment")
 wet_db_load(conn, traits, "catchment/fwa/v1/segment_traits", groups = c("BULK", "MORR"))
 }
 }

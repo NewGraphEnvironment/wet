@@ -1,0 +1,141 @@
+Segments whose published upstream area is measured further down their river (#364), by scripts/segment_lut_area.R
+
+catchment tree: live parts md5 e03da9dd748252dabf0fa53fac9da59c, built 2026-12-04T22:59:28Z
+discharge tree: live parts md5 7282f2f303c3cdaa9e08cb494e5a7bd1, built 2026-12-05T01:46:19Z
+fwapg 5d50cc1, the commit the catchment build names, and the discharge build for its routed PCIC
+main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9 over the sources, areas and polygons read (fwapg records no commit for it)
+baseline frame df0de9be8a; stations file md5 e0f7d84a4fcabb0a689d4ebce42484e4
+
+The case (downstream): a segment on its polygon's own line whose lookup polygon has a local code below its own.
+It publishes the area at that polygon's outlet. The gap is the published area over the main-flow tree's, less one.
+
+## Every segment, by where its lookup polygon is coded
+               on the tree         km  not on it
+same code        4,387,945  1,866,019          0
+downstream          53,833     20,620          0
+upstream                15          5          0
+off its line        65,634     14,810     30,797
+no polygon           2,941      1,233    366,276
+no local code            0          0          0
+
+the case: 53,833 tree segments (1.2 % of the tree's 4,510,368), 20,620 km, in 246 of 246 watershed groups, on 20,491 polygons
+published trait_status in the case: own 52,280, partial 1,553
+
+## The gap in the case, segments past each size either way
+                                       segments      km    >1 %    >5 %   >10 %   >25 %   >50 %  >100 %
+all                                      53,833  20,620  46,477  37,102  30,996  20,971  13,156   7,415
+double-line river (1250)                  8,457   2,569   4,095   1,681     968     440     168      48
+line through a lake or wetland (1200)     6,197   1,238   5,826   4,952   4,283   3,123   2,244   1,547
+other edge types                         13,996   5,484  13,703  11,928  10,164   6,664   3,618   1,507
+single line (1000)                       18,389   9,872  16,799  13,853  11,804   8,423   5,736   3,536
+wetland (1050)                            6,794   1,456   6,054   4,688   3,777   2,321   1,390     777
+under 1 km2                               7,560   2,470   7,391   7,268   7,013   6,156   4,970   3,711
+1 to 10                                  21,626   8,854  21,375  19,045  16,044  10,139   5,849   2,867
+10 to 100                                14,395   5,459  13,092   8,852   6,678   4,055   2,126     796
+100 to 1,000                              6,652   2,524   3,685   1,566   1,013     512     183      35
+1,000 to 10,000                           3,022   1,047     809     312     235     103      27       6
+10,000 and over                             578     266     125      59      13       6       1       0
+
+reading high by over 1 %: 46,380; low by over 1 %: 97
+the gap's quartiles: 3.2 %, 14.7 %, 48.6 %
+Basin size is the tree's area.
+
+## Where the polygon's local code sits on the segment's line
+below the segment: 52,764; above it: 578, on 256 lines whose local codes run out of order; on no segment of the line: 491
+those above: the gap's quartiles -0.1 %, 0.2 %, 1.2 %; low by over 1 %: 55 of the 97 in the case
+
+## The control: segments whose polygon carries their own code
+                                        segments         km    >1 %    >5 %   >10 %  >25 %  >50 %  >100 %
+all                                    4,387,945  1,866,019  38,113  19,611  13,118  7,128  3,527   1,078
+double-line river (1250)                 180,805     53,269  11,646   4,350   2,192  1,035    318      21
+line through a lake or wetland (1200)    473,178     63,549   5,066   3,017   2,094  1,284    647     216
+other edge types                         306,937     72,576   1,333     876     673    437    252      83
+single line (1000)                     3,124,735  1,625,535  15,907   9,171   6,572  3,577  1,877     620
+wetland (1050)                           302,290     51,090   4,161   2,197   1,587    795    433     138
+under 1 km2                            2,545,838  1,135,418   3,457   2,932   2,556  1,667    951     391
+1 to 10                                1,151,408    503,252   9,596   6,940   5,144  2,991  1,618     546
+10 to 100                                467,212    151,249  12,820   5,189   3,165  1,477    698     125
+100 to 1,000                             158,379     52,728   7,079   2,063   1,101    436    232       7
+1,000 to 10,000                           48,215     17,109   2,841   1,389   1,006    545     25       7
+10,000 and over                           16,893      6,264   2,320   1,098     146     12      3       2
+
+There the tree routes side channels and cut-offs that codes do not, so it is another estimate, not a correction.
+
+## Places a line's area falls by over 1 % of the area below, going downstream
+(neighbouring main-flow tree segments on their own line)
+as published                  4,053 places on  2,485 lines; the upper Bulkley's line (360873822): 6
+the tree's area in the case   1,773 places on  1,345 lines; the upper Bulkley's line (360873822): 0
+the tree's area throughout        0 places on      0 lines; the upper Bulkley's line (360873822): 0
+of the 4,053 as published, the tree's area in the case mends 2,642 and leaves 1,411; it adds 362 where the two areas meet
+
+## How the tree came by its area in the case, with the gap
+                                                                  segments      km    >1 %    >5 %   >10 %   >25 %  >50 %  >100 %
+only what flows in from above                                       37,135  10,947  32,012  24,969  20,305  12,805  7,254   3,464
+the lookup's polygon, moved up its line to it, and what flows in    15,687   9,309  13,517  11,248   9,826   7,314  5,066   3,150
+another polygon placed on it, and what flows in                        199      44     136      73      53      41     26      13
+a share of a polygon by length, an estimate                            812     320     812     812     812     811    810     788
+
+From fwapg.mainflow_tree_area and mainflow_tree_area_polygons. The tree gives a whole polygon to the highest
+segment lying in it, so land beside or below that segment is counted at it; the tables do not say how much.
+
+## Flow published in the case
+                        segments      km    >1 %    >5 %   >10 %   >25 %  >50 %  >100 %
+publishing the balance    20,497   7,858  18,274  14,874  12,399   8,472  5,203   3,032
+publishing routed PCIC    33,314  12,758  28,181  22,207  18,580  12,484  7,940   4,370
+with neither source           22       3      22      21      17      15     13      13
+
+of the balance's picks, routed PCIC has a flow far below it (under 0.2 of it) on 2,246; the rest have no routed flow
+at the tree's area, the balance's depth of runoff kept: 600 would publish routed PCIC, 3 would go the other way
+Routed PCIC's flow does not use this area; its runoff_mm does.
+
+## Who reads such a segment
+gauges of the water temperature baseline's frame: 5 of 209
+  08NE039        segment 707308034 LARL  published     348.13 km2  tree     347.47 km2    +0.19 %  pick pcic_routed
+  08NL050        segment 707494080 SIML  published     395.14 km2  tree     394.49 km2    +0.16 %  pick pcic_routed
+  08LE020        segment 703057345 STHM  published    1050.12 km2  tree    1048.91 km2    +0.12 %  pick pcic_routed
+  08JB002        segment 701132394 FRAN  published    4000.76 km2  tree    4003.10 km2    -0.06 %  pick pcic_routed
+  08LF033        segment 703309203 THOM  published   39574.37 km2  tree   39572.24 km2    +0.01 %  pick pcic_routed
+placed water temperature loggers: 2 of 44
+  NHG_01NE003    segment 703654456 UNRS  published      47.71 km2  tree      45.34 km2    +5.23 %  pick pcic_routed
+  NHG_01FW022    segment 701462986 LCHL  published    3353.00 km2  tree    3348.60 km2    +0.13 %  pick pcic_routed
+accepted calibration gauges of the water balance: 11 of 336
+  07FD004        segment 116007147 LPCE  published     338.86 km2  tree     318.80 km2    +6.29 %  pick pcic_routed
+  08NP004        segment 706873734 ELKR  published      96.08 km2  tree      93.58 km2    +2.67 %  pick wet_balance
+  08KF001        segment 702441450 NAZR  published    3163.46 km2  tree    3140.13 km2    +0.74 %  pick pcic_routed
+  08NK016        segment 706829295 ELKR  published    1848.35 km2  tree    1841.01 km2    +0.40 %  pick pcic_routed
+  10AC004        segment 12006104  BLUR  published    1662.84 km2  tree    1657.06 km2    +0.35 %  pick wet_balance
+  08NE039        segment 707308034 LARL  published     348.13 km2  tree     347.47 km2    +0.19 %  pick pcic_routed
+  08NL050        segment 707494080 SIML  published     395.14 km2  tree     394.49 km2    +0.16 %  pick pcic_routed
+  10BE012        segment 31032400  COAL  published    3720.41 km2  tree    3716.54 km2    +0.10 %  pick wet_balance
+  08JB002        segment 701132394 FRAN  published    4000.76 km2  tree    4003.10 km2    -0.06 %  pick pcic_routed
+  07EA007        segment 49083226  FINL  published    1683.12 km2  tree    1682.32 km2    +0.05 %  pick pcic_routed
+  07FB001        segment 167014783 PINE  published   12146.63 km2  tree   12141.54 km2    +0.04 %  pick pcic_routed
+accepted short-record test gauges: 2 of 117
+  08DA009        segment 216008353 UBIR  published     118.02 km2  tree     117.31 km2    +0.60 %  pick pcic_routed
+  10BB001        segment 108009265 LKEC  published   22938.39 km2  tree   22912.11 km2    +0.11 %  pick wet_balance
+stations outside HYDAT with a regulation snap: 16 of 204
+  08MB0001       segment 700349282 BIGC  published      58.97 km2  tree      46.35 km2   +27.22 %  pick pcic_routed
+  08LF0011       segment 700466690 BONP  published      71.89 km2  tree      57.93 km2   +24.10 %  pick pcic_routed
+  08NK0012       segment 706840350 ELKR  published      30.33 km2  tree      27.95 km2    +8.50 %  pick pcic_routed
+  08NM0060       segment 707336153 OKAN  published     214.98 km2  tree     198.85 km2    +8.11 %  pick pcic_routed
+  08NM0075       segment 707312981 OKAN  published      29.41 km2  tree      28.09 km2    +4.70 %  pick pcic_routed
+  08NK0003       segment 706814312 ELKR  published     130.24 km2  tree     126.49 km2    +2.96 %  pick pcic_routed
+  08JC0018       segment 701448173 LCHL  published      61.89 km2  tree      60.37 km2    +2.53 %  pick pcic_routed
+  08JC0020       segment 701448173 LCHL  published      61.89 km2  tree      60.37 km2    +2.53 %  pick pcic_routed
+  HRB2634        segment 173040335 SAHT  published     484.78 km2  tree     477.02 km2    +1.63 %  pick wet_balance
+  08NM0019       segment 707338548 OKAN  published     787.60 km2  tree     775.90 km2    +1.51 %  pick pcic_routed
+  08NM0009       segment 707317100 OKAN  published     751.92 km2  tree     743.48 km2    +1.13 %  pick pcic_routed
+  08NM0006       segment 707317622 OKAN  published     206.05 km2  tree     204.86 km2    +0.58 %  pick pcic_routed
+  08LG0013       segment 701766871 LNIC  published     186.14 km2  tree     185.78 km2    +0.20 %  pick wet_balance
+  08NM0004       segment 707322895 OKAN  published     185.57 km2  tree     185.27 km2    +0.16 %  pick pcic_routed
+  08NM0065       segment 707322895 OKAN  published     185.57 km2  tree     185.27 km2    +0.16 %  pick pcic_routed
+  08LG0020       segment 702597354 NICL  published     961.66 km2  tree     961.44 km2    +0.02 %  pick pcic_routed
+ungauged departure sites, at the mouth: 0 of 1
+
+## Checks
+on their own stream at another local code: 71,402 = 53,848 on their own line and 17,554 off it
+the lookup's polygon is the published one on every segment -> pass
+segments on their own stream at another local code, the fwapg fork's count: 71,402 -> pass
+the five Bulkley segments of #364 are in the case, at 1,103 km2 published and the tree's 1,056.0 and 881.7 -> pass
+logger NHG_01FW022's segment is in the case, at 3,353.0 km2 published -> pass
+the published pick is made again from the published flows on every segment in the case -> pass
