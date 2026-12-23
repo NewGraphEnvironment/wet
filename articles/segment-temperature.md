@@ -279,7 +279,7 @@ The software, each cited:
   2026a](#ref-bookdown)) render the article, all in R ([R Core Team
   2025](#ref-base)).
 
-This build ran on `wet` 0.13.7, `cd` 0.6.13 (commit 0fbdfdd) and `gq`
+This build ran on `wet` 0.13.7, `cd` 0.6.13 (commit 7f4c0f4) and `gq`
 0.25.2 (commit 2e59d68); the data were built with `cd` 0.6.13 and `gsdd`
 0.3.0.9007. To cite `wet`:
 

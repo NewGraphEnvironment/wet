@@ -224,7 +224,7 @@ The software, each cited:
   2026a](#ref-bookdown)) render the article, all in R ([R Core Team
   2025](#ref-base)).
 
-This build ran on `wet` 0.13.7, `cd` 0.6.13 (commit 0fbdfdd) and `gq`
+This build ran on `wet` 0.13.7, `cd` 0.6.13 (commit 7f4c0f4) and `gq`
 0.25.2 (commit 2e59d68). To cite `wet`:
 
 Irvine A (2026). *wet: Stream Flow and Water Temperature for the BC
