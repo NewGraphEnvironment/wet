@@ -51,4 +51,4 @@ Then it moves into the main checkout in one step with the older run's move, once
 ## A walk over code with `all.names()` misses default arguments (review rounds 1 and 2, 2026-12-24)
 
 - `all.names(body(f))` and `all.names()` on a `function` expression both leave out the formals, so a function named only as a default (`g <- function(f, load = source)`) is invisible to a trace built on them. Collect the names from the formals as well.
-- A trace that knows a list of ways to load a script passes every other way in silence. Listing every mention of a loader in the 16 traced scripts showed one form in use, so the trace follows that form and stops on any other.
+- A trace that knows a list of ways to load a script passes every other way in silence. Listing every mention of a loader in the 16 traced scripts showed one form in use, so the trace follows that form, stops on another use of a known loader, and counts any string that is a whole path under `scripts/` or `R/`, which needs no list of functions.

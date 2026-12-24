@@ -121,14 +121,26 @@ test_that("the trace reaches a listed file once a table script uses it", {
   expect_true(sites %in% plant("scripts/wb_output.R", 'x <- read.csv("scripts/channel_scale_sites.csv")'))
   expect_true(sites %in% plant("scripts/wb_output.R",
                                'x <- read.csv(file.path("scripts", "channel_scale_sites.csv"))'))
-  # a script loaded by a call that writes its path out is followed, in each spelling
+  # a listed file named whole counts, whatever is done with it
   rule <- "scripts/channel_temp_rule.R"
+  for (line in c('x <- readLines("scripts/channel_temp_rule.R")', 'lapply("scripts/channel_temp_rule.R", "source")',
+                 'dget("scripts//channel_temp_rule.R")', 'testthat::source_file("./scripts/channel_temp_rule.R")',
+                 'x <- tools::md5sum(file.path(".", "scripts", "channel_temp_rule.R"))')) {
+    expect_true(rule %in% plant("scripts/wb_output.R", line), info = line)
+  }
+  expect_true("R/wet_catalog.R" %in% plant("scripts/wb_output.R", 'x <- tools::md5sum("R/wet_catalog.R")'))
+  # a function called through an environment
+  for (line in c('ns <- asNamespace("wet"); ns$wet_catalog()',
+                 'lib <- new.env(); sys.source("scripts/pcic_routed_lib.R", lib); lib$routed_years_dir()')) {
+    expect_true(any(c("R/wet_catalog.R", "R/wet_pcic_years.R") %in% plant("scripts/wb_output.R", line)), info = line)
+  }
+  # a script loaded by a call that writes its path out is followed, in each spelling
   for (line in c('base::source("scripts/channel_temp_rule.R")', 'source("./scripts/channel_temp_rule.R")',
                  'sys.source(envir = new.env(), file = "scripts/channel_temp_rule.R")',
                  'ex <- parse("scripts/channel_temp_rule.R")')) {
     expect_true(rule %in% plant("scripts/wb_output.R", line), info = line)
   }
-  # loaded any other way, it stops the trace
+  # one of the known loaders used any other way stops the trace
   for (line in c('f_rule <- "scripts/channel_temp_rule.R"; source(f_rule)',
                  'for (f in c("scripts/channel_temp_rule.R")) sys.source(f, new.env())',
                  'source(file.path("scripts", "channel_temp_rule.R"))', 'ex <- parse(f_rule)',
@@ -138,8 +150,7 @@ test_that("the trace reaches a listed file once a table script uses it", {
                  'parallel::parLapply(cl, "scripts/channel_temp_rule.R", base::source)',
                  'src <- source; src("scripts/channel_temp_rule.R")',
                  'g <- function(f, load = source) load(f); g("scripts/channel_temp_rule.R")',
-                 'do.call("source", list("scripts/channel_temp_rule.R"))',
-                 'x <- read.csv(file.path("scripts", f))')) {
+                 'do.call("source", list("scripts/channel_temp_rule.R"))')) {
     expect_error(plant("scripts/wb_output.R", line), "in a way the trace cannot follow", info = line)
   }
   # the column of these tables called `source` is not a loader

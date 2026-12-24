@@ -1,6 +1,6 @@
 # wet (development version)
 
-* No function changed. The province run and fit behind the published discharge, lost with the worktree that held them, were made again from their inputs, and `scripts/wb_run_published.R` finds them identical to what was published from the originals (`data/checks/wb_run_published_20260717.txt`, #370). The discharge build no longer stops on 41 changed files that no segment table reads, and a test traces what the tables, the run and the fit are built from, so a file wrongly listed as unread fails it (#368).
+* No function changed. The province run and fit behind the published discharge, lost with the worktree that held them, were made again from their inputs, and `scripts/wb_run_published.R` finds them identical to what was published from the originals (`data/checks/wb_run_published_20260717.txt`, #370). The discharge build no longer stops on 41 changed files that no segment table reads, and a test traces the code the tables, the run and the fit are built from and fails if it reaches a listed file (#368).
 
 # wet 0.14.0
 

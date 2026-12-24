@@ -61,24 +61,26 @@ walk_wet <- function(entry, file_of) {
   reached
 }
 
-# What an expression uses: `names`, every name in it, a function's default arguments included
-# (all.names() leaves those out), and every string, since a function can be called by its name in
-# quotes; `files`, the scripts it loads and the other files under scripts/ it names.
+# What an expression uses: `names`, every name in it, a function's default arguments and the name
+# after `$` included (all.names() leaves the first out), and every string, since a function can be
+# called by its name in quotes; `loads`, the scripts it loads; `named`, every path under scripts/ or
+# R/ written whole as a string, or joined from strings by file.path(), whatever is done with it.
 #
-# A loader, one of `walk_loaders`, is followed in one form: called, its file written out as one
-# string. Any other mention of one stops the walk (its file in a variable, the loader handed to
-# another function or given another name, code parsed from text or evaluated), since what it loads
-# cannot be read from the code. `x$source`, an argument called `source` and the string "source" are
-# not mentions; a variable called `source` is, and stops the walk for want of a way to tell.
+# `loads` are the scripts whose own code is followed: a loader, one of `walk_loaders`, called with
+# its file written out as one string. Any other use of one of those names stops the walk (its file
+# in a variable, the loader handed on or renamed, code parsed from text or evaluated). `x$source`,
+# an argument called `source` and a loader's name in quotes do not; a variable called `source` does,
+# for want of a way to tell. A script loaded by a function not in `walk_loaders` is seen only through
+# `named`: the file counts, what it goes on to reach does not.
 walk_loaders <- c("source", "sys.source", "tb_take", "parse", "eval", "evalq")
 walk_uses <- function(ex, where) {
-  nms <- files <- character()
+  nms <- loads <- named <- character()
   refuse <- function(e) {
     stop(where, " loads code in a way the trace cannot follow, or has a variable named for a loader: ",
          paste(deparse(e), collapse = " "), call. = FALSE)
   }
-  bare <- function(x) sub("^([.]/)+", "", x)
-  data_file <- function(x) grep("^scripts/[^ ]+$", grep("[.]R$", bare(x), value = TRUE, invert = TRUE), value = TRUE)
+  bare <- function(x) gsub("/([.]?/)+", "/", sub("^([.]/+)+", "", x))  # scripts//a, ./scripts/a, scripts/./a
+  paths <- function(x) grep("^(scripts|R)/[^ ]+$", bare(x), value = TRUE)
   is_empty <- function(x) identical(x, quote(expr = ))
   walk <- function(e) {
     if (is.name(e)) {
@@ -86,25 +88,27 @@ walk_uses <- function(ex, where) {
       nms <<- c(nms, as.character(e))
     } else if (is.character(e)) {
       nms <<- c(nms, e)
-      files <<- c(files, data_file(e))
+      named <<- c(named, paths(e))
     } else if (is.call(e)) {
       f <- e[[1]]
       if (is.call(f) && as.character(f[[1]])[1] %in% c("::", ":::")) f <- f[[3]]  # as in base::source()
       f <- if (is.name(f) || is.character(f)) as.character(f) else ""
       args <- as.list(e)[-1]
-      if (f %in% c("$", "@")) return(walk(e[[2]]))
+      if (f %in% c("$", "@")) {
+        nms <<- c(nms, all.names(e[[3]]), if (is.character(e[[3]])) e[[3]])
+        return(walk(e[[2]]))
+      }
       if (f %in% walk_loaders) {
         at <- if (is.null(names(args))) rep("", length(args)) else names(args)
         file <- if ("file" %in% at) args[["file"]] else if (any(at == "")) args[[which(at == "")[1]]]
         if (f %in% c("eval", "evalq") || !is.character(file) || length(file) != 1L) refuse(e)
-        files <<- c(files, bare(file))
+        loads <<- c(loads, bare(file))
         e <- as.call(c(quote(list), args))  # its other arguments are read below
       } else if (f %in% c("do.call", "match.fun", "get", "get0", "mget", "getFunction", "getExportedValue") &&
                    any(vapply(args, function(a) is.character(a) && any(a %in% walk_loaders), NA))) {
         refuse(e)
-      } else if (f == "file.path" && length(args) && is.character(args[[1]]) && bare(args[[1]])[1] == "scripts") {
-        if (!all(vapply(args, is.character, NA))) refuse(e)
-        files <<- c(files, data_file(do.call(file.path, args)))
+      } else if (f == "file.path" && length(args) && all(vapply(args, is.character, NA))) {
+        named <<- c(named, paths(do.call(file.path, args)))
       }
       for (i in seq_along(e)) if (!is_empty(e[[i]])) walk(e[[i]])
     } else if (is.expression(e) || is.list(e) || is.pairlist(e)) {
@@ -112,17 +116,19 @@ walk_uses <- function(ex, where) {
     }
   }
   walk(ex)
-  list(names = unique(nms), files = unique(files))
+  list(names = unique(nms), loads = unique(loads), named = unique(named))
 }
 
-# Every file the scripts in `entry` run code from or read, as paths below `root`: the scripts they
-# source or parse, each in turn, the other files under scripts/ they name, and the R/ files defining
-# an object of the package that code reaches. A function a sourced script defines counts only once
-# something reached names it, so a library's other functions bring nothing in. Not seen: a function
-# whose name is put together at run time, and a script run as a process of its own. `lists` are the
-# scripts whose strings are a list of files and not files they read.
+# Every file the scripts in `entry` run code from or name, as paths below `root`: the scripts they
+# load, each in turn, the files under scripts/ and R/ whose path any of them writes whole, and the R/
+# files defining an object of the package that code reaches. A function a sourced script defines
+# counts only once something reached names it, so a library's other functions bring nothing in.
+# `lists` are the scripts whose strings are a list of files and not files they use.
+#
+# Not seen: a path or a function's name put together at run time (paste0(), a list.files(), a
+# file.path() with a variable in it), and a script run as a process of its own.
 walk_reach <- function(entry, root, lists = character()) {
-  scripts <- data <- character()
+  scripts <- named <- character()
   todo <- entry
   top <- character()     # the names in code that runs when a script is run or sourced
   body <- list()         # the names in each function a script defines
@@ -133,9 +139,8 @@ walk_reach <- function(entry, root, lists = character()) {
     scripts <- c(scripts, f)
     ex <- parse(file.path(root, f), keep.source = FALSE)
     uses <- walk_uses(ex, f)
-    code <- grepl("[.]R$", uses$files)
-    todo <- c(todo, uses$files[code])
-    if (!f %in% lists) data <- c(data, uses$files[!code])
+    todo <- c(todo, uses$loads)
+    if (!f %in% lists) named <- c(named, uses$named)
     for (e in as.list(ex)) {
       if (is.call(e) && as.character(e[[1]])[1] %in% c("<-", "=") && is.name(e[[2]]) &&
             is.call(e[[3]]) && identical(e[[3]][[1]], as.name("function"))) {
@@ -156,6 +161,5 @@ walk_reach <- function(entry, root, lists = character()) {
     if (n %in% names(body)) todo <- c(todo, setdiff(body[[n]], seen))
   }
   file_of <- walk_wet_files(root)
-  c(scripts, unique(data),
-    unique(file.path("R", unname(file_of[walk_wet(intersect(seen, names(file_of)), file_of)]))))
+  unique(c(scripts, named, file.path("R", unname(file_of[walk_wet(intersect(seen, names(file_of)), file_of)]))))
 }
