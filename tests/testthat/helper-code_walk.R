@@ -63,41 +63,52 @@ walk_wet <- function(entry, file_of) {
 
 # What an expression uses: `names`, every name in it, a function's default arguments included
 # (all.names() leaves those out), and every string, since a function can be called by its name in
-# quotes; `files`, the files it runs code from, the file argument of each call in `walk_loaders`,
-# and the files under scripts/ it names that are not R code, which are read. A loader whose file is
-# not written out as a string stops the walk, as does one handed to another function
-# (`lapply(files, source)`): what it loads cannot be read from the code.
-walk_loaders <- c("source", "sys.source", "tb_take", "parse")
+# quotes; `files`, the scripts it loads and the other files under scripts/ it names.
+#
+# A loader, one of `walk_loaders`, is followed in one form: called, its file written out as one
+# string. Any other mention of one stops the walk (its file in a variable, the loader handed to
+# another function or given another name, code parsed from text or evaluated), since what it loads
+# cannot be read from the code. `x$source`, an argument called `source` and the string "source" are
+# not mentions; a variable called `source` is, and stops the walk for want of a way to tell.
+walk_loaders <- c("source", "sys.source", "tb_take", "parse", "eval", "evalq")
 walk_uses <- function(ex, where) {
   nms <- files <- character()
   refuse <- function(e) {
-    stop(where, " loads code from a file the trace cannot read: ", paste(deparse(e), collapse = " "), call. = FALSE)
+    stop(where, " loads code in a way the trace cannot follow, or has a variable named for a loader: ",
+         paste(deparse(e), collapse = " "), call. = FALSE)
   }
+  bare <- function(x) sub("^([.]/)+", "", x)
+  data_file <- function(x) grep("^scripts/[^ ]+$", grep("[.]R$", bare(x), value = TRUE, invert = TRUE), value = TRUE)
+  is_empty <- function(x) identical(x, quote(expr = ))
   walk <- function(e) {
     if (is.name(e)) {
+      if (as.character(e) %in% walk_loaders) refuse(e)
       nms <<- c(nms, as.character(e))
     } else if (is.character(e)) {
       nms <<- c(nms, e)
-      files <<- c(files, grep("^scripts/[^ ]+$", grep("[.]R$", e, value = TRUE, invert = TRUE), value = TRUE))
+      files <<- c(files, data_file(e))
     } else if (is.call(e)) {
       f <- e[[1]]
-      if (is.call(f) && as.character(f[[1]])[1] %in% c("::", ":::")) f <- f[[3]]  # base::source()
+      if (is.call(f) && as.character(f[[1]])[1] %in% c("::", ":::")) f <- f[[3]]  # as in base::source()
       f <- if (is.name(f) || is.character(f)) as.character(f) else ""
       args <- as.list(e)[-1]
+      if (f %in% c("$", "@")) return(walk(e[[2]]))
       if (f %in% walk_loaders) {
         at <- if (is.null(names(args))) rep("", length(args)) else names(args)
         file <- if ("file" %in% at) args[["file"]] else if (any(at == "")) args[[which(at == "")[1]]]
-        if (is.character(file)) files <<- c(files, file) else if (!(f == "parse" && "text" %in% at)) refuse(e)
-      } else if (!f %in% c("$", "@", "~") &&
-                   any(vapply(args, function(a) {
-                     (is.name(a) || is.character(a)) && as.character(a)[1] %in% walk_loaders[1:3]
-                   }, logical(1)))) {
-        if (f %in% c("lapply", "sapply", "vapply", "mapply", "Map", "Reduce", "Filter", "do.call", "match.fun", "get",
-                     "walk", "map")) refuse(e)
+        if (f %in% c("eval", "evalq") || !is.character(file) || length(file) != 1L) refuse(e)
+        files <<- c(files, bare(file))
+        e <- as.call(c(quote(list), args))  # its other arguments are read below
+      } else if (f %in% c("do.call", "match.fun", "get", "get0", "mget", "getFunction", "getExportedValue") &&
+                   any(vapply(args, function(a) is.character(a) && any(a %in% walk_loaders), NA))) {
+        refuse(e)
+      } else if (f == "file.path" && length(args) && is.character(args[[1]]) && bare(args[[1]])[1] == "scripts") {
+        if (!all(vapply(args, is.character, NA))) refuse(e)
+        files <<- c(files, data_file(do.call(file.path, args)))
       }
-      for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
+      for (i in seq_along(e)) if (!is_empty(e[[i]])) walk(e[[i]])
     } else if (is.expression(e) || is.list(e) || is.pairlist(e)) {
-      for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
+      for (i in seq_along(e)) if (!is_empty(e[[i]])) walk(e[[i]])
     }
   }
   walk(ex)
@@ -108,8 +119,9 @@ walk_uses <- function(ex, where) {
 # source or parse, each in turn, the other files under scripts/ they name, and the R/ files defining
 # an object of the package that code reaches. A function a sourced script defines counts only once
 # something reached names it, so a library's other functions bring nothing in. Not seen: a function
-# whose name is put together at run time, and a script run as a process of its own.
-walk_reach <- function(entry, root) {
+# whose name is put together at run time, and a script run as a process of its own. `lists` are the
+# scripts whose strings are a list of files and not files they read.
+walk_reach <- function(entry, root, lists = character()) {
   scripts <- data <- character()
   todo <- entry
   top <- character()     # the names in code that runs when a script is run or sourced
@@ -123,7 +135,7 @@ walk_reach <- function(entry, root) {
     uses <- walk_uses(ex, f)
     code <- grepl("[.]R$", uses$files)
     todo <- c(todo, uses$files[code])
-    data <- c(data, uses$files[!code])
+    if (!f %in% lists) data <- c(data, uses$files[!code])
     for (e in as.list(ex)) {
       if (is.call(e) && as.character(e[[1]])[1] %in% c("<-", "=") && is.name(e[[2]]) &&
             is.call(e[[3]]) && identical(e[[3]][[1]], as.name("function"))) {

@@ -57,8 +57,6 @@ own_list <- function(d) {
 own_reached <- c(
   # the list itself: scripts/segment_daily_output.R sources it for its own guard
   "scripts/discharge_publish_own.R",
-  # named in that list, and read by no table script
-  "scripts/channel_scale_sites.csv",
   # wet_segment_sources() and wet_timebase(), run at the top of scripts/pcic_routed_lib.R to name the
   # routed run and table: both guards hold the reports' `routed:` line to the run they name
   "R/wet_segment_monthly.R",
@@ -73,22 +71,23 @@ fit_scripts <- c("scripts/wb_inputs.R", "scripts/wb_stations.R", "scripts/wb_pro
 # Listed files those reach: scripts/wb_shape_daily.R reads daily flow for its Chinook comparison,
 # which goes to its report and cv_shape_daily.rds and not to shape_daily.rds
 fit_reached <- c("R/wet_station_daily.R", "R/wet_station_list.R", "R/wet_bcenv_daily.R")
-# A file changed since the tables were built that the list does not name and no table script
-# reaches: it stops a BUILD, for no table's sake, until it is listed
+# A file changed since the tables were built that the list does not name and that neither the table
+# scripts nor those behind the run and the fit reach: it stops a BUILD until it is listed
+own_reach <- function(entry, root) walk_reach(entry, root, lists = "scripts/discharge_publish_own.R")
 own_unplaced <- function(changed, own, reached) {
   setdiff(changed, c(own, reached, "scripts/segment_daily_output.R"))
 }
 
 test_that("no listed file is one the tables are built from", {
   d <- scripts_dir()
-  reached <- walk_reach(table_scripts, dirname(d))
+  reached <- own_reach(table_scripts, dirname(d))
   # the trace sees what it must: a sourced library, a function called, one called by that one
   expect_true(all(c(table_scripts, "scripts/pcic_routed_lib.R", "scripts/wb_fit_lib.R", "scripts/wb_score_md5.R",
                     "R/wet_routed_days.R", "R/wet_wb_adjust.R", "R/wet_source_pick.R", "R/wet_donor_mean.R")
                   %in% reached))
   expect_setequal(intersect(own_list(d), reached), own_reached)
   # nor one the run and the fit under them are made by
-  fit <- walk_reach(fit_scripts, dirname(d))
+  fit <- own_reach(fit_scripts, dirname(d))
   expect_true(all(c(fit_scripts, "scripts/wb_cv_lib.R", "R/wet_ws_sample.R", "R/wet_station_doy.R") %in% fit))
   expect_setequal(intersect(own_list(d), fit), fit_reached)
 })
@@ -102,7 +101,7 @@ test_that("the trace reaches a listed file once a table script uses it", {
     was <- readLines(f)
     on.exit(writeLines(was, f))
     writeLines(c(was, line), f)
-    setdiff(intersect(own_list(d), walk_reach(table_scripts, root)), own_reached)
+    setdiff(intersect(own_list(d), own_reach(table_scripts, root)), own_reached)
   }
   expect_identical(plant("scripts/wb_output.R", "x <- 1"), character())
   expect_true("scripts/departure_site_lib.R" %in% plant("scripts/wb_output.R",
@@ -117,24 +116,36 @@ test_that("the trace reaches a listed file once a table script uses it", {
   expect_true("R/wet_station_list.R" %in% plant("scripts/wb_output.R",
                                                 "g <- function(st = wet_station_list()) nrow(st); g()"))
   expect_true("R/wet_station_list.R" %in% plant("scripts/wb_output.R", 'y <- do.call("wet_station_list", list())'))
-  # a file under scripts/ read as data
-  expect_true("scripts/zz.csv" %in% {
-    writeLines("a", file.path(root, "scripts", "zz.csv"))
-    f <- file.path(root, "scripts", "zz.R")
-    writeLines('x <- read.csv("scripts/zz.csv")', f)
-    walk_reach("scripts/zz.R", root)
-  })
-  # a script loaded under another spelling is followed, or stops the trace: it is never passed over
+  # a file under scripts/ read as data, its path written whole or joined
+  sites <- "scripts/channel_scale_sites.csv"
+  expect_true(sites %in% plant("scripts/wb_output.R", 'x <- read.csv("scripts/channel_scale_sites.csv")'))
+  expect_true(sites %in% plant("scripts/wb_output.R",
+                               'x <- read.csv(file.path("scripts", "channel_scale_sites.csv"))'))
+  # a script loaded by a call that writes its path out is followed, in each spelling
   rule <- "scripts/channel_temp_rule.R"
-  expect_true(rule %in% plant("scripts/wb_output.R", 'base::source("scripts/channel_temp_rule.R")'))
-  expect_true(rule %in% plant("scripts/wb_output.R",
-                              'sys.source(envir = new.env(), file = "scripts/channel_temp_rule.R")'))
+  for (line in c('base::source("scripts/channel_temp_rule.R")', 'source("./scripts/channel_temp_rule.R")',
+                 'sys.source(envir = new.env(), file = "scripts/channel_temp_rule.R")',
+                 'ex <- parse("scripts/channel_temp_rule.R")')) {
+    expect_true(rule %in% plant("scripts/wb_output.R", line), info = line)
+  }
+  # loaded any other way, it stops the trace
   for (line in c('f_rule <- "scripts/channel_temp_rule.R"; source(f_rule)',
                  'for (f in c("scripts/channel_temp_rule.R")) sys.source(f, new.env())',
                  'source(file.path("scripts", "channel_temp_rule.R"))', 'ex <- parse(f_rule)',
-                 'lapply("scripts/channel_temp_rule.R", source)',
-                 'do.call("source", list("scripts/channel_temp_rule.R"))')) {
-    expect_error(plant("scripts/wb_output.R", line), "loads code from a file the trace cannot read", info = line)
+                 'x <- parse(text = readLines("scripts/channel_temp_rule.R"))', "eval(ex)",
+                 'lapply("scripts/channel_temp_rule.R", source)', 'lapply("scripts/channel_temp_rule.R", parse)',
+                 'parallel::clusterCall(cl, source, "scripts/channel_temp_rule.R")',
+                 'parallel::parLapply(cl, "scripts/channel_temp_rule.R", base::source)',
+                 'src <- source; src("scripts/channel_temp_rule.R")',
+                 'g <- function(f, load = source) load(f); g("scripts/channel_temp_rule.R")',
+                 'do.call("source", list("scripts/channel_temp_rule.R"))',
+                 'x <- read.csv(file.path("scripts", f))')) {
+    expect_error(plant("scripts/wb_output.R", line), "in a way the trace cannot follow", info = line)
+  }
+  # the column of these tables called `source` is not a loader
+  for (line in c("x <- s$source", 'x <- s[["source"]]', "x <- data.frame(source = 1)",
+                 'x <- vapply(s, "[[", "", "source")')) {
+    expect_identical(plant("scripts/wb_output.R", line), character(), info = line)
   }
   # a library's function nothing calls brings nothing in; called, it does
   uncalled <- "unused <- function() wet_station_list()"
@@ -146,8 +157,8 @@ test_that("a changed file that no table reads and the list does not name is repo
   d <- scripts_dir()
   root <- dirname(d)
   own <- own_list(d)
-  reached <- walk_reach(table_scripts, root)
-  expect_identical(own_unplaced(c("scripts/new.R", "R/wet_catalog.R", "scripts/wb_output.R",
+  reached <- union(own_reach(table_scripts, root), own_reach(fit_scripts, root))
+  expect_identical(own_unplaced(c("scripts/new.R", "R/wet_ws_sample.R", "scripts/wb_validate.R", "R/wet_catalog.R", "scripts/wb_output.R",
                                   "scripts/segment_daily_output.R"), own, reached), "scripts/new.R")
   # the commits the two tables were built at, read as the guards read them
   report_commit <- function(stem) {
