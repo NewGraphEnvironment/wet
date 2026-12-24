@@ -47,3 +47,8 @@ Then it moves into the main checkout in one step with the older run's move, once
 - **The published fit's reader:** `scripts/segment_group.R` under `WET_GROUP_FROM=published` reads the manifest's `fit` attribute (`role` `fits` and `sample`, keys `fit/sample/part-<G>.parquet`) and fetches with `wet:::wet_part_fetch()`; a published sample reads back `identical()` to its rds once read with `arrow::read_parquet()` and `as.data.frame()`.
 - **Scripts that find the run by `data/wb` under the working directory** (`wb_key_dir()`): among them `temp_baseline_traits.R`, `temp_baseline_loggers.R`, `temp_baseline_own_line.R`; `scripts/segment_traits_lib.R`'s `trait_run_dir()` does the same under `<WET_DATA_ROOT>/wb`. Pointing one at the set-aside run therefore means a working directory (or data root) whose `wb/` holds only that run.
 - **First-party installs:** on the machine this plan was drafted on, twelve first-party packages are behind their published versions, none of them read by the chain (it runs under `devtools::load_all()`, and crate and cd are current). On the machine that runs the chain, nothing is installed before the run.
+
+## A walk over code with `all.names()` misses default arguments (review rounds 1 and 2, 2026-12-24)
+
+- `all.names(body(f))` and `all.names()` on a `function` expression both leave out the formals, so a function named only as a default (`g <- function(f, load = source)`) is invisible to a trace built on them. Collect the names from the formals as well.
+- A trace that knows a list of ways to load a script passes every other way in silence. Listing every mention of a loader in the 16 traced scripts showed one form in use, so the trace follows that form and stops on any other.

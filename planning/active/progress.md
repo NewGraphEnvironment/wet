@@ -38,6 +38,8 @@
 - Review round 2 (five findings; four in round 1's rebuilt trace, one a stale line of the plan): some loads still passed unseen, one exception hid the only listed data file, and the warning named files the run and the fit are made by. Every mention of a loader in the 16 scripts traced was listed: `source("scripts/….R")` is the one form they use, so that form is followed and any other mention of a loader stops the trace. The listed csv is planted itself, and the warning counts both starting sets.
 - All 41 listed, in eight groups; none failed. A BUILD would now stop on 0 files from either commit. Tests: a table script or its library sourcing or calling a listed file is caught (planted cases, standing in the test), a library function nothing calls is not; a planted new script is named in a warning and fails nothing.
 
+- Full tests at 3294813d: 98 files, 5,765 expectations passed, 0 failed, 5 skipped (the snap tests that need a newer database), 0 warnings.
+
 ### Where the build stands (2026-12-24, 05:55 UTC)
 
 - Done: both phases; review rounds 1 and 2 with their fixes. Next: the full tests, the review's last rounds over all of it (ending by an enumeration, since round 2 found defects inside round 1's fix), the verdict, the archive and the PR.
