@@ -1,0 +1,23 @@
+# The province run and its fit against what is published from them (#370)
+
+scripts/wb_run_published.R. identical: R's identical(); equivalent: within 1e-9 relative;
+different: anything else.
+
+code commit 112921ef
+run: 042b51cc4a, fit_20260717, scoring md5 df3280b5c3ff52385f631bc09d3eaadd
+published: discharge/fwa/v1, built 2026-12-05T01:46:19Z at wet a1f0a66c; parts digest 7282f2f303c3cdaa9e08cb494e5a7bd1
+published files checked against the manifest before and after the read: 271
+not published, so not compared: upstream/, the run's rasters and the fit's runoff_annual.tif
+
+samples, 246 watershed groups                    identical  (246 identical, 0 equivalent, 0 different; largest relative difference 0)
+fits.rds                                         identical  (1 identical, 0 equivalent, 0 different; largest relative difference 0)
+copies kept from the lost fit                    identical  (4 identical, 0 equivalent, 0 different; largest relative difference 0)
+output, 24 basins, 41904356 published rows       identical  (24 identical, 0 equivalent, 0 different; largest relative difference 0)
+
+fits.rds: same md5
+aet_winner.txt: same md5
+cv_aet-cfu.rds: same md5
+shape_daily.rds: same md5
+cv_shape_daily.rds: same md5
+
+VERDICT: identical
