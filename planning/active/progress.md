@@ -5,7 +5,29 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `371-backlog-move-48-the-shipped-province-run` off origin/main
 - Scaffolded PWF baseline from issue #371 with the drafted phases
-- Next: parked 2026-12-23; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-23; paste the block under ## Session 2026-12-24 (UTC), the build
+
+- Resumed: main had moved by move 47 (#366, v0.14.0), merged at 1e12af71 with no conflict. Of the plan's files it touched `R/wet_segment_monthly.R` (documentation), `CLAUDE.md` and `NEWS.md`; no phase changes. No answers in the issue body, and the plan has no open decisions.
+
+### Phase 1 (#370), so far
+
+- Members re-check: FREE #370. Branch pushed; a worktree made where the full runs' inputs are, clean at 1e12af71, its own `data/wb/` holding only `stations_20260717.rds` (md5 e0f7d84a…), the inputs linked.
+- Preflight: 336 GB free; `768876badf` complete (43 GB) with `pooled_variant.txt` md5 994d6a7e… and no `aet_decision.txt`; move 16's caches present (`dist_41251c5931.tif`, 236 samples under `98058241c3/`); nothing holding a file under `data/wb`. Held copies: `fits.rds` 38ae17b5…, `aet_winner.txt` afafcd4e…, `cv_aet-cfu.rds` a0b4218f…, `cv_shape_daily.rds` 48f9314e…, `shape_daily.rds` d77ea28c….
+- Software: R 4.5.2, terra 1.9.46, GDAL 3.8.5, sf 1.1.2, all as the refit's; PROJ 9.5.1, GEOS 3.13.0, and in the database PostgreSQL 17.5, PostGIS 3.5.2 with GEOS 3.9.0 and PROJ 7.2.1. 3,245,453 fundamental watersheds; both PCIC runs loaded.
+- HYDAT 20260717 was no longer in the cache on that machine, which the plan had taken as there. Copied in from another machine's cache, its md5 (0a1c4070…) equal to the backup's `.md5`.
+- The key, from the script's own input and key lines alone, before anything was written: `042b51cc4a`.
+- The province run was started before `scripts/wb_run_published.R` was committed, not after as planned, so the two overlapped: the script is in no list the key hashes, and it was committed (0031f8b8) before any result was read.
+- A waiter over ssh passed at once, because ssh to that machine exits 0 whatever the remote command returned; the chain it started refused at its own first check (no `EXIT=0` in the run's log) and wrote nothing. The waiter now tests the text.
+
+### Phase 2 (#368)
+
+- Members re-check: FREE #368. Files changed since each table's commit (87aa0663, fd6df743) and not on the list: 41, the same for both: the backlog pass's 37, the two of #364 that merged with move 47, and this branch's two.
+- The trace by whole file reproduces the backlog pass (four sourced scripts; 21 `R/` files, now 23, since `wet_catalog_tree()` of move 47 names constants in `R/wet_air_daily.R` and `R/wet_segment_traits.R`). It counts functions of `scripts/pcic_routed_lib.R` that no table script calls (`routed_annual()`, `routed_years_dir()`). `walk_reach()` in `tests/testthat/helper-code_walk.R` follows only the functions reached: 19 `R/` files and 7 scripts, none of the 41.
+- **Plan corrected:** the listed files the trace reaches are `scripts/discharge_publish_own.R`, `R/wet_segment_monthly.R` and `R/wet_db_load.R` (`wet_dataset_table()`, which splits a dataset ID, called at the top of `scripts/pcic_routed_lib.R` through `wet_timebase()`), not `R/wet_pcic_years.R`, whose function sits in `routed_years_dir()`, which no table script calls.
+- By eye: no function in `R/` is called by a built name; the package has no `.onLoad` and its only code run on loading is constants. No fit script reaches a listed file but `scripts/wb_shape_daily.R`, whose `wet_station_daily()` call fills the Chinook comparison in its report and `cv_shape_daily.rds`, not `shape_daily.rds`.
+- All 41 listed, in nine groups; none failed. A BUILD would now stop on 0 files from either commit. Tests: a table script or its library sourcing or calling a listed file is caught (five planted cases, standing in the test), a library function nothing calls is not; a planted new script is named in a warning and fails nothing.
+
+### Resume into a fresh session
 
 ### Resume
 

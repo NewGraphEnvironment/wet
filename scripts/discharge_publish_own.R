@@ -38,5 +38,36 @@ publish_own <- c(
   # the zone adjustment candidates (#199): a script, its rule and its functions, which read the fit and
   # the province run and write a report only; none is sourced by the three table scripts, and no table
   # script calls a zc_ function (checked against segment_output.R, wb_output.R, segment_daily_output.R)
-  "scripts/wb_zone_candidates.R", "scripts/wb_zone_candidates_lib.R", "scripts/wb_zone_candidates_rule.R"
+  "scripts/wb_zone_candidates.R", "scripts/wb_zone_candidates_lib.R", "scripts/wb_zone_candidates_rule.R",
+  # The groups below were added for #368, each file traced from the three table scripts by
+  # tests/testthat/test-publish_own.R (none reached) and read for what a trace cannot see: none is
+  # called by a built name, and none runs anything but constants when the package loads.
+  # daily flow at stations and the station registries (#142, #144, #227): records and the departure
+  # work; the balance's stations come from R/wet_station_select.R and R/wet_station_monthly.R.
+  # scripts/wb_shape_daily.R calls wet_station_daily() for its Chinook comparison alone, which goes to
+  # its report and cv_shape_daily.rds, not to the shape_daily.rds the daily table reads
+  "R/wet_bcenv_daily.R", "R/wet_station_daily.R", "R/wet_station_list.R",
+  "scripts/station_hydat_join.R", "scripts/station_hydat_join_rule.R",
+  # water temperature at stations and loggers, its gap fill and the whole-station baseline (#36, #40,
+  # #213, #235, #253): they read the province run and the traits, and no discharge table
+  "R/wet_logger_daily.R", "R/wet_temp_daily.R",
+  "scripts/temp_baseline.R", "scripts/temp_baseline_frame_compare.R", "scripts/temp_baseline_lib.R",
+  "scripts/temp_baseline_loggers.R", "scripts/temp_baseline_loggers_lib.R", "scripts/temp_baseline_loggers_rule.R",
+  "scripts/temp_baseline_own_line.R", "scripts/temp_baseline_recover.R", "scripts/temp_baseline_traits.R",
+  "scripts/temp_edge_screen.R", "scripts/temp_fill_parity.R", "scripts/temp_fill_validate.R",
+  "scripts/temp_loggers.R", "scripts/temperature_bayesian_alignment_check.R",
+  # PCIC's routed water temperature and the hydromosaic reader it shares (#240)
+  "scripts/channel_scale_lib.R", "scripts/channel_temp_compare.R", "scripts/channel_temp_rule.R",
+  # the catchment tree, its reader, and the checks across it and the air tree (#249, #296, #308, #364)
+  "R/wet_segment_traits.R", "scripts/segment_traits.R", "scripts/segment_traits_lib.R",
+  "scripts/segment_lut_area.R", "scripts/segment_lut_area_lib.R", "scripts/segment_point_trees.R",
+  "scripts/air_point_compare.R", "scripts/air_point_compare_lib.R",
+  # the published pick joined onto a network link cuts (#292): it reads a loaded table
+  "scripts/discharge_network_join.R",
+  # other groups' runoff products beside the held-out balance (#243, #267)
+  "scripts/geoglows_crosswalk.R", "scripts/runoff_products_compare.R", "scripts/runoff_products_rule.R",
+  # diagnostics that read the fit and write a report only (#16, #53, #176)
+  "scripts/wb_gauge_diversion.R", "scripts/wb_share_snow.R", "scripts/wb_small_basin.R",
+  # a province run and its fit against what is published from them (#370)
+  "scripts/wb_run_published.R", "scripts/wb_run_published_lib.R"
 )

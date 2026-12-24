@@ -45,3 +45,92 @@ test_that("the list names itself, the readers, and only files that exist", {
   expect_false(any(c("scripts/segment_output.R", "scripts/wb_output.R", "scripts/pcic_routed_lib.R",
                      "scripts/wb_fit_lib.R") %in% own))
 })
+
+# What the segment tables are built from, traced from the code (walk_reach(), helper-code_walk.R)
+table_scripts <- c("scripts/segment_output.R", "scripts/wb_output.R", "scripts/segment_daily_output.R")
+own_list <- function(d) {
+  e <- new.env()
+  sys.source(file.path(d, "discharge_publish_own.R"), envir = e)
+  e$publish_own
+}
+# Listed files the table scripts do reach, each with why an edit to it changes no table
+own_reached <- c(
+  # the list itself: scripts/segment_daily_output.R sources it for its own guard
+  "scripts/discharge_publish_own.R",
+  # wet_segment_sources() and wet_timebase(), run at the top of scripts/pcic_routed_lib.R to name the
+  # routed run and table: both guards hold the reports' `routed:` line to the run they name
+  "R/wet_segment_monthly.R",
+  # wet_dataset_table(), which wet_timebase() calls to split a dataset ID
+  "R/wet_db_load.R"
+)
+# A file changed since the tables were built that the list does not name and no table script
+# reaches: it stops a BUILD, for no table's sake, until it is listed
+own_unplaced <- function(changed, own, reached) {
+  setdiff(changed, c(own, reached, "scripts/segment_daily_output.R"))
+}
+
+test_that("no listed file is one the tables are built from", {
+  d <- scripts_dir()
+  reached <- walk_reach(table_scripts, dirname(d))
+  # the trace sees what it must: a sourced library, a function called, one called by that one
+  expect_true(all(c(table_scripts, "scripts/pcic_routed_lib.R", "scripts/wb_fit_lib.R", "scripts/wb_score_md5.R",
+                    "R/wet_routed_days.R", "R/wet_wb_adjust.R", "R/wet_source_pick.R", "R/wet_donor_mean.R")
+                  %in% reached))
+  expect_setequal(intersect(own_list(d), reached), own_reached)
+})
+
+test_that("the trace reaches a listed file once a table script uses it", {
+  d <- scripts_dir()
+  root <- withr::local_tempdir()
+  for (k in c("R", "scripts")) file.copy(file.path(dirname(d), k), root, recursive = TRUE)
+  plant <- function(to, line) {
+    f <- file.path(root, to)
+    was <- readLines(f)
+    on.exit(writeLines(was, f))
+    writeLines(c(was, line), f)
+    setdiff(intersect(own_list(d), walk_reach(table_scripts, root)), own_reached)
+  }
+  expect_identical(plant("scripts/wb_output.R", "x <- 1"), character())
+  expect_true("scripts/departure_site_lib.R" %in% plant("scripts/wb_output.R",
+                                                        'source("scripts/departure_site_lib.R")'))
+  # sourced by a script the table script sources
+  expect_true("scripts/vignette_map_lib.R" %in% plant("scripts/wb_fit_lib.R",
+                                                      'source("scripts/vignette_map_lib.R")'))
+  # a package function called, and one passed by name
+  expect_true("R/wet_station_daily.R" %in% plant("scripts/segment_output.R", 'y <- wet_station_daily("08EE004")'))
+  expect_true("R/wet_station_list.R" %in% plant("scripts/pcic_routed_lib.R", "y <- lapply(1, wet_station_list)"))
+  # a library's function nothing calls brings nothing in; called, it does
+  uncalled <- "unused <- function() wet_station_list()"
+  expect_identical(plant("scripts/pcic_routed_lib.R", uncalled), character())
+  expect_true("R/wet_station_list.R" %in% plant("scripts/pcic_routed_lib.R", c(uncalled, "y <- unused()")))
+})
+
+test_that("a changed file that no table reads and the list does not name is reported", {
+  d <- scripts_dir()
+  root <- dirname(d)
+  own <- own_list(d)
+  reached <- walk_reach(table_scripts, root)
+  expect_identical(own_unplaced(c("scripts/new.R", "R/wet_catalog.R", "scripts/wb_output.R",
+                                  "scripts/segment_daily_output.R"), own, reached), "scripts/new.R")
+  # the commits the two tables were built at, read as the guards read them
+  report_commit <- function(stem) {
+    f <- sort(list.files(file.path(root, "data", "checks"), paste0("^", stem, "_[0-9]{8}[.]txt$"), full.names = TRUE),
+              method = "radix")
+    skip_if_not(length(f) > 0, "no segment table report")
+    sub("^wet commit ([0-9a-f]+)[ ;].*", "\\1", grep("^wet commit ", readLines(f[length(f)]), value = TRUE))
+  }
+  changed <- lapply(c("segment_output", "segment_daily_output"), function(stem) {
+    commit <- report_commit(stem)
+    expect_match(commit, "^[0-9a-f]{7,40}$")
+    out <- suppressWarnings(system2("git", c("-C", shQuote(root), "diff", "--name-only", commit, "--", "R", "scripts"),
+                                    stdout = TRUE, stderr = FALSE))
+    skip_if_not(is.null(attr(out, "status")), "the commit the segment tables were built at is not in this clone")
+    out
+  })
+  left <- own_unplaced(unique(unlist(changed)), own, reached)
+  # a warning and not a failure: a new script is another change's work, and only a BUILD is stopped by it
+  if (length(left)) {
+    warning("scripts/discharge_publish.R would stop on ", length(left), " file(s) no segment table is built from; ",
+            "read each and list it in scripts/discharge_publish_own.R: ", paste(left, collapse = ", "))
+  }
+})

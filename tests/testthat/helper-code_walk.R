@@ -1,15 +1,15 @@
-# The two walks that derive a score's code list from the code itself, for the gauge baseline's
-# tb_code_files (test-temp_baseline_lib.R) and the logger pool's tbl_code_files
-# (test-temp_baseline_loggers_lib.R). They read the source tree's scripts/ and R/.
+# The walks that derive a code list from the code itself, for the gauge baseline's tb_code_files
+# (test-temp_baseline_lib.R), the logger pool's tbl_code_files (test-temp_baseline_loggers_lib.R)
+# and the segment tables' code (test-publish_own.R). They read the source tree's scripts/ and R/.
 
-# Every scripts/ path a call to source(), sys.source() or tb_take() names as its first argument,
-# or that is assigned to `lib`, anywhere in the expressions given.
-walk_scripts <- function(ex) {
+# Every scripts/ path a call to one of `calls` names as its first argument, or that is assigned to
+# `lib`, anywhere in the expressions given.
+walk_scripts <- function(ex, calls = c("source", "sys.source", "tb_take")) {
   out <- character()
   walk <- function(e) {
     if (is.call(e)) {
       f <- e[[1]]
-      if (is.name(f) && as.character(f) %in% c("source", "sys.source", "tb_take") && length(e) > 1 &&
+      if (is.name(f) && as.character(f) %in% calls && length(e) > 1 &&
             is.character(e[[2]])) {
         out <<- c(out, e[[2]])
       }
@@ -59,4 +59,43 @@ walk_wet <- function(entry, file_of) {
     if (is.function(obj)) todo <- c(todo, intersect(find_globals(obj, merge = TRUE), names(file_of)))
   }
   reached
+}
+
+# Every file the scripts in `entry` run code from, as paths below `root`: the scripts they source or
+# parse, each in turn, and the R/ files defining an object of the package that code reaches. A
+# function a sourced script defines counts only once something reached names it, so a library's
+# other functions bring nothing in. A function called by a name built at run time is not seen.
+walk_reach <- function(entry, root) {
+  scripts <- character()
+  todo <- entry
+  top <- character()     # the names in code that runs when a script is run or sourced
+  body <- list()         # the names in each function a script defines
+  while (length(todo)) {
+    f <- todo[1]
+    todo <- todo[-1]
+    if (f %in% scripts) next
+    scripts <- c(scripts, f)
+    ex <- parse(file.path(root, f), keep.source = FALSE)
+    todo <- c(todo, walk_scripts(ex, c("source", "sys.source", "tb_take", "parse")))
+    for (e in as.list(ex)) {
+      if (is.call(e) && as.character(e[[1]])[1] %in% c("<-", "=") && is.name(e[[2]]) &&
+            is.call(e[[3]]) && identical(e[[3]][[1]], as.name("function"))) {
+        n <- as.character(e[[2]])
+        body[[n]] <- c(body[[n]], all.names(e[[3]]))  # two scripts may each define one of a name
+      } else {
+        top <- c(top, all.names(e))
+      }
+    }
+  }
+  seen <- character()
+  todo <- unique(top)
+  while (length(todo)) {
+    n <- todo[1]
+    todo <- todo[-1]
+    if (n %in% seen) next
+    seen <- c(seen, n)
+    todo <- c(todo, setdiff(body[[n]], seen))
+  }
+  file_of <- walk_wet_files(root)
+  c(scripts, unique(file.path("R", unname(file_of[walk_wet(intersect(seen, names(file_of)), file_of)]))))
 }
