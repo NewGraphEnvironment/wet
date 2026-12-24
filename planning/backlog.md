@@ -1617,7 +1617,7 @@ tag. `trait_code_files` sits in `scripts/segment_traits_lib.R`, so the edit stal
 tree is not rebuilt here, and its next upload needs a build. `scripts/segment_lut_area.R` takes the published area from
 this tree, for its flow counts too, so after the upload it finds no gap and cannot count what batch 64 changes: the batch gives it the polygon's area from the province run
 (`upstream_area_m2`, which both builds read and neither upload changes), or keeps the 2026-12-22 report as the record before and makes the script a check
-that the rule holds. Today the two trees agree on these segments, both at the polygon's outlet; they disagree from this tree's upload until batch 64's. Every file in `trait_code_files`, the help in `R/wet_segment_traits.R` and `R/wet_segment_monthly.R` among them, is edited before the build, since the upload refuses a listed file changed since, so the help is worded to be true before and after the upload. If this tree is uploaded when built, the help of both trees says they differ until batch 64 uploads, and batch 64 takes that out; the flow readers' files also key PR #337's inputs cache, so the edit stales it if that has merged. If it is held, batch 64 uploads it. After the upload `scripts/segment_point_trees.R` reruns, since it holds the live digest; knowledge's reader records the
+that the rule holds. Today the two trees agree on these segments, both at the polygon's outlet; they disagree from this tree's upload until batch 64's. Every file in `trait_code_files`, the help in `R/wet_segment_traits.R` and `R/wet_segment_monthly.R` among them, is edited before the build, since the upload refuses a listed file changed since, so the help is worded to be true before and after the upload. If this tree is uploaded when built, the help of both trees says they differ until batch 64 uploads, and batch 64 takes that out; the flow readers' files also key PR #337's inputs cache, so the edit stales it if that has merged. If it is held, batch 64 uploads it. It can be held only with neither a column nor a `v2`: either changes what `wet_segment_traits()` asks for, and a test holds the reader to the build, so the merged reader would fail on the live tree until the upload. After the upload `scripts/segment_point_trees.R` reruns, since it holds the live digest; knowledge's reader records the
 build it read, so it is told of the new one by an issue there. Split from move 47, so it joins a move other than that one.
 Members: #373.
 
@@ -1630,7 +1630,7 @@ polygon's outlet, with the help saying so, or those go to missing; whether the 3
 accepted and said in the help, or keep the published area; whether the change is a correction inside `v1`, which overwrites
 the published tree in place (the earlier parts are not kept, so undoing it means building them again), or a change of meaning, which by `research/discharge_publish.md`'s
 version rule lands as `v2` beside `v1` and keeps the old numbers readable, one answer for both trees (on the flow tables a `v2` also renames `pick` to `is_default`, as that file records, which changes the S3 prefix, crate's schema, the Postgres table and the query fresh reads it with); and whether this tree
-is uploaded when built, the two trees disagreeing until batch 64's upload, or held until then.
+is uploaded when built, the two trees disagreeing until batch 64's upload, or, with neither a column nor a `v2`, held until then.
 
 ### 64. The flow tables on the same segments
 
