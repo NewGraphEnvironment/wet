@@ -41,7 +41,7 @@
 - Review round 5 (round 4's set run again on the rebuilt trace: 40 of the 189 cells seen, 95 stopped, 2 file-not-found errors, 52 passed; `walk_uses()` run over 293 files without an error; the same `R/` files reached as by the older walk): two findings, both in the comment on what is not seen, which left out a path in another case, what a script loaded by an unknown loader goes on to use, and an object not made by `name <- value`. The comment now names them; no traced code uses one. That ends the review: every form of the set is seen, stopped or named.
 - All 41 listed, in eight groups; none failed. A BUILD would now stop on 0 files from either commit. Tests: a table script or its library sourcing or calling a listed file is caught (planted cases, standing in the test), a library function nothing calls is not; a planted new script is named in a warning and fails nothing.
 
-- Full tests at f5f76627: 98 files, 5,772 expectations passed, 0 failed, 5 skipped (the snap tests that need a newer database), 0 warnings.
+- Full tests at abf07664: 98 files, 5,783 expectations passed, 0 failed, 5 skipped (the snap tests that need a newer database), 0 warnings.
 
 ### Where the build stands (2026-12-24)
 
