@@ -151,9 +151,12 @@ walk_package <- function(root) {
 # not files they use.
 #
 # Not seen: a path or a function's name put together at run time (paste0(), a list.files(), a
-# file.path() with a variable in it) or taken from another directory (after a setwd()); a method R
-# picks by class (S3, S4); what code held in a string goes on to use, unless a known loader runs it;
-# and a script run as a process of its own.
+# file.path() with a variable in it), taken from another directory (after a setwd()) or written in
+# another case; a method R picks by class (S3, S4); what code held in a string goes on to use, unless
+# a script runs it with a known loader; what a script goes on to use when a function of the package,
+# or one not in `walk_loaders`, loads it; an object of the package made otherwise than by
+# `name <- value`, and code of R/ that runs as the package loads; and a script run as a process of
+# its own.
 walk_reach <- function(entry, root, lists = character()) {
   scripts <- named <- character()
   todo <- entry
