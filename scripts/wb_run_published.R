@@ -18,7 +18,7 @@
 #     it with the fit's own (nothing published holds these).
 # Not published, so not compared: upstream/ and the run's rasters, which
 # scripts/wb_refit_accept.R --run holds to the older run, and the map raster
-# runoff_annual.tif, which scripts/wb_output.R writes from output/'s own values.
+# <fit>/runoff_annual.tif, which scripts/wb_output.R writes beside output/.
 #
 # It refuses a run or a fit other than the one the manifest names, a manifest
 # other than the live one, and an uncommitted or untracked file under R/ or
@@ -195,7 +195,7 @@ writeLines(c(
   sprintf("published: %s, built %s at wet %s; parts digest %s", attr(cat_pub, "id"), attr(cat_pub, "built"),
           prov$wet_commit, wet_catalog_digest(cat_pub)),
   sprintf("published files checked against the manifest before and after the read: %d", nrow(pub)),
-  "not published, so not compared: upstream/, the run's rasters and output's runoff_annual.tif", "",
+  "not published, so not compared: upstream/, the run's rasters and the fit's runoff_annual.tif", "",
   vapply(names(res), sum_line, ""), "",
   if (!nzchar(held)) "No copies kept from the lost fit were given (WET_RUN_HELD).",
   sprintf("fits.rds: %s", if (all(res$fits$verdict == "identical")) res$fits$why else "differs, below"),
