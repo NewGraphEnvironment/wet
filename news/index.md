@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.14.1
 
 - No function changed. The province run and fit behind the published
   discharge, lost with the worktree that held them, were made again from
