@@ -1604,7 +1604,7 @@ code below the segment's own, takes `log_area` from the main-flow tree's `upstre
 area it has. That is 53,833 main-flow segments, 37,102 of them now more than 5 % off (`data/checks/segment_lut_area.txt`).
 The rule's functions exist (`sla_class()`, `sla_rule_area()`); the build and its checks do not use them. The tree is built
 on the province run the live one names, `768876badf`, which is set aside and reached from a worktree of links, as
-`CLAUDE.md` says. The main-flow tree carries no fwapg commit, so the build and its receipt name it by an md5 of what they read, as the count does.
+`CLAUDE.md` says. The main-flow tree carries no fwapg commit, so the build and its receipt name it by an md5 of what they read, as the count does, and name the lookup beside it, which that md5 does not cover.
 
 What the build meets. The station check holds `log_area` to the temperature baseline's frame within a relative 1e-12, and
 five of the 209 gauges are in the case (08JB002, 08LE020, 08LF033, 08NE039, 08NL050, all within 0.2 %); the owner left the
@@ -1620,12 +1620,11 @@ this tree, for its flow counts too, so after the upload it finds no gap and cann
 (`upstream_area_m2`, which both builds read and neither upload changes), or keeps the 2026-12-22 report as the record before and makes the script a check
 that the rule holds. Today the two trees agree on
 these segments, both at the polygon's outlet; from this upload until batch 64's, the catchment tree gives the segment's own
-area and the flow tables still use the polygon's, so either the help pages of both say so or this tree is built now and uploaded just before the flow
-tables. After the upload `scripts/segment_point_trees.R` reruns, since it holds the live digest; knowledge's reader records the
+area and the flow tables still use the polygon's, so either the help pages of both say so or this tree is built now and uploaded just before the flow tables. On the first route the flow readers' help is edited before the build, since `R/wet_segment_monthly.R` is in `trait_code_files` and the upload refuses a listed file changed since the build; both readers' files also key PR #337's inputs cache, so the edit stales it if that has merged. On the second the upload comes before batch 64's edit to that same file is in the checkout, or this tree is built again. After the upload `scripts/segment_point_trees.R` reruns, since it holds the live digest; knowledge's reader records the
 build it read, so it is told of the new one by an issue there. Split from move 47, so it joins a move other than that one.
 Members: #373.
 
-**Touches:** `scripts/segment_traits.R`, `scripts/segment_traits_lib.R`, `tests/testthat/test-segment_traits_lib.R`, `scripts/segment_lut_area.R`, `scripts/segment_lut_area_lib.R`, `tests/testthat/test-segment_lut_area_lib.R`, `data/checks/segment_traits_768876badf.txt`, `data/checks/segment_lut_area.txt`, `data/checks/segment_point_trees.txt`, `inst/receipt/catchment_fwa_v1.yaml`, `R/wet_segment_traits.R`, `man/wet_segment_traits.Rd`, `research/catchment_traits_segments.md`, `research/README.md`, `CLAUDE.md`; only if a column is added, `data-raw/traits_example_data.R`, `inst/extdata/traits_example.csv`, `tests/testthat/test-wet_segment_traits.R`, `tests/testthat/test-wet_db_load.R`, `DESCRIPTION`
+**Touches:** `scripts/segment_traits.R`, `scripts/segment_traits_lib.R`, `tests/testthat/test-segment_traits_lib.R`, `scripts/segment_lut_area.R`, `scripts/segment_lut_area_lib.R`, `tests/testthat/test-segment_lut_area_lib.R`, `data/checks/segment_traits_768876badf.txt`, `data/checks/segment_lut_area.txt`, `data/checks/segment_point_trees.txt`, `inst/receipt/catchment_fwa_v1.yaml`, `R/wet_segment_traits.R`, `man/wet_segment_traits.Rd`, `research/catchment_traits_segments.md`, `research/README.md`, `CLAUDE.md`; only if this tree is uploaded before batch 64's, `R/wet_segment_monthly.R`, `R/wet_segment_daily.R`, `man/wet_segment_monthly.Rd`, `man/wet_segment_daily.Rd`, `research/discharge_publish.md`; only if the answer is a `v2`, the files that name the dataset IDs, which the plan lists by a search; only if a column is added, `data-raw/traits_example_data.R`, `inst/extdata/traits_example.csv`, `tests/testthat/test-wet_segment_traits.R`, `tests/testthat/test-wet_db_load.R`, `DESCRIPTION`
 
 Gate (the owner's): whether a row says which area it carries, by a column or a status (stored data, and a crate schema change
 that the flow tables would follow) or by the help alone; whether a row may hold an area at the segment beside shares and means at the
@@ -1633,7 +1632,7 @@ polygon's outlet, with the help saying so, or those go to missing; whether the 3
 (it mends 2,642 of 4,053 and leaves 1,411) and the 812 segments whose tree area is a share of a polygon by length are
 accepted and said in the help, or keep the published area; whether the change is a correction inside `v1`, which overwrites
 the published tree in place (the earlier parts are not kept, so undoing it means building them again), or a change of meaning, which by `research/discharge_publish.md`'s
-version rule lands as `v2` beside `v1` and keeps the old numbers readable, one answer for both trees; and whether this tree
+version rule lands as `v2` beside `v1` and keeps the old numbers readable, one answer for both trees (on the flow tables a `v2` also renames `pick` to `is_default`, as that file records, which changes the S3 prefix, crate's schema, the Postgres table and the query fresh reads it with); and whether this tree
 is uploaded when built, the two trees disagreeing until batch 64's upload, or held until then.
 
 ### 64. The flow tables on the same segments
@@ -1652,8 +1651,7 @@ first (13 minutes, then about 2.4 hours and 39 GB, by the zone-blending refit's 
 publish scripts make the lookup join themselves and all need the rule: `scripts/segment_output.R`, `scripts/segment_daily_output.R`,
 `scripts/discharge_publish.R`, whose value checks remake the balance through the lookup, and `scripts/segment_group.R`.
 `scripts/segment_lut_area_lib.R` is on the list of files no segment table reads (`scripts/discharge_publish_own.R`), so a table
-script that sources it takes it off, or the list's test fails. The build and its
-receipt name the main-flow tree by its md5, as batch 63's do. The watershed parts are per polygon and do not change: the
+script that sources it takes it off, or the list's test fails. The build and its receipt name the main-flow tree by its md5 and the lookup beside it, as batch 63's do. The watershed parts are per polygon and do not change: the
 batch shows it by comparing the 24 `watershed_monthly` parts' md5s with the live manifest's, since the build prints only a total.
 
 After the upload, what read the build before it is rerun or kept as that build's record. The plan takes the list from two
@@ -1677,8 +1675,7 @@ one. Members: #374.
 
 Gate (the owner's): whether the balance keeps the polygon's depth of runoff over the new area, so its flow is today's scaled
 by area and 603 segments change their default source, or takes the segment's own depth, which nothing works out today, so it
-is new work with its own count; and the upload, which under batch 63's answer overwrites the published flows in place (undone only by building the
-old tables again) or lands beside them. Which older
+is new work with its own count; and the upload, which under batch 63's answer overwrites the published flows in place (undone only by building the old tables again) or lands beside them as a `v2`, with `pick` renamed `is_default` and the files that name the dataset IDs added to what this batch touches. Which older
 reports are rerun and which stay as the record of the build they read is the plan's.
 
 ## Singles

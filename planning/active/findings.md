@@ -269,3 +269,7 @@ Apply with `git apply` from the repository root after copying the lines between 
  
  - #14: transboundary flow; no shared cost with any batch.
 ~~~~
+
+## Changed after the park
+
+The umbrella bodies and the patch above are the parked text. The code-check rounds changed `planning/backlog.md` and the filed bodies (#378, #379) together; those are the current copies, and the round files say what moved and why.
