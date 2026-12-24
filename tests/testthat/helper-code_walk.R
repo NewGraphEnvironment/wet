@@ -71,20 +71,28 @@ walk_wet <- function(entry, file_of) {
 # in a variable, the loader handed on or renamed, code parsed from text or evaluated). `x$source`,
 # an argument called `source` and a loader's name in quotes do not; a variable called `source` does,
 # for want of a way to tell. A script loaded by a function not in `walk_loaders` is seen only through
-# `named`: the file counts, what it goes on to reach does not.
+# `named`: the file counts, what it goes on to reach does not. With no `loaders`, as for the package's
+# own functions, nothing is followed or stopped on, and a script they load is seen through `named`.
 walk_loaders <- c("source", "sys.source", "tb_take", "parse", "eval", "evalq")
-walk_uses <- function(ex, where) {
+walk_uses <- function(ex, where, loaders = walk_loaders) {
   nms <- loads <- named <- character()
   refuse <- function(e) {
     stop(where, " loads code in a way the trace cannot follow, or has a variable named for a loader: ",
          paste(deparse(e), collapse = " "), call. = FALSE)
   }
-  bare <- function(x) gsub("/([.]?/)+", "/", sub("^([.]/+)+", "", x))  # scripts//a, ./scripts/a, scripts/./a
+  # scripts//a, ./scripts/a, scripts/./a and scripts/../scripts/a are scripts/a
+  bare <- function(x) {
+    x <- gsub("/([.]?/)+", "/", sub("^([.]/+)+", "", x))
+    while (any(grepl("(^|/)(?![.][.]/)[^/]+/[.][.]/", x, perl = TRUE))) {
+      x <- sub("(^|/)(?![.][.]/)[^/]+/[.][.]/", "\\1", x, perl = TRUE)
+    }
+    x
+  }
   paths <- function(x) grep("^(scripts|R)/[^ ]+$", bare(x), value = TRUE)
   is_empty <- function(x) identical(x, quote(expr = ))
   walk <- function(e) {
     if (is.name(e)) {
-      if (as.character(e) %in% walk_loaders) refuse(e)
+      if (as.character(e) %in% loaders) refuse(e)
       nms <<- c(nms, as.character(e))
     } else if (is.character(e)) {
       nms <<- c(nms, e)
@@ -98,17 +106,20 @@ walk_uses <- function(ex, where) {
         nms <<- c(nms, all.names(e[[3]]), if (is.character(e[[3]])) e[[3]])
         return(walk(e[[2]]))
       }
-      if (f %in% walk_loaders) {
+      if (f %in% loaders) {
         at <- if (is.null(names(args))) rep("", length(args)) else names(args)
         file <- if ("file" %in% at) args[["file"]] else if (any(at == "")) args[[which(at == "")[1]]]
         if (f %in% c("eval", "evalq") || !is.character(file) || length(file) != 1L) refuse(e)
         loads <<- c(loads, bare(file))
         e <- as.call(c(quote(list), args))  # its other arguments are read below
       } else if (f %in% c("do.call", "match.fun", "get", "get0", "mget", "getFunction", "getExportedValue") &&
-                   any(vapply(args, function(a) is.character(a) && any(a %in% walk_loaders), NA))) {
+                   any(vapply(args, function(a) is.character(a) && any(a %in% loaders), NA))) {
         refuse(e)
       } else if (f == "file.path" && length(args) && all(vapply(args, is.character, NA))) {
         named <<- c(named, paths(do.call(file.path, args)))
+      }
+      if (f %in% c("<-", "=", "<<-") && is.call(e[[2]])) {  # `f(x) <- v` calls `f<-`()
+        nms <<- c(nms, paste0(all.names(e[[2]]), "<-"))
       }
       for (i in seq_along(e)) if (!is_empty(e[[i]])) walk(e[[i]])
     } else if (is.expression(e) || is.list(e) || is.pairlist(e)) {
@@ -119,14 +130,30 @@ walk_uses <- function(ex, where) {
   list(names = unique(nms), loads = unique(loads), named = unique(named))
 }
 
+# Each top-level object of the package, read from R/ under `root`: the expression it is given and the
+# file that defines it.
+walk_package <- function(root) {
+  out <- list()
+  for (f in list.files(file.path(root, "R"), "[.]R$")) {
+    for (e in as.list(parse(file.path(root, "R", f), keep.source = FALSE))) {
+      if (!is.call(e) || !as.character(e[[1]])[1] %in% c("<-", "=") || !is.name(e[[2]])) next
+      out[[as.character(e[[2]])]] <- list(file = file.path("R", f), value = e[[3]])
+    }
+  }
+  out
+}
+
 # Every file the scripts in `entry` run code from or name, as paths below `root`: the scripts they
-# load, each in turn, the files under scripts/ and R/ whose path any of them writes whole, and the R/
-# files defining an object of the package that code reaches. A function a sourced script defines
-# counts only once something reached names it, so a library's other functions bring nothing in.
-# `lists` are the scripts whose strings are a list of files and not files they use.
+# load, each in turn, the R/ files defining an object of the package that code reaches, directly or
+# through another, and the files under scripts/ and R/ whose path any of that code writes whole. A
+# function a sourced script defines counts only once something reached names it, so a library's
+# other functions bring nothing in. `lists` are the scripts whose strings are a list of files and
+# not files they use.
 #
 # Not seen: a path or a function's name put together at run time (paste0(), a list.files(), a
-# file.path() with a variable in it), and a script run as a process of its own.
+# file.path() with a variable in it) or taken from another directory (after a setwd()); a method R
+# picks by class (S3, S4); what code held in a string goes on to use, unless a known loader runs it;
+# and a script run as a process of its own.
 walk_reach <- function(entry, root, lists = character()) {
   scripts <- named <- character()
   todo <- entry
@@ -160,6 +187,17 @@ walk_reach <- function(entry, root, lists = character()) {
     seen <- c(seen, n)
     if (n %in% names(body)) todo <- c(todo, setdiff(body[[n]], seen))
   }
-  file_of <- walk_wet_files(root)
-  unique(c(scripts, named, file.path("R", unname(file_of[walk_wet(intersect(seen, names(file_of)), file_of)]))))
+  pkg <- walk_package(root)
+  reached <- character()
+  todo <- intersect(seen, names(pkg))
+  while (length(todo)) {
+    n <- todo[1]
+    todo <- todo[-1]
+    if (n %in% reached) next
+    reached <- c(reached, n)
+    uses <- walk_uses(pkg[[n]]$value, pkg[[n]]$file, loaders = character())
+    named <- c(named, uses$named)
+    todo <- c(todo, setdiff(intersect(uses$names, names(pkg)), reached))
+  }
+  unique(c(scripts, named, vapply(pkg[reached], `[[`, "", "file", USE.NAMES = FALSE)))
 }

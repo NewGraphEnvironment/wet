@@ -96,11 +96,13 @@ test_that("the trace reaches a listed file once a table script uses it", {
   d <- scripts_dir()
   root <- withr::local_tempdir()
   for (k in c("R", "scripts")) file.copy(file.path(dirname(d), k), root, recursive = TRUE)
+  # `line` at the end of a script, or as the first line of the first function in a file of R/
   plant <- function(to, line) {
     f <- file.path(root, to)
     was <- readLines(f)
     on.exit(writeLines(was, f))
-    writeLines(c(was, line), f)
+    at <- if (startsWith(to, "R/")) grep("<- function[(].*[{]$", was)[1]
+    writeLines(append(was, line, if (length(at)) at else length(was)), f)
     setdiff(intersect(own_list(d), own_reach(table_scripts, root)), own_reached)
   }
   expect_identical(plant("scripts/wb_output.R", "x <- 1"), character())
@@ -129,6 +131,17 @@ test_that("the trace reaches a listed file once a table script uses it", {
     expect_true(rule %in% plant("scripts/wb_output.R", line), info = line)
   }
   expect_true("R/wet_catalog.R" %in% plant("scripts/wb_output.R", 'x <- tools::md5sum("R/wet_catalog.R")'))
+  expect_true(rule %in% plant("scripts/wb_output.R", 'x <- readLines("scripts/../scripts/channel_temp_rule.R")'))
+  # inside a function of the package the tables call, in each spelling
+  expect_identical(plant("R/wet_source_pick.R", "x <- 1"), character())
+  for (line in c("wet_catalog()", 'do.call("wet_catalog", list())', 'match.fun("wet_catalog")()',
+                 "wet:::wet_catalog()", 'asNamespace("wet")$wet_catalog()', "f <- ~ wet_catalog(.x)",
+                 "g <- function(k = wet_catalog()) k")) {
+    expect_true("R/wet_catalog.R" %in% plant("R/wet_source_pick.R", line), info = line)
+  }
+  for (line in c('source("scripts/channel_temp_rule.R")', 'readLines(file.path("scripts", "channel_temp_rule.R"))')) {
+    expect_identical(plant("R/wet_source_pick.R", line), rule, info = line)
+  }
   # a function called through an environment
   for (line in c('ns <- asNamespace("wet"); ns$wet_catalog()',
                  'lib <- new.env(); sys.source("scripts/pcic_routed_lib.R", lib); lib$routed_years_dir()')) {
@@ -169,7 +182,8 @@ test_that("a changed file that no table reads and the list does not name is repo
   root <- dirname(d)
   own <- own_list(d)
   reached <- union(own_reach(table_scripts, root), own_reach(fit_scripts, root))
-  expect_identical(own_unplaced(c("scripts/new.R", "R/wet_ws_sample.R", "scripts/wb_validate.R", "R/wet_catalog.R", "scripts/wb_output.R",
+  expect_identical(own_unplaced(c("scripts/new.R", "R/wet_ws_sample.R", "scripts/wb_validate.R",
+                                  "R/wet_catalog.R", "scripts/wb_output.R",
                                   "scripts/segment_daily_output.R"), own, reached), "scripts/new.R")
   # the commits the two tables were built at, read as the guards read them
   report_commit <- function(stem) {
