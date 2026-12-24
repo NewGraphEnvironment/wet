@@ -16,8 +16,9 @@
 #   - with WET_RUN_HELD, a directory of copies kept from the lost fit, each of
 #     aet_winner.txt, cv_aet-cfu.rds, shape_daily.rds and cv_shape_daily.rds in
 #     it with the fit's own (nothing published holds these).
-# upstream/ is not published: output/ is computed from it, and
-# scripts/wb_refit_accept.R --run holds it to the older run.
+# Not published, so not compared: upstream/ and the run's rasters, which
+# scripts/wb_refit_accept.R --run holds to the older run, and the map raster
+# runoff_annual.tif, which scripts/wb_output.R writes from output/'s own values.
 #
 # It refuses a run or a fit other than the one the manifest names, a manifest
 # other than the live one, and an uncommitted or untracked file under R/ or
@@ -187,13 +188,14 @@ detail <- detail[order(detail$item, method = "radix"), ]
 report <- wb_report("wb_run_published", release)
 writeLines(c(
   "# The province run and its fit against what is published from them (#370)", "",
-  "scripts/wb_run_published.R. identical: identical(), bit for bit; equivalent: within 1e-9 relative;",
+  "scripts/wb_run_published.R. identical: R's identical(); equivalent: within 1e-9 relative;",
   "different: anything else.", "",
   sprintf("code commit %s", code_commit),
   sprintf("run: %s, fit_%s, scoring md5 %s", run, release, score_code_md5),
   sprintf("published: %s, built %s at wet %s; parts digest %s", attr(cat_pub, "id"), attr(cat_pub, "built"),
           prov$wet_commit, wet_catalog_digest(cat_pub)),
-  sprintf("published files checked against the manifest before and after the read: %d", nrow(pub)), "",
+  sprintf("published files checked against the manifest before and after the read: %d", nrow(pub)),
+  "not published, so not compared: upstream/, the run's rasters and output's runoff_annual.tif", "",
   vapply(names(res), sum_line, ""), "",
   if (!nzchar(held)) "No copies kept from the lost fit were given (WET_RUN_HELD).",
   sprintf("fits.rds: %s", if (all(res$fits$verdict == "identical")) res$fits$why else "differs, below"),

@@ -57,12 +57,22 @@ own_list <- function(d) {
 own_reached <- c(
   # the list itself: scripts/segment_daily_output.R sources it for its own guard
   "scripts/discharge_publish_own.R",
+  # named in that list, and read by no table script
+  "scripts/channel_scale_sites.csv",
   # wet_segment_sources() and wet_timebase(), run at the top of scripts/pcic_routed_lib.R to name the
   # routed run and table: both guards hold the reports' `routed:` line to the run they name
   "R/wet_segment_monthly.R",
   # wet_dataset_table(), which wet_timebase() calls to split a dataset ID
   "R/wet_db_load.R"
 )
+# The scripts that make what the table scripts read, the run and the fit. Nothing recomputes the
+# run's key or the daily shape's code md5 after they are made, so for a file only these reach the
+# publish code's guard is what notices a change
+fit_scripts <- c("scripts/wb_inputs.R", "scripts/wb_stations.R", "scripts/wb_province.R", "scripts/wb_validate.R",
+                 "scripts/wb_aet_compare.R", "scripts/wb_pooled_test.R", "scripts/wb_shape_daily.R")
+# Listed files those reach: scripts/wb_shape_daily.R reads daily flow for its Chinook comparison,
+# which goes to its report and cv_shape_daily.rds and not to shape_daily.rds
+fit_reached <- c("R/wet_station_daily.R", "R/wet_station_list.R", "R/wet_bcenv_daily.R")
 # A file changed since the tables were built that the list does not name and no table script
 # reaches: it stops a BUILD, for no table's sake, until it is listed
 own_unplaced <- function(changed, own, reached) {
@@ -77,6 +87,10 @@ test_that("no listed file is one the tables are built from", {
                     "R/wet_routed_days.R", "R/wet_wb_adjust.R", "R/wet_source_pick.R", "R/wet_donor_mean.R")
                   %in% reached))
   expect_setequal(intersect(own_list(d), reached), own_reached)
+  # nor one the run and the fit under them are made by
+  fit <- walk_reach(fit_scripts, dirname(d))
+  expect_true(all(c(fit_scripts, "scripts/wb_cv_lib.R", "R/wet_ws_sample.R", "R/wet_station_doy.R") %in% fit))
+  expect_setequal(intersect(own_list(d), fit), fit_reached)
 })
 
 test_that("the trace reaches a listed file once a table script uses it", {
@@ -99,6 +113,29 @@ test_that("the trace reaches a listed file once a table script uses it", {
   # a package function called, and one passed by name
   expect_true("R/wet_station_daily.R" %in% plant("scripts/segment_output.R", 'y <- wet_station_daily("08EE004")'))
   expect_true("R/wet_station_list.R" %in% plant("scripts/pcic_routed_lib.R", "y <- lapply(1, wet_station_list)"))
+  # named in a default argument, or in quotes
+  expect_true("R/wet_station_list.R" %in% plant("scripts/wb_output.R",
+                                                "g <- function(st = wet_station_list()) nrow(st); g()"))
+  expect_true("R/wet_station_list.R" %in% plant("scripts/wb_output.R", 'y <- do.call("wet_station_list", list())'))
+  # a file under scripts/ read as data
+  expect_true("scripts/zz.csv" %in% {
+    writeLines("a", file.path(root, "scripts", "zz.csv"))
+    f <- file.path(root, "scripts", "zz.R")
+    writeLines('x <- read.csv("scripts/zz.csv")', f)
+    walk_reach("scripts/zz.R", root)
+  })
+  # a script loaded under another spelling is followed, or stops the trace: it is never passed over
+  rule <- "scripts/channel_temp_rule.R"
+  expect_true(rule %in% plant("scripts/wb_output.R", 'base::source("scripts/channel_temp_rule.R")'))
+  expect_true(rule %in% plant("scripts/wb_output.R",
+                              'sys.source(envir = new.env(), file = "scripts/channel_temp_rule.R")'))
+  for (line in c('f_rule <- "scripts/channel_temp_rule.R"; source(f_rule)',
+                 'for (f in c("scripts/channel_temp_rule.R")) sys.source(f, new.env())',
+                 'source(file.path("scripts", "channel_temp_rule.R"))', 'ex <- parse(f_rule)',
+                 'lapply("scripts/channel_temp_rule.R", source)',
+                 'do.call("source", list("scripts/channel_temp_rule.R"))')) {
+    expect_error(plant("scripts/wb_output.R", line), "loads code from a file the trace cannot read", info = line)
+  }
   # a library's function nothing calls brings nothing in; called, it does
   uncalled <- "unused <- function() wet_station_list()"
   expect_identical(plant("scripts/pcic_routed_lib.R", uncalled), character())

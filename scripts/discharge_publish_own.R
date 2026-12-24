@@ -49,7 +49,8 @@ publish_own <- c(
   "R/wet_bcenv_daily.R", "R/wet_station_daily.R", "R/wet_station_list.R",
   "scripts/station_hydat_join.R", "scripts/station_hydat_join_rule.R",
   # water temperature at stations and loggers, its gap fill and the whole-station baseline (#36, #40,
-  # #213, #235, #253): they read the province run and the traits, and no discharge table
+  # #213, #235, #253): they read the province run and the traits, and
+  # scripts/temp_baseline_own_line.R the published flow at some segments; none writes a discharge table
   "R/wet_logger_daily.R", "R/wet_temp_daily.R",
   "scripts/temp_baseline.R", "scripts/temp_baseline_frame_compare.R", "scripts/temp_baseline_lib.R",
   "scripts/temp_baseline_loggers.R", "scripts/temp_baseline_loggers_lib.R", "scripts/temp_baseline_loggers_rule.R",
