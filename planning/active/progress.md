@@ -21,6 +21,10 @@
 - Which scripts need the set-aside run, read from the code: the temperature baseline's (`temp_baseline_traits.R`, `temp_baseline_loggers.R`, `temp_baseline_own_line.R`), whose frame names `768876badf` and which stop on another run; `segment_traits.R`, whose report is named for the run it finds; `wb_zone_candidates.R`, which holds its run to `768876badf`; `wb_share_snow.R`, the record of the fit before blending; `wb_gate_score.R`, which reads its scores through `wb_key_dir()`; and `wb_refit_accept.R` and `wb_refit_accept.R --changes`, which take the old run as an argument, so a set-aside path serves them as it is.
 - The chain was started once before the run had finished, because the wait tested a command's exit status and not what it printed. It refused at its own first check (no `EXIT=0` in the run's log) and wrote nothing; the wait now tests the text.
 
+- **The run** (05:08 to 05:33 UTC, 4 workers): `042b51cc4a`, 246 groups sampled, every basin accumulated. Held to the older run and move 16's shares by `wb_refit_accept.R --run`: shares identical to move 16's (largest difference 0), a row's zone sums within 3.64e-12 of the older run's, `zone_dist.tif` identical, every other value as the rule asks. These are the refit's own figures.
+- **The chain** (05:33 to 05:44 UTC, at 56b3e634): pooled test `none`, AET `cfu`. All 16 tracked reports it wrote are byte-identical to their committed copies but `wb_refit_accept_20260717.txt`, whose one changed line is its code commit; that copy was restored, not committed.
+- **Against what is published** (`data/checks/wb_run_published_20260717.txt`): identical. 246 samples, `fits.rds` (same md5), the 24 basins' 41,904,356 published rows, and the four copies kept from the lost fit (same md5 each); 271 published files matched the manifest before and after.
+
 ### Phase 2 (#368)
 
 - Members re-check: FREE #368. Files changed since each table's commit (87aa0663, fd6df743) and not on the list: 41, the same for both: the backlog pass's 37, the two of #364 that merged with move 47, and this branch's two.
