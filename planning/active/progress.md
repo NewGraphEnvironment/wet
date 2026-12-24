@@ -89,3 +89,5 @@ mandate; the merge stays with me.
 - Nothing moved on main since the park (312a0f2d), and the issue holds no answers subsection: the plan stood as parked
 - Phase 1: re-listed at 20:17 UTC, the same 42 issues open and PR #337 not merged; the patch applied and equalled the parked draft; `COVERAGE: all 42 frozen issues placed`; `SCAN: clean` over the file and both bodies
 - Phase 2: filed #378 (move 49) and #379 (move 50); every open move ticks on a copy; `lanes` prints the report's pairs and no `UNKNOWN`; no waiting row to open; no closures
+- `/code-check branch`: five rounds, six reviewers (round 3 was two, side by side), 4, 4, 8, 1 and 0 findings, every one fixed in `planning/backlog.md` and in #378 or #379 together; rounds 2, 3 and 4 each found one or more inside an earlier fix, so the loop ended on an enumeration (`review-verdict.md`)
+- Rerun on the final file: coverage, the tick on a copy and the lanes, all as before
