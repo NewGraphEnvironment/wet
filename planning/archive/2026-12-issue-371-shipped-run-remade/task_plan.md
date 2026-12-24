@@ -58,9 +58,9 @@ No plan gate in this pane: the plan was drafted for the coordinator's plan gate 
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the run by its key and by `scripts/wb_refit_accept.R --run` against the older run and move 16's shares; the fit and output by `scripts/wb_run_published.R` against the published files and held copies, its comparison shown able to fail by a planted difference; the chain by its tracked reports compared byte for byte with their committed copies; the move by `wb_key_dir()` naming the shipped run alone afterwards; the set-aside pointing by one script's rerun; the list by the trace reproducing the backlog pass's numbers and by the planted `source()` and planted script; the build's stop list by the count after.
