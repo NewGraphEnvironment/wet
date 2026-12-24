@@ -22,8 +22,11 @@
 - The chain was started once before the run had finished, because the wait tested a command's exit status and not what it printed. It refused at its own first check (no `EXIT=0` in the run's log) and wrote nothing; the wait now tests the text.
 
 - **The run** (05:08 to 05:33 UTC, 4 workers): `042b51cc4a`, 246 groups sampled, every basin accumulated. Held to the older run and move 16's shares by `wb_refit_accept.R --run`: shares identical to move 16's (largest difference 0), a row's zone sums within 3.64e-12 of the older run's, `zone_dist.tif` identical, every other value as the rule asks. These are the refit's own figures.
-- **The chain** (05:33 to 05:44 UTC, at 56b3e634): pooled test `none`, AET `cfu`. All 16 tracked reports it wrote are byte-identical to their committed copies but `wb_refit_accept_20260717.txt`, whose one changed line is its code commit; that copy was restored, not committed.
+- **The chain** (05:33 to 05:44 UTC, at 56b3e634): pooled test `none`, AET `cfu`. Of the 17 tracked reports it wrote, 16 are byte-identical to their committed copies; the other is `wb_refit_accept_20260717.txt`, whose one changed line is its code commit; that copy was restored, not committed.
 - **Against what is published** (`data/checks/wb_run_published_20260717.txt`): identical. 246 samples, `fits.rds` (same md5), the 24 basins' 41,904,356 published rows, and the four copies kept from the lost fit (same md5 each); 271 published files matched the manifest before and after.
+- **The move:** nothing held a file under the main checkout's `data/wb`, and no build was running there. In one command `768876badf` went to `_pre266/` (592 files before and after), the new run into its place (319 files before and after) and the logs to `data/logs/371/`. From the main checkout `wb_key_dir()` names `data/wb/042b51cc4a`.
+- **The set-aside run, tried once:** `scripts/wb_share_snow.R`, the cheapest that writes only a report, needs no database and stops on the shipped run. From a detached worktree with the data subdirectories linked one by one and `data/wb/` holding links to the set-aside run, the stations file and `_pre16` (which this script reads too), `wb_key_dir()` found `768876badf` and the report came out byte-identical, with no script edited. No issue to file. The worktree is gone; both runs were counted whole after.
+- **Docs:** `CLAUDE.md` (what each place holds, how to point a script at a set-aside run, the worktree rule, the new script), the #76 bullet in `research/water_balance_method.md`, and the `NEWS.md` bullet under a development heading.
 
 ### Phase 2 (#368)
 
@@ -35,10 +38,9 @@
 - Review round 2 (five findings; four in round 1's rebuilt trace, one a stale line of the plan): some loads still passed unseen, one exception hid the only listed data file, and the warning named files the run and the fit are made by. Every mention of a loader in the 16 scripts traced was listed: `source("scripts/….R")` is the one form they use, so that form is followed and any other mention of a loader stops the trace. The listed csv is planted itself, and the warning counts both starting sets.
 - All 41 listed, in eight groups; none failed. A BUILD would now stop on 0 files from either commit. Tests: a table script or its library sourcing or calling a listed file is caught (planted cases, standing in the test), a library function nothing calls is not; a planted new script is named in a warning and fails nothing.
 
-### Where the build stands (2026-12-24, 05:35 UTC)
+### Where the build stands (2026-12-24, 05:55 UTC)
 
-- Done: Phase 2, review rounds 1 and 2 with their fixes. The province run has all 246 samples and is accumulating; the scoring chain starts by itself on its `EXIT=0` and writes `EXIT=` to `data/logs/371/chain.log`.
-- Next, in order: the chain's tracked reports against their committed copies (`wb_refit_accept_20260717.txt` restored, not recommitted); `scripts/wb_run_published.R` with the held copies; the move; the trial of `scripts/wb_share_snow.R` on the set-aside run from a worktree (it needs `data/wb/_pre16` linked as well); `CLAUDE.md`, `research/water_balance_method.md` and `NEWS.md` (under a development heading); the full tests; review round 3 or later over all of it, ending by an enumeration, since round 2 found defects inside round 1's fix; the verdict, the archive and the PR.
+- Done: both phases; review rounds 1 and 2 with their fixes. Next: the full tests, the review's last rounds over all of it (ending by an enumeration, since round 2 found defects inside round 1's fix), the verdict, the archive and the PR.
 
 ### Resume into a fresh session
 
