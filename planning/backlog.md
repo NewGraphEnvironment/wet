@@ -329,7 +329,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | **waiting** on PR #337 | G | 34, 37, 38, 40, 41, 42, 44, 46, 47 | fable then opus |
 | - [x] 46 | #353 | 58: the baseline frame's gauges off their own line, and the Nadina River logger's stream (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/362 | G | 38 | fable then opus |
 | - [x] 47 | #366 | 59, 60: the catchment tree's manifest and catalogue checks exported, segment area on double-line rivers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/375 | N | — | opus |
-| - [ ] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | open | S | — | opus |
+| - [x] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/376 | S | — | opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -1502,7 +1502,7 @@ defect reported to the fwapg fork.
 
 ### 61. The shipped province run and its fit made again
 
-- [ ] Carried by move 48, #371
+- [x] Carried by move 48, #371 (merged in https://github.com/NewGraphEnvironment/wet/pull/376)
 
 #370: the full province run behind the shipped fit, `042b51cc4a`, was built in a worktree that was removed before the run was
 moved into the main checkout, so it is on no machine; `data/wb/` where the full runs are kept holds `768876badf`, whose zone
@@ -1548,7 +1548,7 @@ from the published one than 1e-9 relative goes to the owner with its size, befor
 
 ### 62. The discharge build's code check
 
-- [ ] Carried by move 48, #371
+- [x] Carried by move 48, #371 (merged in https://github.com/NewGraphEnvironment/wet/pull/376)
 
 #368: `scripts/discharge_publish.R` stops when a file under `R/` or `scripts/` has changed since a segment table's commit,
 but for those on `publish_own` (`scripts/discharge_publish_own.R`), a list last extended for the zone adjustment candidates,
