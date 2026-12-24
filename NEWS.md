@@ -1,3 +1,7 @@
+# wet 0.14.0
+
+* `wet_catalog()` takes the name of a published tree, `tree = "discharge"`, `"air_temperature"` or `"catchment"`, so a reader no longer needs a manifest's address. `wet_catalog_verify()`, which checks each part's size and ETag against the manifest, and `wet_catalog_digest()`, one md5 over a build's parts, are exported (#363). On 53,833 main-flow segments (1.2 %) the published upstream area, and the flow that rests on it, are those of a watershed polygon coded further down the river than the segment: `data/checks/segment_lut_area.txt` counts them, `?wet_segment_traits`, `?wet_segment_monthly` and `?wet_segment_daily` say so, and the published numbers have not changed (#364).
+
 # wet 0.13.7
 
 * No function changed. The three gauges in the whole-station water temperature baseline whose segment is a side channel or a connector (Quesnel River near Quesnel, Coquitlam River above Coquitlam Lake, Okanagan River at Penticton) are measured on the river's own segment (`scripts/temp_baseline_own_line.R`): their catchment traits are the river's already and no verdict changes, so the baseline stands (#351). The segments are filed against the station snap (#361). The Nechako logger NHG_01FW014 stays unplaced (#348).

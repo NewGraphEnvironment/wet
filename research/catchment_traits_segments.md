@@ -1,6 +1,6 @@
 # Catchment traits on every stream segment
 
-**Verified:** 2026-12-04 (the province build, its checks and the mutation table); 2026-12-07 (the point paragraph's province figures, from the air tree's comparison); 2026-12-19 (the two published trees' points, and the reader's time over HTTPS) · **Issues:** #249 (the product), from move 32 (#270); crate#86 (the schema, released in crate 0.24.0); #274 (`wet_db_load()` loads it into Postgres, 2026-12-05, move 33, #280); #283 and #296 (the air tree's point, pinned with the same constant); #302 and #308 (the two published trees' points compared, the lib saying it is shared) · **Produced by:** `scripts/segment_traits.R` → `data/checks/segment_traits_768876badf.txt`; `scripts/segment_point_trees.R` → `data/checks/segment_point_trees.txt` (the two published trees' points); `tests/testthat/test-segment_traits_lib.R` and `test-wet_segment_traits.R` on made-up basins and the bundled example; the midpoint diagnosis, the mutation table and the shared-polygon counts in `planning/archive/2026-12-issue-270-*/findings.md`; run logs `data/logs/270/segment_traits_*`
+**Verified:** 2026-12-04 (the province build, its checks and the mutation table); 2026-12-07 (the point paragraph's province figures, from the air tree's comparison); 2026-12-19 (the two published trees' points, and the reader's time over HTTPS); 2026-12-22 (segments measured further down their river, against the live catchment and discharge trees) · **Issues:** #249 (the product), from move 32 (#270); crate#86 (the schema, released in crate 0.24.0); #274 (`wet_db_load()` loads it into Postgres, 2026-12-05, move 33, #280); #283 and #296 (the air tree's point, pinned with the same constant); #302 and #308 (the two published trees' points compared, the lib saying it is shared); #364 (the segments measured further down their river, counted in move 47, #366; the area to be mended in #373) · **Produced by:** `scripts/segment_traits.R` → `data/checks/segment_traits_768876badf.txt`; `scripts/segment_point_trees.R` → `data/checks/segment_point_trees.txt` (the two published trees' points); `scripts/segment_lut_area.R` → `data/checks/segment_lut_area.txt` (the segments measured further down their river); `tests/testthat/test-segment_traits_lib.R` and `test-wet_segment_traits.R` on made-up basins and the bundled example; the midpoint diagnosis, the mutation table and the shared-polygon counts in `planning/archive/2026-12-issue-270-*/findings.md`; run logs `data/logs/270/segment_traits_*`
 
 **Status:** built for the province at wet 930a3e36 (twice, byte-identical; the parts equal every earlier build's, md5 e03da9dd), every check passing; published on 2026-12-15, its parts the live ones (`data/checks/segment_traits_768876badf.txt`, "The live build").
 
@@ -16,7 +16,7 @@ Each row carries the segment, its watershed group, the polygon its traits were r
 |---|---|
 | `elev`, `e_km`, `n_km` | mean elevation (m, GLO-90) and mean easting and northing (km, BC Albers) upstream |
 | `snowmelt_doy_50`, `swe_max` | mean day of year by which half the snow has melted, and mean peak snow water equivalent (mm, capped at 3,000), upstream, from ERA5-Land 1981–2010 normals |
-| `log_area` | log10 of the upstream area in km², accumulated over the fundamental watershed polygons |
+| `log_area` | log10 of the upstream area in km², accumulated over the fundamental watershed polygons, at the outlet of the segment's polygon: further down the river than the segment on 53,833 of them (below) |
 | `glacier`, `lake_cover` | glacier, and lake and reservoir, area upstream over the upstream area |
 | `bc_fraction`, `coverage` | the shares of the upstream area inside BC and on the water balance's analysis mask, which stops at the border |
 | `point_x`, `point_y` | the segment's midpoint, WGS 84 degrees |
@@ -43,6 +43,31 @@ The point is the midpoint along the segment's line, at half its length in BC Alb
 
 Every segment off the main-flow tree is `no_watershed` or `other_line`. On the tree, the `no_watershed` and `other_line` counts equal the ones measured on the database before the build (2,941 and 65,634). Of the frame's 209 kept stations, 206 are `own` and 3 `other_line`, whose traits are the river's (`station_temperature_fill.md`).
 
+`own` says the polygon is on the segment's own line. It does not say the polygon's outlet is at the segment.
+
+## Segments measured further down their river
+
+*Measured 2026-12-22 on the live trees (`data/checks/segment_lut_area.txt`, #364).*
+
+The lookup gives a segment the polygon that carries its own two watershed codes. Where no polygon does, it gives the polygon the segment's midpoint lies in. A polygon that spans several local codes carries the lowest of them, so a segment partway up it reads everything upstream of an outlet coded below the segment. On the upper Bulkley (blue line 360873822) five segments read 1,103 km² where the river's own area is 1,056 km² at one and 882 km² at the other four, so going down the river the area grows, shrinks and grows again.
+
+Such a segment is on its polygon's own line, and its polygon's local code is below its own. There are 53,833 on the main-flow tree (1.2 %), 20,620 km in all 246 watershed groups; 52,280 read `own` and 1,553 `partial`. They are not only wide rivers: 8,457 are double-line river (edge type 1250), 6,197 lines the atlas draws through lakes, wetlands and reservoirs (1200), 18,389 single line, 6,794 wetland and 13,996 other types. Against the area the main-flow tree carries for each segment:
+
+| | segments | over 1 % off | over 5 % | over 25 % | over 100 % |
+|---|---:|---:|---:|---:|---:|
+| measured further down their river | 53,833 | 46,477 | 37,102 | 20,971 | 7,415 |
+| on a polygon of their own codes | 4,387,945 | 38,113 | 19,611 | 7,128 | 1,078 |
+
+All but 97 of those over 1 % off read high. The gap is widest in small basins: 7,268 of the 7,560 segments under 1 km² are over 5 % off, and 371 of the 3,600 of 1,000 km² and more. The other traits are the same polygon's, so they describe the same basin as the area does.
+
+Along the main-flow tree's lines, area falls by more than 1 % going downstream at 4,053 places. A size class read along a river can flip there. Taking a running maximum downstream makes the area grow, but it keeps the values that read high and carries them downstream until the river's own area reaches them.
+
+**The rule, decided by the owner on 2026-12-22 and not yet built (#373):** these segments take the main-flow tree's own area, and every other segment keeps the area it has. Falls going downstream drop from 4,053 to 1,773, and on the Bulkley from 6 to none. The rule mends 2,642 of the 4,053 and leaves 1,411, most of them between two segments whose polygons carry their own codes. It adds 362, each where a segment with the tree's area meets one that keeps the published area. The tree's area has limits of its own. It gives a whole polygon to the highest segment lying in it, so 37,135 of the 53,833 hold no polygon and carry only what flows in from above, and 15,687 hold the polygon the lookup gives them. At 812 it is a share of a polygon by length, an estimate.
+
+"Further down" is by watershed code. On the ground, the lowest segment of the line that carries the polygon's code is below the segment for 52,764, above it for 578, on lines whose local codes run out of order, and nowhere on the line for 491.
+
+For water temperature, 5 of the baseline frame's 209 gauges are on such a segment, none more than 0.2 % off, and 2 of the 44 placed loggers, one 5.2 % off (NHG_01NE003). The baseline and its scores stand as they are. For flow, so are 11 of the 336 accepted calibration gauges (07FD004 the furthest off, 6.3 %), 2 of the 117 short-record test gauges, and 16 of the 204 stations outside HYDAT placed for their regulation status (08MB0001 the furthest, 27 %).
+
 ## What the checks prove, and what they do not
 
 Every check reads the parts as written, not the frames handed to the writer, and compares them with a source apart from the code that made them, except where a bullet says what it shares. Each was run again on a copy with one mutation and turned red there (the table is in the archive's findings):
@@ -55,11 +80,11 @@ Every check reads the parts as written, not the frames handed to the writer, and
 - **The parts agree with themselves:** each polygon carries one set of traits over every segment that reads it, and one segment from every part read through `wet_segment_traits()` equals the part as read back. Neither reads a source outside the parts: they test the join and the reader, not the values.
 - **The build repeats:** two builds at one commit gave byte-identical parts and reports.
 
-They do not prove the traits right as traits. The station check and the product read one province run, so a fault in that run's means is in both. The frame's stations are 209 year-round gauges, mostly on rivers; the pairwise check covers cover, not the five means or log area, away from them. And the traits are a polygon's, so a segment partway up a long polygon gets the polygon outlet's upstream area, not its own.
+They do not prove the traits right as traits. The station check and the product read one province run, so a fault in that run's means is in both. The frame's stations are 209 year-round gauges, mostly on rivers; the pairwise check covers cover, not the five means or log area, away from them. And the traits are a polygon's, so a segment partway up a long polygon gets the polygon outlet's upstream area, not its own ("Segments measured further down their river").
 
 ## The alternative not taken
 
-Summing traits down the main-flow tree, segment by segment, would give each segment its own upstream area and cover a segment with no lookup row. It would also be a second recipe, so a model fitted on the stations' traits would be run on traits computed another way. The polygon recipe is the stations' own, so the product inherits the frame's numbers exactly where the two meet.
+Summing traits down the main-flow tree, segment by segment, would give each segment its own upstream area and cover a segment with no lookup row. It would also be a second recipe, so a model fitted on the stations' traits would be run on traits computed another way. The polygon recipe is the stations' own, so the product inherits the frame's numbers exactly where the two meet. Since 2026-12-22 one trait on one set of segments is to leave it: `log_area`, where the polygon is measured further down the river (#373). There the station recipe gives another place's area, and at the frame's five gauges in that set the two differ by 0.2 % at most.
 
 ## Size and time
 
