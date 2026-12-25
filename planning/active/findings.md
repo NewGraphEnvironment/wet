@@ -58,3 +58,25 @@ Read-only, on the live catchment tree (parts md5 `e03da9dd748252dabf0fa53fac9da5
 - **`scripts/segment_lut_area_lib.R` calls `wet_source_pick()`,** so once the build sources that lib, the code-list test adds `R/wet_source_pick.R` too, and the next move's edits to either file stale this tree's list.
 - **The project outside wet that reads the tree** sets each segment's size class from `log_area` for one watershed group, and records the build's digest.
 - **Open work next to this:** the fwapg fork has two open issues on the lookup (streams with no row, midpoints on a polygon's edge), whose fixes would change which segments are in the case; neither has a pull request. PR #337 is open: its inputs cache is keyed on both flow readers' files, and it has not merged.
+
+## Built and checked (2026-12-25)
+
+The build at b3a715f8 on crate 0.27.0: 4,907,441 rows, 246 parts, 327,510,628 bytes, parts md5 `9e1dbd86c6d8a9e4d032401185249c1e`; every check passes. 53,833 rows carry the main-flow tree's area (52,280 `own`, 1,553 `partial`). A rehearsal two code commits earlier gave the same parts.
+
+Against the build before (`data/checks/segment_area_compare.txt`): no row differs in any other column, and no `log_area` outside the 53,833. The size table is the 2026-12-22 count's, line for line.
+
+**Each check run on a mutated copy of the parts as read back** (differences counted; the area check, the one-polygon check, the frame check):
+
+| mutation | area | one polygon | frame |
+|---|---:|---:|---:|
+| as built | 0 | 0 | 0 |
+| the rule not applied: every row the polygon's | 53,833 | 0 | 10 |
+| the case left and 15 other rows given the tree's area | 53,848 | 0 | 10 |
+| one row outside the case moved, on a shared polygon | 1 | 1 | 0 |
+| one row in the case left at the polygon's area | 1 | 0 | 0 |
+| one mark swapped | 1 | 1 | 0 |
+| another trait moved on a row in the case | 0 | 1 | 0 |
+| one row gone | 1 | 0 | 0 |
+| gauge 08LE020 at the frame's area | 1 | 0 | 1 |
+
+The frame's 10 are its five gauges, each wrong in its area and in its mark.

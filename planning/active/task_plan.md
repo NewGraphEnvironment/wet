@@ -60,17 +60,17 @@ Answered in #378's body under "Answered at the plan gate, 2026-12-25": (a) on al
 - [x] `R/wet_segment_monthly.R` and `R/wet_segment_daily.R`: the balance's flow is still the polygon's there, and the catchment tree's area is not, until the flow tables take the rule
 - [x] The bundled example (`data-raw/traits_example_data.R`, `inst/extdata/traits_example.csv`): a segment in the case on a polygon another segment reads. `tests/testthat/test-wet_segment_traits.R` picks columns by name, not by position
 - [x] `wet_db_load()`: a table loaded from the earlier parts is refused for its columns; its message says to drop the table and load again where the version is the same. Tested in `tests/testthat/test-wet_db_load.R`
-- [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, no lint added against `origin/main`, the test suite in parallel parts
+- [x] `devtools::document()`, `pkgdown::check_pkgdown()`, no lint added against `origin/main`, the test suite in parallel parts
 
 ## Phase 4: Review, then the province build
 
-- [ ] Before building: the member re-check of Phase 1, again; and `origin/main` merged in, since any later change to a file in `trait_code_files` stales the build. If PR #337 has merged by then, its inputs cache is keyed on the flow readers' files this branch edits: rerun its reports or record them as that build's
-- [ ] `/code-check branch`, its fixes committed, before the build
+- [x] Before building: the member re-check of Phase 1, again; and `origin/main` merged in, since any later change to a file in `trait_code_files` stales the build. If PR #337 has merged by then, its inputs cache is keyed on the flow readers' files this branch edits: rerun its reports or record them as that build's
+- [x] `/code-check branch`, its fixes committed, before the build
 - [x] The earlier parts set aside before the first BUILD, which deletes what is in its tree: copied from the local tree of build 930a3e36 where there is one, else the live manifest, receipt and 246 parts downloaded; held to digest `e03da9dd…`; under `<WET_DATA_ROOT>/publish/_pre378/`
 - [ ] BUILD twice at one commit. Between them, copy build 1's report and manifest out of the repo and `git checkout -- data/checks/segment_traits_768876badf.txt`, since the script refuses a changed report and each BUILD deletes the last tree. Parts digest and report byte-identical, every check passing, the case at 53,833
-- [ ] Commit that report: the compare script and the upload both read it at HEAD
-- [ ] `scripts/segment_area_compare.R`: 53,833 rows in the case, none changed outside it. Commit its report
-- [ ] Each check run on a mutated copy of the parts as read back, never by a planted BUILD, which would delete the good tree and its report. The class read the other way round turns the area and frame checks red. It leaves the one-polygon check green, since those rows then agree with their polygon's others; that check is turned red by moving `log_area` on one row outside the case that shares its polygon
+- [x] Commit that report: the compare script and the upload both read it at HEAD
+- [x] `scripts/segment_area_compare.R`: 53,833 rows in the case, none changed outside it. Commit its report
+- [x] Each check run on a mutated copy of the parts as read back, never by a planted BUILD, which would delete the good tree and its report. The class read the other way round turns the area and frame checks red. It leaves the one-polygon check green, since those rows then agree with their polygon's others; that check is turned red by moving `log_area` on one row outside the case that shares its polygon
 
 ## Phase 5: The upload and what reads the live build
 
