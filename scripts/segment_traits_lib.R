@@ -441,8 +441,8 @@ trait_source_description <- paste(
   "glacier and lake and reservoir area as shares of the area at the outlet. Where the segment is on the polygon's",
   "own line and the polygon is coded further down the river (area_source mainflow_tree), log_area is the area",
   "at the segment from the Freshwater Atlas main-flow tree and the other seven traits stay the polygon's.",
-  "The recipe is the one wet's whole-station temperature baseline uses at its stations, and the build holds the traits equal to that",
-  "baseline's at every one, the area at five stations on such a segment aside, which is held to the tree's.",
+  "The recipe is the one wet's whole-station temperature baseline uses at its stations, and the build",
+  "holds the traits equal to that baseline's at every one, the area at five stations on such a segment aside, which is held to the tree's.",
   "Each segment's midpoint is the point a prediction is made at."
 )
 trait_source_citation <- paste(
