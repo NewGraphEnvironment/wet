@@ -27,3 +27,6 @@ data-raw/nge-icon_white.png
 
 tests/testthat/_problems/
 tests/testthat/testthat-problems.rds
+
+# an R graphics device opened with no file name
+Rplots.pdf

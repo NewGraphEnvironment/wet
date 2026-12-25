@@ -214,6 +214,75 @@ fwapg fork has open work on side channels, asking among other things whether som
 bears on why a gauge's segment reads as off its own line and which the new move does not wait on; knowledge's age-0
 length work reads station temperatures and none of the placement; nothing open on the Nadina River's loggers · #352
 
+**Verified:** 2026-12-20 against 42 open issues · **Produced by:** a read of every open issue the file did not place
+(#355, filed on 2026-12-19 by move 40's plan) and its comments · its premise read against `origin/main` at da2d8d91
+(`scripts/pcic_coverage.R` and `data/checks/pcic_coverage_20260717.txt` still print "GEOGLOWS v2: no report scores it
+yet") and against move 25's branch, which already replaces the line in the script and plans the report's rerun, under
+the owner's answer at its plan gate (2026-12-19) that its pull request closes #355 too, so #355 joins batch 27 and the
+batch's Touches gain the files that branch edits · since the last pass's report, its own pull request (PR #354), move 38
+(PR #349), move 40 (PR #356), move 41 (PR #357) and move 42 (PR #358) merged; PR #337 (#325) is still open, so moves 44
+and 45 still wait on it; moves 25 and 46 are claimed, move 25 building on its branch and move 46 parked · the research
+check (seven files flagged, by words alone: the six an earlier pass settled, and `station_water_temperature.md`, at 3,045
+words after move 38's logger edits and re-read by move 43 on 2026-12-14, settled by the same method, so no issue;
+`runoff_prior_art.md` is no longer flagged after move 40) · open issues and pull requests across the organisation on
+GEOGLOWS and the PCIC coverage report: none outside this repository bears on #355; the fwapg fork's open question on
+routing PCIC's flow on the FWA bears on scenarios, not on the line · #113's upstream report was closed as fixed on
+2026-11-19, the fix shipping in duckdb-r 2.0.1 (released 2026-11-25), so no reply is owed; its retest and the research
+note's update remain · #359
+
+**Verified:** 2026-12-21 against 42 open issues · **Produced by:** a read of every open issue the file did not place
+(#361, filed by move 46; #363 and #364, filed from knowledge's segment low-flow run) and their comments · each premise read
+against `origin/main` at a121b47c (#361: `wet_station_snap()` keeps the candidate with the smallest absolute log area ratio,
+and `data/checks/temp_baseline_own_line.txt` records the three temperature gauges it names; #363: `wet_traits_catalog_url`,
+`wet_catalog_verify()` and `wet_catalog_digest()` are internal, and of the three readers' catalogue functions only
+`wet_catalog()` is exported) · #364 measured in the published catchment tree's BULK part (built 2026-12-04T22:59:28Z)
+against the local fwapg: along the upper Bulkley, five double-line main-flow segments between route measures 215,473 and
+219,823 m read 1,103 km², among segments reading 1,050 to 1,056 below and 886 above, because the stream-to-watershed
+lookup gives them a river polygon of the Bulkley coded at a local code downstream of their own; so the outliers read high,
+not low as the issue has it, and a running maximum taken downstream would keep the wrong values · the open moves: PR #337
+(#325) is still open, so moves 44 and 45 still wait on it; move 25 is claimed and building; move 46 merged (PR #362); the
+fwapg fork closed its network check on every watershed group on 2026-12-21, so move 23 opens, still waiting on move 45 · in
+review, the snap reads each candidate's area through the same lookup (`R/wet_station_snap.R`), so batch 60's measurement
+decides part of batch 56's rule, and moves 44 and 45 wait on move 47 · the
+research check (the seven files the last pass settled, flagged by words alone: no issue) · open issues and pull requests
+across the organisation on the snap, the watershed lookup and the catalogue: the fwapg fork has open issues on stream
+segments the lookup has no row for and on side-channel codes, which bear on #361's second cause and on #364's lookup;
+knowledge's low-flow work that reads the catalogue internals is closed, its script in place · re-listed before writing
+(2026-12-22 UTC): the same 42 issues open, PR #337 not merged · #365
+
+**Verified:** 2026-12-22 against 45 open issues · **Produced by:** a read of every open issue the file did not place
+(#368, filed by the last pass's review; #370, filed while move 47 was planned) and their comments · each premise measured
+at 01ae2839 (#368: 37 files outside `publish_own` have changed since both table reports' commits, and none of them is sourced
+by `scripts/segment_output.R`, `scripts/wb_output.R`, `scripts/segment_daily_output.R` or what those source, nor holds a
+function they call, directly or through another function under `R/`; #370: the run key worked out from today's code and the
+cached inputs' names is `042b51cc4a`, no scoring file has changed since the fit was made, and what was removed with the run
+is its whole directory, the fit's `output/`, `segment/` and `segment_daily/` included, while the published `fits.rds` and a
+copy of `aet_winner.txt`, `shape_daily.rds` and the shipped variant's held-out files are held) · the open moves: move 47 is planned
+and parked with its forks before the owner; PR #337 (#325) is open and now conflicts with main, so moves 44 and 45 still
+wait on it; move 25 is claimed and building · the singles that wait on something outside this file: nothing they wait on has
+moved · the research check (the seven files the last passes settled, flagged by words alone: no issue) · open issues and pull
+requests across the organisation on the discharge build and the province run: none bears on either issue · re-listed
+before writing (2026-12-22 UTC): the same 45 issues open, PR #337 not merged · #369
+
+**Verified:** 2026-12-24 against 42 open issues · **Produced by:** a read of every open issue the file did not place
+(#373 and #374, both filed on 2026-12-22 by move 47 to build the rule the owner chose there, and split from it, so each joins
+a move other than that one) and their comments · each premise read against `origin/main` at 312a0f2d
+(`data/checks/segment_lut_area.txt` gives every count both issues quote; `scripts/segment_lut_area_lib.R` holds the rule and
+nothing published applies it; both live manifests are the ones that report read; #374's wait on #370 is met, the shipped
+run made again by move 48, without its segment tables) · found by the read: `scripts/segment_lut_area.R` takes the
+published area from the catchment tree's `log_area` for the flow counts too, so once that tree is rebuilt the script can no
+longer count the flow tables' case, which batch 63 settles before batch 64 needs it · since the last pass, moves 47 (PR #375) and 48 (PR
+#376) merged; move 25 is claimed, its last requests (the outlet listings) about 85 % in, and nothing on its branch names either issue; PR
+#337 (#325) is open, unchanged since 2026-12-15 and in conflict with main, so moves 44 and 45 still wait on it and move 23
+on move 45 · the singles that wait on something outside this file: nothing they wait on has moved · the research check (the
+same seven files flagged as the last pass found, by words alone, each settled by an earlier pass: no issue) · open issues and pull requests across
+the organisation on segment area, the watershed lookup and the two trees' schemas: the fwapg fork has open issues on
+streams the lookup has no row for, which are outside this rule, and a rebuild of the lookup that follows its fix would
+change the counts both batches must reproduce, so each names the lookup and the main-flow tree it read; crate has nothing
+open on either schema but its open rename of the source family the schema IDs carry; knowledge has open work on a script that
+reads the catchment tree and records its build · re-listed before writing (2026-12-24 UTC): the same 42 issues open, PR #337 not
+merged · #377
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -254,9 +323,9 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 20 | #236 | 22: the temperature reader and the fill (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/278 | G | 19 | opus |
 | - [x] 21 | #237 | 23: daily air temperature at every segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/259 | H | — | fable then opus |
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
-| - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | **waiting** on the network check on every watershed group that holds a temperature station (the fwapg fork's issue 19) | G | 20, 31, 37, 38, 45 | fable then opus |
+| - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | open | G | 20, 31, 37, 38, 45 | fable then opus |
 | - [x] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/350 | J | 34 | opus |
-| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (2 issues) | open | J | 24, 34, 40 | sonnet |
+| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (3 issues) | open | J | 24, 34, 40 | sonnet |
 | - [x] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/320 | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
@@ -275,9 +344,13 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 41 | #307 | 47: the rest of the archived planning text (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/357 | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
 | - [x] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/358 | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
-| - [ ] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the lake flag on a refused snap (7 issues) | **waiting** on PR #337 | B | 34, 37, 38, 40, 41, 42 | opus |
-| - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | **waiting** on PR #337 | G | 34, 37, 38, 40, 41, 42, 44, 46 | fable then opus |
+| - [ ] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the snap's lake flag and its gauges off their own line (8 issues) | **waiting** on PR #337 | B | 34, 37, 38, 40, 41, 42, 47 | opus |
+| - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | **waiting** on PR #337 | G | 34, 37, 38, 40, 41, 42, 44, 46, 47 | fable then opus |
 | - [x] 46 | #353 | 58: the baseline frame's gauges off their own line, and the Nadina River logger's stream (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/362 | G | 38 | fable then opus |
+| - [x] 47 | #366 | 59, 60: the catchment tree's manifest and catalogue checks exported, segment area on double-line rivers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/375 | N | — | opus |
+| - [x] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/376 | S | — | opus |
+| - [ ] 49 | #378 | 63: the catchment tree's area on segments measured further down their river (1 issue) | open: start here | N | — | opus |
+| - [ ] 50 | #379 | 64: the flow tables on the same segments (1 issue) | open | D | 25, 49 | fable then opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -312,7 +385,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 24 | #238 | what we can bring, written down, and the baseline read against Bayesian practice: #217, #218 | 2 | the first file's name and wording, proposed to the owner before it is written; where the books are read from | — | one reading of the baseline's scripts and scores serves both files |
 | 25 | #239 | kriging on the stream network: #223 | 1 | where the SSN build lives; a basin with more than one outlet; the tail-down part of the simulation first | — | reuses the baseline's frame, statistic and registered rule |
 | 26 | #240 | PCIC's water temperature at the stations: #219 | 1 | the rule, registered before any number; whether the pilot's cache already holds the temperature series | — | reuses the channel-scale pilot's fetcher and the baseline's truth set |
-| 27 | #241 | the registered scenario checks, and the research file re-read: #4, #205 | 2 | a failed Fraser check returns to the owner; the scenario build is filed as its own issue | — | both read paths PCIC's robots.txt disallows, so one logged session serves both |
+| 27 | #241 | the registered scenario checks, and the research file re-read: #4, #205, #355 | 3 | a failed Fraser check returns to the owner; the scenario build is filed as its own issue | — | #4 and #205 both read paths PCIC's robots.txt disallows, so one logged session serves both |
 | 28 | #209 | the term check under the current PCIC fetch: #226 | 1 | none beyond #226's order | — | the small-basin check the candidates are read beside cannot run until this cache is rekeyed; same machine, same fit |
 | 29 | #242 | a newer provincial pin, and Hakai's other four watersheds: #232, #233 | 2 | the snapshot date; the check that the new copy's early 2021 is the portal's | — | one registry rebuild and one regulation rerun; both split from move 17 |
 | 30 | #242 | a HYDAT gauge continued by the provincial station at its site, the live chaining test: #227, #277 | 2 | the owner's: provincial days under the HYDAT number, or a helper; a same-flow check first | — | extends the chaining rule moves 13 and 17 settle, and both edit the station-flow test file |
@@ -341,9 +414,15 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 53 | #341 | the joined gauges in the departure scripts: #316 | 1 | the owner's: provincial days admitted by a dated amendment to the site script's registered rule ("HYDAT approved days only") and to the donor rule, each day counted once | — | reads the join batch 51 checks, and rebuilds the donor test's cache once, after batches 52 and 56 |
 | 54 | #342 | the seasonal form at glacier and snowmelt streams: #331 | 1 | the rule registered before any score: the group, the margin, the holdout; predicted parameters or the logger pool | — | reuses the discharge work's forms and the baseline's frame and holdout, in new scripts only, so the recovery's hashed code is untouched |
 | 55 | #342 | floodplain share and groundwater as baseline traits: #332, #333 | 2 | the groundwater measure, picked once each candidate is read; the floodplain layer and its coverage; each rule registered before any score; a trait that passes enters the published catchment tree only through its own issue | — | both add an upstream-share trait by the catchment traits' recipe, in one side table keyed to the baseline's frame, scored on batch 54's holdout by the same new scripts |
-| 56 | #341 | the lake flag on a refused snap: #345 | 1 | the owner's: `lake` set to `NA` where `accepted` is `FALSE`, or the help saying it describes the snapped candidate, since a caller outside wet reads it | — | an edit under `R/` that moves no wet output, landing before batch 53's donor rerun so its cache is built once |
+| 56 | #341 | the snap: the lake flag on a refused snap, and gauges off their watershed's own line: #345, #361 | 2 | the owner's: `lake` set to `NA` on a refused snap, or the help saying what it describes (a caller outside wet reads it; either is undone by a later edit); the rule for a candidate off its watershed's own line, which moves up to 8 of the 453 accepted stations; and whether the stations file and fit are rebuilt now (a refit, rerunning every report the fit feeds) or the change rides the next HYDAT release's refit, the baseline's three gauges staying where move 46's gate left them | — | both change what `wet_station_snap()` picks or returns, in one file and its test, landing before batch 53's donor rerun so its cache is built once; the snap's area rule follows batch 60's measurement |
 | 57 | #308 | the discharge file's header: #344 | 1 | — | likely | a one-line edit to the discharge research file's header, adding the issue that loaded the catchment tree into Postgres, in the move that writes up the catchment tree's reader |
 | 58 | #353 | the baseline frame's gauges off their own line, and the Nadina River logger's stream: #351, #348 | 2 | the owner's: the three gauges kept on the river's polygon, reassigned or dropped, with a margin for "a score moves"; a frame change landing before or after the catchment tree's next upload; the logger's stream from the holder's published sheet, a question to the holder only on the owner's word for its wording, and #348 closed or kept if neither settles it; a dated amendment to the logger pool's rule for both | — | both correct what move 38's logger pool rule holds fixed (the gauge frame and the series' files), so one amendment and one rerun serve them, before move 45 scores on the frame and the logger pool |
+| 59 | #366 | the catchment tree's manifest and the catalogue checks, exported: #363 | 1 | the owner's, since another repository reads them: the manifest URL and both helpers exported as they are (a promise only a deprecation undoes), a way for `wet_catalog()` to name the tree, or all three left internal and said so (undone by exporting later); and, since both files are in the published trees' build checks, landing before each tree's next BUILD or rerunning it | — | three internals an outside reader reaches through `wet:::`, all in the catalogue and catchment reader files |
+| 60 | #366 | segment area on double-line rivers: #364 | 1 | the owner's, once the count is in: the area such a segment takes (from its own codes, from the main-flow tree, or the lookup as it stands, documented); a rebuild of the catchment tree (and of the air tree if the shared lib changes) and of the discharge segment tables, each overwriting a published tree in place and rerunning what reads it, in this move or its own issue; a change to the baseline's frame, which amends the logger pool's registered rule; a lookup defect reported to the fwapg fork | — | one province-wide read of the lookup's river polygons against each segment's own codes serves every reader of the lookup (the catchment tree, the monthly and daily segment tables, the snap and the logger sites), before batch 56 sets the snap's rule and before move 45 scores on the frame |
+| 61 | #371 | the shipped province run and its fit made again: #370 | 1 | none expected: the key, the samples and the fit each have a published value to meet; the owner's only if one differs | — | the next flow rebuild, a group rebuild from the full run and any refit that keeps the shipped inputs start from this run, and it is on no machine |
+| 62 | #371 | the discharge build's code check: #368 | 1 | — | likely | the next flow rebuild's other prerequisite: once the tables are made again, the list decides whether a later change to an unrelated file stops the build |
+| 63 | #378 | the catchment tree's area on segments measured further down their river: #373 | 1 | the owner's: whether a row says which area it carries (a column or a status, or the help alone), one answer for both trees; the shares and means left at the polygon's outlet beside an area at the segment; the 362 new falls and the 812 estimated areas, accepted or left as published; a correction inside `v1` or a `v2` beside it, one answer for both trees; when to upload, since the two trees disagree until batch 64's | — | the rule is decided and its functions are written; this tree is the smaller of the two builds and waits on nothing, so the shared answers are settled here |
+| 64 | #379 | the flow tables on the same segments: #374 | 1 | the owner's: whether the balance keeps its polygon's depth of runoff with the new area; the upload, which changes the default source on 603 segments if that depth is kept | — | one rebuild of the monthly and daily tables, one upload and one round of the reruns a republish needs |
 
 ### 1. Province inputs and run comparison
 
@@ -697,7 +776,8 @@ through the owner.
 
 #223 runs kriging on the stream network on #213's holdout under #213's registered rule, which says what the network adds
 beyond catchment traits. It builds the two things nothing builds yet: stations placed on the network, and an SSN object per
-basin. Waits on the network check on every watershed group that holds a temperature station, on move 20, which changes
+basin. Waited on the network check on every watershed group that holds a temperature station (the fwapg fork closed it on
+2026-12-21); waits on move 20, which changes
 the fits it reads, and on moves 37 and 38, which rerun the baseline's recovery and scores on the screened fill (#276), the path this
 kriging is scored through, and score it on the logger pool (#253); move 31 split them out when it merged. It also waits on move 45, which settles
 the seasonal form and the traits the kriging predicts and is built from, and edits its research file (the owner, 2026-12-16).
@@ -730,13 +810,19 @@ Fraser gauges) are run, and #205's four claims still dated September are re-read
 the plan files it as its own issue. Waits on move 24, so one session reads from PCIC at a time; how PCIC's paths are read
 is settled when the move is planned (the owner, 2026-12-14).
 
-**Touches:** `scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`, `research/pcic_scenarios.md`, `research/pcic_hydrology.md`
+**Touches:** `scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`, `research/pcic_scenarios.md`, `research/pcic_hydrology.md`, `scripts/scenario_basis_lib.R`, a new `tests/testthat/test-scenario_basis_lib.R`, `scripts/pcic_coverage.R`, `data/checks/pcic_coverage_20260717.txt`, `research/pcic_channel_scale.md`, `research/README.md`, `CLAUDE.md`, and `research/pcic_coverage.png` only if the coverage group table's md5 moves
 
 Gate: under rule 5's fail, the choice in the Fraser returns to the owner with both generations' scores. `scripts/scenario_basis.R`
 reads only the gauge table of `inst/vignette-data/monthly_values.rds` (segment, area, observed and routed flow), none of
 which batch 40's rebuild of that bundle (move 34) changes, so it does not wait on it for that; it waits on move 34 because a
 rerun there of the coverage report moves `research/pcic_scenarios.md`, which this batch edits; and on move 40 (#297, move 29's
 second pull request), which edits one line of it (the owner, 2026-12-06).
+
+The 2026-12-20 pass folds in #355: the coverage report still says no report scores GEOGLOWS v2, which move 40 made
+false. Move 25 reruns that report after rules 4 and 5 and has already replaced the line on its branch, and the owner
+decided at its plan gate (2026-12-19) that its pull request closes #355. Since the same rerun reports rules 4 and 5
+as run, more than #355's one line moves in that report: its check reads as the GEOGLOWS line written as its neighbours.
+Members add #355.
 
 ### 28. The term check under the current PCIC fetch
 
@@ -1266,20 +1352,50 @@ Gate: the groundwater measure, picked once each candidate is read; which floodpl
 watershed group the frame holds; each trait's rule registered before any score; a trait that passes enters
 `wet_segment_traits()` and the published catchment tree only through its own issue (stored data, the owner's).
 
-### 56. The lake flag on a refused snap
+### 56. The snap: the lake flag on a refused snap, and gauges off their watershed's own line
 
 - [ ] Carried by move 44, #341
 
 #345: `wet_station_snap()` returns `lake` for a station whose snap it refused (`accepted = FALSE`), computed against the
 refused candidate's upstream area, not the gauge's, so it can be `TRUE` or `FALSE` for a stream the gauge is not on
 (08KD001 `TRUE`, 08EC014 `FALSE` in knowledge's low-flow run, which now sets it to `NA` where a snap is refused). wet's
-analyses read `lake` only on accepted snaps, so no wet output moves. The edit is under `R/`, so it lands before batch 53
-reruns the donor test, whose cache is keyed on every file there, as batch 52's do.
+analyses read `lake` only on accepted snaps, so no wet output moves.
 
-**Touches:** `R/wet_station_snap.R`, `man/wet_station_snap.Rd`, `tests/testthat/test-wet_station_snap.R`
+#361: the snap keeps the candidate whose upstream area is closest to the gauge's, and a side channel or a short connector
+that the watershed lookup gives the river's polygon carries the river's area, so it can win by a fraction of a per cent. At
+three temperature gauges (08KH006, 08MH141, 08NM050) the published `pick` there is routed PCIC on the side channel or
+connector, 0.007 to 0.99 m³/s, where the river's own segment, 14 to 62 m away, reads 8.9 to 221; the balance's flow is the
+river's at all three, since it reaches a segment through the lookup polygon. In the water balance's stations file, 5 of the
+336 accepted calibration stations and 3 of the 117 accepted test stations are off their watershed's own line. Two causes: at
+08MH141 and 08NM050 the river is a candidate and loses inside the area tolerance; at 08KH006 `fwa_indexpoint()` offers one
+candidate a stream, and the river's, its nearest segment, has no lookup polygon, so the snap drops it and the river's next
+segment is never offered (the fwapg fork has an open issue on the segments the lookup has no row for). The snap takes each
+candidate's area through the same lookup batch 60 measures, so the batch reads that measurement before it sets its rule, and
+move 44 waits on move 47. The batch decides how the snap treats a candidate off its own line (prefer one on it within the
+area tolerance, or look further along the named stream), leaves a gauge on a side channel by name where it is (08GE001), and
+measures which stations move, with `scripts/station_snap_sweep.R` taught to compare two versions of the snap, or a new script
+if that cannot be done (the plan says which), over every station a caller snaps: the water balance's stations
+(`scripts/wb_stations.R`, and the gauge comparison in `scripts/wb_output.R`), the departure scripts and their snow libs, the
+temperature baseline's frame, the article bundles and maps under `data-raw/` and `scripts/vignette_map_lib.R`, the air
+station check, and the channel-scale pilot (`scripts/channel_scale_pilot.R`, whose tracked report names its commit, so it is
+measured and not rerun). The station regulation table keeps its own copy of the picker under its registered rule, and
+`scripts/temp_loggers.R` places the logger sites with that copy, so neither moves with the snap nor is rebuilt; the copy
+stops matching, which the lib's comment and `research/station_sources.md` say. `own_line_pick()` in
+`scripts/temp_baseline_own_line.R` is a measuring rule that nothing uses to place a station. Both edits are under `R/`, so
+they land before batch 53 reruns the donor test, whose cache is keyed on every file there, as batch 52's do. The stations
+file and the fit are rebuilt only on the owner's word; the next HYDAT release's refit, which #76 and #334 ride, is where a
+rebuilt stations file would otherwise go. Move 46's gate left the three temperature gauges where they are in the baseline's
+frame (the owner, 2026-12-20: their scores moved by hundredths of a °C-day). #361 was filed by move 46, so it joins a move
+other than that one. Members: #345, #361.
+
+**Touches:** `R/wet_station_snap.R`, `man/wet_station_snap.Rd`, `tests/testthat/test-wet_station_snap.R`, `scripts/station_snap_sweep.R`, `research/station_snap.md`, `scripts/station_regulation_lib.R` (its comment's line reference), `research/station_sources.md`, and the comparison's report under the checks folder; only where the gate reaches them, `scripts/wb_stations.R`, `data/checks/stations_wb_20260717.txt`, `scripts/temp_baseline_traits.R`, `data/checks/temp_baseline_frame.txt`
 
 Gate (the owner's): `lake = NA` where `accepted` is `FALSE`, or `?wet_station_snap` saying `lake` describes the snapped
-candidate and means something only where `accepted`; a caller outside wet reads it.
+candidate and means something only where `accepted`; a caller outside wet reads it, and either is undone by a later edit.
+For #361, the rule for a candidate off its watershed's own line, shown with the stations it moves (up to 8 of the 453
+accepted), and whether the stations file and the fit are rebuilt in this move (a refit, which reruns every report the fit
+feeds) or the change rides the next HYDAT release's refit; the baseline's three gauges stay where move 46's gate left them
+unless the owner reopens that answer.
 
 ### 57. The discharge file's header
 
@@ -1328,6 +1444,234 @@ next upload, with its BUILD rerun, or after it; the logger's stream from the hol
 to the holder only on the owner's word for its wording, and if neither settles it #348 closed with that reason or kept
 open; a dated amendment to the logger pool's rule moving its series md5, and its gauge frame key if the frame changes.
 
+### 59. The catchment tree's manifest and the catalogue checks, exported
+
+- [x] Carried by move 47, #366 (merged in https://github.com/NewGraphEnvironment/wet/pull/375)
+
+#363: a reader that checks the catchment tree's manifest before it reads (knowledge's segment low-flow script) reaches three
+internals through `wet:::`: `wet_traits_catalog_url`, the manifest's URL; `wet_catalog_verify()`, each part's size and ETag
+against the manifest's md5; and `wet_catalog_digest()`, the md5 of the sorted key and md5 lines, which that script records.
+`wet_catalog()` is exported, and its default URL is the discharge tree's, so a caller names the catchment tree's manifest
+through an internal or by typing its URL, as `?wet_db_load`'s example does. The air tree's URL, `wet_air_catalog_url` in
+`R/wet_air_daily.R`, is internal in the same way, so the gate settles both trees' names together. The batch exports the three
+as they behave now (or gives `wet_catalog()` a way to name the tree in place of the URL), each with an example that runs and
+a place in the reference index, or says in the help that they stay internal. Both files are in the published trees' build
+checks: `R/wet_catalog.R` in the catchment and air trees' code lists, `R/wet_segment_traits.R` in the catchment tree's, so
+the edit lands before each of those two trees' next BUILD or reruns it. The discharge build's guard already counts other
+files changed since its tables were made, so the edit adds no rerun there. Once PR #337 merges, the edit to `R/wet_catalog.R`
+also stales #325's inputs cache, which `scripts/temp_flow_lib.R` keys on that file: any rerun of that chain comes after this
+batch, and whether it reruns stays batch 52's gate. The departure donor cache is keyed on every file under `R/`, and move 44,
+whose donor rerun builds it, waits on this move, so it is built once. Filed from knowledge's run, which no move carries.
+Members: #363.
+
+**Touches:** `R/wet_catalog.R`, `R/wet_segment_traits.R`, `NAMESPACE`, `man/wet_catalog.Rd`, `tests/testthat/test-wet_catalog.R`, `_pkgdown.yml`, and a new `man/wet_catalog_verify.Rd` (the plan names the help pages); only where the gate reaches it, `R/wet_air_daily.R`
+
+Gate (the owner's, since another repository reads them): the URL and both helpers exported as they are, which is a promise to
+that reader that only a deprecation undoes; a way for `wet_catalog()` to name the tree in place of the URL; or all three left
+internal and said so, which exporting later undoes. Whether the air tree's URL is named the same way. Whether the edit waits
+for each tree's next BUILD or reruns them.
+
+### 60. Segment area on double-line rivers
+
+- [x] Carried by move 47, #366 (merged in https://github.com/NewGraphEnvironment/wet/pull/375)
+
+#364: along the upper Bulkley above the Morice, the catchment tree's upstream area (`log_area`) does not grow steadily
+downstream. Measured for this pass in the published BULK part (built 2026-12-04T22:59:28Z) against the local fwapg: five
+double-line main-flow segments (edge type 1250; 17076630, 17077989, 17078112, 17077858, 17077857) between route measures
+215,473 and 219,823 m read 1,103 km², among segments reading 1,050 to 1,056 below and 886 above, because the
+stream-to-watershed lookup gives them a river polygon of the Bulkley coded at a local code downstream of their own, whose
+upstream area is the river's at that code. The issue's four 886 km² segments are among 17077784, 17077792, 17077852, 17077840
+and 17077861, the river's own area there. So the outliers read high, not low as the issue has it, and a running maximum taken
+downstream would keep the wrong values. The own-line test compares the blue line and the watershed code only, so these
+segments pass as `own`. Every reader of the lookup meets the same polygon: the catchment traits; the discharge segment table
+(the balance reaches a segment through it, routed `runoff_mm` is divided by its area, and `pick` compares the two); the daily
+table (`scripts/segment_daily_output.R`), the publish's value checks (`scripts/discharge_publish.R`) and the one-group
+rebuild (`scripts/segment_group.R`), which each read it themselves, so a rule in the segment table's script alone fails the
+publish; the snap, which takes each candidate's area through it, and the station regulation rule's copy of the picker; and
+the logger pool, which gives each logger site its polygon by it (`scripts/temp_baseline_loggers_lib.R`). The batch takes its
+list of readers from a search for the lookup's name, not from this text. The batch counts the case province-wide first
+(double-line main-flow segments whose lookup polygon is coded off their own local code, the area gap, and how many are a
+frame gauge's, a placed logger site's or an accepted snap's segment), then the owner decides how such a segment takes its
+area: from its own codes, from the fwapg fork's main-flow tree, which builds each tree segment's area from the watershed
+polygons, or the lookup as it stands, documented; a change to the lookup itself is the fwapg fork's to make. The catchment
+build checks the published traits at the baseline frame's stations, so a rule that changes a frame gauge's segment changes
+the frame too, which move 45 scores on: move 45 waits on this move. An edit to `scripts/segment_traits_lib.R` stales both the
+catchment and the air trees' code lists. A rebuild of the catchment tree passes its own checks only on the province run the
+baseline's frame is on (`768876badf`; the shipped fit is on `042b51cc4a`, which differs from it in the zone shares alone): it
+is built where that run is still held, or the frame is first rebuilt on the shipped run, and the report then takes that run's
+name. Any change to the frame, by that rebuild or by a rule that changes a frame gauge's segment, reruns what batch 58 lists
+(the recovery, the baseline, the logger pool and the Bayesian alignment check) and needs a dated amendment to the logger
+pool's registered rule, which fixes the frame, so it is the owner's. A republish of the discharge tables leaves every output
+that read the build before it to be rerun or named as that build's record. The plan takes that list from two searches, not
+from this text: the scripts, articles and README that call `wet_catalog()`, `wet_catalog_digest()`, `vd_published()`,
+`wet_segment_monthly()` or `wet_segment_daily()`, or read the table loaded from the build in Postgres, and what reads the
+bundles they write under the vignette data folder, the README's figure among them. Move 25 reruns one of them, the PCIC
+coverage report, which refuses to run until the publish report on its branch is the live build's, so a republish here goes
+after move 25 merges, or move 25 brings it in first. A republish of the catchment or the air tree reruns
+`scripts/segment_point_trees.R`, which expects one catchment report under the checks folder, so a report under a new run's
+name replaces the old one. The main-flow case is written in wet's own part of `CLAUDE.md`, above the generated conventions;
+the shared rule there on side channels' lookup area is generated, so it changes only at its source, by an issue. Filed from
+knowledge's run, which no move carries; the issue's body is corrected with the measurement, since knowledge's reader acts on
+its reading. Members: #364.
+
+**Touches:** `research/catchment_traits_segments.md`, `research/discharge_publish.md`, `CLAUDE.md`, and a new `scripts/segment_lut_area.R` with its report under the checks folder (named at the plan gate); only where the gate's choices reach them, `scripts/segment_traits.R`, `scripts/segment_traits_lib.R`, `tests/testthat/test-segment_traits_lib.R`, `data/checks/segment_traits_768876badf.txt` (or the report under the rebuilt run's name), `scripts/segment_output.R`, `scripts/segment_daily_output.R`, `scripts/discharge_publish.R`, `scripts/segment_group.R`, `data/checks/segment_output_20260717.txt`, `data/checks/segment_daily_output_20260717.txt`, `data/checks/discharge_publish_20260717.txt`, the files batch 58 lists for a frame change, the outputs those two searches find for a discharge republish, `data/checks/segment_point_trees.txt`, and the air tree's build report
+
+Gate (the owner's, once the count is in): the area such a segment takes, shown with how many segments change and by how much;
+a rebuild of the catchment tree (and of the air tree, if `scripts/segment_traits_lib.R` changes) and of the discharge segment
+tables, monthly and daily, each overwriting a published tree in place (the earlier parts are not kept), in this move, with
+the reruns a republish needs, or as its own issue; for the catchment tree, which province run it is built on, and so whether
+the frame is rebuilt first; a frame change, with the reruns and the amendment to the logger pool's rule it needs; a lookup
+defect reported to the fwapg fork.
+
+### 61. The shipped province run and its fit made again
+
+- [x] Carried by move 48, #371 (merged in https://github.com/NewGraphEnvironment/wet/pull/376)
+
+#370: the full province run behind the shipped fit, `042b51cc4a`, was built in a worktree that was removed before the run was
+moved into the main checkout, so it is on no machine; `data/wb/` where the full runs are kept holds `768876badf`, whose zone
+shares are not the published ones. Measured for this pass: the key worked out from today's code and the cached inputs' names
+is `042b51cc4a`, so a rerun of `scripts/wb_province.R 4` should land on it (about 19 min from an empty directory, by the
+first run's log), as long as no file the key hashes changes first: #334's wording edits are such a change and stay out. More
+was lost than the issue lists. The fit directory went with the run, so a flow rebuild also needs `fits.rds`,
+`aet_winner.txt`, `pooled_variant.txt` and `shape_daily.rds`, then `output/`, which `scripts/wb_output.R` makes from the
+run's upstream means in about 4 min; the diagnostics and the article bundles read `cv_aet-cfu.rds` too. No scoring file has
+changed since the fit was made, and `pooled_variant.txt` is held with the older run's fit, so the scoring chain is run again
+(two passes, about 10 min, and the daily shape, 1 min) and held to the published `fits.rds`: copying the held `fits.rds` back
+would prove nothing about the run.
+
+The batch makes the run in a directory of its own, after comparing the R, terra, GDAL and sf versions with those the refit's
+archive records, since the key hashes file names and code, not the database's polygons or the software. It then checks, before
+anything moves: `scripts/wb_refit_accept.R --run`, which holds `sample/`, `upstream/` and the run's rasters to the older run
+in every column but the zone shares, and those to move 16's cached shares (still held); and a new script for what no check
+does yet, every group's sample against the published `fit/` samples, the fit against the published `fits.rds` by content, and
+`output/` against the published watershed parts. `identical()` is expected; a difference within 1e-9 relative, the bar
+`scripts/segment_group.R` uses, is attributed and reported. The chain's tracked reports carry no commit, so each should come
+back byte-identical. `data/checks/wb_province_run.txt` stays as the first run's log.
+
+Then the run moves into the main checkout in one step with the older run's move, once nothing is found running against
+`data/wb`: every script that finds the run by `wb_key_dir()` or `trait_run_dir()` stops when there are two complete ones, so
+`768876badf` goes one directory deeper, as earlier runs did. It is set aside, never deleted: the temperature baseline's frame
+and the catchment tree are checked on it. After the move a script that needs the older run, or that is a record of the fit
+before blending, stops or fails where it finds the shipped run in its place, and `scripts/temp_baseline_traits.R` would build
+a frame on the shipped run without a word. The batch takes the list from a read of every script that finds the run, not from
+here, then tries once, and writes in `CLAUDE.md`, how such a script is pointed at the set-aside run (a checkout whose own
+`data/wb` links that run alone), with no edit to `scripts/segment_traits_lib.R`, which would stale both trees. The monthly
+and daily segment tables are not made again here: a rerun writes a new commit into the two reports the publish and the
+article bundles are held to, the daily one takes 39 GB and over two hours, and the next flow rebuild makes both. `CLAUDE.md`
+says what each place holds, and its rule on removing a worktree, which names run logs only, names the runs under `data/wb`
+and built trees under `data/publish` too: this is the second time a removed worktree took what the record cites. Two open
+moves need this batch first only if the owner answers so at their gates: move 47, if the flow tables change now, and move 44,
+if batch 56 rebuilds the stations file and the fit in that move. Filed while planning move 47, so it joins a move other than
+that one. Members: #370.
+
+**Touches:** `CLAUDE.md`, `research/water_balance_method.md` (its line on which reruns reproduced), and a new `scripts/wb_run_published.R` with its report under the checks folder (named at the plan gate); only if a rerun moves them, `data/checks/wb_output_20260717.txt`, `data/checks/wb_validation_20260717.txt`, `data/checks/wb_aet_compare_20260717.txt`, `data/checks/wb_pooled_test_20260717.txt`, `data/checks/wb_shape_daily_20260717.txt` and the validation report of each variant
+
+Gate: none expected, since each step has a published value to meet. A sample, a coefficient or an output value further
+from the published one than 1e-9 relative goes to the owner with its size, before anything is moved into the main checkout.
+
+### 62. The discharge build's code check
+
+- [x] Carried by move 48, #371 (merged in https://github.com/NewGraphEnvironment/wet/pull/376)
+
+#368: `scripts/discharge_publish.R` stops when a file under `R/` or `scripts/` has changed since a segment table's commit,
+but for those on `publish_own` (`scripts/discharge_publish_own.R`), a list last extended for the zone adjustment candidates,
+with the work since not added. `scripts/segment_daily_output.R` holds the monthly table to the same list. Measured for this
+pass at 01ae2839: 37 files, the same for both tables, and none is sourced by the three table scripts or what they source, nor
+holds a function they call, directly or through another function under `R/`, `R/wet_station_daily.R` and
+`R/wet_station_list.R` included. The batch repeats that trace on the tree it is built on, since the open moves and PR #337
+add scripts of their own, reads by eye what a trace cannot see (a function called by a built name, code run when the package
+loads), and adds the files that pass, grouped by the work they belong to, batch 61's new script among them. A file that fails
+stays off the list. The list falls behind each time a script is added, so the plan decides how that is caught before a build:
+a check that derives the tables' reach from their `source()` calls, as the air and catchment trees' tests derive their code
+lists, and names each file added or changed since the tables' commits that is neither reached nor listed (unbounded, it would
+also name 91 files unchanged since, among them the scripts that make the run and the fit, where a change should stop a
+build). As a test that fails, it would turn PR #337 and moves 23, 44, 45 and 47 red once they bring main in, since each adds
+scripts and none lists the list among its files; so it reports without failing, or the batch adds the line to each open
+move's umbrella and Touches. The tables themselves were removed with the run (batch 61), so the next flow rebuild makes them
+again whatever the list says; the list then decides whether a later change to an unrelated file stops the build after it.
+Filed by the last pass's review, which no move carries. Members: #368.
+
+**Touches:** `scripts/discharge_publish_own.R`, `tests/testthat/test-publish_own.R`
+
+Gate: none for the owner.
+
+### 63. The catchment tree's area on segments measured further down their river
+
+- [ ] Carried by move 49, #378
+
+#373 builds the rule the owner chose on 2026-12-22: a segment on its polygon's own line, whose lookup polygon has a local
+code below the segment's own, takes `log_area` from the main-flow tree's `upstream_area_ha`; every other segment keeps the
+area it has. That is 53,833 main-flow segments, 37,102 of them now more than 5 % off (`data/checks/segment_lut_area.txt`).
+The rule's functions exist (`sla_class()`, `sla_rule_area()`); the build and its checks do not use them. The tree is built
+on the province run the live one names, `768876badf`, which is set aside and reached from a worktree of links, as
+`CLAUDE.md` says. The main-flow tree carries no fwapg commit, so the build and its receipt name it by an md5 of what they read, as the count does, and name the lookup beside it, which that md5 does not cover.
+
+What the build meets. The station check holds `log_area` to the temperature baseline's frame within a relative 1e-12, and
+five of the 209 gauges are in the case (08JB002, 08LE020, 08LF033, 08NE039, 08NL050, all within 0.2 %); the owner left the
+baseline as it is, so the check names those five and holds them to the tree's area. The status and share checks restate the rule from the lookup,
+so the area needs a check of its own that does not pass through the build's code: every row in the case equal to the tree's
+area, every other row equal to the live build's. The check that each polygon carries one set of traits (`chk_shared` in `scripts/segment_traits.R`) counts
+`log_area` in the set, so it would fail: it leaves the area out in the case, and the help and the research file, which say segments on one polygon share their traits, are reworded, and so is `research/temperature_network_model.md`, which says every segment's traits are read at its polygon. crate's schema describes `log_area` as accumulated over the polygons, so its wording
+(and a column, if the owner wants one) goes in a crate release first, since the build reads the schema at the installed release's
+tag. `trait_code_files` sits in `scripts/segment_traits_lib.R`, so the edit stales the air tree's code list as well: that
+tree is not rebuilt here, and its next upload needs a build. `scripts/segment_lut_area.R` takes the published area from
+this tree, for its flow counts too, so after the upload it finds no gap and cannot count what batch 64 changes: the batch gives it the polygon's area from the province run
+(`upstream_area_m2`, which both builds read and neither upload changes), or keeps the 2026-12-22 report as the record before and makes the script a check
+that the rule holds. Today the two trees agree on these segments, both at the polygon's outlet; they disagree from this tree's upload until batch 64's. Every file in `trait_code_files`, the help in `R/wet_segment_traits.R` and `R/wet_segment_monthly.R` among them, is edited before the build, since the upload refuses a listed file changed since, so the help is worded to be true before and after the upload. If this tree is uploaded when built, the help of both trees says they differ until batch 64 uploads, and batch 64 takes that out; the flow readers' files also key PR #337's inputs cache, so the edit stales it if that has merged. If it is held, batch 64 uploads it. It can be held only with neither a column nor a `v2`: either changes what `wet_segment_traits()` asks for, and a test holds the reader to the build, so the merged reader would fail on the live tree until the upload. After the upload `scripts/segment_point_trees.R` reruns, since it holds the live digest; knowledge's reader records the
+build it read, so it is told of the new one by an issue there. Split from move 47, so it joins a move other than that one.
+Members: #373.
+
+**Touches:** `scripts/segment_traits.R`, `scripts/segment_traits_lib.R`, `tests/testthat/test-segment_traits_lib.R`, `scripts/segment_lut_area.R`, `scripts/segment_lut_area_lib.R`, `tests/testthat/test-segment_lut_area_lib.R`, `data/checks/segment_traits_768876badf.txt`, `data/checks/segment_lut_area.txt`, `data/checks/segment_point_trees.txt`, `inst/receipt/catchment_fwa_v1.yaml`, `R/wet_segment_traits.R`, `man/wet_segment_traits.Rd`, `research/catchment_traits_segments.md`, `research/temperature_network_model.md`, `research/README.md`, `CLAUDE.md`; only if this tree is uploaded before batch 64's, `R/wet_segment_monthly.R`, `R/wet_segment_daily.R`, `man/wet_segment_monthly.Rd`, `man/wet_segment_daily.Rd`, `research/discharge_publish.md`; only if the answer is a `v2`, `DESCRIPTION` and the files that name the dataset IDs, which the plan lists by a search; only if a column or a status is added, `data-raw/traits_example_data.R`, `inst/extdata/traits_example.csv`, `tests/testthat/test-wet_segment_traits.R`, `tests/testthat/test-wet_db_load.R`, `DESCRIPTION`
+
+Gate (the owner's): whether a row says which area it carries, by a column or a status (stored data, and a crate schema change
+that the flow tables would follow) or by the help alone; whether a row may hold an area at the segment beside shares and means at the
+polygon's outlet, with the help saying so, or those go to missing; whether the 362 places where the rule makes a new fall
+(it mends 2,642 of 4,053 and leaves 1,411) and the 812 segments whose tree area is a share of a polygon by length are
+accepted and said in the help, or keep the published area; whether the change is a correction inside `v1`, which overwrites
+the published tree in place (the earlier parts are not kept, so undoing it means building them again), or a change of meaning, which by `research/discharge_publish.md`'s
+version rule lands as `v2` beside `v1` and keeps the old numbers readable, one answer for both trees (on the flow tables a `v2` also renames `pick` to `is_default`, as that file records, which changes the S3 prefix, crate's schema, the Postgres table and the query fresh reads it with); and whether this tree
+is uploaded when built, the two trees disagreeing until batch 64's upload, or, with neither a column nor a `v2`, held until then.
+
+### 64. The flow tables on the same segments
+
+- [ ] Carried by move 50, #379
+
+#374 applies the same rule to the flow tables: the balance's flow at a segment in the case is taken over the main-flow
+tree's area, routed PCIC's `runoff_mm` is over that area too, and `pick` is made again. 20,497 segments publish the balance
+there, 14,874 of them on an area more than 5 % off; with the balance's depth of runoff kept, 600 would publish routed PCIC
+in its place and 3 the other way. It waits on move 49, whose gate settles whether a row says which area it carries and
+whose batch settles how the case is counted once the catchment tree has changed; and on move 25, whose coverage report
+refuses a live build other than the one its branch names and which edits the script this batch reruns. Two more of batch 63's answers carry over. If its tree was held, this batch uploads that tree before the flow tables, from a checkout where no file in `trait_code_files` has changed since its build, and takes that batch's steps after the upload; if it was uploaded, this batch takes the note that the trees differ out of both trees' help. And its answer on the 362 falls and the 812 areas sets which segments the rule covers here, and so the 600 and the 3.
+
+What the build meets. The rebuilt province run holds no segment tables (move 48), so the monthly and the daily table are made
+first (13 minutes, then about 2.4 hours and 39 GB, by the zone-blending refit's record), with the rule in both. Four build and
+publish scripts make the lookup join themselves and all need the rule: `scripts/segment_output.R`, `scripts/segment_daily_output.R`,
+`scripts/discharge_publish.R`, whose value checks remake the balance through the lookup, and `scripts/segment_group.R`.
+`scripts/segment_lut_area_lib.R` is on the list of files no segment table reads (`scripts/discharge_publish_own.R`), so a table
+script that sources it takes it off, or the list's test fails. The build and its receipt name the main-flow tree by its md5 and the lookup beside it, as batch 63's do. Where batch 63's answer marks the row, by a column or a status, or is a `v2`, the flow tables' schemas go in a crate release before the tables are made, since the build refuses a column or a schema the installed release does not hold. The watershed parts are per polygon and do not change: the
+batch shows it by comparing the 24 `watershed_monthly` parts' md5s with the live manifest's, since the build prints only a total.
+
+After the upload, what read the build before it is rerun or kept as that build's record. The plan takes the list from three searches (what calls `wet_catalog()`, `wet_catalog_digest()`, `vd_published()` or a segment reader, or reads the table loaded in Postgres; what reads the bundles those write; and the prose that states the pick counts or what area `runoff_mm` is over), not from here. This pass's reading of them: the three bundles of the
+segment-discharge article, the article itself and the README's map; the Gosnell site's two departure reports and the comparison
+article's bundle; the coverage report, and its map, since the group table counts the picks; the network join; the group rebuild's three reports; the
+gauge comparison, which must equal the article's gauge table; and `data/checks/temp_baseline_own_line.txt`,
+`data/checks/wb_run_published_20260717.txt` and `data/checks/runoff_products_compare_20260717.txt`, which name the build or a
+bundle's md5 and can stay as records with that said. #374 expects the article's checks to meet the change at the
+gauges; read for this pass, they do not: they read only routed PCIC at the calibration gauges, whose flow does not use the area, and the published balance on
+three Bulkley segments, none in the case. The four scripts that work out routed PCIC's runoff at the gauges (`scripts/pcic_routed_compare.R`, `scripts/gauge_monthly_compare.R` and the article's two data scripts) take the stations file's area, not the published `runoff_mm`, so its scores there stay as they are unless the plan changes that area, and then in all of them at once and before the tables are made: it would move 8 calibration gauges, 07FD004 the furthest, 6.3 %. `scripts/station_regulation.R` reads the build too, two of its
+stations in the case publishing the balance (HRB2634, 08LG0013): batch 51 reruns it and the station join in move 44, so this
+batch reruns them only if move 44 has merged first. PR #337's inputs read the published days, and its inputs cache is keyed
+on both segment readers' files, so if it has merged, this batch's help edits alone stale that cache, which move 45 reads, and its three
+reports: they are rerun or kept as its record, as batch 52's gate has it. Split from move 47, so it joins a move other than that
+one. Members: #374.
+
+**Touches:** `scripts/segment_output.R`, `scripts/segment_daily_output.R`, `scripts/discharge_publish.R`, `scripts/segment_group.R`, `scripts/discharge_publish_own.R`, `tests/testthat/test-publish_own.R`, `inst/receipt/discharge_fwa_v1.yaml`, `scripts/segment_lut_area.R`, `data/checks/segment_output_20260717.txt`, `data/checks/segment_daily_output_20260717.txt`, `data/checks/discharge_publish_20260717.txt`, `data/checks/segment_group_BULK_20260717.txt`, `data/checks/segment_group_BULK_published_20260717.txt`, `data/checks/segment_group_SALR_20260717.txt`, `data/checks/segment_lut_area.txt`, `R/wet_segment_monthly.R`, `R/wet_segment_daily.R`, `man/wet_segment_monthly.Rd`, `man/wet_segment_daily.Rd`, `data-raw/segment_vignette_data.R`, `data-raw/monthly_vignette_data.R`, `inst/vignette-data/segment_values.rds`, `inst/vignette-data/segment_map.rds`, `inst/vignette-data/monthly_values.rds`, `inst/vignette-data/chinook_sites_values.rds`, `vignettes/segment-discharge.Rmd`, `vignettes/articles/flow-change-sparse-gauges.Rmd`, `man/figures/readme-pick.png`, `data/checks/departure_site_gosnell_bulk_20260717.txt`, `data/checks/departure_site_gosnell_morr_20260717.txt`, `data/checks/pcic_coverage_20260717.txt`, `research/pcic_coverage.png`, `data/checks/discharge_network_join_20260717.txt`, `data/checks/gauge_monthly_compare_20260717.txt`, `research/discharge_publish.md`, `research/segment_group.md`, `research/pcic_scenarios.md`, `research/water_balance_method.md`, `research/README.md`, `CLAUDE.md`; only if the row is marked or the answer is a `v2`, `tests/testthat/helper-discharge.R`, `DESCRIPTION` and what else names the tables' columns or dataset IDs, which the plan lists by a search; only if batch 63's tree was held, `data/checks/segment_traits_768876badf.txt`, `data/checks/segment_point_trees.txt`; only if it was uploaded first, `R/wet_segment_traits.R`, `man/wet_segment_traits.Rd`, `research/catchment_traits_segments.md`; only if move 44 has merged first, `inst/extdata/station_sources/regulation_20261028.csv`, `data/checks/station_regulation_20261028.txt`, `inst/extdata/station_sources/hydat_join_20261028.csv` and `data/checks/station_hydat_join_20261028.txt`; only if PR #337 has merged, its three reports (`temp_flow_inputs`, `temp_flow_recover` and `temp_flow` under the checks folder)
+
+Gate (the owner's): whether the balance keeps the polygon's depth of runoff over the new area, so its flow is today's scaled
+by area and 603 segments change their default source, or takes the segment's own depth, which nothing works out today, so it
+is new work with its own count; and the upload, which under batch 63's answer overwrites the published flows in place (undone only by building the old tables again) or lands beside them as a `v2`, with `pick` renamed `is_default` and the files that name the dataset IDs added to what this batch touches. Which older
+reports are rerun and which stay as the record of the build they read is the plan's.
+
 ## Singles
 
 - #14: transboundary flow; no shared cost with any batch.
@@ -1336,7 +1680,9 @@ open; a dated amendment to the logger pool's rule moving its series md5, and its
   new snap, to the next HYDAT release's refit (2026-10-27, #133); it rides that refit, which reruns `scripts/wb_stations.R`
   on a migrated database.
 - #111: waits on fwapg's decision on the default downstream walk.
-- #113: retest the duckdb icu autoload on duckdb 2.0; an upstream reply needs the owner's approval.
+- #113: the duckdb icu autoload; the upstream report was closed as fixed on 2026-11-19, the fix shipping in duckdb-r
+  2.0.1, so no reply is owed. What is left is a retest on 2.0.1, the research note updated with it, and whether the
+  `epoch_ms()` workaround and the `LOAD icu` advice can go.
 - #118: the frame; closes with its components.
 - #124: CABIN; stands alone.
 - #137: the chinook section in the Maxan article; waits on knowledge's per-stream salmon records table. The article is unlisted on the site but linked from the comparison article.
@@ -1361,7 +1707,7 @@ open; a dated amendment to the logger pool's rule moving its series md5, and its
   with no deliverable of its own yet. It can join move 23 as a second network model scored on the same holdout.
 - #334: the zone-share wording and the `zp<k>` documentation. Each edit changes a hashed file (the province run key, the
   scoring md5), so it rides the next province run and rescore, with #76's refit on a newer HYDAT release (ECCC serves
-  2026-10-19), which no move plans yet.
+  2026-10-19), which no move plans yet. It does not ride move 48's rerun, which has to keep the shipped key, `042b51cc4a`.
 
 ## Closed and transferred
 

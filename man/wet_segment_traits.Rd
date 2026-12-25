@@ -40,7 +40,19 @@ and reservoir area as shares of the upstream area (\code{glacier},
 \code{lake_cover}). \code{bc_fraction} and \code{coverage} are the shares of the upstream
 area inside BC and on the water balance's analysis mask, which stops at the
 BC border; the five means are over the part on the mask. Segments that share a polygon share
-their traits. The point (\code{point_x}, \code{point_y}) is the segment's midpoint
+their traits.
+
+The polygon's outlet is not always at the segment. Where no polygon carries
+a segment's own watershed codes, the lookup gives it the polygon it lies
+in, and on 1.2 \% of main-flow segments that one is coded further down the
+river. All eight traits are then that polygon's, nearly always a larger
+basin's: the upstream area is more than 5 \% too large on about two thirds
+of those segments and more than double on one in seven. Upstream area can
+therefore fall from one segment to the next going downstream. A running
+maximum does not mend it: it carries the values that are too large
+downstream.
+
+The point (\code{point_x}, \code{point_y}) is the segment's midpoint
 along its line, in WGS 84 degrees.
 }
 
@@ -51,7 +63,8 @@ polygon; every trait \code{NA}), \code{"other_line"} (the polygon is another lin
 side channels and connectors; its traits are given), \code{"partial"} (under
 95 \% of the upstream area inside BC or on the mask; the five means are \code{NA}
 where none of it is), \code{"no_value"} (a trait
-is not finite) and \code{"own"}.
+is not finite) and \code{"own"}. \code{"own"} means the polygon is on the segment's own
+line, not that its outlet is at the segment (see "The recipe").
 }
 
 \examples{

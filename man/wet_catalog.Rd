@@ -2,13 +2,23 @@
 % Please edit documentation in R/wet_catalog.R
 \name{wet_catalog}
 \alias{wet_catalog}
-\title{Published discharge and air temperature: the parts a manifest lists}
+\title{Published discharge, air temperature and catchment traits: the parts a manifest lists}
 \usage{
-wet_catalog(manifest = getOption("wet.catalog_url", wet_catalog_url))
+wet_catalog(
+  manifest = getOption("wet.catalog_url", wet_catalog_url),
+  tree = NULL
+)
 }
 \arguments{
 \item{manifest}{Path or URL of a \code{manifest.json}. The default is option
-\code{wet.catalog_url}, or else the published discharge manifest.}
+\code{wet.catalog_url}, or else the published discharge manifest. A manifest
+of any of the trees is read.}
+
+\item{tree}{\code{NULL}, or the published tree to read, \code{"discharge"},
+\code{"air_temperature"} or \code{"catchment"}, in place of \code{manifest}: its manifest
+is option \code{wet.catalog_url}, \code{wet.air_catalog_url} or
+\code{wet.traits_catalog_url}, or else the published one, and a manifest there
+that is another tree's is refused.}
 }
 \value{
 \code{data.frame(dataset, scenario, forcing, source, code, drainage, key, href, rows, bytes, md5)}, one row per part. \code{key} is the part's
@@ -28,11 +38,18 @@ are \code{NULL} for a build published without them.
 }
 \description{
 Reads the \code{manifest.json} of a published tree and returns one row per
-parquet part, with where to fetch it and how to check it. wet publishes two
-trees, read anonymously over HTTPS: discharge,
-\verb{s3://fresh-bc/discharge/fwa/v1/} (the default), and daily air temperature,
-\verb{s3://fresh-bc/air_temperature/fwa/v1/} (\code{\link[=wet_air_daily]{wet_air_daily()}} reads it). The
-bucket allows no listing, so the manifest is how a reader finds the keys.
+parquet part, with where to fetch it and how to check it. wet publishes
+three trees, read anonymously over HTTPS and named here by \code{tree}:
+\describe{
+\item{\code{"discharge"}}{Flow per stream segment and per watershed,
+\verb{s3://fresh-bc/discharge/fwa/v1/}, the default (\code{\link[=wet_segment_monthly]{wet_segment_monthly()}}
+and \code{\link[=wet_segment_daily]{wet_segment_daily()}} read it).}
+\item{\code{"air_temperature"}}{Daily air temperature per segment,
+\verb{s3://fresh-bc/air_temperature/fwa/v1/} (\code{\link[=wet_air_daily]{wet_air_daily()}} reads it).}
+\item{\code{"catchment"}}{Catchment traits per segment,
+\verb{s3://fresh-bc/catchment/fwa/v1/} (\code{\link[=wet_segment_traits]{wet_segment_traits()}} reads it).}
+}
+The bucket allows no listing, so the manifest is how a reader finds the keys.
 }
 \section{Layout}{
 
@@ -82,7 +99,12 @@ cat <- wet_catalog(system.file("extdata", "discharge_manifest.json",
                                package = "wet"))
 cat[c("dataset", "scenario", "forcing", "source", "code", "rows")]
 attr(cat, "sources")[c("source", "description")]
+\dontrun{
+# the published catchment traits, by the tree's name
+traits <- wet_catalog(tree = "catchment")
+}
 }
 \seealso{
+\code{\link[=wet_catalog_verify]{wet_catalog_verify()}} to check the files against the manifest, and
 \code{\link[=wet_db_load]{wet_db_load()}} to load one scenario of a dataset into Postgres.
 }

@@ -1,11 +1,18 @@
-#' Published discharge and air temperature: the parts a manifest lists
+#' Published discharge, air temperature and catchment traits: the parts a manifest lists
 #'
 #' Reads the `manifest.json` of a published tree and returns one row per
-#' parquet part, with where to fetch it and how to check it. wet publishes two
-#' trees, read anonymously over HTTPS: discharge,
-#' `s3://fresh-bc/discharge/fwa/v1/` (the default), and daily air temperature,
-#' `s3://fresh-bc/air_temperature/fwa/v1/` ([wet_air_daily()] reads it). The
-#' bucket allows no listing, so the manifest is how a reader finds the keys.
+#' parquet part, with where to fetch it and how to check it. wet publishes
+#' three trees, read anonymously over HTTPS and named here by `tree`:
+#' \describe{
+#'   \item{`"discharge"`}{Flow per stream segment and per watershed,
+#'     `s3://fresh-bc/discharge/fwa/v1/`, the default ([wet_segment_monthly()]
+#'     and [wet_segment_daily()] read it).}
+#'   \item{`"air_temperature"`}{Daily air temperature per segment,
+#'     `s3://fresh-bc/air_temperature/fwa/v1/` ([wet_air_daily()] reads it).}
+#'   \item{`"catchment"`}{Catchment traits per segment,
+#'     `s3://fresh-bc/catchment/fwa/v1/` ([wet_segment_traits()] reads it).}
+#' }
+#' The bucket allows no listing, so the manifest is how a reader finds the keys.
 #'
 #' @section Layout:
 #' A dataset ID is `<variable>/<network>/<version>/<unit>_<timebase>`, e.g.
@@ -37,7 +44,13 @@
 #' Each publish rewrites the whole manifest from one local tree.
 #'
 #' @param manifest Path or URL of a `manifest.json`. The default is option
-#'   `wet.catalog_url`, or else the published discharge manifest.
+#'   `wet.catalog_url`, or else the published discharge manifest. A manifest
+#'   of any of the trees is read.
+#' @param tree `NULL`, or the published tree to read, `"discharge"`,
+#'   `"air_temperature"` or `"catchment"`, in place of `manifest`: its manifest
+#'   is option `wet.catalog_url`, `wet.air_catalog_url` or
+#'   `wet.traits_catalog_url`, or else the published one, and a manifest there
+#'   that is another tree's is refused.
 #' @return `data.frame(dataset, scenario, forcing, source, code, drainage,
 #'   key, href, rows, bytes, md5)`, one row per part. `key` is the part's
 #'   path below the manifest, and `href` is where to fetch it. Attributes:
@@ -61,15 +74,25 @@
 #' sample of the province's layers (`fit/sample/part-<GROUP>.parquet`), so
 #' one group's balance rows can be rebuilt away from the machine that made
 #' them (`scripts/segment_group.R` with `WET_GROUP_FROM=published`).
-#' @seealso [wet_db_load()] to load one scenario of a dataset into Postgres.
+#' @seealso [wet_catalog_verify()] to check the files against the manifest, and
+#'   [wet_db_load()] to load one scenario of a dataset into Postgres.
 #' @examples
 #' # the manifest of a tiny made-up tree, laid out as the published one
 #' cat <- wet_catalog(system.file("extdata", "discharge_manifest.json",
 #'                                package = "wet"))
 #' cat[c("dataset", "scenario", "forcing", "source", "code", "rows")]
 #' attr(cat, "sources")[c("source", "description")]
+#' \dontrun{
+#' # the published catchment traits, by the tree's name
+#' traits <- wet_catalog(tree = "catchment")
+#' }
 #' @export
-wet_catalog <- function(manifest = getOption("wet.catalog_url", wet_catalog_url)) {
+wet_catalog <- function(manifest = getOption("wet.catalog_url", wet_catalog_url), tree = NULL) {
+  if (!is.null(tree)) {
+    if (!missing(manifest)) stop("give `manifest` or `tree`, not both", call. = FALSE)
+    named <- wet_catalog_tree(tree)
+    manifest <- named$manifest
+  }
   if (!is.character(manifest) || length(manifest) != 1L || is.na(manifest)) {
     stop("`manifest` must be one path or URL", call. = FALSE)
   }
@@ -91,6 +114,9 @@ wet_catalog <- function(manifest = getOption("wet.catalog_url", wet_catalog_url)
     stop(manifest, ": manifest_version must be 1", call. = FALSE)
   }
   wet_id_check(m$id)
+  if (!is.null(tree) && !identical(m$id, named$id)) {
+    stop(manifest, " is ", m$id, ", not the ", tree, " tree ", named$id, call. = FALSE)
+  }
   parts <- m$parts
   if (!is.list(parts) || !length(parts)) stop(manifest, " lists no parts", call. = FALSE)
   field <- function(p, k, type) {
@@ -201,6 +227,21 @@ wet_catalog_files <- function(catalog) {
 }
 
 wet_catalog_url <- "https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json"
+
+# A published tree by the name readers use (#363): its ID, and its manifest, the
+# option that overrides it or else the published URL. A function, not a list at
+# top level, because the air and catchment constants are in files R loads later.
+wet_catalog_tree <- function(tree) {
+  trees <- c("discharge", "air_temperature", "catchment")
+  if (!is.character(tree) || length(tree) != 1L || !tree %in% trees) {
+    stop("`tree` must be one of ", paste0('"', trees, '"', collapse = ", "), call. = FALSE)
+  }
+  switch(tree,
+    discharge = list(id = "discharge/fwa/v1", manifest = getOption("wet.catalog_url", wet_catalog_url)),
+    air_temperature = list(id = wet_air_id, manifest = getOption("wet.air_catalog_url", wet_air_catalog_url)),
+    catchment = list(id = wet_traits_id, manifest = getOption("wet.traits_catalog_url", wet_traits_catalog_url))
+  )
+}
 
 # `<variable>/<network>/<version>`, the tree a manifest describes
 wet_id_check <- function(id) {
@@ -324,11 +365,60 @@ wet_manifest_write <- function(root, id, drainage, sources, provenance, crate_ve
   invisible(path)
 }
 
-# Whether every part a catalog lists is what its manifest says: for a URL, an
-# anonymous HEAD whose Content-Length is the part's bytes and whose ETag is
-# its md5 (true of a single-part upload, which is how parts are published);
-# for a local path, the file's size and md5. Returns data.frame(key, ok,
-# reason), one row per part.
+#' Check published files against their manifest
+#'
+#' `wet_catalog_verify()` says, file by file, whether what is at each part's
+#' address is what the manifest lists. `wet_catalog_digest()` gives one md5 that
+#' names the parts and their contents together, to record which build a result
+#' was read from.
+#'
+#' Files are overwritten in place when a tree is rebuilt. A reader that must not
+#' mix two builds verifies the parts it reads before and after the read, and
+#' records the digest.
+#'
+#' @section What is checked:
+#' For an `href` that is a URL, an anonymous HEAD request: the file's size, and
+#' its ETag against the manifest's md5. Nothing is downloaded. An ETag is a
+#' file's md5 only where the file was uploaded in one part, as wet's are; a copy
+#' uploaded in several parts reads as not matching. For a local path, the file's
+#' own size and md5.
+#'
+#' Only the rows given are checked, so a subset of a catalogue verifies those
+#' parts alone. Neither function covers the build's receipt or the fit published
+#' beside the discharge parts, which are attributes of the catalogue and not
+#' rows of it.
+#'
+#' @section The digest:
+#' The md5 of the lines `<key> <md5>`, one per row, sorted bytewise and each
+#' ending in a newline. It is made from the manifest and reads no file, so it
+#' says what the manifest lists; `wet_catalog_verify()` says whether the files
+#' agree. The digest of a subset names that subset.
+#'
+#' @param catalog The parts, from [wet_catalog()], or some of its rows.
+#' @return `wet_catalog_verify()`: `data.frame(key, ok, reason)`, one row per
+#'   row of `catalog`, in its order. `ok` is `TRUE` where the file matches, and
+#'   `reason` is then `""`. Otherwise `reason` is, for a URL, `"unreachable:
+#'   ..."` (no answer, with the error), `"HTTP <status>"` (any status but 200),
+#'   `"size differs"` or `"etag ... is not the md5"`; for a local path,
+#'   `"missing"`, `"size differs"` or `"md5 differs"`. A failure to reach a file
+#'   is a row that is not `ok`, never an error.
+#'
+#'   `wet_catalog_digest()`: one md5, 32 hexadecimal characters.
+#' @seealso [wet_catalog()], and [wet_db_load()], which checks each part it loads.
+#' @examplesIf requireNamespace("duckdb", quietly = TRUE)
+#' # a tiny made-up tree laid out as the published one, in a temporary directory
+#' cat <- wet_catalog(wet:::wet_traits_example())
+#' wet_catalog_verify(cat)[c("ok", "reason")]
+#' wet_catalog_digest(cat)
+#' # a file that is no longer what the manifest lists
+#' write("changed", cat$href[1])
+#' wet_catalog_verify(cat)[c("ok", "reason")]
+#' \dontrun{
+#' # the published traits of one watershed group, checked before they are read
+#' traits <- wet_catalog(tree = "catchment")
+#' wet_catalog_verify(traits[traits$code == "BULK", ])
+#' }
+#' @export
 wet_catalog_verify <- function(catalog) {
   check <- function(i) {
     p <- catalog[i, ]
@@ -358,6 +448,8 @@ wet_catalog_verify <- function(catalog) {
 # locale), each ending in a newline. The publish report records it for the
 # live build (#94), so a report that names the live commit and part count
 # but other parts is refused.
+#' @rdname wet_catalog_verify
+#' @export
 wet_catalog_digest <- function(catalog) {
   lines <- sort(paste(catalog$key, catalog$md5), method = "radix")
   f <- tempfile()
