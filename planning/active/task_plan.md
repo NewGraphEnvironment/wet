@@ -67,27 +67,27 @@ Answered in #378's body under "Answered at the plan gate, 2026-12-25": (a) on al
 - [x] Before building: the member re-check of Phase 1, again; and `origin/main` merged in, since any later change to a file in `trait_code_files` stales the build. If PR #337 has merged by then, its inputs cache is keyed on the flow readers' files this branch edits: rerun its reports or record them as that build's
 - [x] `/code-check branch`, its fixes committed, before the build
 - [x] The earlier parts set aside before the first BUILD, which deletes what is in its tree: copied from the local tree of build 930a3e36 where there is one, else the live manifest, receipt and 246 parts downloaded; held to digest `e03da9dd…`; under `<WET_DATA_ROOT>/publish/_pre378/`
-- [ ] BUILD twice at one commit. Between them, copy build 1's report and manifest out of the repo and `git checkout -- data/checks/segment_traits_768876badf.txt`, since the script refuses a changed report and each BUILD deletes the last tree. Parts digest and report byte-identical, every check passing, the case at 53,833
+- [x] BUILD twice at one commit. Between them, copy build 1's report and manifest out of the repo and `git checkout -- data/checks/segment_traits_768876badf.txt`, since the script refuses a changed report and each BUILD deletes the last tree. Parts digest and report byte-identical, every check passing, the case at 53,833
 - [x] Commit that report: the compare script and the upload both read it at HEAD
 - [x] `scripts/segment_area_compare.R`: 53,833 rows in the case, none changed outside it. Commit its report
 - [x] Each check run on a mutated copy of the parts as read back, never by a planted BUILD, which would delete the good tree and its report. The class read the other way round turns the area and frame checks red. It leaves the one-polygon check green, since those rows then agree with their polygon's others; that check is turned red by moving `log_area` on one row outside the case that shares its polygon
 
 ## Phase 5: The upload and what reads the live build
 
-- [ ] With a new column, the pull request is not merged before the upload is verified
-- [ ] Only on answer 4 (a): `WET_PUBLISH=1 Rscript scripts/segment_traits.R` from the build's checkout. If the harness refuses the write, hand the owner the bare command. Commit the live-build line it writes
-- [ ] `scripts/segment_point_trees.R`: the new digest, every point still equal
-- [ ] `scripts/segment_lut_area.R`: every check passes, its counts still the 2026-12-22 ones; its planted break still fails; a second run is byte-identical
-- [ ] The Bulkley's five segments read 1,056.0 and 881.7 km² through `wet_segment_traits()` on the live tree
-- [ ] Tell `NewGraphEnvironment/knowledge` of the new build, by an issue there: `data-raw/segment_low_flow_flag.R` sets each Bulkley segment's size class from `log_area` and records the build's digest
+- [x] With a new column, the pull request is not merged before the upload is verified
+- [x] Only on answer 4 (a): `WET_PUBLISH=1 Rscript scripts/segment_traits.R` from the build's checkout. If the harness refuses the write, hand the owner the bare command. Commit the live-build line it writes
+- [x] `scripts/segment_point_trees.R`: the new digest, every point still equal
+- [x] `scripts/segment_lut_area.R`: every check passes, its counts still the 2026-12-22 ones; its planted break still fails; a second run is byte-identical
+- [x] The Bulkley's five segments read 1,056.0 and 881.7 km² through `wet_segment_traits()` on the live tree
+- [x] Tell `NewGraphEnvironment/knowledge` of the new build, by an issue there: `data-raw/segment_low_flow_flag.R` sets each Bulkley segment's size class from `log_area` and records the build's digest
 
 ## Phase 6: What it means, where readers look
 
-- [ ] `research/catchment_traits_segments.md`: the status and header, the `log_area` row, the recipe, "Segments measured further down their river" rewritten as built (the counts kept, the rule in the past tense), what the checks prove, the alternative not taken; what the compare found; the smallest areas (15 of these segments are under 0.001 km², against 377 elsewhere on the network)
-- [ ] `research/temperature_network_model.md` (its traits row), `research/README.md`, `research/discharge_publish.md` (the flow tables still stand on the polygon's area; the trees disagree until they are rebuilt; its version rule, which says a column that changes meaning bumps the version, takes the same exception as crate's)
-- [ ] `CLAUDE.md`, above the generated conventions: the catchment tree, the count, the compare script, and the paragraph on an area read through the lookup
-- [ ] #379's and #374's bodies: what this settles for them (the row's mark, the rule's scope, the version, the upload, the count's new area source). `NEWS.md`, under the development heading
-- [ ] Any file in `trait_code_files` left untouched since the build's commit
+- [x] `research/catchment_traits_segments.md`: the status and header, the `log_area` row, the recipe, "Segments measured further down their river" rewritten as built (the counts kept, the rule in the past tense), what the checks prove, the alternative not taken; what the compare found; the smallest areas (15 of these segments are under 0.001 km², against 377 elsewhere on the network)
+- [x] `research/temperature_network_model.md` (its traits row), `research/README.md`, `research/discharge_publish.md` (the flow tables still stand on the polygon's area; the trees disagree until they are rebuilt; its version rule, which says a column that changes meaning bumps the version, takes the same exception as crate's)
+- [x] `CLAUDE.md`, above the generated conventions: the catchment tree, the count, the compare script, and the paragraph on an area read through the lookup
+- [x] #379's and #374's bodies: what this settles for them (the row's mark, the rule's scope, the version, the upload, the count's new area source). `NEWS.md`, under the development heading
+- [x] Any file in `trait_code_files` left untouched since the build's commit
 
 ## Validation
 
