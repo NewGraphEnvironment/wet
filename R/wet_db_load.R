@@ -24,7 +24,7 @@
 #' `(scenario, forcing, source, <id>, <month or doy>, period)`, or on
 #' `(scenario, forcing, source, linear_feature_id)` for the catchment traits,
 #' which have no time column. A table loaded before a column was added to the
-#' dataset is refused, and is dropped and loaded again. `<id>` is `linear_feature_id` for a segment
+#' dataset is refused and left as it is: drop it and load again. `<id>` is `linear_feature_id` for a segment
 #' dataset and `watershed_feature_id` for a watershed one. It also gets an
 #' index on the feature ID and, where a monthly dataset has `pick`, a partial
 #' index on `(scenario, <id>)` for the annual default, which fresh's join

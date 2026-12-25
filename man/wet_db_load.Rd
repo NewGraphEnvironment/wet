@@ -69,7 +69,7 @@ the first load it is created with a primary key on
 \verb{(scenario, forcing, source, <id>, <month or doy>, period)}, or on
 \verb{(scenario, forcing, source, linear_feature_id)} for the catchment traits,
 which have no time column. A table loaded before a column was added to the
-dataset is refused, and is dropped and loaded again. \verb{<id>} is \code{linear_feature_id} for a segment
+dataset is refused and left as it is: drop it and load again. \verb{<id>} is \code{linear_feature_id} for a segment
 dataset and \code{watershed_feature_id} for a watershed one. It also gets an
 index on the feature ID and, where a monthly dataset has \code{pick}, a partial
 index on \verb{(scenario, <id>)} for the annual default, which fresh's join
