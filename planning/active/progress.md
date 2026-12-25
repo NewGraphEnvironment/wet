@@ -220,3 +220,20 @@ mandate; the merge stays with me.
   merge, in four parallel parts: 5,869 passed, 0 failed, 0 errors, 5 skipped (the live snap tests).
 - Next: Phase 3's "On resume" box, then the two report runs, which can go side by side from two
   worktrees at one commit.
+
+## Listings in, 2026-12-25 20:01Z
+
+- The fetch ended by itself (`exit 0`, 20:01:11Z) and released the lock. The cache holds all 48,716
+  listings, every one read whole; the log holds 49,117 requests, none 404, 429 or 503, the one not
+  200 the gridded transfer retried on 2026-12-19; the 4,607 since the restart are 10 to 14 s apart
+  (`logs/241/listing_cache_check_final.txt`).
+- Merged origin/main (b824bbe1, clean); it moved none of the files the reports are made from. Full
+  suite there, in four parts: 5,972 passed, 0 failed, 0 errors, 5 skipped (the live snap tests).
+- The two report runs started at 20:03Z, side by side at b824bbe1: this worktree (tmux
+  `wet241_rep1`) and `wet-241-fetch`, moved to the same commit (tmux `wet241_rep2`), logs
+  `logs/241/report_1.log` and `report_2.log`, each writing `report_<k>.exit` when it ends. The
+  request log's row count and md5 before them are in `logs/241/log_rows_before_reports.txt`.
+  The machine's load was about 150 from other work, so they take hours, not 30 minutes.
+- Written meanwhile: the fetch's totals (`research/pcic_hydrology.md`) and how `/data/` is read
+  (`CLAUDE.md`). The rest of Phase 4's writing waits on the reports. Remove `wet-241-fetch` once
+  its report is compared.
