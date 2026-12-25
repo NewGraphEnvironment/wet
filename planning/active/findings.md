@@ -80,3 +80,9 @@ Against the build before (`data/checks/segment_area_compare.txt`): no row differ
 | gauge 08LE020 at the frame's area | 1 | 0 | 1 |
 
 The frame's 10 are its five gauges, each wrong in its area and in its mark.
+
+## What the review loop kept finding (2026-12-25)
+
+Restating one rule in help, schema notes, NEWS, decision notes and research, each copy tended to drop one of its conditions or its missing-value case: 13 findings of that kind over three rounds in crate#98, and more in the rounds here. What ended it was listing every statement of the rule and checking each for all its conditions.
+
+Open beside this work: PR #337 conflicts with main; if it merges first, its inputs cache is keyed on the flow readers' files this branch edits. The discharge schemas say runoff depth is over the segment's upstream area, untrue on these rows for routed PCIC until #374.
