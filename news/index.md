@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.15.0
 
 - [`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.md)
   gives a segment partway up a river its own upstream area. On 53,833
