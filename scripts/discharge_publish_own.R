@@ -59,10 +59,11 @@ publish_own <- c(
   "scripts/temp_loggers.R", "scripts/temperature_bayesian_alignment_check.R",
   # PCIC's routed water temperature and the hydromosaic reader it shares (#240)
   "scripts/channel_scale_lib.R", "scripts/channel_temp_compare.R", "scripts/channel_temp_rule.R",
-  # the catchment tree, its reader, and the checks across it and the air tree (#249, #296, #308, #364)
+  # the catchment tree, its reader, and the checks across it and the air tree (#249, #296, #308, #364, #373)
   "R/wet_segment_traits.R", "scripts/segment_traits.R", "scripts/segment_traits_lib.R",
   "scripts/segment_lut_area.R", "scripts/segment_lut_area_lib.R", "scripts/segment_point_trees.R",
   "scripts/air_point_compare.R", "scripts/air_point_compare_lib.R",
+  "scripts/segment_area_compare.R", "scripts/segment_area_compare_lib.R",
   # the published pick joined onto a network link cuts (#292): it reads a loaded table
   "scripts/discharge_network_join.R",
   # other groups' runoff products beside the held-out balance (#243, #267)

@@ -1,9 +1,13 @@
 # The shared core of scripts/segment_traits.R (#249, move 32): the whole-station temperature
 # baseline's eight catchment traits for every Freshwater Atlas segment, computed by the station
 # recipe (scripts/temp_baseline_traits.R) at the fundamental watershed fwa_streams_watersheds_lut
-# gives the segment, with the point a prediction is made at. Source it after
-# scripts/temp_baseline_lib.R (tb_take()); the functions that call wet's internals need the
-# package loaded when they run. Nothing at its top level touches a database or a file. Tested by
+# gives the segment, with the point a prediction is made at. One trait leaves the recipe on some
+# segments (#373): where that polygon is coded further down the river than the segment, log_area is
+# the main-flow tree's area at the segment, and area_source says so. Source it after
+# scripts/temp_baseline_lib.R (tb_take()); trait_rows() also needs scripts/segment_lut_area_lib.R
+# (the rule: sla_class(), sla_rule_area()), which the build sources and this file does not, because
+# it is sourced alone elsewhere. The functions that call wet's internals need the package loaded
+# when they run. Nothing at its top level touches a database or a file. Tested by
 # tests/testthat/test-segment_traits_lib.R.
 #
 # Shared with the air tree (#296): scripts/air_publish.R sources this file for trait_point_pipeline
@@ -38,7 +42,17 @@ trait_point_pipeline <- paste("+proj=pipeline +step +inv +proj=aea +lat_0=45 +lo
 trait_names <- c("elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max", "log_area", "glacier", "lake_cover")
 trait_means <- c("elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max")
 trait_cols <- c("linear_feature_id", "watershed_group_code", "watershed_feature_id", "trait_status", "point_x",
-                "point_y", trait_names, "bc_fraction", "coverage")
+                "point_y", append(trait_names, "area_source", after = match("log_area", trait_names)),
+                "bc_fraction", "coverage")
+
+# Where a row's log_area comes from (decision 1 at #378's plan gate), NA on no_watershed:
+#   polygon        the upstream area at the outlet of watershed_feature_id
+#   mainflow_tree  the main-flow tree's at the segment, where that polygon is coded further down
+#                  the river (sla_class() "downstream")
+trait_area_sources <- c("polygon", "mainflow_tree")
+# The frame's kept stations on such a segment: the frame holds the polygon's area there and the
+# tree the segment's, all within 0.2 %. The baseline stands as it is (the owner, 2026-12-22).
+trait_area_gauges <- c("08JB002", "08LE020", "08LF033", "08NE039", "08NL050")
 
 # A segment's status, by the first rule it meets (decision 2 at #270's plan gate):
 #   no_watershed  no row in fwa_streams_watersheds_lut: no polygon, every trait null
@@ -145,8 +159,11 @@ trait_status <- function(x) {
 }
 
 # One watershed group's rows: `seg` (linear_feature_id, watershed_group_code, watershed_feature_id
-# from the lookup or NA, own_line, point_x, point_y), `poly` the trait_ws() rows of every basin.
-# A segment whose polygon is in no basin is refused: the run read is not the whole province.
+# from the lookup or NA, own_line, point_x, point_y; and for the area rule sl and pl, the segment's
+# and the polygon's local codes, poly_lower, the polygon's sorts below the segment's, and a_tree,
+# the main-flow tree's area in km2 or NA), `poly` the trait_ws() rows of every basin.
+# A segment whose polygon is in no basin is refused: the run read is not the whole province. So is
+# one that needs the tree's area where the tree has none above zero.
 trait_rows <- function(seg, poly) {
   i <- match(seg$watershed_feature_id, poly$watershed_feature_id)
   lost <- !is.na(seg$watershed_feature_id) & is.na(i)
@@ -159,6 +176,17 @@ trait_rows <- function(seg, poly) {
                   point_x = seg$point_x, point_y = seg$point_y, stringsAsFactors = FALSE)
   for (k in c(trait_names, "bc_fraction", "coverage")) x[[k]] <- poly[[k]][i]
   x$own_line <- seg$own_line
+  class <- sla_class(data.frame(wf = seg$watershed_feature_id, seg[c("own_line", "sl", "pl", "poly_lower")]))
+  case <- class == "downstream"
+  bad <- case & !(is.finite(seg$a_tree) & seg$a_tree > 0)
+  if (any(bad)) {
+    stop(sum(bad), " segments measured further down their river have no area above zero in the main-flow tree (e.g. ",
+         seg$linear_feature_id[bad][1], ")", call. = FALSE)
+  }
+  log_tree <- rep(NA_real_, nrow(x))
+  log_tree[case] <- log10(seg$a_tree[case])
+  x$log_area <- sla_rule_area(class, x$log_area, log_tree)
+  x$area_source <- ifelse(is.na(seg$watershed_feature_id), NA_character_, ifelse(case, "mainflow_tree", "polygon"))
   x$trait_status <- trait_status(x)
   x <- x[order(x$linear_feature_id, method = "radix"), trait_cols]
   rownames(x) <- NULL
@@ -206,6 +234,7 @@ trait_run_dir <- function(wb_root) {
 trait_code_files <- c(
   "scripts/segment_traits.R", "scripts/segment_traits_lib.R", "scripts/temp_baseline_lib.R",
   "scripts/wb_small_basin.R", "scripts/temp_baseline_traits.R", "scripts/pcic_routed_lib.R",
+  "scripts/segment_lut_area_lib.R", "R/wet_source_pick.R",  # the area rule, and what its file calls
   "R/wet_catalog.R", "R/wet_climr_normals.R", "R/wet_cv_folds.R", "R/wet_db_load.R", "R/wet_segment_monthly.R",
   "R/wet_segment_traits.R", "R/wet_upstream_sums.R", "R/wet_ws_fetch.R",
   "R/wet_donor_mean.R", "R/wet_temp_fill.R",  # called by scripts/temp_baseline_lib.R, which the build sources whole
@@ -235,13 +264,73 @@ trait_check_points <- function(stored, recomputed) {
        largest = if (all(is.na(d))) NA_real_ else max(d, na.rm = TRUE))
 }
 
-# The frame's kept stations (linear_feature_id, watershed_feature_id, the eight traits) against
-# the published rows: the polygon and every trait at trait_tol. A station with no row differs
-# in every field.
-trait_check_frame <- function(stations, rows) {
+# The area rule restated apart from sla_class() and sla_rule_area(): each segment's log_area and
+# area_source as they must be. `apart` holds linear_feature_id, lut_watershed_feature_id,
+# blue_line_key, watershed_key, wscode, code_below (the polygon's local code sorts below the
+# segment's as C-order text, compared in the check's own query) and tree_ha; `codes` the polygons'
+# watershed_feature_id, wscode and upstream_area_m2 from the province run's files. `case`: on the
+# polygon's own line and coded above it. log_tree is the tree's area on every segment that has one.
+trait_area_want <- function(apart, codes) {
+  j <- match(apart$lut_watershed_feature_id, codes$watershed_feature_id)
+  own <- trait_own_line(apart$blue_line_key, apart$watershed_key, apart$wscode, codes$wscode[j])
+  case <- own %in% TRUE & apart$code_below %in% TRUE
+  log_tree <- suppressWarnings(log10(apart$tree_ha / 100))
+  log_area <- log10(codes$upstream_area_m2[j] / 1e6)
+  log_area[case] <- log_tree[case]
+  source <- rep("polygon", nrow(apart))
+  source[case] <- "mainflow_tree"
+  source[is.na(apart$lut_watershed_feature_id)] <- NA
+  data.frame(linear_feature_id = apart$linear_feature_id, case = case, log_area = log_area, area_source = source,
+             log_tree = log_tree)
+}
+
+# Every row's log_area (at trait_tol) and area_source against `want` (trait_area_want()). A row
+# differs once, whether by one or both; a segment with no row, a row with no segment and a segment
+# in the case the tree has no area for differ too.
+trait_check_area <- function(rows, want) {
+  i <- match(want$linear_feature_id, rows$linear_feature_id)
+  have <- !is.na(i)
+  w <- want[have, ]
+  a <- rows$log_area[i[have]]
+  s <- rows$area_source[i[have]]
+  same_source <- (is.na(s) & is.na(w$area_source)) | (s == w$area_source) %in% TRUE
+  bad <- !trait_equal(w$log_area, a, "log_area") | !same_source | (w$case & !is.finite(w$log_area))
+  list(compared = nrow(want), differing = sum(bad) + sum(!have) + sum(!rows$linear_feature_id %in% want$linear_feature_id),
+       largest = if (length(a)) max(trait_diff(w$log_area, a, "log_area")) else 0)
+}
+
+# One set of traits per polygon over the segments that read it, each row held to the first of its
+# polygon. log_area is left out on the rows that carry the tree's (area_source) and held on the
+# rest. Counts polygons.
+trait_check_shared <- function(rows) {
+  differs <- function(x, cols) {
+    f <- match(x$watershed_feature_id, x$watershed_feature_id)
+    bad <- rep(FALSE, nrow(x))
+    for (k in cols) {
+      a <- x[[k]]
+      b <- a[f]
+      bad <- bad | !((is.na(a) & is.na(b)) | (a == b) %in% TRUE)
+    }
+    x$watershed_feature_id[bad]
+  }
+  x <- rows[!is.na(rows$watershed_feature_id), ]
+  ids <- unique(c(differs(x, setdiff(trait_names, "log_area")),
+                  differs(x[!x$area_source %in% "mainflow_tree", ], "log_area")))
+  list(compared = length(unique(x$watershed_feature_id)), differing = length(ids))
+}
+
+# The frame's kept stations (station_number, linear_feature_id, watershed_feature_id, the eight
+# traits) against the published rows: the polygon and every trait at trait_tol, and whether the
+# station's segment is in the area rule's case (`want`, trait_area_want()) as the list `gauges` says.
+# At those gauges log_area is held to the main-flow tree's area in place of the frame's. A station
+# with no row differs in every field, and a listed gauge that is no kept station differs once.
+trait_check_frame <- function(stations, rows, want, gauges = trait_area_gauges) {
   i <- match(stations$linear_feature_id, rows$linear_feature_id)
-  n_f <- 1L + length(trait_names)
-  bad <- 0L
+  w <- match(stations$linear_feature_id, want$linear_feature_id)
+  listed <- stations$station_number %in% gauges
+  stations$log_area[listed] <- want$log_tree[w[listed]]
+  n_f <- 2L + length(trait_names)
+  bad <- sum(!gauges %in% stations$station_number)
   largest <- 0
   for (s in seq_len(nrow(stations))) {
     if (is.na(i[s])) {
@@ -249,7 +338,8 @@ trait_check_frame <- function(stations, rows) {
       next
     }
     bad <- bad + as.integer(!identical(as.numeric(rows$watershed_feature_id[i[s]]),
-                                       as.numeric(stations$watershed_feature_id[s])))
+                                       as.numeric(stations$watershed_feature_id[s]))) +
+      as.integer(!identical(want$case[w[s]], listed[s]))
     for (k in trait_names) {
       a <- stations[[k]][s]
       b <- rows[[k]][i[s]]
@@ -341,11 +431,15 @@ trait_orphans <- function(cache, col, ids) {
 trait_source_description <- paste(
   "Eight catchment traits for each BC Freshwater Atlas stream segment, read at the fundamental watershed",
   "polygon the Freshwater Atlas's stream-to-watershed lookup gives it, over everything upstream of that",
-  "polygon's outlet: upstream means of elevation (Copernicus GLO-90 DEM), BC Albers easting and northing,",
+  "polygon's outlet, but for the upstream area of a segment whose polygon is coded further down the river:",
+  "upstream means of elevation (Copernicus GLO-90 DEM), BC Albers easting and northing,",
   "and the 1981-2010 ERA5-Land 50 % snowmelt day and peak snow water equivalent, over the part of the",
   "upstream area on wet's water balance analysis mask; log10 of the upstream area; and Freshwater Atlas",
-  "glacier and lake and reservoir area as shares of it. The recipe is the one wet's whole-station temperature",
-  "baseline uses at its stations, and the build holds the traits equal to that baseline's at every one.",
+  "glacier and lake and reservoir area as shares of the area at the outlet. Where the polygon is coded further",
+  "down the river than the segment (area_source mainflow_tree), log_area is the area at the segment from the",
+  "Freshwater Atlas main-flow tree and the other seven traits stay the polygon's. The recipe is the one wet's",
+  "whole-station temperature baseline uses at its stations, and the build holds the traits equal to that",
+  "baseline's at every one, the area at five stations on such a segment aside, which is held to the tree's.",
   "Each segment's midpoint is the point a prediction is made at."
 )
 trait_source_citation <- paste(
@@ -361,8 +455,9 @@ trait_arrow_types <- c(
   list(linear_feature_id = arrow::int32(), watershed_group_code = arrow::utf8(),
        watershed_feature_id = arrow::int32(), trait_status = arrow::utf8(), point_x = arrow::float64(),
        point_y = arrow::float64()),
-  stats::setNames(rep(list(arrow::float64()), length(trait_names) + 2L), c(trait_names, "bc_fraction", "coverage"))
-)
+  stats::setNames(rep(list(arrow::float64()), length(trait_names) + 2L), c(trait_names, "bc_fraction", "coverage")),
+  list(area_source = arrow::utf8())
+)[trait_cols]
 
 # The part key for a watershed group, through wet's own parser, so writer and reader agree.
 trait_part_key <- function(code) {
@@ -376,7 +471,8 @@ trait_part_key <- function(code) {
 # Conform a frame to its crate schema, check what conforming must not change and what the
 # dataset must hold, and return it in its stored order: a unique key, one watershed group, a
 # status from the set, a point on every row, and nulls only where the status allows them
-# (no_watershed: no polygon, no trait, no share; every other status: a polygon and both shares).
+# (no_watershed: no polygon, no trait, no area source, no share; every other status: a polygon, an
+# area source and both shares).
 trait_conform <- function(x) {
   if (!identical(names(x), trait_cols)) stop("columns must be ", paste(trait_cols, collapse = ", "), call. = FALSE)
   na_before <- vapply(x, function(v) sum(is.na(v)), 0)
@@ -391,7 +487,8 @@ trait_conform <- function(x) {
     !anyNA(y$linear_feature_id), !anyDuplicated(y$linear_feature_id),
     length(unique(y$watershed_group_code)) == 1L, !anyNA(y$watershed_group_code),
     all(y$trait_status %in% trait_statuses), !anyNA(y$point_x), !anyNA(y$point_y),
-    all(is.na(as.matrix(y[nw, held, drop = FALSE]))),
+    all(is.na(as.matrix(y[nw, held, drop = FALSE]))), all(is.na(y$area_source[nw])),
+    all(y$area_source[!nw] %in% trait_area_sources),
     !anyNA(y$watershed_feature_id[!nw]), !anyNA(y$bc_fraction[!nw]), !anyNA(y$coverage[!nw])
   )
   y <- y[order(y$linear_feature_id, method = "radix"), , drop = FALSE]

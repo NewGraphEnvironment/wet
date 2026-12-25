@@ -23,7 +23,8 @@
 #' the first load it is created with a primary key on
 #' `(scenario, forcing, source, <id>, <month or doy>, period)`, or on
 #' `(scenario, forcing, source, linear_feature_id)` for the catchment traits,
-#' which have no time column; `<id>` is `linear_feature_id` for a segment
+#' which have no time column. A table loaded before a column was added to the
+#' dataset is refused, and is dropped and loaded again. `<id>` is `linear_feature_id` for a segment
 #' dataset and `watershed_feature_id` for a watershed one. It also gets an
 #' index on the feature ID and, where a monthly dataset has `pick`, a partial
 #' index on `(scenario, <id>)` for the annual default, which fresh's join
@@ -140,7 +141,8 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
       if (!setequal(have, names(template))) {
         stop(paste(tbl, collapse = "."), " has columns ", paste(have, collapse = ", "),
              ", but the parts give ", paste(names(template), collapse = ", "),
-             ": a new schema version belongs in a new table", call. = FALSE)
+             ": it was loaded from parts with other columns; drop the table and load again (a column added",
+             " within a version changes the table, and another version has its own)", call. = FALSE)
       }
     }
     DBI::dbExecute(conn, paste("DELETE FROM", qid, "WHERE scenario = $1"), params = list(scenario))

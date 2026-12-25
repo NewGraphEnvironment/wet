@@ -91,7 +91,7 @@ local_traits_catalog <- function(conn, env = parent.frame()) {
 # The example's rows, read as wet_traits_example() reads them
 traits_example_rows <- function(groups) {
   ints <- c("linear_feature_id", "watershed_feature_id")
-  chrs <- c("watershed_group_code", "trait_status")
+  chrs <- c("watershed_group_code", "trait_status", "area_source")
   cls <- ifelse(wet_traits_cols %in% ints, "integer", ifelse(wet_traits_cols %in% chrs, "character", "numeric"))
   x <- utils::read.csv(system.file("extdata", "traits_example.csv", package = "wet"),
                        colClasses = stats::setNames(cls, wet_traits_cols), na.strings = "NA")
@@ -122,7 +122,7 @@ test_that("the catchment traits load by group, keyed without a time column, and 
   }
 
   out <- wet_db_load(conn, cat, ds, groups = "AAAA", cache_dir = cache)
-  expect_identical(out$rows, 3)
+  expect_identical(out$rows, 4)
   expect_identical(rows(), traits_example_rows("AAAA"))
   x <- DBI::dbGetQuery(conn, paste("SELECT DISTINCT scenario, forcing, source FROM", tbl))
   expect_identical(x, data.frame(scenario = "historical", forcing = "ERA5-Land", source = "wet_upstream"))
@@ -151,6 +151,22 @@ test_that("the catchment traits load by group, keyed without a time column, and 
   expect_false(grepl("subset", DBI::dbGetQuery(conn, sprintf("SELECT obj_description('%s'::regclass) AS d", tbl))$d))
 
   expect_error(wet_db_load(conn, cat, ds, pick_only = TRUE, cache_dir = cache), "no `pick`")
+})
+
+test_that("a table loaded before a column was added is refused, says to drop it, and loads once dropped (#373)", {
+  conn <- local_fwapg()
+  cat <- local_traits_catalog(conn)
+  ds <- unique(cat$dataset)
+  tbl <- paste0(sub("/.*", "", ds), ".fwa_v1_segment_traits")
+  cache <- withr::local_tempdir()
+  n <- function() DBI::dbGetQuery(conn, paste("SELECT count(*)::int AS n FROM", tbl))$n
+  wet_db_load(conn, cat, ds, groups = "BBBB", cache_dir = cache)
+  DBI::dbExecute(conn, paste("ALTER TABLE", tbl, "DROP COLUMN area_source"))
+  expect_error(wet_db_load(conn, cat, ds, cache_dir = cache), "drop the table and load again")
+  expect_identical(n(), 3L)  # left as it was
+  DBI::dbExecute(conn, paste("DROP TABLE", tbl))
+  wet_db_load(conn, cat, ds, cache_dir = cache)
+  expect_identical(n(), 7L)
 })
 
 test_that("a group-only discharge load records its month term and group, word for word", {

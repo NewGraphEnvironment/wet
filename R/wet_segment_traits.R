@@ -3,8 +3,9 @@
 #' Reads the eight catchment traits of Freshwater Atlas stream segments from
 #' wet's published `catchment/fwa/v1` tree, with the point a prediction is
 #' made at. They are the traits wet's whole-station temperature baseline reads
-#' at its stations, computed by the same recipe, so a model fitted on station
-#' traits can be run at any segment.
+#' at its stations, computed by the same recipe (one exception, the upstream
+#' area of some segments, is under "The recipe"), so a model fitted on station
+#' traits can be run at any segment that has them.
 #'
 #' @section The recipe:
 #' A segment reads the fundamental watershed polygon the Freshwater Atlas's
@@ -17,18 +18,28 @@
 #' and reservoir area as shares of the upstream area (`glacier`,
 #' `lake_cover`). `bc_fraction` and `coverage` are the shares of the upstream
 #' area inside BC and on the water balance's analysis mask, which stops at the
-#' BC border; the five means are over the part on the mask. Segments that share a polygon share
-#' their traits.
+#' BC border; the five means are over the part on the mask.
 #'
 #' The polygon's outlet is not always at the segment. Where no polygon carries
 #' a segment's own watershed codes, the lookup gives it the polygon it lies
 #' in, and on 1.2 % of main-flow segments that one is coded further down the
-#' river. All eight traits are then that polygon's, nearly always a larger
-#' basin's: the upstream area is more than 5 % too large on about two thirds
-#' of those segments and more than double on one in seven. Upstream area can
-#' therefore fall from one segment to the next going downstream. A running
-#' maximum does not mend it: it carries the values that are too large
-#' downstream.
+#' river, so its area is a larger basin's: more than 5 % too large on about two
+#' thirds of those segments and more than double on one in seven. There
+#' `log_area` is the area at the segment instead, from the Freshwater Atlas's
+#' main-flow tree, and `area_source` reads `"mainflow_tree"`; on every other
+#' segment with a polygon it reads `"polygon"`. Only the area is the segment's
+#' own on such a row. Its other seven traits, `bc_fraction` and `coverage` still
+#' describe the basin at the polygon's outlet, so drop the rows by
+#' `area_source` where all eight must describe one basin. Segments that share a
+#' polygon share those seven traits, and share `log_area` where `area_source`
+#' is `"polygon"`.
+#'
+#' Upstream area can still fall from one segment to the next going downstream:
+#' by more than 1 % at 1,773 places on the main-flow tree, where the polygons'
+#' areas alone fall at 4,053. 362 of the 1,773 are where a segment with the
+#' tree's area meets one with its polygon's. On 812 segments the tree's area is an
+#' estimate, a share of a polygon by length. A running maximum down the river
+#' hides a fall but carries whichever value was too large downstream.
 #'
 #' The point (`point_x`, `point_y`) is the segment's midpoint
 #' along its line, in WGS 84 degrees.
@@ -40,7 +51,8 @@
 #' 95 % of the upstream area inside BC or on the mask; the five means are `NA`
 #' where none of it is), `"no_value"` (a trait
 #' is not finite) and `"own"`. `"own"` means the polygon is on the segment's own
-#' line, not that its outlet is at the segment (see "The recipe").
+#' line, not that its outlet is at the segment: `area_source` says that (see
+#' "The recipe").
 #'
 #' @param segments FWA `linear_feature_id`s, whole numbers, none `NA`, none
 #'   twice.
@@ -50,8 +62,8 @@
 #'   option `wet.traits_catalog_url`, or else the published manifest.
 #' @return `data.frame(linear_feature_id, watershed_group_code,
 #'   watershed_feature_id, trait_status, point_x, point_y, elev, e_km, n_km,
-#'   snowmelt_doy_50, swe_max, log_area, glacier, lake_cover, bc_fraction,
-#'   coverage)`, one row per segment in the order given. A segment the parts
+#'   snowmelt_doy_50, swe_max, log_area, area_source, glacier, lake_cover,
+#'   bc_fraction, coverage)`, one row per segment in the order given. A segment the parts
 #'   do not hold is a row of `NA` but its `linear_feature_id`.
 #' @examples
 #' # a tiny made-up tree laid out as the published one, in a temporary directory
@@ -93,7 +105,7 @@ wet_segment_traits <- function(segments, groups, catalog = NULL) {
   m <- match(ids, got$linear_feature_id)
   out <- data.frame(linear_feature_id = ids)
   ints <- c("watershed_feature_id")
-  chrs <- c("watershed_group_code", "trait_status")
+  chrs <- c("watershed_group_code", "trait_status", "area_source")
   for (k in wet_traits_cols[-1]) {
     v <- got[[k]][m]
     out[[k]] <- if (k %in% ints) as.integer(v) else if (k %in% chrs) as.character(v) else as.numeric(v)
@@ -106,7 +118,7 @@ wet_traits_id <- "catchment/fwa/v1"
 wet_traits_catalog_url <- "https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json"
 wet_traits_cols <- c("linear_feature_id", "watershed_group_code", "watershed_feature_id", "trait_status",
                      "point_x", "point_y", "elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max", "log_area",
-                     "glacier", "lake_cover", "bc_fraction", "coverage")
+                     "area_source", "glacier", "lake_cover", "bc_fraction", "coverage")
 
 # A made-up catchment tree laid out as the published one, from the bundled
 # extdata/traits_example.csv (written by data-raw/traits_example_data.R through
@@ -119,7 +131,7 @@ wet_traits_example <- function(dir = tempfile("traits")) {
   f <- system.file("extdata", "traits_example.csv", package = "wet")
   if (!nzchar(f)) stop("the bundled traits example is missing", call. = FALSE)
   ints <- c("linear_feature_id", "watershed_feature_id")
-  chrs <- c("watershed_group_code", "trait_status")
+  chrs <- c("watershed_group_code", "trait_status", "area_source")
   cls <- ifelse(wet_traits_cols %in% ints, "integer", ifelse(wet_traits_cols %in% chrs, "character", "numeric"))
   x <- utils::read.csv(f, colClasses = stats::setNames(cls, wet_traits_cols), na.strings = "NA")
   if (!identical(names(x), wet_traits_cols)) stop("the bundled traits example has other columns", call. = FALSE)

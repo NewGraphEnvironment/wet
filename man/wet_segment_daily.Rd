@@ -65,7 +65,8 @@ plain day mean can sit above or below it. Neither has an annual row: month
 
 On 1.2 \% of main-flow segments the \code{wet_balance} days are those of a basin
 coded further down the river, nearly always a larger one, as the months are
-(\code{\link[=wet_segment_monthly]{wet_segment_monthly()}}).
+(\code{\link[=wet_segment_monthly]{wet_segment_monthly()}}), and not of the area \code{\link[=wet_segment_traits]{wet_segment_traits()}} gives
+them.
 }
 
 \section{Where the values come from}{

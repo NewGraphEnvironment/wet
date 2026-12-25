@@ -6,7 +6,10 @@
 # Inputs, each one version_id string: province_run, the key of the water balance's province
 # run whose upstream means the five averaged traits are (data/wb/<key>/); fwapg, the fwapg
 # commit whose Freshwater Atlas the segments, the lookup and the polygons came from
-# (WET_FWAPG_COMMIT), with the stream table's and the lookup's row counts; glacier and
+# (WET_FWAPG_COMMIT), with the stream table's and the lookup's row counts; lookup, an md5 over
+# every segment and the polygon the lookup gives it, which the row count does not see; mainflow_tree,
+# an md5 over the main-flow tree's sources, areas and polygons, for which fwapg records no commit and
+# whose area some segments take (#373; both md5s by scripts/segment_lut_area_lib.R); glacier and
 # lake, the cache files of glacier and of lake and reservoir area per fundamental watershed,
 # named by their keys (scripts/wb_small_basin.R's and scripts/temp_baseline_traits.R's
 # queries). Settings: the crate release whose schema the parts were conformed to, the point
@@ -18,7 +21,7 @@ receipt_keys: 1
 output: catchment/fwa/v1
 recipe:
   settings: [crate_version, point, min_frac]
-  inputs: [province_run, fwapg, glacier, lake]
+  inputs: [province_run, fwapg, lookup, mainflow_tree, glacier, lake]
   seed: false
 result:
   summary:

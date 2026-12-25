@@ -9,7 +9,9 @@
 # station recipe of scripts/temp_baseline_traits.R: the run's upstream means, log10 of its
 # upstream area, glacier and lake cover summed over FWA_Upstream by wet_upstream_sums() with each
 # basin's irregular pairs), gives every segment of whse_basemapping.fwa_stream_networks_sp the
-# polygon fwa_streams_watersheds_lut gives it, its status (scripts/segment_traits_lib.R) and its
+# polygon fwa_streams_watersheds_lut gives it, the main-flow tree's own area where that polygon is
+# coded further down the river (#373; the rule is scripts/segment_lut_area_lib.R's, and area_source
+# marks the row), its status (scripts/segment_traits_lib.R) and its
 # midpoint (the air tree's SQL with the datum step pinned, trait_point_pipeline), conforms every
 # part to its crate schema, checks the parts read back from disk against sources apart from the
 # code that made them (research/catchment_traits_segments.md says what each check shares), and writes
@@ -34,8 +36,10 @@
 # this repo.
 #
 # Needs arrow, duckdb, sf, crate (the release carrying the segment_traits schema), fwapg from
-# WET_PG* (with the main-flow tree table) and WET_FWAPG_COMMIT naming its build, and for PUBLISH
-# the aws CLI with write access to the bucket.
+# WET_PG* (with the main-flow tree's tables) and WET_FWAPG_COMMIT naming its build, and for PUBLISH
+# the aws CLI with write access to the bucket. That commit names neither the main-flow tree nor the
+# lookup's content, so the report, the receipt and the manifest name each by an md5 of what is read.
+# BUILD reads the database on four more connections for the checks.
 
 publish <- identical(Sys.getenv("WET_PUBLISH"), "1")
 message(if (publish) "PUBLISH run" else "BUILD run (no upload)")
@@ -50,6 +54,7 @@ if (!publish) {
 devtools::load_all(quiet = TRUE)
 source("scripts/temp_baseline_lib.R")
 source("scripts/segment_traits_lib.R")
+source("scripts/segment_lut_area_lib.R")
 stopifnot(identical(root, file.path(data_root, "publish", trait_id)))
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 git <- function(...) {
@@ -167,12 +172,15 @@ if (!identical(unname(tools::md5sum(installed)), unname(tools::md5sum(f_schema))
 }
 
 frame <- tb_frame_read(dir = file.path(data_root, "temp_baseline"))
-conn <- DBI::dbConnect(
-  RPostgres::Postgres(),
-  host = Sys.getenv("WET_PGHOST", "localhost"), port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
-  dbname = Sys.getenv("WET_PGDATABASE", "fwapg"), user = Sys.getenv("WET_PGUSER", "postgres"),
-  password = Sys.getenv("WET_PGPASSWORD", "postgres"), connect_timeout = 10
-)
+pg <- function() {
+  DBI::dbConnect(
+    RPostgres::Postgres(),
+    host = Sys.getenv("WET_PGHOST", "localhost"), port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
+    dbname = Sys.getenv("WET_PGDATABASE", "fwapg"), user = Sys.getenv("WET_PGUSER", "postgres"),
+    password = Sys.getenv("WET_PGPASSWORD", "postgres"), connect_timeout = 10
+  )
+}
+conn <- pg()
 k <- trait_caches(conn, data_root)
 if (!identical(basename(k$f_gl), frame$provenance$glacier) || !identical(basename(k$f_lk), frame$provenance$lake)) {
   stop("this database's glacier and lake caches (", basename(k$f_gl), ", ", basename(k$f_lk), ") are not the frame's (",
@@ -212,19 +220,22 @@ orph_gl <- trait_orphans(gl, "glacier_m2", poly$watershed_feature_id)
 orph_lk <- trait_orphans(lk, "lake_m2", poly$watershed_feature_id)
 
 # ---- the segments, one watershed group at a time ---------------------------------------------------
-# One row per segment, its lookup polygon, the own-line rule and the midpoint along the line in BC
+# One row per segment, its lookup polygon, the own-line rule, what the area rule reads (both local
+# codes, their order by ltree, the main-flow tree's area in km2) and the midpoint along the line in BC
 # Albers, then to degrees by the pinned datum step (trait_point_pipeline). Ordered by the key's
 # index, with no other sort or aggregate in the database (its temporary space has run out on one before).
 q_seg <- sprintf("
   SELECT s.linear_feature_id::double precision AS linear_feature_id, s.watershed_group_code,
          l.watershed_feature_id::double precision AS watershed_feature_id,
-         %s AS own_line,
+         %s AS own_line, s.localcode_ltree::text AS sl, w.localcode_ltree::text AS pl,
+         w.localcode_ltree < s.localcode_ltree AS poly_lower, (t.upstream_area_ha / 100)::double precision AS a_tree,
          s.geom IS NULL OR ST_IsEmpty(s.geom) AS empty,
          ST_X(ST_TransformPipeline(ST_LineInterpolatePoint(ST_Force2D(s.geom), 0.5), %s, 4326)) AS point_x,
          ST_Y(ST_TransformPipeline(ST_LineInterpolatePoint(ST_Force2D(s.geom), 0.5), %s, 4326)) AS point_y
   FROM whse_basemapping.fwa_stream_networks_sp s
   LEFT JOIN whse_basemapping.fwa_streams_watersheds_lut l ON l.linear_feature_id = s.linear_feature_id
   LEFT JOIN whse_basemapping.fwa_watersheds_poly w ON w.watershed_feature_id = l.watershed_feature_id
+  LEFT JOIN whse_basemapping.fwa_stream_networks_mainflow_tree t ON t.linear_feature_id = s.linear_feature_id
   WHERE s.watershed_group_code = $1
   ORDER BY s.linear_feature_id", k$routed_own_line_sql, DBI::dbQuoteString(conn, trait_point_pipeline),
   DBI::dbQuoteString(conn, trait_point_pipeline))
@@ -257,19 +268,36 @@ rm(built)
 stamp("segments: ", cnt(nrow(back)), " in ", length(part_groups), " groups")
 
 # ---- the checks, on the parts as read back, against sources apart from the build -------------------
-# the segments' own columns and their lookup polygon, fetched apart from the build's query, and
-# the polygons' codes, shares and area read again from the province run's files
-apart <- do.call(rbind, lapply(part_groups, function(g) {
-  DBI::dbGetQuery(conn, "
-    SELECT s.linear_feature_id::double precision AS linear_feature_id, s.watershed_group_code,
-           l.watershed_feature_id::double precision AS lut_watershed_feature_id,
-           s.blue_line_key::double precision AS blue_line_key, s.watershed_key::double precision AS watershed_key,
-           s.wscode_ltree::text AS wscode
-    FROM whse_basemapping.fwa_stream_networks_sp s
-    LEFT JOIN whse_basemapping.fwa_streams_watersheds_lut l ON l.linear_feature_id = s.linear_feature_id
-    WHERE s.watershed_group_code = $1
-    ORDER BY s.linear_feature_id", params = list(g))
-}))
+# the segments' own columns, their lookup polygon, whether it is coded below them (as C-order text,
+# where the build compares ltree) and the main-flow tree's area, fetched apart from the build's
+# query, and the polygons' codes, shares and area read again from the province run's files; with
+# them, what names the main-flow tree and the lookup
+q_apart <- "
+  SELECT s.linear_feature_id::double precision AS linear_feature_id, s.watershed_group_code,
+         l.watershed_feature_id::double precision AS lut_watershed_feature_id,
+         s.blue_line_key::double precision AS blue_line_key, s.watershed_key::double precision AS watershed_key,
+         s.wscode_ltree::text AS wscode,
+         (w.localcode_ltree::text COLLATE \"C\") < (s.localcode_ltree::text COLLATE \"C\") AS code_below,
+         t.upstream_area_ha::double precision AS tree_ha
+  FROM whse_basemapping.fwa_stream_networks_sp s
+  LEFT JOIN whse_basemapping.fwa_streams_watersheds_lut l ON l.linear_feature_id = s.linear_feature_id
+  LEFT JOIN whse_basemapping.fwa_watersheds_poly w ON w.watershed_feature_id = l.watershed_feature_id
+  LEFT JOIN whse_basemapping.fwa_stream_networks_mainflow_tree t ON t.linear_feature_id = s.linear_feature_id
+  WHERE s.watershed_group_code = $1
+  ORDER BY s.linear_feature_id"
+cl <- parallel::makeCluster(4)
+parallel::clusterExport(cl, c("pg", "q_apart", "sla_tree_sql", "sla_lut_sql"))
+invisible(parallel::clusterEvalQ(cl, worker_conn <- pg()))
+fetched <- parallel::clusterApplyLB(cl, part_groups, function(g) {
+  get1 <- function(q) DBI::dbGetQuery(worker_conn, q, params = list(g))
+  list(rows = get1(q_apart), tree = get1(sla_tree_sql)$md5, lut = get1(sla_lut_sql)$md5)
+})
+parallel::stopCluster(cl)
+apart <- do.call(rbind, lapply(fetched, `[[`, "rows"))
+tree_md5 <- sla_md5_all(part_groups, vapply(fetched, `[[`, "", "tree"))
+lut_md5 <- sla_md5_all(part_groups, vapply(fetched, `[[`, "", "lut"))
+rm(fetched)
+stamp("the checks' own columns read; main-flow tree md5 ", tree_md5, ", lookup md5 ", lut_md5)
 # the polygons' codes, shares and upstream area read again from the province run's files, not
 # taken from the in-memory polygon table the parts were made from
 codes_up <- do.call(rbind, lapply(codes, function(cd) {
@@ -278,6 +306,8 @@ codes_up <- do.call(rbind, lapply(codes, function(cd) {
              basin = cd, stringsAsFactors = FALSE)
 }))
 chk_status <- trait_check_status(back, apart, codes_up)
+want <- trait_area_want(apart, codes_up)
+chk_area <- trait_check_area(back, want)
 
 # the receipt and the manifest, written under another name until every check passes
 part_keys <- sort(list.files(root, "\\.parquet$", recursive = TRUE), method = "radix")
@@ -287,6 +317,7 @@ receipt <- wet:::wet_receipt_write(
   inputs = list(province_run = run_key,
                 fwapg = sprintf("%s (fwa_stream_networks_sp %d rows, fwa_streams_watersheds_lut %d rows)",
                                 fwapg_commit, as.integer(n_table), as.integer(n_lut)),
+                lookup = sprintf("md5 %s", lut_md5), mainflow_tree = sprintf("md5 %s", tree_md5),
                 glacier = basename(k$f_gl), lake = basename(k$f_lk)),
   settings = list(crate_version = crate_version, point = "midpoint", min_frac = trait_min_frac),
   files = part_keys, built = built_time
@@ -295,7 +326,7 @@ wet:::wet_manifest_write(
   root, trait_id, drainage = stats::setNames(grp$name, grp$code)[part_groups],
   sources = list(list(
     source = trait_source, description = trait_source_description, citation = trait_source_citation,
-    provenance = list(province_run = run_key, glacier = basename(k$f_gl), lake = basename(k$f_lk),
+    provenance = list(province_run = run_key, mainflow_tree_md5 = tree_md5, lookup_md5 = lut_md5, glacier = basename(k$f_gl), lake = basename(k$f_lk),
                       frame = frame$key, point = trait_point, min_frac = trait_min_frac)
   )),
   provenance = list(wet_version = as.character(utils::packageVersion("wet")), wet_commit = wet_commit,
@@ -309,7 +340,9 @@ if (!all(v$ok)) stop("the written tree does not verify against its manifest")
 # the frame's kept stations, read through the reader with every group passed
 st <- frame$stations
 via <- wet_segment_traits(st$linear_feature_id, groups = part_groups, catalog = cat_local)
-chk_frame <- trait_check_frame(st, via)
+chk_frame <- trait_check_frame(st, via, want)
+at_five <- match(trait_area_gauges, st$station_number)
+if (anyNA(at_five)) stop("a gauge named in trait_area_gauges is not one of the frame's kept stations")
 frame_status <- table(factor(via$trait_status, trait_statuses), useNA = "ifany")
 # one segment read from every part, through the reader, against the part as read back
 first <- back[!duplicated(back$watershed_group_code), ]
@@ -333,10 +366,8 @@ pw <- lapply(codes, function(cd) {
 })
 chk_pair <- list(compared = sum(vapply(pw, `[[`, 0L, "compared")), differing = sum(vapply(pw, `[[`, 0L, "differing")),
                  largest = max(vapply(pw, `[[`, 0, "largest")))
-# a polygon read by two segments carries one set of traits
-shared <- back[!is.na(back$watershed_feature_id), c("watershed_feature_id", trait_names)]
-chk_shared <- list(compared = length(unique(shared$watershed_feature_id)),
-                   differing = nrow(unique(shared)) - length(unique(shared$watershed_feature_id)))
+# a polygon read by two segments carries one set of traits, the area aside on the rows that carry the tree's
+chk_shared <- trait_check_shared(back)
 # the point recomputed with sf at a seeded sample of segments
 pt_ids <- withr::with_seed(trait_pair_seed, sort(back$linear_feature_id[sample.int(nrow(back), 2000L)]))
 geo <- DBI::dbGetQuery(conn, sprintf(
@@ -361,6 +392,12 @@ tree_status <- back$trait_status[match(tree$id, back$linear_feature_id)]
 tree_measured <- c(no_watershed = 2941, other_line = 65634)
 tree_have <- c(no_watershed = sum(tree_status %in% "no_watershed"), other_line = sum(tree_status %in% "other_line"))
 tree_same_build <- nrow(tree) == 4510368
+# the rows with the main-flow tree's area, held to the count's (data/checks/segment_lut_area.txt,
+# 2026-12-22, scripts/segment_lut_area.R) when the tree is the one it counted
+on_tree_area <- back$trait_status[back$area_source %in% "mainflow_tree"]
+case_have <- c(rows = length(on_tree_area), own = sum(on_tree_area == "own"), partial = sum(on_tree_area == "partial"))
+case_measured <- c(rows = 53833, own = 52280, partial = 1553)
+case_same_tree <- tree_md5 == "178f5c304b0db6c6f289eb91bcd3b1a9"
 over1 <- poly[poly$glacier > 1 | poly$lake_cover > 1, ]
 
 # ---- the report -------------------------------------------------------------------------------------
@@ -375,6 +412,8 @@ rep <- c(
   sprintf("province run %s; the frame's %s -> %s", run_key, frame$provenance$run, pf(run_key == frame$provenance$run)),
   sprintf("frame %s (%d kept stations); glacier cache %s; lake cache %s (the frame's)", frame$key, nrow(st),
           basename(k$f_gl), basename(k$f_lk)),
+  sprintf("main-flow tree md5 %s over the sources, areas and polygons read; lookup md5 %s over the segments and their polygons",
+          tree_md5, lut_md5),
   sprintf("point: %s; partial under %s of the upstream area inside BC or on the analysis mask", trait_point,
           trait_min_frac),
   "",
@@ -400,6 +439,14 @@ rep <- c(
     sprintf("main-flow tree holds %s rows, not the 4,510,368 measured apart: no_watershed %s (measured %s), other_line %s (measured %s)",
             cnt(nrow(tree)), cnt(tree_have[[1]]), cnt(tree_measured[[1]]), cnt(tree_have[[2]]), cnt(tree_measured[[2]]))
   },
+  if (case_same_tree) {
+    sprintf("rows with the main-flow tree's area %s: own %s, partial %s; counted apart %s, %s and %s -> %s",
+            cnt(case_have[[1]]), cnt(case_have[[2]]), cnt(case_have[[3]]), cnt(case_measured[[1]]),
+            cnt(case_measured[[2]]), cnt(case_measured[[3]]), pf(all(case_have == case_measured)))
+  } else {
+    sprintf("rows with the main-flow tree's area %s: own %s, partial %s; not counted apart on this tree (%s on another)",
+            cnt(case_have[[1]]), cnt(case_have[[2]]), cnt(case_have[[3]]), cnt(case_measured[[1]]))
+  },
   "",
   "status          all segments   main-flow tree",
   sprintf("%-14s %13s %16s", trait_statuses, cnt(as.vector(st_all)),
@@ -417,11 +464,16 @@ rep <- c(
   "## The frame's kept stations by status",
   sprintf("%-14s %d", names(frame_status), as.vector(frame_status)),
   "",
+  "## The frame's kept stations with the main-flow tree's area (log10 km2: the frame's, at the polygon's outlet; published)",
+  sprintf("%s %.6f %.6f %s", trait_area_gauges, st$log_area[at_five], via$log_area[at_five], via$area_source[at_five]),
+  "",
   "## Checks (each reads the written parts; research/catchment_traits_segments.md says what each shares with the build)",
-  trait_check_line("frame stations: polygon and eight traits read through wet_segment_traits(), at trait_tol", chk_frame),
+  trait_check_line(paste("frame stations: polygon, eight traits and area source read through wet_segment_traits(), at trait_tol,",
+                         "the area at the five above held to the main-flow tree's"), chk_frame),
   trait_check_line("status and shares of every row, by the rule restated, from the lookup and the upstream files", chk_status),
+  trait_check_line("log_area and area_source of every row, by the area rule restated, from the lookup, the codes and both areas", chk_area),
   trait_check_line("glacier and lake cover by the stations' pairwise sum, seeded sample in every basin", chk_pair),
-  trait_check_line("each polygon carries one set of traits over every segment that reads it", chk_shared),
+  trait_check_line("each polygon carries one set of traits over every segment that reads it, the tree's areas aside", chk_shared),
   trait_check_line("one segment from every part, through wet_segment_traits()", chk_one),
   trait_check_line("midpoint recomputed with sf at a seeded sample, within 1e-7 degrees", chk_point),
   "",

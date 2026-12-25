@@ -11,6 +11,7 @@ trait_lib <- function() {
   e <- new.env()
   sys.source(file.path(d, "temp_baseline_lib.R"), envir = e)
   sys.source(file.path(d, "segment_traits_lib.R"), envir = e)
+  sys.source(file.path(d, "segment_lut_area_lib.R"), envir = e)  # the area rule trait_rows() applies (#373)
   e
 }
 
@@ -48,23 +49,41 @@ fixture_basin <- function() {
 }
 
 # Segments: on their polygon's own line, a side channel (another blue line), a connector in
-# another stream's polygon (another code), and one with no lookup row.
+# another stream's polygon (another code), one with no lookup row, and four for the area rule
+# (#373): 109 in the case (partway up polygon 2, coded below it), 110 in the case on a partial
+# polygon, 111 on a polygon coded above it and 112 carrying polygon 2's own code. 105, off its
+# line, has a polygon coded below it and is not in the case. `a_tree`, the main-flow tree's area
+# in km2, is never the polygon's, so a rule applied to the wrong row shows.
 fixture_segments <- function(fx) {
-  data.frame(
-    linear_feature_id = c(101L, 102L, 103L, 104L, 105L, 106L, 107L, 108L),
+  s <- data.frame(
+    linear_feature_id = 101:112,
     watershed_group_code = "TEST",
-    watershed_feature_id = c(1L, 6L, 7L, 11L, 3L, 9L, 9L, NA),
-    blue_line_key = c(1L, 6L, 7L, 11L, 99L, 9L, 9L, 8L),
-    watershed_key = c(1L, 6L, 7L, 11L, 3L, 9L, 9L, 8L),
+    watershed_feature_id = c(1L, 6L, 7L, 11L, 3L, 9L, 9L, NA, 2L, 7L, 3L, 2L),
+    blue_line_key = c(1L, 6L, 7L, 11L, 99L, 9L, 9L, 8L, 2L, 7L, 3L, 2L),
+    watershed_key = c(1L, 6L, 7L, 11L, 3L, 9L, 9L, 8L, 2L, 7L, 3L, 2L),
     wscode = c("100", "100.300000.500000", "100.600000", "100.800000", "100", "100.600000.400000",
-               "100.600000", "100.600000"),
-    point_x = -120 - (1:8) / 100, point_y = 50 + (1:8) / 100
+               "100.600000", "100.600000", "100", "100.600000", "100", "100"),
+    point_x = -120 - (1:12) / 100, point_y = 50 + (1:12) / 100,
+    sl = c("100", "100.300000.500000", "100.600000", "100.800000", "100.900000", "100.600000.400000",
+           "100.600000.700000", "100.600000", "100.450000", "100.600000.200000", "100.500000", "100.300000"),
+    a_tree = seq(1.5, 12.5, by = 1)
   )
+  s$a_tree[c(5, 7, 8)] <- NA  # not on the main-flow tree
+  s$pl <- fx$ws$localcode[match(s$watershed_feature_id, fx$ws$watershed_feature_id)]
+  s$poly_lower <- code_below(s$pl, s$sl)
+  s
 }
 
-fixture_rows <- function(e, fx) {
+# `a` sorts before `b` as C-order text, whatever the locale; NA where either is
+code_below <- function(a, b) {
+  k <- sort(unique(c(a, b)), method = "radix")
+  match(a, k) < match(b, k)
+}
+fixture_case <- c(109L, 110L)
+
+fixture_rows <- function(e, fx, change = identity) {
   poly <- e$trait_ws(fx$up, fx$gl, fx$lk, fx$pairs)
-  seg <- fixture_segments(fx)
+  seg <- change(fixture_segments(fx))
   seg$own_line <- e$trait_own_line(seg$blue_line_key, seg$watershed_key, seg$wscode,
                                    poly$wscode[match(seg$watershed_feature_id, poly$watershed_feature_id)])
   e$trait_rows(seg, poly)
@@ -74,8 +93,9 @@ test_that("the library's trait names are the baseline's, in its order", {
   e <- trait_lib()
   expect_identical(e$trait_names, e$tb_traits)
   expect_identical(e$trait_cols, c("linear_feature_id", "watershed_group_code", "watershed_feature_id",
-                                   "trait_status", "point_x", "point_y", e$tb_traits, "bc_fraction",
-                                   "coverage"))
+                                   "trait_status", "point_x", "point_y", e$tb_traits[1:6], "area_source",
+                                   e$tb_traits[7:8], "bc_fraction", "coverage"))
+  expect_identical(e$tb_traits[6], "log_area")
 })
 
 test_that("trait_ws() gives cover from the oracle's upstream sums, irregular polygons included", {
@@ -137,11 +157,46 @@ test_that("trait_rows() joins segments to their polygon's traits and nulls the s
   expect_identical(r$linear_feature_id, sort(fixture_segments(fx)$linear_feature_id))
   # 104's polygon has no covered area upstream: partial comes before no_value
   expect_identical(r$trait_status, c("own", "own", "partial", "partial", "other_line", "own", "other_line",
-                                     "no_watershed"))
+                                     "no_watershed", "own", "partial", "own", "own"))
   nw <- r$trait_status == "no_watershed"
   expect_true(all(is.na(as.matrix(r[nw, c("watershed_feature_id", e$trait_names, "bc_fraction", "coverage")]))))
   # an other_line row keeps the traits of the polygon it reads
   expect_identical(r$elev[r$linear_feature_id == 105L], 700)
+})
+
+test_that("a segment measured further down its river takes the tree's area, and no other row moves (#373)", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  r <- fixture_rows(e, fx)
+  seg <- fixture_segments(fx)
+  poly_area <- log10(fx$up$upstream_area_m2 / 1e6)[match(r$watershed_feature_id, fx$up$watershed_feature_id)]
+  case <- r$linear_feature_id %in% fixture_case
+  expect_identical(r$log_area[case], log10(seg$a_tree[match(fixture_case, seg$linear_feature_id)]))
+  expect_false(any(r$log_area[case] == poly_area[case]))
+  # same code, off its line, coded upstream, no polygon: the polygon's area bit for bit
+  expect_identical(r$log_area[!case], poly_area[!case])
+  expect_identical(r$area_source, ifelse(is.na(r$watershed_feature_id), NA, ifelse(case, "mainflow_tree", "polygon")))
+  # the other seven traits and the shares are the polygon's on every row, in the case or not
+  i <- match(109L, r$linear_feature_id)
+  k <- match(112L, r$linear_feature_id)
+  same <- setdiff(names(r), c("linear_feature_id", "point_x", "point_y", "log_area", "area_source"))
+  expect_equal(r[i, same], r[k, same], ignore_attr = TRUE)
+  expect_identical(r$trait_status[r$linear_feature_id == 110L], "partial")
+})
+
+test_that("a segment in the case with no usable tree area is refused, one outside it is not (#373)", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  for (v in c(NA, 0, -1, Inf)) {
+    expect_error(fixture_rows(e, fx, function(s) {
+      s$a_tree[s$linear_feature_id == 109L] <- v
+      s
+    }), "no area above zero in the main-flow tree")
+  }
+  expect_no_error(fixture_rows(e, fx, function(s) {
+    s$a_tree[s$linear_feature_id == 101L] <- NA
+    s
+  }))
 })
 
 test_that("trait_tol is equality at zero and a relative bar otherwise", {
@@ -177,26 +232,128 @@ fixture_frame <- function(e, fx) {
   st
 }
 
+# What the area checks read, fetched apart from the build: the segment's own columns, its lookup
+# polygon, whether that polygon is coded below it, and the tree's area in hectares.
+fixture_apart <- function(fx) {
+  seg <- fixture_segments(fx)
+  data.frame(linear_feature_id = seg$linear_feature_id, watershed_group_code = seg$watershed_group_code,
+             lut_watershed_feature_id = seg$watershed_feature_id, blue_line_key = seg$blue_line_key,
+             watershed_key = seg$watershed_key, wscode = seg$wscode, code_below = seg$poly_lower,
+             tree_ha = seg$a_tree * 100)
+}
+fixture_codes <- function(fx) fx$up[c("watershed_feature_id", "wscode", "upstream_area_m2", "bc_fraction", "coverage")]
+
 test_that("trait_check_frame() passes on the recipe and fails on a moved trait, a zero pair included", {
   e <- trait_lib()
   fx <- fixture_basin()
   r <- fixture_rows(e, fx)
   st <- fixture_frame(e, fx)
   expect_identical(st$glacier[2], 0)
-  ok <- e$trait_check_frame(st, r)
+  want <- e$trait_area_want(fixture_apart(fx), fixture_codes(fx))
+  check <- function(st, r, gauges = character()) e$trait_check_frame(st, r, want, gauges)
+  ok <- check(st, r)
   expect_identical(ok$differing, 0L)
-  expect_identical(ok$compared, 2L * 9L)
+  expect_identical(ok$compared, 2L * 10L)
   r2 <- r
   r2$lake_cover[r2$linear_feature_id == 101L] <- r2$lake_cover[r2$linear_feature_id == 101L] * (1 + 1e-6)
-  expect_identical(e$trait_check_frame(st, r2)$differing, 1L)
+  expect_identical(check(st, r2)$differing, 1L)
   r3 <- r
   r3$glacier[r3$linear_feature_id == 106L] <- 1e-12
-  expect_identical(e$trait_check_frame(st, r3)$differing, 1L)
+  expect_identical(check(st, r3)$differing, 1L)
   r4 <- r
   r4$watershed_feature_id[r4$linear_feature_id == 106L] <- 8L
-  expect_identical(e$trait_check_frame(st, r4)$differing, 1L)
+  expect_identical(check(st, r4)$differing, 1L)
   r5 <- r[r$linear_feature_id != 101L, ]
-  expect_identical(e$trait_check_frame(st, r5)$differing, 9L)
+  expect_identical(check(st, r5)$differing, 10L)
+})
+
+test_that("the frame check holds the named gauges to the tree's area, and the set of them to the case (#373)", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  r <- fixture_rows(e, fx)
+  want <- e$trait_area_want(fixture_apart(fx), fixture_codes(fx))
+  # a third station, on polygon 2 at segment 109: in the case, its frame area the polygon's
+  st <- fixture_frame(e, fx)
+  add <- st[1, ]
+  p <- e$trait_ws(fx$up, fx$gl, fx$lk, fx$pairs)
+  add[c("watershed_feature_id", e$trait_names)] <- p[p$watershed_feature_id == 2L, c("watershed_feature_id", e$trait_names)]
+  add$linear_feature_id <- 109L
+  add$station_number <- "00AA003"
+  st <- rbind(st, add)
+  expect_identical(e$trait_check_frame(st, r, want, "00AA003")$differing, 0L)
+  # not named: its area is not the frame's, and the case holds a station the list does not
+  expect_identical(e$trait_check_frame(st, r, want, character())$differing, 2L)
+  # a gauge named that is not in the case, and one named that the frame does not hold
+  expect_gt(e$trait_check_frame(st, r, want, c("00AA001", "00AA003"))$differing, 0L)
+  expect_identical(e$trait_check_frame(st, r, want, c("00AA003", "00AA009"))$differing, 1L)
+  # the tree's area not published at the named gauge
+  r2 <- r
+  r2$log_area[r2$linear_feature_id == 109L] <- add$log_area
+  expect_identical(e$trait_check_frame(st, r2, want, "00AA003")$differing, 1L)
+  expect_identical(e$trait_area_gauges, c("08JB002", "08LE020", "08LF033", "08NE039", "08NL050"))
+})
+
+test_that("trait_check_area() restates the rule apart and counts each wrong row once (#373)", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  r <- fixture_rows(e, fx)
+  want <- e$trait_area_want(fixture_apart(fx), fixture_codes(fx))
+  expect_identical(want$linear_feature_id[want$case], fixture_case)
+  ok <- e$trait_check_area(r, want)
+  expect_identical(c(ok$compared, ok$differing), c(nrow(r), 0L))
+  at <- function(id) r$linear_feature_id == id
+  moved <- function(id, k, v) {
+    x <- r
+    x[[k]][at(id)] <- v
+    e$trait_check_area(x, want)$differing
+  }
+  poly2 <- r$log_area[at(112L)]
+  expect_identical(moved(109L, "log_area", poly2), 1L)                 # in the case, left at the polygon's
+  expect_identical(moved(112L, "log_area", poly2 * (1 + 1e-9)), 1L)    # outside it, moved
+  expect_identical(moved(101L, "log_area", log10(1.5)), 1L)            # outside it, given the tree's
+  expect_identical(moved(109L, "area_source", "polygon"), 1L)
+  expect_identical(moved(101L, "area_source", "mainflow_tree"), 1L)
+  expect_identical(moved(108L, "area_source", "polygon"), 1L)          # no polygon, no source
+  expect_identical(moved(101L, "log_area", NA), 1L)
+  expect_identical(e$trait_check_area(r[!at(109L), ], want)$differing, 1L)     # a missing row, once
+  expect_identical(e$trait_check_area(r, want[!at(101L), ])$differing, 1L)     # a row with no segment
+  # both faults on one row are one row
+  x <- r
+  x$log_area[at(109L)] <- poly2
+  x$area_source[at(109L)] <- "polygon"
+  expect_identical(e$trait_check_area(x, want)$differing, 1L)
+  # the class read the other way round in the build
+  y <- fixture_rows(e, fx, function(s) {
+    s$poly_lower <- !s$poly_lower
+    s
+  })
+  expect_identical(e$trait_check_area(y, want)$differing, 3L)  # 109 and 110 left, 111 moved
+  # a segment in the case the tree has no area for differs whatever was published
+  w <- fixture_apart(fx)
+  w$tree_ha[w$linear_feature_id == 109L] <- NA
+  expect_identical(e$trait_check_area(r, e$trait_area_want(w, fixture_codes(fx)))$differing, 1L)
+})
+
+test_that("a polygon carries one set of traits, its area aside where the row's is the tree's (#373)", {
+  e <- trait_lib()
+  fx <- fixture_basin()
+  r <- fixture_rows(e, fx)
+  ok <- e$trait_check_shared(r)
+  expect_identical(c(ok$compared, ok$differing), c(length(unique(stats::na.omit(r$watershed_feature_id))), 0L))
+  moved <- function(id, k, v) {
+    x <- r
+    x[[k]][x$linear_feature_id == id] <- v
+    e$trait_check_shared(x)$differing
+  }
+  # 105 and 111 share polygon 3 and neither is in the case
+  expect_identical(moved(111L, "log_area", 0.5), 1L)
+  expect_identical(moved(111L, "log_area", NA), 1L)
+  # 109 is in the case and shares polygon 2 with 112: any other trait moved on it is seen, its area is not
+  expect_identical(moved(109L, "elev", 1), 1L)
+  expect_identical(moved(109L, "lake_cover", NA), 1L)
+  expect_identical(moved(109L, "log_area", 0.5), 0L)
+  # the same row said to read the polygon is held to it
+  expect_identical(moved(109L, "area_source", "polygon"), 1L)
 })
 
 test_that("trait_check_pairwise() holds the range sums to the pairwise sum, and fails without the irregular pairs", {
@@ -295,9 +452,9 @@ test_that("trait_caches() takes the cache paths and keys from the scripts that o
 })
 
 has_trait_schema <- function() {
-  requireNamespace("crate", quietly = TRUE) &&
-    nzchar(system.file("extdata", "schemas", "nge", "catchment", "fwa", "v1", "segment_traits.yaml",
-                       package = "crate"))
+  if (!requireNamespace("crate", quietly = TRUE)) return(FALSE)
+  f <- system.file("extdata", "schemas", "nge", "catchment", "fwa", "v1", "segment_traits.yaml", package = "crate")
+  nzchar(f) && any(grepl("name: area_source", readLines(f), fixed = TRUE))  # the release with the column (#373)
 }
 
 test_that("part keys parse back to the tree's dataset and group", {
@@ -326,9 +483,18 @@ test_that("trait_conform() keeps the frame and refuses nulls the status does not
   bad$trait_status[1] <- "moved"
   expect_error(e$trait_conform(bad))
   bad <- r
+  bad$area_source[bad$trait_status == "own"][1] <- NA
+  expect_error(e$trait_conform(bad))
+  bad <- r
+  bad$area_source[bad$trait_status == "no_watershed"] <- "polygon"
+  expect_error(e$trait_conform(bad))
+  bad <- r
+  bad$area_source[1] <- "tree"
+  expect_error(e$trait_conform(bad))
+  bad <- r
   bad$watershed_group_code[1] <- "OTHR"
   expect_error(e$trait_conform(bad))
-  expect_error(e$trait_conform(r[c(1, 1:8), ]))
+  expect_error(e$trait_conform(r[c(1, seq_len(nrow(r))), ]))
   expect_error(e$trait_conform(r[, rev(names(r))]), "columns must be")
 })
 
@@ -345,6 +511,7 @@ test_that("a written part reads back as the frame, typed, and the same frame wri
   sch <- arrow::read_parquet(p1, as_data_frame = FALSE)$schema
   expect_identical(sch$GetFieldByName("linear_feature_id")$type$ToString(), "int32")
   expect_identical(sch$GetFieldByName("trait_status")$type$ToString(), "string")
+  expect_identical(sch$GetFieldByName("area_source")$type$ToString(), "string")
   e$trait_part_write(y, root, "TEST")
   expect_identical(unname(tools::md5sum(p1)), m1)
   expect_error(e$trait_part_write(y, root, "OTHR"))
