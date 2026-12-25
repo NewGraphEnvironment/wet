@@ -22,8 +22,9 @@
 #'
 #' The polygon's outlet is not always at the segment. Where no polygon carries
 #' a segment's own watershed codes, the lookup gives it the polygon it lies
-#' in, and on 1.2 % of main-flow segments that one is coded further down the
-#' river, so its area is a larger basin's: more than 5 % too large on about two
+#' in, and on 1.2 % of main-flow segments that one is on the segment's own
+#' line but coded further down the river, so its area is nearly always a larger
+#' basin's: more than 5 % off on about two
 #' thirds of those segments and more than double on one in seven. There
 #' `log_area` is the area at the segment instead, from the Freshwater Atlas's
 #' main-flow tree, and `area_source` reads `"mainflow_tree"`; on every other

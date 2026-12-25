@@ -48,8 +48,11 @@ sac_lines <- function(cmp, old_md5, new_md5, river, river_name) {
   g <- split(k$change, k$watershed_group_code)
   g <- g[order(names(g), method = "radix")]
   j <- match(river, k$linear_feature_id)
+  moved <- cmp$other[cmp$other > 0L]
+  past <- function(f) cnt(vapply(sac_gaps, function(t) sum(f(k$change, t)), 0L))
   c(
-    "# The catchment tree before and after segments measured further down their river took their own area (#373), by scripts/segment_area_compare.R",
+    paste("# The catchment tree before and after segments measured further down their river took their own area (#373),",
+          "by scripts/segment_area_compare.R"),
     "",
     sprintf("before: tree parts md5 %s", old_md5),
     sprintf("after:  tree parts md5 %s", new_md5),
@@ -58,8 +61,8 @@ sac_lines <- function(cmp, old_md5, new_md5, river, river_name) {
     sprintf("area_source: polygon %s, mainflow_tree %s, none %s", cnt(cmp$by_source[[1]]), cnt(cmp$by_source[[2]]),
             cnt(cmp$by_source[[3]])),
     sprintf("rows differing in any column but log_area and area_source: %s (%s) -> %s", cnt(sum(cmp$other)),
-            if (any(cmp$other > 0L)) paste(names(cmp$other)[cmp$other > 0L], cmp$other[cmp$other > 0L], collapse = ", ") else "no column",
-            if (all(cmp$other == 0L)) "pass" else "FAIL"),
+            if (length(moved)) paste(names(moved), moved, collapse = ", ") else "no column",
+            if (length(moved)) "FAIL" else "pass"),
     sprintf("rows whose log_area differs where area_source is not mainflow_tree: %s -> %s", cnt(cmp$outside),
             if (cmp$outside == 0L) "pass" else "FAIL"),
     sprintf("rows with the main-flow tree's area: %s; trait_status %s", cnt(nrow(k)),
@@ -67,9 +70,9 @@ sac_lines <- function(cmp, old_md5, new_md5, river, river_name) {
     "",
     "## The change on those rows: the area before over the area after, less one",
     sprintf("over %3g %% either way: %s; read high before %s, low %s", 100 * sac_gaps,
-            cnt(vapply(sac_gaps, function(t) sum(abs(k$change) > t), 0L)), cnt(vapply(sac_gaps, function(t) sum(k$change > t), 0L)),
-            cnt(vapply(sac_gaps, function(t) sum(k$change < -t), 0L))),
-    sprintf("quartiles: %s", paste(sprintf("%.1f %%", 100 * stats::quantile(k$change, c(.25, .5, .75))), collapse = ", ")),
+            past(function(v, t) abs(v) > t), past(function(v, t) v > t), past(function(v, t) v < -t)),
+    sprintf("quartiles: %s", paste(sprintf("%.1f %%", 100 * stats::quantile(k$change, c(.25, .5, .75), na.rm = TRUE)),
+                                   collapse = ", ")),
     "",
     sprintf("## %s", river_name),
     sprintf("segment %-9s before %10.2f km2  after %10.2f km2", river, k$before[j], k$after[j]),

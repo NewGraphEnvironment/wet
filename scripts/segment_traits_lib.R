@@ -2,8 +2,8 @@
 # baseline's eight catchment traits for every Freshwater Atlas segment, computed by the station
 # recipe (scripts/temp_baseline_traits.R) at the fundamental watershed fwa_streams_watersheds_lut
 # gives the segment, with the point a prediction is made at. One trait leaves the recipe on some
-# segments (#373): where that polygon is coded further down the river than the segment, log_area is
-# the main-flow tree's area at the segment, and area_source says so. Source it after
+# segments (#373): where the segment is on that polygon's own line and the polygon is coded further
+# down the river, log_area is the main-flow tree's area at the segment, and area_source says so. Source it after
 # scripts/temp_baseline_lib.R (tb_take()); trait_rows() also needs scripts/segment_lut_area_lib.R
 # (the rule: sla_class(), sla_rule_area()), which the build sources and this file does not, because
 # it is sourced alone elsewhere. The functions that call wet's internals need the package loaded
@@ -47,8 +47,8 @@ trait_cols <- c("linear_feature_id", "watershed_group_code", "watershed_feature_
 
 # Where a row's log_area comes from (decision 1 at #378's plan gate), NA on no_watershed:
 #   polygon        the upstream area at the outlet of watershed_feature_id
-#   mainflow_tree  the main-flow tree's at the segment, where that polygon is coded further down
-#                  the river (sla_class() "downstream")
+#   mainflow_tree  the main-flow tree's at the segment, where it is on that polygon's own line and
+#                  the polygon is coded further down the river (sla_class() "downstream")
 trait_area_sources <- c("polygon", "mainflow_tree")
 # The frame's kept stations on such a segment: the frame holds the polygon's area there and the
 # tree the segment's, all within 0.2 %. The baseline stands as it is (the owner, 2026-12-22).
@@ -295,7 +295,8 @@ trait_check_area <- function(rows, want) {
   s <- rows$area_source[i[have]]
   same_source <- (is.na(s) & is.na(w$area_source)) | (s == w$area_source) %in% TRUE
   bad <- !trait_equal(w$log_area, a, "log_area") | !same_source | (w$case & !is.finite(w$log_area))
-  list(compared = nrow(want), differing = sum(bad) + sum(!have) + sum(!rows$linear_feature_id %in% want$linear_feature_id),
+  extra <- sum(!rows$linear_feature_id %in% want$linear_feature_id)
+  list(compared = nrow(want), differing = sum(bad) + sum(!have) + extra,
        largest = if (length(a)) max(trait_diff(w$log_area, a, "log_area")) else 0)
 }
 
@@ -431,12 +432,12 @@ trait_orphans <- function(cache, col, ids) {
 trait_source_description <- paste(
   "Eight catchment traits for each BC Freshwater Atlas stream segment, read at the fundamental watershed",
   "polygon the Freshwater Atlas's stream-to-watershed lookup gives it, over everything upstream of that",
-  "polygon's outlet, but for the upstream area of a segment whose polygon is coded further down the river:",
+  "polygon's outlet, but for the upstream area of some segments:",
   "upstream means of elevation (Copernicus GLO-90 DEM), BC Albers easting and northing,",
   "and the 1981-2010 ERA5-Land 50 % snowmelt day and peak snow water equivalent, over the part of the",
   "upstream area on wet's water balance analysis mask; log10 of the upstream area; and Freshwater Atlas",
-  "glacier and lake and reservoir area as shares of the area at the outlet. Where the polygon is coded further",
-  "down the river than the segment (area_source mainflow_tree), log_area is the area at the segment from the",
+  "glacier and lake and reservoir area as shares of the area at the outlet. Where the segment is on the polygon's",
+  "own line and the polygon is coded further down the river (area_source mainflow_tree), log_area is the area at the segment from the",
   "Freshwater Atlas main-flow tree and the other seven traits stay the polygon's. The recipe is the one wet's",
   "whole-station temperature baseline uses at its stations, and the build holds the traits equal to that",
   "baseline's at every one, the area at five stations on such a segment aside, which is held to the tree's.",

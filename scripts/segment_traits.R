@@ -9,8 +9,8 @@
 # station recipe of scripts/temp_baseline_traits.R: the run's upstream means, log10 of its
 # upstream area, glacier and lake cover summed over FWA_Upstream by wet_upstream_sums() with each
 # basin's irregular pairs), gives every segment of whse_basemapping.fwa_stream_networks_sp the
-# polygon fwa_streams_watersheds_lut gives it, the main-flow tree's own area where that polygon is
-# coded further down the river (#373; the rule is scripts/segment_lut_area_lib.R's, and area_source
+# polygon fwa_streams_watersheds_lut gives it, the main-flow tree's own area where the segment is on
+# that polygon's line and the polygon is coded further down the river (#373; the rule is scripts/segment_lut_area_lib.R's, and area_source
 # marks the row), its status (scripts/segment_traits_lib.R) and its
 # midpoint (the air tree's SQL with the datum step pinned, trait_point_pipeline), conforms every
 # part to its crate schema, checks the parts read back from disk against sources apart from the
@@ -326,7 +326,8 @@ wet:::wet_manifest_write(
   root, trait_id, drainage = stats::setNames(grp$name, grp$code)[part_groups],
   sources = list(list(
     source = trait_source, description = trait_source_description, citation = trait_source_citation,
-    provenance = list(province_run = run_key, mainflow_tree_md5 = tree_md5, lookup_md5 = lut_md5, glacier = basename(k$f_gl), lake = basename(k$f_lk),
+    provenance = list(province_run = run_key, mainflow_tree_md5 = tree_md5, lookup_md5 = lut_md5,
+                      glacier = basename(k$f_gl), lake = basename(k$f_lk),
                       frame = frame$key, point = trait_point, min_frac = trait_min_frac)
   )),
   provenance = list(wet_version = as.character(utils::packageVersion("wet")), wet_commit = wet_commit,

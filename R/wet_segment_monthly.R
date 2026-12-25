@@ -26,7 +26,8 @@
 #'
 #' The balance's flow on a segment is the flow at the outlet of the fundamental
 #' watershed polygon the Freshwater Atlas's lookup gives it. On 1.2 % of
-#' main-flow segments that polygon is coded further down the river, so
+#' main-flow segments that polygon is on the segment's own line but coded
+#' further down the river, so
 #' `wet_balance` there is the flow of another basin, nearly always a larger one.
 #' The upstream area [wet_segment_traits()] gives for those segments is the
 #' segment's own (its `area_source` reads `"mainflow_tree"`), so that area and
