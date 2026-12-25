@@ -1,8 +1,9 @@
 # Catchment traits on Freshwater Atlas segments (catchment/fwa/v1), built by scripts/segment_traits.R
 
-wet commit 930a3e36 (930a3e36a07cfbbcd6ce700484fdf05ebf381f69); crate 0.24.0; fwapg 5d50cc1
+wet commit b3a715f8 (b3a715f89b7f75b3d5596d0907e2b2076b666326); crate 0.27.0; fwapg 5d50cc1
 province run 768876badf; the frame's 768876badf -> pass
-frame edfbc29809 (209 kept stations); glacier cache glacier_ws_a2874d628d.rds; lake cache lake_ws_37795e2f7b.rds (the frame's)
+frame df0de9be8a (209 kept stations); glacier cache glacier_ws_a2874d628d.rds; lake cache lake_ws_37795e2f7b.rds (the frame's)
+main-flow tree md5 178f5c304b0db6c6f289eb91bcd3b1a9 over the sources, areas and polygons read; lookup md5 1b725daa5a92306c20615d4275861e60 over the segments and their polygons
 point: midpoint along the line, half its length in BC Albers, to WGS 84 degrees by EPSG:1188 (no shift); partial under 0.95 of the upstream area inside BC or on the analysis mask
 
 ## Polygons
@@ -16,6 +17,7 @@ lake cache rows with area on a polygon in no basin of the run: compared 355916, 
 segments read: 4,907,441; fwa_stream_networks_sp count(*): 4,907,441; none twice -> pass
 main-flow tree segments with a row: 4,510,368 of 4,510,368 in fwa_stream_networks_mainflow_tree -> pass
 main-flow tree no_watershed 2,941 and other_line 65,634, measured apart 2,941 and 65,634 -> pass
+rows with the main-flow tree's area 53,833: own 52,280, partial 1,553; counted apart 53,833, 52,280 and 1,553 -> pass
 
 status          all segments   main-flow tree
 no_watershed         369,217            2,941
@@ -285,16 +287,24 @@ partial        0
 no_value       0
 own            206
 
+## The frame's kept stations with the main-flow tree's area (log10 km2: the frame's, at the polygon's outlet; published)
+08JB002 3.602142 3.602397 mainflow_tree
+08LE020 3.021240 3.020740 mainflow_tree
+08LF033 4.597414 4.597391 mainflow_tree
+08NE039 2.541741 2.540914 mainflow_tree
+08NL050 2.596750 2.596041 mainflow_tree
+
 ## Checks (each reads the written parts; research/catchment_traits_segments.md says what each shares with the build)
-frame stations: polygon and eight traits read through wet_segment_traits(), at trait_tol: compared 1881, differing 0, largest difference 1.09137e-14 -> pass
+frame stations: polygon, eight traits and area source read through wet_segment_traits(), at trait_tol, the area at the five above held to the main-flow tree's: compared 2090, differing 0, largest difference 1.09137e-14 -> pass
 status and shares of every row, by the rule restated, from the lookup and the upstream files: compared 4907441, differing 0, largest difference - -> pass
+log_area and area_source of every row, by the area rule restated, from the lookup, the codes and both areas: compared 4907441, differing 0, largest difference 0 -> pass
 glacier and lake cover by the stations' pairwise sum, seeded sample in every basin: compared 15084, differing 0, largest difference 1.14744e-14 -> pass
-each polygon carries one set of traits over every segment that reads it: compared 3047592, differing 0, largest difference - -> pass
+each polygon carries one set of traits over every segment that reads it, the tree's areas aside: compared 3047592, differing 0, largest difference - -> pass
 one segment from every part, through wet_segment_traits(): compared 246, differing 0, largest difference - -> pass
 midpoint recomputed with sf at a seeded sample, within 1e-7 degrees: compared 2000, differing 0, largest difference 9.23706e-14 -> pass
 
-catchment/fwa/v1/segment_traits: 246 parts, 4,907,441 rows, 326,710,801 bytes
-tree parts md5 e03da9dd748252dabf0fa53fac9da59c
+catchment/fwa/v1/segment_traits: 246 parts, 4,907,441 rows, 327,510,628 bytes
+tree parts md5 9e1dbd86c6d8a9e4d032401185249c1e
 
 ## The live build
-parts identical to the published build 930a3e36: 246 of 246 here, 246 published (https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json); live parts md5 e03da9dd748252dabf0fa53fac9da59c
+parts identical to the published build b3a715f8: 246 of 246 here, 246 published (https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json); live parts md5 9e1dbd86c6d8a9e4d032401185249c1e

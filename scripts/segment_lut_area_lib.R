@@ -1,5 +1,6 @@
-# The segments whose published upstream area is measured further down their river (#364), for
-# scripts/segment_lut_area.R; tested by tests/testthat/test-segment_lut_area_lib.R.
+# The segments whose lookup polygon is measured further down their river (#364), and the area they
+# take (#373), for scripts/segment_lut_area.R, which counts them, and scripts/segment_traits.R, which
+# builds the catchment tree by the rule; tested by tests/testthat/test-segment_lut_area_lib.R.
 #
 # fwa_streams_watersheds_lut gives a segment the polygon carrying both its codes and, where none
 # does, the polygon its midpoint lies in. A polygon that spans several local codes carries its
@@ -7,7 +8,8 @@
 # of the segment. The case: a segment on its polygon's own line (routed_own_line_sql) whose
 # polygon's local code is below its own.
 #
-# In no published tree's code list: it measures the trees and makes nothing in them.
+# In the catchment tree's code list (trait_code_files), since that build applies sla_class() and
+# sla_rule_area() and names its inputs by the md5s here: an edit to this file stales that tree.
 
 # Where the polygon the lookup gives a segment is coded, first match (set last to first):
 #   no polygon      no row in the lookup
@@ -30,7 +32,7 @@ sla_class <- function(x) {
   out
 }
 
-# the published area over the tree's, less one: 0.05 reads 5 % high
+# the area at the polygon's outlet over the tree's, less one: 0.05 reads 5 % high
 sla_gap <- function(a_lut, a_tree) {
   if (anyNA(a_lut) || anyNA(a_tree) || any(a_lut <= 0) || any(a_tree <= 0)) {
     stop("both areas must be positive", call. = FALSE)
@@ -76,7 +78,7 @@ sla_falls <- function(blk, drm, id, area) {
 }
 
 # the area under the rule the owner chose (decision 2, 2026-12-22): the main-flow tree's in the
-# case, the published one elsewhere
+# case, the polygon's elsewhere, each as given (km2, or log10 of it in the catchment tree)
 sla_rule_area <- function(class, a_lut, a_tree) ifelse(class == "downstream", a_tree, a_lut)
 
 # The balance's flow with the area changed and its depth of runoff kept, and the default source
@@ -85,4 +87,39 @@ sla_picks <- function(q_routed, q_balance, a_lut, a_tree, far_low) {
   q <- q_balance * a_tree / a_lut
   data.frame(q_balance_tree = q, now = wet_source_pick(q_routed, q_balance, far_low),
              then = wet_source_pick(q_routed, q, far_low))
+}
+
+# ---- what names the main-flow tree and the lookup -------------------------------------------------
+# fwapg records no commit for the main-flow tree, and the lookup's row count does not change when a
+# segment is given another polygon, so a report or a receipt names each by an md5 of what is read of
+# it: one md5 per watershed group ($1), rolled up by sla_md5_all() over the groups that hold a
+# segment (sla_groups_sql).
+sla_groups_sql <- "
+  SELECT watershed_group_code AS wsg, count(*) AS n FROM whse_basemapping.fwa_stream_networks_sp
+  GROUP BY 1 ORDER BY 2 DESC, 1"
+# the tree: every segment's source and areas, every polygon given to it
+sla_tree_sql <- "
+  WITH t AS (
+    SELECT s.linear_feature_id AS id, t.source, t.upstream_area_ha, a.local_area_ha, a.shared_area_ha
+    FROM whse_basemapping.fwa_stream_networks_sp s
+    LEFT JOIN whse_basemapping.fwa_stream_networks_mainflow_tree t USING (linear_feature_id)
+    LEFT JOIN fwapg.mainflow_tree_area a USING (linear_feature_id)
+    WHERE s.watershed_group_code = $1
+  )
+  SELECT md5(coalesce((SELECT string_agg(md5(t::text), '' ORDER BY id) FROM t), '') || '|' ||
+             coalesce((SELECT string_agg(md5(concat_ws('|', p.watershed_feature_id, p.linear_feature_id,
+                                                       p.area_ha, p.shared_ha)), '' ORDER BY p.watershed_feature_id)
+                       FROM fwapg.mainflow_tree_area_polygons p JOIN t ON t.id = p.linear_feature_id), '')) AS md5"
+# the lookup: every segment with the polygon it is given, or '-' for none
+sla_lut_sql <- "
+  SELECT md5(string_agg(s.linear_feature_id || ':' || coalesce(l.watershed_feature_id::text, '-'), ','
+                        ORDER BY s.linear_feature_id, l.watershed_feature_id)) AS md5
+  FROM whse_basemapping.fwa_stream_networks_sp s
+  LEFT JOIN whse_basemapping.fwa_streams_watersheds_lut l USING (linear_feature_id)
+  WHERE s.watershed_group_code = $1"
+
+sla_md5_all <- function(groups, md5) {
+  if (anyNA(groups) || anyDuplicated(groups)) stop("a watershed group is missing or listed twice", call. = FALSE)
+  if (length(md5) != length(groups) || anyNA(md5)) stop("every group needs its md5", call. = FALSE)
+  wet_md5_text(sort(paste(groups, md5), method = "radix"))
 }

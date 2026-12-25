@@ -1,3 +1,7 @@
+# wet 0.15.0
+
+* `wet_segment_traits()` gives a segment partway up a river its own upstream area. On 53,833 main-flow segments (1.2 %) `log_area` was the area at the outlet of a watershed polygon coded further down the river, more than double the segment's own on 7,415 of them; it is now the area at the segment, from the Freshwater Atlas's main-flow tree, and a new column, `area_source`, says which area a row holds. The other seven traits are unchanged and still describe the polygon's basin (#373). A `catchment` table loaded into Postgres before this has to be dropped and loaded again. The water balance's published flow on those segments, and the `runoff_mm` beside routed PCIC's, still stand on the polygon's area (#374).
+
 # wet 0.14.1
 
 * No function changed. The province run and fit behind the published discharge, lost with the worktree that held them, were made again from their inputs, and `scripts/wb_run_published.R` finds them identical to what was published from the originals (`data/checks/wb_run_published_20260717.txt`, #370). The discharge build no longer stops on 41 changed files that no segment table reads, and a test traces the code the tables, the run and the fit are built from and fails if it reaches a listed file (#368).

@@ -1,16 +1,21 @@
-# How many segments publish an upstream area measured further down their river, and by how much
-# (#364, move 47).
+# How many segments have a lookup polygon measured further down their river, how far its area is from
+# their own, and whether the catchment tree publishes the area the rule gives them (#364, move 47;
+# #373, move 49).
 #
 #   WET_FWAPG_COMMIT=<sha> WET_DATA_ROOT=<data dir> Rscript scripts/segment_lut_area.R
 #
 # The case, and why the lookup does it, is in scripts/segment_lut_area_lib.R. The area each such
 # segment is compared with is the main-flow tree's upstream_area_ha, which the owner chose for
-# them (2026-12-22); the segments whose codes match are the control. Counted here:
+# them (2026-12-22); the segments whose codes match are the control. The polygon's area is read from
+# the province run the catchment tree names (upstream_area_m2), not from a published tree, since the
+# catchment tree is to publish the rule's area (#373) while the flow tables still stand on the
+# polygon's. Counted here:
 # - the segments, km, polygons and watershed groups, the gap by kind of segment and basin size;
-# - the places a line's area falls going downstream, as published and under the rule;
+# - the places a line's area falls going downstream, at the polygons' outlets and under the rule;
 # - how the tree came by its area on them;
 # - what the published flow takes from the area, and the picks that would change;
 # - the stations and sites that read such a segment.
+# And checked: every segment's published log_area is the rule's.
 #
 # It measures the published trees and changes nothing. Both are read from their live manifests,
 # each held to the parts digest its tracked report names (read at HEAD), the parts read verified
@@ -19,7 +24,9 @@
 # That commit does not name the main-flow tree, which fwapg builds apart and records no commit
 # for, so the report names the tree by an md5 of everything read from its three tables: another
 # tree gives another md5, and other counts.
-# Under WET_DATA_ROOT it reads the baseline's frame and the water balance's stations file.
+# Under WET_DATA_ROOT it reads the baseline's frame, the water balance's stations file and the one
+# complete province run, which must be the one the live catchment tree names (a reduced bundle of it
+# lacks most polygons and is refused).
 #
 # WET_SLA_PLANT=1 reads the class the other way round, which must fail the checks; its report
 # goes to <WET_DATA_ROOT>/logs/366/. Writes data/checks/segment_lut_area.txt, byte-identical on a
@@ -31,6 +38,7 @@ devtools::load_all(quiet = TRUE)
 source("scripts/pcic_routed_lib.R")
 source("scripts/segment_lut_area_lib.R")
 source("scripts/temp_baseline_lib.R")
+source("scripts/segment_traits_lib.R")  # trait_run_dir(), trait_equal(): the run and the area's tolerance
 source("scripts/wb_fit_lib.R")
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 fmt_n <- function(x) formatC(x, format = "d", big.mark = ",")
@@ -66,6 +74,12 @@ named <- c(catchment = attr(cat_t, "provenance")$fwapg_commit,
 if (length(named) != 2L || !all(named == fwapg_commit)) {
   stop("WET_FWAPG_COMMIT is ", fwapg_commit, "; the live builds name ", paste(names(named), named, collapse = ", "))
 }
+run_dir <- trait_run_dir(file.path(root, "wb"))
+run_named <- attr(cat_t, "source_provenance")[[trait_source]]$province_run
+if (!identical(basename(run_dir), run_named)) {
+  stop("the province run under ", file.path(root, "wb"), " is ", basename(run_dir), "; the live catchment tree names ",
+       run_named)
+}
 parts_t <- cat_t[cat_t$dataset == "catchment/fwa/v1/segment_traits", ]
 parts_q <- cat_q[cat_q$dataset == "discharge/fwa/v1/segment_monthly" & cat_q$scenario == "historical", ]
 
@@ -96,23 +110,8 @@ q_group <- sprintf("
   LEFT JOIN fwapg.mainflow_tree_area a USING (linear_feature_id)
   WHERE s.watershed_group_code = $1
   ORDER BY s.linear_feature_id, l.watershed_feature_id", routed_own_line_sql)
-# what is read of the tree, as one md5 per group: every segment's source and areas, every polygon given to it
-q_tree <- "
-  WITH t AS (
-    SELECT s.linear_feature_id AS id, t.source, t.upstream_area_ha, a.local_area_ha, a.shared_area_ha
-    FROM whse_basemapping.fwa_stream_networks_sp s
-    LEFT JOIN whse_basemapping.fwa_stream_networks_mainflow_tree t USING (linear_feature_id)
-    LEFT JOIN fwapg.mainflow_tree_area a USING (linear_feature_id)
-    WHERE s.watershed_group_code = $1
-  )
-  SELECT md5(coalesce((SELECT string_agg(md5(t::text), '' ORDER BY id) FROM t), '') || '|' ||
-             coalesce((SELECT string_agg(md5(concat_ws('|', p.watershed_feature_id, p.linear_feature_id,
-                                                       p.area_ha, p.shared_ha)), '' ORDER BY p.watershed_feature_id)
-                       FROM fwapg.mainflow_tree_area_polygons p JOIN t ON t.id = p.linear_feature_id), '')) AS md5"
 conn <- pg()
-groups <- DBI::dbGetQuery(conn, "
-  SELECT watershed_group_code AS wsg, count(*) AS n FROM whse_basemapping.fwa_stream_networks_sp
-  GROUP BY 1 ORDER BY 2 DESC, 1")
+groups <- DBI::dbGetQuery(conn, sla_groups_sql)
 
 duck_read <- function(sql, hrefs) {
   d <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
@@ -132,7 +131,8 @@ job <- function(j) {
       g$tree_source <- factor(g$tree_source)
       g$wsg <- factor(g$wsg)
       list(rows = g[setdiff(names(g), c("sl", "pl", "poly_lower", "same_stream"))],
-           tree = DBI::dbGetQuery(.GlobalEnv$worker_conn, q_tree, params = list(j$wsg))$md5)
+           tree = DBI::dbGetQuery(.GlobalEnv$worker_conn, sla_tree_sql, params = list(j$wsg))$md5,
+           lut = DBI::dbGetQuery(.GlobalEnv$worker_conn, sla_lut_sql, params = list(j$wsg))$md5)
     },
     traits = duck_read("SELECT linear_feature_id::DOUBLE AS id, watershed_feature_id::DOUBLE AS wf_pub, trait_status,
       log_area FROM read_parquet([%s], hive_partitioning = false)", j$hrefs),
@@ -148,7 +148,7 @@ verified <- function(r) {
 }
 cl <- parallel::makeCluster(7)
 wd <- getwd()
-parallel::clusterExport(cl, c("wd", "pg", "q_group", "q_tree", "duck_read", "plant"))
+parallel::clusterExport(cl, c("wd", "pg", "q_group", "duck_read", "plant"))
 invisible(parallel::clusterEvalQ(cl, {
   setwd(wd)
   suppressMessages(devtools::load_all(quiet = TRUE))
@@ -168,7 +168,8 @@ parallel::stopCluster(cl)
 stamp("read")
 by_group <- r[3 + seq_len(nrow(groups))]
 x <- do.call(rbind, lapply(by_group, `[[`, "rows"))
-tree_md5 <- wet_md5_text(sort(paste(groups$wsg, vapply(by_group, `[[`, "", "tree")), method = "radix"))
+tree_md5 <- sla_md5_all(groups$wsg, vapply(by_group, `[[`, "", "tree"))
+lut_md5 <- sla_md5_all(groups$wsg, vapply(by_group, `[[`, "", "lut"))
 rm(by_group)
 tr <- r[[1]]
 q_b <- r[[2]]
@@ -180,8 +181,15 @@ i <- match(x$id, tr$id)
 stopifnot(!anyNA(i))
 x$wf_pub <- tr$wf_pub[i]
 x$status <- tr$trait_status[i]
-x$a_lut <- 10^tr$log_area[i]
+x$log_pub <- tr$log_area[i]
 rm(tr)
+up <- do.call(rbind, lapply(readLines(file.path(run_dir, "upstream", "_complete")), function(cd) {
+  readRDS(file.path(run_dir, "upstream", paste0(cd, ".rds")))[c("watershed_feature_id", "upstream_area_m2")]
+}))
+stopifnot(!anyDuplicated(up$watershed_feature_id))
+x$a_lut <- up$upstream_area_m2[match(x$wf, up$watershed_feature_id)] / 1e6
+rm(up)
+if (any(is.na(x$a_lut) & !is.na(x$wf))) stop("a lookup polygon is in no basin of the province run: a reduced bundle?")
 x$on_tree <- !is.na(x$tree_source)
 x$gap <- NA_real_
 own <- x$on_tree & x$class %in% c("same code", "downstream", "upstream")
@@ -225,7 +233,7 @@ classes <- do.call(rbind, lapply(sla_classes, function(k) {
 # falls along a line, over main-flow tree segments on their own line
 line <- own & x$tree_source == "mainflow"
 bulkley <- "360873822"
-falls <- lapply(list(`as published` = x$a_lut[line],
+falls <- lapply(list(`at the polygons' outlets` = x$a_lut[line],
                      `the tree's area in the case` = sla_rule_area(x$class, x$a_lut, x$a_tree)[line],
                      `the tree's area throughout` = x$a_tree[line]),
                 function(a) sla_falls(x$blk[line], x$drm[line], x$id[line], a))
@@ -316,8 +324,9 @@ read_lines <- unlist(lapply(names(readers), function(n) {
   hit <- which(!is.na(j))
   hit <- hit[order(-abs(case$gap[j[hit]]), readers[[n]][[1]][hit])]
   c(sprintf("%s: %d of %d", n, length(hit), length(j)),
-    sprintf("  %-14s segment %-9.0f %s  published %10.2f km2  tree %10.2f km2  %+7.2f %%  pick %s", readers[[n]][[1]][hit],
-            case$id[j[hit]], case$wsg[j[hit]], case$a_lut[j[hit]], case$a_tree[j[hit]], 100 * case$gap[j[hit]],
+    sprintf("  %-14s segment %-9.0f %s  polygon %10.2f km2  tree %10.2f km2  %+7.2f %%  pick %s",
+            readers[[n]][[1]][hit], case$id[j[hit]], case$wsg[j[hit]], case$a_lut[j[hit]], case$a_tree[j[hit]],
+            100 * case$gap[j[hit]],
             published_pick[j[hit]]))
 }))
 
@@ -334,34 +343,42 @@ five <- c(17076630, 17077989, 17078112, 17077858, 17077857)
 five_tree <- c(1056.0, 881.7, 881.7, 881.7, 881.7)
 k5 <- match(five, case$id)
 fw <- match(701462986, case$id)
+log_rule <- sla_rule_area(x$class, log10(x$a_lut), log10(x$a_tree))
+off_rule <- !trait_equal(log_rule, x$log_pub, "log_area")
 checks <- c(
   `the lookup's polygon is the published one on every segment` =
     sum(!((is.na(x$wf) & is.na(x$wf_pub)) | (x$wf %in% x$wf_pub & x$wf == x$wf_pub)), na.rm = FALSE) %in% 0L,
   `segments on their own stream at another local code, the fwapg fork's count: 71,402` =
     identical(unname(fork["all"]), 71402L),
-  `the five Bulkley segments of #364 are in the case, at 1,103 km2 published and the tree's 1,056.0 and 881.7` =
+  `the five Bulkley segments of #364 are in the case, at the polygon's 1,103 km2 and the tree's 1,056.0 and 881.7` =
     !anyNA(k5) && all(round(case$a_lut[k5]) == 1103) && identical(round(case$a_tree[k5], 1), five_tree),
-  `logger NHG_01FW022's segment is in the case, at 3,353.0 km2 published` =
+  `logger NHG_01FW022's segment is in the case, at 3,353.0 km2 at the polygon's outlet` =
     !is.na(fw) && round(case$a_lut[fw], 1) == 3353.0 && "NHG_01FW022" %in% loggers$station_number[loggers$tree_linear_feature_id == 701462986],
   `the published pick is made again from the published flows on every segment in the case` =
-    identical(p$now, published_pick)
+    identical(p$now, published_pick),
+  `the catchment tree publishes the rule's area on every segment, the tree's in the case and the polygon's elsewhere` =
+    !any(off_rule)
 )
 
 # ---- the report ----------------------------------------------------------------------------------------
 quartiles <- function(g) paste(sprintf("%.1f %%", 100 * stats::quantile(g, c(.25, .5, .75))), collapse = ", ")
 pct <- function(a, b) sprintf("%.1f %%", 100 * a / b)
 lines <- c(
-  "Segments whose published upstream area is measured further down their river (#364), by scripts/segment_lut_area.R",
+  "Segments whose lookup polygon is measured further down their river (#364), by scripts/segment_lut_area.R",
   if (plant) "PLANTED ERROR: the class is read the other way round",
   "",
   sprintf("catchment tree: live parts md5 %s, built %s", wet_catalog_digest(cat_t), attr(cat_t, "built")),
   sprintf("discharge tree: live parts md5 %s, built %s", wet_catalog_digest(cat_q), attr(cat_q, "built")),
   sprintf("fwapg %s, the commit the catchment build names, and the discharge build for its routed PCIC", fwapg_commit),
   sprintf("main-flow tree: md5 %s over the sources, areas and polygons read (fwapg records no commit for it)", tree_md5),
+  sprintf("lookup: md5 %s over the segments and the polygons it gives them", lut_md5),
+  sprintf("the polygons' areas: province run %s, the one the catchment tree names", basename(run_dir)),
   sprintf("baseline frame %s; stations file md5 %s", frame$key, unname(tools::md5sum(f_st))),
   "",
   "The case (downstream): a segment on its polygon's own line whose lookup polygon has a local code below its own.",
-  "It publishes the area at that polygon's outlet. The gap is the published area over the main-flow tree's, less one.",
+  "The balance's flow and routed PCIC's runoff_mm stand on the area at that polygon's outlet there; the catchment",
+  "tree is to publish the main-flow tree's (the last check).",
+  "The gap is the area at the outlet over the main-flow tree's, less one.",
   "", "## Every segment, by where its lookup polygon is coded", tab(classes), "",
   sprintf("the case: %s tree segments (%s of the tree's %s), %s km, in %d of %d watershed groups, on %s polygons",
           fmt_n(nrow(case)), pct(nrow(case), sum(x$on_tree)), fmt_n(sum(x$on_tree)), fmt_n(as.integer(round(sum(case$len) / 1000))),
@@ -384,7 +401,8 @@ lines <- c(
   "(neighbouring main-flow tree segments on their own line)",
   sprintf("%-28s %6s places on %6s lines; the upper Bulkley's line (%s): %d", names(falls),
           fmt_n(vapply(falls, `[[`, 0L, "places")), fmt_n(vapply(falls, `[[`, 0L, "lines")), bulkley, vapply(falls, on_bulkley, 0L)),
-  sprintf("of the %s as published, the tree's area in the case mends %s and leaves %s; it adds %s where the two areas meet",
+  sprintf(paste("of the %s at the polygons' outlets, the tree's area in the case mends %s and leaves %s;",
+                "it adds %s where the two areas meet"),
           fmt_n(sum(was)), fmt_n(sum(was & !now)), fmt_n(sum(was & now)), fmt_n(sum(now & !was))),
   "", "## How the tree came by its area in the case, with the gap", tab(how), "",
   "From fwapg.mainflow_tree_area and mainflow_tree_area_polygons. The tree gives a whole polygon to the highest",
@@ -399,7 +417,11 @@ lines <- c(
   "", "## Checks",
   sprintf("on their own stream at another local code: %s = %s on their own line and %s off it", fmt_n(fork[["all"]]),
           fmt_n(fork[["own"]]), fmt_n(fork[["off"]])),
-  sprintf("%s -> %s", names(checks), ifelse(checks, "pass", "FAIL"))
+  sprintf("%s -> %s", names(checks), ifelse(checks, "pass", "FAIL")),
+  if (any(off_rule)) {
+    sprintf("segments whose published area is not the rule's: %s, of them in the case %s", fmt_n(sum(off_rule)),
+            fmt_n(sum(off_rule & x$class == "downstream")))
+  }
 )
 writeLines(lines, f_report)
 cat(lines, sep = "\n")

@@ -102,3 +102,17 @@ test_that("the edge types are grouped once each", {
                    c("line through a lake or wetland (1200)", "double-line river (1250)", "single line (1000)", "wetland (1050)",
                      "other edge types", "other edge types"))
 })
+
+test_that("a group's md5s roll up to one whatever order they were read in (#373)", {
+  e <- lut_lib()
+  g <- c("BULK", "ADMS", "ZYMO")
+  m <- c("b1", "a1", "z1")
+  one <- e$sla_md5_all(g, m)
+  expect_match(one, "^[0-9a-f]{32}$")
+  expect_identical(e$sla_md5_all(g[c(3, 1, 2)], m[c(3, 1, 2)]), one)
+  expect_false(identical(e$sla_md5_all(g, m[c(2, 1, 3)]), one))
+  # as the count rolled it up before the function existed, so its tracked md5 still names the tree
+  expect_identical(one, wet_md5_text(sort(paste(g, m), method = "radix")))
+  expect_error(e$sla_md5_all(c("BULK", "BULK"), c("a", "b")), "twice")
+  expect_error(e$sla_md5_all("BULK", NA_character_), "md5")
+})
