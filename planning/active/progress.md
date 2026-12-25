@@ -112,3 +112,4 @@ mandate; the merge stays with me.
 - **Uploaded 2026-12-25 08:28 UTC:** 247 files, all verified anonymously (f3dfc7cb commits the live line). After it: `segment_point_trees.R` one point per segment in both trees; `segment_lut_area.R` every check passing, 678 numbers equal to the 2026-12-22 report's, a second run byte-identical; its planted break fails the three checks on the class. The Bulkley's five read 1,056.0 and 881.7 km2 through the reader.
 - Told: #374 and #379 (what this settles for the flow tables), knowledge#527 (rebuild the low flow flag).
 - Next: suite, round 5 over what was committed since round 4, verdict, archive, PR.
+- `/code-check branch`, six rounds: 4, 2, 2, 0, 2 and 0 findings, all fixed, none inside an earlier round's fix; rounds 5 and 6 read what was committed after the builds (reports and research, no code). Suite after the upload: 5,886 assertions, 0 failed, 5 skipped.

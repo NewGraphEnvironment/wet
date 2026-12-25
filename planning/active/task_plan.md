@@ -91,9 +91,9 @@ Answered in #378's body under "Answered at the plan gate, 2026-12-25": (a) on al
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (`/code-check branch`, before the province build)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (`/code-check branch`, before the province build)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 The change is proved by three things that do not pass through the build's code: the area check on every row, the comparison with the set-aside parts, and the count's tables unchanged with its new check passing.
