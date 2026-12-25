@@ -199,3 +199,24 @@ mandate; the merge stays with me.
   the retried gridded transfer of 2026-12-19. At the pace of 10.1 s each, the 37,646 left are in
   around 2026-12-25 (15:00Z).
 - Nothing else in Phase 3 or 4 can run before then. Resume at Phase 3's "On resume" box.
+
+## Restart after the crash, 2026-12-25 06:53Z
+
+- m1 crashed at 2026-12-25 03:08Z and took the listing run with it. Last request logged
+  03:08:05Z, answered 200.
+- The cache came through whole (`logs/241/listing_cache_check_after_crash.txt`): 44,109 of 48,716
+  listings, every file read to its end and parsed, no temporary file left; the 43,789 this run
+  asked for are the logged ones, each its logged size. 28 are `[]`, all answered 200, and
+  they are exactly the 28 outlets the crosswalk flags `no_series`: real answers, kept
+  (`logs/241/listing_empty_after_crash.txt`). Nothing was dropped or fetched again.
+- The 720 gridded files are in, so the run was restarted with `WET_SCENARIO_FETCH=listings` in
+  place of `1`, which asks `/data/` nothing; otherwise the command under "The running fetch",
+  same worktree (d91df09d), tmux session `wet241_fetch`, same logs. It appends an `exit <status>
+  <time>` line to `fetch_run.log` when it ends.
+- It removed the dead run's lock itself and made its first request at 06:53:05Z (200). 4,607 were
+  left; at the 10.26 s each of the run's last 2,000, they are in around 2026-12-25 20:00Z
+  (1:00 PM Vancouver time).
+- Merged origin/main (6f82c5d1, clean). Members check: `FREE` #4, #205, #355. Full suite on the
+  merge, in four parallel parts: 5,869 passed, 0 failed, 0 errors, 5 skipped (the live snap tests).
+- Next: Phase 3's "On resume" box, then the two report runs, which can go side by side from two
+  worktrees at one commit.
