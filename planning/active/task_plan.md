@@ -6,7 +6,7 @@ Member: #373 (batch 63). One batch, one PR. "The case" below is `sla_class() == 
 
 ## Decided at the gate
 
-No gate ran in this pane: these are mechanism, decided while planning on 2026-12-24. The owner's forks are under "Open decisions". The phases are written for the recommended answers; "If an answer differs", after them, says what changes.
+No gate ran in this pane: these are mechanism, decided while planning on 2026-12-24. The owner's five answers are in the next section, each the one the phases were written for.
 
 - **The rule is applied to `log_area` alone, through the functions move 47 left:** `sla_class()` and `sla_rule_area()`, the latter on the log10 values, so a row outside the case keeps its stored number bit for bit.
 - **The area's own check restates the rule apart from the build:** local codes compared as C-order text, by `COLLATE "C"` in the check's own query and never by R's `<`, which follows the locale (equal to the database's ltree order on all 4,507,427 tree segments with a polygon, measured while planning), the own-line rule by `trait_own_line()`, the tree's area by its own query, the polygon's area read again from the province run's files.
@@ -19,35 +19,20 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 - **The air tree is not rebuilt.** Its code list already differs from its build (other listed files changed since), so this edit adds nothing to what its next upload needs.
 - **No version is written here:** the NEWS bullet goes under the development heading, and the PR body carries the bump.
 
-## Open decisions
+## Decided by the owner
 
-1. **How should a row show that its area is the segment's own, when its other seven traits still describe the bigger basin at the polygon's outlet?** This covers 53,833 rows, and the flow tables follow the same answer.
-   - (a) Recommended: a new column, `area_source`, reading `polygon` or `mainflow_tree`. Anyone can pick these rows out or drop them. The other seven traits stay as they are, and the help says they are the polygon's. Someone who has already loaded a table into Postgres has to drop it and load it again.
-   - (b) no column, only the help says so. Nothing changes for anyone reading the files, but nobody can tell which rows they are without the atlas.
-   - (c) the other seven traits are blanked on these rows. 52,280 of them change from `own` to `no_value`, which marks them with no new column (the other 1,553, near the BC border, stay `partial`), and no model that needs the traits can be run there.
-   If not answered: the build adds the column, as (a), and uploads nothing.
-2. **Do all 53,833 segments take the stream network's area, though a few new dips appear and 812 of the areas are estimates?** Places where a river's area falls going downstream drop from 4,053 to 1,773, of which 362 are new, half of those under 4.4 %.
-   - (a) Recommended: yes, all of them, and the help says so. 788 of the 812 estimated segments now publish more than double the estimate.
-   - (b) the 812 keep today's area. That is worse along the river: 2,111 falls in place of 1,773, 410 of them new.
-   - (c) the segments beside a new dip keep today's area, 577 of them. No new dips and 1,522 falls in all, but those 577 stay wrong and the rule is harder to explain.
-   If not answered: all of them take it, as (a).
-3. **Is this a correction to the published table, or a new version beside it?** The answer holds for the flow tables too. Our written rule says a trait that is redefined becomes a new version.
-   - (a) Recommended: a correction in place (`v1`). Every reader gets the right area with no change to their code. We change the written rule to allow a correction like this one. The published files are overwritten. We keep a copy of the old ones until the flow tables are done; putting them back also means releasing wet's old reader again if a column was added.
-   - (b) a new version (`v2`) beside the old. The old numbers stay readable, and everyone has to move to the new address. For the flow tables, the other packages that read them must change their code too.
-   If not answered: the build makes it as a correction, as (a), and uploads nothing.
-4. **Upload the catchment table as soon as it is built and checked, or hold it until the flow tables are ready?** The flow tables are the next move.
-   - (a) Recommended: upload it when built. Temperature work gets the right areas now. Until the next move, a segment's area and the balance's flow there describe two different places, and the help says so. It overwrites the live files; undoing it is as in 3 (a).
-   - (b) hold it, and the next move uploads both together. The two tables never disagree, and the areas stay wrong until then. With a new column or a new version, this pull request also stays unmerged until then, because wet's reader would fail on the live files.
-   If not answered: nothing is uploaded, and the pull request waits for the answer.
-5. **May the build merge and release the small change this needs in crate, our schema package, by itself?** The build stops without that release.
-   - (a) Recommended: yes, once its review is clean and its checks are green. A release adds a version and removes nothing; undoing it is another release.
-   - (b) no, you merge it. All the later work stops until you do.
-   If not answered: the crate pull request is opened, and all the later work waits for its merge.
+Answered in #378's body under "Answered at the plan gate, 2026-12-25": (a) on all five.
+
+1. **How a row shows its area is the segment's own** — (a) a new column, `area_source`, reading `polygon` or `mainflow_tree`. The other seven traits stay the polygon's and the help says so. A table already loaded into Postgres is dropped and loaded again.
+2. **Which segments take the tree's area** — (a) all 53,833, the 362 new falls and the 812 estimates included, and the help says so.
+3. **Correction or new version** — (a) a correction in place, `v1`. The written rule is changed to allow it; the earlier parts are kept until the flow tables are done.
+4. **When the catchment tree is uploaded** — (a) when it is built and checked. Until the next move the two trees disagree on these segments, and the help says so.
+5. **crate's release** — (a) this build merges and releases it once its review is clean and its checks are green.
 
 ## Phase 1: The schema in crate (batch 63, #373)
 
-- [ ] Before building: the backlog's members re-check for batch 63, as /planning-init step 4 gives it
-- [ ] Read the answers in #378's body; move each answered item from "Open decisions" to "Decided by the owner"; replan by "If an answer differs" where one does
+- [x] Before building: the backlog's members re-check for batch 63, as /planning-init step 4 gives it
+- [x] Read the answers in #378's body; move each answered item from "Open decisions" to "Decided by the owner"; no answer differs from the one the phases were written for
 - [ ] In crate, an issue and a pull request for `nge/catchment/fwa/v1/segment_traits`: the `log_area` note (over the polygons, or the main-flow tree's own area where the polygon is coded further down the river); `area_source` directly after it (string: `polygon`, `mainflow_tree`, NA where `trait_status` is `no_watershed`); the description's sentences that segments sharing a polygon share their traits, and that the traits are those over everything upstream of the polygon's outlet; the registry row's columns; the schema's test
 - [ ] The same pull request revises the dataset's decision note, which says a redefined trait is a new version: why this is a correction inside `v1` (answer 3). `decisions/nge/20261012_dataset_id_keys.md` states the same rule for every dataset, so the exception is worded once, there, and the dataset's note points to it
 - [ ] Merged and released by answer 5; the release installed; wet's `DESCRIPTION` asks for it (`crate (>= <release>)`)
@@ -103,16 +88,6 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 - [ ] `CLAUDE.md`, above the generated conventions: the catchment tree, the count, the compare script, and the paragraph on an area read through the lookup
 - [ ] #379's and #374's bodies: what this settles for them (the row's mark, the rule's scope, the version, the upload, the count's new area source). `NEWS.md`, under the development heading
 - [ ] Any file in `trait_code_files` left untouched since the build's commit
-
-## If an answer differs
-
-- **1 (b):** no `area_source` anywhere; `trait_check_area()` holds the area alone; the one-polygon check takes the case from the restated rule; the example, the loader's message and its test stay as they are; the crate release carries wording only.
-- **1 (c):** as (b), and the five means and the two covers are NA in the case, after which `trait_status()` reads `no_value` on the 52,280. The one-polygon check leaves the whole row out in the case, and the pairwise cover check takes each polygon's traits from a row outside it, since it reads the first row it meets. The five gauges then have no such traits in the tree, so the frame check names them as such, and the status counts in the reports and research change.
-- **2 (b):** the build's query also brings the estimate flag (`fwapg.mainflow_tree_area.shared_area_ha`), which it does not read today. The exception is a function beside `sla_rule_area()`, tested, that the flow tables use too, and the area check, the 53,833 line and the count's new check each restate it.
-- **2 (c):** plan again before Phase 2. The exception needs each line's neighbours over the whole province, repeated until no new fall is left, while the build runs one watershed group at a time.
-- **3 (b):** plan again before Phase 1 ends. The dataset ID, the crate schema, the bucket prefix, the reader's URL and the Postgres table all change, listed by a search for `catchment/fwa/v1` and `fwa_v1_segment_traits`, and the bucket's anonymous reads are checked on the new prefix.
-- **4 (b):** Phase 5 is not run and its boxes move to #379's body; the help says the tree is built and not yet live. With 1 (a), the pull request also stays unmerged until the next move uploads both trees.
-- **5 (b):** the build stops at the end of Phase 1 until the crate pull request is merged.
 
 ## Validation
 
