@@ -349,7 +349,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 46 | #353 | 58: the baseline frame's gauges off their own line, and the Nadina River logger's stream (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/362 | G | 38 | fable then opus |
 | - [x] 47 | #366 | 59, 60: the catchment tree's manifest and catalogue checks exported, segment area on double-line rivers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/375 | N | — | opus |
 | - [x] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/376 | S | — | opus |
-| - [ ] 49 | #378 | 63: the catchment tree's area on segments measured further down their river (1 issue) | open: start here | N | — | opus |
+| - [x] 49 | #378 | 63: the catchment tree's area on segments measured further down their river (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/381 | N | — | opus |
 | - [ ] 50 | #379 | 64: the flow tables on the same segments (1 issue) | open | D | 25, 49 | fable then opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
@@ -1597,7 +1597,7 @@ Gate: none for the owner.
 
 ### 63. The catchment tree's area on segments measured further down their river
 
-- [ ] Carried by move 49, #378
+- [x] Carried by move 49, #378 (merged in https://github.com/NewGraphEnvironment/wet/pull/381)
 
 #373 builds the rule the owner chose on 2026-12-22: a segment on its polygon's own line, whose lookup polygon has a local
 code below the segment's own, takes `log_area` from the main-flow tree's `upstream_area_ha`; every other segment keeps the
