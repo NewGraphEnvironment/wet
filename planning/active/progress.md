@@ -92,3 +92,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-25 (the build)
+
+- Resumed on an unmoved main; the owner's five answers are all (a), recorded in the plan (86d0cf40). Batch 63's member re-check: free.
+- **Phase 1:** crate#98, crate PR #99 (`area_source`, and the correction rule), reviewed in three rounds, the last an enumeration of 62 statements; checks, merge and release (0.27.0) follow by answer 5. Then `DESCRIPTION` asks for `crate (>= 0.27.0)`.
+- **Phase 2:** done (9722eb21): the rule in `trait_rows()`, `trait_area_want()` and `trait_check_area()`, `trait_check_shared()`, the frame check's five gauges, the tree's and the lookup's md5s in `scripts/segment_lut_area_lib.R`. Suite 5,870 assertions, 0 failed.
+- **Phase 3:** code, reader, loader, example, compare script and count script written (9722eb21); the rule's own-line condition put into every statement of it (17,159 main-flow segments off their line also have a polygon coded below them). Smoke on three groups: the build's class and the restated one agree. Inputs laid out in a root of links. The count's run before the upload is not yet done.
+- **Phase 4:** the earlier parts are set aside under `<WET_DATA_ROOT>/publish/_pre378/`, 247 files at their md5s, digest e03da9dd748252dabf0fa53fac9da59c. `/code-check branch` round 1 is running (`review-round1.md`).
+- **Phase 6:** research files, `CLAUDE.md` and `NEWS.md` drafted as built, before the build; check each number against the reports once they exist.
+- Next: merge crate; the count before the upload (one FAIL line expected, its report to the logs, the tracked one restored); review rounds; BUILD twice; compare; mutations; upload.
