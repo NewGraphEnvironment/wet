@@ -1,7 +1,7 @@
 # The segment points of the air tree and of the catchment tree, by scripts/segment_point_trees.R
 
 air tree (air_temperature/fwa/v1, segment_cell): tree parts md5 5d56e3b1b68c172b8528c44e2063d323
-catchment tree (catchment/fwa/v1, segment_traits): tree parts md5 e03da9dd748252dabf0fa53fac9da59c
+catchment tree (catchment/fwa/v1, segment_traits): tree parts md5 9e1dbd86c6d8a9e4d032401185249c1e
 
 segments in the air tree: 4,907,441; in the catchment tree: 4,907,441
 segments in both trees: 4,907,441

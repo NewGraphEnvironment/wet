@@ -1,13 +1,17 @@
-Segments whose published upstream area is measured further down their river (#364), by scripts/segment_lut_area.R
+Segments whose lookup polygon is measured further down their river (#364), by scripts/segment_lut_area.R
 
-catchment tree: live parts md5 e03da9dd748252dabf0fa53fac9da59c, built 2026-12-04T22:59:28Z
+catchment tree: live parts md5 9e1dbd86c6d8a9e4d032401185249c1e, built 2026-12-25T08:20:51Z
 discharge tree: live parts md5 7282f2f303c3cdaa9e08cb494e5a7bd1, built 2026-12-05T01:46:19Z
 fwapg 5d50cc1, the commit the catchment build names, and the discharge build for its routed PCIC
 main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9 over the sources, areas and polygons read (fwapg records no commit for it)
+lookup: md5 1b725daa5a92306c20615d4275861e60 over the segments and the polygons it gives them
+the polygons' areas: province run 768876badf, the one the catchment tree names
 baseline frame df0de9be8a; stations file md5 e0f7d84a4fcabb0a689d4ebce42484e4
 
 The case (downstream): a segment on its polygon's own line whose lookup polygon has a local code below its own.
-It publishes the area at that polygon's outlet. The gap is the published area over the main-flow tree's, less one.
+The balance's flow and routed PCIC's runoff_mm stand on the area at that polygon's outlet there; the catchment
+tree is to publish the main-flow tree's (the last check).
+The gap is the area at the outlet over the main-flow tree's, less one.
 
 ## Every segment, by where its lookup polygon is coded
                on the tree         km  not on it
@@ -63,10 +67,10 @@ There the tree routes side channels and cut-offs that codes do not, so it is ano
 
 ## Places a line's area falls by over 1 % of the area below, going downstream
 (neighbouring main-flow tree segments on their own line)
-as published                  4,053 places on  2,485 lines; the upper Bulkley's line (360873822): 6
+at the polygons' outlets      4,053 places on  2,485 lines; the upper Bulkley's line (360873822): 6
 the tree's area in the case   1,773 places on  1,345 lines; the upper Bulkley's line (360873822): 0
 the tree's area throughout        0 places on      0 lines; the upper Bulkley's line (360873822): 0
-of the 4,053 as published, the tree's area in the case mends 2,642 and leaves 1,411; it adds 362 where the two areas meet
+of the 4,053 at the polygons' outlets, the tree's area in the case mends 2,642 and leaves 1,411; it adds 362 where the two areas meet
 
 ## How the tree came by its area in the case, with the gap
                                                                   segments      km    >1 %    >5 %   >10 %   >25 %  >50 %  >100 %
@@ -90,52 +94,53 @@ Routed PCIC's flow does not use this area; its runoff_mm does.
 
 ## Who reads such a segment
 gauges of the water temperature baseline's frame: 5 of 209
-  08NE039        segment 707308034 LARL  published     348.13 km2  tree     347.47 km2    +0.19 %  pick pcic_routed
-  08NL050        segment 707494080 SIML  published     395.14 km2  tree     394.49 km2    +0.16 %  pick pcic_routed
-  08LE020        segment 703057345 STHM  published    1050.12 km2  tree    1048.91 km2    +0.12 %  pick pcic_routed
-  08JB002        segment 701132394 FRAN  published    4000.76 km2  tree    4003.10 km2    -0.06 %  pick pcic_routed
-  08LF033        segment 703309203 THOM  published   39574.37 km2  tree   39572.24 km2    +0.01 %  pick pcic_routed
+  08NE039        segment 707308034 LARL  polygon     348.13 km2  tree     347.47 km2    +0.19 %  pick pcic_routed
+  08NL050        segment 707494080 SIML  polygon     395.14 km2  tree     394.49 km2    +0.16 %  pick pcic_routed
+  08LE020        segment 703057345 STHM  polygon    1050.12 km2  tree    1048.91 km2    +0.12 %  pick pcic_routed
+  08JB002        segment 701132394 FRAN  polygon    4000.76 km2  tree    4003.10 km2    -0.06 %  pick pcic_routed
+  08LF033        segment 703309203 THOM  polygon   39574.37 km2  tree   39572.24 km2    +0.01 %  pick pcic_routed
 placed water temperature loggers: 2 of 44
-  NHG_01NE003    segment 703654456 UNRS  published      47.71 km2  tree      45.34 km2    +5.23 %  pick pcic_routed
-  NHG_01FW022    segment 701462986 LCHL  published    3353.00 km2  tree    3348.60 km2    +0.13 %  pick pcic_routed
+  NHG_01NE003    segment 703654456 UNRS  polygon      47.71 km2  tree      45.34 km2    +5.23 %  pick pcic_routed
+  NHG_01FW022    segment 701462986 LCHL  polygon    3353.00 km2  tree    3348.60 km2    +0.13 %  pick pcic_routed
 accepted calibration gauges of the water balance: 11 of 336
-  07FD004        segment 116007147 LPCE  published     338.86 km2  tree     318.80 km2    +6.29 %  pick pcic_routed
-  08NP004        segment 706873734 ELKR  published      96.08 km2  tree      93.58 km2    +2.67 %  pick wet_balance
-  08KF001        segment 702441450 NAZR  published    3163.46 km2  tree    3140.13 km2    +0.74 %  pick pcic_routed
-  08NK016        segment 706829295 ELKR  published    1848.35 km2  tree    1841.01 km2    +0.40 %  pick pcic_routed
-  10AC004        segment 12006104  BLUR  published    1662.84 km2  tree    1657.06 km2    +0.35 %  pick wet_balance
-  08NE039        segment 707308034 LARL  published     348.13 km2  tree     347.47 km2    +0.19 %  pick pcic_routed
-  08NL050        segment 707494080 SIML  published     395.14 km2  tree     394.49 km2    +0.16 %  pick pcic_routed
-  10BE012        segment 31032400  COAL  published    3720.41 km2  tree    3716.54 km2    +0.10 %  pick wet_balance
-  08JB002        segment 701132394 FRAN  published    4000.76 km2  tree    4003.10 km2    -0.06 %  pick pcic_routed
-  07EA007        segment 49083226  FINL  published    1683.12 km2  tree    1682.32 km2    +0.05 %  pick pcic_routed
-  07FB001        segment 167014783 PINE  published   12146.63 km2  tree   12141.54 km2    +0.04 %  pick pcic_routed
+  07FD004        segment 116007147 LPCE  polygon     338.86 km2  tree     318.80 km2    +6.29 %  pick pcic_routed
+  08NP004        segment 706873734 ELKR  polygon      96.08 km2  tree      93.58 km2    +2.67 %  pick wet_balance
+  08KF001        segment 702441450 NAZR  polygon    3163.46 km2  tree    3140.13 km2    +0.74 %  pick pcic_routed
+  08NK016        segment 706829295 ELKR  polygon    1848.35 km2  tree    1841.01 km2    +0.40 %  pick pcic_routed
+  10AC004        segment 12006104  BLUR  polygon    1662.84 km2  tree    1657.06 km2    +0.35 %  pick wet_balance
+  08NE039        segment 707308034 LARL  polygon     348.13 km2  tree     347.47 km2    +0.19 %  pick pcic_routed
+  08NL050        segment 707494080 SIML  polygon     395.14 km2  tree     394.49 km2    +0.16 %  pick pcic_routed
+  10BE012        segment 31032400  COAL  polygon    3720.41 km2  tree    3716.54 km2    +0.10 %  pick wet_balance
+  08JB002        segment 701132394 FRAN  polygon    4000.76 km2  tree    4003.10 km2    -0.06 %  pick pcic_routed
+  07EA007        segment 49083226  FINL  polygon    1683.12 km2  tree    1682.32 km2    +0.05 %  pick pcic_routed
+  07FB001        segment 167014783 PINE  polygon   12146.63 km2  tree   12141.54 km2    +0.04 %  pick pcic_routed
 accepted short-record test gauges: 2 of 117
-  08DA009        segment 216008353 UBIR  published     118.02 km2  tree     117.31 km2    +0.60 %  pick pcic_routed
-  10BB001        segment 108009265 LKEC  published   22938.39 km2  tree   22912.11 km2    +0.11 %  pick wet_balance
+  08DA009        segment 216008353 UBIR  polygon     118.02 km2  tree     117.31 km2    +0.60 %  pick pcic_routed
+  10BB001        segment 108009265 LKEC  polygon   22938.39 km2  tree   22912.11 km2    +0.11 %  pick wet_balance
 stations outside HYDAT with a regulation snap: 16 of 204
-  08MB0001       segment 700349282 BIGC  published      58.97 km2  tree      46.35 km2   +27.22 %  pick pcic_routed
-  08LF0011       segment 700466690 BONP  published      71.89 km2  tree      57.93 km2   +24.10 %  pick pcic_routed
-  08NK0012       segment 706840350 ELKR  published      30.33 km2  tree      27.95 km2    +8.50 %  pick pcic_routed
-  08NM0060       segment 707336153 OKAN  published     214.98 km2  tree     198.85 km2    +8.11 %  pick pcic_routed
-  08NM0075       segment 707312981 OKAN  published      29.41 km2  tree      28.09 km2    +4.70 %  pick pcic_routed
-  08NK0003       segment 706814312 ELKR  published     130.24 km2  tree     126.49 km2    +2.96 %  pick pcic_routed
-  08JC0018       segment 701448173 LCHL  published      61.89 km2  tree      60.37 km2    +2.53 %  pick pcic_routed
-  08JC0020       segment 701448173 LCHL  published      61.89 km2  tree      60.37 km2    +2.53 %  pick pcic_routed
-  HRB2634        segment 173040335 SAHT  published     484.78 km2  tree     477.02 km2    +1.63 %  pick wet_balance
-  08NM0019       segment 707338548 OKAN  published     787.60 km2  tree     775.90 km2    +1.51 %  pick pcic_routed
-  08NM0009       segment 707317100 OKAN  published     751.92 km2  tree     743.48 km2    +1.13 %  pick pcic_routed
-  08NM0006       segment 707317622 OKAN  published     206.05 km2  tree     204.86 km2    +0.58 %  pick pcic_routed
-  08LG0013       segment 701766871 LNIC  published     186.14 km2  tree     185.78 km2    +0.20 %  pick wet_balance
-  08NM0004       segment 707322895 OKAN  published     185.57 km2  tree     185.27 km2    +0.16 %  pick pcic_routed
-  08NM0065       segment 707322895 OKAN  published     185.57 km2  tree     185.27 km2    +0.16 %  pick pcic_routed
-  08LG0020       segment 702597354 NICL  published     961.66 km2  tree     961.44 km2    +0.02 %  pick pcic_routed
+  08MB0001       segment 700349282 BIGC  polygon      58.97 km2  tree      46.35 km2   +27.22 %  pick pcic_routed
+  08LF0011       segment 700466690 BONP  polygon      71.89 km2  tree      57.93 km2   +24.10 %  pick pcic_routed
+  08NK0012       segment 706840350 ELKR  polygon      30.33 km2  tree      27.95 km2    +8.50 %  pick pcic_routed
+  08NM0060       segment 707336153 OKAN  polygon     214.98 km2  tree     198.85 km2    +8.11 %  pick pcic_routed
+  08NM0075       segment 707312981 OKAN  polygon      29.41 km2  tree      28.09 km2    +4.70 %  pick pcic_routed
+  08NK0003       segment 706814312 ELKR  polygon     130.24 km2  tree     126.49 km2    +2.96 %  pick pcic_routed
+  08JC0018       segment 701448173 LCHL  polygon      61.89 km2  tree      60.37 km2    +2.53 %  pick pcic_routed
+  08JC0020       segment 701448173 LCHL  polygon      61.89 km2  tree      60.37 km2    +2.53 %  pick pcic_routed
+  HRB2634        segment 173040335 SAHT  polygon     484.78 km2  tree     477.02 km2    +1.63 %  pick wet_balance
+  08NM0019       segment 707338548 OKAN  polygon     787.60 km2  tree     775.90 km2    +1.51 %  pick pcic_routed
+  08NM0009       segment 707317100 OKAN  polygon     751.92 km2  tree     743.48 km2    +1.13 %  pick pcic_routed
+  08NM0006       segment 707317622 OKAN  polygon     206.05 km2  tree     204.86 km2    +0.58 %  pick pcic_routed
+  08LG0013       segment 701766871 LNIC  polygon     186.14 km2  tree     185.78 km2    +0.20 %  pick wet_balance
+  08NM0004       segment 707322895 OKAN  polygon     185.57 km2  tree     185.27 km2    +0.16 %  pick pcic_routed
+  08NM0065       segment 707322895 OKAN  polygon     185.57 km2  tree     185.27 km2    +0.16 %  pick pcic_routed
+  08LG0020       segment 702597354 NICL  polygon     961.66 km2  tree     961.44 km2    +0.02 %  pick pcic_routed
 ungauged departure sites, at the mouth: 0 of 1
 
 ## Checks
 on their own stream at another local code: 71,402 = 53,848 on their own line and 17,554 off it
 the lookup's polygon is the published one on every segment -> pass
 segments on their own stream at another local code, the fwapg fork's count: 71,402 -> pass
-the five Bulkley segments of #364 are in the case, at 1,103 km2 published and the tree's 1,056.0 and 881.7 -> pass
-logger NHG_01FW022's segment is in the case, at 3,353.0 km2 published -> pass
+the five Bulkley segments of #364 are in the case, at the polygon's 1,103 km2 and the tree's 1,056.0 and 881.7 -> pass
+logger NHG_01FW022's segment is in the case, at 3,353.0 km2 at the polygon's outlet -> pass
 the published pick is made again from the published flows on every segment in the case -> pass
+the catchment tree publishes the rule's area on every segment, the tree's in the case and the polygon's elsewhere -> pass
