@@ -188,3 +188,14 @@ mandate; the merge stays with me.
   redraw if the real verdicts agree.
 - The write-ups after the listings (research, CLAUDE.md, NEWS) will leave the review verdict
   stale: they need a further round and a new verdict.
+
+## Resume check, 2026-12-21 04:50Z (listings still running)
+
+- Merged origin/main into the branch (57f7017c, clean) and pushed it. No NEWS bullet of this
+  branch exists yet, so none sits under a released version.
+- Fetch run alive: tmux `wet241_fetch`, worktree `wet-241-fetch` at d91df09d, last request
+  2026-12-21T04:50:40Z. 11,070 of 48,716 listings cached; all 10,751 listing requests of this run
+  answered 200, none 404, no empty `[]` file, gaps 10 to 11 s. The only non-200 row in the log is
+  the retried gridded transfer of 2026-12-19. At the pace of 10.1 s each, the 37,646 left are in
+  around 2026-12-25 (15:00Z).
+- Nothing else in Phase 3 or 4 can run before then. Resume at Phase 3's "On resume" box.
