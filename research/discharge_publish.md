@@ -136,7 +136,7 @@ The balance reaches a segment through `fwa_streams_watersheds_lut`, as the flow 
 - 33,314 publish routed PCIC. Its flow does not use this area. Its `runoff_mm` does, since it is the flow spread over that area.
 - 22 have neither source.
 
-With the tree's area and the balance's depth of runoff kept, 600 would publish routed PCIC instead, and 3 would go the other way. The owner decided on 2026-12-22 that these segments take the tree's area. The catchment tree does (#373), and marks them in `area_source`; the published flow tables still stand on the polygon's area, so until #374 rebuilds them a segment's `log_area` and the balance's flow there describe two places.
+With the tree's area and the balance's depth of runoff kept, 600 would publish routed PCIC instead, and 3 would go the other way. The owner decided on 2026-12-22 that these segments take the tree's area. The catchment tree does (#373), and marks them in `area_source`; the balance's flow and routed PCIC's `runoff_mm` in the published flow tables still stand on the polygon's area, so until #374 rebuilds them a segment's `log_area` and the balance's flow there describe two places.
 
 ## Why not STAC
 

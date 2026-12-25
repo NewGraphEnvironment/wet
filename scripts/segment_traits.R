@@ -14,8 +14,8 @@
 # scripts/segment_lut_area_lib.R's, and area_source marks the row), its status
 # (scripts/segment_traits_lib.R) and its midpoint (the air tree's SQL with the datum step
 # pinned, trait_point_pipeline), conforms every part to its crate schema, checks the
-# parts read back from disk against sources apart from the code that made them (research/catchment_traits_segments.md says what
-# each check shares), and writes
+# parts read back from disk against sources apart from the code that made them (research/catchment_traits_segments.md
+# says what each check shares), and writes
 #   <WET_DATA_ROOT>/publish/catchment/fwa/v1/segment_traits/scenario=/forcing=/source=/part-<GROUP>.parquet
 #   <WET_DATA_ROOT>/publish/catchment/fwa/v1/receipt.json, manifest.json
 # plus the tracked report data/checks/segment_traits_<province run key>.txt, which holds no time,

@@ -298,6 +298,12 @@ test_that("the frame check holds the named gauges to the tree's area, and the se
   r2 <- r
   r2$log_area[r2$linear_feature_id == 109L] <- add$log_area
   expect_identical(e$trait_check_frame(st, r2, want, "00AA003")$differing, 1L)
+  # the published mark swapped, missing or something else, at a named gauge or at another
+  for (id in c(109L, 101L)) for (v in c(if (id == 109L) "polygon" else "mainflow_tree", NA, "tree")) {
+    r3 <- r
+    r3$area_source[r3$linear_feature_id == id] <- v
+    expect_identical(e$trait_check_frame(st, r3, want, "00AA003")$differing, 1L)
+  }
   expect_identical(e$trait_area_gauges, c("08JB002", "08LE020", "08LF033", "08NE039", "08NL050"))
 })
 

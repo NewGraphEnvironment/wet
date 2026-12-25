@@ -323,8 +323,9 @@ trait_check_shared <- function(rows) {
 }
 
 # The frame's kept stations (station_number, linear_feature_id, watershed_feature_id, the eight
-# traits) against the published rows: the polygon and every trait at trait_tol, and whether the
-# station's segment is in the area rule's case (`want`, trait_area_want()) as the list `gauges` says.
+# traits) against the published rows: the polygon, every trait at trait_tol, and the published
+# area_source, which must read mainflow_tree at the listed `gauges` and polygon at the rest, as the
+# area rule's case (`want`, trait_area_want()) must say too.
 # At those gauges log_area is held to the main-flow tree's area in place of the frame's. A station
 # with no row differs in every field, and a listed gauge that is no kept station differs once.
 trait_check_frame <- function(stations, rows, want, gauges = trait_area_gauges) {
@@ -342,7 +343,8 @@ trait_check_frame <- function(stations, rows, want, gauges = trait_area_gauges) 
     }
     bad <- bad + as.integer(!identical(as.numeric(rows$watershed_feature_id[i[s]]),
                                        as.numeric(stations$watershed_feature_id[s]))) +
-      as.integer(!identical(want$case[w[s]], listed[s]))
+      as.integer(!identical(want$case[w[s]], listed[s]) ||
+                   !identical(as.character(rows$area_source[i[s]]), if (listed[s]) "mainflow_tree" else "polygon"))
     for (k in trait_names) {
       a <- stations[[k]][s]
       b <- rows[[k]][i[s]]
