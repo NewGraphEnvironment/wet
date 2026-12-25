@@ -142,10 +142,13 @@ the run's rows is an error. Scoring the table before it is published
 (<code>scripts/pcic_routed_compare.R</code>) reads it this way.</p>
 <p>The balance's flow on a segment is the flow at the outlet of the fundamental
 watershed polygon the Freshwater Atlas's lookup gives it. On 1.2 % of
-main-flow segments that polygon is coded further down the river, so
-<code>wet_balance</code> there is the flow of another basin, nearly always a larger one
-(<code><a href="wet_segment_traits.html">wet_segment_traits()</a></code>, "The recipe"). <code>pcic_routed</code> flow does not depend
-on it; the <code>runoff_mm</code> published beside it, which this function does not
+main-flow segments that polygon is on the segment's own line but coded
+further down the river, so
+<code>wet_balance</code> there is the flow of another basin, nearly always a larger one.
+The upstream area <code><a href="wet_segment_traits.html">wet_segment_traits()</a></code> gives for those segments is the
+segment's own (its <code>area_source</code> reads <code>"mainflow_tree"</code>), so that area and
+this flow describe two places. <code>pcic_routed</code> flow does not depend on the
+polygon; the <code>runoff_mm</code> published beside it, which this function does not
 return, does.</p>
 <p>Reading parts with no <code>groups</code> reads the segment ID column of every part
 (about half a minute for a few segments over HTTPS, and nearly the whole

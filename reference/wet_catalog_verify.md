@@ -72,7 +72,7 @@ which checks each part it loads.
 # a tiny made-up tree laid out as the published one, in a temporary directory
 cat <- wet_catalog(wet:::wet_traits_example())
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/RtmpSkH0Nj/duckdb
+#> ℹ /tmp/RtmpQtDaQI/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
@@ -80,7 +80,7 @@ cat <- wet_catalog(wet:::wet_traits_example())
 #> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 #> ℹ See ?duckdb_storage for details and alternatives.
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/RtmpSkH0Nj/duckdb
+#> ℹ /tmp/RtmpQtDaQI/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
@@ -92,7 +92,7 @@ wet_catalog_verify(cat)[c("ok", "reason")]
 #> 1 TRUE       
 #> 2 TRUE       
 wet_catalog_digest(cat)
-#> [1] "034652922b18ef62b55f45dc5229fb4e"
+#> [1] "412d6e1bed416da834013e7ac3485f6a"
 # a file that is no longer what the manifest lists
 write("changed", cat$href[1])
 wet_catalog_verify(cat)[c("ok", "reason")]

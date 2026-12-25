@@ -93,12 +93,13 @@ feature and month (or day) has at most one picked row in the scenario.
 On the first load it is created with a primary key on
 `(scenario, forcing, source, <id>, <month or doy>, period)`, or on
 `(scenario, forcing, source, linear_feature_id)` for the catchment
-traits, which have no time column; `<id>` is `linear_feature_id` for a
-segment dataset and `watershed_feature_id` for a watershed one. It also
-gets an index on the feature ID and, where a monthly dataset has `pick`,
-a partial index on `(scenario, <id>)` for the annual default, which
-fresh's join reads. fresh then joins the default annual flow per segment
-with
+traits, which have no time column. A table loaded before a column was
+added to the dataset is refused and left as it is: drop it and load
+again. `<id>` is `linear_feature_id` for a segment dataset and
+`watershed_feature_id` for a watershed one. It also gets an index on the
+feature ID and, where a monthly dataset has `pick`, a partial index on
+`(scenario, <id>)` for the annual default, which fresh's join reads.
+fresh then joins the default annual flow per segment with
 `frs_col_join(from = "(select linear_feature_id, q_m3s as mad_m3s from discharge.fwa_v1_segment_monthly where scenario = 'historical' and month = 0 and pick)")`.
 
 ## Which parts a table holds

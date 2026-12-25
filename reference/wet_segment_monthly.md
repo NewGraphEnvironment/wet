@@ -100,11 +100,13 @@ way.
 
 The balance's flow on a segment is the flow at the outlet of the
 fundamental watershed polygon the Freshwater Atlas's lookup gives it. On
-1.2 % of main-flow segments that polygon is coded further down the
-river, so `wet_balance` there is the flow of another basin, nearly
-always a larger one
-([`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.md),
-"The recipe"). `pcic_routed` flow does not depend on it; the `runoff_mm`
+1.2 % of main-flow segments that polygon is on the segment's own line
+but coded further down the river, so `wet_balance` there is the flow of
+another basin, nearly always a larger one. The upstream area
+[`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.md)
+gives for those segments is the segment's own (its `area_source` reads
+`"mainflow_tree"`), so that area and this flow describe two places.
+`pcic_routed` flow does not depend on the polygon; the `runoff_mm`
 published beside it, which this function does not return, does.
 
 Reading parts with no `groups` reads the segment ID column of every part

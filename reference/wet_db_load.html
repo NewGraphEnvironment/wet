@@ -143,7 +143,8 @@ feature and month (or day) has at most one picked row in the scenario. On
 the first load it is created with a primary key on
 <code>(scenario, forcing, source, &lt;id&gt;, &lt;month or doy&gt;, period)</code>, or on
 <code>(scenario, forcing, source, linear_feature_id)</code> for the catchment traits,
-which have no time column; <code>&lt;id&gt;</code> is <code>linear_feature_id</code> for a segment
+which have no time column. A table loaded before a column was added to the
+dataset is refused and left as it is: drop it and load again. <code>&lt;id&gt;</code> is <code>linear_feature_id</code> for a segment
 dataset and <code>watershed_feature_id</code> for a watershed one. It also gets an
 index on the feature ID and, where a monthly dataset has <code>pick</code>, a partial
 index on <code>(scenario, &lt;id&gt;)</code> for the annual default, which fresh's join

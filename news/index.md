@@ -1,5 +1,22 @@
 # Changelog
 
+## wet (development version)
+
+- [`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.md)
+  gives a segment partway up a river its own upstream area. On 53,833
+  main-flow segments (1.2 %) `log_area` was the area at the outlet of a
+  watershed polygon coded further down the river, more than double the
+  segment’s own on 7,415 of them; it is now the area at the segment,
+  from the Freshwater Atlas’s main-flow tree, and a new column,
+  `area_source`, says which area a row holds. The other seven traits are
+  unchanged and still describe the polygon’s basin
+  ([\#373](https://github.com/NewGraphEnvironment/wet/issues/373)). A
+  `catchment` table loaded into Postgres before this has to be dropped
+  and loaded again. The water balance’s published flow on those
+  segments, and the `runoff_mm` beside routed PCIC’s, still stand on the
+  polygon’s area
+  ([\#374](https://github.com/NewGraphEnvironment/wet/issues/374)).
+
 ## wet 0.14.1
 
 - No function changed. The province run and fit behind the published
