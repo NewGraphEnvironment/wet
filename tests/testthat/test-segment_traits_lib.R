@@ -211,6 +211,13 @@ test_that("trait_tol is equality at zero and a relative bar otherwise", {
   expect_false(e$trait_equal(700, 700 + 1e-12, "mean"))
   expect_false(e$trait_equal(NA, 1, "mean"))
   expect_true(e$trait_equal(NA_real_, NA_real_, "mean"))
+  # an infinite value equals itself at most, never a number
+  for (k in c("mean", "log_area", "cover")) {
+    expect_false(e$trait_equal(2.5, Inf, k))
+    expect_false(e$trait_equal(-Inf, 2.5, k))
+    expect_false(e$trait_equal(NA, Inf, k))
+  }
+  expect_identical(e$trait_equal(c(1, NA, 1, NA), c(1, 1, NA, NA), "log_area"), c(TRUE, FALSE, FALSE, TRUE))
 })
 
 # A frame on the fixture: two stations whose traits are computed as the frame script computes
@@ -276,7 +283,8 @@ test_that("the frame check holds the named gauges to the tree's area, and the se
   st <- fixture_frame(e, fx)
   add <- st[1, ]
   p <- e$trait_ws(fx$up, fx$gl, fx$lk, fx$pairs)
-  add[c("watershed_feature_id", e$trait_names)] <- p[p$watershed_feature_id == 2L, c("watershed_feature_id", e$trait_names)]
+  k <- c("watershed_feature_id", e$trait_names)
+  add[k] <- p[p$watershed_feature_id == 2L, k]
   add$linear_feature_id <- 109L
   add$station_number <- "00AA003"
   st <- rbind(st, add)

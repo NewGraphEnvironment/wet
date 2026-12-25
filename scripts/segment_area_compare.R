@@ -47,7 +47,9 @@ read_tree <- function(manifest, want_md5, label) {
 old <- read_tree(args[1], report_md5(old_report_at), "set-aside")
 new <- read_tree(file.path(data_root, "publish", trait_id, "manifest.json"), report_md5("HEAD"), "new")
 cmp <- sac_compare(old$x, new$x)
-if (!all(bulkley %in% cmp$case$linear_feature_id)) stop("the upper Bulkley's five segments do not all carry the tree's area")
+if (!all(bulkley %in% cmp$case$linear_feature_id)) {
+  stop("the upper Bulkley's five segments do not all carry the tree's area")
+}
 writeLines(sac_lines(cmp, old$md5, new$md5, bulkley, "The upper Bulkley (blue line 360873822)"), f_report)
 message("wrote ", f_report, ": ", nrow(cmp$case), " rows with the main-flow tree's area, ", cmp$outside,
         " changed outside them, ", sum(cmp$other), " differences in other columns")

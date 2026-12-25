@@ -37,8 +37,8 @@
 #'
 #' Upstream area can still fall from one segment to the next going downstream:
 #' by more than 1 % at 1,773 places on the main-flow tree, where the polygons'
-#' areas alone fall at 4,053. 362 of the 1,773 are where a segment with the
-#' tree's area meets one with its polygon's. On 812 segments the tree's area is an
+#' areas alone fall at 4,053. 362 of the 1,773 are new, each where a
+#' segment with the tree's area meets one with its polygon's. On 812 of the marked segments the tree's area is an
 #' estimate, a share of a polygon by length. A running maximum down the river
 #' hides a fall but carries whichever value was too large downstream.
 #'
@@ -52,8 +52,7 @@
 #' 95 % of the upstream area inside BC or on the mask; the five means are `NA`
 #' where none of it is), `"no_value"` (a trait
 #' is not finite) and `"own"`. `"own"` means the polygon is on the segment's own
-#' line, not that its outlet is at the segment: `area_source` says that (see
-#' "The recipe").
+#' line, not that its outlet is at the segment (see "The recipe").
 #'
 #' @param segments FWA `linear_feature_id`s, whole numbers, none `NA`, none
 #'   twice.

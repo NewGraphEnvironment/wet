@@ -10,9 +10,9 @@
 # upstream area, glacier and lake cover summed over FWA_Upstream by wet_upstream_sums() with each
 # basin's irregular pairs), gives every segment of whse_basemapping.fwa_stream_networks_sp the
 # polygon fwa_streams_watersheds_lut gives it, the main-flow tree's own area where the segment is on
-# that polygon's line and the polygon is coded further down the river (#373; the rule is scripts/segment_lut_area_lib.R's, and area_source
-# marks the row), its status (scripts/segment_traits_lib.R) and its
-# midpoint (the air tree's SQL with the datum step pinned, trait_point_pipeline), conforms every
+# that polygon's line and the polygon is coded further down the river (#373; the rule is
+# scripts/segment_lut_area_lib.R's, and area_source marks the row), its status
+# (scripts/segment_traits_lib.R) and its midpoint (the air tree's SQL with the datum step pinned, trait_point_pipeline), conforms every
 # part to its crate schema, checks the parts read back from disk against sources apart from the
 # code that made them (research/catchment_traits_segments.md says what each check shares), and writes
 #   <WET_DATA_ROOT>/publish/catchment/fwa/v1/segment_traits/scenario=/forcing=/source=/part-<GROUP>.parquet
@@ -394,11 +394,11 @@ tree_measured <- c(no_watershed = 2941, other_line = 65634)
 tree_have <- c(no_watershed = sum(tree_status %in% "no_watershed"), other_line = sum(tree_status %in% "other_line"))
 tree_same_build <- nrow(tree) == 4510368
 # the rows with the main-flow tree's area, held to the count's (data/checks/segment_lut_area.txt,
-# 2026-12-22, scripts/segment_lut_area.R) when the tree is the one it counted
+# 2026-12-22, scripts/segment_lut_area.R) when the tree and the lookup are the ones it counted
 on_tree_area <- back$trait_status[back$area_source %in% "mainflow_tree"]
 case_have <- c(rows = length(on_tree_area), own = sum(on_tree_area == "own"), partial = sum(on_tree_area == "partial"))
 case_measured <- c(rows = 53833, own = 52280, partial = 1553)
-case_same_tree <- tree_md5 == "178f5c304b0db6c6f289eb91bcd3b1a9"
+case_same_inputs <- tree_md5 == "178f5c304b0db6c6f289eb91bcd3b1a9" && lut_md5 == "1b725daa5a92306c20615d4275861e60"
 over1 <- poly[poly$glacier > 1 | poly$lake_cover > 1, ]
 
 # ---- the report -------------------------------------------------------------------------------------
@@ -413,8 +413,8 @@ rep <- c(
   sprintf("province run %s; the frame's %s -> %s", run_key, frame$provenance$run, pf(run_key == frame$provenance$run)),
   sprintf("frame %s (%d kept stations); glacier cache %s; lake cache %s (the frame's)", frame$key, nrow(st),
           basename(k$f_gl), basename(k$f_lk)),
-  sprintf("main-flow tree md5 %s over the sources, areas and polygons read; lookup md5 %s over the segments and their polygons",
-          tree_md5, lut_md5),
+  sprintf(paste("main-flow tree md5 %s over the sources, areas and polygons read;",
+                "lookup md5 %s over the segments and their polygons"), tree_md5, lut_md5),
   sprintf("point: %s; partial under %s of the upstream area inside BC or on the analysis mask", trait_point,
           trait_min_frac),
   "",
@@ -440,12 +440,13 @@ rep <- c(
     sprintf("main-flow tree holds %s rows, not the 4,510,368 measured apart: no_watershed %s (measured %s), other_line %s (measured %s)",
             cnt(nrow(tree)), cnt(tree_have[[1]]), cnt(tree_measured[[1]]), cnt(tree_have[[2]]), cnt(tree_measured[[2]]))
   },
-  if (case_same_tree) {
+  if (case_same_inputs) {
     sprintf("rows with the main-flow tree's area %s: own %s, partial %s; counted apart %s, %s and %s -> %s",
             cnt(case_have[[1]]), cnt(case_have[[2]]), cnt(case_have[[3]]), cnt(case_measured[[1]]),
             cnt(case_measured[[2]]), cnt(case_measured[[3]]), pf(all(case_have == case_measured)))
   } else {
-    sprintf("rows with the main-flow tree's area %s: own %s, partial %s; not counted apart on this tree (%s on another)",
+    sprintf(paste("rows with the main-flow tree's area %s: own %s, partial %s;",
+                  "not counted apart on this tree and lookup (%s on others)"),
             cnt(case_have[[1]]), cnt(case_have[[2]]), cnt(case_have[[3]]), cnt(case_measured[[1]]))
   },
   "",
@@ -465,16 +466,19 @@ rep <- c(
   "## The frame's kept stations by status",
   sprintf("%-14s %d", names(frame_status), as.vector(frame_status)),
   "",
-  "## The frame's kept stations with the main-flow tree's area (log10 km2: the frame's, at the polygon's outlet; published)",
+  paste("## The frame's kept stations with the main-flow tree's area",
+        "(log10 km2: the frame's, at the polygon's outlet; published)"),
   sprintf("%s %.6f %.6f %s", trait_area_gauges, st$log_area[at_five], via$log_area[at_five], via$area_source[at_five]),
   "",
   "## Checks (each reads the written parts; research/catchment_traits_segments.md says what each shares with the build)",
-  trait_check_line(paste("frame stations: polygon, eight traits and area source read through wet_segment_traits(), at trait_tol,",
-                         "the area at the five above held to the main-flow tree's"), chk_frame),
+  trait_check_line(paste("frame stations: polygon, eight traits and area source read through wet_segment_traits(),",
+                         "at trait_tol, the area at the five above held to the main-flow tree's"), chk_frame),
   trait_check_line("status and shares of every row, by the rule restated, from the lookup and the upstream files", chk_status),
-  trait_check_line("log_area and area_source of every row, by the area rule restated, from the lookup, the codes and both areas", chk_area),
+  trait_check_line(paste("log_area and area_source of every row, by the area rule restated, from the lookup, the codes",
+                         "and both areas"), chk_area),
   trait_check_line("glacier and lake cover by the stations' pairwise sum, seeded sample in every basin", chk_pair),
-  trait_check_line("each polygon carries one set of traits over every segment that reads it, the tree's areas aside", chk_shared),
+  trait_check_line("each polygon carries one set of traits over every segment that reads it, the tree's areas aside",
+                   chk_shared),
   trait_check_line("one segment from every part, through wet_segment_traits()", chk_one),
   trait_check_line("midpoint recomputed with sf at a seeded sample, within 1e-7 degrees", chk_point),
   "",

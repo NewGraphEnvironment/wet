@@ -78,10 +78,12 @@ trait_kind <- c(stats::setNames(rep("mean", 5), trait_means), log_area = "log_ar
 trait_equal <- function(a, b, kind) {
   kind <- match.arg(kind, c("mean", "log_area", "cover"))
   both_na <- is.na(a) & is.na(b)
+  # an infinite value is within any relative bar of anything, so past equality both must be finite
+  fin <- is.finite(a) & is.finite(b)
   ok <- switch(kind,
     mean = !is.na(a) & !is.na(b) & a == b,
-    log_area = !is.na(a) & !is.na(b) & abs(a - b) <= trait_tol[["log_area"]] * pmax(1, abs(a), abs(b)),
-    cover = !is.na(a) & !is.na(b) & ((a == 0 & b == 0) | abs(a - b) <= trait_tol[["cover"]] * pmax(abs(a), abs(b)))
+    log_area = (a == b) %in% TRUE | (fin & abs(a - b) <= trait_tol[["log_area"]] * pmax(1, abs(a), abs(b))),
+    cover = fin & ((a == 0 & b == 0) | abs(a - b) <= trait_tol[["cover"]] * pmax(abs(a), abs(b)))
   )
   both_na | ok
 }
@@ -437,8 +439,8 @@ trait_source_description <- paste(
   "and the 1981-2010 ERA5-Land 50 % snowmelt day and peak snow water equivalent, over the part of the",
   "upstream area on wet's water balance analysis mask; log10 of the upstream area; and Freshwater Atlas",
   "glacier and lake and reservoir area as shares of the area at the outlet. Where the segment is on the polygon's",
-  "own line and the polygon is coded further down the river (area_source mainflow_tree), log_area is the area at the segment from the",
-  "Freshwater Atlas main-flow tree and the other seven traits stay the polygon's. The recipe is the one wet's",
+  "own line and the polygon is coded further down the river (area_source mainflow_tree), log_area is the area",
+  "at the segment from the Freshwater Atlas main-flow tree and the other seven traits stay the polygon's. The recipe is the one wet's",
   "whole-station temperature baseline uses at its stations, and the build holds the traits equal to that",
   "baseline's at every one, the area at five stations on such a segment aside, which is held to the tree's.",
   "Each segment's midpoint is the point a prediction is made at."

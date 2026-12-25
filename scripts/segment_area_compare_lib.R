@@ -51,8 +51,8 @@ sac_lines <- function(cmp, old_md5, new_md5, river, river_name) {
   moved <- cmp$other[cmp$other > 0L]
   past <- function(f) cnt(vapply(sac_gaps, function(t) sum(f(k$change, t)), 0L))
   c(
-    paste("# The catchment tree before and after segments measured further down their river took their own area (#373),",
-          "by scripts/segment_area_compare.R"),
+    paste("# The catchment tree before and after segments measured further down their river took their own area",
+          "(#373), by scripts/segment_area_compare.R"),
     "",
     sprintf("before: tree parts md5 %s", old_md5),
     sprintf("after:  tree parts md5 %s", new_md5),
