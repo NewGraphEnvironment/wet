@@ -325,7 +325,8 @@ read_lines <- unlist(lapply(names(readers), function(n) {
   hit <- hit[order(-abs(case$gap[j[hit]]), readers[[n]][[1]][hit])]
   c(sprintf("%s: %d of %d", n, length(hit), length(j)),
     sprintf("  %-14s segment %-9.0f %s  polygon %10.2f km2  tree %10.2f km2  %+7.2f %%  pick %s",
-            readers[[n]][[1]][hit], case$id[j[hit]], case$wsg[j[hit]], case$a_lut[j[hit]], case$a_tree[j[hit]], 100 * case$gap[j[hit]],
+            readers[[n]][[1]][hit], case$id[j[hit]], case$wsg[j[hit]], case$a_lut[j[hit]], case$a_tree[j[hit]],
+            100 * case$gap[j[hit]],
             published_pick[j[hit]]))
 }))
 

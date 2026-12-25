@@ -12,8 +12,8 @@
 # polygon fwa_streams_watersheds_lut gives it, the main-flow tree's own area where the segment is on
 # that polygon's line and the polygon is coded further down the river (#373; the rule is
 # scripts/segment_lut_area_lib.R's, and area_source marks the row), its status
-# (scripts/segment_traits_lib.R) and its midpoint (the air tree's SQL with the datum step pinned, trait_point_pipeline), conforms every
-# part to its crate schema, checks the parts read back from disk against sources apart from the
+# (scripts/segment_traits_lib.R) and its midpoint (the air tree's SQL with the datum step
+# pinned, trait_point_pipeline), conforms every part to its crate schema, checks the parts read back from disk against sources apart from the
 # code that made them (research/catchment_traits_segments.md says what each check shares), and writes
 #   <WET_DATA_ROOT>/publish/catchment/fwa/v1/segment_traits/scenario=/forcing=/source=/part-<GROUP>.parquet
 #   <WET_DATA_ROOT>/publish/catchment/fwa/v1/receipt.json, manifest.json
