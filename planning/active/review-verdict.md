@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 3
+rounds: 6
 inside-fix: yes
-reviewed: 658fbddadc93987645e82eac65a16e9a24998d0c
-set: the 75 report lines and sentences walked in round 3
+reviewed: b5485905131930382dfd1d095a272f0654d1d1be
+set: round 6's 32 rows, then the 4 places in the code that send a request to a PCIC host
