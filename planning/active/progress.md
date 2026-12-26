@@ -112,4 +112,6 @@ mandate; the merge stays with me.
 
 - Resumed: main had not moved, all four parked decisions answered in #379's body and recorded
 - crate#100 filed and its schema change written on a branch; its first review round found that routed flow does use the polygon's area, which reopens the plan for routed rows (open decision 5)
-- Next: the owner's answer to decision 5, before crate's pull request and Phase 2
+- The owner's answer to decision 5: balance now, routed later. Plan revised; #387, #388 and #389 filed; #374 and #379 rewritten
+- The earlier tree is set aside whole and verified (512 parts, 247 fit files, the receipt, digest `7282f2f3...`), and the shipped run is copied, every file's md5 the same
+- Next: crate's change reworded, then Phase 2
