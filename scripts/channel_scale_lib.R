@@ -1,7 +1,7 @@
 # The shared reader of PCIC's hydromosaic (#240): listings and bulk series of outlet
 # timeseries, the request log, the rule-registration guards and the lock that keeps one reader
 # at PCIC at a time. Sourced by scripts/scenario_basis_lib.R (#169) and
-# scripts/channel_temp_compare.R (#240); move 25 sources it too. The channel-scale pilot
+# scripts/channel_temp_compare.R (#240). The channel-scale pilot
 # (scripts/channel_scale_pilot.R, #168) keeps its own copies, because its tracked report names
 # its script's commit.
 #
@@ -16,7 +16,8 @@
 # time, and holds it until pcic_lock_release() or its exit. A lock left by a process that is
 # gone on this host is stale and is removed with a message; a lock held by a live process, or
 # by another host, refuses. Only scripts that source this lib honour it: wet_pcic_fetch()'s
-# gridded reads (/data/) do not take it.
+# gridded reads (/data/) do not take it by themselves; scripts/scenario_basis.R's fetch run
+# takes it for its own.
 
 pcic_host <- "https://services.pacificclimate.org"
 pcic_user_agent <- "wet (+https://github.com/NewGraphEnvironment/wet)"

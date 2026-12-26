@@ -1,7 +1,7 @@
 # Which product covers which watershed group (#169, #5), HYDAT 20260717
 
 ## Provenance
-wet commit 36aee2bc; live build a1f0a66c (segment table 87aa0663); 43 segment_monthly parts, historical
+wet commit 25177052; live build a1f0a66c (segment table 87aa0663); 43 segment_monthly parts, historical
 live parts md5 0f2f8a258b6a514c99f7dadace6c6135; verified against the manifest before and after the read
 routed: pcic.discharge_monthly (PNWNAmet historical 1981-2010), built by NewGraphEnvironment/fwapg at 5d50cc1
 table: 40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s
@@ -9,7 +9,7 @@ held to data/checks/discharge_publish_20260717.txt (rows over 13, picks) and dat
 gridded cells: one day of 3 cached PNWNAmet subsets (Peace, Fraser, Columbia; no request): 7b6b615e7f78e5edf5612ebdc478b37d
   the CMIP5 runs' domain is PCIC's statement (the same three basins), not measured here
 CMIP6 GCMs by domain: the pilot's listings at its scored gauges' outlets (data/checks/channel_scale_pilot_20260717.txt): Fraser 9, Coast 8, Columbia 9, Peace 9
-rules 4 and 5 (data/checks/scenario_basis_20260717.txt): rule 4 not run; rule 5's CMIP5 score not run
+rules 4 and 5 (data/checks/scenario_basis_20260717.txt): rule 4 ran; rule 5's CMIP5 score ran: the Fraser builds on CMIP5 gridded
 gauges: inst/vignette-data/monthly_values.rds md5 b926997c1eeef8c37ae318434aa0ce93
 group table: <data root>/pcic_coverage/coverage_20260717.tsv md5 c103317d95416f3910d6be499b8b3759
 
@@ -18,8 +18,6 @@ a group's segments: those with a month-0 row from either source; routed share: t
 published sources: both (routed share >= 0.95), routed on part (0.05 to 0.95), balance alone (< 0.05)
 what scenarios build on (rule 3's product by PCIC domain, over the group's segments in pcic.segment_weights): one product where the routed share is >= 0.95 and >= 0.95 of those segments lie in its domains; part or mixed where the routed share is 0.05 to 0.95 or two products each hold >= 0.05; none where the routed share is < 0.05
 rule 3's product: Fraser CMIP5 gridded; Coast CMIP6 routed; Columbia CMIP6 routed; Peace CMIP6 routed
-  CMIP5 gridded in the Fraser waits on rule 5 (scripts/scenario_basis.R), not run
-  CMIP6 routed waits on rule 4 (what each run lacks), not run
 
 ## Summary
 groups: 246; with a segment value: 246; segments with a value: 4532843
@@ -30,7 +28,7 @@ groups with any area on PCIC's gridded cells: 138 (>= 0.95 of their area: 110)
 calibration gauges: 315 in 147 groups; routed scored at 283 (carries >= 0.2 of observed flow)
 
 products #5 names that are not in this table, and why:
-  GEOGLOWS v2: no report scores it yet
+  GEOGLOWS v2: scored at the calibration gauges by zone, not by group (runoff_products_compare)
   TerraClimate runoff: scored at the calibration gauges by zone, not by group (runoff_products_compare)
   the 1961-1990 runoff isolines: scored at the calibration gauges by zone, not by group (runoff_products_compare)
   the BC Water Tool's modelled estimates: not released (the Province's; contact goes through the owner)
