@@ -46,3 +46,11 @@ file birth and last-write times do (10.05 to 10.15 s idle, 2026-12-19). `R/` is 
 `scripts/pcic_coverage.R` and `research/pcic_scenarios.md` give the CMIP5 runs' domain as PCIC's
 statement (Peace, Fraser and Columbia), "not measured here". The cached gridded subsets cover the
 Fraser only, so they could confirm that basin and say nothing of the other two. Left as it is.
+
+## CNRM-ESM2-1 does not have extra series: a misread note
+
+The research files, #4 and rule 4's registered text said CNRM-ESM2-1 has series at outlets where
+PNWNAmet has none. fwapg's `research/pcic_routed_flow_periods.md` says 3 of the 28 empty outlets
+also answered 422 for that model and "the other 25 were not tried"; wet read the untried ones as
+having series. Rule 4's listings: all 28 are empty for every run (B = 0). The rule block is not
+edited; the research files are corrected.

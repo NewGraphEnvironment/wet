@@ -1,7 +1,7 @@
 # The shared reader of PCIC's hydromosaic (#240): listings and bulk series of outlet
 # timeseries, the request log, the rule-registration guards and the lock that keeps one reader
 # at PCIC at a time. Sourced by scripts/scenario_basis_lib.R (#169) and
-# scripts/channel_temp_compare.R (#240); move 25 sources it too. The channel-scale pilot
+# scripts/channel_temp_compare.R (#240). The channel-scale pilot
 # (scripts/channel_scale_pilot.R, #168) keeps its own copies, because its tracked report names
 # its script's commit.
 #

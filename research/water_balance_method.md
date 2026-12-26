@@ -279,7 +279,7 @@ On the blended refit (`data/checks/wb_refit_accept_20260717.txt`, verdict ships)
   - Routed `runoff_mm` is over wet's accumulated area of the segment's watershed, and its `coverage` is NA.
   - `bc_fraction` is not carried.
 - Both sources' rows are 1981–2010: routed is read from fwapg#25's 1981–2010 run, built from hydromosaic's daily series.
-- Projections: hydromosaic serves CMIP6 streamflow under SSP2-4.5 and SSP5-8.5, daily 1950–2100, on the same `subid`s as the historical run (fwapg#25). Not every run goes through fwapg's crosswalk as it stands (TaiESM1 has no coast series; CNRM-ESM2-1 has series at outlets PNWNAmet lacks), and not built: what each run lacks and what the scenarios build on are in `research/pcic_scenarios.md` and `research/pcic_channel_scale.md`.
+- Projections: hydromosaic serves CMIP6 streamflow under SSP2-4.5 and SSP5-8.5, daily 1950–2100, on the same `subid`s as the historical run (fwapg#25). Of the 18 runs, 16 go through fwapg's crosswalk as it stands and TaiESM1's two have no coast series (#241). None is built: what each run lacks and what the scenarios build on are in `research/pcic_scenarios.md` and `research/pcic_channel_scale.md`.
 - What the segment-discharge article says: `pick`'s rule (routed PCIC where it has a value, except where it is under a fifth of the balance on a segment's own line; a segment off its own line keeps routed; whichever has a value where only one does, so the balance in the Liard), and no advice beyond it.
 
 ### The dry interior

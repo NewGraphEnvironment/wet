@@ -1,15 +1,15 @@
 # What wet's scenarios can be built on, and which product covers which watershed group
 
-**Verified:** 2026-12-15 (the coverage report rerun on the blended build, #291); 2026-11-25 · **Issues:** #169 (backlog move 7), #4 (scenario period means), #5 (coverage); from #168 (`pcic_channel_scale.md`) · **Produced by:** `scripts/scenario_basis.R` → `data/checks/scenario_basis_20260717.txt` (rules registered at 4fd260e); `scripts/pcic_coverage.R` → `data/checks/pcic_coverage_20260717.txt`; `scripts/pcic_coverage_map.R` → `pcic_coverage.png`. HYDAT 2026-07-17, fwapg 5d50cc1's `pcic` schema; the coverage report the live published build a1f0a66c (rerun by #291: classes, shares and counts unchanged from build a0318b7, the balance error moving at 130 of the 147 groups with a scored gauge); the scenario-basis report names the gauge bundle made before blending, from which it reads observed flow, area and routed PCIC's flow, none of which moved. Run logs: `data/logs/169/` (main checkout). **Status:** coverage measured; the two checks scenarios rest on are registered and coded, and their runs wait on PCIC.
+**Verified:** 2026-12-25 (rules 4 and 5 run, and the coverage report rerun after them, #241); 2026-12-15 (the coverage report on the blended build, #291); 2026-11-25 · **Issues:** #169 (backlog move 7, which registered the rules), #241 (backlog move 25, which ran them), #4 (scenario period means), #5 (coverage); from #168 (`pcic_channel_scale.md`) · **Produced by:** `scripts/scenario_basis.R` → `data/checks/scenario_basis_20260717.txt` (rules registered at 4fd260e); `scripts/pcic_coverage.R` → `data/checks/pcic_coverage_20260717.txt`; `scripts/pcic_coverage_map.R` → `pcic_coverage.png`. HYDAT 2026-07-17, fwapg 5d50cc1's `pcic` schema; the coverage report the live published build a1f0a66c (rerun by #291: classes, shares and counts unchanged from build a0318b7, the balance error moving at 130 of the 147 groups with a scored gauge; rerun by #241: the group table identical, its md5 unmoved). The scenario-basis report was made twice from the cache at b824bbe1, byte-identical and with no request; the fetch behind it ran 2026-12-19 to 2026-12-25 (`pcic_hydrology.md`, "Access and robots.txt"). Run logs: `data/logs/169/` and `data/logs/241/` (main checkout). **Status:** coverage measured; both checks run, and the scenarios not built.
 
 ## Where things stand
 
-Move 6 chose, by its registered rule 3, CMIP6 routed (PCIC's VIC-GL-Raven channel-scale runs through fwapg's crosswalk) on the coast, Columbia and Peace, and CMIP5 gridded (PCIC's VIC-GL runs) in the Fraser, scored first. The owner kept that answer (2026-11-25). Two checks stand between it and a build, and neither has run:
+Move 6 chose, by its registered rule 3, CMIP6 routed (PCIC's VIC-GL-Raven channel-scale runs through fwapg's crosswalk) on the coast, Columbia and Peace, and CMIP5 gridded (PCIC's VIC-GL runs) in the Fraser, scored first. The owner kept that answer (2026-11-25). The two checks that stood between it and a build have run, and it holds:
 
-- **Rule 4**, what each of the 18 CMIP6 runs lacks against the crosswalk fwapg stores, needs hydromosaic's listing of each of 48,716 outlets.
-- **Rule 5**, whether the six RCP 4.5 CMIP5 runs' 1981–2010 flow in the Fraser is PNWNAmet's, needs about 9.5 GiB from PCIC's OPeNDAP backend.
+- **Rule 4:** 16 of the 18 CMIP6 runs have a series at every outlet fwapg's crosswalk expects one, so they go through its job as it stands. TaiESM1's two runs have none at any of the 14,577 such outlets on the coast, and all of them elsewhere.
+- **Rule 5:** the Fraser passes on CMIP5 gridded under both pathways. The six models' median 1981–2010 annual flow is a median 3.1 % of observed flow from PNWNAmet's under RCP 4.5 and 3.0 % under RCP 8.5, where the limit is 5 %.
 
-PCIC's robots.txt disallows both paths (`pcic_hydrology.md`, "Access and robots.txt"), and the owner chose to ask PCIC first: a note drafted for the owner asks how PCIC would like bulk reads done, and says the project would read politely from about mid-December unless PCIC prefers otherwise. Until then nothing is requested; `WET_SCENARIO_FETCH=1` runs both checks and logs every request.
+The scenarios themselves are not built (#382). What the build has to settle first is the stored form (period labels, the default source per period, the dataset's keys, the ensemble statistic), which goes to its own plan gate.
 
 ## Which product covers which watershed group
 
@@ -33,23 +33,43 @@ PCIC's robots.txt disallows both paths (`pcic_hydrology.md`, "Access and robots.
 - **By PCIC domain**, the groups with routed segments: the coast 87, the Fraser 70, the Peace 27 and the Columbia 18; 47 have none.
 - **The calibration gauges** (315) lie in 147 groups. The report gives each group's mean absolute percent error of month-0 runoff for routed PCIC (at the 283 gauges where it carries at least a fifth of observed flow) and the balance (held out, at all), as the segment-discharge article scores them.
 
-The CMIP6 count per group is by domain, from the pilot's listings at its scored gauges' outlets (9 GCMs, 8 on the coast, where TaiESM1 has no series); rule 4 would make it per outlet.
+The CMIP6 count per group is by domain, from the pilot's listings at its scored gauges' outlets (9 GCMs, 8 on the coast, where TaiESM1 has no series). Rule 4 finds the same at every outlet of the crosswalk that has a series.
 
-**Not in the table, because no report scores them yet:** the BC Water Tool's modelled estimates (not released; #245). Already scored elsewhere: routed PCIC (`pcic_routed_compare`, `gauge_monthly_compare`), the balance (held out, and `gauge_monthly_compare`), PCIC's gridded PNWNAmet run through fwapg (`water_balance_method.md` §0), WALLY (`wally_compare`, by zone), TerraClimate runoff, the BC 1961–1990 runoff isolines and GEOGLOWS v2 (`runoff_products_compare`, by zone, `runoff_products.md`). The coverage report names that report for the first two (rerun by #291); its line for GEOGLOWS still says no report scores it (#355).
+**Not in the table, because no report scores them yet:** the BC Water Tool's modelled estimates (not released; #245). Already scored elsewhere: routed PCIC (`pcic_routed_compare`, `gauge_monthly_compare`), the balance (held out, and `gauge_monthly_compare`), PCIC's gridded PNWNAmet run through fwapg (`water_balance_method.md` §0), WALLY (`wally_compare`, by zone), TerraClimate runoff, the BC 1961–1990 runoff isolines and GEOGLOWS v2 (`runoff_products_compare`, by zone, `runoff_products.md`). The coverage report names that report for all three (#355).
 
 ## Rule 4: what each CMIP6 run lacks
 
-**Not run** (PCIC asked first). As registered: for every outlet of `pcic.fwa_crosswalk`, a run has a series where its listing's streamflow row passes the day test (days from start to end, both counted, equal to `num_times`; starting by 1951-01-01; ending by 2012-12-31 for PNWNAmet and 2099-12-31 for a GCM). Per run, A is the outlets of the stored crosswalk's series set (48,688: every outlet not flagged `no_series`) with no series for the run, and B the outlets outside it with one. Each run is typed "runs as the job stands", "runs on the stored crosswalk" (B only), "lacks series the crosswalk places" or "lacks series at unplaced outlets only", by domain and flag, with whether its outlets with no series pass the 100 at which fwapg's job stops. The listings are a proxy for what a bulk request returns, so they are held to the pilot's bulk cache where both exist.
+As registered: for every outlet of `pcic.fwa_crosswalk`, a run has a series where its listing's streamflow row passes the day test (days from start to end, both counted, equal to `num_times`; starting by 1951-01-01; ending by 2012-12-31 for PNWNAmet and 2099-12-31 for a GCM). Per run, A is the outlets of the stored crosswalk's series set (48,688: every outlet not flagged `no_series`) with no series for the run, and B the outlets outside it with one. Each run is typed "runs as the job stands", "runs on the stored crosswalk" (B only), "lacks series the crosswalk places" or "lacks series at unplaced outlets only", by domain and flag, with whether its outlets with no series pass the 100 at which fwapg's job stops. The listings are a proxy for what a bulk request returns, so they are held to the pilot's bulk cache where both exist.
 
-Known before registration, and so not something the rule could find: CNRM-ESM2-1 has series at outlets where PNWNAmet has none, so fwapg's job, which refuses a crosswalk other than the stored one, would refuse it as it stands; TaiESM1 has no series at any coast outlet the pilot scored. The rule's code, run on the pilot's 247 cached listings as a dry check (not a result), typed TaiESM1 "lacks series the crosswalk places" under both SSPs (74 coast outlets) and the other 16 runs "runs as the job stands", the listings agreeing with the pilot's bulk cache at every outlet.
+Run on 2026-12-25 over the listings of all 48,716 outlets:
+
+| runs | A (missing) | B (extra) | verdict |
+|---|---|---|---|
+| 8 GCMs × SSP2-4.5 and SSP5-8.5 (16 runs) | 0 | 0 | runs as the job stands |
+| TaiESM1 × SSP2-4.5 and SSP5-8.5 (2 runs) | 14,577, all on the coast (13,718 of them placed on a segment) | 0 | lacks series the crosswalk places |
+
+- **TaiESM1 has no coast.** The 14,577 are every coast outlet in the series set. Its outlets with no series pass the 100 at which fwapg's job stops, so it runs only with the coast left out; it is whole in the Fraser, Columbia and Peace.
+- **The 28 outlets with no PNWNAmet series have none for any run.** Their listings are empty, so every run but TaiESM1 has exactly the crosswalk's outlets.
+- **No listed series fails the day test**, PNWNAmet's listings agree with the crosswalk at every outlet, and the listings agree with the pilot's bulk cache wherever both exist.
 
 ## Rule 5: CMIP5 gridded in the Fraser
 
-**PNWNAmet's side ran; the CMIP5 score did not** (PCIC asked first). Rule 5 accumulates RUNOFF + BASEFLOW as the pilot's "wet's accumulation" did (centroid sampling, `wet_upstream_mean(..., "total")` with the irregular pairs, over the Fraser's polygons), month by month with `wet_pcic_monthly()`, at the pilot's 73 Fraser gauges with an outlet. Its parity check holds: PNWNAmet's twelve months summed give the pilot's annual flow at its four Fraser sites to two decimals (Salmon River 20.45 m³/s, Quesnel River 134.18, Fraser at Hope 2,476.28, Lillooet River 99.58). Every gauge's accumulated area equals the bundle's, and PNWNAmet's monthly shares reach a median NSE of 0.90 against the observed shares.
+Rule 5 accumulates RUNOFF + BASEFLOW as the pilot's "wet's accumulation" did (centroid sampling, `wet_upstream_mean(..., "total")` with the irregular pairs, over the Fraser's polygons), month by month with `wet_pcic_monthly()`, at the pilot's 73 Fraser gauges with an outlet. Its parity check holds: PNWNAmet's twelve months summed give the pilot's annual flow at its four Fraser sites to two decimals (Salmon River 20.45 m³/s, Quesnel River 134.18, Fraser at Hope 2,476.28, Lillooet River 99.58). Every gauge's accumulated area equals the bundle's, and PNWNAmet's monthly shares reach a median NSE of 0.90 against the observed shares.
 
-When it runs, the Fraser passes if the median over the 73 gauges of |median over the six GCMs' annual flow − PNWNAmet's| / observed flow is at most 0.05, and the median share NSE of the six GCMs' median month falls no more than 0.05 below PNWNAmet's; RCP 8.5 is scored too only where its 1981, 1993 or 2005 differ from RCP 4.5's by more than the packing step. A fail sends the choice back to the owner beside the pilot's CMIP6 numbers for the Fraser (0.082 and −0.036).
+The Fraser passes if the median over the 73 gauges of |median over the six GCMs' annual flow − PNWNAmet's| / observed flow is at most 0.05, and the median share NSE of the six GCMs' median month falls no more than 0.05 below PNWNAmet's. RCP 8.5 is scored too where its 1981, 1993 or 2005 differ from RCP 4.5's by more than the packing step. Run on 2026-12-25, it passes on both:
 
-Rule 5 is not rule 2 verbatim, in three ways the report states: its year is the twelve months' total, where the pilot took the plain mean of twelve monthly mean flows; its PNWNAmet side is the gridded run accumulated unrouted, where the pilot's was the routed outlet series; and its two sides are different models (VICGL against VICGL-RGM), so a fail may be model structure, not forcing.
+| six GCMs against PNWNAmet, 1981–2010 | annual flow difference (limit 0.05) | change in share NSE (limit −0.05) | |
+|---|---|---|---|
+| RCP 4.5 | 0.031 | −0.009 | pass |
+| RCP 8.5 | 0.030 | −0.009 | pass |
+| the pilot's nine CMIP6 GCMs in the Fraser, for reference | 0.082 | −0.036 | fail |
+
+- **The two pathways differ before 2006.** For every GCM, RCP 8.5's 1981, 1993 and 2005 differ from RCP 4.5's by far more than the packing step (up to 62 mm in one cell on one day), although the CMIP5 historical experiment runs to 2005. That is why RCP 8.5 was scored, and why a change is taken against the same run's own 1981–2010, never the other pathway's.
+- **The runs sit slightly low:** the median signed difference in annual flow is −1.6 % of observed flow under RCP 4.5 and −1.7 % under RCP 8.5.
+- **Glaciers do not decide it.** The CMIP5 runs carry no glacier model and PNWNAmet's does; without the 11 gauges more than 5 % glacier the annual difference is 0.033 and 0.032.
+- **One model alone can miss the limit:** ACCESS1-0 under RCP 8.5 is 0.067 from PNWNAmet. The rule scores the six together, so this decides nothing, but a single model's flow is less sure than the six models' median.
+
+Rule 5 is not rule 2 verbatim, in three ways the report states: its year is the twelve months' total, where the pilot took the plain mean of twelve monthly mean flows; its PNWNAmet side is the gridded run accumulated unrouted, where the pilot's was the routed outlet series; and its two sides are different models (VICGL against VICGL-RGM), so a fail could have been model structure, not forcing. The CMIP6 row above is therefore a reference, not a like-for-like comparison.
 
 ## The readers this needed
 
@@ -57,5 +77,6 @@ Rule 5 is not rule 2 verbatim, in three ways the report states: its year is the 
 
 ## Wrong turns
 
+- This file, `pcic_channel_scale.md` and `water_balance_method.md` said until 2026-12-25 that CNRM-ESM2-1 has series at outlets where PNWNAmet has none, and rule 4's registered text says it still. That misread fwapg's note, which says 3 of PNWNAmet's 28 empty outlets were tried for that model and were empty too, and the other 25 were not tried. Rule 4's listings show all 28 empty.
 - The coverage map's first render sorted both legends alphabetically and left the rivers, the most prominent lines, out of the legend; caught by the self-review at the published width.
 - A tracked report printed this machine's absolute paths before its tracked run; caught before the commit, and the reports name paths under the data root instead.

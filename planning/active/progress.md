@@ -247,3 +247,16 @@ mandate; the merge stays with me.
 - A waiter reached its 4-hour limit (rc 124) before they ended; a second one is running.
 - Next, unchanged: compare the two reports and the request log, commit the report, remove
   `wet-241-fetch`, tick Phase 3's box, then `scripts/pcic_coverage.R` and the writing.
+
+## Reports in, rules read, written up, 2026-12-26 00:30Z
+
+- Both report runs ended `exit 0` (00:12:55Z and 00:13:18Z). The two reports are equal by `cmp`
+  (md5 `2d31bd4c878ee653a7c48ab8ae549786`), and the request log's rows and md5 did not move.
+  Committed at 25177052. `wet-241-fetch` removed; its data held no log, run or built tree.
+- Rule 4: 16 of 18 CMIP6 runs match the stored crosswalk; TaiESM1's two lack all 14,577 coast
+  outlets. Rule 5: pass under RCP 4.5 (0.031, -0.009) and RCP 8.5 (0.030, -0.009). The preview of
+  2026-12-19 agrees.
+- `scripts/pcic_coverage.R` rerun: only the commit, the lines on rules 4 and 5 and the GEOGLOWS
+  line moved; group table md5 still `c103317d95416f3910d6be499b8b3759`, so the map stands.
+- The build is filed as #382. The research files, `CLAUDE.md` and `NEWS.md` say what ran.
+- Next: `/code-check branch`, tests, lintr, `/planning-archive`, `/gh-pr-push`. No merge.
