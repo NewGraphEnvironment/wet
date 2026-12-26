@@ -87,3 +87,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-26, build
+
+- Resumed at 10:06 UTC: main had not moved, no open decision, no answer in the issue
+- Step 5: the re-list read the same 39 open issues, PR #337 not merged; the patch applied clean; coverage: all 39 frozen issues placed
+- Step 6: one umbrella body drafted, scan clean
+- Step 7: move 51 filed as #385; every open move ticks on a copy; `lanes` prints `50 51` ordered and `44 51`, `45 51` unordered, as the report said, and no `UNKNOWN`; the model check passes
+- Step 8: no waiting move's PR has merged, so no row was opened
