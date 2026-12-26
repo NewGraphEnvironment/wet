@@ -42,6 +42,7 @@ sfl_group_segments <- function(conn, wsg, own_line_sql) {
 # Every segment, read by group on `workers` connections of `pg` (a function that opens one), with
 # the md5s naming the main-flow tree and the lookup (sla_md5_all()). list(seg, tree_md5, lut_md5)
 sfl_segments <- function(pg, own_line_sql, workers = 4L) {
+  force(own_line_sql)  # an argument not yet evaluated would be looked up on the worker
   conn <- pg()
   groups <- DBI::dbGetQuery(conn, sla_groups_sql)
   DBI::dbDisconnect(conn)

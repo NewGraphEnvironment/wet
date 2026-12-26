@@ -37,7 +37,7 @@ test_that("a build made by the rule passes every check, by month and by day", {
   k <- e$sfc_check_flow(new$wet_balance, sf_monthly()$wet_balance, rule)
   expect_identical(k[["compared"]], 6 * 13)
   expect_identical(e$sfc_routed_default(new$pcic_routed, new$wet_balance, rule, 0.2),
-                   c(`11` = TRUE, `12` = FALSE, `13` = TRUE, `14` = FALSE, `15` = TRUE, `16` = FALSE))
+                   data.frame(linear_feature_id = 11:16, routed = c(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE)))
 })
 
 test_that("each planted fault turns the check that names it red", {

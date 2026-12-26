@@ -78,7 +78,7 @@ local_discharge_tree <- function(env = parent.frame()) {
 # a build since #164 publishes, or a skip without crate.
 discharge_fixture_inputs <- function() {
   list(province_run = "fixture", fit = "fixture", hydat_release = "fixture", pcic_routed = "fixture",
-       pcic_routed_daily = "fixture", fwapg = "fixture")
+       pcic_routed_daily = "fixture", fwapg = "fixture", lookup = "fixture", mainflow_tree = "fixture")
 }
 
 local_discharge_tree_fit <- function(env = parent.frame()) {

@@ -27,6 +27,34 @@ sfc_sql <- "
   WHERE s.watershed_group_code = $1
   ORDER BY s.linear_feature_id"
 
+# Every group's sfc_sql rows, on `workers` connections of `pg` (a function that opens one), and the
+# md5s naming the main-flow tree and the lookup. list(apart, tree_md5, lut_md5). The caller sources
+# scripts/segment_lut_area_lib.R (sla_*) first.
+sfc_fetch <- function(pg, workers = 4L) {
+  conn <- pg()
+  groups <- DBI::dbGetQuery(conn, sla_groups_sql)
+  DBI::dbDisconnect(conn)
+  cl <- parallel::makeCluster(workers)
+  on.exit(parallel::stopCluster(cl), add = TRUE)
+  sql <- c(rows = sfc_sql, tree = sla_tree_sql, lut = sla_lut_sql)
+  r <- parallel::clusterApplyLB(cl, groups$wsg, function(g) {
+    conn <- pg()
+    on.exit(DBI::dbDisconnect(conn), add = TRUE)
+    lapply(sql, function(q) DBI::dbGetQuery(conn, q, params = list(g)))
+  })
+  apart <- do.call(rbind, lapply(r, `[[`, "rows"))
+  if (nrow(apart) != sum(groups$n)) stop("the segments read are not the stream network's", call. = FALSE)
+  list(apart = apart, tree_md5 = sla_md5_all(groups$wsg, vapply(r, function(x) x$tree$md5, "")),
+       lut_md5 = sla_md5_all(groups$wsg, vapply(r, function(x) x$lut$md5, "")))
+}
+
+# The polygons' codes and upstream areas, read from the province run's files
+sfc_polygons <- function(key_dir) {
+  do.call(rbind, lapply(sort(list.files(file.path(key_dir, "upstream"), "[.]rds$", full.names = TRUE)), function(f) {
+    readRDS(f)[c("watershed_feature_id", "wscode", "upstream_area_m2")]
+  }))
+}
+
 # Per segment of `apart` (sfc_sql) with a polygon: own (on the polygon's own line), case, poly_m2 (the
 # area at the polygon's outlet) and ratio (the segment's area over it, 1 outside the case). `codes`
 # holds the polygons' watershed_feature_id, wscode and upstream_area_m2, from the province run's files.
@@ -93,7 +121,7 @@ sfc_check_mark <- function(part, rule, source) {
 # Each segment's default source, from the annual rows of both sources' monthly parts and the rule
 # wet_source_pick() applies, written out again: routed PCIC where it has a flow, unless that is
 # under far_low of the balance's on the polygon's own line. Both flows are taken at the polygon's
-# outlet, so the balance's is put back there. Named by segment: TRUE where routed is the default.
+# outlet, so the balance's is put back there. data.frame(linear_feature_id, routed).
 sfc_routed_default <- function(routed, balance, rule, far_low) {
   r0 <- routed[routed$month == 0L & !is.na(routed$q_m3s), ]
   b0 <- balance[balance$month == 0L & !is.na(balance$q_m3s), ]
@@ -102,12 +130,12 @@ sfc_routed_default <- function(routed, balance, rule, far_low) {
   q_r <- r0$q_m3s[match(ids, r0$linear_feature_id)]
   q_b <- b0$q_m3s[match(ids, b0$linear_feature_id)] / r$ratio
   low <- r$own & (q_r < far_low * q_b) %in% TRUE
-  stats::setNames(!is.na(q_r) & !low, ids)
+  data.frame(linear_feature_id = ids, routed = !is.na(q_r) & !low)
 }
 
 # pick on every row of `part` against sfc_routed_default()'s `default`
 sfc_check_pick <- function(part, default, source) {
-  d <- default[match(part$linear_feature_id, as.integer(names(default)))]
+  d <- default$routed[match(part$linear_feature_id, default$linear_feature_id)]
   want <- if (source == "pcic_routed") d else !d
   bad <- !(part$pick == want) %in% TRUE
   c(compared = nrow(part), differing = sum(bad), max_abs_diff = as.numeric(any(bad)))
