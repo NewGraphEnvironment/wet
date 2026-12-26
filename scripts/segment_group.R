@@ -16,7 +16,9 @@
 #   <fit>/group/<WSG>/watershed.parquet  watershed_feature_id, watershed_group_code,
 #     month, runoff_mm, q_m3s, coverage, bc_fraction, period (rows with a value)
 #   <fit>/group/<WSG>/segment.parquet    linear_feature_id, watershed_group_code,
-#     month, runoff_mm, q_m3s, coverage, period, pick (the balance's rows)
+#     month, runoff_mm, q_m3s, coverage, area_source, period, pick (the
+#     balance's rows, the flow over the segment's own area where area_source
+#     reads mainflow_tree, scripts/segment_flow_lib.R)
 #   <fit>/group/<WSG>/sample/<G>.rds     samples this run made
 # and the tracked report wb_report("segment_group_<WSG>", release), which
 # compares every row with the published parts. A row on one side only is
@@ -54,6 +56,8 @@
 devtools::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")
 source("scripts/pcic_routed_lib.R")
+source("scripts/segment_lut_area_lib.R")
+source("scripts/segment_flow_lib.R")
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 git <- function(...) {
   x <- suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = TRUE))
@@ -222,7 +226,7 @@ pub <- timed("published read", {
   invisible(DBI::dbExecute(duck, "LOAD httpfs"))
   x <- DBI::dbGetQuery(duck, sprintf("
     SELECT source, linear_feature_id, watershed_feature_id, month, runoff_mm, q_m3s, coverage,
-           bc_fraction, period, pick
+           area_source, bc_fraction, period, pick
     FROM read_parquet([%s], hive_partitioning = true, union_by_name = true)
     WHERE watershed_group_code = '%s'", paste0("'", parts$href, "'", collapse = ", "), wsg))
   DBI::dbDisconnect(duck, shutdown = TRUE)
@@ -407,14 +411,7 @@ n_ws_na <- sum(is.na(bal$q_m3s))
 bal_out <- bal[!is.na(bal$q_m3s), ]
 
 # ---- the group's segments, as segment_output.R gives them their rows and pick -------------------------
-seg <- timed("segments", DBI::dbGetQuery(conn, sprintf("
-  SELECT s.linear_feature_id::int AS linear_feature_id, l.watershed_feature_id::int AS watershed_feature_id,
-         w.watershed_group_code AS ws_group, coalesce(%s, false) AS own_line
-  FROM whse_basemapping.fwa_stream_networks_sp s
-  LEFT JOIN whse_basemapping.fwa_streams_watersheds_lut l USING (linear_feature_id)
-  LEFT JOIN whse_basemapping.fwa_watersheds_poly w ON w.watershed_feature_id = l.watershed_feature_id
-  WHERE s.watershed_group_code = $1
-  ORDER BY s.linear_feature_id", routed_own_line_sql), params = list(wsg)))
+seg <- timed("segments", sfl_group_segments(conn, wsg, routed_own_line_sql))
 DBI::dbDisconnect(conn)
 # a segment's lut watershed lies in the segment's own group, so the group's
 # watersheds give its segments every balance value they can have
@@ -425,6 +422,7 @@ seg$q_balance <- b0$q_m3s[match(seg$watershed_feature_id, b0$watershed_feature_i
 r0 <- pub_r[pub_r$month == 0, ]
 stopifnot(!anyDuplicated(r0$linear_feature_id), all(r0$linear_feature_id %in% seg$linear_feature_id))
 seg$q_routed <- r0$q_m3s[match(seg$linear_feature_id, r0$linear_feature_id)]
+# both flows at the polygon's outlet, before the balance's is scaled
 seg$source <- wet_source_pick(seg$q_routed, seg$q_balance, routed_far_low, own_line = seg$own_line)
 kb <- which(!is.na(seg$q_balance))
 sb <- seg[kb, ]
@@ -432,10 +430,12 @@ ib <- match(sb$watershed_feature_id, bal$watershed_feature_id[bal$month == 0])
 nws <- nrow(up)
 stopifnot(identical(bal$month, rep(0:12, each = nws)))
 bm <- bal[rep(ib, 13) + rep(0:12 * nws, each = length(ib)), ]
+ratio <- sfl_ratio(sb, up$upstream_area_m2[ib])
 seg_out <- data.frame(
   linear_feature_id = rep(sb$linear_feature_id, 13), watershed_group_code = wsg,
-  month = rep(0:12, each = nrow(sb)), runoff_mm = bm$runoff_mm, q_m3s = bm$q_m3s, coverage = bm$coverage,
-  period = "1981-2010", pick = rep(sb$source == "wet_balance", 13)
+  month = rep(0:12, each = nrow(sb)), runoff_mm = bm$runoff_mm,
+  q_m3s = sfl_flow(bm$q_m3s, rep(ratio, 13)), coverage = bm$coverage,
+  area_source = rep(sfl_area_source(ratio), 13), period = "1981-2010", pick = rep(sb$source == "wet_balance", 13)
 )
 seg_out <- seg_out[order(seg_out$linear_feature_id, seg_out$month), ]
 for (x in list(list(bal_out, "watershed"), list(seg_out, "segment"))) {
@@ -453,26 +453,29 @@ one_side <- c(
   segment = length(setdiff(keys(seg_out, "linear_feature_id"), keys(pub_b, "linear_feature_id"))) +
     length(setdiff(keys(pub_b, "linear_feature_id"), keys(seg_out, "linear_feature_id")))
 )
-# routed rows: the published pick against the one this build makes for them
+# routed rows: the published pick against the one this build makes for them,
+# and area_source, which reads polygon on each
 rt_pick <- data.frame(linear_feature_id = pub_r$linear_feature_id, month = pub_r$month,
                       pick = as.numeric(seg$source[match(pub_r$linear_feature_id, seg$linear_feature_id)] ==
-                                          "pcic_routed"))
-num_pick <- function(d) {
+                                          "pcic_routed"), area_source = "polygon")
+# pick and area_source as numbers, for wet_values_compare(): 1 polygon, 2 mainflow_tree
+as_num <- function(d) {
   d$pick <- as.numeric(d$pick)
+  d$area_source <- as.numeric(match(d$area_source, c("polygon", "mainflow_tree")))
   d
 }
 cmp <- rbind(
   data.frame(rows = "watershed", value = c("q_m3s", "runoff_mm", "coverage", "bc_fraction"), tol = 1e-9,
              id = "watershed_feature_id"),
-  data.frame(rows = "balance segment", value = c("q_m3s", "runoff_mm", "coverage", "pick"),
-             tol = c(1e-9, 1e-9, 1e-9, 0), id = "linear_feature_id"),
-  data.frame(rows = "routed segment", value = "pick", tol = 0, id = "linear_feature_id")
+  data.frame(rows = "balance segment", value = c("q_m3s", "runoff_mm", "coverage", "area_source", "pick"),
+             tol = c(1e-9, 1e-9, 1e-9, 0, 0), id = "linear_feature_id"),
+  data.frame(rows = "routed segment", value = c("area_source", "pick"), tol = 0, id = "linear_feature_id")
 )
 side <- function(rows) {
   switch(rows,
          watershed = list(bal_out, pub_ws),
-         `balance segment` = list(num_pick(seg_out), num_pick(pub_b)),
-         `routed segment` = list(rt_pick, num_pick(pub_r)))
+         `balance segment` = list(as_num(seg_out), as_num(pub_b)),
+         `routed segment` = list(as_num(rt_pick), as_num(pub_r)))
 }
 # rows beyond tolerance, largest first
 beyond <- function(a, b, id, value, tol) {
@@ -600,6 +603,8 @@ writeLines(c(
   sprintf("segments: %d; with a balance value: %d; picked balance: %d, routed: %d, neither: %d", nrow(seg),
           length(kb), sum(seg$source %in% "wet_balance"), sum(seg$source %in% "pcic_routed"), sum(is.na(seg$source))),
   sprintf("rows written: %d watershed, %d balance segment", nrow(bal_out), nrow(seg_out)),
+  sprintf("segments with a balance value measured further down their river, their flow over the main-flow tree's area: %d",
+          sum(!is.na(ratio))),
   "", "## Time per step (s)",
   sprintf("  %-16s %7.1f", names(times), unlist(times)),
   "", "## Parity: this build against the published rows",

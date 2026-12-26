@@ -15,6 +15,9 @@ publish_own <- c(
   "R/wet_catalog.R", "R/wet_db_load.R", "R/wet_values_compare.R",
   "scripts/discharge_publish.R", "scripts/discharge_publish_lib.R", "scripts/discharge_publish_own.R",
   "scripts/vignette_data_lib.R", "scripts/segment_group.R",
+  # the checks of the area under the balance's flow and the comparison of two builds (#374). What the
+  # tables are built with is scripts/segment_flow_lib.R and scripts/segment_lut_area_lib.R, not here
+  "scripts/segment_flow_check_lib.R", "scripts/segment_flow_compare.R",
   # the readers of the published product (#164, #177). R/wet_segment_monthly.R also holds
   # wet_segment_sources(), the run and table scripts/pcic_routed_lib.R reads; the routed-line check
   # in both scripts (the report's `routed:` line against the run named) covers part of that
@@ -61,7 +64,7 @@ publish_own <- c(
   "scripts/channel_scale_lib.R", "scripts/channel_temp_compare.R", "scripts/channel_temp_rule.R",
   # the catchment tree, its reader, and the checks across it and the air tree (#249, #296, #308, #364, #373)
   "R/wet_segment_traits.R", "scripts/segment_traits.R", "scripts/segment_traits_lib.R",
-  "scripts/segment_lut_area.R", "scripts/segment_lut_area_lib.R", "scripts/segment_point_trees.R",
+  "scripts/segment_lut_area.R", "scripts/segment_point_trees.R",
   "scripts/air_point_compare.R", "scripts/air_point_compare_lib.R",
   "scripts/segment_area_compare.R", "scripts/segment_area_compare_lib.R",
   # the published pick joined onto a network link cuts (#292): it reads a loaded table
