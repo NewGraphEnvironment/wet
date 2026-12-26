@@ -10,30 +10,44 @@
 # routed day-of-year climatology and segment weights (scripts/pcic_routed_lib.R).
 # Writes, per watershed group (gitignored):
 #   <fit>/segment_daily/<GROUP>.parquet
-#     linear_feature_id, doy (1-365), runoff_mm, q_m3s, coverage, source, period, pick
+#     linear_feature_id, doy (1-365), runoff_mm, q_m3s, coverage, area_source,
+#     source, period, pick
 # one row per segment, day and source the monthly table has, and the tracked
 # report wb_report("segment_daily_output", release).
 #
 # - The balance: each watershed's published months 1-12 (output/) laid on the
 #   shape the fit ships, q[d] = Q[m] * n[m] * w[d] (wet_shape_daily()), so a
 #   calendar month's days average to its month; reached by a segment through
-#   fwa_streams_watersheds_lut, as the monthly rows are.
+#   fwa_streams_watersheds_lut, as the monthly rows are. Where the monthly row
+#   reads area_source mainflow_tree, q_m3s is scaled as its is and runoff_mm is
+#   the watershed's (#374, scripts/segment_flow_lib.R).
 # - Routed PCIC: each day routed from the sub-basin days and the segment's
 #   weights, clamped at 0 and rounded to 5 decimals, as fwapg makes its months
 #   (wet:::wet_routed_days()). Its days need not average to its months: the
 #   clamp applies day by day, and 28 February carries 29 February.
-# - runoff_mm is mm/day over the area the monthly row used (NA where the
-#   monthly routed row's is: off the watershed's own line); coverage, period
-#   and pick are the monthly rows'.
+# - runoff_mm is mm/day over the watershed's area, as the monthly row's is (NA
+#   where the monthly routed row's is: off the watershed's own line); coverage,
+#   period and pick are the monthly rows'.
 # - Guards: the routed months rebuilt from the days must be fwapg's months the
 #   monthly table holds (a rounding tie aside), and the balance's days must
-#   average to its months, or nothing is written.
+#   average to its months, each watershed's and each segment's, or nothing is
+#   written. The main-flow tree and the lookup must be the ones the monthly
+#   report names, and each segment's area_source worked out again here the
+#   monthly row's.
+#
+# Drainages, then groups, are shared out over WET_WORKERS processes (4 unless
+# set; each holds one drainage's days, up to about 8 GB); each writes files of
+# its own.
 #
 # Run where the full province run is (m4 holds it). Connection from WET_PG*.
 
 devtools::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")
 source("scripts/pcic_routed_lib.R")
+source("scripts/segment_lut_area_lib.R")
+source("scripts/segment_flow_lib.R")
+workers <- as.integer(Sys.getenv("WET_WORKERS", "4"))
+stopifnot(!is.na(workers), workers >= 1L)
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 t_start <- Sys.time()
 
@@ -107,12 +121,15 @@ n_unplaced <- as.numeric(sub(".*routed segments left out that way: ([0-9]+)$", "
                              grep("routed segments left out that way: ", sr, value = TRUE)))
 stopifnot(length(n_unplaced) == 1L, !is.na(n_unplaced))
 
-conn <- DBI::dbConnect(RPostgres::Postgres(),
-                       host = Sys.getenv("WET_PGHOST", "localhost"),
-                       port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
-                       dbname = Sys.getenv("WET_PGDATABASE", "fwapg"),
-                       user = Sys.getenv("WET_PGUSER", "postgres"),
-                       password = Sys.getenv("WET_PGPASSWORD", "postgres"))
+pg <- function() {
+  DBI::dbConnect(RPostgres::Postgres(),
+                 host = Sys.getenv("WET_PGHOST", "localhost"),
+                 port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
+                 dbname = Sys.getenv("WET_PGDATABASE", "fwapg"),
+                 user = Sys.getenv("WET_PGUSER", "postgres"),
+                 password = Sys.getenv("WET_PGPASSWORD", "postgres"), connect_timeout = 10)
+}
+conn <- pg()
 if (!identical(routed_fingerprint(conn), routed_fp_seg)) {
   stop("fwapg's ", routed_table, " is not the table ", f_seg_report, " was built from (", routed_fp_seg, ")")
 }
@@ -121,31 +138,34 @@ inp <- routed_daily_inputs(conn)
 weights <- inp$weights
 fold <- inp$fold
 mid <- routed_mid_network(conn, weights)
-lut <- DBI::dbGetQuery(conn, "
-  SELECT linear_feature_id::int AS linear_feature_id, watershed_feature_id::int AS watershed_feature_id
-  FROM whse_basemapping.fwa_streams_watersheds_lut")
-seg_grp <- DBI::dbGetQuery(conn, "
-  SELECT linear_feature_id::int AS linear_feature_id, watershed_group_code FROM whse_basemapping.fwa_stream_networks_sp")
 stopifnot(identical(routed_daily_fingerprint(conn), daily_fp))
 DBI::dbDisconnect(conn)
-stopifnot(!anyDuplicated(lut$linear_feature_id), !anyDuplicated(seg_grp$linear_feature_id))
+# every segment, its watershed and whether that is measured further down its
+# river, from the tree and the lookup the monthly table was built from
+rd <- sfl_segments(pg, routed_own_line_sql, workers = 4L)
+if (!all(sfl_input_lines(rd$tree_md5, rd$lut_md5) %in% sr)) {
+  stop("the database's main-flow tree or lookup is not the one ", f_seg_report, " names: ",
+       paste(sfl_input_lines(rd$tree_md5, rd$lut_md5), collapse = "; "))
+}
+seg <- rd$seg[c("linear_feature_id", "watershed_group_code", "watershed_feature_id", "case", "area_tree_m2")]
 stamp(nrow(weights), " weighted segments, ", length(fold$subid), " sub-basins; ", daily_fp)
 
 # ---- per drainage, then per group within it --------------------------------------------------------
 m <- wet_doy_month()
 n_m <- wet_doy_days()
 dir.create(file.path(out_dir, "_pieces"), recursive = TRUE)
-cols_out <- c("linear_feature_id", "doy", "runoff_mm", "q_m3s", "coverage", "source", "period", "pick")
-tally <- list()
-routed_seen <- integer()
-clamp <- matrix(0, 365, 4, dimnames = list(NULL, c("rows", "clamped", "mid_rows", "mid_clamped")))
-vs_month <- c(compared = 0, differing = 0, tie_steps = 0)
-consist <- c(segment_months = 0, beyond_rounding = 0, feb_beyond = 0, max_above = 0, max_below = 0)
-bal_identity <- c(watershed_months = 0, max_rel = 0, max_rel_mm = 0)
-for (code in codes_seg) {
+cols_out <- c("linear_feature_id", "doy", "runoff_mm", "q_m3s", "coverage", "area_source", "source", "period", "pick")
+build_code <- function(code) {
+  tally <- list()
+  routed_seen <- integer()
+  clamp <- matrix(0, 365, 4, dimnames = list(NULL, c("rows", "clamped", "mid_rows", "mid_clamped")))
+  vs_month <- c(compared = 0, differing = 0, tie_steps = 0)
+  consist <- c(segment_months = 0, beyond_rounding = 0, feb_beyond = 0, max_above = 0, max_below = 0)
+  bal_identity <- c(watershed_months = 0, max_rel = 0, max_rel_mm = 0, segment_months = 0, max_rel_seg = 0,
+                    scaled = 0)
   st <- as.data.frame(arrow::read_parquet(file.path(fit_dir, "segment", paste0(code, ".parquet"))))
   st0 <- st[st$month == 0L, ]
-  st$group <- seg_grp$watershed_group_code[match(st$linear_feature_id, seg_grp$linear_feature_id)]
+  st$group <- seg$watershed_group_code[match(st$linear_feature_id, seg$linear_feature_id)]
   stopifnot(!anyNA(st$group))
 
   # the balance: every watershed with months, on the shipped shape
@@ -189,19 +209,42 @@ for (code in codes_seg) {
     # balance rows: the segment's watershed's days
     b0 <- sg[sg$source == "wet_balance" & sg$month == 0L, ]
     if (nrow(b0)) {
-      wsf <- lut$watershed_feature_id[match(b0$linear_feature_id, lut$linear_feature_id)]
-      iw <- match(wsf, up$watershed_feature_id)
+      sb <- seg[match(b0$linear_feature_id, seg$linear_feature_id), ]
+      iw <- match(sb$watershed_feature_id, up$watershed_feature_id)
       ir <- ws_row[iw]
       if (anyNA(ir)) stop(code, " ", g, ": a balance segment's watershed has no days")
+      ratio <- sfl_ratio(sb, up$upstream_area_m2[iw])
+      if (!identical(sfl_area_source(ratio), b0$area_source)) {
+        stop(code, " ", g, ": a balance segment's area_source is not the monthly table's")
+      }
+      at_outlet <- q_day[ir, , drop = FALSE]
+      at_segment <- sfl_flow(at_outlet, ratio)
+      # each segment's days average to the months the monthly table holds
+      bm <- sg[sg$source == "wet_balance" & sg$month > 0L, ]
+      pub <- matrix(bm$q_m3s[match(paste(rep(b0$linear_feature_id, 12), rep(1:12, each = nrow(b0))),
+                                   paste(bm$linear_feature_id, bm$month))], ncol = 12)
+      back <- matrix(vapply(1:12, function(k) rowMeans(at_segment[, m == k, drop = FALSE]), numeric(nrow(b0))),
+                     ncol = 12)
+      rel <- abs(back - pub) / pmax(abs(pub), 1e-12)
+      rel[pub == 0 & back == 0] <- 0
+      if (anyNA(rel) || any(rel > 1e-9)) {
+        stop(code, " ", g, ": a segment's balance days do not average to its months")
+      }
+      bal_identity[["segment_months"]] <- bal_identity[["segment_months"]] + length(rel)
+      bal_identity[["max_rel_seg"]] <- max(bal_identity[["max_rel_seg"]], rel)
+      bal_identity[["scaled"]] <- bal_identity[["scaled"]] + sum(!is.na(ratio))
       rows$b <- data.frame(
         linear_feature_id = rep(b0$linear_feature_id, each = 365), doy = rep(1:365, nrow(b0)),
-        runoff_mm = as.vector(t(q_day[ir, , drop = FALSE] * to_mm[iw])),
-        q_m3s = as.vector(t(q_day[ir, , drop = FALSE])), coverage = rep(b0$coverage, each = 365),
+        runoff_mm = as.vector(t(at_outlet * to_mm[iw])),
+        q_m3s = as.vector(t(at_segment)), coverage = rep(b0$coverage, each = 365),
+        area_source = rep(b0$area_source, each = 365),
         source = "wet_balance", period = rep(b0$period, each = 365), pick = rep(b0$pick, each = 365))
+      rm(at_outlet, at_segment, bm, pub, back, rel)
     }
     # routed rows: the segment's routed days, checked against its months
     r0 <- sg[sg$source == "pcic_routed" & sg$month == 0L, ]
     if (nrow(r0)) {
+      if (!all(r0$area_source == "polygon")) stop(code, " ", g, ": a routed row is marked for another area")
       iwt <- match(r0$linear_feature_id, weights$linear_feature_id)
       if (anyNA(iwt)) stop(code, " ", g, ": a routed segment has no weights")
       wt <- weights[iwt, ]
@@ -240,12 +283,12 @@ for (code in codes_seg) {
       names(consist) <- c("segment_months", "beyond_rounding", "feb_beyond", "max_above", "max_below")
       own_mm <- r0$runoff_mm  # NA off the watershed's own line, as in the monthly row
       area_mm <- ifelse(is.na(own_mm), NA_real_,
-                        to_mm[match(lut$watershed_feature_id[match(r0$linear_feature_id, lut$linear_feature_id)],
+                        to_mm[match(seg$watershed_feature_id[match(r0$linear_feature_id, seg$linear_feature_id)],
                                     up$watershed_feature_id)])
       rows$r <- data.frame(
         linear_feature_id = rep(r0$linear_feature_id, each = 365), doy = rep(1:365, nrow(r0)),
         runoff_mm = as.vector(t(qd * area_mm)), q_m3s = as.vector(t(qd)), coverage = NA_real_,
-        source = "pcic_routed", period = rep(r0$period, each = 365), pick = rep(r0$pick, each = 365))
+        area_source = "polygon", source = "pcic_routed", period = rep(r0$period, each = 365), pick = rep(r0$pick, each = 365))
       routed_seen <- c(routed_seen, r0$linear_feature_id)
       rm(raw, qd, wm, mine, plain)
     }
@@ -262,30 +305,67 @@ for (code in codes_seg) {
   if (vs_month[["differing"]] > 0) {
     stop(code, ": ", vs_month[["differing"]], " routed months rebuilt from the days are not fwapg's months")
   }
-  stamp(code, ": ", length(valued), " watersheds with days, ", sum(st0$source == "pcic_routed"), " routed and ",
-        sum(st0$source == "wet_balance"), " balance segments")
-  rm(st, st0, bal, up, q_mon, q_day, back, rel)
-  gc(verbose = FALSE)
+  list(tally = do.call(rbind, tally), routed_seen = routed_seen, clamp = clamp, vs_month = vs_month,
+       consist = consist, bal_identity = bal_identity,
+       line = paste0(code, ": ", length(valued), " watersheds with days, ", sum(st0$source == "pcic_routed"),
+                     " routed and ", sum(st0$source == "wet_balance"), " balance segments"))
 }
-stopifnot(!anyDuplicated(routed_seen))
-# every weighted segment is published but those no basin places, as in the monthly table
-n_weights_unpublished <- nrow(weights) - length(routed_seen)
-if (n_weights_unpublished != n_unplaced) {
-  stop(n_weights_unpublished, " weighted segments have no routed days; the monthly report leaves out ", n_unplaced)
-}
-tally <- do.call(rbind, tally)
-
-# ---- one file per group, from its pieces ------------------------------------------------------------
-pieces <- list.files(file.path(out_dir, "_pieces"), "\\.parquet$", full.names = TRUE)
-p_group <- sub("_.*$", "", basename(pieces))
-for (g in sort(unique(p_group))) {
+# one group's file, from its drainages' pieces
+build_group <- function(g) {
   x <- do.call(rbind, lapply(pieces[p_group == g], function(f) as.data.frame(arrow::read_parquet(f))))
   x <- x[order(x$linear_feature_id, x$source, x$doy), ]
   stopifnot(!anyDuplicated(paste(x$linear_feature_id, x$source, x$doy)))
   tmp <- tempfile(fileext = ".parquet", tmpdir = out_dir)
   arrow::write_parquet(x, tmp)
   if (!file.rename(tmp, file.path(out_dir, paste0(g, ".parquet")))) stop("could not move ", tmp)
+  nrow(x)
 }
+# the largest drainages first, so the last worker does not start one late
+codes_run <- codes_seg[order(-file.size(file.path(fit_dir, "segment", paste0(codes_seg, ".parquet"))), codes_seg)]
+cl <- parallel::makeCluster(min(workers, length(codes_run)), outfile = "")
+wd <- getwd()
+parallel::clusterExport(cl, c("wd", "fit_dir", "key_dir", "out_dir", "seg", "shape", "weights", "fold", "mid", "m",
+                              "n_m", "cols_out"))
+invisible(parallel::clusterEvalQ(cl, {
+  setwd(wd)
+  suppressMessages(devtools::load_all(quiet = TRUE))
+  source("scripts/segment_lut_area_lib.R")
+  source("scripts/segment_flow_lib.R")
+}))
+built <- parallel::clusterApplyLB(cl, codes_run, function(code) {
+  r <- build_code(code)
+  message(format(Sys.time(), "%H:%M:%S"), " ", r$line)
+  gc(verbose = FALSE)
+  r
+})
+built <- built[match(codes_seg, codes_run)]
+take <- function(what) lapply(built, `[[`, what)
+routed_seen <- unlist(take("routed_seen"))
+clamp <- Reduce(`+`, take("clamp"))
+vs_month <- Reduce(`+`, take("vs_month"))
+counts_and_largest <- function(x, largest, smallest = character()) {
+  x <- do.call(rbind, x)
+  out <- colSums(x)
+  for (k in largest) out[[k]] <- max(x[, k])
+  for (k in smallest) out[[k]] <- min(x[, k])
+  out
+}
+consist <- counts_and_largest(take("consist"), "max_above", "max_below")
+bal_identity <- counts_and_largest(take("bal_identity"), c("max_rel", "max_rel_mm", "max_rel_seg"))
+tally <- do.call(rbind, take("tally"))
+stopifnot(!anyDuplicated(routed_seen))
+# every weighted segment is published but those no basin places, as in the monthly table
+n_weights_unpublished <- nrow(weights) - length(routed_seen)
+if (n_weights_unpublished != n_unplaced) {
+  stop(n_weights_unpublished, " weighted segments have no routed days; the monthly report leaves out ", n_unplaced)
+}
+
+# ---- one file per group, from its pieces ------------------------------------------------------------
+pieces <- list.files(file.path(out_dir, "_pieces"), "\\.parquet$", full.names = TRUE)
+p_group <- sub("_.*$", "", basename(pieces))
+parallel::clusterExport(cl, c("pieces", "p_group"))
+invisible(parallel::clusterApplyLB(cl, sort(unique(p_group)), build_group))
+parallel::stopCluster(cl)
 unlink(file.path(out_dir, "_pieces"), recursive = TRUE)
 by_group <- stats::aggregate(cbind(routed, balance, rows) ~ group, tally, sum)
 stopifnot(setequal(sub("\\.parquet$", "", list.files(out_dir, "\\.parquet$")), by_group$group),
@@ -302,6 +382,7 @@ writeLines(c(
   sprintf("wet commit %s (segment table built at %s); fit %s, province run %s, scoring code %s", wet_commit,
           seg_commit, release, basename(key_dir), score_code_md5),
   routed_line, sprintf("table: %s", routed_fp_seg), sprintf("daily: %s", daily_fp),
+  sfl_input_lines(rd$tree_md5, rd$lut_md5),
   sprintf("balance shape: %s, k = %d, shape code %s", shape$method, shape$fit$k, shape$shape_code_md5),
   sprintf("elapsed: %.1f min", as.numeric(difftime(Sys.time(), t_start, units = "mins"))), "",
   "## Rows",
@@ -313,7 +394,9 @@ writeLines(c(
   sprintf("watershed-months: %.0f; largest relative difference: %.3g (limit 1e-9)", bal_identity[["watershed_months"]],
           bal_identity[["max_rel"]]),
   sprintf("daily runoff_mm summed over each month against its monthly runoff_mm (x 28/28.25 in February): largest relative %.3g",
-          bal_identity[["max_rel_mm"]]), "",
+          bal_identity[["max_rel_mm"]]),
+  sprintf("segment-months against the monthly table: %.0f; largest relative difference: %.3g (limit 1e-9); %.0f segments scaled to the main-flow tree's area (#374)",
+          bal_identity[["segment_months"]], bal_identity[["max_rel_seg"]], bal_identity[["scaled"]]), "",
   "## Routed months rebuilt from the raw days (n_days-weighted, clamped, rounded) against fwapg's months",
   sprintf("segment-months: %.0f; differing by more than one 1e-5 step: %.0f; by one step at a rounding tie: %.0f",
           vs_month[["compared"]], vs_month[["differing"]], vs_month[["tie_steps"]]), "",
