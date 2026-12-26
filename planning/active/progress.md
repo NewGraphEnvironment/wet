@@ -202,7 +202,7 @@ mandate; the merge stays with me.
 
 ## Restart after the crash, 2026-12-25 06:53Z
 
-- m1 crashed at 2026-12-25 03:08Z and took the listing run with it. Last request logged
+- The machine crashed at 2026-12-25 03:08Z and took the listing run with it. Last request logged
   03:08:05Z, answered 200.
 - The cache came through whole (`logs/241/listing_cache_check_after_crash.txt`): 44,109 of 48,716
   listings, every file read to its end and parsed, no temporary file left; the 43,789 this run
