@@ -12,8 +12,7 @@ four claims).
 The owner's answers are recorded under "Decisions" below. The Plan review has run
 (`review-plan.md`); do not run it again.
 
-**How to get `T` for the member re-check:**
-`S=$(dirname "$(readlink ~/.claude/commands)"); . "$S/skills/_shared/soul_shared.sh"; T=$(soul_published_tree "$S")`
+**The member re-check** asks whether each issue of batch 27 is still free for this branch.
 
 ## What the build needs to know
 
@@ -47,7 +46,7 @@ The owner's answers are recorded under "Decisions" below. The Plan review has ru
 
 ## Phase 1: fetch and score separated, no request made
 
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 241 241-backlog-move-25-the-registered-scenario --batch 27` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Before building: run the member re-check for batch 27. On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
 - [x] Baseline: run `scripts/scenario_basis.R` as it stands, offline, with `WET_DATA_ROOT` set and `WET_FWAPG_COMMIT=5d50cc1`. Only the `script commit:` and `bundle:` lines may differ from the tracked report. Keep a copy under `logs/241/`, then restore the tracked report; Phase 4 is what commits it.
 - [x] `scripts/scenario_basis_lib.R` line 6 becomes `source("scripts/channel_scale_lib.R", local = TRUE)`, so a test that loads the lib into an environment can stub the transport. Run its test from the repo root with `pcic_host` and `wet.pcic_base` set to an address that refuses, `h_curl` stubbed, `wet:::wet_http_disk` mocked and `wet.pcic_lock` in a temporary directory, and assert first that `environment(e$polite_request)` is that environment. **No real request in any test.**
 - [x] In the lib, a wrapper for the gridded fetch: `pcic_lock_hold()`; wait out `pcic_pause` since the last request's end; the request-log hook logs, records that end, and sleeps `pcic_pause` after a 429 or 503 (the package's own retries are not otherwise paced). Retry a status 0 or 5xx other than 503 after 30, 60 and 120 s, then stop; never retry "not NetCDF" or "other days".
@@ -62,7 +61,7 @@ The owner's answers are recorded under "Decisions" below. The Plan review has ru
 
 ## Phase 2: the `/data/` reads, rule 5's files and #205 (needs open decision 1)
 
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 241 241-backlog-move-25-the-registered-scenario --batch 27` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Before building: run the member re-check for batch 27. On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
 - [x] **First**, before the fetch takes the lock: #205's grid, in a short process that sources the lib and calls `polite_request()` on `wet_pcic_url("RUNOFF")` with `.dds` and with `.ascii?lat,lon`, logged to `logs/241/`, the responses kept beside the log. `polite_request()` returns a non-200 without stopping: check `code == 200` and the body. The process exits, releasing the lock. Skip under decision 1(b).
 - [x] Start the fetch from a detached worktree at the committed code (`WET_SCENARIO_FETCH=1`, or `listings` under decision 1(b) or no answer), in a detached terminal session that outlives the Claude session, under `caffeinate -is`, on the machine that holds the PNWNAmet cache and the fwapg database, output to `logs/241/`. Edit nothing in that worktree while it runs. Record the worktree, session name and log in `progress.md`.
 - [x] Check the first few requests: one at a time, at least 10 s apart, days accepted, the lock held. The resume block says how to tell a dead run (the request log's last row older than 30 minutes with work left), how to restart it (the same command; the cache resumes it), and when `pcic.lock/` may be removed by hand (no reader process anywhere; a renamed host reads as another's lock).
@@ -72,14 +71,14 @@ The owner's answers are recorded under "Decisions" below. The Plan review has ru
 
 ## Phase 3: rule 4's listings (needs open decision 2)
 
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 241 241-backlog-move-25-the-registered-scenario --batch 27` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Before building: run the member re-check for batch 27. On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
 - [x] The fetch goes on into the listings (decision 2(b): set `pcic_pause <- 1` in the script for the listing loop only, never in the lib; 2(c): no listing run here). It takes days: the session does not wait. Commit what is done, record the run in `progress.md` with a resume block, and report that the move resumes when the listings are cached.
 - [x] On resume: every outlet of the crosswalk has a cached listing; the log holds no request before the registration and no unexplained refusal or 404 (remove `[]` files an outage wrote and fetch them again). Then remove the detached worktree and end its session.
 - [x] If `rule4()` is too slow on 48,716 listings, speed up only the reading and binding, and hold that step's result identical to the unchanged code's on 2,000 listings.
 
 ## Phase 4: score, report and write up
 
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 241 241-backlog-move-25-the-registered-scenario --batch 27` (T from `soul_published_tree`). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Before building: run the member re-check for batch 27. On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
 - [x] `devtools::test()`, `lintr` on the changed files and `/code-check branch` **before** the final reports, so a fix does not leave their `script commit:` stale.
 - [x] From a clean tree, run the report twice from the cache: no new log row, and the two reports equal (`cmp`). Commit `data/checks/scenario_basis_20260717.txt`.
 - [x] (Did not arise: rule 5 passed under both pathways.) Rule 5 fail: the report says `DECISION TO USER`; both generations' scores go in the research file, the PR body and the build issue, and the choice is the owner's at the build's gate. Nothing is built.

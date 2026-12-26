@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue wet#241 from its parked PWF baseline. Repo ~/Projects/repo/wet, branch `241-backlog-move-25-the-registered-scenario`,
+Continue wet#241 from its parked PWF baseline. In a checkout of wet, branch `241-backlog-move-25-the-registered-scenario`,
 parked 2026-12-19 by `/planning-init wet#241 park review`, branched from origin/main at 29af034.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/wet && git fetch -q origin
+cd <the checkout> && git fetch -q origin
 git worktree list | grep -F '[241-backlog-move-25-the-registered-scenario]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../wet-241 241-backlog-move-25-the-registered-scenario and cd there
 git checkout 241-backlog-move-25-the-registered-scenario   # fails: the branch is not on origin
