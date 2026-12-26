@@ -10,7 +10,8 @@
 # fingerprint as the segment report prints them; pcic_routed_daily, the routed days' and
 # weights' fingerprint as the daily report prints it; fwapg, the fwapg commit that built
 # the routed run (WET_FWAPG_COMMIT); lookup, an md5 over every segment and the polygon
-# fwa_streams_watersheds_lut gives it; mainflow_tree, an md5 over the main-flow tree's sources,
+# fwa_streams_watersheds_lut gives it, and one over the segments measured further down their
+# river, which the two's watershed codes decide and the first does not hold; mainflow_tree, an md5 over the main-flow tree's sources,
 # areas and polygons, for which fwapg records no commit and whose area the balance's flow stands on
 # where that polygon is measured further down the segment's river (#374; both md5s by
 # scripts/segment_lut_area_lib.R). Settings: the crate release whose schemas

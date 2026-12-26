@@ -84,10 +84,11 @@ own upstream area, the main-flow tree's that \code{\link[=wet_segment_traits]{we
 \code{pcic_routed} is not adjusted there: the flow generated above each of PCIC's
 outlets is shared out by the area at the polygon's outlet, so it is still
 the flow at that outlet, except on a segment that holds one of PCIC's own.
-The default source is chosen on the two flows at the polygon's outlet. The published rows carry three more columns, which this function
-does not return: \code{area_source}, \code{"mainflow_tree"} on the adjusted rows and
-\code{"polygon"} on every other, and \code{runoff_mm} and \code{coverage}, which are the
-polygon's on every row.
+The default source is chosen everywhere by comparing \code{pcic_routed}'s flow
+with the balance's at the polygon's outlet. In the published rows, though
+not here, \code{area_source} reads \code{"mainflow_tree"} on the adjusted rows and
+\code{"polygon"} on every other, and the \code{runoff_mm} and \code{coverage} of a
+\code{wet_balance} row are its polygon's, adjusted or not.
 
 Reading parts with no \code{groups} reads the segment ID column of every part
 (about half a minute for a few segments over HTTPS, and nearly the whole

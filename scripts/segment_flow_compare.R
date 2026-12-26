@@ -24,6 +24,7 @@ devtools::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")
 source("scripts/segment_lut_area_lib.R")
 source("scripts/segment_flow_check_lib.R")
+source("scripts/discharge_publish_lib.R")  # the report's lines naming a tree
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 fmt_n <- function(x) formatC(x, format = "d", big.mark = ",")
 args <- commandArgs(trailingOnly = TRUE)
@@ -56,11 +57,12 @@ report_at <- function(rev, f) {
 }
 tree <- function(manifest, rev, label) {
   k <- wet_catalog(manifest)
-  md5 <- wet_catalog_digest(k)
-  if (!paste("tree parts md5", md5) %in% report_at(rev, f_publish)) {
-    stop("the ", label, " tree's parts md5 is ", md5, ", not the one ", f_publish, " names at ", rev)
+  # its parts, and the fit and receipt beside them
+  lines <- c(publish_tree_line(k), publish_fit_lines(k))
+  if (!all(lines %in% report_at(rev, f_publish))) {
+    stop("the ", label, " tree is not the one ", f_publish, " names at ", rev, ": ", paste(lines, collapse = "; "))
   }
-  list(cat = k, md5 = md5, files = wet_catalog_files(k))
+  list(cat = k, md5 = wet_catalog_digest(k), files = wet_catalog_files(k))
 }
 old <- tree(args[1], old_report_at, "set-aside")
 new <- if (!table_only) tree(file.path("data", "publish", "discharge", "fwa", "v1", "manifest.json"), "HEAD", "new")
@@ -79,6 +81,8 @@ if (!all(inputs %in% seg_report)) {
   stop("the database's main-flow tree or lookup is not the one ", f_segment, " names: ", paste(inputs, collapse = "; "))
 }
 rule <- sfc_rule(rd$apart, sfc_polygons(key_dir))[c("linear_feature_id", "case", "ratio")]
+case_line <- paste("segments further down their river: md5", sfc_case_md5(rule))
+if (!case_line %in% seg_report) stop("the rule restated does not give the segments ", f_segment, " names")
 rm(rd)
 stamp(fmt_n(sum(rule$case)), " segments in the case")
 
@@ -86,16 +90,24 @@ stamp(fmt_n(sum(rule$case)), " segments in the case")
 seg_parts <- function(k) {
   k <- k[k$dataset %in% paste0("discharge/fwa/v1/segment_", c("monthly", "daily")), ]
   data.frame(time = ifelse(grepl("monthly$", k$dataset), "month", "doy"), source = k$source, code = k$code,
-             href = k$href, bytes = k$bytes)
+             href = k$href, bytes = k$bytes, rows = k$rows)
 }
 o <- seg_parts(old$cat)
 n <- if (table_only) {
   o <- o[o$time == "month", ]
-  transform(o, href = file.path(fit_dir, "segment", paste0(code, ".parquet")))
+  # the table's own files and the sources each holds
+  f <- list.files(file.path(fit_dir, "segment"), "[.]parquet$", full.names = TRUE)
+  duck <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
+  held <- do.call(rbind, lapply(f, function(x) {
+    h <- DBI::dbGetQuery(duck, sprintf("SELECT source, count(*)::DOUBLE AS rows FROM read_parquet('%s') GROUP BY 1", x))
+    if (nrow(h)) data.frame(time = "month", h, code = sub("[.]parquet$", "", basename(x)), href = x)
+  }))
+  DBI::dbDisconnect(duck, shutdown = TRUE)
+  held
 } else {
   seg_parts(new$cat)
 }
-pairs <- merge(o, n[c("time", "source", "code", "href")], by = c("time", "source", "code"), all = TRUE,
+pairs <- merge(o, n[c("time", "source", "code", "href", "rows")], by = c("time", "source", "code"), all = TRUE,
                suffixes = c("_old", "_new"))
 unpaired <- pairs[is.na(pairs$href_old) | is.na(pairs$href_new), ]
 pairs <- pairs[!is.na(pairs$href_old) & !is.na(pairs$href_new), ]
@@ -131,6 +143,7 @@ r <- parallel::clusterApplyLB(cl, lapply(seq_len(nrow(pairs)), function(i) pairs
 })
 r <- do.call(rbind, r)
 parallel::stopCluster(cl)
+listed <- r$rows == pairs$rows_old & r$rows == pairs$rows_new  # r is in the pairs' order
 sums <- setdiff(names(r), c("time", "code", "source", "largest"))
 tot <- stats::aggregate(r[sums], r[c("time", "source")], sum)
 tot$largest <- stats::aggregate(r["largest"], r[c("time", "source")], max)$largest
@@ -171,12 +184,13 @@ same_files <- function(role) {
 }
 checks <- c(
   `every part has its twin in the other build` = nrow(unpaired) == 0L,
+  `every pair holds the rows each build lists for it, none twice` = all(listed),
   stats::setNames(vapply(sfc_faults, function(k) sum(tot[[k]]) == 0, TRUE),
                   c("no row is in one build only", "every other column is identical on every row",
                     "every flow is the earlier one, times the two areas' ratio in the case",
                     "every mark is the rule's")),
-  `the balance's rows in the case were found and routed PCIC's left alone` =
-    all((tot$scaled > 0) == (tot$source == "wet_balance")) && all(tot$moved[tot$source == "pcic_routed"] == 0),
+  `no flow of routed PCIC's changed, and the balance's only in the case` =
+    all(tot$scaled[tot$source == "wet_balance"] > 0) && all(tot$moved <= tot$scaled),
   `the upper Bulkley's five segments are in the case` = !anyNA(five$id)
 )
 if (!table_only) {
@@ -191,9 +205,9 @@ lines <- c(
   if (table_only) "REHEARSAL: the monthly table's files, not a built tree", "",
   paste("before: tree parts md5", old$md5),
   if (!table_only) paste("after:  tree parts md5", new$md5),
-  inputs, "",
+  inputs, case_line, sprintf("the polygons' areas: province run %s", basename(key_dir)), "",
   "## Every row of both builds",
-  "scaled: the balance's rows on segments measured further down their river; moved: those whose flow changed;",
+  "scaled: the balance's rows on segments measured further down their river; moved: every row whose flow changed;",
   "largest: the largest relative distance of a scaled flow from the earlier one times the two areas' ratio.",
   sprintf("%-8s %-12s %15s %9s %7s %6s %6s %12s %12s %9s", "rows by", "source", "rows", "one side", "other", "flow",
           "mark", "scaled", "moved", "largest"),

@@ -32,8 +32,8 @@
 #   cover.
 # - Off a watershed's own line, the balance rows carry the watershed's value,
 #   which is another line's flow: they are never the pick there.
-# - pick: wet_source_pick() on annual flow at routed_far_low, both flows at the
-#   watershed's outlet, the same source for all 13 months. A segment off its watershed's own line
+# - pick: wet_source_pick() on annual flow at routed_far_low, routed PCIC's
+#   against the balance's at the watershed's outlet, the same source for all 13 months. A segment off its watershed's own line
 #   (routed_own_line_sql: side channels, and connectors sitting in another
 #   stream's watershed or off the main line) keeps routed, because the
 #   balance there is another line's flow.
@@ -164,7 +164,7 @@ for (code in codes) {
   # some basins (the Yukon and Liard headwaters) have no routed segment at all
   rt0 <- if (nrow(rt)) stats::aggregate(q_m3s ~ linear_feature_id, rt, mean) else rt[c("linear_feature_id", "q_m3s")]
   s$q_routed <- rt0$q_m3s[match(s$linear_feature_id, rt0$linear_feature_id)]
-  # both flows at the watershed's outlet, before the balance's is scaled
+  # routed PCIC's flow against the balance's at the watershed's outlet, before that is scaled
   s$source <- wet_source_pick(s$q_routed, s$q_balance, routed_far_low, own_line = s$own_line)
 
   # balance rows: 13 per segment whose watershed has a value
@@ -234,10 +234,17 @@ n_routed_unplaced <- DBI::dbGetQuery(conn, sprintf("
   sum(vapply(tally, function(x) x$both + x$routed_only, integer(1)))
 DBI::dbDisconnect(conn)
 tally <- do.call(rbind, tally)
-# the count's tree and lookup (data/checks/segment_lut_area.txt) must give the count's segments
+# the count's tree and lookup (data/checks/segment_lut_area.txt) must give the count's segments, and
+# with its run, fit and routed table too, the count's picks
 case_n <- colSums(tally[c("case_pick_balance", "case_pick_routed", "case_neither")])
 counted <- rd$tree_md5 == "178f5c304b0db6c6f289eb91bcd3b1a9" && rd$lut_md5 == "1b725daa5a92306c20615d4275861e60"
-if (counted && !identical(unname(case_n), c(20497, 33314, 22))) {
+picks_counted <- counted && basename(key_dir) == "042b51cc4a" && release == "20260717" &&
+  routed_fp == "40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s"
+if (counted && sum(case_n) != 53833) {
+  stop(sum(case_n), " segments are measured further down their river, not the 53,833 ",
+       "data/checks/segment_lut_area.txt counted")
+}
+if (picks_counted && !identical(unname(case_n), c(20497, 33314, 22))) {
   stop("the segments measured further down their river pick ", paste(case_n, collapse = ", "),
        " (balance, routed, neither), not the 20,497, 33,314 and 22 data/checks/segment_lut_area.txt counted")
 }
@@ -279,7 +286,7 @@ writeLines(c(
   "# Per-segment flow from either source (#57)", "",
   sprintf("wet commit %s; fit %s, province run %s, scoring code %s", wet_commit, release, basename(key_dir),
           score_code_md5),
-  routed_line, sprintf("table: %s", routed_fp), sfl_input_lines(rd$tree_md5, rd$lut_md5),
+  routed_line, sprintf("table: %s", routed_fp), sfl_input_lines(rd),
   sprintf("pick: routed PCIC unless its annual flow is under %.2f x the balance's, then the balance (wet_source_pick);",
           routed_far_low),
   "a segment off its watershed's own line keeps routed (routed_own_line_sql: side channels, and connectors in",
@@ -302,8 +309,9 @@ writeLines(c(
           case_n[[3]]),
   sprintf("with a balance row, its flow over the main-flow tree's area (area_source mainflow_tree): %d",
           sum(tally$case_balance)),
-  "their picks are made on both flows before that, at the watershed's outlet; their routed rows are not adjusted (#387)",
-  if (!counted) "the tree or the lookup is not the one data/checks/segment_lut_area.txt counted: no count to hold these to",
+  "their picks compare routed PCIC's flow with the balance's at the watershed's outlet, before that is scaled;",
+  "their routed rows are not adjusted (#387)",
+  if (!picks_counted) "not the inputs data/checks/segment_lut_area.txt counted these picks on: no count to hold them to",
   "", "## By basin",
   sprintf("%-4s %9s %9s %9s %9s %8s %9s %9s %9s", "code", "segments", "both", "rt_only", "bal_only", "neither",
           "pick_rt", "pick_bal", "flipped"),

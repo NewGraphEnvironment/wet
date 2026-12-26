@@ -11,7 +11,7 @@
 # Routed PCIC's rows are left alone: fwapg shares the flow generated above each of PCIC's outlets out
 # by the same polygon areas (NewGraphEnvironment/fwapg#68), so its flow is at the polygon's outlet too,
 # but on a segment that holds one of PCIC's outlets, and so is the area its runoff_mm is over. pick
-# compares the two flows there, before the balance's is scaled (#387).
+# compares routed PCIC's flow with the balance's at the polygon's outlet, before that is scaled (#387).
 #
 # The tables are built from this file, so it is not in scripts/discharge_publish_own.R: what only a
 # check needs goes in scripts/segment_flow_check_lib.R. The caller sources
@@ -41,7 +41,9 @@ sfl_group_segments <- function(conn, wsg, own_line_sql) {
 }
 
 # Every segment, read by group on `workers` connections of `pg` (a function that opens one), with
-# the md5s naming the main-flow tree and the lookup (sla_md5_all()). list(seg, tree_md5, lut_md5)
+# the md5s naming the main-flow tree and the lookup (sla_md5_all()), which hold no watershed code,
+# and one over the segments in the case, which the codes decide.
+# list(seg, tree_md5, lut_md5, case_md5)
 sfl_segments <- function(pg, own_line_sql, workers = 4L) {
   force(own_line_sql)  # an argument not yet evaluated would be looked up on the worker
   conn <- pg()
@@ -63,7 +65,8 @@ sfl_segments <- function(pg, own_line_sql, workers = 4L) {
     stop("the segments read are not the stream network's, each once", call. = FALSE)
   }
   list(seg = seg, tree_md5 = sla_md5_all(groups$wsg, vapply(r, `[[`, "", "tree")),
-       lut_md5 = sla_md5_all(groups$wsg, vapply(r, `[[`, "", "lut")))
+       lut_md5 = sla_md5_all(groups$wsg, vapply(r, `[[`, "", "lut")),
+       case_md5 = wet_md5_text(sort(as.character(seg$linear_feature_id[seg$case]), method = "radix")))
 }
 
 # What the balance's flow on each segment is multiplied by: the tree's area over the polygon's in the
@@ -98,8 +101,9 @@ sfl_flow <- function(q, ratio) {
 
 sfl_area_source <- function(ratio) ifelse(is.na(ratio), "polygon", "mainflow_tree")
 
-# The report lines naming the tree and the lookup, written by scripts/segment_output.R and
+# The report lines naming what sfl_segments() read, written by scripts/segment_output.R and
 # scripts/segment_daily_output.R; the daily script and the publish hold their own reads to them.
-sfl_input_lines <- function(tree_md5, lut_md5) {
-  c(sprintf("main-flow tree: md5 %s", tree_md5), sprintf("lookup: md5 %s", lut_md5))
+sfl_input_lines <- function(rd) {
+  c(sprintf("main-flow tree: md5 %s", rd$tree_md5), sprintf("lookup: md5 %s", rd$lut_md5),
+    sprintf("segments further down their river: md5 %s", rd$case_md5))
 }

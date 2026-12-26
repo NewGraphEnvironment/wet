@@ -317,13 +317,16 @@ DBI::dbDisconnect(conn)
 # stands on, by the rule restated apart from the tables' code; from the
 # main-flow tree and the lookup both tables name
 rd <- sfc_fetch(pg)
+rule <- sfc_rule(rd$apart, sfc_polygons(key_dir))
+case_md5 <- sfc_case_md5(rule)
+input_lines <- c(paste("main-flow tree: md5", rd$tree_md5), paste("lookup: md5", rd$lut_md5),
+                 paste("segments further down their river: md5", case_md5))
 for (r in list(sr, dr)) {
-  if (!all(c(paste("main-flow tree: md5", rd$tree_md5), paste("lookup: md5", rd$lut_md5)) %in% r)) {
-    stop("the database's main-flow tree (md5 ", rd$tree_md5, ") or lookup (md5 ", rd$lut_md5,
-         ") is not the one the segment tables' reports name")
+  if (!all(input_lines %in% r)) {
+    stop("the database's main-flow tree, lookup or segments further down their river are not the ones the segment ",
+         "tables' reports name: ", paste(input_lines, collapse = "; "))
   }
 }
-rule <- sfc_rule(rd$apart, sfc_polygons(key_dir))
 rd$apart <- NULL
 stamp(nrow(seg_grp), " segments and ", nrow(ws_grp), " watersheds with their groups; ", length(codes), " codes")
 
@@ -522,7 +525,8 @@ receipt <- wet_receipt_write(
   root, publish_id, wet_commit_full, as.character(utils::packageVersion("wet")),
   inputs = list(province_run = basename(key_dir), fit = paste(release, score_code_md5, sep = "/"),
                 hydat_release = release, pcic_routed = paste(sub("^routed: ", "", routed_line), routed_fp, sep = "; "),
-                pcic_routed_daily = daily_fp, fwapg = fwapg_commit, lookup = paste("md5", rd$lut_md5),
+                pcic_routed_daily = daily_fp, fwapg = fwapg_commit,
+                lookup = paste0("md5 ", rd$lut_md5, ", segments further down their river md5 ", case_md5),
                 mainflow_tree = paste("md5", rd$tree_md5)),
   settings = list(crate_version = crate_version),
   files = c(part_keys, unname(fit_files)), built = built_time)
@@ -789,7 +793,8 @@ check_day <- function(x) {
   out
 }
 day_fold <- day_inp$fold
-parallel::clusterExport(cl, c("day_fold", "shape", "m_doy", "fit_dir", "cols_dval", "read_part", "vc_row", "vc_table",
+parallel::clusterExport(cl, c("day_fold", "shape", "m_doy", "fit_dir", "cols_val", "cols_dval",
+                              "read_part", "vc_row", "vc_table",
                               "vc_rule", "route_by_set"))
 groups_run <- groups_day[order(-file.size(file.path(fit_dir, "segment_daily", paste0(groups_day, ".parquet"))),
                                groups_day)]
@@ -908,8 +913,7 @@ writeLines(c(
           release, basename(key_dir), crate_version),
   sprintf("arrow %s, duckdb %s (a part's bytes depend on the writer's version)",
           utils::packageVersion("arrow"), utils::packageVersion("duckdb")),
-  routed_line, sprintf("table: %s", routed_fp), paste("main-flow tree: md5", rd$tree_md5),
-  paste("lookup: md5", rd$lut_md5),
+  routed_line, sprintf("table: %s", routed_fp), input_lines,
   sprintf("tree: %s -> s3://%s/%s/", root, publish_bucket, publish_id), publish_tree_line(cat_local),
   publish_fit_lines(cat_local), sprintf("receipt hashed in %.0f s", receipt_secs), "",
   "## Cross-checks against the segment report, and value by value",

@@ -143,9 +143,9 @@ DBI::dbDisconnect(conn)
 # every segment, its watershed and whether that is measured further down its
 # river, from the tree and the lookup the monthly table was built from
 rd <- sfl_segments(pg, routed_own_line_sql, workers = 4L)
-if (!all(sfl_input_lines(rd$tree_md5, rd$lut_md5) %in% sr)) {
+if (!all(sfl_input_lines(rd) %in% sr)) {
   stop("the database's main-flow tree or lookup is not the one ", f_seg_report, " names: ",
-       paste(sfl_input_lines(rd$tree_md5, rd$lut_md5), collapse = "; "))
+       paste(sfl_input_lines(rd), collapse = "; "))
 }
 seg <- rd$seg[c("linear_feature_id", "watershed_group_code", "watershed_feature_id", "case", "area_tree_m2")]
 stamp(nrow(weights), " weighted segments, ", length(fold$subid), " sub-basins; ", daily_fp)
@@ -325,8 +325,8 @@ build_group <- function(g) {
 codes_run <- codes_seg[order(-file.size(file.path(fit_dir, "segment", paste0(codes_seg, ".parquet"))), codes_seg)]
 cl <- parallel::makeCluster(min(workers, length(codes_run)), outfile = "")
 wd <- getwd()
-parallel::clusterExport(cl, c("build_code", "wd", "fit_dir", "key_dir", "out_dir", "seg", "shape", "weights", "fold", "mid", "m",
-                              "n_m", "cols_out"))
+parallel::clusterExport(cl, c("build_code", "wd", "fit_dir", "key_dir", "out_dir", "seg", "shape", "weights", "fold",
+                              "mid", "m", "n_m", "cols_out"))
 invisible(parallel::clusterEvalQ(cl, {
   setwd(wd)
   suppressMessages(devtools::load_all(quiet = TRUE))
@@ -383,7 +383,7 @@ writeLines(c(
   sprintf("wet commit %s (segment table built at %s); fit %s, province run %s, scoring code %s", wet_commit,
           seg_commit, release, basename(key_dir), score_code_md5),
   routed_line, sprintf("table: %s", routed_fp_seg), sprintf("daily: %s", daily_fp),
-  sfl_input_lines(rd$tree_md5, rd$lut_md5),
+  sfl_input_lines(rd),
   sprintf("balance shape: %s, k = %d, shape code %s", shape$method, shape$fit$k, shape$shape_code_md5),
   sprintf("elapsed: %.1f min", as.numeric(difftime(Sys.time(), t_start, units = "mins"))), "",
   "## Rows",

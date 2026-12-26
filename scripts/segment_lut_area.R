@@ -14,9 +14,10 @@
 # - how the tree came by its area on them;
 # - the source published as the default on them;
 # - the stations and sites that read such a segment.
-# And checked: every segment's published log_area is the rule's; the balance's published flow is its
-# polygon's, over the segment's own area in the case; the published pick is the one the two flows at
-# the polygon's outlet give; and area_source says which area it is.
+# And checked: every segment's published log_area is the rule's; and on the annual rows of the monthly
+# flow table, by scripts/segment_flow_check_lib.R's restated rule, the balance's flow is its polygon's,
+# over the segment's own area in the case; the pick is the one routed PCIC's flow against the
+# balance's at the polygon's outlet gives; and area_source says which area it is.
 #
 # It measures the published trees and changes nothing. Both are read from their live manifests,
 # each held to the parts digest its tracked report names (read at HEAD), the parts read verified
@@ -42,6 +43,7 @@
 devtools::load_all(quiet = TRUE)
 source("scripts/pcic_routed_lib.R")
 source("scripts/segment_lut_area_lib.R")
+source("scripts/segment_flow_check_lib.R")  # the rule restated apart from the tables' code (sfc_*)
 source("scripts/temp_baseline_lib.R")
 source("scripts/segment_traits_lib.R")  # trait_run_dir(), trait_equal(): the run and the area's tolerance
 source("scripts/wb_fit_lib.R")
@@ -146,7 +148,8 @@ job <- function(j) {
       g$wsg <- factor(g$wsg)
       list(rows = g[setdiff(names(g), c("sl", "pl", "poly_lower", "same_stream"))],
            tree = DBI::dbGetQuery(.GlobalEnv$worker_conn, sla_tree_sql, params = list(j$wsg))$md5,
-           lut = DBI::dbGetQuery(.GlobalEnv$worker_conn, sla_lut_sql, params = list(j$wsg))$md5)
+           lut = DBI::dbGetQuery(.GlobalEnv$worker_conn, sla_lut_sql, params = list(j$wsg))$md5,
+           apart = DBI::dbGetQuery(.GlobalEnv$worker_conn, sfc_sql, params = list(j$wsg)))
     },
     traits = duck_read("SELECT linear_feature_id::DOUBLE AS id, watershed_feature_id::DOUBLE AS wf_pub, trait_status,
       log_area FROM read_parquet([%s], hive_partitioning = false)", j$hrefs),
@@ -169,6 +172,7 @@ invisible(parallel::clusterEvalQ(cl, {
   setwd(wd)
   suppressMessages(devtools::load_all(quiet = TRUE))
   source("scripts/segment_lut_area_lib.R")
+  source("scripts/segment_flow_check_lib.R")
 }))
 stamp("verifying ", nrow(parts_t) + nrow(parts_q), " parts")
 verified(parallel::clusterApplyLB(cl, verify_jobs, job))
@@ -189,6 +193,7 @@ by_group <- r[4 + seq_len(nrow(groups))]
 x <- do.call(rbind, lapply(by_group, `[[`, "rows"))
 tree_md5 <- sla_md5_all(groups$wsg, vapply(by_group, `[[`, "", "tree"))
 lut_md5 <- sla_md5_all(groups$wsg, vapply(by_group, `[[`, "", "lut"))
+apart <- do.call(rbind, lapply(by_group, `[[`, "apart"))
 rm(by_group)
 tr <- r[[1]]
 q_b <- r[[2]]
@@ -204,11 +209,12 @@ x$status <- tr$trait_status[i]
 x$log_pub <- tr$log_area[i]
 rm(tr)
 up <- do.call(rbind, lapply(readLines(file.path(run_dir, "upstream", "_complete")), function(cd) {
-  readRDS(file.path(run_dir, "upstream", paste0(cd, ".rds")))[c("watershed_feature_id", "upstream_area_m2")]
+  readRDS(file.path(run_dir, "upstream", paste0(cd, ".rds")))[c("watershed_feature_id", "wscode", "upstream_area_m2")]
 }))
 stopifnot(!anyDuplicated(up$watershed_feature_id))
 x$a_lut <- up$upstream_area_m2[match(x$wf, up$watershed_feature_id)] / 1e6
-rm(up)
+rule <- sfc_rule(apart, up)
+rm(up, apart)
 if (any(is.na(x$a_lut) & !is.na(x$wf))) stop("a lookup polygon is in no basin of the province run: a reduced bundle?")
 x$on_tree <- !is.na(x$tree_source)
 x$gap <- NA_real_
@@ -297,22 +303,21 @@ from_levels <- c("only what flows in from above", "the lookup's polygon, moved u
 stopifnot(all(from %in% from_levels), identical(from != from_levels[1], case$has_polygon %in% TRUE | case$has_share %in% TRUE))
 how <- gaps_by(case, factor(from, from_levels))
 
-# the published flow: every balance row against its polygon's, over the segment's own area in the
-# case, and its mark; `q_out` is the polygon's flow, at its outlet
-kb <- match(q_b$id, x$id)
-stopifnot(!anyNA(kb), all(q_r$id %in% x$id))
-b_case <- x$on_tree[kb] & x$class[kb] == "downstream"
-b_want <- q_p$q_m3s[match(x$wf[kb], q_p$wf)]
-b_want[b_case] <- b_want[b_case] * x$a_tree[kb][b_case] / x$a_lut[kb][b_case]
-b_off <- !(abs(q_b$q_m3s - b_want) <= ifelse(b_case, 1e-12, 0) * abs(b_want)) %in% TRUE
-b_mark <- !(q_b$area_source == ifelse(b_case, "mainflow_tree", "polygon")) %in% TRUE
-r_mark <- !(q_r$area_source == "polygon") %in% TRUE
-case$q_out <- ifelse(case$id %in% q_b$id, q_p$q_m3s[match(case$wf, q_p$wf)], NA)
+# the annual rows of the published flow, held to the rule restated: every segment whose polygon has a
+# flow has the balance's, over its own area in the case, and every row its mark and its pick
+annual <- function(q) data.frame(linear_feature_id = q$id, month = 0L, q[c("q_m3s", "pick", "area_source")])
+rows <- list(wet_balance = annual(q_b), pcic_routed = annual(q_r))
+at_outlet <- data.frame(linear_feature_id = rule$linear_feature_id, month = 0L,
+                        q_m3s = q_p$q_m3s[match(rule$watershed_feature_id, q_p$wf)])
+at_outlet <- at_outlet[!is.na(at_outlet$q_m3s), ]
+default <- sfc_routed_default(rows$pcic_routed, rows$wet_balance, rule, routed_far_low)
+off <- c(flow = sfc_check_flow(rows$wet_balance, at_outlet, rule)[["differing"]],
+         mark = sum(vapply(names(rows), function(k) sfc_check_mark(rows[[k]], rule, k)[["differing"]], 0)),
+         pick = sum(vapply(names(rows), function(k) sfc_check_pick(rows[[k]], default, k)[["differing"]], 0)))
 case$q_r <- q_r$q_m3s[match(case$id, q_r$id)]
 pick_b <- q_b$pick[match(case$id, q_b$id)] %in% TRUE
 pick_r <- q_r$pick[match(case$id, q_r$id)] %in% TRUE
 published_pick <- ifelse(pick_b, "wet_balance", ifelse(pick_r, "pcic_routed", NA))
-p <- sla_picks(case$q_r, case$q_out, case$a_lut, case$a_tree, routed_far_low)
 flipped <- pick_b & !is.na(case$q_r)
 g_flow <- rbind(sla_gap_table(case[pick_b, ], "publishing the balance"),
                 sla_gap_table(case[pick_r, ], "publishing routed PCIC"),
@@ -381,11 +386,12 @@ checks <- c(
     !anyNA(k5) && all(round(case$a_lut[k5]) == 1103) && identical(round(case$a_tree[k5], 1), five_tree),
   `logger NHG_01FW022's segment is in the case, at 3,353.0 km2 at the polygon's outlet` =
     !is.na(fw) && round(case$a_lut[fw], 1) == 3353.0 && "NHG_01FW022" %in% loggers$station_number[loggers$tree_linear_feature_id == 701462986],
-  `the balance's flow is its polygon's on every segment, over the main-flow tree's area in the case` = !any(b_off),
-  `area_source reads mainflow_tree on the balance's rows in the case and polygon on every other` =
-    !any(b_mark) && !any(r_mark),
-  `the published pick is the one the two flows at the polygon's outlet give, on every segment in the case` =
-    identical(p$now, published_pick),
+  `the rule restated gives the same segments in the case` =
+    setequal(rule$linear_feature_id[rule$case], case$id),
+  `the balance's annual flow is its polygon's wherever that has one, over the main-flow tree's area in the case` =
+    off[["flow"]] == 0 && nrow(at_outlet) > 0,
+  `area_source reads mainflow_tree on the balance's rows in the case and polygon on every other` = off[["mark"]] == 0,
+  `every pick is the one routed PCIC's flow against the balance's at the polygon's outlet gives` = off[["pick"]] == 0,
   `the catchment tree publishes the rule's area on every segment, the tree's in the case and the polygon's elsewhere` =
     !any(off_rule)
 )
@@ -408,7 +414,7 @@ lines <- c(
   "",
   "The case (downstream): a segment on its polygon's own line whose lookup polygon has a local code below its own.",
   "The catchment tree's area and the balance's flow stand on the main-flow tree's area there; the balance's depth",
-  "and coverage, and routed PCIC's rows, are the ones at the polygon's outlet.",
+  "and coverage are its polygon's, and routed PCIC's rows are not adjusted.",
   "The gap is the area at the outlet over the main-flow tree's, less one.",
   "", "## Every segment, by where its lookup polygon is coded", tab(classes), "",
   sprintf("the case: %s tree segments (%s of the tree's %s), %s km, in %d of %d watershed groups, on %s polygons",
@@ -442,8 +448,8 @@ lines <- c(
   sprintf("of the balance's picks, routed PCIC has a flow far below it (under %g of it) on %s; the rest have no routed flow",
           routed_far_low, fmt_n(sum(flipped))),
   "Routed PCIC's rows are not adjusted: fwapg shares the flow generated above each of PCIC's outlets by the area at",
-  "the polygon's outlet (NewGraphEnvironment/fwapg#68), and runoff_mm is over it. The pick compares the two flows",
-  "there.",
+  "the polygon's outlet (NewGraphEnvironment/fwapg#68), and runoff_mm is over it. The pick compares its flow with the",
+  "balance's at that outlet.",
   "", "## Who reads such a segment", read_lines,
   "", "## Checks",
   sprintf("on their own stream at another local code: %s = %s on their own line and %s off it", fmt_n(fork[["all"]]),
@@ -453,9 +459,8 @@ lines <- c(
     sprintf("segments whose published area is not the rule's: %s, of them in the case %s", fmt_n(sum(off_rule)),
             fmt_n(sum(off_rule & x$class == "downstream")))
   },
-  sprintf(paste("balance rows checked: %s, %s of them in the case; flow not the rule's: %s; mark not the rule's:",
-                "%s, and %s routed"),
-          fmt_n(nrow(q_b)), fmt_n(sum(b_case)), fmt_n(sum(b_off)), fmt_n(sum(b_mark)), fmt_n(sum(r_mark)))
+  sprintf("annual rows checked: %s of the balance and %s of routed PCIC; off the rule: %d flows, %d marks, %d picks",
+          fmt_n(nrow(q_b)), fmt_n(nrow(q_r)), off[["flow"]], off[["mark"]], off[["pick"]])
 )
 writeLines(lines, f_report)
 cat(lines, sep = "\n")

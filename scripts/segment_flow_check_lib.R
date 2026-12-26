@@ -71,6 +71,11 @@ sfc_rule <- function(apart, codes) {
              poly_m2 = codes$upstream_area_m2[j], ratio = ratio)
 }
 
+# The segments in the case, as one md5: scripts/segment_flow_lib.R's, from the rule restated
+sfc_case_md5 <- function(rule) {
+  wet:::wet_md5_text(sort(as.character(rule$linear_feature_id[rule$case]), method = "radix"))
+}
+
 # The rule for `ids`, refused where one has none or a ratio that is no number above zero
 sfc_at <- function(rule, ids) {
   r <- rule[match(ids, rule$linear_feature_id), ]
@@ -146,10 +151,10 @@ sfc_check_pick <- function(part, default, source) {
 # `new` are SQL relations (a read_parquet() or a table), `rule` the name of a table holding
 # sfc_rule()'s linear_feature_id, case and ratio, `time` the time column, `cols` the columns
 # that must be identical on every row. One row of counts, each but `rows`, `scaled` and the last
-# two a fault: `one_side`, a row in one build only; `other`, a row where a column of `cols`
+# two a fault (a row listed twice in one build pairs twice, so the caller holds `rows` to both manifests): `one_side`, a row in one build only; `other`, a row where a column of `cols`
 # differs; `flow`, a balance flow in the case that is not the earlier one times the ratio (sfc_tol),
 # or any other flow that is not the earlier one; `mark`, an area_source that is not the rule's.
-# `scaled` counts the balance's rows in the case, `moved` those whose flow changed, and
+# `scaled` counts the balance's rows in the case, `moved` every row whose flow changed, and
 # `largest` is the largest relative distance of a scaled flow from the earlier one times the ratio.
 sfc_compare <- function(duck, old, new, rule, source, time = "month",
                         cols = c("watershed_group_code", "runoff_mm", "coverage", "period", "pick")) {
@@ -172,7 +177,7 @@ sfc_compare <- function(duck, old, new, rule, source, time = "month",
            count(*) FILTER (WHERE nid IS NOT NULL AND
              mark IS DISTINCT FROM CASE WHEN k THEN 'mainflow_tree' ELSE 'polygon' END)::DOUBLE AS mark,
            count(*) FILTER (WHERE k)::DOUBLE AS scaled,
-           count(*) FILTER (WHERE k AND nq IS DISTINCT FROM oq)::DOUBLE AS moved,
+           count(*) FILTER (WHERE oid IS NOT NULL AND nid IS NOT NULL AND nq IS DISTINCT FROM oq)::DOUBLE AS moved,
            coalesce(max(CASE WHEN k AND want <> 0 THEN abs(nq - want) / abs(want) END), 0)::DOUBLE AS largest
     FROM j", differs, if (bal) "true" else "false", old, new, time, rule, format(sfc_tol, scientific = TRUE))
   cbind(data.frame(source = source), DBI::dbGetQuery(duck, sql))

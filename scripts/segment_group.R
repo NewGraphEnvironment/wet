@@ -422,7 +422,7 @@ seg$q_balance <- b0$q_m3s[match(seg$watershed_feature_id, b0$watershed_feature_i
 r0 <- pub_r[pub_r$month == 0, ]
 stopifnot(!anyDuplicated(r0$linear_feature_id), all(r0$linear_feature_id %in% seg$linear_feature_id))
 seg$q_routed <- r0$q_m3s[match(seg$linear_feature_id, r0$linear_feature_id)]
-# both flows at the polygon's outlet, before the balance's is scaled
+# routed PCIC's flow against the balance's at the polygon's outlet, before that is scaled
 seg$source <- wet_source_pick(seg$q_routed, seg$q_balance, routed_far_low, own_line = seg$own_line)
 kb <- which(!is.na(seg$q_balance))
 sb <- seg[kb, ]
