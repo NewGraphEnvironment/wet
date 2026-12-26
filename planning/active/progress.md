@@ -237,3 +237,13 @@ mandate; the merge stays with me.
 - Written meanwhile: the fetch's totals (`research/pcic_hydrology.md`) and how `/data/` is read
   (`CLAUDE.md`). The rest of Phase 4's writing waits on the reports. Remove `wet-241-fetch` once
   its report is compared.
+
+## Report runs still going, 2026-12-26 00:05Z
+
+- Both runs are alive, their request log unchanged (same rows and md5). Rule 4's read of the
+  48,716 listings is done in both; rule 5 is on the last two of its 12 CMIP5 runs. The report on
+  disk is still the earlier committed one, so its `cmp` across the worktrees proves nothing until
+  both `report_<k>.exit` files exist.
+- A waiter reached its 4-hour limit (rc 124) before they ended; a second one is running.
+- Next, unchanged: compare the two reports and the request log, commit the report, remove
+  `wet-241-fetch`, tick Phase 3's box, then `scripts/pcic_coverage.R` and the writing.

@@ -40,3 +40,9 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 `wet_pcic_fetch()` starts its timer before the transport, and the paced transport waits inside
 it. `utc` is stamped when the request ends. So two rows about 13 s apart do not show the pause;
 file birth and last-write times do (10.05 to 10.15 s idle, 2026-12-19). `R/` is not edited here.
+
+## Not done: the CMIP5 runs' domain could now be measured
+
+`scripts/pcic_coverage.R` and `research/pcic_scenarios.md` give the CMIP5 runs' domain as PCIC's
+statement (Peace, Fraser and Columbia), "not measured here". The cached gridded subsets cover the
+Fraser only, so they could confirm that basin and say nothing of the other two. Left as it is.
