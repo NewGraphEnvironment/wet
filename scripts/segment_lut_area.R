@@ -440,7 +440,7 @@ lines <- c(
   "", "## Flow published in the case", tab(g_flow), "",
   sprintf("of the balance's picks, routed PCIC has a flow far below it (under %g of it) on %s; the rest have no routed flow",
           routed_far_low, fmt_n(sum(flipped))),
-  "Routed PCIC's rows are not adjusted: fwapg shares the flow from the ground between PCIC's outlets by the area at",
+  "Routed PCIC's rows are not adjusted: fwapg shares the flow generated above each of PCIC's outlets by the area at",
   "the polygon's outlet (NewGraphEnvironment/fwapg#68), and runoff_mm is over it. The pick compares the two flows there.",
   "", "## Who reads such a segment", read_lines,
   "", "## Checks",

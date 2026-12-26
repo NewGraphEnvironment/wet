@@ -169,6 +169,22 @@ test_that("a table loaded before a column was added is refused, says to drop it,
   expect_identical(n(), 7L)
 })
 
+test_that("a flow table loaded before area_source was added is refused, and loads once dropped (#374)", {
+  conn <- local_fwapg()
+  cat <- local_load_catalog(conn)
+  ds <- grep("segment_monthly$", unique(cat$dataset), value = TRUE)
+  tbl <- paste0(sub("/.*", "", ds), ".fwa_v1_segment_monthly")
+  cache <- withr::local_tempdir()
+  wet_db_load(conn, cat, ds, months = 0, cache_dir = cache)
+  DBI::dbExecute(conn, paste("ALTER TABLE", tbl, "DROP COLUMN area_source"))
+  expect_error(wet_db_load(conn, cat, ds, cache_dir = cache), "drop the table and load again")
+  expect_identical(DBI::dbGetQuery(conn, paste("SELECT count(*)::int AS n FROM", tbl))$n, 4L)  # left as it was
+  DBI::dbExecute(conn, paste("DROP TABLE", tbl))
+  wet_db_load(conn, cat, ds, months = 0, cache_dir = cache)
+  x <- DBI::dbGetQuery(conn, paste("SELECT source, area_source FROM", tbl, "WHERE linear_feature_id = 701002 ORDER BY 1"))
+  expect_identical(x$area_source, c("polygon", "mainflow_tree"))
+})
+
 test_that("a group-only discharge load records its month term and group, word for word", {
   conn <- local_fwapg()
   cat <- local_load_catalog(conn)
