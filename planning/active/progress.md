@@ -248,7 +248,7 @@ mandate; the merge stays with me.
 - Next, unchanged: compare the two reports and the request log, commit the report, remove
   `wet-241-fetch`, tick Phase 3's box, then `scripts/pcic_coverage.R` and the writing.
 
-## Reports in, rules read, written up, 2026-12-26 00:30Z
+## Reports in, rules read, written up, 2026-12-26 00:17Z
 
 - Both report runs ended `exit 0` (00:12:55Z and 00:13:18Z). The two reports are equal by `cmp`
   (md5 `2d31bd4c878ee653a7c48ab8ae549786`), and the request log's rows and md5 did not move.

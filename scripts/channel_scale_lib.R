@@ -16,7 +16,8 @@
 # time, and holds it until pcic_lock_release() or its exit. A lock left by a process that is
 # gone on this host is stale and is removed with a message; a lock held by a live process, or
 # by another host, refuses. Only scripts that source this lib honour it: wet_pcic_fetch()'s
-# gridded reads (/data/) do not take it.
+# gridded reads (/data/) do not take it by themselves; scripts/scenario_basis.R's fetch run
+# takes it for its own.
 
 pcic_host <- "https://services.pacificclimate.org"
 pcic_user_agent <- "wet (+https://github.com/NewGraphEnvironment/wet)"

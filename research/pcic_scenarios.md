@@ -48,7 +48,7 @@ Run on 2026-12-25 over the listings of all 48,716 outlets:
 | 8 GCMs × SSP2-4.5 and SSP5-8.5 (16 runs) | 0 | 0 | runs as the job stands |
 | TaiESM1 × SSP2-4.5 and SSP5-8.5 (2 runs) | 14,577, all on the coast (13,718 of them placed on a segment) | 0 | lacks series the crosswalk places |
 
-- **TaiESM1 has no coast.** The 14,577 are every coast outlet in the series set. Its outlets with no series pass the 100 at which fwapg's job stops, so it runs only with the coast left out; it is whole in the Fraser, Columbia and Peace.
+- **TaiESM1 has no coast.** The 14,577 are every coast outlet in the series set. It is whole in the Fraser, Columbia and Peace. Its outlets with no series pass the 100 at which fwapg's job stops, and the job has no setting that leaves a domain out, so using TaiESM1 inland needs a change to the job: that stop, and its refusal of a crosswalk other than the stored one.
 - **The 28 outlets with no PNWNAmet series have none for any run.** Their listings are empty, so every run but TaiESM1 has exactly the crosswalk's outlets.
 - **No listed series fails the day test**, PNWNAmet's listings agree with the crosswalk at every outlet, and the listings agree with the pilot's bulk cache wherever both exist.
 
@@ -67,7 +67,7 @@ The Fraser passes if the median over the 73 gauges of |median over the six GCMs'
 - **The two pathways differ before 2006.** For every GCM, RCP 8.5's 1981, 1993 and 2005 differ from RCP 4.5's by far more than the packing step (up to 62 mm in one cell on one day), although the CMIP5 historical experiment runs to 2005. That is why RCP 8.5 was scored, and why a change is taken against the same run's own 1981–2010, never the other pathway's.
 - **The runs sit slightly low:** the median signed difference in annual flow is −1.6 % of observed flow under RCP 4.5 and −1.7 % under RCP 8.5.
 - **Glaciers do not decide it.** The CMIP5 runs carry no glacier model and PNWNAmet's does; without the 11 gauges more than 5 % glacier the annual difference is 0.033 and 0.032.
-- **One model alone can miss the limit:** ACCESS1-0 under RCP 8.5 is 0.067 from PNWNAmet. The rule scores the six together, so this decides nothing, but a single model's flow is less sure than the six models' median.
+- **One model alone can miss the limit:** ACCESS1-0 under RCP 8.5 is 0.067 from PNWNAmet. The rule scores the six together, so this decides nothing. Alone, the 12 runs range from 0.019 (CCSM4 under RCP 8.5) to that 0.067.
 
 Rule 5 is not rule 2 verbatim, in three ways the report states: its year is the twelve months' total, where the pilot took the plain mean of twelve monthly mean flows; its PNWNAmet side is the gridded run accumulated unrouted, where the pilot's was the routed outlet series; and its two sides are different models (VICGL against VICGL-RGM), so a fail could have been model structure, not forcing. The CMIP6 row above is therefore a reference, not a like-for-like comparison.
 
