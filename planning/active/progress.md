@@ -259,4 +259,13 @@ mandate; the merge stays with me.
 - `scripts/pcic_coverage.R` rerun: only the commit, the lines on rules 4 and 5 and the GEOGLOWS
   line moved; group table md5 still `c103317d95416f3910d6be499b8b3759`, so the map stands.
 - The build is filed as #382. The research files, `CLAUDE.md` and `NEWS.md` say what ran.
-- Next: `/code-check branch`, tests, lintr, `/planning-archive`, `/gh-pr-push`. No merge.
+- Full suite on 76158256, in four parts: 5,972 passed, 0 failed, 0 errors, 5 skipped (the live
+  snap tests).
+- `/code-check branch` rounds 4 to 6, one reviewer each, over the write-ups and one code comment:
+  round 4 walked 123 sentences and found five, round 5 walked 68 and found two, one inside a round
+  4 fix, round 6 walked 32 and found two, one inside a round 5 fix. All fixed. No value, verdict
+  or report moved.
+- The last fix was checked by listing from the code every place that sends a request to a PCIC
+  host: `R/wet_pcic_url.R` (every gridded read), `scripts/wb_plateau_p.R`,
+  `scripts/channel_scale_pilot.R` and `scripts/channel_scale_lib.R`. The access table names all four.
+- Next: `/planning-archive`, `/gh-pr-push`. No merge.

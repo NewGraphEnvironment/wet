@@ -86,14 +86,14 @@ The owner's answers are recorded under "Decisions" below. The Plan review has ru
 - [x] Rerun `scripts/pcic_coverage.R` (and `pcic_coverage_map.R` if the group table's md5 moves), per open decision 3. Look at the map if it changed.
 - [x] `research/pcic_scenarios.md`: rules 4 and 5 as run, "Where things stand", the Verified line, the sentence on #355 (decision 3), and if rule 5 fails the map's alt text, caption and counts table. `research/README.md`'s two rows (the hydrology one's "re-read 2026-11-25"), `CLAUDE.md`'s scenario-basis bullet and its two PCIC bullets in "Data Sources". Then grep `research/`, `CLAUDE.md` and `scripts/` for "wait on PCIC", "asked first", "not run" and "move 25" and reword what is now false.
 - [x] File the scenario build as its own issue: #4's "The build, after the checks" and "Decided at the build's own plan gate", with rules 4 and 5's results, saying it came from backlog move 25. Leave it out of `planning/backlog.md`.
-- [ ] PR: a `NEWS.md` bullet and `Bump: patch`. It closes #4 and #205, and #241 with them. Under decision 1(b) neither member is finished: close none of the three, and edit #4's and #205's bodies to say what is left. Under 2(c), file the listings check as its own issue, name it in the build issue, and close #4.
+- [x] PR: a `NEWS.md` bullet and `Bump: patch`. It closes #4 and #205, and #241 with them. Under decision 1(b) neither member is finished: close none of the three, and edit #4's and #205's bodies to say what is left. Under 2(c), file the listings check as its own issue, name it in the build issue, and close #4.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Each change is proved by: the offline rerun equal to the baseline; the rule registration unmoved at
 4fd260e; rule 4's dry check reproduced on the pilot's listings; stubbed tests for pacing, lock,
