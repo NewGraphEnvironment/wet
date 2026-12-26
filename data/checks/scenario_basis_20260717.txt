@@ -2,19 +2,99 @@
 
 ## Provenance
 rules registered: 4fd260e (2026-11-25 18:52:21 UTC)
-first fetch: none
-script commit: ddc93916
+first fetch: 2026-12-19 19:39:40 UTC
+script commit: b824bbe1
 routed: pcic.discharge_monthly (PNWNAmet historical 1981-2010), built by NewGraphEnvironment/fwapg at 5d50cc1
 table: 40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s
-bundle: inst/vignette-data/monthly_values.rds md5 a8093a1a76704e5365a0392ae4ac8c0e
+bundle: inst/vignette-data/monthly_values.rds md5 b926997c1eeef8c37ae318434aa0ce93
 pilot report: data/checks/channel_scale_pilot_20260717.txt md5 b75a6dbd05d041abfd92aaff6d340769
 PNWNAmet gridded files (TPS_gridded_obs_init, 60 one-year files): md5 of md5s 428be6535b76330eb3e37c903a22fd03
-requests logged: none
-PCIC access: PCIC asked first (#169 decision 1); WET_SCENARIO_FETCH is not 1
+requests logged: 49117, 11953.3 MiB (<data root>/logs/169/scenario_basis_fetch.tsv)
+PCIC access: requests made one at a time by the shared reader's manners (research/pcic_hydrology.md, "Access and robots.txt")
 
 ## Rule 4: what each CMIP6 run lacks against the stored crosswalk
 crosswalk outlets: 48716; S (flag is not no_series): 48688
-not run: PCIC asked first (#169 decision 1); WET_SCENARIO_FETCH is not 1; the listings are not cached (<data root>/scenario_basis/listing)
+listings: md5 of md5s 9211630f1735310eea8863bb77242344
+outlets whose listing holds no streamflow series at all: 28
+outlets where PNWNAmet's listing and S disagree: 0
+model          scenario             A     B  fails day  no series  >100  A placed  A Fraser  A Coast  A Columbia  A Peace  whole in
+CNRM-ESM2-1    historical, ssp245     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+FGOALS-g3      historical, ssp245     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+IPSL-CM6A-LR   historical, ssp245     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+MIROC-ES2L     historical, ssp245     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+MPI-ESM1-2-HR  historical, ssp245     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+MRI-ESM2-0     historical, ssp245     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+NorESM2-LM     historical, ssp245     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+TaiESM1        historical, ssp245 14577     0          0      14605   yes     13718         0    14577           0        0  Fraser,Columbia,Peace
+UKESM1-0-LL    historical, ssp245     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+CNRM-ESM2-1    historical, ssp585     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+FGOALS-g3      historical, ssp585     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+IPSL-CM6A-LR   historical, ssp585     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+MIROC-ES2L     historical, ssp585     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+MPI-ESM1-2-HR  historical, ssp585     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+MRI-ESM2-0     historical, ssp585     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+NorESM2-LM     historical, ssp585     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+TaiESM1        historical, ssp585 14577     0          0      14605   yes     13718         0    14577           0        0  Fraser,Columbia,Peace
+UKESM1-0-LL    historical, ssp585     0     0          0         28    no         0         0        0           0        0  Fraser,Coast,Columbia,Peace
+A by flag and verdict:
+  CNRM-ESM2-1    historical, ssp245 none; runs as the job stands
+  FGOALS-g3      historical, ssp245 none; runs as the job stands
+  IPSL-CM6A-LR   historical, ssp245 none; runs as the job stands
+  MIROC-ES2L     historical, ssp245 none; runs as the job stands
+  MPI-ESM1-2-HR  historical, ssp245 none; runs as the job stands
+  MRI-ESM2-0     historical, ssp245 none; runs as the job stands
+  NorESM2-LM     historical, ssp245 none; runs as the job stands
+  TaiESM1        historical, ssp245 broken_chain 42, demoted 20, no_candidate 797, placed 13718; lacks series the crosswalk places
+  UKESM1-0-LL    historical, ssp245 none; runs as the job stands
+  CNRM-ESM2-1    historical, ssp585 none; runs as the job stands
+  FGOALS-g3      historical, ssp585 none; runs as the job stands
+  IPSL-CM6A-LR   historical, ssp585 none; runs as the job stands
+  MIROC-ES2L     historical, ssp585 none; runs as the job stands
+  MPI-ESM1-2-HR  historical, ssp585 none; runs as the job stands
+  MRI-ESM2-0     historical, ssp585 none; runs as the job stands
+  NorESM2-LM     historical, ssp585 none; runs as the job stands
+  TaiESM1        historical, ssp585 broken_chain 42, demoted 20, no_candidate 797, placed 13718; lacks series the crosswalk places
+  UKESM1-0-LL    historical, ssp585 none; runs as the job stands
+B by PCIC domain (Fraser, Coast, Columbia, Peace) and flag, and A's placed outlets by domain:
+  CNRM-ESM2-1    historical, ssp245 B 0/0/0/0; none; A placed 0/0/0/0
+  FGOALS-g3      historical, ssp245 B 0/0/0/0; none; A placed 0/0/0/0
+  IPSL-CM6A-LR   historical, ssp245 B 0/0/0/0; none; A placed 0/0/0/0
+  MIROC-ES2L     historical, ssp245 B 0/0/0/0; none; A placed 0/0/0/0
+  MPI-ESM1-2-HR  historical, ssp245 B 0/0/0/0; none; A placed 0/0/0/0
+  MRI-ESM2-0     historical, ssp245 B 0/0/0/0; none; A placed 0/0/0/0
+  NorESM2-LM     historical, ssp245 B 0/0/0/0; none; A placed 0/0/0/0
+  TaiESM1        historical, ssp245 B 0/0/0/0; none; A placed 0/13718/0/0
+  UKESM1-0-LL    historical, ssp245 B 0/0/0/0; none; A placed 0/0/0/0
+  CNRM-ESM2-1    historical, ssp585 B 0/0/0/0; none; A placed 0/0/0/0
+  FGOALS-g3      historical, ssp585 B 0/0/0/0; none; A placed 0/0/0/0
+  IPSL-CM6A-LR   historical, ssp585 B 0/0/0/0; none; A placed 0/0/0/0
+  MIROC-ES2L     historical, ssp585 B 0/0/0/0; none; A placed 0/0/0/0
+  MPI-ESM1-2-HR  historical, ssp585 B 0/0/0/0; none; A placed 0/0/0/0
+  MRI-ESM2-0     historical, ssp585 B 0/0/0/0; none; A placed 0/0/0/0
+  NorESM2-LM     historical, ssp585 B 0/0/0/0; none; A placed 0/0/0/0
+  TaiESM1        historical, ssp585 B 0/0/0/0; none; A placed 0/13718/0/0
+  UKESM1-0-LL    historical, ssp585 B 0/0/0/0; none; A placed 0/0/0/0
+outlets where the listing and the pilot's bulk answer disagree:
+  CNRM-ESM2-1    historical, ssp245 none
+  FGOALS-g3      historical, ssp245 none
+  IPSL-CM6A-LR   historical, ssp245 none
+  MIROC-ES2L     historical, ssp245 none
+  MPI-ESM1-2-HR  historical, ssp245 none
+  MRI-ESM2-0     historical, ssp245 none
+  NorESM2-LM     historical, ssp245 none
+  TaiESM1        historical, ssp245 none
+  UKESM1-0-LL    historical, ssp245 none
+  CNRM-ESM2-1    historical, ssp585 none
+  FGOALS-g3      historical, ssp585 none
+  IPSL-CM6A-LR   historical, ssp585 none
+  MIROC-ES2L     historical, ssp585 none
+  MPI-ESM1-2-HR  historical, ssp585 none
+  MRI-ESM2-0     historical, ssp585 none
+  NorESM2-LM     historical, ssp585 none
+  TaiESM1        historical, ssp585 none
+  UKESM1-0-LL    historical, ssp585 none
+listings whose last logged request answered 404, each cached as empty: 0
+listings the request log holds no request for, from earlier caches: 320 (the channel-scale pilot's, some fetched before these rules were registered, or the temperature comparison's; a listing holds no flow value)
 
 ## Rule 5: CMIP5 gridded in the Fraser
 gauges: 73 Fraser gauges with an outlet; the pilot's Domains line: Fraser        87           73           9       73   100.0   pass             0.082 -0.036   fail  CMIP5 gridded
@@ -106,4 +186,86 @@ station    area ratio  glacier   q_obs m3/s   q_pnw m3/s   share NSE
 08MH166         1.000    0.000         2.75         2.78       0.387
 median: area ratio 1.000, PNWNAmet share NSE 0.904
 
-CMIP5 score: not run: PCIC asked first (#169 decision 1); WET_SCENARIO_FETCH is not 1. No CMIP5 file was asked for.
+RCP 4.5, the six GCMs: median |dQ|/Qobs 0.031, median dNSE -0.009: pass
+  ACCESS1-0_rcp45_r1i1p1: 60 one-year files, md5 of md5s ea18b11fcb987061218712e2bd54001b
+  CanESM2_rcp45_r1i1p1: 60 one-year files, md5 of md5s f0a6aa40e09973c934f33a2631bfd719
+  CCSM4_rcp45_r2i1p1: 60 one-year files, md5 of md5s 8dbb89d6676eef881469fe9e4bafa4fc
+  CNRM-CM5_rcp45_r1i1p1: 60 one-year files, md5 of md5s 43131484a80863162e47b52b3d04f4f0
+  HadGEM2-ES_rcp45_r1i1p1: 60 one-year files, md5 of md5s 3aa02e0ff34a0c5a4d33c9668306bbf2
+  MPI-ESM-LR_rcp45_r3i1p1: 60 one-year files, md5 of md5s a5ae1c256daabd602e62558a6b709037
+RCP 8.5 check files (96): md5 of md5s a683cabfeba2e85444e1e228728f896c
+each GCM alone (deciding nothing): |dQ|/Qobs, dNSE
+  ACCESS1-0    0.041 -0.028
+  CanESM2      0.043 -0.032
+  CCSM4        0.027 -0.010
+  CNRM-CM5     0.032 0.004
+  HadGEM2-ES   0.042 0.000
+  MPI-ESM-LR   0.028 -0.008
+median signed annual difference, RCP 4.5 (deciding nothing): -0.016
+without the 11 gauges more than 5 % glacier, RCP 4.5 (deciding nothing): |dQ|/Qobs 0.033, dNSE -0.011
+RCP 8.5 against RCP 4.5, largest daily cell difference (mm) and the larger scale_factor:
+  ACCESS1-0    1981 RUNOFF    41.267407   0.003576
+  ACCESS1-0    1981 BASEFLOW  13.728841   0.003231
+  ACCESS1-0    1993 RUNOFF    36.196816   0.003576
+  ACCESS1-0    1993 BASEFLOW   8.434132   0.003231
+  ACCESS1-0    2005 RUNOFF    24.156990   0.003576
+  ACCESS1-0    2005 BASEFLOW   9.453611   0.003231
+  ACCESS1-0    2008 RUNOFF   108.903379   0.003576  (reported only)
+  ACCESS1-0    2008 BASEFLOW  76.978495   0.003231  (reported only)
+  CanESM2      1981 RUNOFF    32.579937   0.003947
+  CanESM2      1981 BASEFLOW  21.723228   0.003039
+  CanESM2      1993 RUNOFF    20.679405   0.003947
+  CanESM2      1993 BASEFLOW  23.985410   0.003039
+  CanESM2      2005 RUNOFF    44.604750   0.003947
+  CanESM2      2005 BASEFLOW  22.673108   0.003039
+  CanESM2      2008 RUNOFF   104.328937   0.003947  (reported only)
+  CanESM2      2008 BASEFLOW  49.891228   0.003039  (reported only)
+  CCSM4        1981 RUNOFF    32.647630   0.003458
+  CCSM4        1981 BASEFLOW  11.446625   0.003038
+  CCSM4        1993 RUNOFF    30.671117   0.003458
+  CCSM4        1993 BASEFLOW  10.047933   0.003038
+  CCSM4        2005 RUNOFF    29.725648   0.003458
+  CCSM4        2005 BASEFLOW  22.006538   0.003038
+  CCSM4        2008 RUNOFF   222.626410   0.003458  (reported only)
+  CCSM4        2008 BASEFLOW 171.724562   0.003038  (reported only)
+  CNRM-CM5     1981 RUNOFF    22.520479   0.003786
+  CNRM-CM5     1981 BASEFLOW   8.951088   0.002836
+  CNRM-CM5     1993 RUNOFF    23.146684   0.003786
+  CNRM-CM5     1993 BASEFLOW   8.426264   0.002836
+  CNRM-CM5     2005 RUNOFF    20.122091   0.003786
+  CNRM-CM5     2005 BASEFLOW  12.402649   0.002836
+  CNRM-CM5     2008 RUNOFF    88.658545   0.003786  (reported only)
+  CNRM-CM5     2008 BASEFLOW  60.920282   0.002836  (reported only)
+  HadGEM2-ES   1981 RUNOFF    62.394067   0.004193
+  HadGEM2-ES   1981 BASEFLOW  30.768249   0.003654
+  HadGEM2-ES   1993 RUNOFF    61.830106   0.004193
+  HadGEM2-ES   1993 BASEFLOW  32.324622   0.003654
+  HadGEM2-ES   2005 RUNOFF    49.903351   0.004193
+  HadGEM2-ES   2005 BASEFLOW  22.552291   0.003654
+  HadGEM2-ES   2008 RUNOFF    65.164580   0.004193  (reported only)
+  HadGEM2-ES   2008 BASEFLOW  42.291364   0.003654  (reported only)
+  MPI-ESM-LR   1981 RUNOFF    23.934449   0.003913
+  MPI-ESM-LR   1981 BASEFLOW  14.288123   0.003660
+  MPI-ESM-LR   1993 RUNOFF    30.551260   0.003913
+  MPI-ESM-LR   1993 BASEFLOW  15.588457   0.003660
+  MPI-ESM-LR   2005 RUNOFF    28.564236   0.003913
+  MPI-ESM-LR   2005 BASEFLOW  13.706697   0.003660
+  MPI-ESM-LR   2008 RUNOFF   112.560440   0.003913  (reported only)
+  MPI-ESM-LR   2008 BASEFLOW  39.574216   0.003660  (reported only)
+RCP 8.5 scored: median |dQ|/Qobs 0.030, dNSE -0.009: pass
+  ACCESS1-0_rcp85_r1i1p1: 60 one-year files, md5 of md5s d04236845ad607bf0341994398ae24fa
+  CanESM2_rcp85_r1i1p1: 60 one-year files, md5 of md5s 1be09c3e6afe7f24c2b9025accfba3b1
+  CCSM4_rcp85_r2i1p1: 60 one-year files, md5 of md5s 8d4359797652f15672cdb6baccc4fa36
+  CNRM-CM5_rcp85_r1i1p1: 60 one-year files, md5 of md5s 9f864e3049a3d6781aa1779e056005bd
+  HadGEM2-ES_rcp85_r1i1p1: 60 one-year files, md5 of md5s 8cf6c9efe918ec4da4e3b0d71306b975
+  MPI-ESM-LR_rcp85_r3i1p1: 60 one-year files, md5 of md5s 7e23d7ba61a752df21000dbac943501b
+each GCM alone under RCP 8.5 (deciding nothing): |dQ|/Qobs, dNSE
+  ACCESS1-0    0.067 -0.024
+  CanESM2      0.036 -0.050
+  CCSM4        0.019 -0.012
+  CNRM-CM5     0.038 0.003
+  HadGEM2-ES   0.038 -0.003
+  MPI-ESM-LR   0.030 -0.006
+median signed annual difference, RCP 8.5 (deciding nothing): -0.017
+without the 11 gauges more than 5 % glacier, RCP 8.5 (deciding nothing): |dQ|/Qobs 0.032, dNSE -0.009
+verdict: the Fraser builds on CMIP5 gridded
