@@ -73,7 +73,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Step 7: file move 51's umbrella (`gh issue create --body-file`); write its number in place of `#9001` in the Moves row, the `## Order` row and batch 65's carry line; run step 7's tick check on a copy (every path passed explicitly), then `lanes`, then the model check
 - [x] No closure comments: the report proposes none
 - [x] Step 8 on this branch, never the default branch: `prwaits` and `unwait` for a merged PR, then commit `planning/backlog.md` ("Backlog pass: 1 move, 1 batch, 0 closures"); no ledger write
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 
 ## Phase 3: Close out
 
@@ -82,7 +82,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 ## Validation
 
 - [ ] Tests: none run here, since no code changes (`planning/` only); the pull request's checks run them
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

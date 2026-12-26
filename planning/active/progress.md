@@ -98,3 +98,4 @@ mandate; the merge stays with me.
 - Code-check round 1: one finding, fixed: the 13 hours a run is at one request at a time, about 1.5 hours as fwapg's job fetches; corrected in batch 65 and in #385 (the parked copies in `findings.md` stay as drafted)
 - Code-check round 2: clean
 - Code-check round 3: one finding, inside round 1's fix: 13 hours is the pilot's pace in requests of at most 37 outlets, and 1.5 hours is an estimate for the job's requests of up to 500, so the pair is not one job read two ways. Both times cut from batch 65, #385 and `findings.md`; the two with their conditions went into #382's body, which carried the 13 hours too
+- Code-check round 4: an enumeration of the 101 claims the pass added to `planning/backlog.md`, split between two reviewers, with #385's body and #382's cost sentences; no finding, which ends the loop. Six reviewers' reports in all counting the plan review
