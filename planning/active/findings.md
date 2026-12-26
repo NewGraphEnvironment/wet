@@ -90,3 +90,11 @@ Measured on the 35,560 of the 53,833 segments that have routed weights (local da
 ## Errors that cost a retry
 
 None yet.
+
+## The two province runs' areas (2026-12-26)
+
+`upstream_area_m2` is `identical()` on all 3,245,453 polygons between run `768876badf`, which the count reads, and the shipped run `042b51cc4a`, which the tables are made from, so the count's ratio check holds for both.
+
+## Cut in review: how the default source is chosen in the case
+
+The help of `wet_segment_monthly()` and the reports of `scripts/segment_output.R` and `scripts/segment_lut_area.R` each carried a sentence on it, found wrong in round 1 (it left out the segments that hold one of PCIC's outlets) and, reworded, in round 2 (it left out the segments with one source and those off their polygon's line). It is cut rather than worded a third time. The rule stands in `R/wet_source_pick.R`: every `pick` is as it was published before, made before the balance's flow is scaled.

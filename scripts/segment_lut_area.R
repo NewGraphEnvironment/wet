@@ -391,7 +391,7 @@ checks <- c(
   `the balance's annual flow is its polygon's wherever that has one, over the main-flow tree's area in the case` =
     off[["flow"]] == 0 && nrow(at_outlet) > 0,
   `area_source reads mainflow_tree on the balance's rows in the case and polygon on every other` = off[["mark"]] == 0,
-  `every pick is the one routed PCIC's flow against the balance's at the polygon's outlet gives` = off[["pick"]] == 0,
+  `every pick is the source rule's, remade on the balance's flow at the polygon's outlet` = off[["pick"]] == 0,
   `the catchment tree publishes the rule's area on every segment, the tree's in the case and the polygon's elsewhere` =
     !any(off_rule)
 )
@@ -448,8 +448,7 @@ lines <- c(
   sprintf("of the balance's picks, routed PCIC has a flow far below it (under %g of it) on %s; the rest have no routed flow",
           routed_far_low, fmt_n(sum(flipped))),
   "Routed PCIC's rows are not adjusted: fwapg shares the flow generated above each of PCIC's outlets by the area at",
-  "the polygon's outlet (NewGraphEnvironment/fwapg#68), and runoff_mm is over it. The pick compares its flow with the",
-  "balance's at that outlet.",
+  "the polygon's outlet (NewGraphEnvironment/fwapg#68), and runoff_mm is over it.",
   "", "## Who reads such a segment", read_lines,
   "", "## Checks",
   sprintf("on their own stream at another local code: %s = %s on their own line and %s off it", fmt_n(fork[["all"]]),

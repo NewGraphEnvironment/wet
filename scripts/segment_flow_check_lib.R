@@ -78,8 +78,10 @@ sfc_case_md5 <- function(rule) {
 
 # The rule for `ids`, refused where one has none or a ratio that is no number above zero
 sfc_at <- function(rule, ids) {
-  r <- rule[match(ids, rule$linear_feature_id), ]
-  if (anyNA(r$linear_feature_id)) stop("a published segment has no polygon in the lookup", call. = FALSE)
+  i <- match(ids, rule$linear_feature_id)
+  # columns, not a data frame: a frame would make a row name for each of a daily part's rows
+  r <- lapply(rule[c("own", "case", "poly_m2", "ratio")], `[`, i)
+  if (anyNA(i)) stop("a published segment has no polygon in the lookup", call. = FALSE)
   if (!all(is.finite(r$ratio) & r$ratio > 0)) stop("a published segment has no area to stand on", call. = FALSE)
   r
 }
@@ -150,9 +152,9 @@ sfc_check_pick <- function(part, default, source) {
 # One source's rows of the build before the rule against the build with it, in duckdb. `old` and
 # `new` are SQL relations (a read_parquet() or a table), `rule` the name of a table holding
 # sfc_rule()'s linear_feature_id, case and ratio, `time` the time column, `cols` the columns
-# that must be identical on every row. One row of counts, each but `rows`, `scaled` and the last
-# two a fault (a row listed twice in one build pairs twice, so the caller holds `rows` to both manifests): `one_side`, a row in one build only; `other`, a row where a column of `cols`
-# differs; `flow`, a balance flow in the case that is not the earlier one times the ratio (sfc_tol),
+# that must be identical on every row. A row listed twice in one build pairs twice, so the caller
+# holds `rows` to both manifests. One row of counts, each but `rows`, `scaled` and `moved` a fault:
+# `one_side`, a row in one build only; `other`, a row where a column of `cols` differs; `flow`, a balance flow in the case that is not the earlier one times the ratio (sfc_tol),
 # or any other flow that is not the earlier one; `mark`, an area_source that is not the rule's.
 # `scaled` counts the balance's rows in the case, `moved` every row whose flow changed, and
 # `largest` is the largest relative distance of a scaled flow from the earlier one times the ratio.

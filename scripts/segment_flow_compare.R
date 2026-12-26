@@ -80,6 +80,9 @@ seg_report <- if (table_only) readLines(f_segment) else report_at("HEAD", f_segm
 if (!all(inputs %in% seg_report)) {
   stop("the database's main-flow tree or lookup is not the one ", f_segment, " names: ", paste(inputs, collapse = "; "))
 }
+if (!table_only && !identical(attr(new$cat, "fit")$province_run, basename(key_dir))) {
+  stop("the new tree was built from another province run than ", basename(key_dir))
+}
 rule <- sfc_rule(rd$apart, sfc_polygons(key_dir))[c("linear_feature_id", "case", "ratio")]
 case_line <- paste("segments further down their river: md5", sfc_case_md5(rule))
 if (!case_line %in% seg_report) stop("the rule restated does not give the segments ", f_segment, " names")
