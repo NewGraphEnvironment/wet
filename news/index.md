@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.15.1
 
 - No function changed. The two checks wet’s climate scenarios wait on
   have run (`scripts/scenario_basis.R`,
