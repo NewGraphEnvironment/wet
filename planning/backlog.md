@@ -1706,12 +1706,11 @@ the area rule. The Fraser's flows need all three; the routed half needs them onl
 It is probably more than one pull request, in two halves that can be built apart. The Fraser half needs nothing from fwapg:
 2,136 more gridded files (about 31 GiB, one request at a time at least 10 s apart, under the shared reader's lock, by the
 transport in `scripts/scenario_basis_lib.R`), accumulated month by month as `scripts/scenario_basis.R` does. The rest needs
-fwapg's crosswalk job run for up to 18 runs, about 17 GiB each: 13 hours of transfer one request at a time, or about 1.5
-hours as the job fetches now. That job reads another of PCIC's hosts, whose robots.txt refuses every agent, three batches at
-once with no pause and no lock, so how it should read them is the owner's to settle before the first request. No issue in
-the fwapg fork carries that work, so the plan files one there, and reads the fork's open question on routing PCIC's flow on
-the FWA instead, which could replace the job if PCIC publishes gridded runoff for the CMIP6 runs. One session reads from
-PCIC at a time.
+fwapg's crosswalk job run for up to 18 runs, about 17 GiB each. That job reads another of PCIC's hosts, whose robots.txt
+refuses every agent, three batches at once with no pause and no lock, so how it should read them is the owner's to settle
+before the first request. No issue in the fwapg fork carries that work, so the plan files one there, and reads the fork's
+open question on routing PCIC's flow on the FWA instead, which could replace the job if PCIC publishes gridded runoff for
+the CMIP6 runs. One session reads from PCIC at a time.
 
 What the build meets, read for this pass. `wet_db_load()` refuses a scenario with more than one default row per segment and
 month, and `wet_segment_monthly()` stops on a second row for a segment, month and source. So several periods in one scenario
