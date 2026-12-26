@@ -101,7 +101,7 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] The catchment tree's earlier parts, kept since move 49 until these tables were done, are deleted once this upload is verified and the pull request has merged
+- [ ] The catchment tree's earlier parts, kept since move 49, stay until routed rows are mended too (#387): crate's note on dataset IDs keeps a column's earlier parts until every dataset made from the same quantity is mended
 - [ ] The flow tables' earlier tree stays set aside until the owner says it can go
 - [ ] Wherever else the monthly table is loaded into Postgres, it is dropped and loaded again
 - [ ] Only if move 44 has not merged first: its station regulation run and station join on the new build stay in that move's body and in #379's
