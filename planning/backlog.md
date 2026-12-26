@@ -283,6 +283,24 @@ open on either schema but its open rename of the source family the schema IDs ca
 reads the catchment tree and records its build · re-listed before writing (2026-12-24 UTC): the same 42 issues open, PR #337 not
 merged · #377
 
+**Verified:** 2026-12-26 against 39 open issues · **Produced by:** a read of every open issue the file did not place
+(#382, filed on 2026-12-26 by move 25 to build the scenarios its two checks cleared, and split from it, so it joins a move
+other than that one) and its comments · its premises read against `origin/main` at 6707a795: `data/checks/scenario_basis_20260717.txt`
+gives the checks' numbers and `research/pcic_channel_scale.md` the transfer cost; the 1981–2010 files of all 12 CMIP5 runs are cached (720 files, 10.6 GiB), and the three later
+periods are 2,136 more, about 31 GiB at the same size; fwapg's crosswalk job takes a model and a scenario already, still
+fetches three batches at once with no pause between requests, and stops at more than 100 outlets with no series, so
+TaiESM1 stops it; what #382 does not say, read for this pass: the loader refuses a scenario with
+two default rows for one segment and month, and the segment reader one with two rows from one source, so neither takes
+several periods in a scenario as it stands, which the batch says · since the last
+pass, moves 49 (PR #381) and 25 (PR #383) merged, so nothing move 50 waits on is left; it is claimed, and its plan is written with nothing built; PR
+#337 (#325) is open, unchanged since 2026-12-15, so moves 44 and 45 still wait on it and move 23 on move 45 · the singles
+that wait on something outside this file: nothing seen to have moved · the research check (the same seven files flagged as the last
+pass found, by words alone, each settled by an earlier pass: no issue) · open issues and pull requests across the
+organisation on scenarios and PCIC's routed runs: the fwapg fork has none for running the CMIP6 runs through its job, and an
+open question on routing PCIC's flow on the FWA instead, which could replace that job if PCIC publishes gridded runoff for those runs; cd has an open exploration of future
+climate that asks to share scenario names, periods and models with wet; crate has none · re-listed before writing
+(2026-12-26 UTC): the same 39 issues open, PR #337 not merged · #384
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -351,6 +369,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/376 | S | — | opus |
 | - [x] 49 | #378 | 63: the catchment tree's area on segments measured further down their river (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/381 | N | — | opus |
 | - [ ] 50 | #379 | 64: the flow tables on the same segments (1 issue) | open | D | 25, 49 | fable then opus |
+| - [ ] 51 | #385 | 65: scenario flows per segment, from PCIC's gridded runs in the Fraser and its routed runs elsewhere (1 issue) | open | J | 50 | fable then opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -423,6 +442,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 62 | #371 | the discharge build's code check: #368 | 1 | — | likely | the next flow rebuild's other prerequisite: once the tables are made again, the list decides whether a later change to an unrelated file stops the build |
 | 63 | #378 | the catchment tree's area on segments measured further down their river: #373 | 1 | the owner's: whether a row says which area it carries (a column or a status, or the help alone), one answer for both trees; the shares and means left at the polygon's outlet beside an area at the segment; the 362 new falls and the 812 estimated areas, accepted or left as published; a correction inside `v1` or a `v2` beside it, one answer for both trees; when to upload, since the two trees disagree until batch 64's | — | the rule is decided and its functions are written; this tree is the smaller of the two builds and waits on nothing, so the shared answers are settled here |
 | 64 | #379 | the flow tables on the same segments: #374 | 1 | the owner's: whether the balance keeps its polygon's depth of runoff with the new area; the upload, which changes the default source on 603 segments if that depth is kept | — | one rebuild of the monthly and daily tables, one upload and one round of the reruns a republish needs |
+| 65 | #385 | scenario flows per segment: #382 | 1 | the owner's, all stored data: a new dataset or new partitions of the published one, and the scenario names the Fraser's older pathways take; the source name for a gridded run wet accumulates; the period labels; which rows are published, each model's or the ensemble's alone, and its statistic; how a change is stored; the default source per period; whether TaiESM1 is used inland or left out; the Fraser first, or the whole province at once; how fwapg's job reads PCIC; and the upload | — | one stored form and one loader and reader change serve both products; it follows batch 64, whose answer on depth of runoff, area column and code the scenario flows take; PR #337 shares `CLAUDE.md` alone, so whichever merges second brings main in |
 
 ### 1. Province inputs and run comparison
 
@@ -1671,6 +1691,55 @@ Gate (the owner's): whether the balance keeps the polygon's depth of runoff over
 by area and 603 segments change their default source, or takes the segment's own depth, which nothing works out today, so it
 is new work with its own count; and the upload, which under batch 63's answer overwrites the published flows in place (undone only by building the old tables again) or lands beside them as a `v2`, with `pick` renamed `is_default` and the files that name the dataset IDs added to what this batch touches. Which older
 reports are rerun and which stay as the record of the build they read is the plan's.
+
+### 65. Scenario flows per segment
+
+- [ ] Carried by move 51, #385
+
+#382 builds what move 25's two checks cleared: mean flow per segment for 2011–2040, 2041–2070 and 2070–2099, annual and
+monthly, each as a value and as a change from the same run's own 1981–2010. PCIC's gridded CMIP5 runs serve the Fraser (six
+models under two pathways) and its routed CMIP6 runs the coast, Columbia and Peace (nine models under two pathways, TaiESM1
+with nothing on the coast). It waits on move 50 for three things: the owner's answer on whether a flow on a segment measured
+further down its river keeps its polygon's depth of runoff, the flow tables' `area_source` column, and the code that applies
+the area rule. The Fraser's flows need all three; the routed half needs them only for its depth of runoff and the column.
+
+It is probably more than one pull request, in two halves that can be built apart. The Fraser half needs nothing from fwapg:
+2,136 more gridded files (about 31 GiB, one request at a time at least 10 s apart, under the shared reader's lock, by the
+transport in `scripts/scenario_basis_lib.R`), accumulated month by month as `scripts/scenario_basis.R` does. The rest needs
+fwapg's crosswalk job run for up to 18 runs, about 17 GiB each. That job reads another of PCIC's hosts, whose robots.txt
+refuses every agent, three batches at once with no pause and no lock, so how it should read them is the owner's to settle
+before the first request. No issue in the fwapg fork carries that work, so the plan files one there, and reads the fork's
+open question on routing PCIC's flow on the FWA instead, which could replace the job if PCIC publishes gridded runoff for
+the CMIP6 runs. One session reads from PCIC at a time.
+
+What the build meets, read for this pass. `wet_db_load()` refuses a scenario with more than one default row per segment and
+month, and `wet_segment_monthly()` stops on a second row for a segment, month and source. So several periods in one scenario
+need both changed, and several models need the reader changed, and the loader too if each model has a default row. The reader
+also asks for every source it knows, and stops where a scenario lacks one, so a new source needs a rule per scenario or the
+historical read breaks. crate's schema allows several periods in a projection's partition, but says one default row per
+segment, month and scenario, and names neither an RCP pathway nor a source for gridded runoff wet accumulates, so a crate
+release comes first in either half. The published dataset has one manifest, rewritten whole from one local tree, so new
+partitions, or a new dataset in the same tree, need the historical parts, 33 GB, in the tree that publishes them, and
+`scripts/discharge_publish.R` empties that tree at each build and writes the historical scenario alone. They also change the
+live build's digest with no historical value moved, so what batch 64 reruns or keeps as a record is gone through again. A
+separate tree avoids that, but needs its own variable name and probably the bucket opened to anonymous reads of it.
+`R/wet_catalog.R` and `R/wet_db_load.R` are in the air and catchment trees' code lists, and `R/wet_segment_monthly.R` in the
+catchment tree's, so an edit stales each tree's next upload; `R/wet_catalog.R` and `R/wet_segment_monthly.R` also key PR
+#337's inputs cache, if that has merged. cd's open exploration of future climate asks to share names, periods and models, so
+the answers here are told there. Split from move 25, so it joins a move other than that one. Members: #382.
+
+**Touches:** a new `scripts/scenario_output.R`, a new `scripts/scenario_output_lib.R`, a new `tests/testthat/test-scenario_output_lib.R`, a new `data/checks/scenario_output_20260717.txt`, `scripts/discharge_publish_own.R`, `R/wet_catalog.R`, `R/wet_db_load.R`, `R/wet_segment_monthly.R`, `man/wet_catalog.Rd`, `man/wet_db_load.Rd`, `man/wet_segment_monthly.Rd`, `tests/testthat/test-wet_catalog.R`, `tests/testthat/test-wet_db_load.R`, `tests/testthat/test-wet_segment_monthly.R`, `DESCRIPTION`, `research/pcic_scenarios.md`, `research/pcic_hydrology.md`, `research/discharge_publish.md`, `research/README.md`, `CLAUDE.md`; only if the shared test tree gains a scenario, `tests/testthat/helper-discharge.R`, `inst/extdata/discharge_manifest.json`; only if the answer is new partitions or a new dataset in the published tree, `scripts/discharge_publish.R`, `scripts/discharge_publish_lib.R`, `tests/testthat/test-publish_report_live.R`, `inst/receipt/discharge_fwa_v1.yaml`, `data/checks/discharge_publish_20260717.txt`, and the records that name the live digest, which the plan lists by a search; only if it is a separate tree, a new `scripts/scenario_publish.R`, a new `data/checks/scenario_publish_20260717.txt` and a receipt declaration named for that tree's ID
+
+Gate (the owner's): new `scenario=` partitions of the published dataset, a new dataset in the same tree, or a separate tree
+with its own variable name and bucket access; in any of them, the scenario names the Fraser's CMIP5 pathways take beside the
+CMIP6 ones, and the `source` name for a gridded run wet accumulates, which is neither of today's two; the period labels, since
+2070–2099 and 2041–2070 share a year; whether each model's rows are published or the ensemble's alone, and its statistic (the
+median and the range over models); how a change is stored (a column, rows of its own, or worked out on read; in flow or in
+percent); the default source per period; whether TaiESM1 is used in the Columbia and Peace, which needs fwapg's job changed
+for it, or left out everywhere; how fwapg's job reads PCIC; whether the Fraser is built and published first or everything at
+once, which would make this move wait on fwapg's job; and the upload. How the two generations differ where the Fraser meets
+the coast and the Columbia is measured before the second of the two is published, and a Fraser published alone says that
+check has not been run.
 
 ## Singles
 
