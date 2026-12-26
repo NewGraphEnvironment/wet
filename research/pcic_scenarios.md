@@ -48,7 +48,7 @@ Run on 2026-12-25 over the listings of all 48,716 outlets:
 | 8 GCMs × SSP2-4.5 and SSP5-8.5 (16 runs) | 0 | 0 | runs as the job stands |
 | TaiESM1 × SSP2-4.5 and SSP5-8.5 (2 runs) | 14,577, all on the coast (13,718 of them placed on a segment) | 0 | lacks series the crosswalk places |
 
-- **TaiESM1 has no coast.** The 14,577 are every coast outlet in the series set. It is whole in the Fraser, Columbia and Peace. Its outlets with no series pass the 100 at which fwapg's job stops, and the job has no setting that leaves a domain out, so using TaiESM1 inland needs a change to the job: that stop, and its refusal of a crosswalk other than the stored one.
+- **TaiESM1 has no coast.** The 14,577 are every coast outlet in the series set. It is whole in the Fraser, Columbia and Peace. Its outlets with no series pass the 100 at which fwapg's job stops, and the job has no setting that leaves a domain out, so using TaiESM1 inland needs a change to the job.
 - **The 28 outlets with no PNWNAmet series have none for any run.** Their listings are empty, so every run but TaiESM1 has exactly the crosswalk's outlets.
 - **No listed series fails the day test**, PNWNAmet's listings agree with the crosswalk at every outlet, and the listings agree with the pilot's bulk cache wherever both exist.
 
