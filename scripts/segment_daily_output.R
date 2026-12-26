@@ -325,7 +325,7 @@ build_group <- function(g) {
 codes_run <- codes_seg[order(-file.size(file.path(fit_dir, "segment", paste0(codes_seg, ".parquet"))), codes_seg)]
 cl <- parallel::makeCluster(min(workers, length(codes_run)), outfile = "")
 wd <- getwd()
-parallel::clusterExport(cl, c("wd", "fit_dir", "key_dir", "out_dir", "seg", "shape", "weights", "fold", "mid", "m",
+parallel::clusterExport(cl, c("build_code", "wd", "fit_dir", "key_dir", "out_dir", "seg", "shape", "weights", "fold", "mid", "m",
                               "n_m", "cols_out"))
 invisible(parallel::clusterEvalQ(cl, {
   setwd(wd)
