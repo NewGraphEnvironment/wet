@@ -325,7 +325,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
 | - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | open | G | 20, 31, 37, 38, 45 | fable then opus |
 | - [x] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/350 | J | 34 | opus |
-| - [ ] 25 | #241 | 27: the registered scenario checks, and the research file re-read (3 issues) | open | J | 24, 34, 40 | sonnet |
+| - [x] 25 | #241 | 27: the registered scenario checks, and the research file re-read (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/383 | J | 24, 34, 40 | sonnet |
 | - [x] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/320 | B | 17 | opus |
 | - [x] 27 | #243 | 31: the runoff products no report covers yet (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/257 | K | — | opus |
 | - [x] 28 | #266 | 32: ship zone-line blending, the refit and republish (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/288 | D | 12 | fable then opus |
@@ -803,7 +803,7 @@ temperature series; one reader at PCIC at a time, each request logged.
 
 ### 27. The registered scenario checks, and the research file re-read
 
-- [ ] Carried by move 25, #241
+- [x] Carried by move 25, #241 (merged in https://github.com/NewGraphEnvironment/wet/pull/383)
 
 #4's two registered checks (what each CMIP6 run lacks against the stored crosswalk; the CMIP5 runs against PNWNAmet at the
 Fraser gauges) are run, and #205's four claims still dated September are re-read. The scenario build is more than one PR:
