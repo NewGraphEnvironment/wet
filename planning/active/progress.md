@@ -107,3 +107,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-26 (build)
+
+- Resumed: main had not moved, all four parked decisions answered in #379's body and recorded
+- crate#100 filed and its schema change written on a branch; its first review round found that routed flow does use the polygon's area, which reopens the plan for routed rows (open decision 5)
+- Next: the owner's answer to decision 5, before crate's pull request and Phase 2

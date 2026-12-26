@@ -72,6 +72,21 @@ Callers of `wet_catalog()` with the discharge tree, `vd_published()`, a segment 
 
 Outside wet, a code search of the organisation finds the loaded table and the readers used in `knowledge` and `fresh`, and one more project's script calling the daily reader.
 
+## Routed PCIC's flow does use the polygon's area (2026-12-26)
+
+Found by the first review round of crate's schema change, and reproduced. The plan, `research/discharge_publish.md` and `data/checks/segment_lut_area.txt` say routed flow does not use the area. It does: between PCIC's outlets fwapg gives a segment the share `(A - sum(A upstream)) / A_local` of its sub-basin's local flow, `A` being the upstream area of the lookup's polygon (fwapg at 5d50cc1, `extras/pcic_crosswalk/sql/pcic_crosswalk07_segments.sql`). The days use the same shares. So on a segment in the case routed flow is, like the balance's, the flow at an outlet further down the river. Filed as NewGraphEnvironment/fwapg#68.
+
+Measured on the 35,560 of the 53,833 segments that have routed weights (local database, read only):
+
+| routed depth, mm a year | median | 95 % | 99 % | segments over 5,000 |
+|---|---|---|---|---|
+| over the polygon's area, as published | 529 | 3,354 | 5,054 | 386 |
+| over the tree's area, as planned | 663 | 5,292 | 24,519 | 1,993 |
+| flow and area both at the segment (estimate) | 556 | 3,491 | 5,477 | 519 |
+
+- Published routed flow is over 5 % above the estimate at the segment on 20,961, over double it on 4,570, and over 5 % below on 387. The estimate moves the stored share by the difference of the two areas over the sub-basin's local area, clamped to 0-1.
+- The default source: 600 to routed and 3 to the balance compares a scaled balance with an unscaled routed flow. With both at the segment it is 185 to routed and 263 to the balance.
+
 ## Errors that cost a retry
 
 None yet.

@@ -6,7 +6,7 @@ One batch (64), one member (#374), one pull request. Moves 25 and 49, which it w
 
 ## Decided at the gate
 
-No gate ran in this pane: these are mechanism, decided while planning on 2026-12-26 and revised by the plan review that day (`review-plan.md`). What is the owner's is under "Open decisions"; the phases are written for answer (a) on each.
+No gate ran in this pane: these are mechanism, decided while planning on 2026-12-26 and revised by the plan review that day (`review-plan.md`). What is the owner's is under "Decided by the owner", (a) on each, as the phases are written.
 
 - **What move 49 settled is taken as settled** (#378, in #379's body): the row is marked by a column, `area_source`; the rule covers all 53,833 segments; it is a correction inside `v1` and `pick` keeps its name; the count takes the polygon's area from the province run; the main-flow tree and the lookup are each named by an md5.
 - **Under answer 1 (a), a balance row in the case is today's flow times the main-flow tree's area over the polygon's**, in all 13 months and all 365 days. Its `runoff_mm` and `coverage` stay the polygon's and are not computed again, so they keep their bits. A routed row in the case keeps its flow, and its `runoff_mm` is over the tree's area. Outside the case nothing is multiplied and the polygon's area enters in m², as read from the province run, so every stored number keeps its bits; only the tree's area is converted (hectares to m²).
@@ -27,29 +27,25 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 - **No comment on #379 asks for anything:** its one comment is the claim.
 - **No version is written here:** the NEWS bullet goes under the development heading, and the PR body carries the bump.
 
+## Decided by the owner (2026-12-26, in #379's body)
+
+1. **On these segments the balance keeps its polygon's depth of runoff over the segment's own area** (a). The balance's flow there is today's flow scaled to the segment's own area; `runoff_mm` and `coverage` on those rows stay the polygon's, and the help says so. The segment's own depth is filed as its own issue, which starts by measuring how far the polygon's depth is from it.
+2. **The rebuilt flow tables are uploaded when they are built, checked and compared with the earlier tree** (a). The earlier tree is downloaded and kept first, so undoing it is uploading that tree again from one named commit.
+3. **This build merges and releases crate's schema change** once its review is clean and its checks are green (a).
+4. **The scores at the calibration gauges stay as they are** and the question is filed as its own issue (a); `research/discharge_publish.md` says the two areas differ at those gauges.
+
 ## Open decisions
 
-1. **On these segments, does the balance keep its polygon's depth of runoff over the segment's own area?** The polygon's outlet is further down the river, so its depth is a larger basin's: of the 20,497 that publish the balance, 14,874 sit on an area more than 5 % off and 3,032 on one more than double. How far the polygon's depth is from the segment's own has not been measured.
-   - (a) Recommended: keep the polygon's depth. The balance's flow there becomes today's flow scaled to the segment's own area; 600 segments change their default source to routed PCIC and 3 to the balance; `runoff_mm` and `coverage` on those rows stay the polygon's, and the help says so. The published flows are overwritten in place (decision 2).
-   - (b) work out the segment's own depth first. Nothing works it out today: it is new work with its own count, filed as its own issue. This move then builds nothing, neither schema nor code, and the published flows stay as they are until that work is done.
-   If not answered: the build keeps the polygon's depth, as (a).
-2. **When are the rebuilt flow tables uploaded?** The upload overwrites the published monthly and daily flows in place, 33 GB. The bucket keeps no earlier versions; anyone reading over the web sees the new flows at once, and a read during the upload can mix the two builds.
-   - (a) Recommended: when they are built, checked and compared with the earlier tree. The earlier tree is downloaded and kept first, so undoing it is uploading that tree again from one named commit; no rebuild is needed. The released package's help describes the earlier flows until this pull request merges, which follows the upload.
-   - (b) hold them for the owner's word. The tables are built and compared and nothing is uploaded. The two published trees keep disagreeing on these segments, the pull request waits unmerged, 110 GB stays held, and any change to the code on the branch before the upload means building again, 3.5 to 6 hours.
-   If not answered: the tables are built and compared and the upload waits, as (b).
-3. **Who merges and releases crate's schema change, which the tables wait on?**
-   - (a) Recommended: this build merges and releases it once its review is clean and its checks are green, as move 49's did. The release adds an optional column to two schemas and rewords three notes; undoing it is another release.
-   - (b) the build opens crate's pull request and waits for the owner to merge it. No table is made until then.
-   If not answered: the build waits for the owner's merge, as (b).
-4. **Do the scores at the calibration gauges take the segment's own area too?** The article and three reports score routed PCIC's depth at each gauge over the area in the stations file, which is the polygon's. After the upload the published routed `runoff_mm` on 8 of those gauges' segments is over the main-flow tree's area instead, up to 6.3 % apart (07FD004).
-   - (a) Recommended: leave the scores as they are in this move and file the question as its own issue. The stations file's area is also the area the fit's observed depths are over, so changing it is a question about the fit. `research/discharge_publish.md` says the two areas differ at those gauges.
-   - (b) change it here, in the four scripts that work the depth out, together. Routed PCIC's mean absolute error moves from 23.097 % to 23.145 %, and the article's bundles and three reports are made again on the new area before any table is built.
-   If not answered: the scores stay as they are and the issue is filed, as (a).
+5. **What does a routed PCIC row hold on these segments?** (met while building, 2026-12-26; `findings.md`) The plan keeps routed flow and puts its `runoff_mm` over the segment's own area, on the premise that the flow does not use the polygon's area. It does (NewGraphEnvironment/fwapg#68), so that depth would be a downstream flow over an upstream area, and `pick` would compare two places.
+   - (a) mend the balance now and leave routed rows as they are, both flow and depth at the polygon's outlet and marked so, with `pick` left as it is; routed rows follow in a second rebuild once fwapg is mended.
+   - (b) mend fwapg first and rebuild once with both sources at the segment; nothing is built or uploaded here until then.
+   - (c) build as planned.
+   Until it is answered crate's change is not opened as a pull request and no table is made.
 
 ## Phase 1: The schema in crate (batch 64, #374)
 
-- [ ] Before building: the backlog's members re-check for batch 64, as /planning-init step 4 gives it
-- [ ] Read the answers in #379's body ("Answered at the plan gate"); move each answered item from "Open decisions" to a "Decided by the owner" section. On answer 1 (b): file the segment's-own-depth work as its own issue naming move 50, placed nowhere in `planning/backlog.md`, write the answer into #374's and #379's bodies, and stop, with nothing built. On answer 4 (b): the four scripts change together in Phase 2 and the guard compares at more digits
+- [x] Before building: the backlog's members re-check for batch 64, as /planning-init step 4 gives it
+- [x] Read the answers in #379's body ("Answered at the plan gate"); move each answered item from "Open decisions" to a "Decided by the owner" section. On answer 1 (b): file the segment's-own-depth work as its own issue naming move 50, placed nowhere in `planning/backlog.md`, write the answer into #374's and #379's bodies, and stop, with nothing built. On answer 4 (b): the four scripts change together in Phase 2 and the guard compares at more digits
 - [ ] First-party installs the work uses, brought current and reported: `fresh` (the map scripts' fetchers; installed 0.63.1, released 0.66.0 on 2026-12-26) and wet itself from this branch before any article is rendered (installed 0.7.3). `crate` is current at 0.27.0 until this phase's release
 - [ ] In crate, an issue and a pull request for `nge/discharge/fwa/v1/segment_monthly` and `nge/discharge/fwa/v1/segment_daily`: an optional `area_source` directly after `coverage` (`polygon`, or `mainflow_tree` where the segment is on its polygon's own line, the polygon is coded further down the river and the area is the main-flow tree's at the segment); the notes of `runoff_mm`, `q_m3s` and `coverage` and each file's description reworded to say which area a row stands on (on a marked balance row the depth and the share are the polygon's); NEWS; a test as the catchment schema has. `watershed_monthly` is not touched. The wording is checked against every condition of the rule, as move 49's review had to
 - [ ] Merged and released by answer 3; the release installed; wet's `DESCRIPTION` asks for it (`crate (>= <release>)`)
