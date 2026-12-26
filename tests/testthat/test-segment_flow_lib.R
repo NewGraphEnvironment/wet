@@ -49,7 +49,8 @@ test_that("a segment in the case with no area to stand on is refused", {
 test_that("one group's segments and case, read from the database, are the check's own", {
   e <- segment_flow_libs()
   conn <- local_fwapg()
-  skip_if(is.na(DBI::dbGetQuery(conn, "SELECT to_regclass('whse_basemapping.fwa_stream_networks_mainflow_tree')::text")[[1]]),
+  tree <- "SELECT to_regclass('whse_basemapping.fwa_stream_networks_mainflow_tree')::text"
+  skip_if(is.na(DBI::dbGetQuery(conn, tree)[[1]]),
           "no main-flow tree in this database")
   own <- "(s.blue_line_key = s.watershed_key AND s.wscode_ltree = w.wscode_ltree)"
   s <- e$sfl_group_segments(conn, "BULK", own)

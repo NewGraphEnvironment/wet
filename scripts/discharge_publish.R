@@ -837,7 +837,8 @@ checks["parts_as_table"] <- length(tbl_checks) == 5L &&
   all(vapply(tbl_checks, n_vc, 0, "compared") == sum(seg_t$rows))
 # the balance's depth and coverage are its watershed's, and on every row the
 # depth, the mark and the pick are what the parts' flows and the rule give
-checks["balance_depth"] <- all(vapply(paste("balance", c("runoff_mm", "coverage"), "= fit output via lut"), function(k) {
+depth_checks <- paste("balance", c("runoff_mm", "coverage"), "= fit output via lut")
+checks["balance_depth"] <- all(vapply(depth_checks, function(k) {
   n_vc(k, "differing") == 0 && n_vc(k, "compared") == sum(bt$rows)
 }, TRUE))
 rule_checks <- c(area_depth = "runoff_mm = flow over its area", area_source = "area_source = the rule's",
@@ -892,6 +893,7 @@ stamp(pub_line)
 # same bytes: said part by part, since the line above gives a total only
 ws_parts <- cat_local[cat_local$dataset == ds_ws, ]
 ws_live <- if (is.null(cat_pub)) rep(NA_character_, nrow(ws_parts)) else cat_pub$md5[match(ws_parts$key, cat_pub$key)]
+ws_said <- ifelse(is.na(ws_live), "not read", ifelse(ws_live == ws_parts$md5, "identical", "other bytes"))
 
 seg_paths <- cat_local$href[cat_local$dataset == ds_seg]
 group_probe <- "BULK"
@@ -922,8 +924,7 @@ writeLines(c(
   sprintf("daily: table built at %s; routed days and weights: %s", day_commit, daily_fp), "",
   publish_live_heading, pub_line, "",
   "## Watershed parts against the tree that was live when this was built",
-  sprintf("%s %s", ws_parts$code, ifelse(is.na(ws_live), "not read", ifelse(ws_live == ws_parts$md5, "identical",
-                                                                         "other bytes"))), "",
+  sprintf("%s %s", ws_parts$code, ws_said), "",
   "## What a reader sees (duckdb, hive_partitioning = true, over the local tree)",
   sprintf("%-10s %-9s %-12s %11.0f rows %9.0f fresh-subquery rows", hive$scenario, hive$forcing, hive$source,
           hive$rows, hive$fresh),

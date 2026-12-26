@@ -10,7 +10,8 @@
 #
 # Routed PCIC's rows are left alone: fwapg shares the flow generated above each of PCIC's outlets out
 # by the same polygon areas (NewGraphEnvironment/fwapg#68), so its flow is at the polygon's outlet too,
-# but on a segment that holds one of PCIC's outlets, and so is the area its runoff_mm is over. pick compares the two flows there, before the balance's is scaled (#387).
+# but on a segment that holds one of PCIC's outlets, and so is the area its runoff_mm is over. pick
+# compares the two flows there, before the balance's is scaled (#387).
 #
 # The tables are built from this file, so it is not in scripts/discharge_publish_own.R: what only a
 # check needs goes in scripts/segment_flow_check_lib.R. The caller sources

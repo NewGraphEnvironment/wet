@@ -79,7 +79,7 @@ test_that("each planted fault turns the check that names it red", {
   a <- sf_apart()
   a$code_below <- !a$code_below
   expect_setequal(red(sf_checks(e, new, old, e$sfc_rule(transform(a, tree_ha = 100), sf_polygons()))),
-                  c("wet_balance.depth", "wet_balance.mark", "wet_balance.flow", "wet_balance.pick", "pcic_routed.pick"))
+                  c(paste0("wet_balance.", c("depth", "mark", "flow", "pick")), "pcic_routed.pick"))
 })
 
 test_that("two builds are compared row by row, each planted difference counted once", {

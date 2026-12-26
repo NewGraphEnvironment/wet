@@ -32,8 +32,8 @@
 #' own upstream area, the main-flow tree's that [wet_segment_traits()] gives.
 #' `pcic_routed` is not adjusted there: the flow generated above each of PCIC's
 #' outlets is shared out by the area at the polygon's outlet, so it is still
-#' the flow at that outlet, except on a segment that holds one of PCIC's own. The default source is chosen on the two flows at the polygon's
-#' outlet. The published rows carry three more columns, which this function
+#' the flow at that outlet, except on a segment that holds one of PCIC's own.
+#' The default source is chosen on the two flows at the polygon's outlet. The published rows carry three more columns, which this function
 #' does not return: `area_source`, `"mainflow_tree"` on the adjusted rows and
 #' `"polygon"` on every other, and `runoff_mm` and `coverage`, which are the
 #' polygon's on every row.

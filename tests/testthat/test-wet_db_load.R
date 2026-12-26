@@ -181,7 +181,8 @@ test_that("a flow table loaded before area_source was added is refused, and load
   expect_identical(DBI::dbGetQuery(conn, paste("SELECT count(*)::int AS n FROM", tbl))$n, 4L)  # left as it was
   DBI::dbExecute(conn, paste("DROP TABLE", tbl))
   wet_db_load(conn, cat, ds, months = 0, cache_dir = cache)
-  x <- DBI::dbGetQuery(conn, paste("SELECT source, area_source FROM", tbl, "WHERE linear_feature_id = 701002 ORDER BY 1"))
+  x <- DBI::dbGetQuery(conn, paste("SELECT source, area_source FROM", tbl,
+                                   "WHERE linear_feature_id = 701002 ORDER BY 1"))
   expect_identical(x$area_source, c("polygon", "mainflow_tree"))
 })
 

@@ -288,7 +288,8 @@ build_code <- function(code) {
       rows$r <- data.frame(
         linear_feature_id = rep(r0$linear_feature_id, each = 365), doy = rep(1:365, nrow(r0)),
         runoff_mm = as.vector(t(qd * area_mm)), q_m3s = as.vector(t(qd)), coverage = NA_real_,
-        area_source = "polygon", source = "pcic_routed", period = rep(r0$period, each = 365), pick = rep(r0$pick, each = 365))
+        area_source = "polygon", source = "pcic_routed", period = rep(r0$period, each = 365),
+        pick = rep(r0$pick, each = 365))
       routed_seen <- c(routed_seen, r0$linear_feature_id)
       rm(raw, qd, wm, mine, plain)
     }
@@ -395,8 +396,9 @@ writeLines(c(
           bal_identity[["max_rel"]]),
   sprintf("daily runoff_mm summed over each month against its monthly runoff_mm (x 28/28.25 in February): largest relative %.3g",
           bal_identity[["max_rel_mm"]]),
-  sprintf("segment-months against the monthly table: %.0f; largest relative difference: %.3g (limit 1e-9); %.0f segments scaled to the main-flow tree's area (#374)",
-          bal_identity[["segment_months"]], bal_identity[["max_rel_seg"]], bal_identity[["scaled"]]), "",
+  sprintf("segment-months against the monthly table: %.0f; largest relative difference: %.3g (limit 1e-9)",
+          bal_identity[["segment_months"]], bal_identity[["max_rel_seg"]]),
+  sprintf("segments scaled to the main-flow tree's area (#374): %.0f", bal_identity[["scaled"]]), "",
   "## Routed months rebuilt from the raw days (n_days-weighted, clamped, rounded) against fwapg's months",
   sprintf("segment-months: %.0f; differing by more than one 1e-5 step: %.0f; by one step at a rounding tie: %.0f",
           vs_month[["compared"]], vs_month[["differing"]], vs_month[["tie_steps"]]), "",

@@ -603,7 +603,7 @@ writeLines(c(
   sprintf("segments: %d; with a balance value: %d; picked balance: %d, routed: %d, neither: %d", nrow(seg),
           length(kb), sum(seg$source %in% "wet_balance"), sum(seg$source %in% "pcic_routed"), sum(is.na(seg$source))),
   sprintf("rows written: %d watershed, %d balance segment", nrow(bal_out), nrow(seg_out)),
-  sprintf("segments with a balance value measured further down their river, their flow over the main-flow tree's area: %d",
+  sprintf("balance segments measured further down their river, their flow over the main-flow tree's area: %d",
           sum(!is.na(ratio))),
   "", "## Time per step (s)",
   sprintf("  %-16s %7.1f", names(times), unlist(times)),

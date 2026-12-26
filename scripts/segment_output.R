@@ -302,7 +302,7 @@ writeLines(c(
           case_n[[3]]),
   sprintf("with a balance row, its flow over the main-flow tree's area (area_source mainflow_tree): %d",
           sum(tally$case_balance)),
-  "their picks are made on both flows at the watershed's outlet, and their routed rows stand there (#387)",
+  "their picks are made on both flows before that, at the watershed's outlet; their routed rows are not adjusted (#387)",
   if (!counted) "the tree or the lookup is not the one data/checks/segment_lut_area.txt counted: no count to hold these to",
   "", "## By basin",
   sprintf("%-4s %9s %9s %9s %9s %8s %9s %9s %9s", "code", "segments", "both", "rt_only", "bal_only", "neither",

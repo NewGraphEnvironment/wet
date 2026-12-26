@@ -2,7 +2,8 @@
 # the set-aside build before the rule against the build with it, every monthly and daily row.
 #
 #   Rscript scripts/segment_flow_compare.R <set-aside manifest.json>
-#   WET_SFC_TABLE=1 Rscript scripts/segment_flow_compare.R <set-aside manifest.json>   # the monthly table's files in place of a built tree
+#   WET_SFC_TABLE=1 Rscript scripts/segment_flow_compare.R <set-aside manifest.json>
+#     # the monthly table's files in place of a built tree
 #
 # On the balance's rows of the segments measured further down their river, the flow must be the
 # earlier one times the main-flow tree's area over the polygon's and area_source mainflow_tree; on
@@ -37,7 +38,11 @@ key_dir <- wb_key_dir()
 fit_dir <- wb_fit_dir(key_dir, release)
 f_publish <- wb_report("discharge_publish", release)
 f_segment <- wb_report("segment_output", release)
-f_report <- if (table_only) "data/logs/374/segment_flow_compare_table.txt" else wb_report("segment_flow_compare", release)
+f_report <- if (table_only) {
+  "data/logs/374/segment_flow_compare_table.txt"
+} else {
+  wb_report("segment_flow_compare", release)
+}
 dir.create(dirname(f_report), recursive = TRUE, showWarnings = FALSE)
 old_report_at <- "5b45fbe6"  # origin/main when #379 was planned
 bulkley <- c(17076630, 17077989, 17078112, 17077858, 17077857)
@@ -109,7 +114,8 @@ invisible(parallel::clusterEvalQ(cl, {
 }))
 verify <- function(files) {
   i <- split(order(-files$bytes), rep_len(seq_len(4L * workers), nrow(files)))
-  v <- do.call(rbind, parallel::clusterApplyLB(cl, lapply(i, function(k) files[k, ]), function(f) wet_catalog_verify(f)))
+  v <- parallel::clusterApplyLB(cl, lapply(i, function(k) files[k, ]), function(f) wet_catalog_verify(f))
+  v <- do.call(rbind, v)
   if (!all(v$ok)) stop("files do not match their manifest: ", paste(v$key[!v$ok], v$reason[!v$ok], collapse = "; "))
   nrow(v)
 }
@@ -119,8 +125,8 @@ r <- parallel::clusterApplyLB(cl, lapply(seq_len(nrow(pairs)), function(i) pairs
   # the table's files hold both sources and no watershed group, which the publish adds
   rel <- function(f, where = "") sprintf("(SELECT * FROM read_parquet('%s', hive_partitioning = false)%s)", f, where)
   cols <- c(if (!table_only) "watershed_group_code", "runoff_mm", "coverage", "period", "pick")
-  k <- sfc_compare(duck, rel(p$href_old), rel(p$href_new, if (table_only) sprintf(" WHERE source = '%s'", p$source) else ""),
-                   "rule", p$source, p$time, cols)
+  one <- if (table_only) sprintf(" WHERE source = '%s'", p$source) else ""
+  k <- sfc_compare(duck, rel(p$href_old), rel(p$href_new, one), "rule", p$source, p$time, cols)
   cbind(p[c("time", "code")], k)
 })
 r <- do.call(rbind, r)
@@ -167,7 +173,8 @@ checks <- c(
   `every part has its twin in the other build` = nrow(unpaired) == 0L,
   stats::setNames(vapply(sfc_faults, function(k) sum(tot[[k]]) == 0, TRUE),
                   c("no row is in one build only", "every other column is identical on every row",
-                    "every flow is the earlier one, times the two areas' ratio in the case", "every mark is the rule's")),
+                    "every flow is the earlier one, times the two areas' ratio in the case",
+                    "every mark is the rule's")),
   `the balance's rows in the case were found and routed PCIC's left alone` =
     all((tot$scaled > 0) == (tot$source == "wet_balance")) && all(tot$moved[tot$source == "pcic_routed"] == 0),
   `the upper Bulkley's five segments are in the case` = !anyNA(five$id)
@@ -175,8 +182,9 @@ checks <- c(
 if (!table_only) {
   ws <- same_files("watershed")
   fit <- same_files("fit")
-  checks <- c(checks, `the watershed parts are byte for byte the earlier ones` = ws[["same"]] == ws[["files"]] && ws[["missing"]] == 0,
-              `the fit files are byte for byte the earlier ones` = fit[["same"]] == fit[["files"]] && fit[["missing"]] == 0)
+  all_same <- function(x) x[["same"]] == x[["files"]] && x[["missing"]] == 0
+  checks <- c(checks, `the watershed parts are byte for byte the earlier ones` = all_same(ws),
+              `the fit files are byte for byte the earlier ones` = all_same(fit))
 }
 lines <- c(
   "The balance's flow on the segment's own area against the build before it (#374), by scripts/segment_flow_compare.R",
@@ -189,8 +197,8 @@ lines <- c(
   "largest: the largest relative distance of a scaled flow from the earlier one times the two areas' ratio.",
   sprintf("%-8s %-12s %15s %9s %7s %6s %6s %12s %12s %9s", "rows by", "source", "rows", "one side", "other", "flow",
           "mark", "scaled", "moved", "largest"),
-  sprintf("%-8s %-12s %15s %9.0f %7.0f %6.0f %6.0f %12s %12s %9.2g", tot$time, tot$source, fmt_n(tot$rows), tot$one_side,
-          tot$other, tot$flow, tot$mark, fmt_n(tot$scaled), fmt_n(tot$moved), tot$largest),
+  sprintf("%-8s %-12s %15s %9.0f %7.0f %6.0f %6.0f %12s %12s %9.2g", tot$time, tot$source, fmt_n(tot$rows),
+          tot$one_side, tot$other, tot$flow, tot$mark, fmt_n(tot$scaled), fmt_n(tot$moved), tot$largest),
   if (nrow(unpaired)) sprintf("in one build only: %s %s %s", unpaired$time, unpaired$source, unpaired$code), "",
   if (!table_only) {
     c(sprintf("watershed parts: %d, %d with the earlier bytes", ws[["files"]], ws[["same"]]),
@@ -202,7 +210,8 @@ lines <- c(
   moved_line(!moved$pick, "routed PCIC is the default"),
   sprintf("with no flow before: %d", sum(moved$was == 0)), "",
   "## The upper Bulkley (blue line 360873822), mean annual flow, m3/s",
-  sprintf("  %-9.0f %8.3f -> %8.3f  %s", five$id, five$was, five$now, ifelse(five$pick, "default", "routed PCIC is the default")), "",
+  sprintf("  %-9.0f %8.3f -> %8.3f  %s", five$id, five$was, five$now,
+          ifelse(five$pick, "default", "routed PCIC is the default")), "",
   "## Checks", sprintf("%s -> %s", names(checks), ifelse(checks, "pass", "FAIL"))
 )
 writeLines(lines, f_report)

@@ -398,7 +398,8 @@ lines <- c(
   if (plant) "PLANTED ERROR: the class is read the other way round",
   "",
   sprintf("catchment tree: live parts md5 %s, built %s", wet_catalog_digest(cat_t), attr(cat_t, "built")),
-  sprintf("discharge tree: %s parts md5 %s, built %s", if (local_tree) "UNPUBLISHED" else "live", wet_catalog_digest(cat_q), attr(cat_q, "built")),
+  sprintf("discharge tree: %s parts md5 %s, built %s", if (local_tree) "UNPUBLISHED" else "live",
+          wet_catalog_digest(cat_q), attr(cat_q, "built")),
   sprintf("fwapg %s, the commit the catchment build names, and the discharge build for its routed PCIC", fwapg_commit),
   sprintf("main-flow tree: md5 %s over the sources, areas and polygons read (fwapg records no commit for it)", tree_md5),
   sprintf("lookup: md5 %s over the segments and the polygons it gives them", lut_md5),
@@ -441,7 +442,8 @@ lines <- c(
   sprintf("of the balance's picks, routed PCIC has a flow far below it (under %g of it) on %s; the rest have no routed flow",
           routed_far_low, fmt_n(sum(flipped))),
   "Routed PCIC's rows are not adjusted: fwapg shares the flow generated above each of PCIC's outlets by the area at",
-  "the polygon's outlet (NewGraphEnvironment/fwapg#68), and runoff_mm is over it. The pick compares the two flows there.",
+  "the polygon's outlet (NewGraphEnvironment/fwapg#68), and runoff_mm is over it. The pick compares the two flows",
+  "there.",
   "", "## Who reads such a segment", read_lines,
   "", "## Checks",
   sprintf("on their own stream at another local code: %s = %s on their own line and %s off it", fmt_n(fork[["all"]]),
@@ -451,7 +453,8 @@ lines <- c(
     sprintf("segments whose published area is not the rule's: %s, of them in the case %s", fmt_n(sum(off_rule)),
             fmt_n(sum(off_rule & x$class == "downstream")))
   },
-  sprintf("balance rows checked: %s, %s of them in the case; flow not the rule's: %s; mark not the rule's: %s, and %s routed",
+  sprintf(paste("balance rows checked: %s, %s of them in the case; flow not the rule's: %s; mark not the rule's:",
+                "%s, and %s routed"),
           fmt_n(nrow(q_b)), fmt_n(sum(b_case)), fmt_n(sum(b_off)), fmt_n(sum(b_mark)), fmt_n(sum(r_mark)))
 )
 writeLines(lines, f_report)

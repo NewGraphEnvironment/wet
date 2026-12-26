@@ -1,8 +1,10 @@
 # Per-segment flow from either source (#57)
 
-wet commit 87aa0663; fit 20260717, province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd
+wet commit e1e72b1e; fit 20260717, province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd
 routed: pcic.discharge_monthly (PNWNAmet historical 1981-2010), built by NewGraphEnvironment/fwapg at 5d50cc1
 table: 40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s
+main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9
+lookup: md5 1b725daa5a92306c20615d4275861e60
 pick: routed PCIC unless its annual flow is under 0.20 x the balance's, then the balance (wet_source_pick);
 a segment off its watershed's own line keeps routed (routed_own_line_sql: side channels, and connectors in
 another stream's watershed or off the main line)
@@ -14,6 +16,11 @@ with a watershed but in no basin's output: 0; routed segments left out that way:
 both sources: 3374133; routed only: 2904; balance only: 1155806; neither: 374598
 picked routed: 3219925 (71.0 % of segments with a value); picked balance: 1312918, 157112 of them under the cut
 routed segments with runoff_mm NA: 72242 off their own line (another line's area), 0 with no accumulated area
+
+## Segments on their watershed's own line whose watershed is coded further down the river (#374)
+segments: 53833; picking the balance: 20497, routed: 33314, neither: 22
+with a balance row, its flow over the main-flow tree's area (area_source mainflow_tree): 53800
+their picks are made on both flows at the watershed's outlet, and their routed rows stand there (#387)
 
 ## By basin
 code  segments      both   rt_only  bal_only  neither   pick_rt  pick_bal   flipped
