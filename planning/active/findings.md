@@ -53,7 +53,7 @@ Start it with `/planning-init <this issue> park review`.
 ## What was measured (2026-12-26, at 6707a795)
 
 - **Unplaced:** #382 (and #384, this sweep). No issue was left open in a ticked batch, and no open move's member has left its umbrella's table.
-- **#382's numbers:** the checks' are in `data/checks/scenario_basis_20260717.txt`; the transfer cost (17 GiB and 13 hours a run) is in `research/pcic_channel_scale.md`.
+- **#382's numbers:** the checks' are in `data/checks/scenario_basis_20260717.txt`; the transfer cost (17 GiB a run, and 13 hours at one request at a time; about 1.5 hours as fwapg's job fetches) is in `research/pcic_channel_scale.md`.
 - **The CMIP5 cache:** 720 files, 60 for each of the 12 runs (two variables, 30 years), 10.61 GiB. The three later periods are 89 calendar years, so 2,136 files, about 31 GiB at the same size.
 - **fwapg's crosswalk job** (its working branch): it takes `MODEL`, `SCENARIO` and `YEARS`; it fetches with `xargs -P 3`, waiting only after a failed try, with no lock; it stops above 100 outlets with no series, which TaiESM1's 14,577 on the coast pass. It reads `beehive.pacificclimate.org`, whose robots.txt disallows every path to every agent (`research/pcic_hydrology.md`).
 - **Several periods in one scenario:** `wet_db_load()` stops on more than one picked row per segment and month within a scenario (its primary key does carry `period`); `wet_segment_read()` stops on a second row for one source, segment and month, whatever the period or model. `research/discharge_publish.md` leaves `pick` per period undecided until a projection is built.
