@@ -500,7 +500,8 @@ S3 tool lists only its own provider's buckets; the backup script names the rest.
 an extractor reading its output, automation keyed to its layout), **search the peer repo's
 open issues and PRs for work that changes it**, and read the body of each adjacent hit, not
 only its title. Unquoted words match anywhere; a quoted phrase must match exactly and misses
-rewordings. A full 100 rows of either type means the list was cut: narrow the words.
+rewordings. An underscore name is not split: search it whole and as its words, and read 0 on one form
+alone as unmeasured. A full 100 rows of either type means the list was cut: narrow the words.
 
 ```bash
 for t in issue pr; do gh api -X GET search/issues -f q="repo:NewGraphEnvironment/<peer> is:$t is:open <artifact words>" -f per_page=100 --jq '.items[] | "\(.number) \(.title)"'; done
@@ -914,8 +915,14 @@ Put the script in the private profile's `user/Scripts/python/` and start it as a
 ### `re.match` with `$` accepts a trailing newline
 Validate a whole string with `re.fullmatch()`, and write `[0-9]` for an ASCII digit.
 
+### A path recorded on Windows may not exist as written once copied
+Resolve it part by part with trailing dots and spaces stripped, and accept a rootless `Users/`.
+
 ### `urllib.parse` normalises differently on different routes
 Remove dot segments yourself (RFC 3986 §5.2.4) and merge by hand before comparing a path from a URL with a key: `urljoin`, `urlsplit`, `urldefrag` and `posixpath.normpath` each normalise more, on some routes only.
+
+### `Path.glob()` matches hidden files, and `glob.glob()` does not
+Skip names that start with a dot when you list inputs with `pathlib.Path.glob()` or `rglob()`: `*.tif` matches `.x.partial.tif` there, while the shell and `glob.glob()` leave it out.
 
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
@@ -1099,6 +1106,9 @@ testthat 3e writes `tests/testthat/_problems/*.R` and `tests/testthat/testthat-p
 ### Postgres row order is never fixed unless the query fixes it, so a pick, a float sum and a presence check can each depend on it
 End every `ORDER BY` on a unique key.
 
+### A CTE used once can re-run for every outer row
+Time a slow statement's parts alone, and write `AS MATERIALIZED` where they take seconds and the whole takes hours.
+
 ### `sprintf("%g", x)` writes `Inf` and `NA` into SQL as bare words, which Postgres reads as column names
 A numeric formatter such as `sprintf("%.10g", x)` has no SQL form for non-finite values.
 
@@ -1121,7 +1131,7 @@ Search NASA's CMR and download with `curl` given the netrc, or check `earthdatal
 Bind per-group results under a zero-row template so an all-dropped result keeps its columns.
 
 ### `system2(stdout = TRUE)` warns on a non-zero exit instead of raising, so a `tryCatch(error =)` around it never fires
-Read the exit status off the result: `st <- attr(out, "status")`, which is `NULL` on success.
+Read the exit status off the result: `st <- attr(out, "status")`, `NULL` on success (exit 127 raises an error instead).
 
 ### `read.delim()` quotes by default, so a `"` in a field silently swallows rows
 Read a TSV you wrote unquoted with `quote = "", na.strings = character(), comment.char = "", fill = FALSE`.
@@ -1186,7 +1196,7 @@ Print a resampling p of 0 from n draws as `< 1/n`, or compute it as `(r + 1) / (
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
 
-*Index only: each rule's heading and first sentence. 27 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 28 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
@@ -2763,7 +2773,9 @@ Ten items created with hand-set keys in one lit review (cd#58, 2026-05-05) had t
 PATCHed clean after the user caught it.
 
 A key is unique within one library, not across them: 12 of 327 keys shared between
-libraries named different works, so resolve a key within its library.
+libraries named different works, so resolve a key within its library. An item copied into another
+library got the same key there (seven of seven), so carrying a cited item across need not break
+the reports that cite it.
 
 **A key a committed document cites never moves, and never changes meaning.** Better BibTeX
 keeps an item's key once set, and gives a new item that would collide a suffix, unless
