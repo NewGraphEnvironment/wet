@@ -60,7 +60,7 @@ wet_air_daily <- function(segments, from, to, variables = "tmean", groups, catal
     stop("`groups` must name the watershed groups (four capital letters) that hold the segments", call. = FALSE)
   }
   if (!requireNamespace("duckdb", quietly = TRUE)) stop("install duckdb to read the parquet parts", call. = FALSE)
-  if (is.null(catalog)) catalog <- wet_catalog(getOption("wet.air_catalog_url", wet_air_catalog_url))
+  if (is.null(catalog)) catalog <- wet_catalog(tree = "air_temperature")
   id <- wet_air_id
   if (!identical(attr(catalog, "id"), id)) {
     stop("the catalog is ", attr(catalog, "id"), ", not the air tree ", id, call. = FALSE)

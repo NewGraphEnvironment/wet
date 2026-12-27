@@ -1,3 +1,51 @@
+# wet 0.15.1
+
+* No function changed. The two checks wet's climate scenarios wait on have run (`scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`). Of PCIC's 18 routed CMIP6 runs, 16 cover every outlet the 1981–2010 flow is built on, and TaiESM1's two have nothing on the coast. In the Fraser, PCIC's gridded CMIP5 runs give 1981–2010 flow close enough to build on, under both RCP 4.5 and RCP 8.5. No scenario is published yet (#382). `research/pcic_hydrology.md` is re-read against PCIC's files (#205), and the coverage report says where GEOGLOWS v2 is scored (#355).
+
+# wet 0.15.0
+
+* `wet_segment_traits()` gives a segment partway up a river its own upstream area. On 53,833 main-flow segments (1.2 %) `log_area` was the area at the outlet of a watershed polygon coded further down the river, more than double the segment's own on 7,415 of them; it is now the area at the segment, from the Freshwater Atlas's main-flow tree, and a new column, `area_source`, says which area a row holds. The other seven traits are unchanged and still describe the polygon's basin (#373). A `catchment` table loaded into Postgres before this has to be dropped and loaded again. The water balance's published flow on those segments, and the `runoff_mm` beside routed PCIC's, still stand on the polygon's area (#374).
+
+# wet 0.14.1
+
+* No function changed. The province run and fit behind the published discharge, lost with the worktree that held them, were made again from their inputs, and `scripts/wb_run_published.R` finds them identical to what was published from the originals (`data/checks/wb_run_published_20260717.txt`, #370). The discharge build no longer stops on 41 changed files that no segment table reads, and a test traces the code the tables, the run and the fit are built from and fails if it reaches a listed file (#368).
+
+# wet 0.14.0
+
+* `wet_catalog()` takes the name of a published tree, `tree = "discharge"`, `"air_temperature"` or `"catchment"`, so a reader no longer needs a manifest's address. `wet_catalog_verify()`, which checks each part's size and ETag against the manifest, and `wet_catalog_digest()`, one md5 over a build's parts, are exported (#363). On 53,833 main-flow segments (1.2 %) the published upstream area, and the flow that rests on it, are those of a watershed polygon coded further down the river than the segment: `data/checks/segment_lut_area.txt` counts them, `?wet_segment_traits`, `?wet_segment_monthly` and `?wet_segment_daily` say so, and the published numbers have not changed (#364).
+
+# wet 0.13.7
+
+* No function changed. The three gauges in the whole-station water temperature baseline whose segment is a side channel or a connector (Quesnel River near Quesnel, Coquitlam River above Coquitlam Lake, Okanagan River at Penticton) are measured on the river's own segment (`scripts/temp_baseline_own_line.R`): their catchment traits are the river's already and no verdict changes, so the baseline stands (#351). The segments are filed against the station snap (#361). The Nechako logger NHG_01FW014 stays unplaced (#348).
+
+# wet 0.13.6
+
+* No function changed. `scripts/segment_traits_lib.R` now says that the air build reads its datum step from it, so an edit there stales both published trees, and gives the province's measured shift. The catchment build's point check, `trait_check_points()`, counts a missing or NA recomputed point as a difference, where an NA used to stop the check. The two published trees' segment points are compared (`scripts/segment_point_trees.R`, `data/checks/segment_point_trees.txt`): all 4,907,441 segments are in both, and every point is equal. The catchment reader's time over HTTPS is in `research/catchment_traits_segments.md`, and the research files say both trees are published (#308, #302, #249, #344).
+
+# wet 0.13.5
+
+* No function changed. GEOGLOWS v2's flow is scored at the calibration gauges beside TerraClimate's runoff, the 1961–1990 runoff isolines, the held-out balance and routed PCIC, in the runoff products report rebuilt on the blended fit, under the amendment registered before any GEOGLOWS discharge was read (`scripts/runoff_products_compare.R`). At the 217 gauges matched to one of its reaches it runs a median 20 % below observed, high at the quarter of them with the least observed runoff and low at the quarter with the most. `research/runoff_products.md` states what terra's exact extract costs on a projected CRS as it was measured, and `research/runoff_prior_art.md` is re-read against its sources (#299, #244, #258, #265).
+
+# wet 0.13.4
+
+* No function changed. The whole-station water temperature baseline is scored at 28 logger sites outside the gauge network, which never train, under a rule registered first: its regression on catchment traits misses a season's degree days there by 246 °C-days, against 294 at the gauges, so the gauge score holds there, within the registered margin of 50. The sites are mostly on mid-sized streams, none on stream order 1 or 2 (#253). Two Nechako loggers were placed on the wrong stream: `NHG_01FW006` moves to the larger stream beside it, and `NHG_01FW014`, whose coordinates settle no stream, is now unplaced (#295).
+
+# wet 0.13.3
+
+* No function changed. PCIC's routed water temperature (hydromosaic's `water_temp`) is scored at the stations against the whole-station baseline under a rule registered before any value was read (`scripts/channel_temp_rule.R`): on the paired years to 2012 it reads "too few to tell" at 7 natural stations, its degree-day error there more than twice the baseline's, and the 9 CMIP6 models are not close enough in degree days to trust a change over time at the stations (`data/checks/channel_temp_compare.txt`, `research/pcic_channel_scale.md`). One shared, polite hydromosaic reader, `scripts/channel_scale_lib.R`, now serves the PCIC scripts, and its tests and the rule's ship with the package's tests (#240, #219).
+
+# wet 0.13.2
+
+* No function changed. The whole-station water temperature baseline and its recovery run are run again on the water temperature archive as read on 2026-12-03, and the comparison with the Skeena network model on the fill as it now ships, which screens a reading beside a gap that is not water (#276). Their scripts read that read's two caches and its validation scores, never the archive itself, and the reports name both caches. `CLAUDE.md` gives the archive's station count from its 2026-12-14 re-read, and the research index names the findings file's logger sections (#312).
+
+# wet 0.13.1
+
+* No function changed. The articles, the README and the reports that read the published flow now read the blended build live since 2026-12-15, where the water balance's zone adjustment fades across a 20 km band at zone lines. "Stream Discharge per Segment" says the adjustment beats raw precipitation less evapotranspiration on headwater basins by little and on nested ones by more, with the band's width, and its scores move slightly (routed PCIC is closer at 176 of 283 gauges; the balance's yearly error 27.3 % on those gauges). The diagnostics behind the water balance's research notes were rerun on it, the small-basin and licensed-use checks each under a dated amendment that states the new baselines: every registered verdict holds (#291, #284, #285).
+
+# wet 0.13.0
+
+* `wet_db_load()` loads the catchment traits (`catchment/fwa/v1/segment_traits`) into Postgres, as `catchment.fwa_v1_segment_traits` keyed on scenario, forcing, source and segment, each loaded part recorded in `catchment.wet_load`, so SQL readers can join the traits by segment; a load for some watershed groups holds only those groups (#274). The discharge tables load as before.
+
 # wet 0.12.1
 
 * No function changed. The article "Stream Temperature per Segment: How We Get There" now says what is built: the small-stream logger series, air temperature, catchment traits and mean daily flow at every segment, and the baseline's result. Its chain diagram draws flow at every reach as an input to the network model, and it reads how the Nechako and Skeena network models used discharge (#326).

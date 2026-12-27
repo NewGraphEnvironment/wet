@@ -1,11 +1,12 @@
 Holdout frame of the whole-station temperature baseline (#213)
-frame: edfbc29809
+frame: df0de9be8a
 HYDAT 20260717; province run 768876badf; glacier cache glacier_ws_a2874d628d.rds; lake cache lake_ws_37795e2f7b.rds
+inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
 lake cover reads 386025 FWA lakes (22479 km2) and 1812 manmade waterbodies (31 km2)
 
-truth: 999 station-years at 257 stations; kept: 889 station-years at 209 stations
+truth: 1005 station-years at 258 stations; kept: 889 station-years at 209 stations
 truth years dropped as a sensor reading one value (season sd under 0.1 degC): 1 (08LG048 2025)
-already snapped by the water balance (stations_20260717.rds): 146; accepted by both, every one on the same segment: 141; rejected by both: 5
+already snapped by the water balance (stations_20260717.rds): 147; accepted by both, every one on the same segment: 142; rejected by both: 5
 HYDAT regulation flag at the kept stations: natural 136, regulated 67, unflagged 6
 folds (WSC sub-sub-drainage): 71; stations per fold: median 2, largest 17; folds of one station: 25
 headwater 135, nested 74; lake outlets 32; with any glacier upstream 96; with any lake upstream 208
@@ -41,7 +42,7 @@ related pairs (one upstream of the other): 640; in different folds, so removed o
           10A        1             7
           10C        1             1
 
-## Dropped stations (48, 109 truth station-years)
+## Dropped stations (49, 115 truth station-years)
  station_number                             station_name n_years                                                    reason
         07FA008                                     <NA>       1                                     not in HYDAT 20260717
         07FD007  POUCE COUPE RIVER BELOW HENDERSON CREEK       1                               40 % of the basin inside BC
@@ -91,3 +92,4 @@ related pairs (one upstream of the other): 640; in different folds, so removed o
         08NN029       BOUNDARY CREEK NEAR BOUNDARY FALLS       1           not snapped: area ratio 0.39 outside 1 +/- 0.10
         08OA003         PREMIER CREEK NEAR DAAJING GIIDS       5                               90 % of the basin inside BC
         09AA001                      ATLIN LAKE AT ATLIN       9           not snapped: area ratio 0.00 outside 1 +/- 0.10
+        10DA001       PETITOT RIVER BELOW HIGHWAY NO. 77       6                               54 % of the basin inside BC

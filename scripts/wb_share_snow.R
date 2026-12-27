@@ -18,6 +18,15 @@
 # agree only to rounding across database states (#76,
 # scripts/wb_upstream_identity.R). A difference, or nothing to compare with,
 # stops the script.
+#
+# This script is #16's record, and its tracked report describes the fit it read:
+# province run 768876badf, before the zone adjustment was blended across zone
+# lines. It refuses that refit (run 042b51cc4a, #266), and it should: the
+# guard asks whether adding the snow layers moved the annual balance, a
+# question answered once, and blending moves the adjusted annual by design.
+# The refit's own decision on the snow predictors is in its validation report;
+# the held-out shares this report compares (cv_shares) are identical on both
+# fits (#291).
 
 devtools::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")

@@ -24,37 +24,42 @@ Scripts:
 - `scripts/station_snap_sweep.R <migration.sql>` (#127) measures what a pending fwapg migration changes on wet's snap path (`wet_station_snap()`, then `fwa_locatealong()` and `fwa_watershedatmeasure()` at the pick) over the shipped release's stations, before and inside a rolled-back trial (`wet:::wet_pg_trial()`); report `data/checks/station_snap_sweep_<release>.txt`, findings in `research/station_snap.md`.
 - `scripts/channel_scale_pilot.R` (#168, #9) reads PCIC's hydromosaic outlet series (PNWNAmet and 9 CMIP6 GCMs, bulk NetCDF fetched once into `<WET_DATA_ROOT>/channel_scale/raw/`, each fetch logged to `<WET_DATA_ROOT>/logs/168/channel_scale_fetch.tsv`) and scores them under the rules registered in its header at 7d6c7b1: rule 1, routed PCIC as published against PCIC's own series at every scored gauge whose segment holds a placed outlet; rule 2, the CMIP6 runs' 1981–2010 flow against PNWNAmet's; rule 3, the verdict by PCIC domain for move 7. Six worked sites in the Fraser come from `scripts/channel_scale_sites.csv`, which the script refuses unless it holds the rules' picks. `WET_DATA_ROOT` names the main checkout's `data/` when it runs from a worktree. Report `data/checks/channel_scale_pilot_<release>.txt`; findings `research/pcic_channel_scale.md`.
 - `scripts/gauge_monthly_compare.R` (#166: #6, #67, #162) scores the published months at the calibration gauges by month, season, hydrologic zone, major basin and basin size; attributes routed PCIC's seasonal shape (#67's checks, rules registered in its header); and sets the Fraser gauges beside DFO's Table F1 (Iacarella et al. 2025) as context, routed year by year from fwapg#42's per-year files under `WET_PCIC_YEARS`, each held to `pcic.series` and to the run's `pcic.subbasin_daily` by `routed_years_check()` (`scripts/pcic_routed_lib.R`). Its gauge table must equal the segment-discharge article's bundle value by value. Report `data/checks/gauge_monthly_compare_<release>.txt`; findings `research/monthly_error.md`.
-- `scripts/scenario_basis.R` (#169, #4) holds the two checks wet's scenarios rest on, registered in its header at 4fd260e before any value was read: rule 4, what each of the 18 CMIP6 runs lacks against fwapg's stored crosswalk, from hydromosaic's listing of every outlet; rule 5, PCIC's six RCP 4.5 CMIP5 gridded runs against PNWNAmet at the pilot's 73 Fraser gauges by the pilot's rule 2, accumulated month by month as the pilot accumulated PNWNAmet (`scripts/scenario_basis_lib.R` copies the pilot's helpers). PCIC's robots.txt disallows the paths both need, so no request is made unless `WET_SCENARIO_FETCH=1` (each then logged to `<WET_DATA_ROOT>/logs/169/scenario_basis_fetch.tsv`, and a request logged before the registration refuses the run); without it PNWNAmet's side runs from the cache, its parity with the pilot's report holding, and both rules report "not run". Report `data/checks/scenario_basis_<release>.txt`; findings `research/pcic_scenarios.md`.
+- `scripts/scenario_basis.R` (#169, #4) holds the two checks wet's scenarios rest on, registered in its header at 4fd260e before any value was read: rule 4, what each of the 18 CMIP6 runs lacks against fwapg's stored crosswalk, from hydromosaic's listing of every outlet; rule 5, PCIC's six RCP 4.5 CMIP5 gridded runs against PNWNAmet at the pilot's 73 Fraser gauges by the pilot's rule 2, accumulated month by month as the pilot accumulated PNWNAmet (`scripts/scenario_basis_lib.R` sources the shared hydromosaic reader `scripts/channel_scale_lib.R`, #240). PCIC's robots.txt disallows the paths both need, so no request is made unless `WET_SCENARIO_FETCH` says so: `1` fetches rule 5's gridded files, then rule 4's listings, and exits; `listings` fetches the listings alone (one request at a time at least 10 s apart, under the shared reader's lock, each logged to `<WET_DATA_ROOT>/logs/169/scenario_basis_fetch.tsv`; a request logged before the registration refuses the run). Unset, it writes the report from the cache with no request, byte-identical on a rerun at one commit, and a rule whose files are not all cached reads "not run". Run in #241: 16 of the 18 CMIP6 runs match the crosswalk, TaiESM1's two lack the whole coast, and the Fraser passes on CMIP5 gridded. Report `data/checks/scenario_basis_<release>.txt`; findings `research/pcic_scenarios.md`.
+- `scripts/channel_temp_compare.R` (#240, #219) scores PCIC's routed water temperature (hydromosaic's `water_temp`) at the whole-station baseline's frame (the stations of the frame `data/checks/temp_baseline.txt` names whose segment holds a placed outlet), under the rule registered alone in `scripts/channel_temp_rule.R` at 80e61738 (tested by `tests/testthat/test-channel_temp_rule.R`; the script refuses another version; thresholds the owner's): pool 1, PNWNAmet's GSDD against the baseline's on the truth station-years up to 2012 (`ct_paired()`), and pool 2, each CMIP6 GCM's mean GSDD under `historical, ssp245` against the observed mean over the same truth years (`ct_unpaired()`), both on HYDAT-natural stations. It reads the baseline's frame, scores and water cache only as its tracked report names them (code md5, frame, `gsdd_mae` rows, `inputs` line), takes `gsdd_year()` as the baseline does, and reads PCIC through `scripts/channel_scale_lib.R`, the shared hydromosaic reader (listings and bulk NetCDFs under `<WET_DATA_ROOT>/channel_scale/listing/` and `bulk/`, the listings seeded from the pilot's; batches by PCIC's served domain; the fetch switch, the pacing and the lock in "Data Sources"): `WET_CHANNEL_DRY=1` prints an estimate of the requests a fetching run would make (an outlet not yet listed counted in every run, a batch halved on a 422 not counted again) and makes none, `WET_CHANNEL_FETCH=1` fetches, each request logged to `<WET_DATA_ROOT>/logs/240/channel_temp_fetch.tsv`, and without either it reads only the cache. Report `data/checks/channel_temp_compare.txt`, byte-identical on a rerun from the cache; findings `research/pcic_channel_scale.md`.
 - `scripts/pcic_coverage.R` (#169, #5) classes each of the 246 watershed groups by the published source (routed share of its segments, from the live parts under `scripts/vignette_data_lib.R`'s guards, held to the publish and segment reports) and by what its scenarios would build on (rule 3's product by PCIC domain), beside PCIC's placed outlets, gridded cover (one cached PNWNAmet day; no request) and each source's month-0 error at its calibration gauges; it writes the group table under `<WET_DATA_ROOT>/pcic_coverage/` and names its md5. `scripts/pcic_coverage_map.R` draws it as `research/pcic_coverage.png` (a research figure, colours from `inst/cartography/wet_coverage.csv`), refusing a table the report does not name. Report `data/checks/pcic_coverage_<release>.txt`; findings `research/pcic_scenarios.md`.
 - `scripts/discharge_network_join.R` (#292, #279) measures the join of wet's loaded annual pick onto a network link cuts from the FWA (fresh's `frs_break_apply()` under `segment_id = "id_segment"`) by `linear_feature_id`: part 1 refuses unless the pick is 4,532,843 rows unique on the key and names the loaded build, the zeros by source, the FWA lines with no row by edge type and the FWA's measure seams; part 2, under `WET_MINIMAL_SCHEMA` (link's `streams` and run log), coverage and containment per watershed group. Report `data/checks/discharge_network_join_<release>.txt`; the join is written up in `research/discharge_publish.md`, "Postgres".
+- `scripts/segment_lut_area.R` (#364, move 47; #373) counts the segments whose lookup polygon is measured further down their river: on their polygon's own line, with the polygon's local code below their own (`sla_class()` in `scripts/segment_lut_area_lib.R`). It takes the polygon's area from the one complete province run under `WET_DATA_ROOT`, which must be the one the live catchment tree names (a set-aside run is reached through a root of links, below), and compares it with the main-flow tree's; it reads the live catchment and discharge trees, each held to the digest its tracked report names, and checks that the catchment tree's `log_area` is the rule's on every segment. `WET_FWAPG_COMMIT` must be the commit both builds name, and the tree, which carries no commit, is named in the report by an md5 of what is read of it (`sla_tree_sql`, `sla_md5_all()`, shared with the catchment build); `WET_SLA_PLANT=1` is the deliberate break, reported under `<WET_DATA_ROOT>/logs/366/`. Report `data/checks/segment_lut_area.txt`, byte-identical on a rerun over the same builds and tree; findings `research/catchment_traits_segments.md`, `research/discharge_publish.md`.
+- `scripts/segment_area_compare.R <set-aside manifest.json>` (#373) holds two builds of the catchment tree together, row by row: every column but `log_area` and `area_source` identical, and `log_area` identical wherever `area_source` is not `mainflow_tree` (`scripts/segment_area_compare_lib.R`). It reads the build before the rule from a set-aside copy, held to the digest the report named at 39b30613, so it reruns only while that copy exists. Report `data/checks/segment_area_compare.txt`.
 - `scripts/station_hydat_join.R` (#227, move 26) decides, under the rule registered alone in `scripts/station_hydat_join_rule.R` at d09d7c72 (tested by `tests/testthat/test-station_hydat_join_rule.R`; the script refuses another version), whether a natural provincial station at a natural HYDAT gauge with a 1981–2010 baseline that stopped before it began measures the same flow: each record's complete months as a ratio to the nearest natural BC HYDAT gauge spanning both eras, a pair joining where the provincial years' median lies inside the HYDAT years' range. It asserts the candidates are 08JC0002 → 08JC017 and 08NH0001 → 08NJ168 (both join), reads HYDAT at the release and the provincial days from wet's cache (no download), and writes the shipped table `inst/extdata/station_sources/hydat_join_<snapshot>.csv`, read by `wet:::wet_hydat_joins()`, and the report `data/checks/station_hydat_join_<snapshot>.txt`, both byte-identical on a rerun. Findings: `research/station_sources.md`.
 
 The open water balance (#11), a second pipeline run in this order. Each script's outputs are keyed on its inputs and code, and later scripts refuse a run without `upstream/_complete`:
 - `scripts/wb_inputs.R`: CGIAR AET, GLO-90 DEM, climr 1981–2010 normals (MSWX anomalies) and zones, all on one 30″ grid. Also the ET-experiment inputs, including MOD16 via `wet_mod16_aet()`, which needs an Earthdata login in a netrc for granules not yet in `data/mod16/` (#18). And cd's ERA5-Land 1981–2010 snow normals (`snowmelt_doy_50`, `swe_max` capped at 3,000 mm) via `wet_snow_normals()`, for the monthly shares (#16). The CGIAR crop is cached under its archives' md5s (checked against figshare's on a rebuild) and the DEM under its tiles' ETags, read on every call (#23); climr's check against ECCC normals averages the 30 observed years alone (#51).
 - `scripts/wb_stations.R`: HYDAT stations snapped to the FWA, per release (`WET_HYDAT_RELEASE`), with the short-record stations kept as a test set.
 - `scripts/wb_province.R 4`: multi-layer `wet_ws_sample()` per group and `wet_upstream_means()` per basin, across the whole province in about 11 min. Since #263 the zone columns are blended, not an indicator: `z<k>` is the zone's share and `zp<k>` that share times annual P; each zone's weight falls off linearly to 0 at 10 km outside it, a 20 km transition, and a cell's shares are the weights over their sum (`wet:::wet_zone_soft()`, `wet_zone_band_km`), from each zone's distance on the unmasked zone raster capped at 25 km (`wet:::wet_zone_dist()`, written once per run as `<run>/zone_dist.tif` beside `zone_dist.txt`, the stamp of the band, cap and share code that `scripts/wb_output.R`, `scripts/segment_group.R`, `scripts/discharge_publish.R` and `scripts/wb_refit_accept.R` refuse a tree without). Since #76 the fetches return polygons in id order and `wet_upstream_sums()` adds them in id order, so the upstream sums no longer depend on PostgreSQL's row order and a rerun on the same FWA polygons and the same software gives `identical()` upstream means (two runs from scratch on 2026-10-24, key `92b893c4da`, were identical in every sample and upstream file; `scripts/wb_upstream_order.R <run> <run>` replays two runs' stored row orders through the current sums, and `scripts/wb_run_compare.R <old> <new>` compares two runs' contents file by file, every difference reported and any one exiting 1, #24; under #163's rekeyed inputs the run `768876badf` equalled `92b893c4da` in every file; the shipped run is `042b51cc4a` since #266, whose every value other than the zone shares equals `768876badf`'s); a run made before #76 agrees with a later one only to rounding; `scripts/wb_upstream_identity.R <set-aside run>` checks that adding the snow layers moved no other upstream mean (#16).
-- `scripts/wb_validate.R [AET]`: blocked-CV fits via `wet_wb_fit()` and `wet_share_fit()`, and the gate, for one annual-AET variant (#15, #18). The gate is #47's registered rule (`scripts/wb_gate_rule.R`): the zone adjustment ships if it beats raw P − AET on headwater gauges, or loses there by no more than 1.0 point, or loses by more but beats raw on nested gauges, where the main stems are; `fits.rds` records the arm (`gate_arm`) beside the strict headwater `gate_pass`, and `scripts/wb_gate_score.R` scored the rule on both fits from their stored scores (`data/checks/wb_gate_main_stems.txt`). It holds out the monthly shares with and without the snow predictors and ships the snow ones only under #16's pre-set rule (blocked-CV median share NSE +0.01; kept on both fits), recorded as `fits.rds$share_spec`. Then, on that static set, #102's rule (registered in its header at a8ca570 before any candidate was coded) picks how the shares are made: `wet_share_fit(method = )` `regression`, `donor` (the inverse-distance mean of the k = 5 most similar calibration gauges' observed shares) or `blend`; a candidate ships if it beats the regression's median share NSE by 0.01 under blocked CV and in a leak-free pool (each held-out gauge's upstream and downstream gauges removed, every method refitted). Donor ships on the shipped fit, recorded as `fits.rds$share_method`; at a calibration gauge it publishes the gauge's own observed shares (08NM240 and 08NM241, on one watershed, publish the mean of theirs). It stores the held-out annual and monthly balance at every calibration gauge in `<fit>/cv_aet-<AET>.rds` (`cv_ann`, `cv_share` for what ships, `cv_shares` for every specification's regression and `cv_share_methods` (and `_leakfree`) for every method, with `obs`, `obs_share`, `zone`, `lake`; #68), which `scripts/wb_share_snow.R` (#16) and `scripts/wb_share_donor.R` (#102, with the short-record test gauges) break down by month, zone, freshet gauges and the Liard. On the shipped release, and again at each new one (#81): run it for every variant, then `scripts/wb_aet_compare.R` (#15's and #18's pre-set rules, with cfu as stage 1's incumbent since #89, so a near-tie keeps it; scored under the fit's own decision files; it records the winner, stamped with `score_code_md5`), then `scripts/wb_validate.R <winner>` to write that fit. Without a recorded decision, only #15's `cfu` ships, and only when the rule picks it; any other winner, or one that would ship raw under a fixed pooled variant, gets no `aet_winner.txt` (the report says DECISION TO USER), so nothing ships until the user decides. The user records the AET to ship in `<fit>/aet_decision.txt` (the variant, then who and why), hashed like the other decision files; it ships whatever the rule picks, and the report shows both. Rescore and compare again to write it, and copy the file into each later release's fit (`wb_cv_lib.R` refuses a fit missing the shipped fit's). A decision file written later (`wb_pooled_test.R`, an override) stales the winner: rescore every variant and compare again.
+- `scripts/wb_validate.R [AET]`: blocked-CV fits via `wet_wb_fit()` and `wet_share_fit()`, and the gate, for one annual-AET variant (#15, #18). The gate is #47's registered rule (`scripts/wb_gate_rule.R`): the zone adjustment ships if it beats raw P − AET on headwater gauges, or loses there by no more than 1.0 point, or loses by more but beats raw on nested gauges, where the main stems are; `fits.rds` records the arm (`gate_arm`) beside the strict headwater `gate_pass`, and `scripts/wb_gate_score.R` scored the rule on both fits from their stored scores (`data/checks/wb_gate_main_stems.txt`). It holds out the monthly shares with and without the snow predictors and ships the snow ones only under #16's pre-set rule (blocked-CV median share NSE +0.01; kept on both fits), recorded as `fits.rds$share_spec`. Then, on that static set, #102's rule (registered in its header at a8ca570 before any candidate was coded) picks how the shares are made: `wet_share_fit(method = )` `regression`, `donor` (the inverse-distance mean of the k = 5 most similar calibration gauges' observed shares) or `blend`; a candidate ships if it beats the regression's median share NSE by 0.01 under blocked CV and in a leak-free pool (each held-out gauge's upstream and downstream gauges removed, every method refitted). Donor ships on the shipped fit, recorded as `fits.rds$share_method`; at a calibration gauge it publishes the gauge's own observed shares (08NM240 and 08NM241, on one watershed, publish the mean of theirs). It stores the held-out annual and monthly balance at every calibration gauge in `<fit>/cv_aet-<AET>.rds` (`cv_ann`, `cv_share` for what ships, `cv_shares` for every specification's regression and `cv_share_methods` (and `_leakfree`) for every method, with `obs`, `obs_share`, `zone`, `lake`; #68), which `scripts/wb_share_snow.R` (#16; the record of the fit before blending, whose guard refuses a refit) and `scripts/wb_share_donor.R` (#102, with the short-record test gauges) break down by month, zone, freshet gauges and the Liard. On the shipped release, and again at each new one (#81): run it for every variant, then `scripts/wb_aet_compare.R` (#15's and #18's pre-set rules, with cfu as stage 1's incumbent since #89, so a near-tie keeps it; scored under the fit's own decision files; it records the winner, stamped with `score_code_md5`), then `scripts/wb_validate.R <winner>` to write that fit. Without a recorded decision, only #15's `cfu` ships, and only when the rule picks it; any other winner, or one that would ship raw under a fixed pooled variant, gets no `aet_winner.txt` (the report says DECISION TO USER), so nothing ships until the user decides. The user records the AET to ship in `<fit>/aet_decision.txt` (the variant, then who and why), hashed like the other decision files; it ships whatever the rule picks, and the report shows both. Rescore and compare again to write it, and copy the file into each later release's fit (`wb_cv_lib.R` refuses a fit missing the shipped fit's). A decision file written later (`wb_pooled_test.R`, an override) stales the winner: rescore every variant and compare again.
 - `scripts/wb_shape_daily.R [AET]` (#70): the balance's daily shape within the month, on a 365-day common year (29 Feb folded into 28, `wet_flow_window()`'s `doy`). `wet_station_doy()` gives each calibration gauge's day-of-year record over the same complete years as `wet_station_monthly()` (the stations rds lost its `"years"` attribute at a merge, so the script recomputes them with `wet_station_select()` and asserts `n_years`); `wet_shape_fit()`/`wet_shape_predict()` (`donor`, `basis`; the donor weighting is `wet_donor_mean()`, shared with the shares' donor), `wet_shape_flat()` and `wet_shape_spline()` give within-month weights that sum to 1 per month; `wet_shape_daily()` lays monthly means on them (`q[d] = Q[m] · n[m] · w[d]`), so every calendar month's mean is the published one. The rule in its header (registered at 44ce054 before any candidate existed: median per-gauge NSE on observed months, ship the best if ≥ flat + 0.01) chose `donor` (k = 5) on the shipped fit, written to `<fit>/shape_daily.rds` with `<fit>/cv_shape_daily.rds`; report `data/checks/wb_shape_daily_<release>.txt`, byte-identical across runs. It hashes none of `scripts/wb_score_md5.R`'s files, so it stales nothing; its artifacts carry the fit's `code_md5` and their own `shape_code_md5`. The days are published in `segment_daily` (#99, `scripts/segment_daily_output.R`).
 - `scripts/wb_refit_accept.R [--run | --changes] <old run dir> <candidates' sample dir>` (#263, #266): whether a refit on the release already shipped ships, under the rule registered alone in `scripts/wb_refit_accept_rule.R` at 0d696b28 (tested by `tests/testthat/test-wb_refit_accept_rule.R`): R1 the fit as built is the candidate move 16 judged (`--run`: the new run's shares within 1e-9 of move 16's cached 20 km shares, every other value `identical()` to the old run's, `zone_dist.tif` identical to move 16's distances; then its held-out MAEs, small-gauge median, step statistic and gate arm printing as the candidates' 20 km line), R2 cfu and `none` chosen again by their own rules, R3 `wb_fit_accept.R`'s margin reported. Report `data/checks/wb_refit_accept_<release>.txt`; `--changes`, after the segment table, writes what moved against the old fit (`data/checks/wb_refit_changes_<release>.txt`).
+- `scripts/wb_run_published.R` (#370): whether the province run and fit in `data/wb/` are the ones the live discharge build was made from, for a run made again after the original was lost. It holds every group's sample, `fits.rds` and `output/` to the published `fit/` and `watershed_monthly` parts, and the fit files nothing publishes to copies kept elsewhere (`WET_RUN_HELD`), each to `identical`, `equivalent` (1e-9 relative) or `different` (`scripts/wb_run_published_lib.R`), and exits 1 on a difference. Report `data/checks/wb_run_published_<release>.txt`: run `042b51cc4a`, made again on 2026-12-24, is identical.
 - `scripts/wb_fit_accept.R <shipped> <new>` and `scripts/wb_pooled_test.R` (#43): whether a fit on a newer release ships, and the pooled-zone variant settled on the test set. Acceptance is the last step of a new release: once the new fit's chain is complete (AET decided, pooled test run, `wb_validate.R` rerun), it compares each fit as it ships (held-out adjusted, or raw P − AET where the gate dropped the adjustment), under its own decision files, on the headwater gauges common to both (1.0-point margin, pre-registered in #83). It refuses a fit whose scores or winner are stale or whose scores do not use its pooled test's outcome, and a new release not later than the shipped one, and a fit whose pooled test ran under another AET than it ships (rerun the test under the new AET: remove `pooled_test.txt` only, run `wb_pooled_test.R`, then `wb_validate.R <AET>`; if `pooled_variant.txt` changed, rescore every variant and compare again first); it reports a switched AET rather than refusing it. `discharge_publish.R` still refuses any AET but cfu until its `wet_balance` description, and the README's and `research/discharge_publish.md`'s, are rewritten for the one chosen (#85).
 - `scripts/wb_output.R`: per-basin parquet under `data/wb/<key>/fit_<release>/output/`.
 - `scripts/wb_map.R`: the runoff map.
-- `scripts/wb_term_diagnose.R` (#45): our P and AET against PCIC's PREC and EVAP at the calibration gauges, under a rule pre-registered in the #45 archive. Report: `data/checks/wb_term_diagnose_<release>.txt`. Runs from the reduced bundle; it needs climr.
+- `scripts/wb_term_diagnose.R` (#45): our P and AET against PCIC's PREC and EVAP at the calibration gauges, under a rule pre-registered in the #45 archive. Report: `data/checks/wb_term_diagnose_<release>.txt`. Runs from the reduced bundle; it needs climr. Its PCIC cache key hashes the `R/` files that read PCIC, `wet_pcic_fetch.R` among them, so any edit to one, a user-agent string included, means rerunning it before `wb_small_basin.R` will run, and committing its report.
 - `scripts/wb_plateau_p.R` (#50): climr, PNWNAmet and TerraClimate against the River Forecast Centre's plateau-elevation ASWS gauges and snow courses, under a rule pre-registered in the #50 archive. Report: `data/checks/wb_plateau_p.txt`. Needs no fit; raw snapshots are downloaded once into `data/plateau_p/raw/` and their md5s reported.
-- `scripts/wb_gauge_diversion.R` (#53): BC water rights licences placed upstream of the shipped fit's calibration gauges, and the dry-zone held-out error rescored with licensed use returned, under a rule pre-registered in the #53 archive. Report: `data/checks/wb_gauge_diversion_<release>.txt`. Reads HYDAT for each gauge's complete years; the WFS snapshot is paged into `data/gauge_div/raw/` once and its md5 reported.
-- `scripts/wb_small_basin.R` (#176): why the held-out balance runs high under 100 km², under a rule registered in its header at 9f5a0da before any check ran (thresholds the owner's, #188): where the bias enters (with the zone adjustment; its small-minus-larger contrast read by zone, elevation and aridity tercile), whether seven catchment traits explain it held out (OLS under the fit's blocked folds, a fold bootstrap; `scripts/wb_small_basin_rule.R` holds the verdicts), and #45's `verdict()` on the small basins PCIC covers, evaluated with #45's constants and derivations from `scripts/wb_term_diagnose.R` by `parse()` (not copied), its cache's rows and base columns held to this fit and to #45's content-keyed PCIC and ECCC caches, and its 21 stored zone verdicts reproduced. It refuses a fit whose medians or scoring md5 it does not reproduce; glacier cover comes from fwapg's FWA glaciers (cached under `data/wb_small_basin/`); `WET_SB_INSAMPLE=1` is the in-sample proof run. Report: `data/checks/wb_small_basin_<release>.txt`. Findings: `research/monthly_error.md`; the candidates were scored in #199 (`scripts/wb_zone_candidates.R`, below).
+- `scripts/wb_gauge_diversion.R` (#53): BC water rights licences placed upstream of the shipped fit's calibration gauges, and the dry-zone held-out error rescored with licensed use returned, under a rule pre-registered in the #53 archive; the baseline MAEs it stops on are taken by province run (Amendment 2, beside the check: `768876badf`'s, those it ran on under run `962a9cc2c4` and reproduces on `768876badf`, `042b51cc4a`'s from the validation report, any other run stops). Report: `data/checks/wb_gauge_diversion_<release>.txt`. Reads HYDAT for each gauge's complete years; the WFS snapshot is paged into `data/gauge_div/raw/` once and its md5 reported.
+- `scripts/wb_small_basin.R` (#176): why the held-out balance runs high under 100 km², under a rule registered in its header at 9f5a0da before any check ran (thresholds the owner's, #188): where the bias enters (with the zone adjustment; its small-minus-larger contrast read by zone, elevation and aridity tercile), whether seven catchment traits explain it held out (OLS under the fit's blocked folds, a fold bootstrap; `scripts/wb_small_basin_rule.R` holds the verdicts), and #45's `verdict()` on the small basins PCIC covers, evaluated with #45's constants and derivations from `scripts/wb_term_diagnose.R` by `parse()` (not copied), its cache's rows and base columns held to this fit and to #45's content-keyed PCIC and ECCC caches, and its 21 stored zone verdicts reproduced. It refuses a fit whose medians or scoring md5 it does not reproduce, the medians taken by province run (Amendment 4: `768876badf`'s as registered, `042b51cc4a`'s stated before the check ran on it, any other run stops; on any run but `768876badf` the report's title and reproduction line name the amendment); glacier cover comes from fwapg's FWA glaciers (cached under `data/wb_small_basin/`); `WET_SB_INSAMPLE=1` is the in-sample proof run. Report: `data/checks/wb_small_basin_<release>.txt`. Findings: `research/monthly_error.md`; the candidates were scored in #199 (`scripts/wb_zone_candidates.R`, below).
 - `scripts/wb_zone_candidates.R` (#199, #209): the zone adjustment's two candidates beside the shipped fit, under the rule registered in `scripts/wb_zone_candidates_rule.R` at 5c9b017 before the script existed (thresholds the owner's, #209; the script refuses another version, and `tests/testthat/test-wb_zone_candidates_rule.R` tests its verdicts): zone-line blending (#44), each zone's weight falling off linearly to 0 at half the band beyond its edge and its share the weight over the sum of weights (bands 5, 10, 20 and 40 km; `wet:::wet_zone_soft()`, `zc_zone_soft()` in `scripts/wb_zone_candidates_lib.R` until #266, from each zone's distance on the zone raster the province run read), sampled and accumulated as the province run does and refitted under the fit's blocked folds, judged on headwater, nested and small-gauge MAE, #47's gate and the median step in adjustment across a zone line; and a trait regression (#178), scored nested only if check B of `scripts/wb_small_basin.R` (taken by `parse()`, its seven-trait line reproduced) with slope and solar exposure from the DEM added reads "traits explain". Before any score it reproduces the fit's held-out balance, MAEs and coefficients, its indicator shares at every gauge, and the shares' sums at every width. It changes nothing the fit is made from, and holds `scripts/wb_small_basin_rule.R` to its registering commit too. Run it where the full province run is, with the DEM and the zone raster that run read under `data/` (the DEM held to `layers.tif`'s `elev`) and `scripts/runoff_products_compare.R`'s isoline surface (pinned by that report's sample key) under `WET_DATA_ROOT`; caches under `<WET_DATA_ROOT>/wb_zone_candidates/`; `WET_ZC_GROUPS=BULK,SALR` samples two groups and stops (from a committed tree, as the full run). Blending passes at 20 km and ships since #266 (#263); the trait regression does not enter. Report: `data/checks/wb_zone_candidates_<release>.txt`, move 16's record of the indicator fit on run `768876badf`, byte-identical on a rerun from its caches at tag `zone-candidates-record` (a later commit hashes `R/wet_zone_soft.R` into its stage keys, so it builds new caches). Findings: `research/monthly_error.md`, `research/water_balance_method.md`.
 - `scripts/wally_compare.R` (#178): WALLY's per-zone regressions of mean annual runoff (`bcgov/WALLY`'s `modelling/` at a pinned commit, fetched once into `data/wally/raw/<sha>/`, each fetch logged to `data/logs/188/wally_fetch.tsv`; Table 1 of its PDF transcribed in `scripts/wally_zone_scores.csv` and held to the table's Count and Average rows) beside the held-out balance and routed PCIC by zone, in WALLY's metric, with both gauge filters and the station overlap. Needs no database; reads HYDAT for the regulation flag. Report: `data/checks/wally_compare_<release>.txt`. Findings: `research/wally.md`.
-- `scripts/runoff_products_compare.R` (#243, #225): TerraClimate's 1981–2010 runoff climatology (one logged fetch from a path its host's robots.txt disallows, the owner's decision, as `wet_terraclimate_aet()`'s files were fetched) and the BC 1961–1990 runoff isolines (WFS, gridded by sf's GDAL to a TIN and an inverse-distance surface on a fixed 1 km BC Albers grid) beside the held-out balance and routed PCIC at the 315 calibration gauges, under the rule registered in `scripts/runoff_products_rule.R` at a5e867c before any value was read (thresholds the owner's; the script refuses another version, `tests/testthat/test-runoff_products_rule.R` tests its verdicts): a zone's verdict ours, theirs or unresolved from the signed median errors, with leave-one-gauge-out stability, and the isolines' 1961–1990 period tested by the 1981–2010 / 1961–1990 flow ratio at long-record natural HYDAT gauges. Each watershed group is sampled once and accumulated per first-level code, cached under `<WET_DATA_ROOT>/runoff_products/` (the fetched files in its `raw/`; the fetch log and run logs under `<WET_DATA_ROOT>/logs/243/`); the isolines are sampled under a `"local"` CRS label, because terra's exact extract takes ellipsoidal cell areas on a projected CRS and BC Albers is equal-area. Report: `data/checks/runoff_products_compare_<release>.txt`, byte-identical on a rerun; findings and the disagreement log GEOGLOWS v2 (#244) and the Water Tool's estimates (#245) append to: `research/runoff_products.md`.
+- `scripts/runoff_products_compare.R` (#243, #225, #244): three products of other groups beside the held-out balance and routed PCIC at the 315 calibration gauges: TerraClimate's 1981–2010 runoff climatology, the BC 1961–1990 runoff isolines (gridded by sf's GDAL to a TIN and an inverse-distance surface on a fixed 1 km BC Albers grid) and GEOGLOWS v2's retrospective flow at the reach `scripts/geoglows_crosswalk.R` gives each gauge. The rule is `scripts/runoff_products_rule.R`, registered at a5e867c before any value was read, with GEOGLOWS added by its Amendment 1 at d8233ea3 before any GEOGLOWS discharge value was read (thresholds the owner's; the script refuses a file that does not begin with the first or is not the second, and loads it into an environment of its own; a later edit is a dated Amendment 2; `tests/testthat/test-runoff_products_rule.R` tests its verdicts): a zone's verdict ours, theirs or unresolved from the signed median errors, with leave-one-gauge-out stability, and the isolines' 1961–1990 period tested by the 1981–2010 / 1961–1990 flow ratio at long-record natural HYDAT gauges. The TerraClimate and isoline files were fetched once (TerraClimate's from a path its host's robots.txt disallows, the owner's decision; log `<WET_DATA_ROOT>/logs/243/`), and a missing one stops the run. Every GEOGLOWS object is fetched in every run into a directory of its own, `<WET_DATA_ROOT>/runoff_products/raw/geoglows_run/<UTC start>/` (kept; log `<WET_DATA_ROOT>/logs/267/geoglows_fetch.tsv`), and no discharge is decoded before the checks on the crosswalk table, the gauges and both stores' metadata, time and `river_id` pass and every chunk is fetched; the decoder stops on any GDAL message, because `gdalmdimtranslate` exits 0 on a chunk it cannot decompress (`tests/testthat/test-runoff_products_geoglows.R`). Each watershed group is sampled once and accumulated per first-level code, cached under `<WET_DATA_ROOT>/runoff_products/`; the isolines are sampled under a `"local"` CRS label, which spares terra's exact extract a cost per polygon it pays on a projected CRS (BC Albers is equal-area, so the fractions are the same). Report: `data/checks/runoff_products_compare_<release>.txt`, byte-identical on a rerun while the bucket's objects are (GEOGLOWS extends its daily store in place); findings and the disagreement log the Water Tool's estimates (#245) append to: `research/runoff_products.md`.
+- `scripts/geoglows_crosswalk.R` (#267): each calibration gauge to one GEOGLOWS v2 reach (TDX-Hydro) under the same rule's Amendment 1, by distance from the HYDAT location (1 km) and drainage area (within 10 % of the FWA's); it reads no discharge. Its table is cached under `<WET_DATA_ROOT>/runoff_products/`, keyed on the script's own md5 among its inputs, and its report, `data/checks/geoglows_crosswalk_<release>.txt`, prints the md5s the compare script holds the table and the store to, so an edit to the script means rerunning it and then the compare script.
 - `scripts/pcic_routed_compare.R` (#58): PCIC's routed monthly flow (fwapg's `pcic.discharge_monthly`, one run, NewGraphEnvironment/fwapg#25) against the held-out balance at the shipped fit's calibration gauges, with the definitions in `scripts/pcic_routed_lib.R`. The run read (`PNWNAmet`, `historical`, `1981-2010` since #103) is named once, with the table, in `wet_segment_sources()`, and every read filters on it (#101). Report: `data/checks/pcic_routed_compare_<release>.txt`. `pcic.runs` records no build commit, so `WET_FWAPG_COMMIT` names it (5d50cc1 for both runs since #163, fwapg#24's rebuild that places the Nechako Reservoir; 7c30f58 before, which `data/checks/departure_pcic_20260717.txt` still names) and the report carries the run's fingerprint beside it, which must equal the run's row in `pcic.runs`.
 - `scripts/segment_output.R` (#57): both estimates on every FWA segment, per basin under `data/wb/<key>/fit_<release>/segment/`, as `linear_feature_id, month, runoff_mm, q_m3s, coverage, source, period, pick`. The balance reaches a segment through `fwa_streams_watersheds_lut`. `pick` is `wet_source_pick()`: routed PCIC unless its annual flow is under `routed_far_low` (0.2) of the balance's, except off a watershed's own line (`routed_own_line_sql`: side channels, and connectors sitting in another stream's watershed), where the lut gives a segment another line's balance and routed is kept (its `runoff_mm` is NA there). Report: `data/checks/segment_output_<release>.txt`. Run it on the machine with the full province run, with `WET_FWAPG_COMMIT` set as for `pcic_routed_compare.R`; it refuses a routed table other than the tracked routed report's.
 - `scripts/segment_daily_output.R` (#99): the same segments and sources on the 365 days of a common year (29 February folded into 28 February), per watershed group under `<fit>/segment_daily/`, as `linear_feature_id, doy, runoff_mm, q_m3s, coverage, source, period, pick`. The balance's days are its published months laid on the fit's daily shape (`wet_shape_daily()`, `shape_daily.rds`), so a month's days average to it; routed PCIC's are routed day by day from fwapg's `pcic.subbasin_daily` and `pcic.segment_weights` (`wet:::wet_routed_days()`, read by `routed_daily_inputs()`), clamped and rounded to 5 decimals as fwapg makes its months, so they need not average to the published month. It refuses unless the routed months rebuilt from the days are fwapg's (a rounding tie aside) and the balance's days average to its months. `pick`, `coverage` and `period` are the monthly rows'. Report: `data/checks/segment_daily_output_<release>.txt`. Run it after `segment_output.R`, with that report committed.
 
-Publishing (#7): `scripts/discharge_publish.R` turns the segment table and the balance output into `s3://fresh-bc/discharge/fwa/v1/`. It builds the local tree, its `manifest.json` and the report `data/checks/discharge_publish_<release>.txt` by default; `WET_PUBLISH=1` uploads the built tree, verifies it anonymously, and then rewrites the report's live-build line itself (#117), so no BUILD follows an upload: commit the report it leaves modified. Each part is conformed to its crate schema (`crate::crt_schema_conform(df, "nge", "discharge/fwa/v1/segment_monthly")`, crate#31; `segment_daily`, crate#33). The manifest's `wet_balance` description and the `fit/` samples' description state that the zone adjustment is blended across zone lines and the band's width, `wet_zone_band_km`, read under the run's `zone_dist.txt` stamp (#263). Monthly parts hold one drainage; daily parts (`segment_daily`, #99) one watershed group (`part-<GROUP>.parquet`), each under S3's 5 GB single PUT. PUBLISH skips a part whose live object's ETag is already its md5. The build refuses a segment table whose code changed since its report's commit. It then reads every written part back and compares it, value by value, with what it was built from (#64, `wet_values_compare()`): routed months 1–12 with fwapg's table, routed month 0 with the mean of its twelve months, the routed total with the table's fingerprint, the balance with the fit's `output/` through the lut, `q_m3s`, `runoff_mm`, `coverage` and `pick` with the segment table, and the watershed parts' `q_m3s` with `output/`; the daily routed days routed again by another path (equal after rounding, a tie aside), the daily balance made again from `output/` and the shape, its months with the segment parts, and four daily columns with the daily table. The report gives compared, differing and largest difference for each, how many parts are byte-identical to the live manifest's, and the digest of its own tree's parts and of the live ones (`wet:::wet_catalog_digest()`, #94); PUBLISH uploads a tree only under a committed report naming that tree's digest. Beside the parts the build writes `receipt.json` (crate's provenance receipt, declared in `inst/receipt/discharge_fwa_v1.yaml`; beside the manifest, not in its place, #161) and `fit/` (`fits.rds` and each group's sample as parquet, #160), both listed in the manifest (`wet_catalog()` attributes `receipt` and `fit`) and given their own report lines; the parts' digest stays parts-only. Readers use `wet_catalog()` (the manifest; the bucket allows no listing) and `wet_db_load()`, which writes one scenario to Postgres `discharge.fwa_v1_segment_monthly` and records each loaded part in `discharge.wet_load` (#88; the table comment, which link parses, is unchanged); fresh joins `month = 0 AND pick` from it. `wet_segment_monthly()` (#59) reads flow per segment and source in `wet_station_monthly()`'s shape (`linear_feature_id, month, q_m3s, source`; a missing segment is 13 NA rows): from that table given `conn`, from the parts through duckdb without (`groups` keeps it to seconds), or with `from = "fwapg"` from fwapg's routed table, which `pcic_routed_compare.R` scores before a publish (`routed_annual()`). Its internal `wet_segment_sources()` is the one source → table lookup. `wet_segment_daily()` (#99) reads `segment_daily` the same way (`doy` 1–365, 365 NA rows for a missing segment; from the parts it needs `groups` and opens only those groups' parts), and `wet_db_load(doys =, groups =)` loads a subset of it. `wet_flow_window()` turns monthly or daily means into mean flow over month-day windows, with `basis` saying which. One dataset ID (`<variable>/<network>/<version>/<unit>_<timebase>`) names the S3 prefix, the crate schema and the table, and the Hive keys are `scenario` / `forcing` / `source`: `research/discharge_publish.md`.
+Publishing (#7): `scripts/discharge_publish.R` turns the segment table and the balance output into `s3://fresh-bc/discharge/fwa/v1/`. It builds the local tree, its `manifest.json` and the report `data/checks/discharge_publish_<release>.txt` by default; `WET_PUBLISH=1` uploads the built tree, verifies it anonymously, and then rewrites the report's live-build line itself (#117), so no BUILD follows an upload: commit the report it leaves modified. Each part is conformed to its crate schema (`crate::crt_schema_conform(df, "nge", "discharge/fwa/v1/segment_monthly")`, crate#31; `segment_daily`, crate#33). The manifest's `wet_balance` description and the `fit/` samples' description state that the zone adjustment is blended across zone lines and the band's width, `wet_zone_band_km`, read under the run's `zone_dist.txt` stamp (#263). Monthly parts hold one drainage; daily parts (`segment_daily`, #99) one watershed group (`part-<GROUP>.parquet`), each under S3's 5 GB single PUT. PUBLISH skips a part whose live object's ETag is already its md5. The build refuses a segment table whose code changed since its report's commit. It then reads every written part back and compares it, value by value, with what it was built from (#64, `wet_values_compare()`): routed months 1–12 with fwapg's table, routed month 0 with the mean of its twelve months, the routed total with the table's fingerprint, the balance with the fit's `output/` through the lut, `q_m3s`, `runoff_mm`, `coverage` and `pick` with the segment table, and the watershed parts' `q_m3s` with `output/`; the daily routed days routed again by another path (equal after rounding, a tie aside), the daily balance made again from `output/` and the shape, its months with the segment parts, and four daily columns with the daily table. The report gives compared, differing and largest difference for each, how many parts are byte-identical to the live manifest's, and the digest of its own tree's parts and of the live ones (`wet_catalog_digest()`, #94); PUBLISH uploads a tree only under a committed report naming that tree's digest. Beside the parts the build writes `receipt.json` (crate's provenance receipt, declared in `inst/receipt/discharge_fwa_v1.yaml`; beside the manifest, not in its place, #161) and `fit/` (`fits.rds` and each group's sample as parquet, #160), both listed in the manifest (`wet_catalog()` attributes `receipt` and `fit`) and given their own report lines; the parts' digest stays parts-only. Readers use `wet_catalog()` (the manifest; the bucket allows no listing; `tree = "discharge"`, `"air_temperature"` or `"catchment"` names a published tree), `wet_catalog_verify()` (each part's size and ETag against the manifest) and `wet_catalog_digest()` (one md5 over the parts), exported since #363, and `wet_db_load()`, which writes one scenario to Postgres `discharge.fwa_v1_segment_monthly` and records each loaded part in `discharge.wet_load` (#88; the table comment, which link parses, is unchanged); fresh joins `month = 0 AND pick` from it. `wet_segment_monthly()` (#59) reads flow per segment and source in `wet_station_monthly()`'s shape (`linear_feature_id, month, q_m3s, source`; a missing segment is 13 NA rows): from that table given `conn`, from the parts through duckdb without (`groups` keeps it to seconds), or with `from = "fwapg"` from fwapg's routed table, which `pcic_routed_compare.R` scores before a publish (`routed_annual()`). Its internal `wet_segment_sources()` is the one source → table lookup. `wet_segment_daily()` (#99) reads `segment_daily` the same way (`doy` 1–365, 365 NA rows for a missing segment; from the parts it needs `groups` and opens only those groups' parts), and `wet_db_load(doys =, groups =)` loads a subset of it. `wet_flow_window()` turns monthly or daily means into mean flow over month-day windows, with `basis` saying which. One dataset ID (`<variable>/<network>/<version>/<unit>_<timebase>`) names the S3 prefix, the crate schema and the table, and the Hive keys are `scenario` / `forcing` / `source`: `research/discharge_publish.md`.
 
-Air temperature on segments (#216, move 21): `scripts/air_publish.R` (BUILD by default, `WET_PUBLISH=1` uploads under a committed report naming the tree's digest, refused if a file in `air_code_files` changed since the build's commit; `tests/testthat/test-air_publish_lib.R` derives that list from the scripts' calls) builds `air_temperature/fwa/v1` under `<WET_DATA_ROOT>/publish/`: `segment_cell` (every segment of `fwa_stream_networks_sp`, one part per watershed group, its cell from `wet:::wet_air_cells()`, which is `cd::cd_extract_daily()` for one day, `wet_air_mask_day` 2025-01-01, at the segment's midpoint, taken to degrees by the catchment tree's pinned datum step, `trait_point_pipeline`, which the build sources from `scripts/segment_traits_lib.R`, so an edit to that file stales both trees, #296; `cell_status` own, moved, no_data or outside; `cell_id` numbers the cell on the regular 0.1° ERA5-Land grid, not cd's box) and `cell_daily` (each used cell's tmean, tmax and tmin per local day, one part per year from 1950, values as 4-byte floats). The build's checks read the written parts and do not pass through the code that made them (cells from the point, the grid and cd's rule on the mask; the point recomputed with sf at a seeded 2,000 segments; completeness; every value against the cube read with terra); its report is `data/checks/air_publish_2025.txt`, and `scripts/air_station_check.R` writes `data/checks/air_station_check_2025.txt` (the series through the tree equals cd at each placed archive station's segment point; stations whose own point is in another cell are listed). `scripts/air_point_compare.R <set-aside manifest.json>` (#296) writes `data/checks/air_point_compare_2025.txt`, what pinning the point moved between the build before the pin (set aside, held to its committed digest) and the build after, segment by segment; it reruns only while that copy exists. `wet_air_daily()` reads a segment's days through duckdb in `wet_temp_fill()`'s `air` shape; `wet_db_load()` refuses the air tree; `wet_catalog()` reads either tree, and `wet_receipt_write()` takes its declaration (`inst/receipt/<id>.yaml`) and summary from the tree's ID. The bundled example tree is `inst/air/` (`data-raw/air_example_data.R`, on a masked copy of cd's example cube, `tests/testthat/helper-air.R`). Schemas: crate 0.22.0 (`nge/air_temperature/fwa/v1/*`, and crate's `date` type). Cell elevation waits on cd#161 (#246). Findings: `research/air_temperature_segments.md`.
+Air temperature on segments (#216, move 21): `scripts/air_publish.R` (BUILD by default, `WET_PUBLISH=1` uploads under a committed report naming the tree's digest, refused if a file in `air_code_files` changed since the build's commit; `tests/testthat/test-air_publish_lib.R` derives that list from the scripts' calls) builds `air_temperature/fwa/v1` under `<WET_DATA_ROOT>/publish/`: `segment_cell` (every segment of `fwa_stream_networks_sp`, one part per watershed group, its cell from `wet:::wet_air_cells()`, which is `cd::cd_extract_daily()` for one day, `wet_air_mask_day` 2025-01-01, at the segment's midpoint, taken to degrees by the catchment tree's pinned datum step, `trait_point_pipeline`, which the build sources from `scripts/segment_traits_lib.R`, so an edit to that file stales both trees, #296; `cell_status` own, moved, no_data or outside; `cell_id` numbers the cell on the regular 0.1° ERA5-Land grid, not cd's box) and `cell_daily` (each used cell's tmean, tmax and tmin per local day, one part per year from 1950, values as 4-byte floats). The build's checks read the written parts and do not pass through the code that made them (cells from the point, the grid and cd's rule on the mask; the point recomputed with sf at a seeded 2,000 segments; completeness; every value against the cube read with terra); its report is `data/checks/air_publish_2025.txt`, and `scripts/air_station_check.R` writes `data/checks/air_station_check_2025.txt` (the series through the tree equals cd at each placed archive station's segment point; stations whose own point is in another cell are listed). `scripts/air_point_compare.R <set-aside manifest.json>` (#296) writes `data/checks/air_point_compare_2025.txt`, what pinning the point moved between the build before the pin (set aside, held to its committed digest) and the build after, segment by segment; it reruns only while that copy exists. `scripts/segment_point_trees.R` (#308) reads the published `segment_cell` and the catchment tree's `segment_traits` through `wet_catalog()` and duckdb, each tree's parts digest held to the live build its tracked report names (read at HEAD, refused if it holds a FAIL), and counts the segments in one tree only, the changed watershed groups and the points that differ (`apc_trees()` in `scripts/air_point_compare_lib.R`); it writes `data/checks/segment_point_trees.txt` before it exits non-zero on any difference, byte-identical on a rerun, and sits in neither tree's code list. `wet_air_daily()` reads a segment's days through duckdb in `wet_temp_fill()`'s `air` shape; `wet_db_load()` refuses the air tree; `wet_catalog()` reads either tree, and `wet_receipt_write()` takes its declaration (`inst/receipt/<id>.yaml`) and summary from the tree's ID. The bundled example tree is `inst/air/` (`data-raw/air_example_data.R`, on a masked copy of cd's example cube, `tests/testthat/helper-air.R`). Schemas: crate 0.22.0 (`nge/air_temperature/fwa/v1/*`, and crate's `date` type). Cell elevation waits on cd#161 (#246). Findings: `research/air_temperature_segments.md`.
 
-Catchment traits on segments (#249, #270, move 32): `scripts/segment_traits.R` (BUILD by default, `WET_PUBLISH=1` uploads under a committed report naming the tree's digest, refused if a file in `trait_code_files` changed since the build's commit; `tests/testthat/test-segment_traits_lib.R` derives that list from the scripts' calls and `tb_take()` file arguments) builds `catchment/fwa/v1` under `<WET_DATA_ROOT>/publish/`: one dataset, `segment_traits` (every segment of `fwa_stream_networks_sp`, one part per watershed group), carrying the whole-station baseline's eight traits (`tb_traits`) read by the station recipe at the polygon `fwa_streams_watersheds_lut` gives the segment, `bc_fraction`, `coverage`, `trait_status` (first match: `no_watershed`, traits null; `other_line`; `partial`, under 0.95; `no_value`; `own`) and the segment's midpoint in degrees (half its length in BC Albers, then EPSG:1188's no-shift step pinned as `trait_point_pipeline`, since PostGIS left alone applies the US Washington–Oregon HARN grid south of about 49.5° N, #283; the air build reads the same constant, #296). `scripts/segment_traits_lib.R` (`trait_*`) holds the per-basin accumulation (`trait_ws()`, glacier and lake cover by `wet_upstream_sums()` with irregular pairs), the status rule, the tolerances (`trait_tol`), conform and part writer, and the checks, which read the written parts: the frame's 209 stations at `trait_tol`, every row's status recomputed by the rule restated from the lookup and the upstream files (its shares held to them), cover by the stations' pairwise sum at a seeded sample in every basin, and the midpoint recomputed with sf. It needs the full province run (refused on a reduced bundle), the frame and both caches it names under `WET_DATA_ROOT`, a released crate holding the schema (0.24.0, `nge/catchment/fwa/v1/segment_traits`) and an fwapg with the main-flow tree. Report `data/checks/segment_traits_<province run key>.txt`, byte-identical on a rerun at one commit; receipt declaration `inst/receipt/catchment_fwa_v1.yaml`. `wet_segment_traits(segments, groups)` reads it through duckdb (a missing segment is a row of `NA`); its example lays out a tree from `inst/extdata/traits_example.csv` (`data-raw/traits_example_data.R`) in a temporary directory, since the keys are too long for a bundled tree. `wet_db_load()` does not load it yet (#274). Findings: `research/catchment_traits_segments.md`.
+Catchment traits on segments (#249, #270, move 32): `scripts/segment_traits.R` (BUILD by default, `WET_PUBLISH=1` uploads under a committed report naming the tree's digest, refused if a file in `trait_code_files` changed since the build's commit; `tests/testthat/test-segment_traits_lib.R` derives that list from the scripts' calls and `tb_take()` file arguments) builds `catchment/fwa/v1` under `<WET_DATA_ROOT>/publish/`: one dataset, `segment_traits` (every segment of `fwa_stream_networks_sp`, one part per watershed group), carrying the whole-station baseline's eight traits (`tb_traits`) read by the station recipe at the polygon `fwa_streams_watersheds_lut` gives the segment, but for `log_area` where the segment is on its polygon's own line and the polygon is coded further down the river (53,833 segments, #373): that is the main-flow tree's area, and `area_source` reads `mainflow_tree` there, `polygon` elsewhere, NA on `no_watershed`, `bc_fraction`, `coverage`, `trait_status` (first match: `no_watershed`, traits null; `other_line`; `partial`, under 0.95; `no_value`; `own`) and the segment's midpoint in degrees (half its length in BC Albers, then EPSG:1188's no-shift step pinned as `trait_point_pipeline`, since PostGIS left alone applies the US Washington–Oregon HARN grid south of about 49.5° N, #283; the air build reads the same constant, #296; the lib's header and the comment on the constant say so, and an edit to the file stales both trees, which `trait_code_files` and `air_code_files` both list). `scripts/segment_traits_lib.R` (`trait_*`) holds the per-basin accumulation (`trait_ws()`, glacier and lake cover by `wet_upstream_sums()` with irregular pairs), the status rule, the tolerances (`trait_tol`), conform and part writer, and the checks, which read the written parts: the frame's 209 stations at `trait_tol` (the area at the five in `trait_area_gauges` held to the tree's), every row's `log_area` and `area_source` by the area rule restated (`trait_check_area()`), every row's status recomputed by the rule restated from the lookup and the upstream files (its shares held to them), cover by the stations' pairwise sum at a seeded sample in every basin, and the midpoint recomputed with sf (`trait_check_points()`, which counts a missing or NA point once, #308). It needs the full province run (refused on a reduced bundle), the frame and both caches it names under `WET_DATA_ROOT`, a released crate holding the schema with `area_source` (0.27.0, `nge/catchment/fwa/v1/segment_traits`) and an fwapg with the main-flow tree. Report `data/checks/segment_traits_<province run key>.txt`, byte-identical on a rerun at one commit; receipt declaration `inst/receipt/catchment_fwa_v1.yaml`. `wet_segment_traits(segments, groups)` reads it through duckdb (a missing segment is a row of `NA`); its example lays out a tree from `inst/extdata/traits_example.csv` (`data-raw/traits_example_data.R`) in a temporary directory, since the keys are too long for a bundled tree. `wet_db_load(conn, catalog, "catchment/fwa/v1/segment_traits", groups = )` loads it into `catchment.fwa_v1_segment_traits`, keyed on `(scenario, forcing, source, linear_feature_id)` with no time column (`wet_timebase()`'s one no-time case, by the unit word `segment_traits`), each loaded part recorded in `catchment.wet_load`; a group load holds only those groups (#274). Findings: `research/catchment_traits_segments.md`.
 
 Station flow departure (#25): `wet_station_daily()` (HYDAT, then water-temp-bc provisional, then real-time, each continuing the one before per station; a provincial non-integrated station number, `08EE0001`, is read from the province's hourly files instead, #142, and a Water Tool gauge's, `HRB3142`, from the Tool's daily files, #144, where a Tool gauge at a provincial site also continues that station's record before it begins) → `wet_window_stats()` (per-year statistics over month-day windows, in cd's long format) → cd's `cd_baseline()`/`cd_anomaly()`/`cd_trend()`, one station per call. `scripts/station_departure.R` runs it for real-time stations; limits (ice, provisional winters, seasonal-gauge baselines) are in `research/station_flow_departure.md`. At an ungauged or short-record site (#120, Maxan Creek), `wet_window_extend()` extends a short record's window statistics from the nearest covering donors (OLS ships under #120's rule, registered in the header of `scripts/departure_pilot.R`, retired in #146) and `wet_departure_carry()` carries donors' log departures from their own 1981–2010 means; the pilot's report is `data/checks/departure_pilot_20260717.txt`, and #122 inherits its usable threshold (median held-out NSE ≥ 0.5). #121 regressed the pilot's series on each year's ERA5-Land peak snow water equivalent and 50 % melt date over the gauge's watershed, from `wet_snow_annual()` (cd's annual snow layers over one watershed's dissolved polygons; its example reads Maxan's bundle in `inst/extdata/snow_pilot/`, built by `data-raw/snow_pilot_data.R`); report `data/checks/departure_snow_20260717.txt`. Both pilot scripts were retired in #146, once Maxan ran from the site table (below); their two reports stay as #120's and #121's record, and `scripts/departure_site.R maxan` and `scripts/departure_site_snow.R maxan` must reproduce them. `scripts/departure_pcic.R` (#122) scores, under the rule in its header, donors weighted by distance or by PCIC's modelled covariance (`wet_departure_carry(weights =, modelled =)`), PCIC's own per-year departures and a blend, held out at the calibration gauges PCIC covers, 1951–2012; it routes PCIC's per-year sub-basin days (fwapg#42's `pcic.subbasin_days.<model>_<scenario>.<year>.parquet` under `WET_PCIC_YEARS`, each file held to `pcic.series`) to each gauge's segment with `wet_routed_years()`, and names both fwapg commits (`WET_FWAPG_COMMIT` for the Postgres tables, `pcic.series.commit` for the files); report `data/checks/departure_pcic_20260717.txt`. It shipped `covariance_pick` donors (the 5 of the 15 nearest whose modelled years correlate best; median held-out NSE 0.72 against distance's 0.67), and donors over PCIC alone (0.48) and the blend (0.71), so PCIC's years choose donors and carry no departures themselves (`research/pcic_hydrology.md`). The vignette `vignettes/flow-departure-normal.Rmd` (#27; `station-flow.Rmd` until #145, its address redirected by `_pkgdown.yml`'s `redirects:`) shows the same path on 08EE013 and 08EE003 in the chinook migration and spawning windows (fry migration falls within them), 2016–2025 against 1981–2010 (#152; 1981–2010 cited as a WMO standard normal and the period wet's published flows are normals of), with the change in each window's mean flow (its resampled range covers 83–87 % at those years, under #152's 0.87 bar, `scripts/departure_interval_coverage.R` → `data/checks/departure_interval_coverage.txt`, so no count rests on it), from data that `data-raw/station_vignette_data.R` (daily series) and `data-raw/station_vignette_map.R` (map layers) bundle in `inst/vignette-data/`; colours come from the gq registry `inst/cartography/wet_station.csv`.
 
@@ -62,14 +67,15 @@ Chinook pilots beyond Maxan (#126): `scripts/departure_sites.csv` holds one row 
 
 Station water temperature (#36): `wet_temp_daily()` (water-temp-bc `canonical/Parameter=5/`, readings in −1…35 °C, local-standard-time days with readings in at least 20 hours, mean of hourly means, both taken as ordered aggregates so two reads are identical, #224) → `wet_window_stats(level_anomaly = "absolute", unit = "degC")` → cd, against 2016–2025, never 1981–2010. `scripts/temp_coverage.R` writes the coverage behind that baseline; the rest is in `research/station_water_temperature.md`.
 
-Small-stream logger records (#235, #215): an id in a logger registry goes from `wet_temp_daily()` to the internal `wet_logger_daily()`; every other id goes to the ECCC query unchanged (`sources = c("provisional", names(wet_logger_versions))`). A series is a published package pinned at one version, `wet_logger_versions` (`nhg = "15053907"`, UNBC's Nechako loggers on Zenodo, CC BY 4.0; `ubr = "20261204"`, DFO's Upper Bulkley loggers on the Skeena Salmon Data Catalogue, ODC PDDL, the date of the fetch): the tracked manifest `inst/extdata/temp_loggers/<series>_<version>.csv` (`file, bytes, md5, url, fetch`, its zip members listed with their md5s) and the registry `<series>_<version>_sites.csv` (id `<SERIES>_<holder's code>`, `clock_offset`, `day_offset`, `subdrainage` and `nearest_hydat` from the nearest HYDAT station, `nearest_eccc`, the earlier record's file), both written by the series' pin, `data-raw/temp_loggers_<series>.R` (`WET_BACKUP=1` backs the files up to `s3://fresh-bc/temp_loggers/<series>/<version>/`). `wet:::wet_logger()` keeps the files in `tools::R_user_dir("wet", "cache")/temp_loggers/<series>/<version>/` and fetches a missing one only where `fetch` is TRUE; a series whose host refuses agents is pinned with `fetch = FALSE` (#251). The Upper Bulkley catalogue's robots.txt refuses AI agents by name, so `Rscript data-raw/temp_loggers_ubr.R fetch` is run once by a person from their own shell (it refuses under `CLAUDECODE` or `AI_AGENT`; its log under `data/logs/269/`), and agent sessions read only the cache; with no argument the script pins from the cache: the manifest, the registry (ids drop characters outside 0-9A-Z, `wet_logger_id()`), and `ubr_<version>_clock.csv`, because the holder's aggregated file keeps each raw export's wall clock and the clock changes between deployments (Pacific local time, or fixed UTC-7 or UTC-8): each raw export is settled from its stamps at the clock changes, then its stated zone, then readings it shares with an overlapping export, and the reader puts readings in UTC through the table (`wet_logger_clock()`, Pacific daylight time by the 2007 rule written out in `wet_logger_pacific()`), so the registry's `clock_offset` is 0. A registry `member` without `/` is a top-level file holding every site, read once per call (`wet_logger_site_readings()`). Logger days follow the archive's rules with three logger rules set among them, in order: stuck runs over `wet_logger_stuck_h`, the hour rule, deployment ends, air days over `wet_logger_air_c`, measured by `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` under the owner's rule and its Amendment 1 (the ECCC reference screened of its own faulty sensors first) and registered in `research/station_water_temperature.md` ("Logger records"); a test holds the constants to the report. `scripts/temp_loggers.R place` writes `<series>_<version>_placement.csv` once (named stream, else nearest within 100 m; main-flow tree segment; refuses without the tree table), and `scripts/temp_loggers.R [nhg|ubr]` → `data/checks/temp_loggers_<series>_<version>.txt` reports drops by rule beside the holder's flags, the two Nechako records compared (a series whose registry names an earlier record), the clock table's runs, placed and left-out readings and the by-site files compared (a series with a clock table), placement and the growing seasons per site, byte-identical on a rerun. A logger pools in `wet_temp_fill()` through its registry's `subdrainage`, not its id. Morice is #252, the baseline on the logger pool #253; findings for both series in `research/station_water_temperature.md`.
+Small-stream logger records (#235, #215): an id in a logger registry goes from `wet_temp_daily()` to the internal `wet_logger_daily()`; every other id goes to the ECCC query unchanged (`sources = c("provisional", names(wet_logger_versions))`). A series is a published package pinned at one version, `wet_logger_versions` (`nhg = "15053907"`, UNBC's Nechako loggers on Zenodo, CC BY 4.0; `ubr = "20261204"`, DFO's Upper Bulkley loggers on the Skeena Salmon Data Catalogue, ODC PDDL, the date of the fetch): the tracked manifest `inst/extdata/temp_loggers/<series>_<version>.csv` (`file, bytes, md5, url, fetch`, its zip members listed with their md5s) and the registry `<series>_<version>_sites.csv` (id `<SERIES>_<holder's code>`, `clock_offset`, `day_offset`, `subdrainage` and `nearest_hydat` from the nearest HYDAT station, `nearest_eccc`, the earlier record's file), both written by the series' pin, `data-raw/temp_loggers_<series>.R` (`WET_BACKUP=1` backs the files up to `s3://fresh-bc/temp_loggers/<series>/<version>/`). `wet:::wet_logger()` keeps the files in `tools::R_user_dir("wet", "cache")/temp_loggers/<series>/<version>/` and fetches a missing one only where `fetch` is TRUE; a series whose host refuses agents is pinned with `fetch = FALSE` (#251). The Upper Bulkley catalogue's robots.txt refuses AI agents by name, so `Rscript data-raw/temp_loggers_ubr.R fetch` is run once by a person from their own shell (it refuses under `CLAUDECODE` or `AI_AGENT`; its log under `data/logs/269/`), and agent sessions read only the cache; with no argument the script pins from the cache: the manifest, the registry (ids drop characters outside 0-9A-Z, `wet_logger_id()`), and `ubr_<version>_clock.csv`, because the holder's aggregated file keeps each raw export's wall clock and the clock changes between deployments (Pacific local time, or fixed UTC-7 or UTC-8): each raw export is settled from its stamps at the clock changes, then its stated zone, then readings it shares with an overlapping export, and the reader puts readings in UTC through the table (`wet_logger_clock()`, Pacific daylight time by the 2007 rule written out in `wet_logger_pacific()`), so the registry's `clock_offset` is 0. A registry `member` without `/` is a top-level file holding every site, read once per call (`wet_logger_site_readings()`). Logger days follow the archive's rules with three logger rules set among them, in order: stuck runs over `wet_logger_stuck_h`, the hour rule, deployment ends, air days over `wet_logger_air_c`, measured by `scripts/temp_logger_thresholds.R` → `data/checks/temp_logger_thresholds.txt` under the owner's rule and its Amendment 1 (the ECCC reference screened of its own faulty sensors first) and registered in `research/station_water_temperature.md` ("Logger records"); a test holds the constants to the report. `scripts/temp_loggers.R place` writes `<series>_<version>_placement.csv` once (named stream, else nearest within 100 m; a site in the script's `checked` takes the segment read off the atlas by hand instead, or none; main-flow tree segment; refuses without the tree table), and `scripts/temp_loggers.R [nhg|ubr]` → `data/checks/temp_loggers_<series>_<version>.txt` reports drops by rule beside the holder's flags, the two Nechako records compared (a series whose registry names an earlier record), the clock table's runs, placed and left-out readings and the by-site files compared (a series with a clock table), placement and the growing seasons per site, byte-identical on a rerun. A logger pools in `wet_temp_fill()` through its registry's `subdrainage`, not its id. Morice is #252, the baseline on the logger pool #253; findings for both series in `research/station_water_temperature.md`.
 
-Gap-filled water temperature and GSDD (#40): `wet_temp_fill(temp, air, pool)` (air from `cd::cd_extract_daily()`; open-loop air2stream `S` fitted by least squares, plus an AR(1) departure in a Kalman smoother that carries each station's observations across a gap from both ends and adds its pool's shared daily error) → `wet_temp_gsdd()` (`gsdd::gsdd()` per station-year in `wet_window_stats()`'s long format, with `frac_filled`). Pool by WSC sub-drainage (`substr(station_number, 1, 3)`, or a logger registry's `subdrainage`); a seasonal logger needs `from`/`to` over March–November. `screen = TRUE` (the default, #222) drops the last observed day before a gap of 3 or more missing days, or the first after it, when its one-day change in departure from open-loop air2stream is beyond 4 of the station's spread while the pool's peers observed on those two days moved a median of under 1 of theirs (a day with no peer is kept), fits that station again without it (unless that leaves it short of `min_days`, the rule's Amendment 1), returns every observed row (a dropped day filled where `from`/`to` reach it, as read where they do not) and lists it in the attribute `screened`; the rule is `scripts/temp_edge_rule.R`, registered at e9ed8b02 before any screened score, Amendment 1 at 147e69e1 (the owner's constants; a reference flagger the package's `wet_fill_flags()` is tested against, and `te_verdict()`), and `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt` describes the edges rule-free from `wet:::wet_fill_edges()`. `scripts/temp_fill_validate.R` scores held-out seasons and gaps at every station under a rule pre-registered in the #40 archive, with and without the screen (the screen's verdict sets its default; `full` is the arm that ships), on the archive read once on `fill_read_date` into `data/temp_fill/water_2002_2025_<date>.rds` and `air_2002_2025_<date>_cd<version>.rds` (scores `validate_scores_<date>.rds`; the October caches without a date are what #213's scripts still read, #276); `scripts/temp_fill_parity.R` compares GSDD with the Skeena network model (`hill_etal2025Spatialstream`). Method and results: `research/station_temperature_fill.md`.
+Gap-filled water temperature and GSDD (#40): `wet_temp_fill(temp, air, pool)` (air from `cd::cd_extract_daily()`; open-loop air2stream `S` fitted by least squares, plus an AR(1) departure in a Kalman smoother that carries each station's observations across a gap from both ends and adds its pool's shared daily error) → `wet_temp_gsdd()` (`gsdd::gsdd()` per station-year in `wet_window_stats()`'s long format, with `frac_filled`). Pool by WSC sub-drainage (`substr(station_number, 1, 3)`, or a logger registry's `subdrainage`); a seasonal logger needs `from`/`to` over March–November. `screen = TRUE` (the default, #222) drops the last observed day before a gap of 3 or more missing days, or the first after it, when its one-day change in departure from open-loop air2stream is beyond 4 of the station's spread while the pool's peers observed on those two days moved a median of under 1 of theirs (a day with no peer is kept), fits that station again without it (unless that leaves it short of `min_days`, the rule's Amendment 1), returns every observed row (a dropped day filled where `from`/`to` reach it, as read where they do not) and lists it in the attribute `screened`; the rule is `scripts/temp_edge_rule.R`, registered at e9ed8b02 before any screened score, Amendment 1 at 147e69e1 (the owner's constants; a reference flagger the package's `wet_fill_flags()` is tested against, and `te_verdict()`), and `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt` describes the edges rule-free from `wet:::wet_fill_edges()`. `scripts/temp_fill_validate.R` scores held-out seasons and gaps at every station under a rule pre-registered in the #40 archive, with and without the screen (the screen's verdict sets its default; `full` is the arm that ships), on the archive read once on `fill_read_date` into `data/temp_fill/water_2002_2025_<date>.rds` and `air_2002_2025_<date>_cd<version>.rds` (scores `validate_scores_<date>.rds`): `fill_files()` names the two caches, `fill_read()` writes an absent one on the read date only, and `fill_load()` reads them; `fill_inputs()` is the three in turn, and the whole-station baseline's frame, recovery and scoring scripts and `scripts/temp_fill_parity.R` take `fill_files()` and `fill_load()` alone, each report naming the two files and their md5s (#276). The October caches without a date are read by nothing since #276; `scripts/temp_fill_parity.R` compares GSDD with the Skeena network model (`hill_etal2025Spatialstream`). Method and results: `research/station_temperature_fill.md`.
 
-Water temperature where there is no record (#213): a whole station is held out and its air2stream parameters predicted from catchment traits, under a rule registered in the header of `scripts/temp_baseline.R` at 914259d6 before any real score (thresholds the owner's; Amendment 1, also before any score, in the same header; `scripts/temp_baseline_rule.R` holds the verdict, `tb_verdict()`). Run in this order:
-- `scripts/temp_baseline_traits.R`: the holdout frame. The truth stations of `scripts/temp_fill_validate.R` snapped with `wet_station_snap()`, their upstream traits (the province run's `elev`, `e_km`, `n_km`, `snowmelt_doy_50`, `swe_max`; log10 area; glacier cover by `scripts/wb_small_basin.R`'s query, taken by `parse()`; lake and reservoir cover by the same recipe, cached under `data/temp_baseline/`), `wet_cv_folds()`'s folds, the stations upstream or downstream of each, HYDAT's regulation flag and each station's own fit. It needs the province run's upstream means for the stations' watersheds: run it where the full run is, or on a bundle cut to the watersheds it lists when it stops. Report `data/checks/temp_baseline_frame.txt` names the frame (`data/temp_baseline/frame_<key>.rds`) and every dropped station with its reason.
+Water temperature where there is no record (#213): a whole station is held out and its air2stream parameters predicted from catchment traits, under a rule registered in the header of `scripts/temp_baseline.R` at 914259d6 before any real score (thresholds the owner's; Amendment 1, also before any score, in the same header; `scripts/temp_baseline_rule.R` holds the verdict, `tb_verdict()`). The frame, recovery and scores read `scripts/temp_fill_validate.R`'s caches as read on its `fill_read_date` (`fill_files()` and `fill_load()`, taken by `parse()`; in the two scoring scripts inside `tb_code_load()`, so `scripts/temp_fill_validate.R` is in `tb_code_files`, whose scripts a test derives from what the scoring scripts source and take, and whose `R/` files another holds to every wet object they reach), never the archive or the cube. Run in this order:
+- `scripts/temp_baseline_traits.R`: the holdout frame. The truth stations of `scripts/temp_fill_validate.R` snapped with `wet_station_snap()`, their upstream traits (the province run's `elev`, `e_km`, `n_km`, `snowmelt_doy_50`, `swe_max`; log10 area; glacier cover by `scripts/wb_small_basin.R`'s query, taken by `parse()`; lake and reservoir cover by the same recipe, cached under `data/temp_baseline/`), `wet_cv_folds()`'s folds, the stations upstream or downstream of each, HYDAT's regulation flag and each station's own fit. It needs the province run's upstream means for the stations' watersheds: run it where the full run is, or on a bundle cut to the watersheds it lists when it stops. Report `data/checks/temp_baseline_frame.txt` names the frame (`data/temp_baseline/frame_<key>.rds`) and every dropped station with its reason. `scripts/temp_baseline_frame_compare.R <old key>` compares a rebuilt frame with an older one: at the stations both keep, every `stations` column but `nesting`, `leak_up`, `leak_down` and `n_years` and the related pairs must be identical, and the own fits' movement is reported (#276). `scripts/temp_baseline_own_line.R` → `data/checks/temp_baseline_own_line.txt` (#351, the record of frame `df0de9be8a`, outside every code list) measures the three gauges whose segment is off its watershed's own line (08KH006, 08MH141, 08NM050): the river's own segment by `own_line_pick()`, and both pools' scores with them there and dropped.
 - `scripts/temp_baseline_recover.R`: every candidate on stations simulated from known trait-to-parameter relationships with a part shared along the stream network, and five end-to-end sets through the fit and the GSDD scoring. Its leak-free check must pass and must be shown able to fail: replacing the held-out station's network part alone changes no candidate's leak-free error, and does change the nearest-stations mean's under three pools known to leak (blocked CV, and pools that remove only upstream or only downstream neighbours). The run removes its tracked report when it starts and writes one, PASS or FAIL, when it finishes. Report `data/checks/temp_baseline_recover.txt` names the frame and the code: one md5 over the lib, the rule, the recovery and scoring scripts and the code they call (`tb_code_files`), from `tb_code_load()`, which stops if a file moves while it loads them.
-- `scripts/temp_baseline.R`: the real scores, refused unless the recovery report is HEAD's copy (`tb_committed()`), says PASS twice and names the code as loaded and the frame as it stands (`tb_frame_key()`, over every field the frame holds, recomputed on every read). The header's Amendment 2 records that this guard grew in code review, after the scores, with no score moved. Candidates `mean`, `regression` and `donor` (`scripts/temp_baseline_lib.R`, `tb_predict()`) predict theta = (`a1/a3`, `a2/a3`, `qlogis(a3)`) in blocked CV and in the leak-free pool; each run is open-loop air2stream on the station's own air, scored on daily RMSE and GSDD against the station's own parameters. Report `data/checks/temp_baseline.txt`; scores in `data/temp_baseline/scores_<key>.rds`, which network kriging (#223) is scored against under the same rule.
+- `scripts/temp_baseline.R`: the real scores, refused unless the recovery report is HEAD's copy (`tb_committed()`), says PASS twice and names the code as loaded and the frame as it stands (`tb_frame_key()`, over every field the frame holds, recomputed on every read), checked by `tb_recovery_first()`. The header's Amendment 2 records that this guard grew in code review, after the scores, with no score moved. Candidates `mean`, `regression` and `donor` (`scripts/temp_baseline_lib.R`, `tb_predict()`) predict theta = (`a1/a3`, `a2/a3`, `qlogis(a3)`) in blocked CV and in the leak-free pool; each run is open-loop air2stream on the station's own air, scored on daily RMSE and GSDD against the station's own parameters. Report `data/checks/temp_baseline.txt`; scores in `data/temp_baseline/scores_<key>.rds`, which network kriging (#223) is scored against under the same rule.
+- `scripts/temp_baseline_loggers.R` (#253), after the three: the baseline's candidates, trained on the gauge frame alone, scored at the logger sites of `wet_logger_versions` under the rule registered in `scripts/temp_baseline_loggers_rule.R` at 20845f71 (the script refuses another version, and the rule fixes its inputs: the series' md5, the gauge frame, the gauges' air, cd's and gsdd's versions). Sites are left out when unplaced, beside a kept gauge (0.5 km), off the traits, or with too few days or no complete season; a site's fold is its `nearest_hydat`'s; the gauge score holds where the two pools' statistics are within 50 °C-days in both pools. It needs the gauge scores and recovery report as committed, fwapg and the province run's upstream means for the sites' watersheds. `scripts/temp_baseline_loggers_lib.R` (`tbl_*`) holds its functions and its own code list, `tbl_code_files`, derived by test; it edits nothing in `tb_code_files`, so a change to it does not stale the gauge scores. Inputs and scores are cached under `data/temp_baseline/loggers/`; report `data/checks/temp_baseline_loggers.txt`, byte-identical on a rerun. The sites are outside the gauge network, mostly on mid-sized streams, none on order 1 or 2. A newer series, frame or cube is an amendment to the rule, not a rerun.
 Any change to a file `tb_code_md5()` names stales the recovery report: rerun the recovery, commit it, then score. Findings: `research/station_temperature_fill.md`.
 
 air2stream with discharge at the gauges (#325): air2stream's five forms (Toffolon and Piccolroaz 2015, Table 2: `a2s_3` and `a2s_5` without flow, `a2s_4`, `a2s_7` and `a2s_8` with θ = Q/Q̄) held out year by year at the baseline frame's stations, under the rule registered in the header of `scripts/temp_flow.R` and in `scripts/temp_flow_rule.R` at b71536b0 (threshold the owner's; tested by `tests/testthat/test-temp_flow_rule.R`): flow explains when a flow form on measured flow beats the best form without flow by at least 10 °C-days of GSDD error, a reach can use it when one does so on modelled flow, and the reach model (#214) starts from a form that does both. Run in this order, with `WET_DATA_ROOT` naming the main checkout's `data/`:
@@ -78,9 +84,9 @@ air2stream with discharge at the gauges (#325): air2stream's five forms (Toffolo
 - `scripts/temp_flow.R`: the real scores, refused unless the recovery report is HEAD's copy, says PASS and names the code as it stands. The forms run in compiled code (`scripts/temp_flow_forms.R`, Rcpp) on 8 workers; in-sample `a2s_3` must give the baseline's benchmark (a `stopifnot`), and held-out `a2s_3` is printed beside `scripts/temp_fill_validate.R`'s hidden-season open loop, deciding nothing. Report `data/checks/temp_flow_20260717.txt`, scores cached under `<WET_DATA_ROOT>/temp_flow/`.
 None of these edits a file in `tb_code_files`.
 
-The fill and the baseline read against Bayesian practice (#218): `research/temperature_bayesian_alignment.md` gives each modelling choice its line and a verdict, and `scripts/temperature_bayesian_alignment_check.R` holds every quote to its printed page (the group library's PDFs under `ZOTERO_DIR`, and `pdftotext`; without them it checks the rest, prints QUOTES NOT CHECKED and exits 2), every row to the line its anchor stands on, every formal with a default and top-level numeric constant in the scope to a row, and every figure with a unit to its source; it writes `data/checks/temperature_bayesian_alignment_<yyyymmdd>.txt` when run on that file with no `MD=`. A change to any file in its `scope` or `choices` (the fill, `wet_temp_gsdd()`, the baseline scripts, `scripts/temp_fill_validate.R`, `share_related()`) reruns it and updates the rows it moves.
+The fill and the baseline read against Bayesian practice (#218): `research/temperature_bayesian_alignment.md` gives each modelling choice its line and a verdict, and `scripts/temperature_bayesian_alignment_check.R` holds every quote to its printed page (the group library's PDFs under `ZOTERO_DIR`, and `pdftotext`; without them it checks the rest, prints QUOTES NOT CHECKED and exits 2), every row to the line its anchor stands on, every formal with a default and top-level numeric constant in the scope to a row, and every figure with a unit to its source; it writes `data/checks/temperature_bayesian_alignment_<yyyymmdd>.txt` when run on that file with no `MD=`. A change to any file in its `scope` or `choices` (the fill, `wet_temp_gsdd()`, the baseline scripts, the logger pool's among them, `scripts/temp_fill_validate.R`, `share_related()`) reruns it and updates the rows it moves.
 
-The vignette `vignettes/segment-discharge.Rmd` (#28, #39, #64, simplified in #71; `vignettes/monthly-flow.Rmd` (#65) merged into it in #149, its address redirected by `_pkgdown.yml`'s `redirects:`) answers the reader's questions in order: what the published product is (a province map of the source `pick` takes on main-flow rivers of order 5 and up, with the Liard labelled, the three datasets, and the two sources over 1981–2010, routed PCIC described at a high level with its model papers and the fork's notes cited), which value to use (`pick`: its rule, why a default exists, the province shares), how to read it (`wet_segment_monthly()` and `wet_segment_daily()` for one segment, #59, a duckdb read of one group's `pick` that runs `INSTALL httpfs`, then `wet_db_load()`), what a year looks like (both sources' hydrographs at three Bulkley gauges, 08EE013, 08EE003 and 08EE004, with the chinook life history timing windows), how good it is (one table of yearly and monthly scores: routed PCIC as published and the balance held out on the 283 gauges where routed PCIC has flow and the segment carries at least a fifth of the gauge's flow, and the balance on all 315, with the monthly error by month as a figure and one bullet per weakness), flow in a timing window, from months or from days (the gauge's own monthly means against its days as the cost of reading a window from months, and each source from its published months and days, `wet_flow_window()` with `basis`; #107), and its limits. It gives no advice beyond what `pick` does. It reads `inst/vignette-data/segment_values.rds`, built by `data-raw/segment_vignette_data.R`, which runs the article's group recipe from the committed `.Rmd` and refuses unless it returns BULK's month-0 picks as read part by part (#74), reads routed annual values at the gauges from the published parts (the live manifest, over httpfs) and refuses to write unless each equals fwapg's routed mean of twelve months, takes the province's pick counts from the tracked segment report the publish build read (identical to its copy at the build's commit, so a rerun that leaves every part identical needs no republish, #93) held to the live build's reader counts and fwapg, and refuses unless the tracked publish report fails no check and names the live build with all its parts byte-identical (its tree digest and live-build digest both the live parts'), and for a fit made under other scoring code, a routed table or fwapg commit (`WET_FWAPG_COMMIT`) other than the tracked routed report's, or uncommitted `R/`, `scripts/`, `data-raw/` or `data/checks/`. The bundles record the live build's receipt (`recipe_id`, #161), held equal across them. The province map's layers come from `data-raw/segment_vignette_map.R`, which reads every segment's pick from the same published build under the same guards and dissolves the drawn rivers by source (it also reads the BC Hydrologic Zones zip under `data/hydz/` for zone names), and colours from `inst/cartography/wet_segment.csv` (`pick_source`, `gauge`, `segment_map`, `flow_source`) and `inst/cartography/wet_station.csv` (`hydrograph`). It also reads the BC outline in `station_map.rds`, the Bulkley gauges' days in `station_daily.rds` (both from `data-raw/station_vignette_*.R`), the Chinook windows in `life_history_bulk.csv` and `inst/vignette-data/monthly_values.rds` (and the three gauges' FWA catchments and points in `monthly_map.rds`, from `data-raw/monthly_vignette_map.R`, which guard the sentences on how the gauges nest and which way the Bulkley flows; the article draws no Bulkley map), built by `data-raw/monthly_vignette_data.R` under the same guards as the segment data (`scripts/vignette_data_lib.R`: clean tree, routed table = tracked routed report, live build = passing publish report, parts verified before and after the read). The bundle's days are checked as the publish checks them: routed PCIC routed again from the run's `pcic.subbasin_daily` and `pcic.segment_weights` on only the sub-basins the three weights name (fingerprint held to the tracked daily report, the publish's tie rule), the balance made again from its published months and `shape_daily.rds`, and each month's day mean held to the published month. The held-out monthly balance is the one `wb_validate.R` stored with the fit (`cv_ann`, `cv_share`, #68, #77), refused unless its observed values equal the calibration stations' and its months, scored again, give the stored per-station scores. A reduced fit bundle keeps month 0 only in `output/` and upstream predictors only for gauged watersheds, so the balance's months are recomputed where it can and otherwise rest on the publish report. The setup refuses unless both bundles name one published build, read date, fit and routed run. The articles carry #110's writing convention (software in code font and linked, no issue pointers or dated words in prose, and a closing "Software and citation" section: segment-discharge, flow-departure-normal and flow-change-sparse-gauges cite every package their code, recipes and output format use inline, author-year, from a `.bib` beside the article through pandoc, and print `citation("wet")`; each `.bib` is written by `data-raw/vignette_bib.R <article>` (#145, #152: each package's own first `citation()` entry, literature from the Zotero group library through rbbt and Better BibTeX, stopping on a key neither returns; a fork's `/tree/<branch>` url names the branch in the title), and the stored short-record-flow's package lines still come from the internal `wet_software_cite()`; the word caps of segment-discharge (2,000 words), flow-departure-normal (750), flow-change-sparse-gauges (1,253) and short-record-flow count body prose up to that section).
+The vignette `vignettes/segment-discharge.Rmd` (#28, #39, #64, simplified in #71; `vignettes/monthly-flow.Rmd` (#65) merged into it in #149, its address redirected by `_pkgdown.yml`'s `redirects:`) answers the reader's questions in order: what the published product is (a province map of the source `pick` takes on main-flow rivers of order 5 and up, with the Liard labelled, the three datasets, and the two sources over 1981–2010, routed PCIC described at a high level with its model papers and the fork's notes cited), which value to use (`pick`: its rule, why a default exists, the province shares), how to read it (`wet_segment_monthly()` and `wet_segment_daily()` for one segment, #59, a duckdb read of one group's `pick` that runs `INSTALL httpfs`, then `wet_db_load()`), what a year looks like (both sources' hydrographs at three Bulkley gauges, 08EE013, 08EE003 and 08EE004, with the chinook life history timing windows), how good it is (one table of yearly and monthly scores: routed PCIC as published and the balance held out on the 283 gauges where routed PCIC has flow and the segment carries at least a fifth of the gauge's flow, and the balance on all 315, with the monthly error by month as a figure and one bullet per weakness), flow in a timing window, from months or from days (the gauge's own monthly means against its days as the cost of reading a window from months, and each source from its published months and days, `wet_flow_window()` with `basis`; #107), and its limits (the gate's four held-out MAEs and the blending band from the segment bundle's `provenance`, #291). It gives no advice beyond what `pick` does. It reads `inst/vignette-data/segment_values.rds`, built by `data-raw/segment_vignette_data.R`, which runs the article's group recipe from the committed `.Rmd` and refuses unless it returns BULK's month-0 picks as read part by part (#74), reads routed annual values at the gauges from the published parts (the live manifest, over httpfs) and refuses to write unless each equals fwapg's routed mean of twelve months, takes the province's pick counts from the tracked segment report the publish build read (identical to its copy at the build's commit, so a rerun that leaves every part identical needs no republish, #93) held to the live build's reader counts and fwapg, and refuses unless the tracked publish report fails no check and names the live build with all its parts byte-identical (its tree digest and live-build digest both the live parts'), and for a fit made under other scoring code, a routed table or fwapg commit (`WET_FWAPG_COMMIT`) other than the tracked routed report's, or uncommitted `R/`, `scripts/`, `data-raw/` or `data/checks/`. The bundles record the live build's receipt (`recipe_id`, #161), held equal across them. The province map's layers come from `data-raw/segment_vignette_map.R`, which reads every segment's pick from the same published build under the same guards and dissolves the drawn rivers by source (it also reads the BC Hydrologic Zones zip under `data/hydz/` for zone names), and colours from `inst/cartography/wet_segment.csv` (`pick_source`, `gauge`, `segment_map`, `flow_source`) and `inst/cartography/wet_station.csv` (`hydrograph`). It also reads the BC outline in `station_map.rds`, the Bulkley gauges' days in `station_daily.rds` (both from `data-raw/station_vignette_*.R`), the Chinook windows in `life_history_bulk.csv` and `inst/vignette-data/monthly_values.rds` (and the three gauges' FWA catchments and points in `monthly_map.rds`, from `data-raw/monthly_vignette_map.R`, which guard the sentences on how the gauges nest and which way the Bulkley flows; the article draws no Bulkley map), built by `data-raw/monthly_vignette_data.R` under the same guards as the segment data (`scripts/vignette_data_lib.R`: clean tree, routed table = tracked routed report, live build = passing publish report, parts verified before and after the read). The bundle's days are checked as the publish checks them: routed PCIC routed again from the run's `pcic.subbasin_daily` and `pcic.segment_weights` on only the sub-basins the three weights name (fingerprint held to the tracked daily report, the publish's tie rule), the balance made again from its published months and `shape_daily.rds`, and each month's day mean held to the published month. The held-out monthly balance is the one `wb_validate.R` stored with the fit (`cv_ann`, `cv_share`, #68, #77), refused unless its observed values equal the calibration stations' and its months, scored again, give the stored per-station scores. A reduced fit bundle keeps month 0 only in `output/` and upstream predictors only for gauged watersheds, so the balance's months are recomputed where it can and otherwise rest on the publish report. The setup refuses unless both bundles name one published build, read date, fit and routed run. The articles carry #110's writing convention (software in code font and linked, no issue pointers or dated words in prose, and a closing "Software and citation" section: segment-discharge, flow-departure-normal and flow-change-sparse-gauges cite every package their code, recipes and output format use inline, author-year, from a `.bib` beside the article through pandoc, and print `citation("wet")`; each `.bib` is written by `data-raw/vignette_bib.R <article>` (#145, #152: each package's own first `citation()` entry, literature from the Zotero group library through rbbt and Better BibTeX, stopping on a key neither returns; a fork's `/tree/<branch>` url names the branch in the title), and the stored short-record-flow's package lines still come from the internal `wet_software_cite()`; the word caps of segment-discharge (2,000 words), flow-departure-normal (750), flow-change-sparse-gauges (1,253) and short-record-flow count body prose up to that section).
 
 The vignette `vignettes/short-record-flow.Rmd` (#130; unlisted on the site since #126, its story carried at four streams by the comparison article) asks how Chinook-window flow has changed at Maxan Creek (08EE018), measured for five summers: its record filled from nearby gauges (the pilot's extension, with its 90 % range), the change from 1931–1980 to 2011–2024 in three window statistics, the two routes' held-out scores per window, and, in prose, how the window flows follow each year's snow at Maxan, Buck Creek and the Bulkley near Houston. It reads `inst/vignette-data/short_record_values.rds`, built by `data-raw/short_record_vignette_data.R` from the series `scripts/departure_site.R maxan` and `scripts/departure_site_snow.R maxan` save after their reports (BULK windows; the target and snow gauges from Maxan's site row, which the bundle carries as `site` for the map script and the article, #146): it refuses a series file made by another script version, release or site and an uncommitted `R/`, `scripts/`, `data-raw/` or `data/checks/` (`vd_commit()`), and holds every value it reads from those series files to its line in the tracked Maxan site or site snow report (each of which reproduces #120's or #121's), reading the held-out scores from those lines (gauge names, areas and roles come from HYDAT and the series). Map layers (with Foxy Creek, Maxan's tributary, drawn and labelled) come from `data-raw/short_record_vignette_map.R` (`scripts/vignette_map_lib.R`), and colours from `inst/cartography/wet_station.csv` (`short_record_map`, `short_record_series`).
 
@@ -90,6 +96,8 @@ Every article's map layers come from `scripts/vignette_map_lib.R` (#155): lakes 
 
 Results, the ET experiment (#15) that chose the shipped AET, the MOD16 challenger (#18) that did not replace it, the refit (#43) and the snow predictors (#16): `research/water_balance_method.md` §0.
 
+An upstream area read through `fwa_streams_watersheds_lut` is the area at the outlet of the segment's polygon. On 53,833 main-flow segments (1.2 %) that polygon is on the segment's own line but coded further down the river, so its area is another basin's, nearly always a larger one, though `trait_status` reads `own` or `partial` (#364). The owner's rule (2026-12-22) gives those segments, and no others, the main-flow tree's `upstream_area_ha`. The catchment tree's `log_area` follows it since #373, marked in `area_source`; the balance's flow and routed `runoff_mm` still stand on the polygon's area until #374 rebuilds the flow tables, so do not divide one by the other there. Do not mend an area with a running maximum.
+
 fwapg's stored `fwa_watersheds_upstream_area` is a **stale snapshot**. Use accumulated area, except to reproduce fwapg's own numbers. See `research/fwapg_mad_method.md`.
 
 ## Function Prefix
@@ -98,12 +106,12 @@ All functions use the `wet_*` prefix with `noun_verb` naming (`wet_pcic_fetch`, 
 
 ## Data Sources
 
-- **PCIC** `hydro_model_out` over OPeNDAP at `services.pacificclimate.org` (the old `data.pacificclimate.org` host answers 301, so follow redirects). Historical run `TPS_gridded_obs_init` (PNWNAmet, VICGL-RGM, 1945–2012). Twelve CMIP5 runs (6 GCMs × RCP 4.5/8.5, VICGL, 1945–2099), all served on the standard calendar as far as read (HadGEM2-ES included, 2026-11-25). Coverage is Peace, Fraser and Columbia only. PCIC's robots.txt disallows `/data/` (this backend) and `/hydromosaic`; PCIC gave no answer by mid-December 2026 on how it would like bulk reads done, so how those paths are read is settled when backlog move 24 or 25 is planned (#169, #315; `research/pcic_hydrology.md`, "Access and robots.txt").
-- **PCIC channel-scale** (VIC-GL-Raven CMIP6, May 2026) at `services.pacificclimate.org/chyp`: as far as can be traced, hydromosaic's outlet series, which fwapg's crosswalk places on the FWA (the PNWNAmet run is routed PCIC). The pilot (#168, `scripts/channel_scale_pilot.R`, `research/pcic_channel_scale.md`) found the crosswalk reproduces PCIC's outlet series at every scored gauge with an outlet; at the scored gauges' outlets hydromosaic lists CMIP6 in every domain (9 GCMs, 8 on the coast, no TaiESM1); the CMIP6 runs' 1981–2010 flow passes its rule against PNWNAmet on the coast, Columbia and Peace but not the Fraser, so move 7 (#169) builds on CMIP6 routed outside the Fraser and CMIP5 gridded in it, scoring CMIP5 first. Move 7 registered both checks (`scripts/scenario_basis.R`: rule 4, what each CMIP6 run lacks; rule 5, CMIP5 in the Fraser); their runs wait on backlog move 25, whose plan settles how PCIC's paths are read, and the scenario build stays with #4.
+- **PCIC** `hydro_model_out` over OPeNDAP at `services.pacificclimate.org` (the old `data.pacificclimate.org` host answers 301, so follow redirects). Historical run `TPS_gridded_obs_init` (PNWNAmet, VICGL-RGM, 1945–2012). Twelve CMIP5 runs (6 GCMs × RCP 4.5/8.5, VICGL, 1945–2099), all served on the standard calendar (each run's header read, HadGEM2-ES included, 2026-12-19). Coverage is Peace, Fraser and Columbia only. PCIC's robots.txt disallows `/data/` (this backend) and `/hydromosaic`, and PCIC gave no answer by mid-December 2026 on how it would like bulk reads done. Since #240 (the owner's decision 1a) `/hydromosaic` is read politely through `scripts/channel_scale_lib.R` (the channel-scale pilot alone keeps its own reader, with no switch, pacing or lock, because its tracked report names its commit): only under a script's fetch switch, one request at a time at least 10 s apart, a wait on every 429 and 503, the user agent `wet (+https://github.com/NewGraphEnvironment/wet)`, every request logged, and a lock so one such reader talks to PCIC at a time. Since #241 `scripts/scenario_basis.R`'s fetch run reads `/data/` by the same manners, through a transport it puts under `wet_pcic_fetch()`; any other call of that function is unpaced and takes no lock (`research/pcic_hydrology.md`, "Access and robots.txt").
+- **PCIC channel-scale** (VIC-GL-Raven CMIP6, May 2026) at `services.pacificclimate.org/chyp`: as far as can be traced, hydromosaic's outlet series, which fwapg's crosswalk places on the FWA (the PNWNAmet run is routed PCIC). The pilot (#168, `scripts/channel_scale_pilot.R`, `research/pcic_channel_scale.md`) found the crosswalk reproduces PCIC's outlet series at every scored gauge with an outlet; at the scored gauges' outlets hydromosaic lists CMIP6 in every domain (9 GCMs, 8 on the coast, no TaiESM1); the CMIP6 runs' 1981–2010 flow passes its rule against PNWNAmet on the coast, Columbia and Peace but not the Fraser, so move 7 (#169) builds on CMIP6 routed outside the Fraser and CMIP5 gridded in it, scoring CMIP5 first. Move 7 registered both checks (`scripts/scenario_basis.R`: rule 4, what each CMIP6 run lacks; rule 5, CMIP5 in the Fraser); both ran in #241, rule 5 passing and rule 4 finding only TaiESM1 short (the whole coast), and the scenario build is #382.
 - **PCIC routed flow, historical** (hydromosaic, Raven over VIC-GL, PNWNAmet daily 1951–2012) on PCIC's own outlets, which cover the Fraser, Peace, Columbia, Kettle, Okanagan and most of the coast (only some segments on the outer islands), but not the Liard, the Yukon and Alsek headwaters or the Hay, and almost none of the Skagit. NewGraphEnvironment/fwapg#6 places them on the FWA as monthly flow per segment; since fwapg#25 they are in `pcic.discharge_monthly`, one run per `(model, scenario, period)` (1951–2012 and 1981–2010 for PNWNAmet), listed in `pcic.runs`, loaded by fwapg's `load/pcic_schema.sql`, `load/pcic.sql` and `load/pcic_run.sql` (psql and PostgreSQL 15 or later). wet reads the 1981–2010 run (#103; the 1951–2012 run until then). The frozen `whse_basemapping.fwa_stream_networks_discharge_monthly` is fwapg#31's to drop. No build commit is recorded; `scripts/pcic_routed_compare.R` (#58) scores the run.
 - Time axis is "days since 1945-1-1", standard calendar: index = days since 1945-01-01. Grid is 0.0625°, lon −139.96875 + 0.0625·i, lat 41.09375 + 0.0625·j.
 - Units are mm/day (packed shorts, fill −32767). Annual mm/yr = sum over the days of each year, then mean over years. That is cdo's `yearsum` then `timmean`, which is what fwapg does.
-- **Station flow after HYDAT.** HYDAT's approved record lags by one to two years. ECCC real-time (`tidyhydat::realtime_ws()`) reaches back about 18 months, and GeoMet `hydrometric-realtime` only 30 days, so the two need not meet. water-temp-bc (`s3://water-temp-bc/data`, public) archives ECCC provisional data monthly: daily discharge (Parameter 6), sensor discharge (47) and water temperature (5). `canonical/` is now the one read path (water-temp-bc#19 closed): `canonical/Parameter=5/` alone reaches 2002-04-30, 306 stations, hourly readings (measured 2026-10-03, #36). Its `Date` is a TIMESTAMP WITH TIME ZONE, so duckdb's `year()` and friends on it need icu. `LOAD icu` explicitly before the first such query: in duckdb-r 1.5.2 and 1.5.6 the query that autoloads it can fail to bind, return a wrong value or abort R. `epoch_ms()` needs no icu (`research/station_water_temperature.md`, duckdb note).
+- **Station flow after HYDAT.** HYDAT's approved record lags by one to two years. ECCC real-time (`tidyhydat::realtime_ws()`) reaches back about 18 months, and GeoMet `hydrometric-realtime` only 30 days, so the two need not meet. water-temp-bc (`s3://water-temp-bc/data`, public) archives ECCC provisional data monthly: daily discharge (Parameter 6), sensor discharge (47) and water temperature (5). `canonical/` is now the one read path (water-temp-bc#19 closed): `canonical/Parameter=5/` alone holds hourly readings at 344 stations, 2002-04-30 to 2026-12-02 (read 2026-12-14, #313). Its `Date` is a TIMESTAMP WITH TIME ZONE, so duckdb's `year()` and friends on it need icu. `LOAD icu` explicitly before the first such query: in duckdb-r 1.5.2 and 1.5.6 the query that autoloads it can fail to bind, return a wrong value or abort R. `epoch_ms()` needs no icu (`research/station_water_temperature.md`, duckdb note).
 - **NuSEDS** (DFO's escapement database): New Graph publishes the All Areas file, release 2026-06-01, as one table at `s3://fresh-bc/knowledge/nuseds/v1/nuseds_records.parquet` (manifest beside it, anonymous GetObject), read with duckdb over httpfs; read that rather than downloading DFO's zip (`scripts/chinook_sites_use.R` still reads the zip).
 - **Station networks beyond HYDAT** (#123): two harvest candidates: the province's non-integrated hydrometric network (hourly CSVs, OGL-BC 2.0; harvested by #142, below) and the third-party gauge networks the BC Water Tool serves (harvested by #144, below; ratings not stated); the Columbia Basin Water Hub waits on a scripted reader, and the rest are test-only, no, or leads not yet read. Inventory, counts and each host's robots.txt: `research/station_sources.md`, from `scripts/station_sources_probe.R`.
 - **The province's non-integrated discharge files** (#142): read from one pinned snapshot (`wet_bcenv_snapshot`, 20261028, the survey's), whose files' sizes and md5s are tracked in `inst/extdata/station_sources/bcenv_<snapshot>.csv`. `wet:::wet_bcenv()` reads them from wet's cache, `tools::R_user_dir("wet", "cache")/station_sources/bcenv/<snapshot>/`, and never downloads: the province rewrites `Discharge.csv` in place, so a missing file is copied in by hand from the private backup `s3://fresh-bc/station_sources/bcenv/<snapshot>/` (each file with its `.md5`). `data-raw/station_sources_snapshot.R` pins a snapshot, seeds the cache, backs it up (`WET_BACKUP=1`) and writes the station registry (`bcenv_<snapshot>_hydat.csv`: each station with the HYDAT station at its site, through `scripts/station_sources_lib.R`'s copy of the survey's match), which `wet_station_daily()` and `wet_station_list()` read. `wet:::wet_bcenv_daily()` turns the hours into local-standard-time days once per machine (`days_<manifest md5>_v<wet_bcenv_reader>.parquet` beside the snapshot; bump `wet_bcenv_reader` whenever the build changes what is stored) and applies the 20-hour rule, `status` (`"unchecked"` for a day with any ungraded hour) and the plausibility bound on read. The bound, `wet_bcenv_bound`, is per WSC sub-drainage, measured on HYDAT 20260717 under a rule registered in `research/station_sources.md` (`scripts/station_sources_bound.R`, which holds the constant to its report); `scripts/station_sources_harvest.R` reproduces the survey under its own rules, lists what the shipped rules move, and holds the registry's first and last days to the reader (rewrite the registry after a rule changes) (`data/checks/station_sources_harvest_<snapshot>.txt`). Each carries a regulation status (below, "Regulation per non-HYDAT station"). Where `scripts/station_hydat_join.R`'s table joins a HYDAT gauge to the provincial station at its site (#227: 08JC017 by 08JC0002, 08NJ168 by 08NH0001), `wet_station_daily()` called with both `"hydat"` and `"bcenv"` returns the provincial days after the gauge's last federal day under the HYDAT number (`source` `"bcenv"`, the provincial `status`), and `wet_station_list()`'s `continues_hydat` names the gauge; the table records the registry's md5, the stored days' key (`wet_bcenv_days_key()`), the read-time day rules' key (`wet_bcenv_read_key()`: `wet_bcenv_bound` and the hours a day needs) and the regulation status's md5, and is refused for a joined number when any differs, so a change to any of them means rerunning `scripts/station_hydat_join.R`; other changes to the code the verdict runs are not recorded in it. The departure scripts still read those gauges' HYDAT years only (#316).
@@ -111,7 +119,7 @@ All functions use the `wet_*` prefix with `noun_verb` naming (`wet_pcic_fetch`, 
 - **Hakai's discharge package** (#192): Hakai Institute's published package (DOI 10.21966/J99C-9C14, CC-BY 4.0; GitHub `HakaiInstitute/essd2021-hydromet-datapackage`, files in Git LFS) pinned at commit `wet_hakai_version` (8318556d2baf) by `inst/extdata/station_sources/hakai_<version>.csv` (file, bytes, md5, url). `wet:::wet_hakai()` reads `2013-2019_Discharge_Hourly.csv` from `tools::R_user_dir("wet", "cache")/station_sources/hakai/<version>/` and, unlike the provincial and Tool snapshots, fetches a missing file from the pinned LFS URL (media.githubusercontent.com serves no robots.txt), kept only at the manifest's md5; the private backup is `s3://fresh-bc/station_sources/hakai/<version>/`. `data-raw/station_sources_hakai.R` (optionally `WET_HAKAI_RAW`; `WET_BACKUP=1`) writes the manifest and the registry `hakai_<version>_hydat.csv`: watersheds 626, 703 and 844, each continuing H08KC0626/0703/0844 (`continues`, `continues_before`, `bcenv_snapshot`, `bcenv_days`, as the Tool's continuing listings), so `wet_station_daily(sources = "hakai")` returns their 2014–2019 days under the provincial number; and since #233 watersheds 693, 708, 819 and 1015 as stations of their own under the package's numbers (WTS693, ...; no `continues`), WTS708 positioned from the paper's Table A1 because README Table 1 repeats WTS693's coordinates for it, and an hour with `Qrate` "NA" dropped. Timestamps end in `Z` but are PST hour ends (the package's README; three checks in `research/station_sources.md`, "The Hakai package in wet", which registers the day rule, flags, status and 08K bound). `scripts/station_sources_hakai.R` → `data/checks/station_sources_hakai_<version>.txt` holds the registry to the reader. The registry check refuses a provincial station two publishers continue, and a number two registries hold.
 - **Which provincial copy is current** (#190): `scripts/station_sources_portal.R` reads picked stations from the province's Aquarius portal (`bcmoe-prod.aquaticinformatics.net`, disclaimer accepted by the owner) into `<WET_DATA_ROOT>/station_sources/raw/portal/<date>/` and compares them with the pinned files and the Tool's copy (`data/checks/station_sources_portal_20261125.txt`): where the portal logs on the hour, the pinned files equal it from October 2021 to May 2026, and January–September 2021 has been revised since at four of five stations; the report's coverage table counts the hours only the portal holds and the pinned hours no comparison reaches (loggers off the hour) (a newer pin is #232).
 - **Regulation per non-HYDAT station** (#196, #191): `scripts/station_regulation.R` gives every station `wet_station_list()` lists (211 provincial, 46 Tool, 4 Hakai) a status, natural, regulated or unknown, under the rule registered in `scripts/station_regulation_rule.R` (registered at 2d93787f, Amendments 1 and 2 at 0c6d31ff, Amendment 3 at 6c9cb1e5, Amendment 4, Hakai's own stations, at 82aa3f24; the script refuses another version): snapped with `fwa_indexpoint()` on the stream its name gives (area within 10 % where the Tool header or the HYDAT site states one; an area-only leg otherwise); regulated by name, an active dam of the register's regulated classes upstream, or licensed use or storage (licences "Current", surface points of diversion, a point on the station's own line within 100 m below it counting as upstream, #53's row rules, copied into `scripts/station_regulation_lib.R`) at least 10 % of the published `pick` mean annual flow; unknown when not snapped, part of the basin outside BC, a power licence or a licence stating no volume upstream, or no published flow. Both WFS layers are taken once into `data/station_regulation/raw/<YYYYMMDD>/` (`WET_REG_SNAPSHOT` names one), and the script writes `inst/extdata/station_sources/regulation_<bcenv snapshot>.csv`, which `wet_station_list()` reads through the internal `wet_station_regulation()` (refused unless built from the shipped registries' md5s), and `data/checks/station_regulation_<bcenv snapshot>.txt`, byte-identical on a rerun from cache. The licence layer is "Access Only": only values wet computes ship, never a licence record (the owner's decision, 2026-11-24). `wet_station_select()` stays HYDAT-only: #202's test (#211, above under "Chinook pilots") found none of the natural non-HYDAT stations holds a 1981–2010 baseline, and on an estimated one they make carried departures worse, so they are records and held-out tests, not donors. Findings: `research/station_sources.md`, "Regulation per non-HYDAT station".
-- **Published by wet:** per-segment and per-watershed discharge at `s3://fresh-bc/discharge/fwa/v1/` (#7), anonymous GetObject only (no listing; read the manifest), overwritten in place within `v1`. Opening the `discharge/*` prefix to anonymous reads is a bucket-policy change made outside this repo.
+- **Published by wet:** per-segment and per-watershed discharge at `s3://fresh-bc/discharge/fwa/v1/` (#7), air temperature per segment at `s3://fresh-bc/air_temperature/fwa/v1/` (#216) and catchment traits per segment at `s3://fresh-bc/catchment/fwa/v1/` (#249), anonymous GetObject only (no listing; read the manifest), overwritten in place within `v1`. Opening the `discharge/*` prefix to anonymous reads is a bucket-policy change made outside this repo.
 - The water balance holds one fit per HYDAT release (#43): `data/wb/stations_<release>.rds` and `data/wb/<key>/fit_<release>/`, from `scripts/wb_fit_lib.R`, which names the shipped release (`wb_shipped_release`, 20260717 since #43).
   - Every script, data script and live test that reads HYDAT names its release: `WET_HYDAT_RELEASE` (default `wb_shipped_release`) through `wb_hydat()`, or `local_hydat_pinned()` in tests. All go through `wet:::wet_hydat(release)` (#46), which reads `tools::R_user_dir("wet", "cache")/hydat/<release>/Hydat.sqlite3`, one copy per machine shared by every checkout. It downloads a missing release only while ECCC still serves it, and refuses a file whose `VERSION` is another release. `WET_HYDAT` is retired and refused.
   - tidyhydat's default directory is the user's "latest HYDAT", whatever `download_hydat()` last fetched. wet never writes there, and `wet_station_*(hydat = )` default to it for interactive use only.
@@ -120,7 +128,8 @@ All functions use the `wet_*` prefix with `noun_verb` naming (`wet_pcic_fetch`, 
   - `fit_20251014` is #15's frozen record (#81): `scripts/wb_cv_lib.R` refuses that release, so its unsuffixed reports are never overwritten. Tag `aet-15-record` reproduces #15 from the backed-up release (`research/water_balance_method.md` §0). Its directory stays on the machine with the full runs.
   - Per-fit decision files, `pooled_variant.txt` and `aet_decision.txt` (#81), are hashed into the fit's scores, so a bundle copied without one reads as made under other scoring code. `adjust_override.txt` was one until #47's gate retired it; a fit holding one is refused.
   - Any scoring-code change, or a change to a fit's decision files, stales the fit: rescore every variant, rerun the comparison, then `wb_validate.R <winner>`.
-  - One machine holds both releases and the full runs. Copy reduced bundles rather than rebuilding (#28, #43).
+  - The machine that holds the full runs' inputs holds, in the main checkout's `data/wb/`, the shipped run `042b51cc4a` with `fit_20260717` (made again in #370 after its worktree was deleted, and identical to what is published from it) and the runs set aside before it: `_pre266/768876badf` (the fit before blending, with its segment tables), `_pre76/e675918817` (which holds `fit_20251014`) and `_pre16/962a9cc2c4`. The remade fit has no segment tables, `segment/` and `segment_daily/`: a flow rebuild makes them first. Elsewhere, copy a reduced bundle rather than rebuilding (#28, #43); the one bundle kept is of `768876badf`, not of the shipped run.
+  - A script tied to a set-aside run (the temperature baseline's, `scripts/segment_traits.R`'s tracked report, `scripts/wb_zone_candidates.R`, `scripts/wb_share_snow.R`, `scripts/wb_gate_score.R`) runs from a worktree (`scripts/temp_baseline_traits.R` most of all: run on the shipped run it does not stop, it builds another frame and rewrites its tracked report) whose `data/` links each of the main checkout's data subdirectories one by one (not `data/checks/` or `data/basin/`, which are tracked) and whose own `data/wb/` holds only links: to that run, to the stations file, and to any other set-aside run the script names (`_pre16` for `wb_share_snow.R`). `wb_key_dir()` then finds that run, with no script edited (tried with `wb_share_snow.R`, whose report came out byte-identical, #370). For a script that reads `WET_DATA_ROOT`, lay that root out the same way. Unlink the links before removing the worktree.
 
 ## Hydrology home
 
@@ -140,7 +149,7 @@ wet reads three of fwapg's schemas only: `whse_basemapping` (the FWA), `pcic` (r
 
 `data/` holds PCIC downloads and pipeline outputs. Regenerate them with `scripts/`. The exceptions are the small text reports and run logs that `research/` cites (`data/checks/*.txt`, `data/basin/*_report.txt`, `data/basin/*_run.log`), which are tracked.
 
-Pipeline run logs go under `data/logs/<issue>/` in the main checkout, and archive READMEs cite them by prefix. A worktree that ran pipeline steps holds its own gitignored `data/logs/<issue>/`, so before `git worktree remove`, check `find <worktree>/data/logs -type f | head` and move that directory into the main checkout's `data/logs/` (2026-10-15: removing three worktrees after #81 deleted the #16, #77 and #81 run logs their archive READMEs cited; the citations were corrected at 4067355, the logs are gone).
+Pipeline run logs go under `data/logs/<issue>/` in the main checkout, and archive READMEs cite them by prefix. A worktree that ran pipeline steps holds its own gitignored `data/logs/<issue>/`, so before `git worktree remove`, check `find <worktree>/data/logs -type f | head` and move that directory into the main checkout's `data/logs/` (2026-10-15: removing three worktrees after #81 deleted the #16, #77 and #81 run logs their archive READMEs cited; the citations were corrected at 4067355, the logs are gone). The same holds for everything else a worktree's `data/` holds that git does not: before removing one, list its province runs (`find <worktree>/data/wb -maxdepth 3 -name upstream`) and built trees (`<worktree>/data/publish/`) and move each into the main checkout's `data/` first; the shipped run was lost with its worktree that way on 2026-12-17, and took a rebuild (#370).
 
 ## Working Conventions
 
@@ -150,7 +159,7 @@ The README, and the website copy taken from it, say in plain language what wet t
 
 **Why:** the steer at #75 (2026-10-16): plain language, discharge and temperature, not too much detail, big picture. The website copies the README.
 
-**How to apply:** when drafting README text, an opening paragraph, a figure caption or the GitHub About, cut method detail and qualifiers, and aim for the previous README's word count or less. The section order and what stays out are soul's `readme.md`.
+**How to apply:** when drafting README text, an opening paragraph, a figure caption or the GitHub About, cut method detail and qualifiers, and aim for the previous README's word count or less. The section order and what stays out are the shared README convention's.
 
 ### Place-specific work is keyed on a site table
 
@@ -170,7 +179,7 @@ An article says "chinook salmon life history timing window" at its first use in 
 
 ### An archive README names a check by what it does
 
-A README under `planning/archive/` names a check by what it does ("the research-file size and section check"), never by the internal tool or the private repository that runs it, and a shared convention by its subject ("the writing convention"), never by its file or the repository that holds it.
+A README under `planning/archive/` names a check by what it does ("the research-file size and section check"), never by the internal tool or the private repository that runs it, and a shared convention by its subject ("the writing convention"), never by its file or the repository that holds it. A command name such as `/code-check` may be written: it says what it does.
 
 **Why:** #293, 2026-12-07: this repo is public, `planning/` included; a reader cannot open an internal tool, so its name tells them nothing.
 
@@ -189,8 +198,8 @@ How an agent session works here: clocks and waiting, subagents, evidence, and wh
 back to the user. Worked commands and background, under the same headings, are in
 soul's `conventions/reference/agent-operations.md`, which no `CLAUDE.md` loads.
 
-Citations sit in `<!-- evidence -->` blocks, which a repo's `CLAUDE.md` omits; the full text
-is in `conventions/agent-operations.md`. A new citation goes in its rule's block, and the
+Citations sit in `<!-- evidence -->` blocks, which a repo's `CLAUDE.md` omits, counting them
+in one line at its end; the full text is in `conventions/agent-operations.md`. A new citation goes in its rule's block, and the
 remedy stays in the rule (`code-check.md`'s header; `/compact-prep` step 5).
 
 ## 1. You Have No Clock Between Tool Calls
@@ -219,8 +228,6 @@ change (`TZ=America/Vancouver date +%z` reads `-0700` in winter; `-0800` means a
 `TZ=America/Vancouver date '+%-I:%M %p Vancouver time'`, or the converter in the reference file for a given instant; keep
 an input's trailing `Z`, because a time with no offset is read as machine-local. Durations need
 no zone. Stored artifacts stay in UTC: commits, logs, filenames, `research/`, PR and issue bodies.
-
-*16 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### The same blind spot picks the wrong waiting tool
 
@@ -251,8 +258,6 @@ A `Monitor` filter must match failure states too: silence reads as "still runnin
 **Never end a backgrounded call's command with a trailing `&`.** Nothing in it waits on the
 job, so the call's wrapper exits at once and notifies **exit 0** whatever the job then does. Pick one mechanism from the table, never two.
 
-*22 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### Don't edit files a long-running suite is still reading
 
 `devtools::test()` and its equivalents load each test file **when they reach it**, so edits
@@ -265,21 +270,18 @@ Before a long run, commit. While it runs, touch nothing it reads: do issue bodie
 reading, planning. If an edit cannot wait, kill the run rather than keep a result that has to be re-litigated. When a long run fails, get the `file:line` before forming any theory: a
 mid-flight edit and a real regression look identical in a summary line. **A commit is an edit too** where a pre-commit hook stashes unstaged files: stage what the run reads, or hold the commit.
 
-*10 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ## 2. Subagents Are Evidence, Not Dependencies
 
 **Spawn on your own judgment. Don't block on one. Don't trust its status. Verify its claims in both directions.**
 
 ### Spawning is your call, not the user's
 
-Deciding to spawn a subagent is an engineering judgment, the same kind as choosing
-to write a test or run a grep. **Do not ask permission for it.** Under **Always Away** the work
-stalls until the user wakes up, for an answer that was yours to make.
+Deciding to spawn a subagent is an engineering judgment, like writing a test. **Do not ask
+permission for it.** Under **Always Away** the work stalls on an answer that was yours to make.
 
 This does not soften `karpathy.md` §1's asks — *"if uncertain, ask"*. Those are about
-**what the user wants**: intent, scope, an ambiguous requirement, a tradeoff only they can
-weigh. Ask about intent; decide about mechanism.
+**what the user wants**: intent, scope, a tradeoff only they can weigh. Ask about intent;
+decide about mechanism.
 
 #### Standing authorization: the harness bars the Agent tool by default on Opus 5
 
@@ -294,8 +296,7 @@ bounds below hold, and a workflow or deep-research fan-out still needs an explic
 your own work, when a sweep will **locate** what matters faster than reading serially (then
 read directly whatever you will act on), or when independent items can run concurrently.
 **Do it yourself** when one grep answers it, or when the work depends on conversation context
-a subagent will not have. If you would sit idle waiting, spawn and keep working, or do it
-inline.
+a subagent will not have.
 
 **Bounds you enforce yourself, rather than converting into questions:**
 
@@ -304,10 +305,10 @@ inline.
 - **Do not let a subagent fan out again.** `Explore` and `Plan` cannot spawn;
   `general-purpose` can, so put "do not spawn subagents" in its prompt.
 - Unnamed, delivering by file — `planning.md` carries the mechanics.
+- **Stop only a run you started**, by its PID or process group, never `pkill` or `killall` on
+  a pattern: other sessions run the same suites, and one such kill ended a session's Claude.
 - **Report after, not before.** Say what you spawned, and relay what it found — a subagent's
   report never reaches the user on its own.
-
-*10 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Don't block
 
@@ -316,15 +317,11 @@ Spawn a background subagent, then keep working on the lowest-risk part of the ta
 precondition. If a result must precede the next step, wait for its report
 before that step (`/code-check` says how).
 
-*8 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### When your own queue is empty, wait; a new move starts elsewhere
 
 With nothing of the task left while a review or a long run is in flight, wait or finish without
 asking, and name the free moves (`planning/backlog.md`, `umbrella.sh next`) in the report. A
 waiting session starts none.
-
-*7 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Don't trust status
 
@@ -336,17 +333,14 @@ not that a report will arrive. Decide nothing on it; wait for the event, against
 - **Note the spawn time with `date -u`** (§1) and wait for the completion notification, not a
   file waiter. Until it arrives, the report is "spawned at T, no notification yet", never
   "stalled". Keep working, outside the diff.
-- **Deadline:** 60 minutes from the spawn for a `/code-check` round; none for a background
-  Plan review, checked against `date -u` at each wake.
+- **Deadline:** 60 minutes from the spawn for a `/code-check` reading round, 120 for an
+  enumeration round; none for a background Plan review, checked against `date -u` at each wake.
 - A replacement gets its own findings path, and is a spawn, so it counts toward the bound. The
   original may still deliver: read whichever arrives, both if both do.
 
 **Never record a review as "Clean" on an idle notification.** The reviewer **writes its
 findings to a file and reports only the path**; a missing or empty file after the
-notification or the deadline means the round is re-run. Spawn reviewers unnamed: a named
-spawn idles instead of completing.
-
-*20 lines of evidence for this rule are in `conventions/agent-operations.md`.*
+notification or the deadline means the round is re-run.
 
 ### Verify claims, in both directions
 
@@ -354,8 +348,6 @@ Subagent output is evidence, not verdict: acting on a wrong finding and dismissi
 review wholesale both happen. **Cheap probe first, then act.** Reproduce the claim before you fix it
 and before you dismiss it: a finding you cannot reproduce is one you do not yet understand.
 Probe a quoted source by reading the passage around the quote, not by finding it.
-
-*6 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Fan out inside one process
 
@@ -370,8 +362,6 @@ gone idle, and the wrapper reports nothing.
 - If a run keeps stopping for approval, look at whether the loop sits inside or outside
   the process boundary before adding allowlist entries.
 
-*5 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### A subagent that must not know the answer must be a Plan or Explore type
 
 A `general-purpose` subagent carries the project's `CLAUDE.md`; `Plan` and `Explore` do not.
@@ -380,8 +370,6 @@ as `Plan` or `Explore`. Check it rather than trusting the brief: a canary of eac
 no tools and asked whether its context mentions the term, settles it in seconds. Neither
 type can write, so take its output from the transcript by script, not by retyping, and audit
 the transcript's tool calls for reads outside what it was given.
-
-*4 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ---
 
@@ -411,8 +399,6 @@ each was taken from, and which one the claim is about, before calling either wro
 **A host that times out from one machine is not blocked until the local link is ruled out**:
 ping the gateway, try a second machine.
 
-*23 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### A share is not robust to an unresolved definition until you measure the spread
 
 When a result is expressed as a share, a ratio or a ranking and called "unaffected by
@@ -421,16 +407,12 @@ definition and report the spread beside it.** If the spread is material against 
 being made, the definition is a blocker, so schedule it first. A share is invariant to a
 filter only when the filter is uncorrelated with the thing being measured.
 
-*20 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### Presence is not provenance
 
 When something's **presence** is offered as evidence for **how it got there**, find
 the fact that actually discriminates. **Consistency is not support.** Before offering
 "X shows Y", ask what else would produce X. If anything would, X is not evidence. When the
 user pushes back on an inference, re-derive rather than defend.
-
-*12 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Documents that share an ancestor corroborate nothing
 
@@ -451,16 +433,12 @@ check is almost always to read the thing the prose describes.
   keeps finding them, list every claim the diff wrote or changed and each copy of a fact it changed, with a measured verdict
   (`code-check.md`, "A guard's scope, escape hatches, and remedies").
 
-*93 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### "It can only be answered by testing" is a claim with an author
 
 An issue or a colleague saying a question needs a field season, a device or a deploy
 is stating a claim, not a property of the problem. Spend the cheap probe first. Then
 **bound what the probe closed**: reading a desktop plugin says nothing about the mobile app.
 An over-claimed probe is worse than none.
-
-*10 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### A real bug is not necessarily the reported bug
 
@@ -470,16 +448,12 @@ including the details that sound incidental. Write the reported symptom out and 
 the proposed cause produces **all** of it, and say which parts are still unexplained: "this
 is a real bug and it may not be your bug" is honest and cheap.
 
-*5 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### An enumeration is not a checklist
 
 A probe listing what exists — subkeys present, columns found, files listed — answers
 "what is here", never "what do we want". Before a probe's output becomes work, grep for
 each item and ask whether anything consumes it. When it duplicates something already done
 another way, name the comparison.
-
-*3 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### A relative descriptor is meaningless without its anchor
 
@@ -490,8 +464,6 @@ wrong answer. **Where a source describes a sequence — crossings on a stream, r
 changelog, stages in a pipeline, commits on a branch — write the order out before
 interpreting a single relative term in it.**
 
-*7 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### A safeguard whose mechanism is a human reading a diff is not a control
 
 When a design says "the writes are uncommitted, so the diff is the review", check
@@ -501,8 +473,6 @@ be appended to within its budget but edited or removed only through an issue. Wh
 needed, make it mechanical — a grep for a contradicting rule, an assertion that nothing
 above the `CLAUDE.md` marker moved, a guard that resolves every heading against a base SHA.
 The user still wants a short, honest account of what was written: a report, not a review.
-
-*3 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Not finding it is not evidence it does not exist
 
@@ -517,8 +487,6 @@ somewhere. Fetch, sync, harvest, backup, source, register, publish. **A function
 in two places is worse than it existing in neither**, and **check what the *architecture*
 says, not just what exists**: an issue that already assigned the boundary settles it.
 
-*27 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 #### The storage version: one store is not the world
 
 A negative result is only as wide as the store you looked in. **`aws s3` and `s3cmd` address
@@ -531,21 +499,18 @@ which indexes **default branches only**: a file on a feature branch needs
 there, so confirm a negative that matters by cloning and grepping the repos it covers. Each
 S3 tool lists only its own provider's buckets; the backup script names the rest.
 
-*17 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 #### The temporal version: what you build against may be about to change
 
 **Before a design depends on a peer repo's artifact** (a guard comparing against its files,
 an extractor reading its output, automation keyed to its layout), **search the peer repo's
 open issues and PRs for work that changes it**, and read the body of each adjacent hit, not
 only its title. Unquoted words match anywhere; a quoted phrase must match exactly and misses
-rewordings. A full 100 rows of either type means the list was cut: narrow the words.
+rewordings. An underscore name is not split: search it whole and as its words, and read 0 on one form
+alone as unmeasured. A full 100 rows of either type means the list was cut: narrow the words.
 
 ```bash
 for t in issue pr; do gh api -X GET search/issues -f q="repo:NewGraphEnvironment/<peer> is:$t is:open <artifact words>" -f per_page=100 --jq '.items[] | "\(.number) \(.title)"'; done
 ```
-
-*15 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ## 4. Decisions Up Front, Then Run
 
@@ -571,8 +536,6 @@ that passes its every merge gate, and builds a parked plan that passes its plan 
   its own gate — the merge, a change to the machine (`newgraph.md`), a push into an artifact
   a human is testing on (`code-check.md`).
 
-*9 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### Before a plan exists, a question wants an answer
 
 The same terseness that means "go" after approval means "answer me" before it. A turn that
@@ -583,8 +546,6 @@ example beats a taxonomy. **The mandate starts at plan approval.**
 **When the owner agrees a plan or a scope change about an open issue, write it into #N's body**
 as `## Plan` / `## Decisions` (a fold names both issues) and say so in the reply: the next
 session reads the body, not this conversation.
-
-*6 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### What still interrupts, and where it goes
 
@@ -601,8 +562,6 @@ and priority); do anything else and report it. A question opens with what is hap
 started, where, what it does first), a link to catch up from, then the options. A count it
 quotes names what it counts.
 
-*9 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### Record the owner's answers; promote a class only on the record
 
 A hook (`settings/hooks/answers_log.py`) records each `AskUserQuestion`; record a question
@@ -612,8 +571,6 @@ scope included, are never proposed; work under a promoted class is still reporte
 
 **Promoted 2026-11-22: mechanism** (decide it, name it in the report; one reaching upstream
 is still asked) **and idle-work** (§2).
-
-*4 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Never post outside our own repos without approval
 
@@ -626,8 +583,6 @@ our name, indexed at once, and cannot be unpublished.
 - Our own repos are unaffected; filing and editing issues there needs no asking.
 - **Reading upstream is unrestricted and worth doing.**
 - Offer the draft in the reply, and say plainly that nothing has been posted.
-
-*4 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Upstream, we are guests: fork first, offer an issue, disclose AI
 
@@ -660,16 +615,12 @@ rather than propose (no imperative, a polite one included), and leave them every
 - **Homework before, notes after:** who contributes, policy, AI use, load, pace, kept in
   soul's `research/upstream-projects.md`, revised after every reply.
 
-*37 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### Review and thank outside PRs
 
 Default contributor files: `NewGraphEnvironment/.github`. Review an outside PR as ours, by its
 template: first ask, once, when "AI use" is blank or missing, and for `Assisted-by:` where it names
 a tool a commit lacks; then close what the guide says we may, with its reason. Thank in `NEWS.md`
 where kept, `ctb` if we judge it earned.
-
-*5 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Credit Claude; a session link only on a cloud PR in a private repo
 
@@ -680,8 +631,6 @@ commits, local sessions and public repos carry none. The harness's attribution r
 for a `Claude-Session:` trailer and a URL, and defers to a repo's rule: this one.
 A cloud session reads no user settings, so in a public repo
 only this line guards it. `/gh-pr-merge` step 3b strips a public PR body's link; trailers stay.
-
-*13 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Auto mode refuses a production write whatever the chat says
 
@@ -697,8 +646,6 @@ not the secret-read clamp (`newgraph.md`), which needs a restart.
 safely.** Where what was refused is an edit to a tracked file rather than the publish itself,
 take Read and Edit first, as the denial text offers, and say the classification was wrong.
 Keep the two routes above for the command that really does publish.
-
-*23 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Hand the user bare commands
 
@@ -717,8 +664,6 @@ fenced block, ready to paste. Never prefix it with `!`: here it does not run, or
 `ls ~/Downloads >/dev/null 2>&1 && echo readable || echo blocked`; Desktop and Documents are
 granted separately, so probe each. If blocked, ask for one copy into the repo, with absolute
 paths.
-
-*13 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Read a name for what it sounds like: the user dictates
 
@@ -743,8 +688,6 @@ When a message to the user names an issue or a PR, make the number a link:
 - Scope is messages to the user, and PR and issue bodies read from outside the repo; commit
   messages autolink already. An upstream item in our repos' GitHub text is backticked (§4, pings).
 
-*11 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
 ### Surface upstream defects and gaps; do not work around them
 
 When a dependency or an external API misbehaves, or its contract lacks a concept you need,
@@ -760,7 +703,7 @@ repro and the exact lines (a third party's: a fork stub, above), report it, and 
 **A gap is a change request:** file it with the contract's owner before coining a name, and
 bring the choice to the plan gate. Tell: you are explaining why your names are not the contract's.
 
-*17 lines of evidence for this rule are in `conventions/agent-operations.md`.*
+*499 lines of evidence for the rules above are in `conventions/agent-operations.md`.*
 
 
 # Cartography
@@ -818,12 +761,10 @@ Install: `pak::pak("NewGraphEnvironment/gq")`
 - **Ask Wayback, not the map, for newer Esri imagery** — call `dft_wayback_captures(zoom = z)` once per zoom, 10 to 22, and compare: one call keeps one zoom per feature
 - **Give a web map hex colours, never R colour names** — MapLibre (mapgl) cannot parse `grey80` and drops the whole layer. Convert with `m <- grDevices::col2rgb(x, alpha = TRUE); grDevices::rgb(t(m[1:3, ]), alpha = m[4, ], maxColorValue = 255)`, refusing `NA` first: it converts to transparent
 - **Choose the window by measuring** — grid the area and draw the part where the story separates; the first window tried rarely shows it
-- **Every map places its reader** — town labels on every map, from `gns_geographical_names_sp` (the source gq's `town` style names), and the river named on the map and in the caption. An article's static map also gets Esri World Topographic Map blended with World Shaded Relief (`gq_basemap_tiles()`, `gq_basemap_blend()`), Freshwater Atlas stream names, and data colours that stand off its blue water
+- **Every map places its reader** — town labels on every map (from `gns_geographical_names_sp`, gq's `town`, or, on a web map, a basemap naming them), and the river named on the map and in the caption. An article's static map also gets Esri World Topographic Map blended with World Shaded Relief (`gq_basemap_tiles()`, `gq_basemap_blend()`), Freshwater Atlas stream names, and data colours that stand off its blue water
 - **Labels follow the registry, with a halo, never a box**
 - **Compare two rules side by side** — a pair across the page, each map showing what that rule alone holds
 - **Draw in BC Albers with tiles warped to it** (`crs = 3005`), and rasterize a large polygon onto the window rather than `st_crop()` it: both failures cut the layer silently
-
-*26 lines of evidence for this rule are in `conventions/cartography.md`.*
 
 ## Self-Review (after every render)
 
@@ -873,8 +814,6 @@ still not say what it is about. These are the half placement cannot reach.
 
 Placement checks can all pass on a map nobody can read; these ask whether it communicates.
 
-*12 lines of evidence for this rule are in `conventions/cartography.md`.*
-
 See the `cartography` skill for full reference: basemap blending, BC spatial data queries, label hierarchy, mapgl gotchas, and worked examples.
 
 ## Land Cover Change
@@ -900,230 +839,57 @@ drift::dft_map_interactive(classified, aoi = aoi)
 - For production COGs on S3, `dft_map_interactive()` serves tiles via titiler — set `options(drift.titiler_url = "...")`
 - See the [drift vignette](https://www.newgraphenvironment.com/drift/articles/land-cover-change.html) for a worked example (Neexdzii Kwa floodplain, 2017-2023)
 
+*41 lines of evidence for the rules above are in `conventions/cartography.md`.*
 
 # CI Monitoring
-
 When this repo has GitHub Actions workflows, scan recent runs on session start, so a failed deploy, vignette build or citation update does not linger until someone notices.
 
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/ci-monitoring.md`; read a rule's section there before you act on it.*
+
 ## On Session Start
-
-A failure counts only while it is the newest run of its workflow on its branch: a later run
-on the same branch that passed fixed it, and a branch whose PR has merged or closed is not the
-default branch's problem.
-
-```bash
-DEF=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name) || DEF=main
-gh run list --limit 20 --json databaseId,headBranch,event,workflowName,conclusion,createdAt \
-  --jq 'sort_by(.createdAt) | reverse | .[] | [.databaseId, .headBranch, .event, .workflowName, .conclusion, .createdAt] | @tsv' \
-| awk -F'\t' -v OFS='\t' '
-    { k = $4 "|" $2 }
-    !(k in top) { top[k] = $1; topc[k] = $5 }
-    $5 == "failure" || $5 == "cancelled" || $5 == "startup_failure" || $5 == "timed_out" || $5 == "action_required" {
-      line = $1 " " $4 " on " $2 " (" $3 ") " $5 " " $6
-      if (top[k] == $1) print $2, line (($2 == DEF) ? "" : " · BRANCH")
-      else if (topc[k] == "success") print $2, line " · fixed by run " top[k]
-      else print $2, line " · newest run " top[k] " " (topc[k] == "" ? "in_progress" : topc[k]) (($2 == DEF) ? "" : " · BRANCH")
-    }' DEF="$DEF" \
-| while IFS=$'\t' read -r b line; do
-    case "$line" in
-      *" · BRANCH")
-        st=$(gh pr list --head "$b" --state all --limit 1 --json state -q '.[0].state // "none"' 2>/dev/null) || st=unknown
-        case "$st" in MERGED|CLOSED) echo "${line% · BRANCH} · branch merged" ;; *) echo "${line% · BRANCH} · branch $b, PR $st" ;; esac ;;
-      *) echo "$line" ;;
-    esac
-  done
-```
-
-A row with no suffix is a live failure on the default branch; `· fixed by run <id>` and
-`· branch merged` are history. Only a
-`success` fixes a failure: a newer run that is still running, was skipped, or died at startup
-leaves the failure live, and the row says `· newest run <id> <conclusion>`. A `startup_failure`
-(a workflow file pushed broken), a `timed_out` and an `action_required` are failures in their own
-right and print as rows. Keep a `cancelled` row only if its annotations report a timeout, or, where they cannot be read, no other
-run of its workflow arrived in its last 5 minutes ("A timed-out run reads `cancelled`"); say timed out (or by hand), not failed.
-
-*5 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
-
-If any live failures since the last visit, surface to the user before starting other work:
-
-> Workflow `<name>` failed `<time>` ago (run `<id>`). Investigate with `gh run view <id> --log-failed`. Fix or proceed with current task?
-
-User decides; do not auto-fix. `/gh-pr-merge` watches a fresh merge's runs; this scan is the backstop for failures nobody watched (web-UI merges, schedules, dispatches).
+Scan the last 20 runs (the block in this section) and surface each workflow whose run on a branch failed, timed out, never started or awaits approval (`action_required`) with no passing run of it there since, unless the branch's PR has merged or closed.
 
 ## A green run does not mean the site is current
-
-CI conclusion and published content are two different facts. Check the second one
-directly when it matters — the deploy commit, not the run status:
-
-```bash
-git fetch -q origin gh-pages && git log -1 --format='%s' FETCH_HEAD
-# "Deploying to gh-pages from @ owner/repo@<sha> 🚀"  <- the last commit that started a run?
-```
-
-Compare it with the last commit that started a run, not with the tip: a bot commit and a
-housekeeping push tagged `[skip ci]` start none, so a site built from the commit below them
-is current when they touch nothing the site publishes.
-
-GitHub can create a workflow run minutes after the push that triggered it, and
-out of order with a later push, so a parent commit's run can deploy over its child's with
-both runs green and the published site one commit stale.
-
-These do **not** fix it:
-
-- `cancel-in-progress: true` — cancels an *overlapping* run. In the measured case the
-  runs never overlapped (`created == started` on both, second created after first
-  finished), so there was nothing to cancel.
-- A `concurrency:` group — the r-lib pkgdown template already sets one at the job
-  level (`group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}`).
-  Grepping for a top-level `concurrency:` key misses it and invites a redundant
-  "fix". Serializing runs doesn't order events that arrive late.
-
-There is no workflow-side fix, because the reordering happens before the workflow
-exists. The remedy is detection: check the deploy provenance, and re-dispatch
-(`gh workflow run <file> --ref main`) if it's behind. Harmless when the stale
-commit changed nothing the site publishes — confirm via `.Rbuildignore` / `_pkgdown.yml`
-rather than assuming.
-
-*5 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+Check the deploy commit on `gh-pages` against the last commit that started a run before calling a site current: a green run and published content are two different facts.
 
 ## Don't push to the default branch between a merge and its CI settling
-
-The r-lib templates set `concurrency` with `cancel-in-progress: true`, so a second push
-to `main` cancels the first push's still-running workflows. That is correct; the problem is that a **cancelled** run and a **failed** run look
-the same in the status column, so a routine follow-up push turns a green merge into
-one the next person must read a log about, and the log does not exist.
-
-The routine follow-up is the one that bites, because it is the one nobody counts as a
-push: a typo fix, a `.gitignore` line, an untagged `CLAUDE.md` drift sync. `/compact-prep`
-step 6 runs `claude_md_drift.sh apply`, which **pushes**. Run by hand after `/gh-pr-merge`,
-that lands seconds after the merge; `/gh-pr-merge` step 12, which runs it for you, waits for
-step 10's watch to read green first. A housekeeping push carries `[skip ci]`, starts no run and
-cancels nothing only where soul's `ci_skip.sh` admits it: every commit touches only
-`CLAUDE.md`, `comms/`, `planning/`, `research/` or `.claude/`, in an R package whose shape
-it admits. Anywhere else the sync pushes untagged, and this rule holds.
-
-Order them: watch the merge's runs to completion, *then* push anything else.
-
-Where a push has already gone out and cancelled something, `/gh-pr-merge` step 10 has the
-reading: `skipped` is `⊘ superseded`, and `cancelled` is too when another run of its workflow arrived
-in its last 5 minutes, else `✗` (a timeout or a hand cancel); confirm the newest SHA that started a run passed. Do not re-dispatch the cancelled one.
-
-*3 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+Watch a merge's runs to completion before pushing anything else to the default branch: a cancelled run reads like a failed one.
 
 ## Don't use `gh run watch` to wait
-
-It polls hard enough to trip GitHub's *secondary* rate limit, which `gh api
-/rate_limit` does not report — every primary bucket reads full while calls return
-403. Retrying extends it. Poll sparsely with `gh run view <id> --json status,conclusion`,
-and prefer `git fetch` over the REST API for anything git can answer.
+Poll a run sparingly with `gh run view <id> --json status,conclusion`, never `gh run watch`, which polls hard enough to trip GitHub's *secondary* rate limit, which `gh api /rate_limit` does not report — every primary bucket reads full while calls return 403.
 
 ## A setup failure and a build failure look identical in the status column
-
-`gh pr checks` and the Actions UI report one word per job. A run that died fetching its
-own toolchain and a run that died because the code is broken both read `fail`, and only
-the second says anything about what you just shipped.
-
-```
-Error in download.file(...) : status was 'SSL connect error'
-download of package 'pak' failed
-Error in loadNamespace(x) : there is no package called 'pak'
-```
-
-That is `setup-r-dependencies` failing before the package was ever built.
-
-**Read which step failed before drawing a conclusion**, especially on a release commit
-where the instinct is to distrust the tag:
-
-```bash
-gh run view <id> --log-failed | grep -iE 'error|fatal' | head
-```
-
-If it died in dependency setup, rerun once. If it dies the same way again it is the
-upstream CDN: say so and stop, rather than spend runs on something no change in the repo can fix.
-
-A job that failed with **no steps** never started, and `--log-failed` answers `log not found`.
-Read why from its check run's annotations, `gh api repos/<owner>/<repo>/check-runs/<job id>/annotations
---jq '.[].message'`: a refusal for failed payments or a spending limit is the account owner's to fix, and a
-re-run before they fix it is refused the same way.
-
-A PR with **no checks at all** may be conflicted: read `gh api repos/<o>/<r>/pulls/<N> --jq .mergeable_state` first, re-reading while it says `unknown` (GitHub computes it lazily). GitHub creates no `pull_request` run while it reads `dirty`, so merge the base in, resolving the conflicts, instead of waiting or re-dispatching.
-
-*7 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+Read which step failed (`gh run view <id> --log-failed`) before drawing a conclusion from a red run: `gh pr checks` and the Actions UI report one word per job.
 
 ## A timed-out run reads `cancelled`
-Read a `cancelled` run's annotations before calling it superseded: its job ids from `gh run view <id> --json jobs --jq '.jobs[].databaseId'`, then `gh api repos/<o>/<r>/check-runs/<job id>/annotations`. A timeout says "The job has exceeded the maximum execution time", and its `--log-failed` is empty. A fine-grained token has no Checks permission, so it cannot read annotations: read the runs instead (`gh api 'repos/<o>/<r>/actions/workflows/<id>/runs?created=%3C%3D<updated_at>&per_page=100'`). The cancel was superseded when another run of its workflow, not from a pull request, was created or started in its last 5 minutes (a group that does not cancel in progress leaves an earlier one waiting); otherwise it was a timeout or a hand cancel.
-
-*7 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+Read a `cancelled` run's annotations before calling it superseded: its job ids from `gh run view <id> --json jobs --jq '.jobs[].databaseId'`, then `gh api repos/<o>/<r>/check-runs/<job id>/annotations`.
 
 ## R workflows live in NewGraphEnvironment/flows
-Change a runner, timeout or step there and fast-forward `v1`; a workflow marked at its top as its own is changed in its repo. Re-run all jobs: re-run failed reuses the old copy.
+Change a runner, timeout or step in flows, fast-forward `v1`, then re-run all jobs, since re-run failed reuses the old copy; a workflow marked at its top as its own is changed in its repo.
 
 ## A hung setup step holds the concurrency group for six hours
-A run `in_progress` long past its usual duration, with a newer run of it `pending` behind, is a hang: confirm no step moved (`gh run view <id> --json jobs`), then `gh run cancel <id>`; the lasting fix is `timeout-minutes:`. A slow `setup-r-dependencies` may be compiling (`ℹ Building <pkg>`, in the web UI while it runs); sources on `cran.rstudio.com` mean `code-check-r.md`, "pak Behavior".
-
-*9 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+A run `in_progress` long past its usual duration, a newer run `pending` behind, no step moving (`gh run view <id> --json jobs`) and no package compiling (`ℹ Building <pkg>`) is a hang: `gh run cancel <id>`; the lasting fix is `timeout-minutes:`.
 
 ## A job-level `concurrency` group must vary with the matrix, or the jobs cancel each other
-
-`concurrency` at the **job** level is evaluated **per matrix job**, so a group string that
-does not vary with the matrix puts every runner in one group — and with
-`cancel-in-progress: true` they cancel each other. At most one platform runs per push.
-
-```yaml
-# WRONG: identical for all three entries
-concurrency:
-  group: check-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-# right
-  group: check-${{ github.workflow }}-${{ github.ref }}-${{ matrix.config.os }}
-```
-
-`fail-fast: false` does not help — that governs failures, not cancellation.
-
-**It fails in the quiet direction.** A cancelled run reports `cancelled`, not `failure`, so
-two platforms that never ran look like two superseded by a newer push, and nothing says the
-coverage was lost. `/gh-pr-merge` step 10 reads it as `✗` when no other run of its workflow
-arrived in its last 5 minutes, but the status column does not.
-
-The entries above concern cancellation **between pushes**, which you want; this is cancellation **within one push**, which you never do.
-
-*10 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
-
+Put the matrix value in a job-level `concurrency` group's name.
 
 ## A push `paths:` filter skips an empty commit, and dispatch and schedule run only from the default branch
-Before planning to re-run a workflow on a feature branch, check how it is triggered. An empty commit (`git commit --allow-empty`) changes no files, so a `push` trigger with a `paths:` filter skips it, and the skip is silent: no run is created, so nothing reports anything. `workflow_dispatch` only works for a workflow file already on the default branch, and `schedule` only fires from there. So a branch-only workflow is re-run in one of three ways: push trigger with no `paths:` (the branch filter scopes it), `gh run rerun <id>`, or a commit that touches a filtered path.
-
-*1 line of evidence for this rule is in `conventions/ci-monitoring.md`.*
+Before re-running a branch's workflow, read its trigger: a `push` with a `paths:` filter skips an empty commit silently, so re-run it with `gh run rerun <id>` or a commit touching a filtered path; dispatch and schedule run only from the default branch.
 
 ## A commit pushed by the Actions token starts no workflow, so wait on the SHA you pushed
-Key a CI waiter on the SHA you pushed, never on the default branch's tip: a bot commit made with `GITHUB_TOKEN` (an `update-citation-cff` auto-commit, a docs regen) lands on top of yours and, by GitHub's design, triggers no workflow run, so a loop waiting for runs on the tip waits forever.
-
-The tip moves seconds after a release push, which is exactly when a waiter is started. The bot commit also needs no check of its own when it only touches a file the site does not publish; confirm the deploy provenance instead (the `gh-pages` subject names the SHA that was built).
-
-*1 line of evidence for this rule is in `conventions/ci-monitoring.md`.*
+Key a CI waiter on the SHA you pushed, never on the default branch's tip: a bot commit made with `GITHUB_TOKEN` lands on top of yours and, by GitHub's design, starts no run.
 
 ## A pending run cancelled by a `concurrency` group runs no steps, so its failure alarm never fires
-With `cancel-in-progress: false`, GitHub keeps one running and one pending run per group, and a newer run cancels the pending one before its job starts. An `if: failure() || cancelled()` alarm step is part of that job, so it never runs and the displaced run disappears silently. Count on the next scheduled run to pick the work up, or dispatch it by hand. Do not write that the alarm covers it.
-
-*1 line of evidence for this rule is in `conventions/ci-monitoring.md`.*
+Count on the next scheduled run, or a dispatch by hand, to pick up a pending run its `concurrency` group cancelled, never on an `if: failure() || cancelled()` step.
 
 ## A deploy commit on `gh-pages` is not yet a served page
 Before telling anyone a Pages URL is live, fetch it and compare the bytes with the source: the deploy commit lands on `gh-pages` before the `pages-build-deployment` run publishes it, and until that run finishes the URL still answers 404.
 
-*1 line of evidence for this rule is in `conventions/ci-monitoring.md`.*
-
 ## A Quarto website renders every Markdown file unless `project: render:` lists its pages
 Set `render:` in `_quarto.yml` (`["*.qmd", "!comms/"]`, or the site's own pages): with none, a Quarto website renders every `.md` in the repo, `CLAUDE.md` and `comms/` included, so one file Quarto cannot read fails every publish and one it can is published.
 
-*1 line of evidence for this rule is in `conventions/ci-monitoring.md`.*
-
 ## `gh run list --commit` needs the full SHA, and `--workflow` cannot name the Pages run
-Key a CI waiter on `gh run list --commit "$(git rev-parse <ref>)"` and pick a run by name in `--jq`: a short SHA returns an empty list with exit 0, and `--workflow 'pages build and deployment'` fails, because GitHub's built-in Pages run has no workflow file.
-
-Both fail quietly in a waiter: an empty list reads as "no runs yet", so the loop runs to its cap, and a failed `--workflow` lookup leaves the run id empty.
-
-*1 line of evidence for this rule is in `conventions/ci-monitoring.md`.*
+Key a CI waiter on `gh run list --commit "$(git rev-parse <ref>)"` and pick a run by name in `--jq`: a short SHA returns an empty list with exit 0, and `--workflow` cannot name the Pages run.
 
 # Code Check — Python
 Traps in Python: the interpreter, pytest, the HTTP stack under pystac, and MkDocs.
@@ -1154,13 +920,19 @@ Put the script in the private profile's `user/Scripts/python/` and start it as a
 ### `re.match` with `$` accepts a trailing newline
 Validate a whole string with `re.fullmatch()`, and write `[0-9]` for an ASCII digit.
 
+### A path recorded on Windows may not exist as written once copied
+Resolve it part by part with trailing dots and spaces stripped, and accept a rootless `Users/`.
+
 ### `urllib.parse` normalises differently on different routes
 Remove dot segments yourself (RFC 3986 §5.2.4) and merge by hand before comparing a path from a URL with a key: `urljoin`, `urlsplit`, `urldefrag` and `posixpath.normpath` each normalise more, on some routes only.
+
+### `Path.glob()` matches hidden files, and `glob.glob()` does not
+Skip names that start with a dot when you list inputs with `pathlib.Path.glob()` or `rglob()`: `*.tif` matches `.x.partial.tif` there, while the shell and `glob.glob()` leave it out.
 
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
 
-*Index only: each rule's heading and first sentence. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 51 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Read-back shape must match write-back shape
 A script that reads a file and writes it **back to the same path** is idempotent only if the reader accepts what the writer produces.
@@ -1171,20 +943,8 @@ A script that reads a file and writes it **back to the same path** is idempotent
 ### `fs::dir_ls(glob = )` matches the FULL path, so a bare filename pattern matches nothing
 Give `fs::dir_ls()` an anchored `regexp =`, never a `glob =`: a glob matches the whole path, with `[...]` classes escaped.
 
-### `glue()` trims common leading whitespace
-- `glue::glue()` strips the common indentation of its input, so a template whose output must keep exact indentation (XML, YAML, Makefiles, Python) comes out valid-looking and wrongly indented.
-
-### A `glue()` named argument shadows caller variables in the arguments after it
-Compute each value before the call and pass the result.
-
-### `f(g(x)) <- v` needs a `g<-`, not an evaluated `g(x)`
-- R parses **any** call on the left of `<-` as a replacement function, all the way down.
-
 ### A replacement function on an `xml_missing` node is a silent no-op
 `xml2::xml_find_first()` returns an `xml_missing` object when nothing matches — not `NULL`, not an error.
-
-### `download.file(quiet = TRUE)` never tells you the HTTP status — read it from `curl`
-Read an HTTP status from `curl::curl_fetch_disk()`'s `status_code`, never from `download.file()` messages.
 
 ### A URL handed to a reader goes through R's 60 s connection timeout
 Download a large remote file to a `tempfile()` with httr2 or curl and read the copy, never `jsonlite::fromJSON(url)`, `readRDS(url(u))`, `read.csv(u)`.
@@ -1198,9 +958,6 @@ Read a raw-accept `gh::gh()` result with `rawToChar(unclass(x))`, and stop on no
 ### A `data-raw/` script must load the source tree, not the installed package
 - `requireNamespace("pkg")` succeeds whenever **any** version is installed.
 
-### `lintr` also resolves against the installed package, not the source tree
-For a `no visible binding` lint on a constant added on this branch, check `exists(name, asNamespace(pkg))`.
-
 ### Regenerated binaries churn git even when nothing changed
 - Formats that embed a creation timestamp or other run-varying metadata produce a different file on every rebuild.
 
@@ -1213,17 +970,11 @@ Count `r$failed > 0 | r$error` over `r <- as.data.frame(testthat::test_file(f))`
 ### A `skip_if_not()` skips only its own `test_that()` block
 Before blaming a failure, or its absence, on a skip, find the `test_that()` block the skip sits in.
 
-### `expect_gt()` and friends take no `info` argument
-Passing `info =` to `expect_gt`, `expect_lt`, `expect_gte` or `expect_lte` is an **error**, not a warning.
-
 ### pak Behavior
 - pak stops on first unresolvable package — all subsequent packages are skipped
 
 ### Reproducibility
 - Branch pins (`pkg@branch`) are not reproducible — document why used; the fuller pin policy (no suffix by default, never a bare SHA) is under "Two repos pinning the same remote" below
-
-### A duplicate knitr chunk label fails the build, and reading the diff will not find it
-Chunk labels must be unique **within a document**.
 
 ### `R CMD build` ships every top-level directory not in `.Rbuildignore`
 - Internal coordination directories (`comms/`, `research/`, `planning/`, `dev/`) land in the tarball and so in the library of anyone installing from GitHub.
@@ -1233,9 +984,6 @@ A package built from a `git worktree` ships `.git` (a file holding an absolute p
 
 ### Shiny serves a dependency's whole `src`
 Give an `htmlDependency` a `src` holding only its files: Shiny ignores `all_files`.
-
-### `.Rbuildignore` has no comment syntax — every line is a live regex
-`tools:::inRbuildignore` loops over every non-empty line and ORs `grepl()` of it against the file list.
 
 ### Base name shadowing in formal args
 - Avoid `names`, `length`, `data`, `c`, `t`, `T`, `F`, etc. as formal argument names.
@@ -1264,23 +1012,8 @@ Construct instants explicitly, passing `tz =` at parse time.
 ### as.POSIXct on character infers ONE format for the whole vector
 - `as.POSIXct(x)` on a character vector picks one format, the first that parses **every** element, and `strptime` **ignores trailing characters**.
 
-### Inserting a helper between a roxygen block and its function rebinds `@export`
-- roxygen2 attaches a block to **whatever object follows it**.
-
-### open_dataset(unify_schemas = TRUE) requires aligned types
-- Schema unification across files only merges what types allow: `timestamp[us, tz=UTC]` will not merge with naked `timestamp[us]`.
-
-### duckdb larger-than-memory dedup: shard the work — settings won't save you
-- duckdb's **window operator** (QUALIFY row_number ...) does not spill enough to survive big partitions (OOM'd an 8 GB limit on a ~124M-row input).
-
 ### `nzchar(NA)` is TRUE — non-empty checks silently pass NA
 - `nzchar(NA)` returns `TRUE`, so the natural "is this cell filled in" test — `all(nzchar(trimws(x)))` — waves through a column full of `NA`.
-
-### A `for` loop that builds `aes()` captures the loop variable lazily
-`aes()` quotes its arguments, so `aes(fill = lab[i])` is not evaluated until the plot is drawn, when `i` holds its **last** value.
-
-### ggplot2 legends and labels: a key for an unused factor level, and ggrepel labels that must avoid each other
-Keep `drop = FALSE` on the scale and give the layer a named `show.legend` that also sets `FALSE` for each other legend.
 
 ### `paste()` with a zero-length argument returns length ONE, not zero
 `paste0("x", character(0))` is `"x"`, so a key built per element gains a phantom member for an empty vector; guard that case.
@@ -1294,17 +1027,11 @@ Compare the file itself (`tools::md5sum()`) to show it was not modified, never t
 ### Under `R CMD check`, tests run from a temp dir against the INSTALLED package
 Three shapes, all green under `devtools::test()` and broken under `R CMD check`, the direction that costs the most time.
 
-### `dbConnect(SQLite(), path)` CREATES the file, so a read has a write side effect
-SQLite creates a database on connect.
-
 ### CSV whitespace: `trim_ws` and `strip.white` do not do what the name suggests
 - `readr::read_csv()` defaults to **`trim_ws = TRUE`** and silently strips leading and trailing whitespace.
 
 ### readr crashes R on a byte its declared encoding does not define
 Before a `readr` read with a single-byte `locale(encoding = )`, refuse a file holding a byte it leaves undefined.
-
-### `R CMD check` rejects a filename containing a space
-- "checking for portable file names" fails on any file in the built package whose name has a space.
 
 ### `sort()` and `order()` collate by `LC_COLLATE`, so a canonical form is locale-dependent
 Sort with `method = "radix"` wherever the order builds a canonical string.
@@ -1312,29 +1039,17 @@ Sort with `method = "radix"` wherever the order builds a canonical string.
 ### A library call that dispatches on a global option is not a pure function
 A function whose *units* or *algorithm* a session-wide setting chooses behaves differently by what the caller did before reaching it.
 
-### `identical(-0, 0)` is TRUE in R, and the two still digest differently
-A hash over R's serialized bytes, as `digest::digest()` takes by default, separates positive and negative zero.
-
 ### Two repos pinning the same remote at different tags is an unsolvable install
 `Remotes:` pins are per-repo, but resolution is global.
 
 ### `file(open = "wb", encoding = )` does not re-encode on write
 The `encoding` argument to `file()` governs how bytes coming *in* are interpreted.
 
-### A scalar helper called from `glue()` or `mutate()` recycles instead of erroring
-`glue()` vectorises over its inputs.
-
 ### Never name a durable artifact by a hash the library reserves the right to change
 `rlang::hash()` carries **no cross-version stability guarantee**, and rlang says so in its own NEWS for 1.3.0:
 
-### `vapply(..., USE.NAMES = FALSE)` strips ALL dimnames, row names included
-A named `FUN.VALUE` looks like it guarantees row names on the returned matrix.
-
-### `source()`ing a config into the render environment leaks it into the next render
-`source(params$config)` inside an Rmd puts every config value into the environment `render()` evaluates in.
-
-### One very long table cell hangs paged.js, and it presents as a Chrome timeout
-A ~600-character free-text field in a `kable` cell wedged `pagedown::chrome_print` indefinitely.
+### Two renders of one Rmd at the same time swap their text, because both write `<name>.knit.md`
+Render one Rmd's outputs one at a time, or give each `rmarkdown::render()` its own `intermediates_dir`: runs that overlap share `<name>.knit.md` beside the source, and each page can carry another run's text with exit 0.
 
 ### chromote waits on a private event loop, and a throw inside a paged.js hook hangs `chrome_print()`
 Serve a page chromote must load from a separate process, and never `throw` inside a paged.js hook.
@@ -1348,9 +1063,6 @@ Pass `format = "html"` to `knitr::kable()` when its `table.attr` must survive `k
 ### `stats::aggregate()` has three separate silent behaviours, and each fails in a different direction
 All three measured on R 4.5, all three met inside one 800-line script (drift#67).
 
-### `stats::mad()` is already scaled to an SD
-Use `stats::mad(x)` itself as the robust SD: its default `constant = 1.4826` already scales it, so multiplying again inflates it.
-
 ### A design matrix does not hold everything a formula says
 Refuse an `offset()` or `|` your design matrix loses (`attr(terms(f), "offset")`, `all.names(f)`), and say what `predict()` re-evaluates.
 
@@ -1360,35 +1072,17 @@ A guard that scans function bodies for a forbidden literal is blind to that lite
 ### `deparse()` re-encodes non-ASCII, so it answers about itself rather than the file
 Scan R source for non-ASCII with `tools:::.check_package_ASCII_code()`, as `R CMD check` does, never `parse()` and `deparse()`.
 
-### `package_version()` errors on a pre-release version string
-`package_version("3.9.0beta1")` raises rather than returning `NA`: strip a pre-release suffix before asserting a version floor.
-
 ### `chk::chk_whole_number()` passes `Inf` and near-whole doubles
 Round the value after `chk::chk_whole_number()`, before arithmetic, and refuse non-finite values separately.
 
 ### `tryCatch(warning = )` DISCARDS the value the expression produced
 A `warning =` handler is not a filter: it replaces the whole expression.
 
-### Do not abort inside a handler for a warning raised from C++; note it and abort after the call returns
-Record a flag in the `withCallingHandlers()` handler, `invokeRestart("muffleWarning")`, and raise after the call returns.
-
 ### `match()` treats NA as a matchable VALUE, so two unknowns join to each other
 `match(NA, c("1", NA))` is **2**.
 
-### `expect_message(expr, regexp)` checks only the FIRST condition, so a progress line hides the message under test
-testthat 3e captures the first message the expression emits and matches the regexp against **that one**.
-
-### `pak` refuses to install a package that needs no compiler
-Install a pure-R package with `R CMD INSTALL <checkout>` when `pak::pak()` reports missing build tools.
-
-### `as.integer("NaN")` is `0`, and `as.integer(NaN)` is `NA`
-The string round trip is the bug.
-
 ### `expect_false(identical(x, y))` cannot fail when the two are different types
 `identical()` is type-strict, so it is already `FALSE` for any pair that differs in storage mode.
-
-### `unlist()` prefixes a `split()` group's name, so reassembling by name silently yields all-NA
-Putting per-group results back in input order by naming them looks right and returns nothing:
 
 ### `tolerance` in testthat is RELATIVE, so it pins a published figure far more loosely than it looks
 `expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**.
@@ -1402,12 +1096,6 @@ A list returns `NULL` for a missing `[[` key.
 ### `data.frame()` recycles a scalar against a zero-length column
 It does not yield a 0-row frame — it raises, because a length-1 column and a length-0 column cannot be recycled together:
 
-### A dot-prefixed column name can be swallowed by the verb's own formal
-`mutate(x, .d = expr)` does not create a column called `.d`.
-
-### `summarise()` and `mutate()` evaluate in order, so a later argument sees the summarised column
-Once `frames = sum(frames)` has run, `frames` inside the next argument is that one-row sum, not the group's vector.
-
 ### `\<` and `\>` are word boundaries in R's default regex, not escaped `<` and `>`
 Leave `<` and `>` unescaped when you build a pattern from data.
 
@@ -1417,14 +1105,14 @@ Use stringr or stringi, not `gregexpr(perl = TRUE)`, `regmatches()` or `substrin
 ### `tempfile()` lives in the session tempdir, so a path printed in an error names a file R is about to delete
 R removes its session `tempdir()` on exit, including after `stop()`.
 
-### R's `yaml` returns a mixed int/float sequence as a list, not a numeric vector
-Normalise a numeric YAML sequence at load.
-
 ### testthat's failure snapshots land in `tests/` and ride in on `git add -A`
 testthat 3e writes `tests/testthat/_problems/*.R` and `tests/testthat/testthat-problems.rds` when tests fail.
 
 ### Postgres row order is never fixed unless the query fixes it, so a pick, a float sum and a presence check can each depend on it
 End every `ORDER BY` on a unique key.
+
+### A CTE used once can re-run for every outer row
+Time a slow statement's parts alone, and write `AS MATERIALIZED` where they take seconds and the whole takes hours.
 
 ### `sprintf("%g", x)` writes `Inf` and `NA` into SQL as bare words, which Postgres reads as column names
 A numeric formatter such as `sprintf("%.10g", x)` has no SQL form for non-finite values.
@@ -1438,50 +1126,17 @@ Compare where the literal is parsed, or compare IEEE 754 bytes, never through `a
 ### Rscript reads a script as it runs, so never edit a script while a run of it is in flight
 Run a copy of the script for anything long-running, or leave the file alone until the run exits.
 
-### A range total taken as the difference of two large running totals loses the small ranges
-Sum a range directly (per-range `sum()` or grouped sums), not as `cumsum[hi] - cumsum[lo]`, when ranges are small against the running total.
-
 ### A `pkg::` call in a test passes `devtools::test()` and fails `R CMD check` if `pkg` is undeclared
 List every package a test reaches with `::` in `DESCRIPTION`.
-
-### Inside a dplyr verb, a column named like a local variable wins
-Inject a local value into a data-masked verb with `!!x` or `.env$x`, never a bare `x`.
 
 ### `earthdatalogin`'s search and download calls overwrite the netrc when they find no Earthdata entry
 Search NASA's CMR and download with `curl` given the netrc, or check `earthdatalogin:::has_edl_netrc()` first.
 
-### A fetcher's test helper must make the network fail, not just mock the reader
-Where a test mocks a downloader's reader, mock its search and download functions to `stop()` too.
-
-### testthat 3e `expect_message()` returns the condition, not the expression's value
-Assign inside the call, `expect_message(h <- f(x), "msg")`, never `h <- expect_message(f(x), "msg")`.
-
-### `c()` dispatches on its first argument, so `c(NULL, <Date>)` is a plain number
-Put a Date first when `c()` combines an optional piece with Dates: `c(NULL, <Date>)` returns a bare day count.
-
 ### `bind_rows()` of all-`NULL` is a 0 x 0 tibble, and a typed template must take its types from the rows' source
 Bind per-group results under a zero-row template so an all-dropped result keeps its columns.
 
-### `sample.int(prob =)` without replacement is not a probability-proportional draw, so weighting its result again double-counts
-Draw a subsample to be design-weighted **uniformly** (`sample.int(n, k)`), or keep every unit.
-
 ### `system2(stdout = TRUE)` warns on a non-zero exit instead of raising, so a `tryCatch(error =)` around it never fires
-Read the exit status off the result: `st <- attr(out, "status")`, which is `NULL` on success.
-
-### Forked `parallel::mclapply()` workers segfault in `glm.fit` under macOS Accelerate BLAS
-Fit models in parallel on socket workers (`parallel::makeCluster()` with `parLapply()`), not forks.
-
-### `clusterApply()` returns `NULL` for no tasks, not an empty list
-Guard an empty input before naming or indexing a `clusterApply()` or `clusterApplyLB()` result.
-
-### `c(name = x)` keeps `x`'s own name, so a value from a named vector becomes `name.X`
-Strip the name before you label it: `c(axis = unname(v[1]))` or `c(axis = v[[1]])`.
-
-### `trace(exit =)` also fires when the function raises, and `returnValue()` then has no value
-Give `returnValue()` a default and check its length.
-
-### `Rscript -e` supplies `--args` itself, so adding your own shifts every argument by one
-Write `Rscript -e 'expr' a b`, not `Rscript -e 'expr' --args a b`.
+Read the exit status off the result: `st <- attr(out, "status")`, `NULL` on success (exit 127 raises an error instead).
 
 ### `read.delim()` quotes by default, so a `"` in a field silently swallows rows
 Read a TSV you wrote unquoted with `quote = "", na.strings = character(), comment.char = "", fill = FALSE`.
@@ -1492,32 +1147,17 @@ Run `LOAD icu` on the connection before any query that needs it, or use a functi
 ### duckdb refuses a parent delete in the transaction that deleted its children
 Delete rows a foreign key still points at as separate autocommit statements, children first, never in one `DBI::dbWithTransaction()`.
 
-### `fs::path()` collapses the `//` after a URL scheme, so it cannot build URLs
-Join a URL with `paste(base, key, sep = "/")` or `file.path()`, never `fs::path()`.
-
-### R's default curl user-agent fails on canada.ca, and the error names HTTP/2, not the agent
-Set a user-agent on every R fetch of a `canada.ca` page: R's default fails with an HTTP/2 error that never mentions the agent.
-
 ### `utils::URLencode()` returns its input unchanged once it holds any `%xx`
 Encode a URL's raw-unsafe characters with an encoder of your own: `URLencode()` does nothing to a partly encoded string.
 
 ### `curl`'s `timeout` handle option drops the fraction of a second
 Pass `timeout_ms = round(seconds * 1000)` to `curl::new_handle()`, not `timeout = seconds`, when the limit can be fractional.
 
-### `climr::downscale()` returns its reference-period row even with `return_refperiod = FALSE`
-Keep only the observed series (`DATASET == "<obs_ts_dataset>"`, four-digit `PERIOD`) before averaging climr output over years.
-
 ### A `function(...)` mock hides arguments the real callee no longer accepts
 Assert a `function(...)` mock's argument names against the real callee's `formals()`.
 
-### `expect_message(regexp = "...$")` never matches, because `message()` appends `"\n"`
-Do not end-anchor the regexp: the condition message carries the trailing newline.
-
 ### `load_all()` refuses an installed dependency below the `Imports:` floor, so measure old-against-new from a frozen worktree
 Run the old-dependency side of a before/after comparison from a `git worktree` of the pre-bump commit.
-
-### `tryCatch()` nests its handlers, so a `stop()` in one is caught by a later one
-Record the condition in the handler (`hit <<- TRUE`) and raise after `tryCatch()` returns.
 
 ### `fs::file_move()` onto an existing directory nests the source inside it
 Move a directory into place with `base::file.rename()` and check its return value, FALSE for a non-empty directory, a symlink or a file target.
@@ -1525,29 +1165,14 @@ Move a directory into place with `base::file.rename()` and check its return valu
 ### `normalizePath()` renames through a symlink and returns a missing path as it was
 Make a path absolute with `file.path(normalizePath(dirname(x), mustWork = TRUE), basename(x))`, which keeps its name.
 
-### Base `file.info()` has no inode column, so `file.info(x)$ino` is NULL and any comparison of it passes
-Read an inode with `fs::file_info(x)$inode`.
-
 ### `cffr::cff_create()` writes a CRAN DOI for any package that shares a name with a CRAN package
 Drop the generated DOI (`x$doi <- NULL`) unless it is your own, and supply your own through `keys = list(doi = ...)`.
-
-### A `{python}` chunk needs reticulate even with `eval = FALSE`
-Set `python.reticulate = FALSE` on a Python chunk that only displays code, or declare reticulate.
-
-### `readBin(size = 4)` returns NA for exactly 2^31, so it cannot read an unsigned 32-bit field
-Sum the bytes as doubles (`sum(as.numeric(raw[i + 1:4]) * 256^(0:3))`) to read a u32 or u64 from a binary header.
-
-### ajv honours keywords beside a `$ref`; Python's jsonschema ignores them
-Keep every `$ref` alone in a draft-07 schema tested with jsonvalidate and read by pystac.
 
 ### `load_all()` runs every `.R` file at the top of a package's `data/` as a data script
 Keep helper and ad hoc scripts out of `data/`: `load_all()` sources any `data/*.R` it finds there as package data.
 
 ### `ifelse()` with an all-NA test returns a logical vector, whatever `yes` and `no` are
 Resolve NA before an `ifelse()` whose result must keep a type (`!is.na(x) & x`), or use `dplyr::if_else(..., missing = )`.
-
-### `sub()` takes one replacement, not one per element
-Paste a per-element suffix on instead (`paste0(sub("]$", "", x), suffix)`): a `replacement` longer than one uses its first element, with only a warning.
 
 ### `officer::body_replace_all_text()` misses a phrase that spans Word runs
 Replace whole paragraphs, not phrases inside them.
@@ -1570,22 +1195,13 @@ Compute `vcov()` and `SE()` before probing a TMB objective, or save and restore 
 ### knitr and pandoc rewrite a caption: `fig.cap` is evaluated late, and `alt` copies it
 Set `fig.alt` from a call, not from the caption's value.
 
+### A test from n random resamples cannot report a p below 1/n, so a 0 is not "< 0.001"
+Print a resampling p of 0 from n draws as `< 1/n`, or compute it as `(r + 1) / (n + 1)`, where r counts the draws at least as extreme as the data.
+
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
 
-*Index only: each rule's heading and first sentence. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
-
-### `git diff a..b` compares TIPS; a change on `a` shows up as the branch's
-Use three-dot `git diff a...b` for what a branch changed; two-dot compares tips, so changes landed on `a` show up inverted.
-
-### git pathspec excludes: use the long form
-- `:!path` is short-form magic, and git keeps parsing magic characters after the `!`.
-
-### `sed 1d f1 f2 f3` strips only the FIRST file's header
-`sed` treats multiple file arguments as one stream, so a line-address script applies once across the set, not per file.
-
-### `sed -n '/X/,$d' file` prints nothing at all
-`-n` suppresses auto-print, and `d` only deletes — so nothing is ever emitted and the output is empty.
+*Index only: each rule's heading and first sentence. 28 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
@@ -1595,9 +1211,6 @@ Two traps: an empty array, and `BASH_SOURCE` after an imported function.
 
 ### Quoting
 - Variables in double-quoted strings containing single quotes break if value has `'`
-
-### Heredoc precedence in pipelines
-- `cmd1 | cmd2 <<EOF` — the heredoc binds to `cmd2` (the rightmost simple command).
 
 ### A heredoc whose body contains its own delimiter ends early, and the rest runs as shell
 Give an outer heredoc a delimiter its body cannot contain, or run the script from a file.
@@ -1614,9 +1227,6 @@ Give an outer heredoc a delimiter its body cannot contain, or run the script fro
 ### `mktemp` template needs enough X's, and a failed `mktemp` leaves an empty var
 - BSD/macOS `mktemp -d -t <name>` requires the template to contain at least 3 `X`s (`XXXXXX` is the safe default).
 
-### `cmd dir/*` dies on ARG_MAX at scale — and only after the expensive work succeeded
-- A glob expands to argv.
-
 ### A `curl` in a parallel fan-out needs `--max-time`
 - Without it, one hung connection pins a worker slot indefinitely.
 
@@ -1626,32 +1236,17 @@ Give an outer heredoc a delimiter its body cannot contain, or run the script fro
 ### On this Mac `stat` and `date` are GNU, so the same flag letter means something else
 Prefer a flavour-free form (`find -newermt`, `python3`), or call the binary by absolute path.
 
-### `&` binds to the whole `&&` list, so assignments never reach the parent
-- `cmd1 && VAR=$(...) && nohup prog > "$VAR.log" & disown` backgrounds the **entire list**, not just `nohup`.
-
 ### `gh` CLI
 - **`gh pr create` resolves branch from CWD, not `--repo`**.
 
-### On a fork, `main` may track upstream by design — comparing it answers nothing
-`gh api repos/ORG/REPO/compare/upstream:main...ORG:main` returning `ahead: 0, behind: 0, status: identical` reads as *"no local work"*.
-
 ### A destructive setup and its undo must not share one timeout-able command
 Never chain a destructive setup and its undo (`git stash && slow && git stash pop`) in one timeout-able command.
-
-### `git checkout <path>` restores from the index, not from HEAD
-After a `git add`, `git checkout <path>` reinstates the broken *staged* copy, so the "fix" reproduces the failure.
 
 ### Git plumbing calls whose default answers a different question
 Pass the flag that names the question you mean.
 
 ### A value validated with one numeric grammar and consumed with another
 Normalise a numeric string once (digits only and at most 9 of them, then `x=$((10#$x))`, then a bounded range).
-
-### `wait` with no argument waits for every background job in the shell
-Wait on the PIDs you started (`wait "$pid"`), because a bare `wait` also blocks on every other background job.
-
-### `if ! cmd; then rc=$?` captures the negation, not the command
-Inside the branch, `$?` is the status of the `!` compound — which is **0 by construction**, because the negation succeeded.
 
 ### A `pgrep -f` waiter matches a waiter's command line, so it never exits
 Wait on a PID with `while ps -p "$PID" >/dev/null 2>&1; do sleep 30; done`, never `pgrep -f "job"`.
@@ -1671,26 +1266,14 @@ Verify an upload by comparing each object's ETag with its file, trying every par
 ### `pwd` keeps typed case; key on `env pwd -P`
 Key on `env pwd -P`.
 
-### psql does not interpolate `:'var'` inside a dollar-quoted string, and `\quit N` exits 0
-Two traps in the same file type, both of which read perfectly and fail at run time.
-
 ### A second `trap … EXIT` replaces the first
 `trap` registers **one** handler per signal.
-
-### A `local` statement cannot read a variable it is assigning in the same statement
-`local a="$1" lab="$2" m="/tmp/marker_${lab}"` expands `${lab}` **before** `lab` is assigned.
-
-### Inside an `EnterWorktree` session, the Bash tool refuses command text that names git
-The harness guards a session that entered a worktree: *"a worktree-isolated session's git operations must target its own worktree."*
 
 ### A `git filter-repo` seed carries the source repo's tags, and a path sed misses the language's path constructor
 Two traps from seeding one repo out of another's history (2026-09-02), both silent.
 
 ### `git check-ignore -v` prints the matching pattern, and its exit status is not a per-file verdict
 `-v` reports the **last matching pattern**, negations included.
-
-### `sips -Z` scales up as well as down
-`sips -Z N` resamples so the longest side is N — in **either** direction.
 
 ### Assert capabilities, not versions — a tool upgrade can remove one silently
 A tool upgrade across the fleet can remove a capability without reporting failure.
@@ -1700,12 +1283,6 @@ Read the saved file back from disk (readxl or openpyxl) before every commit, nev
 
 ### An amd64-only image needs `--platform`, and it works on your machine because it is cached
 Pass `--platform` to `docker run` for an amd64-only image.
-
-### Headless Qt in a container needs `QT_QPA_PLATFORM=offscreen`, and without it the run hangs or crashes
-Pass `-e QT_QPA_PLATFORM=offscreen` to any `docker run` that starts QGIS or another Qt program with no display.
-
-### `s3cmd ls` given several paths lists only the FIRST, and says nothing
-Query one path per `s3cmd ls` call, or `--recursive` on the prefix and `grep`: given several it lists only the first, exit 0.
 
 ### `grep -c` prints the count AND exits 1 when it is zero
 Write `n=$(grep -c …) || n=0`, never `|| echo 0` inside the substitution.
@@ -1722,26 +1299,8 @@ Parse logs with `LC_ALL=C sed`: invalid UTF-8 exits 1 on macOS and misparses sil
 ### A variable in a sed replacement is parsed, so its `\` and `&` are not literal
 Never interpolate data into the replacement half of `sed "s#…#$var#"`: sed reads `\(` as `(` and `&` as the whole match.
 
-### A fetch can fail and still deliver the commit, so when you need an object, test the object
-To get a commit, resolve its sha first (`git ls-remote`) and test `git cat-file -e "$sha^{commit}"`, not the fetch's exit status.
-
-### A default `GIT_SSH_COMMAND` outranks the machine's own ssh choice
-Supply a default ssh command only when `GIT_SSH_COMMAND`, `core.sshCommand` and `GIT_SSH` are all unset.
-
-### `curl -o` without `-L` saves the redirect page as the download
-`curl` does not follow redirects unless it is given `-L`, and it exits 0 on a 3xx.
-
-### `conda run` captures its child's output, so a pipe gets nothing
-`conda run -n env cmd` buffers the child's stdout and re-emits it, and that re-emission does not reach a pipe.
-
-### `exit` inside a loop condition ends the shell, not the test
-Count instead: `while :; do left=0; for i in $ids; do done_yet "$i" || left=$((left+1)); done; [ "$left" -eq 0 ] && break; sleep 90; done`.
-
 ### A failed `cd` lets every later command run in the directory you were already in
 Write `cd "$D" || exit 1` (or `cd "$D" && …`), never `cd "$D"; …`.
-
-### macOS `/bin/bash` 3.2 quote-matches a heredoc inside `$( )`, so an apostrophe in the body is a syntax error
-Pass multi-line text through a file (`--body-file`, `-F`), never a heredoc inside `$( )`.
 
 ### A skill's bash blocks run as separate calls, and its `$` + digits are replaced by its arguments
 Open every block after the first with guards.
@@ -1770,23 +1329,11 @@ Clean up temp files and worktrees in one EXIT handler that reads globals.
 ### `git worktree prune` deregisters every missing worktree in the repo, not only yours
 Remove only your own registration: `git worktree remove --force "$wt"`, and on failure delete only its admin dir.
 
-### `git push --porcelain` ends with `Done` on a rejection, so `tail -1` names no reason
-Take the reason from the `!` row's third tab field, else the last non-`Done` line.
-
-### In a Perl replacement, `$1` followed by a digit is a different group
-Write `${1}` whenever the text after a backreference starts with a digit.
-
 ### `for x in $(cmd | grep … || true)` hides a failing `cmd`
 Assign the command on its own line under `set -e` (`out=$(cmd)`), then filter `out` with `|| true`.
 
 ### A sed/awk range can run to EOF
 Never pipe a `sed`/`awk` range extract into an interpreter.
-
-### A Python CLI redirected to a log writes nothing until it exits, so the log cannot show progress
-Run a long Python command with `PYTHONUNBUFFERED=1` (or `python -u`) when its output goes to a file.
-
-### `aws s3` progress lines end in `\r`, so a line-based count of a saved log reads zero
-Translate before counting: `tr '\r' '\n' < log | grep -c '^upload:'`.
 
 ### `a && b || c` runs `c` when any step before the `||` fails
 Give each setup step its own `|| exit 1` and branch with `if`.
@@ -2114,10 +1661,16 @@ Capture a mapgl or MapLibre page after a real wait (`chromote`, `Sys.sleep(15)`)
 ### tippecanoe stamps its command line into the file and tiles past an input it cannot open
 Run tippecanoe in its own directory with relative names, set `-n` and `-N`, and check each input exists before the call.
 
+### terra's `flowdir` is 0 at every pit, so fill depressions before accumulating flow
+Fill depressions before `terra::terrain(v = "flowdir")`, then check that only outlets keep `flowdir == 0`: the DEM's edge and the cells beside missing ones.
+
+### Read a GDAL `/vsizip/` path by GDAL's own split, never by a pattern of your own
+Name the archive in `/vsizip/`, `/vsitar/`, `/vsi7z/` or `/vsirar/` paths by the first leading part that ends in that handler's own extension list and exists, read braces (`/vsizip/{./a.zap}/x.shp`), and treat a remainder starting with `vsi` as a chained handler, never a local file.
+
 # Code Check Conventions
 Structured checklist for reviewing diffs before commit.
 
-*Index only: each rule's heading and first sentence. The full text is soul's `conventions/code-check.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 4 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ## Mechanisms
 Fourteen shapes that keep producing bugs.
@@ -2170,17 +1723,8 @@ General, and not an instance of a mechanism above.
 ### Do not edit files a long test run is reading
 - `devtools::test()` (and most runners) load each test file **when they reach it**, not at launch.
 
-### Test a persistent change through its per-process override first
-Try a persistent setting's per-process override before changing the setting.
-
-### Adopting Existing Config
-When importing config into a canonical location (a legacy `~/.bash_profile` into dotfiles, another project's `settings.json` into soul):
-
 ### Test the cold/create path of idempotent code, not just the warm no-op
 - Idempotent provisioning has a **cold** path that creates and a **warm** path that finds the artifact present and skips.
-
-### Fetch an expiring credential just before its first use, not at job start
-Put the step that fetches short-lived credentials immediately before the first step that uses them.
 
 ### Do not write to an artifact a human is testing on
 - Handing someone a deployed thing to test (a synced project, a staging database, a preview build) and then pushing changes into it makes two writers for one artifact.
@@ -2231,9 +1775,6 @@ Configuration patterns and false-positive handling for the `gitleaks` pre-commit
 
 ## Spreadsheets and PDFs
 
-### A stored value is not wrong just because the raw number looks wrong
-Before reporting that a spreadsheet value is off by a factor, check the cell's **number format**.
-
 ### A `"<>"` criterion counts a formula's `""` as filled
 Over a column of formulas, write "has a value" as `"?*"`, never `"<>"`: LibreOffice counts a formula returning `""` as non-empty under `"<>"`.
 
@@ -2277,8 +1818,6 @@ branch") protects the branch point. It
 says nothing about the build window, which is where a parallel session lands, and both
 sessions' pre-flight checks pass.
 
-*4 lines of evidence for this rule are in `conventions/feature-workflow.md`.*
-
 Before opening a PR, and again before merging:
 
 ```bash
@@ -2317,8 +1856,6 @@ That is the expensive direction. A number pointing at *nothing* is obvious; a nu
 pointing at a **stranger's issue** resolves, renders as a link, and reads as provenance.
 Nothing downstream checks that the issue it names has anything to do with the code
 beside it.
-
-*5 lines of evidence for this rule are in `conventions/feature-workflow.md`.*
 
 - **Cite an issue only after it exists.** If the work has no issue and does not warrant
   one, write no number: a comment that explains itself is better than a wrong pointer.
@@ -2381,8 +1918,6 @@ The review is the cheap half. Scaffolding costs a plan, a branch and an archive;
 costs a few reviewer agents, and its three-round floor stays, because small edits are
 exactly where its findings have come from.
 
-*7 lines of evidence for this rule are in `conventions/feature-workflow.md`.*
-
 ## Skills That Slot In
 
 - `/planning-init <N>` — start
@@ -2435,8 +1970,6 @@ A task whichever PR merges second must do stays in both issue bodies until it is
 the merge that does it ticks both copies. Never write "moved to #M": a move bets on a merge
 order nobody has decided. `/gh-pr-merge` 3b re-reads the other issue before writing a pointer to it.
 
-*4 lines of evidence for this rule are in `conventions/feature-workflow.md`.*
-
 ## Public-repo text describes the package, and points nowhere private
 
 In a public repo, issues, PRs, comments, commit messages, NEWS and roxygen describe
@@ -2453,8 +1986,8 @@ gh repo view <owner>/<repo> --json nameWithOwner,visibility --jq '"\(.nameWithOw
 
 **Why:** a public package is a tool for anyone who installs it. "On our dev box the
 tunnel on port N is down" tells an outside reader nothing about the package, and it
-publishes our setup. A link to a private repo 404s for everyone outside the
-organisation, and it names internal work as it does so.
+publishes our setup. A link to a private repo 404s outside the organisation, and names
+internal work.
 
 **How to apply:**
 
@@ -2468,8 +2001,8 @@ organisation, and it names internal work as it does so.
   as a benchmark between hosts or a run log named for the host that produced it, its
   label stays. The setup around it still goes.
 - **No links to private repos, and no `owner/private-repo#N`, not even as provenance.**
-  Describe the dependency in words ("work on a downstream estimate is in progress"), or
-  leave it out.
+  Describe the dependency in words, or leave it out. `soul` and `logic` may be named bare in
+  prose (the owner, 2026-12-16).
 - **One exception: the R&D tracking cross-reference.** `/gh-pr-push` writes it into PR
   bodies, resolved from the tracking issues' titles. It stays: it is deliberate claim
   tagging, and the only private pointer this rule allows.
@@ -2503,7 +2036,7 @@ This is the public-repo half of the rule that keeps project and client identifie
 public text. Both apply wherever the destination is public, whichever repo the session is
 running in.
 
-*29 lines of evidence for this rule are in `conventions/feature-workflow.md`.*
+*49 lines of evidence for the rules above are in `conventions/feature-workflow.md`.*
 
 
 # LLM Behavioral Guidelines
@@ -2611,8 +2144,6 @@ With `main` `/` as the source and legacy Jekyll building it, the repository's fi
 check a private repo's Pages source with `gh api repos/<owner>/<repo>/pages --jq .source`:
 `gh-pages` at `/` is the built site, the default branch at `/` is the repository.
 
-*4 lines of evidence for this rule are in `conventions/pkgdown-publishing.md`.*
-
 ### Remove it before the build, not after
 
 There are three copies, not one:
@@ -2695,8 +2226,6 @@ In a repo with a logo and no committed `pkgdown/favicon/`, a local `build_home()
 `build_site()` builds favicons into the source tree, whatever `destination` says. Commit them
 once (`pkgdown::build_favicons()`), or delete the directory before any `git add`.
 
-*3 lines of evidence for this rule are in `conventions/pkgdown-publishing.md`.*
-
 ## Removing something already published
 
 1. **Stop generating it** — the pre-build removal above.
@@ -2750,408 +2279,69 @@ need one does not belong in the caption. Both pieces matter: `footnote()` on a b
 numbers the caption twice ("Table 2: Table 3:") and writes `NA` into the table's `style`
 attribute, and adding `kable_styling()` without `format = "html"` still doubles the caption.
 
-*3 lines of evidence for this rule are in `conventions/pkgdown-publishing.md`.*
-
+*10 lines of evidence for the rules above are in `conventions/pkgdown-publishing.md`.*
 
 # Planning Conventions
-
 How Claude manages structured planning for complex tasks using planning-with-files (PWF).
 
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/planning.md`; read a rule's section there before you act on it.*
+
 ## When to Plan
-
-Use PWF when a task has multiple phases, requires research, or involves more than ~5 tool calls. Triggers:
-- User says "let's plan this", "plan mode", "use planning", or invokes `/planning-init`
-- Complex issue work begins (multi-step, uncertain approach)
-- Claude judges the task warrants structured tracking
-
-Skip planning for single-file edits, quick fixes, or tasks with obvious next steps.
+Use PWF when a task has multiple phases, requires research, or involves more than ~5 tool calls.
 
 ## The Workflow
-
-1. **Explore first** — Enter plan mode (read-only). Read code, trace paths, understand the problem before proposing anything. When the work codifies a pattern that already exists in multiple places (reference implementations across repos), read **every** reference in full, not just the canonical one — variation across references surfaces patches before v0.1 instead of as churn later. Don't substitute Explore-agent summaries for direct reads; agents sometimes report existing files as absent.
-2. **Plan to files** — Write the plan into 3 files in `planning/active/`:
-   - `task_plan.md` — Phases with checkbox tasks
-   - `findings.md` — Research, discoveries, technical analysis
-   - `progress.md` — One entry per phase, with commit refs
-3. **Plan-review with the Plan agent — concurrently, not as a gate** — Once `task_plan.md` is scaffolded, spawn the Plan subagent (`Agent({subagent_type: "Plan", prompt: "..."}`) and ask it to critically review the task_plan against the issue body + actual codebase. Categorize findings as Blocker / Gap / Ordering / Assumption / Scope / Acceptance. The agent reads files fresh — it catches what you miss when you've been thinking about the design too long.
-
-   **Do not wait for it.** Spawn, then start the lowest-risk phase. Background agents have repeatedly returned late — in one case after the entire issue had shipped — so treating the review as a precondition stalls the work for as long as the agent takes (see `agent-operations.md` §2). Fold findings in whenever they land: pre-baseline they edit the plan; mid-implementation they become follow-up commits — unless the finding is a stored-data fork of the kind `agent-operations.md` §4 reserves for the user. If you genuinely cannot proceed without the result, wait for its report before the step that needs it.
-
-   **On a plain park the review runs at the resume, beside Phase 1.** Keep it a review of the plan: read it against the issue, its comments and the code it names. One cheap probe (a grep, a listing) may settle a design fork; anything more becomes a checkbox in the phase that measures it.
-
-   Verify before acting, in both directions. Findings have been confidently wrong (a "BLOCKER" disproved by a 30-second probe) and confidently right about things nobody suspected. Reproduce the claim first.
-
-   **"Both directions" includes the reviewer's conclusions, not just its findings.**
-   A review is wrong in the *alarming* direction loudly — a BLOCKER you probe and
-   disprove costs one round-trip. It is wrong in the *reassuring* direction
-   silently, because nothing prompts you to check a sentence telling you that you
-   are finished. Treat *"this is now terminal / complete /
-   definitional"* as a claim with an author, exactly like an issue asserting a
-   question can only be answered by testing.
-
-   **Spawn review agents UNNAMED.** A named spawn becomes a *teammate* that goes **idle** rather than completing, so its report never arrives on its own; pass `name` only for a collaborator you will keep messaging, and shut it down when done.
-
-   **Get the findings into a file — but check who is doing the writing.** Message delivery can fail silently, by idle pings with no content or by routing to another session. From this side an idle ping is indistinguishable from an agent that had nothing to say, so the loss is invisible. A file (`planning/active/review-<N>.md`) survives routing, survives the agent exiting, and is greppable later. One path per **spawn**: a replacement gets its own, because the original may still deliver into the one it was given, and a missing file reads as a lost review only after the completion notification or the deadline in `agent-operations.md` §2, "Don't trust status".
-
-   **The `Plan` and `Explore` agent types have no Write tool, so they cannot write that file.** Asked to, they return the review as reply text instead. So:
-
-   - **Read-only agent** (`Plan`, `Explore`): ask for the findings **in the reply**, then write them to `planning/active/review-<N>.md` yourself. The file is still the deliverable; you are just the one creating it.
-   - **Agent type that can write**: put the file-path instruction in the first prompt, not as a follow-up.
-
-   **A reviewer asked to prove a guard fires will patch your working tree, and that races
-   your own test runs.** "Restore the defect and watch it go red" is the right instruction
-   (`code-check.md`), and a subagent given it edits the same files the parent is testing.
-   From the parent's side the result is a test run that reports failures belonging to
-   nobody's code — the reviewer's planted defect, caught mid-flight. Tell reviewers to work
-   in a copy (`git worktree add --detach <tmp> <ref>` or `git clone`, never `cp -r` of a
-   checkout whose `.git` is a file) and say so in the prompt; they honour it
-   when asked. Then snapshot the files you care about and `cmp` them before **and after**
-   every run whose result you intend to act on, so "the tree was intact for this
-   measurement" is a fact rather than an assumption. Same hazard as a mid-flight edit in
-   `agent-operations.md` §1, arriving from an agent instead of from you.
-
-   **A copy protects the files, not where a script writes or the CPU.** A copied script
-   still writes where its paths point (an absolute path from anywhere; a relative one or
-   `here::here()` when it runs from the repo), so name each output variable to redirect and have the reviewer confirm the
-   substitution matched before it runs. And time nothing while a reviewer is probing: start
-   a benchmark after its completion notification, or tell it to read and not run code.
-
-   **Review the fixes, not just the code.** The second pass is where the value concentrates, because a fix written under a wrong assumption reproduces the same defect. **Convergence is the signal to stop, not a fixed number of rounds.**
-
-   Convergence is measured, not felt — a quiet round and an exhausted reviewer look
-   identical, and a reviewer saying you have converged is a claim. End on a **mechanical
-   enumeration of the candidate set showing nothing sits above its source of truth**
-   (`code-check.md`, "A guard's scope, escape hatches, and remedies"), a mutation table for
-   the guards a fix introduced. `/code-check` treats three rounds as the floor and keeps
-   going while a round finds a defect inside the previous fix. In prose, where each round
-   rewords the last fix, cut back to the verified claims and end on a claim-by-evidence list.
-
-   Ask for the **mechanism**, not more instances, such as an invariant enforced by two lists happening to agree.
-
-   The thing reviewers catch that self-probing does not is **interop**. Ask the consumer.
-
-*43 lines of evidence for this rule are in `conventions/planning.md`.*
-
-4. **Lock naming before the baseline** — If naming feedback surfaces during planning (legacy filename, inconsistency with an existing file family), fold the rename into the convention + task_plan BEFORE the baseline commit, not as a follow-up. Pre-baseline it's free; retrofitting after implementation cascades.
-5. **Commit the plan** — After Plan-agent review + fixes. This is the baseline.
-6. **Work in atomic commits** — Each commit bundles code changes WITH their checkbox flips; bookkeeping rides with a neighbour (Atomic Commits, below).
-7. **Code check before commit** — Run `/code-check` on staged diffs before committing, or once over the branch with `/code-check branch` before the PR (`feature-workflow.md`, "When to Skip"). Per commit, don't mark a task done until its diff passes review. In branch mode each commit still carries its own checkbox flip (Atomic Commits, below), the Validation box for `/code-check` is the one that waits for the branch review, and its fixes land as follow-up commits.
-8. **Archive when complete** — Move `planning/active/` to `planning/archive/` via `/planning-archive`. Write a README.md in the archive directory with a one-paragraph outcome summary and closing commit/PR ref — future sessions scan these to catch up fast. Where the work produced measurements, that README is also the evidence record; see below.
+Explore read-only, write the plan into `planning/active/` as `task_plan.md`, `findings.md` and `progress.md`, spawn a `Plan` agent to review it without waiting on it, commit the baseline, then work in atomic commits, `/code-check` before each lands, and `/planning-archive` at the end.
 
 ## The archive README is the measurement record
-
-Debugging and benchmarking sessions are systematic investigation: a stated unknown, an
-experiment, a number, a conclusion, and usually two or three informative dead ends. That
-is SRED evidence, and it scatters — into PR bodies, issue comments, and log files whose
-names encode a timestamp and nothing else. In six months the chain *we did not know X,
-we measured Y, therefore Z* survives only in a chat transcript.
-
-**The archive README is where that chain lives.** Not a separate run record: the PWF
-triple already holds every part of it — the question in `task_plan.md`'s frame, the
-method in `progress.md`, the numbers in `findings.md`, the dead ends in its "Errors
-Encountered" table. A second document would restate all of it and be half-populated.
-The README is the index over them.
-
-So an archive README for work that produced measurements carries two more sections:
-
-```markdown
-## Measurement
-
-<host-a> 0.0391 vs <host-b> 0.0872 min/1k segments — hosts are 2.23x apart.
-Moved the provincial estimate 5.0 h -> 4.3 h and changed how work packs across machines.
-
-## Evidence
-
-`data-raw/logs/study_area_run/20260831_19*` — four spins, one defect each.
-```
-
-Three rules on those sections:
-
-- **Numbers carry units, and say what changed because of them.** A measurement nobody
-  acted on is still worth recording if it turned an assumption into a number — say that
-  too. "Confirmed the expected" is a real outcome.
-- **Cite a prefix or glob, never a file list.** A list rots the moment a run is re-run;
-  a prefix survives. This is why campaign subdirectories exist (`newgraph.md`, "Which
-  logs to commit").
-- **Keep the wrong turns.** A diagnosis made, retracted on a bad inference, then
-  confirmed by measurement *is* the evidence of systematic investigation. Sanitising it
-  into a tidy conclusion destroys exactly what makes the record worth keeping.
-
-**The case this does not cover.** Measurement that predates an issue has no PWF to
-attach to — `/planning-init` takes an issue number, and exploratory runs often *produce*
-the issues rather than follow them. That measurement belongs in the issue or PR it
-spawned, with the log directory's own README as the index. Do not build a third system
-to close this gap. The *finding* it settles goes where every settled finding goes —
-`research/`, next section — which is not a third record of the run but the one place its
-verdict is kept current.
+Where the work produced measurements, give the archive README a `## Measurement` section (numbers with units, and what changed because of them) and an `## Evidence` section (a log prefix, never a file list), and keep the wrong turns.
 
 ## `research/` — what is known, outliving the issue that found it
-
-Three homes, one job each: **the PWF archive is the story, committed logs are the
-measurements, `research/` is the durable verdict**.
-A research file holds what is now *known*: a
-settled method, a measured fact about an external system, a search that established an
-absence — so that someone picking the work up months later does not re-derive it.
-`planning/archive/<issue>/` holds what was *done*, in order, for one issue, and is rarely
-opened by anyone who never saw that issue. The research file is the one they will look for.
-
-What does **not** go there: a work log; a run record (Run / Hardware / Software /
-Configuration blocks — that is the archive README's `Measurement` and `Evidence`, above);
-the raw numbers (committed logs). A living document revised as knowledge moves is the shape
-that moves the state of knowledge; a dated run record duplicates the archive.
-
-*8 lines of evidence for this rule are in `conventions/planning.md`.*
+Put what is now known, a settled finding that outlives its issue, in `research/<topic>.md`.
 
 ### One topic file, revised in place — git is the version record
-
-`research/<topic>.md`, noun-first, **no date in the filename**. A finding revises the statement
-it changes and deletes what it supersedes ("until #N, X" only where a reader needs it), adding
-no dated sibling and no section per issue. soul's `research_check.sh` flags a file grown into a log
-or gone stale; `/backlog-sweep` proposes the fix.
-`git log --follow research/<topic>.md` is the dated history, the archive README it cites
-is the *why*, and the logs are the numbers — everything an R&D claim needs, with no second
-copy of any of it.
-
-Existing dated files — `20260711_…`, `…_2026_05_25.md` — are **not renamed**. They are
-cited by path from `CLAUDE.md` files and from other conventions (`bookdown.md`,
-`agent-operations.md` §3), and a rename breaks the citation the way it breaks log evidence
-(`newgraph.md`, "Which logs to commit"). Convergence is forward-only, and the README says
-when.
+`research/<topic>.md`, noun-first, **no date in the filename**.
 
 ### The header is the provenance, in prose
-
-No research file in any repo carries YAML frontmatter and nothing consumes it, so
-provenance is one line under the H1. floodplains' is the shape to adapt — it already carries
-the date and the issues, and names its log prefix in the body:
-
-```markdown
-**Date opened:** 2026-07-11 · **Issue:** #8 · **drift:** 0.6.0 (`dft_stac_fetch(tile_size=)`,
-drift#36) · **Status:** OPEN — design set, runs pending.
-```
-
-Three things the line must carry — `**Verified:** <date> · **Issues:** … · **Produced by:** …`
-is the minimal form:
-
-- **When it was last true.** The file's date, and a section-level date wherever one
-  section is re-verified alone. A research file whose numbers cannot be re-derived ages
-  into folklore, and one that states a scope or a quantity drifts silently when the code
-  moves (`agent-operations.md` §3, "Documents
-  that share an ancestor corroborate nothing"). When code changes a behaviour a research
-  file describes, grep `research/` for the sentence; a rebuild or a data-release bump needs the same grep, for the old values. One header date over a whole file overstates what was re-read: date each section or measurement, and a claim about a live source carries its read date. Merging prose drops the qualifier its heading carried, so test each unqualified sentence's figure against every referent now in scope. Files written before 2026-09-06 gain
-  the line when next revised.
-- **What produced it.** The script path or log prefix for a measurement; the source list or
-  reference-manager collection for a literature review. Never a number without its producer.
-- **Which issues it came from and which it spawned.** The issue body links the research
-  file (`feature-workflow.md`, "Issue bodies get edited, not appended"); the research file
-  names its issues; and an archive README whose `Measurement` was distilled into a research
-  file links it. Both ways, every time — one direction leaves the other end unfindable.
+Give a research file one provenance line under its H1, in prose: when it was last verified, what produced it, and which issues it came from and spawned.
 
 ### The directory carries a README
-
-An index: one row per file, what it covers — rfp's is the model. Where other repos hold
-related work, a "Related work" list of links. Where two naming patterns coexist, the
-cutover line in the form `newgraph.md` uses for logs:
-
-```markdown
-Naming: `<topic>.md`, revised in place, from 2026-09-06.
-Files dated before that carry a `yyyymmdd_` prefix; they are not being renamed.
-```
-
-The README is the index. `CLAUDE.md` links the README once and cites an individual file
-only where a rule depends on it.
+An index: one row per file, what it covers — rfp's is the model.
 
 ### R packages and public repos
-
-`research/` is top-level and excluded from the tarball: `^research$` in `.Rbuildignore`
-(`code-check-r.md`, "`R CMD build` ships every top-level directory not in
-`.Rbuildignore`"). Not `inst/notes/` or `inst/research/`, which ship inside the installed
-package; the packages carrying those (2026-09-06) migrate by issue, forward-only. In a package, `research/` is also where durable reference notes go, because
-`docs/` belongs to pkgdown and `inst/` ships. And a public tool repo's `research/` is
-public: report findings from internal work aggregated, never by the names of who it was for.
+`research/` is top-level and excluded from the tarball: `^research$` in `.Rbuildignore` (`code-check-r.md`, "`R CMD build` ships every top-level directory not in `.Rbuildignore`").
 
 ## Atomic Commits (Critical)
-
-A commit that completes a planned task carries its code and its checkbox flip in `task_plan.md`,
-so `git log -- planning/` tells the full story. Bookkeeping rides with a neighbour: a box ticked
-with no code goes in the next code commit or the archive, a review round's file in the commit
-fixing its findings (after a clean round, the next commit). Only the baseline, the archive,
-`/compact-prep`'s session entry and `/planning-update` commit alone. `progress.md` gets one entry
-per phase.
+A commit that completes a planned task carries its code and its checkbox flip in `task_plan.md`, so `git log -- planning/` tells the full story.
 
 ## File Formats
 
 ### task_plan.md
-
-Phases with checkboxes. This is the core tracking file.
-
-```markdown
-# Task: <issue title> (#<N>)
-
-<issue body — Problem section if present, otherwise first paragraph>
-
-## Phase 1: [Name]
-- [ ] Task description
-- [ ] Another task
-
-## Phase 2: [Name]
-- [ ] Task description
-```
-
-Mark tasks done as they're completed: `- [x] Task description`
+Phases with checkboxes.
 
 ### findings.md
-
-Append-only research log. Discoveries, technical analysis, things learned.
-
-```markdown
-# Findings
-
-## [Topic]
-[What was found, with source/date]
-
-## Errors Encountered
-
-| Error | Resolution |
-|-------|------------|
-```
+Append-only research log.
 
 ### progress.md
-
 One entry per phase, with commit references.
 
-```markdown
-# Progress
-
-## Phase N, YYYY-MM-DD
-- Completed: [items]
-- Commits: [refs]
-- Next: [items]
-```
-
-<!-- The Reboot Test and the error ledger below are adapted from -->
-<!-- OthmanAdi/planning-with-files (MIT). Soul does not install or invoke that -->
-<!-- plugin — the useful parts are carried here as text. Adapted 2026-08-26. -->
-<!-- Same precedent as the attribution header in karpathy.md. -->
-
 ## The Reboot Test
-
-The planning files exist so the work survives an interruption. Whether they
-actually do is checkable: at any point mid-task, these five questions must be
-answerable from the files alone, without the conversation.
-
-| Question | Answer source |
-|----------|---------------|
-| Where am I? | Current phase in `task_plan.md` |
-| Where am I going? | Remaining phases in `task_plan.md` |
-| What's the goal? | The `# Task: <title> (#N)` frame and problem statement at the top of `task_plan.md` |
-| What have I learned? | `findings.md` |
-| What have I done? | `progress.md` |
-
-If an answer lives only in the session, **write it down and commit it**. Written
-is not sufficient: an uncommitted `findings.md` does not move between machines,
-and a repo whose `planning/` is gitignored accepts `git add planning/` with exit
-0 while tracking nothing — see Directory Structure below.
-
-This is the operational check for the rule that every interruption should be a
-resume point: a session death, sleep, or machine swap should cost a re-run at
-most, never lost context. That rule states the goal; this tests it.
-
-Run it before any long wait, before compaction, and before switching machines —
-the moments that take a session without warning. `/compact-prep` and
-`/planning-update` are where it gets run; this section is what it asks.
+Before a long wait, a compaction or a machine switch, check that the planning files alone say where you are, where you are going, the goal, what you learned and what you did, and commit them.
 
 ## Directory Structure
-
-```
-planning/
-  active/          <- Current work (3 PWF files)
-  archive/         <- Completed issues
-    YYYY-MM-issue-N-slug/
-```
-
-If `planning/` doesn't exist in the repo, run `/planning-init` first.
-
-**`planning/active/` must be tracked, not gitignored.** The atomic-commit rule
-above requires each commit to carry its own checkbox flip in `task_plan.md`; an
-ignored `active/` drops it silently, so `git log -- planning/` shows archives
-appearing fully-formed with no history behind them. In-flight PWF also stops
-surviving a move between machines.
-
-The failure is quiet in both directions. `git add planning/` reports nothing and
-exits 0 on an ignored path, and files tracked *before* the rule existed keep
-being tracked — including through a `git mv` into the ignored directory. So a
-repo can look like it is working right up until the first genuinely new PWF file,
-which simply never appears in a commit.
-
-Check rather than assume:
-
-```bash
-git check-ignore -v planning/active/task_plan.md   # expect no output
-```
-
-*3 lines of evidence for this rule are in `conventions/planning.md`.*
+Keep `planning/active/` tracked, never gitignored (`git check-ignore -v planning/active/task_plan.md` prints nothing), with completed work under `planning/archive/YYYY-MM-issue-N-slug/`.
 
 ## When Something Keeps Failing
-
-Before a second attempt, name the failure class. A **deterministic** failure
-returns the same result to the same inputs, so re-running unchanged only spends a
-turn — change the inputs or change the approach. A **transient** failure
-(network, a provider read, a rate limit, a resource still settling) is the case
-where a re-run *is* the attempt: `code-check-infra.md` prescribes exactly that for a
-tofu plan that falsely reports a resource deleted. The rule is not "never retry";
-it is never retry unchanged while expecting a different answer.
-
-Escalate rather than iterate once the approach itself is in question. Report what
-was tried and the exact error, and hand over the commands to run — the user is
-assumed to be away, so a question answerable from a phone beats a retry loop they
-cannot see. Escalating is not stopping: commit the current state, then move to
-the lowest-risk independent part of the plan while the question is outstanding.
-
-Two classes escalate immediately rather than after retries, because further
-attempts make them worse:
-
-- **A clamped session.** Once a live credential has been read, later
-  system-mutating commands are refused regardless of route — seven consecutive
-  refusals across unrelated routes is the documented case (`newgraph.md`,
-  "Reading a secret clamps the rest of the session"). Trying more phrasings is
-  the failure mode, not the remedy, and `/permissions` does not clear it.
-- **Rate limits.** Retrying extends the block (`ci-monitoring.md`).
+Before a second attempt, name the failure class: re-run unchanged only a transient failure, change the inputs or the approach for a deterministic one, and escalate a clamped session or a rate limit at once.
 
 ### Log the errors that cost a retry
-
-An error that took more than one attempt to get past goes in `findings.md`, so
-one task does not hit the same wall twice:
-
-```markdown
-## Errors Encountered
-
-| Error | Resolution |
-|-------|------------|
-| `fatal: Unimplemented pathspec magic '_'` | Long-form `:(exclude)path` |
-```
-
-That row is also what graduation looks like: it began as one task's blocker and
-now lives in `code-check-shell.md` as a general rule about pathspec magic. Most rows
-never make that trip and should not — the ledger's job is to stop one task
-repeating itself.
-
-When a failure does generalize, it graduates to the convention that owns its
-class: the `code-check*.md` family for a bug class in a diff — `code-check.md` for a
-mechanism, `-shell`, `-r`, `-python`, `-spatial` or `-infra` for a tool quirk — `ci-monitoring.md` for CI
-behaviour, the domain convention otherwise.
+An error that took more than one attempt to get past goes in `findings.md`, so one task does not hit the same wall twice:
 
 ## Skills
-
-| Skill | When to use |
-|-------|-------------|
-| `/planning-init` | First time in a repo — creates directory structure |
-| `/planning-update` | Mid-session — sync checkboxes and progress |
-| `/planning-archive` | Issue complete — archive and create fresh active/ |
 
 # Provenance
 How an output says what made it and what came out, and how a rebuild is judged against it.
 
-*Index only: each rule's heading and first sentence. The full text is soul's `conventions/provenance.md`; read it before writing or reviewing code in its area.*
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/provenance.md`; read a rule's section there before you act on it.*
 
 ### One receipt per output, in one shape: output, recipe, result, context
 Once the receipt writer for its language ships (rule 4), write one `receipt.json` per output, replacing a `manifest.json` or `provenance.json` when the writer is next touched; until then, write the repo's current format and map its names (rule 10).
@@ -3186,7 +2376,7 @@ Map each existing field name to its key in the receipt and, on a catalogue, to S
 # Python Conventions
 How New Graph Environment repos declare and run Python, the sibling of `r-packages.md`.
 
-*Index only: each rule's heading and first sentence. The full text is soul's `conventions/python.md`; read it before writing or reviewing code in its area.*
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/python.md`; read a rule's section there before you act on it.*
 
 ### Declare dependencies in `pyproject.toml` and commit `uv.lock`
 A repo whose Python is a package, or whose scripts import a shared module of the repo's own, declares its dependencies in `pyproject.toml`, commits the `uv.lock` that `uv lock` writes, runs through `uv run`, and adds no `environment.yml`.
@@ -3340,8 +2530,6 @@ Close function issues via commit messages — see Closing Issues in newgraph con
   Only the third line is evidence. Prefix `NOT_CRAN=true` on any single-file re-run, or
   read the SKIP count rather than the FAIL count.
 
-*4 lines of evidence for this rule are in `conventions/r-packages.md`.*
-
 - **`local_mocked_bindings(.package = )` needs testthat >= 3.2.0.** A package
   pinned at `testthat (>= 3.0.0)` errors rather than skipping on an older
   install. Bump the pin when you first mock another package's binding.
@@ -3371,8 +2559,8 @@ What a vignette says, and in what order, is `writing.md`.
 `fig.cap` / `caption =` on chunks. It numbers captions in the
 installed vignette (R CMD check, `rmarkdown::render()`), **not on the pkgdown site**, which
 renders articles through its own `html_document` and prints them unnumbered.
-`pkgdown: as_is: true` restores site numbering but drops every htmlwidget's scripts (DT,
-leaflet, mapgl, plotly), so an article with a widget does not use it.
+`pkgdown: as_is: true` restores site numbering but drops every knit-time dependency (widgets,
+kableExtra's assets), so an article that needs one does not use it.
 
 **Gotcha: `Table \@ref(tab:foo)` and `Figure \@ref(fig:foo)` compile to a literal `\@ref(...)`
 on the site.** Write prose that holds either way ("the table below") and let the captions speak. For real
@@ -3408,8 +2596,6 @@ Then keep the vignette and its bundle true as both move:
    installed copy's bundle, while `rmarkdown::render()` after `pkgload::load_all()` reads
    the source tree's: the same article can pass one way and fail the other.
 
-*14 lines of evidence for this rule are in `conventions/r-packages.md`.*
-
 ### Test data
 
 - Created via a script in `data-raw/` that documents exactly how the data
@@ -3440,8 +2626,6 @@ as.data.frame(lintr::lint_package()) |>
   dplyr::count(filename, linter, line) |>   # `line` is the source text, so it survives renumbering
   readr::write_csv("<side>.csv")   # once per side, then diff the two files
 ```
-
-*4 lines of evidence for this rule are in `conventions/r-packages.md`.*
 
 ### Recommended .lintr config
 
@@ -3488,7 +2672,7 @@ exclusions: list(
    - Don't list every function; the pkgdown reference page is the single
      source of truth for what's in the package.
 2. **Leave the version to the merge:** add the bullet under the development heading, change no
-   version, and put `Bump: major|minor|patch` on its own line in the PR body; `/gh-pr-merge`
+   version, and put `Bump: major|minor|patch|none` on its own line in the PR body; `/gh-pr-merge`
    releases (the first: `first-release=0.1.0`).
 3. With no merge: commit "Release vX.Y.Z", then `git tag vX.Y.Z && git push && git push --tags`.
 
@@ -3496,7 +2680,7 @@ exclusions: list(
 
 ### Scaffold checklist
 
-- Right after `gh repo create`, the repo's `ecosystem.yml` row, with a tagline, in its own soul PR with soul's README re-rendered (`uv run --script scripts/ecosystem/ecosystem_registry.py render --readme README.md`), merged before the next daily registry check at 13:17 UTC, which fails a repo with no row
+- Right after `gh repo create`, the repo's `ecosystem.yml` row, with a tagline, in its own soul PR with soul's README re-rendered (`uv run --script scripts/ecosystem/ecosystem_registry.py render --readme README.md`), merged within 7 days, when the daily registry check starts failing a repo with no row
 - `usethis::create_package(".")`
 - `usethis::use_mit_license("New Graph Environment Ltd.")`; `Authors@R` as in `/citation-cff`
 - `usethis::use_testthat(edition = 3)`, with one real test: git keeps no empty `tests/testthat/`, and testthat aborts on one with `No test files found.`
@@ -3542,10 +2726,12 @@ When an LLM assistant modifies R package code:
    Rscript -e 'devtools::check()' 2>&1 | grep -E "(ERROR|WARNING|NOTE|errors|warnings|notes)" | tail -10
    ```
 
+*24 lines of evidence for the rules above are in `conventions/r-packages.md`.*
+
 # Writing a README
 A README tells a stranger what a package is, why it is worth their time, and how to try it, in that order and in the fewest words that stay true.
 
-*Index only: each rule's heading and first sentence. The full text is soul's `conventions/readme.md`; read it before writing or reviewing code in its area.*
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/readme.md`; read a rule's section there before you act on it.*
 
 ### Open with what the package is and why it is valuable, not with a list of features
 Open with one to three sentences on what the package is, what data it works on, and why that is valuable, naming the conservation or restoration decision it informs where there is one.
@@ -3592,7 +2778,9 @@ Ten items created with hand-set keys in one lit review (cd#58, 2026-05-05) had t
 PATCHed clean after the user caught it.
 
 A key is unique within one library, not across them: 12 of 327 keys shared between
-libraries named different works, so resolve a key within its library.
+libraries named different works, so resolve a key within its library. An item copied into another
+library got the same key there (seven of seven), so carrying a cited item across need not break
+the reports that cite it.
 
 **A key a committed document cites never moves, and never changes meaning.** Better BibTeX
 keeps an item's key once set, and gives a new item that would collide a suffix, unless
@@ -3697,7 +2885,7 @@ citation of it is rendered from.
 # Writing for the Reader
 Anything an outside reader sees answers their questions in their order and carries nothing that served only its authors.
 
-*Index only: each rule's heading and first sentence. The full text is soul's `conventions/writing.md`; read it before writing or reviewing code in its area.*
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/writing.md`; read a rule's section there before you act on it.*
 
 ### Headings are the reader's questions, in the order they ask them
 Make each heading a question the reader brings, in their order, within any sections a report template fixes; in a data product's article, limits and validation go last.

@@ -84,42 +84,65 @@ stopifnot(identical(wet_fill_gap, te$te_gap), identical(wet_screen_k, te$te_k),
 dir <- "data/temp_fill"
 fs::dir_create(dir)
 # The archive is read once, on fill_read_date (UTC), and kept by that date, so a
-# later run reads the same days; scripts/temp_edge_screen.R takes fill_inputs()
-# from here by parse(). The October caches without a date stay as #213 read them.
+# later run reads the same days. Three steps: fill_files() names the two caches,
+# fill_read() writes whichever is absent, and refuses to on any day but the
+# read date, so a later read never lands under that date's name (the air file
+# also names the installed cd, so a newer cd needs a new read date), and
+# fill_load() reads them; fill_inputs() is the three in turn.
+# scripts/temp_edge_screen.R takes fill_inputs() from here by parse(), and the
+# whole-station baseline's scripts and scripts/temp_fill_parity.R take
+# fill_files() and fill_load() alone, so they never read the archive or the cube.
 fill_read_date <- "20261203"
-# cd's daily cube covers -140.05 to -113.95 E, 47.95 to 60.05 N (read from its
-# 2025 tmean file on 2026-12-03, cd 0.6.13); for a point outside it
-# cd_extract_daily() warns and returns NA. A station whose air is all NA is
-# dropped, each one named.
-fill_inputs <- function(dir, read_date = fill_read_date) {
-  f_water <- file.path(dir, sprintf("water_2002_2025_%s.rds", read_date))
-  f_air <- file.path(dir, sprintf("air_2002_2025_%s_cd%s.rds", read_date, utils::packageVersion("cd")))
-  if (!file.exists(f_water)) {
-    today <- format(Sys.time(), "%Y%m%d", tz = "UTC")
-    if (!identical(today, read_date)) {
-      stop(f_water, " is absent, and today (UTC) is ", today, ", not the read date ", read_date,
-           ": set fill_read_date to read the archive again", call. = FALSE)
-    }
+fill_files <- function(dir, read_date = fill_read_date) {
+  c(water = file.path(dir, sprintf("water_2002_2025_%s.rds", read_date)),
+    air = file.path(dir, sprintf("air_2002_2025_%s_cd%s.rds", read_date, utils::packageVersion("cd"))))
+}
+fill_read <- function(files, read_date = fill_read_date) {
+  absent <- files[!file.exists(files)]
+  today <- format(Sys.time(), "%Y%m%d", tz = "UTC")
+  if (length(absent) && !identical(today, read_date)) {
+    stop(paste(absent, collapse = ", "), " absent, and today (UTC) is ", today, ", not the read date ", read_date,
+         ": set fill_read_date to read the archive and the cube again", call. = FALSE)
+  }
+  if (!file.exists(files[["water"]])) {
     con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
     DBI::dbExecute(con, "INSTALL httpfs; LOAD httpfs;")
     DBI::dbExecute(con, "CREATE SECRET wet_anon (TYPE s3, PROVIDER config, REGION 'us-west-2')")
     st <- DBI::dbGetQuery(con, paste0("SELECT DISTINCT STATION_NUMBER s FROM read_parquet(",
                                       "'s3://water-temp-bc/data/canonical/Parameter=5/*.parquet')"))$s
     DBI::dbDisconnect(con, shutdown = TRUE)
-    saveRDS(suppressWarnings(wet_temp_daily(sort(st), from = "2002-01-01", to = "2025-12-31")), f_water)
+    saveRDS(suppressWarnings(wet_temp_daily(sort(st), from = "2002-01-01", to = "2025-12-31")), files[["water"]])
   }
-  water <- readRDS(f_water)
-  if (!file.exists(f_air)) {
+  if (!file.exists(files[["air"]])) {
+    water <- readRDS(files[["water"]])
     a <- tidyhydat::allstations
     p <- a[a$STATION_NUMBER %in% unique(water$station_number), c("STATION_NUMBER", "LONGITUDE", "LATITUDE")]
     names(p) <- c("id", "lon", "lat")
-    saveRDS(cd::cd_extract_daily(as.data.frame(p), "2002-01-01", "2025-12-31", variables = "tmean"), f_air)
+    saveRDS(cd::cd_extract_daily(as.data.frame(p), "2002-01-01", "2025-12-31", variables = "tmean"), files[["air"]])
   }
-  air <- readRDS(f_air)
+  invisible(files)
+}
+# cd's daily cube covers -140.05 to -113.95 E, 47.95 to 60.05 N (read from its
+# 2025 tmean file on 2026-12-03, cd 0.6.13); for a point outside it
+# cd_extract_daily() warns and returns NA. A station whose air is all NA is
+# dropped, each one named.
+fill_load <- function(files) {
+  absent <- files[!file.exists(files)]
+  if (length(absent)) {
+    stop("absent: ", paste(absent, collapse = ", "), ": scripts/temp_fill_validate.R writes them only on the read",
+         " date and under the cd version installed then", call. = FALSE)
+  }
+  water <- readRDS(files[["water"]])
+  air <- readRDS(files[["air"]])
   none <- names(which(tapply(is.na(air$value), air$id, all)))
   if (length(none)) message("no air from the cube, dropped: ", paste(sort(none), collapse = ", "))
   air <- air[!air$id %in% none, ]
-  list(water = water[water$station_number %in% air$id, ], air = air, files = c(f_water, f_air))
+  list(water = water[water$station_number %in% air$id, ], air = air, files = unname(files))
+}
+fill_inputs <- function(dir, read_date = fill_read_date) {
+  files <- fill_files(dir, read_date)
+  fill_read(files, read_date)
+  fill_load(files)
 }
 inputs <- fill_inputs(dir)
 water <- inputs$water

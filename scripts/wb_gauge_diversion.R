@@ -389,8 +389,22 @@ decide <- function(x, D, L, pred = x$cv) {
   r
 }
 base <- decide(g, g$D, g$L)
-stopifnot(sum(g$zone %in% dry) == 40, base$n24 == 9, round(base$b_dry, 1) == 42.8, round(base$b24, 1) == 92.8,
-          round(mae(g$obs, g$cv), 1) == 27.5)
+# Amendment 2, 2026-12-15 (#285, #291), made before the rule ran on the fit blended across zone
+# lines (province run 042b51cc4a, #266): the baseline held-out MAEs this check stops on are taken by
+# province run. Run 768876badf keeps those the rule was run on (dry zones 42.8 %, zone 24 92.8 %, all
+# gauges 27.5 %; the rule ran on run 962a9cc2c4, and on 768876badf this script reproduces every number
+# and the verdict of that report, its provenance line apart); run 042b51cc4a's are 43.5 %, 93.7 % and 27.5 %, read from the zone rows and the
+# all-gauge row of data/checks/wb_validation_20260717.txt (lines 74, 91, 93, 99 and 100: zones 15,
+# 17, 23 and 24 weighted by their gauges for the dry zones), printed before the check ran on that
+# fit. Any other run stops. Only this stop condition changes: no threshold, draw or verdict. As run
+# on 962a9cc2c4, and on 768876badf, the verdict was "not gauge side".
+base_known <- switch(basename(key_dir),
+                     "768876badf" = c(dry = 42.8, z24 = 92.8, all = 27.5),
+                     "042b51cc4a" = c(dry = 43.5, z24 = 93.7, all = 27.5),
+                     stop("no stated baseline MAEs for province run ", basename(key_dir), " (Amendment 2)",
+                          call. = FALSE))
+stopifnot(sum(g$zone %in% dry) == 40, base$n24 == 9, round(base$b_dry, 1) == base_known[["dry"]],
+          round(base$b24, 1) == base_known[["z24"]], round(mae(g$obs, g$cv), 1) == base_known[["all"]])
 # as registered: zone-only random removal
 set.seed(53)
 dz <- which(g$zone %in% dry)
@@ -519,7 +533,9 @@ out <- c(
   "",
   sprintf("fit: %s, province run %s, scoring code %s; held-out predictions cv_aet-cfu (no refit)", release,
           basename(key_dir), score_code_md5),
-  "rule: pre-registered in the #53 findings before any licence or dam was joined to a gauge, as changed by Amendment 1",
+  paste0("rule: pre-registered in the #53 findings before any licence or dam was joined to a gauge, as changed by Amendment 1",
+         if (identical(basename(key_dir), "768876badf")) "" else
+           " and, for the baselines it stops on, Amendment 2 (2026-12-15, beside the check)"),
   paste("deviation 1 (code-check rounds 1-2, after flags were seen): repeat rows of one licence-purpose, POD, flag and units",
         "kept once; a shared quantity taken from the shared rows only. The as-amended run on snapshot 9adbffe764: not gauge side",
         if (raw_key == "9adbffe764") "(this snapshot)" else "(THIS RUN'S SNAPSHOT DIFFERS)"),

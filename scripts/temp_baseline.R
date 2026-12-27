@@ -81,44 +81,34 @@
 # network.
 # ---------------------------------------------------------------------------------------------
 
-# Needs data/temp_fill/ (scripts/temp_fill_validate.R's caches) and the frame. Writes
+# Needs the frame and data/temp_fill/: scripts/temp_fill_validate.R's water and air caches as
+# read on its fill_read_date, 2026-12-03 (water_2002_2025_20261203.rds and
+# air_2002_2025_20261203_cd0.6.13.rds, through its fill_files() and fill_load(), taken in
+# tb_code_load(); the report names both with their md5s), and validate_scores_20261203.rds, the
+# hidden-season scores of the same read, for the context below. Writes
 # data/checks/temp_baseline.txt (byte-identical on a rerun) and data/temp_baseline/scores_<frame>.rds,
 # which a later candidate is scored against.
 
 lib <- "scripts/temp_baseline_lib.R"
 lib_md5 <- tools::md5sum(lib)
 source(lib)
-code <- tb_code_load(lib_md5)  # the package, the rule and gsdd_year, and the md5 of what was loaded
+code <- tb_code_load(lib_md5)  # the package, the rule, gsdd_year and the caches' reader, and the md5 of what was loaded
 options(width = 200)
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 stopifnot(requireNamespace("gsdd", quietly = TRUE))
 
 # ---- recovery first -----------------------------------------------------------------------------
 fr <- tb_frame_read()
-f_recover <- file.path("data", "checks", "temp_baseline_recover.txt")
-if (!file.exists(f_recover)) stop(f_recover, " is missing: run scripts/temp_baseline_recover.R", call. = FALSE)
-if (!tb_committed(f_recover)) {
-  stop(f_recover, " is not committed as it stands: commit the recovery run before scoring", call. = FALSE)
-}
-rec <- readLines(f_recover)
-named <- function(tag) sub(paste0("^", tag, ": "), "", grep(paste0("^", tag, ": "), rec, value = TRUE))
-if (!identical(named("frame"), fr$key)) stop("the recovery ran on another frame: ", named("frame"), call. = FALSE)
-if (!identical(named("code"), code)) {
-  stop("the code a score depends on changed since the recovery run: run scripts/temp_baseline_recover.R again",
-       call. = FALSE)
-}
-if (!any(grepl("^Leak-free check .*: PASS$", rec)) || !any(grepl("^The check can fail .*: PASS$", rec))) {
-  stop("the recovery's leak-free check did not pass, or was not shown to be able to fail", call. = FALSE)
-}
+tb_recovery_first(fr, code)
 
 # ---- stations, their own fits and the held-out predictions -----------------------------------------
 st <- fr$stations
 n <- nrow(st)
 x <- as.matrix(st[tb_traits])
 rownames(x) <- st$station_number
-water <- readRDS(file.path("data", "temp_fill", "water_2002_2025.rds"))
-air <- readRDS(file.path("data", "temp_fill", "air_2002_2025.rds"))
-water <- water[water$station_number %in% st$station_number, ]
+inputs <- fill_load(fill_files(file.path("data", "temp_fill")))
+water <- inputs$water[inputs$water$station_number %in% st$station_number, ]
+air <- inputs$air
 air <- air[air$id %in% st$station_number, ]
 prep <- wet:::wet_fill_prepare(water, air, stats::setNames(substr(st$station_number, 1, 3), st$station_number),
                                NULL, NULL, 365, 0.1^2)
@@ -189,7 +179,7 @@ theta_tab <- do.call(rbind, lapply(pools, function(p) {
 rownames(theta_tab) <- NULL
 
 # ---- context: the hidden-season score of scripts/temp_fill_validate.R ---------------------------------
-hs <- readRDS(file.path("data", "temp_fill", "validate_scores.rds"))
+hs <- readRDS(file.path("data", "temp_fill", sprintf("validate_scores_%s.rds", fill_read_date)))
 hs <- hs[hs$shape == "season" & hs$method == "open", ]
 b <- d[d$run == "benchmark", ]
 common <- intersect(paste(hs$station_number, hs$year), paste(b$station_number, b$year))
@@ -228,6 +218,7 @@ lines <- c(
   sprintf("frame: %s", fr$key),
   sprintf("code: %s", code),
   sprintf("gsdd %s", utils::packageVersion("gsdd")),
+  tb_inputs_line(inputs$files),
   sprintf("stations %d; truth station-years %d; read by the statistic %d at %d stations; left out (no GSDD in some series) %d",
           n, nrow(fr$truth), length(paired), nrow(by_station), left_out),
   "",

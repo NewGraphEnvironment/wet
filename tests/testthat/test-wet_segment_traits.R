@@ -23,10 +23,24 @@ test_that("segments that share a polygon share their traits, and no_watershed ha
   cat <- traits_catalog()
   x <- wet_segment_traits(c(1, 2, 6), groups = c("AAAA", "BBBB"), catalog = cat)
   expect_identical(x$watershed_feature_id[1], x$watershed_feature_id[2])
-  expect_identical(unlist(x[1, wet_traits_cols[7:16]]), unlist(x[2, wet_traits_cols[7:16]]))
+  read_at <- setdiff(wet_traits_cols, c("linear_feature_id", "watershed_group_code", "watershed_feature_id",
+                                        "trait_status", "point_x", "point_y"))
+  expect_length(read_at, 11L)
+  expect_identical(unlist(x[1, read_at]), unlist(x[2, read_at]))
   expect_identical(x$trait_status, c("own", "other_line", "no_watershed"))
-  expect_true(all(is.na(unlist(x[3, c("watershed_feature_id", wet_traits_cols[7:16])]))))
+  expect_true(all(is.na(unlist(x[3, c("watershed_feature_id", read_at)]))))
   expect_false(anyNA(x[3, c("point_x", "point_y")]))
+})
+
+test_that("a segment measured further down its river has its own area, and says so (#373)", {
+  cat <- traits_catalog()
+  x <- wet_segment_traits(c(3, 7, 6), groups = c("AAAA", "BBBB"), catalog = cat)
+  expect_type(x$area_source, "character")
+  expect_identical(x$area_source, c("polygon", "mainflow_tree", NA))
+  expect_identical(x$watershed_feature_id[1], x$watershed_feature_id[2])
+  expect_lt(x$log_area[2], x$log_area[1])
+  shared <- c("elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max", "glacier", "lake_cover", "bc_fraction", "coverage")
+  expect_equal(x[1, shared], x[2, shared], ignore_attr = TRUE)
 })
 
 test_that("only the groups passed are read: a segment in another group reads as missing", {
@@ -63,9 +77,7 @@ test_that("the reader's columns are the build's, and the example tree is the bun
   expect_equal(x, csv, ignore_attr = TRUE)
 })
 
-test_that("wet_db_load() refuses the catchment tree before any part is fetched (#274 loads it)", {
-  cat <- traits_catalog()
-  cache <- withr::local_tempdir()
-  expect_error(wet_db_load(NULL, cat, "catchment/fwa/v1/segment_traits", cache_dir = cache), "timebase")
-  expect_length(list.files(cache, recursive = TRUE), 0L)
+test_that("wet_db_load() takes the catchment tree, a dataset with no time column (#274)", {
+  expect_identical(wet_timebase("catchment/fwa/v1/segment_traits"), list(col = NA_character_, values = NULL))
+  expect_identical(wet_dataset_id_col("catchment/fwa/v1/segment_traits"), "linear_feature_id")
 })

@@ -1,7 +1,10 @@
-# The comparison behind scripts/air_point_compare.R (#296): two builds of the air tree's
-# segment_cell dataset, segment by segment, to count what pinning the segment point's datum step
-# moved. Not in air_code_files: it reads two trees and makes nothing in either. Needs terra (the
-# geodesic distance). Tested by tests/testthat/test-air_point_compare_lib.R.
+# The comparisons behind scripts/air_point_compare.R (#296) and scripts/segment_point_trees.R (#308).
+# apc_compare(): two builds of the air tree's segment_cell dataset, segment by segment, to count
+# what pinning the segment point's datum step moved. apc_trees(): the air tree's segment_cell and
+# the catchment tree's segment_traits, which hold one point per segment in each, to count the
+# segments whose point differs. Neither is in air_code_files or trait_code_files: they read two
+# trees and make nothing in either. apc_compare() needs terra (the geodesic distance). Tested by
+# tests/testthat/test-air_point_compare_lib.R.
 
 # Shifts over these, in degrees, are counted: the first anything at all, the second the point
 # check's tolerance (air_point_tol), the set the check fails at.
@@ -89,5 +92,65 @@ apc_lines <- function(cmp, old_md5, new_md5) {
     } else {
       "none"
     }
+  )
+}
+
+# The air tree's segment_cell against the catchment tree's segment_traits, point by point (#308):
+# `air` and `catchment` data.frame(linear_feature_id, watershed_group_code, point_x, point_y), one
+# row per segment (a missing or repeated id is refused). Differences are counted over the segments
+# in both; a segment in one tree only is counted on its side. A point differs when either
+# coordinate is NA or not exactly equal; `over` counts those more than each apc_tol away (NA
+# included). Returns n_air, n_catchment, both, only_air, only_catchment, group_changed, differing,
+# over, and the largest coordinate difference in degrees (NA when no pair has a number).
+apc_trees <- function(air, catchment) {
+  cols <- c("linear_feature_id", "watershed_group_code", "point_x", "point_y")
+  for (x in list(air, catchment)) {
+    if (!all(cols %in% names(x))) stop("each frame needs ", paste(cols, collapse = ", "))
+    if (anyNA(x$linear_feature_id) || anyDuplicated(x$linear_feature_id)) stop("a segment id is missing or repeated")
+  }
+  i <- match(air$linear_feature_id, catchment$linear_feature_id)
+  both <- !is.na(i)
+  a <- air[both, cols]
+  b <- catchment[i[both], cols]
+  d <- pmax(abs(a$point_x - b$point_x), abs(a$point_y - b$point_y))
+  differs <- is.na(d) | a$point_x != b$point_x | a$point_y != b$point_y
+  list(
+    n_air = nrow(air),
+    n_catchment = nrow(catchment),
+    both = sum(both),
+    only_air = sum(!both),
+    only_catchment = sum(!catchment$linear_feature_id %in% air$linear_feature_id),
+    group_changed = sum(a$watershed_group_code != b$watershed_group_code | is.na(a$watershed_group_code) !=
+                          is.na(b$watershed_group_code), na.rm = TRUE),
+    differing = sum(differs),
+    over = vapply(apc_tol, function(t) sum(is.na(d) | d > t), 0L),
+    largest_deg = if (all(is.na(d))) NA_real_ else max(d, na.rm = TRUE)
+  )
+}
+
+# Whether the two trees agree: the same segments, none changed group, no point differing.
+apc_trees_ok <- function(cmp) {
+  cmp$both > 0L && cmp$only_air == 0L && cmp$only_catchment == 0L && cmp$group_changed == 0L && cmp$differing == 0L
+}
+
+# The report's lines for a comparison `cmp` (apc_trees()) of the trees whose parts digests are
+# `air_md5` and `catchment_md5`. No path or time.
+apc_trees_lines <- function(cmp, air_md5, catchment_md5) {
+  cnt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+  c(
+    "# The segment points of the air tree and of the catchment tree, by scripts/segment_point_trees.R",
+    "",
+    sprintf("air tree (air_temperature/fwa/v1, segment_cell): tree parts md5 %s", air_md5),
+    sprintf("catchment tree (catchment/fwa/v1, segment_traits): tree parts md5 %s", catchment_md5),
+    "",
+    sprintf("segments in the air tree: %s; in the catchment tree: %s", cnt(cmp$n_air), cnt(cmp$n_catchment)),
+    sprintf("segments in both trees: %s", cnt(cmp$both)),
+    sprintf("segments in the air tree only: %s; in the catchment tree only: %s", cnt(cmp$only_air),
+            cnt(cmp$only_catchment)),
+    sprintf("segments whose watershed group differs: %s", cnt(cmp$group_changed)),
+    sprintf("points differing at all: %s", cnt(cmp$differing)),
+    sprintf("points differing over %g degrees: %s", apc_tol, cnt(cmp$over)),
+    sprintf("largest difference: %s", if (is.na(cmp$largest_deg)) "-" else paste(format(signif(cmp$largest_deg, 4)), "degrees")),
+    sprintf("the two trees hold one point per segment: %s", if (apc_trees_ok(cmp)) "yes" else "NO")
   )
 }

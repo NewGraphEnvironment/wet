@@ -24,6 +24,17 @@
 #' the run's rows is an error. Scoring the table before it is published
 #' (`scripts/pcic_routed_compare.R`) reads it this way.
 #'
+#' The balance's flow on a segment is the flow at the outlet of the fundamental
+#' watershed polygon the Freshwater Atlas's lookup gives it. On 1.2 % of
+#' main-flow segments that polygon is on the segment's own line but coded
+#' further down the river, so
+#' `wet_balance` there is the flow of another basin, nearly always a larger one.
+#' The upstream area [wet_segment_traits()] gives for those segments is the
+#' segment's own (its `area_source` reads `"mainflow_tree"`), so that area and
+#' this flow describe two places. `pcic_routed` flow does not depend on the
+#' polygon; the `runoff_mm` published beside it, which this function does not
+#' return, does.
+#'
 #' Reading parts with no `groups` reads the segment ID column of every part
 #' (about half a minute for a few segments over HTTPS, and nearly the whole
 #' 1.8 GB for many). The parts are sorted by watershed group, so naming the
@@ -103,9 +114,11 @@ wet_segment_sources <- function(dataset) {
   out
 }
 
-# The time column a dataset's timebase gives, and its values.
+# The time column a dataset's timebase gives, and its values. The catchment
+# traits (`segment_traits`) have none: `col` is NA (#274).
 wet_timebase <- function(dataset) {
   tb <- sub("^.*_", "", wet_dataset_table(dataset)[["table"]])
+  if (identical(sub("^.*/", "", dataset), "segment_traits")) return(list(col = NA_character_, values = NULL))
   switch(tb,
          monthly = list(col = "month", values = 0:12),
          daily = list(col = "doy", values = 1:365),

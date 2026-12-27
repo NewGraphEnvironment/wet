@@ -21,7 +21,7 @@ pkgload::load_all(".", quiet = TRUE)
 options(width = 160)
 source("scripts/temp_baseline_lib.R")
 v <- new.env()
-tb_take("scripts/temp_fill_validate.R", c("fill_read_date", "fill_inputs"), v)
+tb_take("scripts/temp_fill_validate.R", c("fill_read_date", "fill_files", "fill_read", "fill_load", "fill_inputs"), v)
 inputs <- v$fill_inputs("data/temp_fill")
 water <- inputs$water
 air <- inputs$air

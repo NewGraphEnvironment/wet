@@ -1,6 +1,7 @@
 # One watershed group's balance from the shipped fit: SALR (#157)
 
-wet commit e7f1fe1; fit 20260717 of province run 768876badf; scoring code df3280b5c3ff52385f631bc09d3eaadd
+wet commit e6d9ec74; fit 20260717 of province run 042b51cc4a; scoring code df3280b5c3ff52385f631bc09d3eaadd
+fit and samples: this machine (data/wb/042b51cc4a/fit_20260717)
 annual AET cfu; adjustment applied; monthly shares donor
 
 ## Polygons
@@ -15,34 +16,34 @@ reached from SALR's rows (wet_ws_reach()), used: 4589 polygons, 4587 of them SAL
 sampled by this run:
   SALR 4587 polygons 2 s
 
-SALR resampled: identical() to the province run's sample (4587 polygons, 63 columns)
+SALR resampled: identical() to the province run's sample (4587 polygons, 65 columns)
 
 ## Upstream means against the province run's
-basin 100: 4587 of SALR's watersheds, 62 columns; identical in every column: 2860; NA on one side: 0
+basin 100: 4587 of SALR's watersheds, 68 columns; identical in every column: 2860; NA on one side: 0
   largest relative difference: t_yr 4.06e-15, tave_04 2.82e-15, tave_10 1.04e-15
-  zone columns of the basin outside the reach: 34, nonzero on the group's rows: 0
+  zone columns of the basin outside the reach: 32, nonzero on the group's rows: 0
 
 ## Published product
-live build 3e8a968 (manifest built 2026-11-14T17:41:24Z); balance fit 20260717 of run 768876badf
+live build a1f0a66c (manifest built 2026-12-05T01:46:19Z, read from https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); balance fit 20260717 of run 042b51cc4a
 parts read: 3, all matching the manifest before (3) and after (3) the read:
-  ad18f29539a825f924176ff72dc5391a segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-100.parquet
-  c8359adf37f001c4cd0880ea72de7464 segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet
-  c162eb4ec4c710311a70de541fa62225 watershed_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet
+  7d3aa221979ef5312b20b2a027b6b846 segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-100.parquet
+  6a0f0327bcb774a2353a3854d197860d segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet
+  495d3733cb45d943fc637f1e072ca500 watershed_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet
 rows of SALR: 59631 watershed, 117000 balance segment, 117000 routed segment
 
 ## This build
 watersheds: 4587; with no balance value (dropped, as the publish drops them): 0 rows
-segments: 9384; with a balance value: 9000; picked balance: 17, routed: 8983, neither: 384
+segments: 9384; with a balance value: 9000; picked balance: 6, routed: 8994, neither: 384
 rows written: 59631 watershed, 117000 balance segment
 
 ## Time per step (s)
-  closure              0.3
+  closure              1.3
   reach                0.0
-  published read       2.5
-  extents              1.5
-  sampling             2.2
+  published read       2.9
+  extents              1.6
+  sampling             2.4
   accumulation         0.3
-  province upstream     1.5
+  province upstream     1.7
   fit                  0.2
   segments             0.2
 
@@ -50,11 +51,11 @@ rows written: 59631 watershed, 117000 balance segment
 rows on one side only: 0 watershed, 0 balance segment
 rows             value           tol  compared differing max_abs_diff
 watershed        q_m3s         1e-09     59631         0     9.24e-14
-watershed        runoff_mm     1e-09     59631         0     5.68e-13
+watershed        runoff_mm     1e-09     59631         0     4.55e-13
 watershed        coverage      1e-09     59631         0            0
 watershed        bc_fraction   1e-09     59631         0            0
 balance segment  q_m3s         1e-09    117000         0     9.24e-14
-balance segment  runoff_mm     1e-09    117000         0     5.68e-13
+balance segment  runoff_mm     1e-09    117000         0     4.55e-13
 balance segment  coverage      1e-09    117000         0            0
 balance segment  pick              0    117000         0            0
 routed segment   pick              0    117000         0            0

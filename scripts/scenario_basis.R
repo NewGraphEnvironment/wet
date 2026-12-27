@@ -9,12 +9,18 @@
 # PCIC's six RCP 4.5 CMIP5 gridded runs against PNWNAmet in the Fraser, accumulated
 # as the channel-scale pilot accumulated PNWNAmet.
 #
-# PCIC's robots.txt disallows /data/ and /hydromosaic, and the owner chose to ask
-# PCIC first (#169 decision 1, 2026-11-25). So no request is made unless
-# WET_SCENARIO_FETCH=1: without it every gridded read goes to an address that
-# refuses (option wet.pcic_base), and the checks that need a request report
-# "not run". Every request made is logged to
-# <data root>/logs/169/scenario_basis_fetch.tsv, which the report reads.
+# PCIC's robots.txt disallows /data/ and /hydromosaic. The owner chose to read both
+# politely (#241, 2026-12-19; #240 for /hydromosaic): one request at a time, 10 s
+# apart, waiting when PCIC asks, naming wet and its repository, every request logged
+# (research/pcic_hydrology.md, "Access and robots.txt"). No request is made unless
+# WET_SCENARIO_FETCH says so:
+#   1         fetch the gridded files rule 5 needs, then rule 4's listings, and exit
+#   listings  fetch rule 4's listings only; /data/ is asked nothing
+#   unset     write the report from the cache alone. Every gridded read goes to an
+#             address that refuses (option wet.pcic_base), and a check whose files
+#             or listings are not all cached reports "not run".
+# Every request made is logged to <data root>/logs/169/scenario_basis_fetch.tsv,
+# which the report reads. The fetch holds the shared reader's lock for days.
 #
 # Report: data/checks/scenario_basis_<release>.txt (tracked). Findings:
 # research/pcic_scenarios.md. Connection from WET_PG*.
@@ -113,11 +119,16 @@ fwapg_commit <- routed_commit()
 release <- wb_release()
 data_root <- Sys.getenv("WET_DATA_ROOT", "data")
 stopifnot(dir.exists(data_root))
-fetch <- identical(Sys.getenv("WET_SCENARIO_FETCH"), "1")
-access <- "PCIC asked first (#169 decision 1); WET_SCENARIO_FETCH is not 1"
-if (!fetch) options(wet.pcic_base = "http://127.0.0.1:9")   # a gridded cache miss fails, asking nothing
+mode <- Sys.getenv("WET_SCENARIO_FETCH")
+if (!mode %in% c("", "0", "1", "listings")) {
+  stop("WET_SCENARIO_FETCH is unset, 0, 1 or listings, not ", mode, call. = FALSE)
+}
+fetch_gridded <- mode == "1"
+fetching <- mode %in% c("1", "listings")
+# a gridded cache miss fails, asking nothing, in every mode; only the fetch block below lifts this
+options(wet.pcic_base = "http://127.0.0.1:9")
 f_log <- file.path(data_root, "logs", "169", "scenario_basis_fetch.tsv")
-listing_dir <- file.path(data_root, "scenario_basis", "listing")
+listing_dir <- file.path(data_root, "channel_scale", "listing")   # the shared reader's, seeded from the pilot's
 pcic_dir <- file.path(data_root, "pcic")
 pilot_raw <- file.path(data_root, "channel_scale", "raw", "services")
 f_report <- file.path("data", "checks", sprintf("scenario_basis_%s.txt", release))
@@ -196,82 +207,6 @@ fr_share <- obs_m / rowSums(obs_m)
 fr$q_obs <- fr$obs_mm / 1000 * fr$area_km2 * 1e6 / (365.25 * 86400)
 stamp(nrow(fr), " Fraser gauges with an outlet")
 
-# ---- rule 4: what each CMIP6 run lacks against the stored crosswalk -----------------------------
-day_pass <- function(li, gcm) {
-  s <- as.Date(li$start_time)
-  e <- as.Date(li$end_time)
-  li$num_times == as.integer(e - s) + 1L & s <= as.Date("1951-01-01") &
-    e >= as.Date(if (gcm) "2099-12-31" else "2012-12-31")
-}
-rule4 <- function() {
-  ids <- xw$subid
-  stamp("rule 4: ", length(ids), " listings")
-  rows <- lapply(seq_along(ids), function(k) {
-    li <- listing(ids[k], listing_dir, f_log, fetch)
-    li <- li[li$variable == "streamflow", c("model", "scenario", "start_time", "end_time", "num_times")]
-    if (nrow(li)) li$subid <- ids[k] else li$subid <- integer()
-    li
-  })
-  lst <- do.call(rbind, rows)
-  key <- paste(lst$subid, lst$model, lst$scenario)
-  if (anyDuplicated(key)) stop("two streamflow rows for one run at outlet ", lst$subid[duplicated(key)][1], call. = FALSE)
-  listing_md5 <- md5_text(sort(unname(tools::md5sum(file.path(listing_dir, paste0(ids, ".json.gz"))))))
-  in_s <- xw$flag_txt != "no_series"
-  # each outlet's state for a run: "series", "fails the day test" or "none"
-  state <- function(model, scenario) {
-    li <- lst[lst$model == model & lst$scenario == scenario, ]
-    st <- rep("none", nrow(xw))
-    i <- match(li$subid, xw$subid)
-    st[i] <- ifelse(day_pass(li, model != "PNWNAmet"), "series", "fails the day test")
-    st
-  }
-  pnw <- state("PNWNAmet", "historical")
-  disagree <- xw[(pnw == "series") != in_s, c("subid", "domain", "flag_txt")]
-  runs <- expand.grid(model = gcms6, scenario = ssps, stringsAsFactors = FALSE)
-  res <- lapply(seq_len(nrow(runs)), function(r) {
-    st <- state(runs$model[r], runs$scenario[r])
-    has <- st == "series"
-    a <- in_s & !has
-    b <- !in_s & has
-    a_placed <- a & xw$flag_txt == "placed"
-    # the listing against the pilot's bulk cache, where the pilot fetched this run
-    d <- file.path(pilot_raw, gsub("[^A-Za-z0-9]+", "_", paste(runs$model[r], runs$scenario[r], "streamflow")))
-    n_bulk_disagree <- NA_integer_
-    if (dir.exists(d)) {
-      kept <- unique(unlist(lapply(list.files(d, "\\.nc$", full.names = TRUE), nc_ids)))
-      marks <- sub("\\.missing$", "", list.files(d, "\\.missing$"))
-      cand <- xw$subid[paste0("b", xw$subid %/% 1e6) %in% unique(sub("_.*$", "", marks))]
-      marked <- cand[vapply(cand, batch_name, "") %in% marks]
-      if (length(marked) != length(marks)) stop("a missing marker in ", d, " names no single outlet", call. = FALSE)
-      bad <- c(kept[!has[match(kept, xw$subid)] %in% TRUE], marked[has[match(marked, xw$subid)] %in% TRUE])
-      n_bulk_disagree <- length(bad)
-    }
-    verdict <- if (!any(a) && !any(b)) {
-      "runs as the job stands"
-    } else if (!any(a)) {
-      "runs on the stored crosswalk"
-    } else if (any(a_placed)) {
-      "lacks series the crosswalk places"
-    } else {
-      "lacks series at unplaced outlets only"
-    }
-    if (!is.na(n_bulk_disagree) && n_bulk_disagree > 0L) {
-      verdict <- sprintf("%s; listing and bulk disagree at %d outlets", verdict, n_bulk_disagree)
-    }
-    data.frame(model = runs$model[r], scenario = runs$scenario[r], a = sum(a), b = sum(b),
-               fails_day = sum(st == "fails the day test"), no_series = sum(!has),
-               stops_job = sum(!has) > 100, a_placed = sum(a_placed),
-               a_fraser = sum(a & xw$domain == "Fraser"), a_coast = sum(a & xw$domain == "Coast"),
-               a_columbia = sum(a & xw$domain == "Columbia"), a_peace = sum(a & xw$domain == "Peace"),
-               whole_in = paste(domains[vapply(domains, function(dm) !any(a & xw$domain == dm), TRUE)],
-                                collapse = ","),
-               a_flags = paste(sprintf("%s %d", names(table(xw$flag_txt[a])), table(xw$flag_txt[a])), collapse = ", "),
-               bulk_disagree = n_bulk_disagree, verdict = verdict)
-  })
-  list(runs = do.call(rbind, res), disagree = disagree, listing_md5 = listing_md5, n_s = sum(in_s))
-}
-r4 <- if (fetch || all(file.exists(file.path(listing_dir, paste0(xw$subid, ".json.gz"))))) rule4() else NULL
-
 # ---- rule 5: CMIP5 gridded in the Fraser ---------------------------------------------------------
 stamp("rule 5: the Fraser's polygons")
 ws <- wet_ws_fetch(conn, "100")
@@ -296,34 +231,16 @@ sites$watershed_feature_id <- targets$watershed_feature_id[match(as.numeric(site
                                                                  targets$linear_feature_id)]
 stopifnot(!anyNA(fr$watershed_feature_id), !anyNA(sites$watershed_feature_id))
 want_ws <- sort(unique(c(fr$watershed_feature_id, sites$watershed_feature_id)))
+DBI::dbDisconnect(conn)   # everything the database gives is read
 
-# fetches each year of a gridded run one at a time; wet_pcic_fetch() reports every request it
-# makes (a retry or a refused one included) to the request log option, so each is logged with
-# the status it got. A cached year makes no request and logs nothing.
-fetch_run <- function(run, years) {
-  for (v in vars) for (y in years) {
-    what <- paste(run, v, y)
-    old <- options(wet.pcic_request_log = function(url, status, bytes, secs) {
-      fetch_log(f_log, "services", what, 1L, status, bytes, secs, sub("\\?.*$", "", basename(url)))
-    })
-    wet_pcic_fetch(v, bbox, sprintf("%d-01-01", y), sprintf("%d-12-31", y), run = run, dir = pcic_dir)
-    options(old)
-  }
-}
-# the cached files a run's years were read from, as wet_pcic_fetch() names them: asked of it with
-# PCIC's base pointed at an address that refuses, so a file not in the cache stops the script
-# rather than being fetched here, unlogged
+# the cached files of a run's years, per variable and year; one not in the cache is NA, and no request
+# is made to find out
 run_files <- function(run, years) {
-  old <- options(wet.pcic_base = "http://127.0.0.1:9")
-  on.exit(options(old))
-  unlist(lapply(vars, function(v) vapply(years, function(y) {
-    wet_pcic_fetch(v, bbox, sprintf("%d-01-01", y), sprintf("%d-12-31", y), run = run, dir = pcic_dir)
-  }, "")))
+  unlist(lapply(vars, function(v) vapply(years, function(y) gridded_cached(v, bbox, y, run, pcic_dir), "")))
 }
 # twelve monthly depths (mm) of RUNOFF + BASEFLOW accumulated to each target watershed
 depths <- function(run) {
   stamp("rule 5: ", run)
-  if (fetch) fetch_run(run, base_years)
   m <- wet_pcic_monthly("RUNOFF", bbox, base_years, run = run, dir = pcic_dir) +
     wet_pcic_monthly("BASEFLOW", bbox, base_years, run = run, dir = pcic_dir)
   cen <- wet_ws_sample(m, ws[, c("watershed_feature_id", "lon", "lat")], "centroid")
@@ -390,17 +307,15 @@ score_set <- function(rcp) {
   list(s = s, per_gcm = per_gcm, md5 = vapply(d, `[[`, "", "files_md5"), n_files = vapply(d, `[[`, 1L, "n_files"),
        pass = stats::median(s$stat_ann) <= r5_ann && stats::median(s$d_nse) >= -r5_nse)
 }
+# `files`: the RCP 4.5 and 8.5 files the check read, so their md5s can be named
 r85_check <- function() {
-  do.call(rbind, lapply(names(cmip5), function(gm) {
-    if (fetch) {
-      fetch_run(run5(gm, "rcp45"), r85_report_only)
-      fetch_run(run5(gm, "rcp85"), c(r85_years, r85_report_only))
-    }
+  files <- character()
+  rows <- do.call(rbind, lapply(names(cmip5), function(gm) {
     do.call(rbind, lapply(c(r85_years, r85_report_only), function(y) {
       do.call(rbind, lapply(vars, function(v) {
         f45 <- run_files(run5(gm, "rcp45"), y)[match(v, vars)]
         f85 <- run_files(run5(gm, "rcp85"), y)[match(v, vars)]
-        r85_files <<- c(r85_files, f45, f85)
+        files <<- c(files, f45, f85)
         sf <- vapply(c(f45, f85), function(f) {
           nc <- ncdf4::nc_open(f)
           on.exit(ncdf4::nc_close(nc))
@@ -411,27 +326,107 @@ r85_check <- function() {
       }))
     }))
   }))
+  list(table = rows, files = files)
 }
+r85_must_score <- function(chk) {
+  t <- chk$table[chk$table$year %in% r85_years, ]
+  any(t$max_diff > t$step)
+}
+
+# ---- the files rule 5 needs ---------------------------------------------------------------------
+need_45 <- expand.grid(run = vapply(names(cmip5), run5, "", rcp = "rcp45"), v = vars,
+                       y = sort(unique(c(base_years, r85_report_only))), stringsAsFactors = FALSE)
+need_85 <- expand.grid(run = vapply(names(cmip5), run5, "", rcp = "rcp85"), v = vars,
+                       y = c(r85_years, r85_report_only), stringsAsFactors = FALSE)
+need_85rest <- expand.grid(run = vapply(names(cmip5), run5, "", rcp = "rcp85"), v = vars,
+                           y = setdiff(base_years, c(r85_years, r85_report_only)), stringsAsFactors = FALSE)
+cached_files <- function(need) {
+  mapply(function(v, y, run) gridded_cached(v, bbox, y, run, pcic_dir), need$v, need$y, need$run)
+}
+n_listing_missing <- function() sum(!file.exists(file.path(listing_dir, paste0(xw$subid, ".json.gz"))))
+
+# ---- the fetch run: ask, cache, exit -------------------------------------------------------------
+if (fetching) {
+  listing_seed(xw$subid, listing_dir, file.path(pilot_raw, "listing"))
+  left <- n_listing_missing()
+  if (fetch_gridded) {
+    miss <- lapply(list(`RCP 4.5` = need_45, `RCP 8.5 check` = need_85, `RCP 8.5 other years, if scored` = need_85rest),
+                   function(n) n[is.na(cached_files(n)), ])
+    for (k in names(miss)) stamp("to fetch, ", k, ": ", nrow(miss[[k]]), " one-year files")
+    stamp("to fetch, listings: ", left, " of ", nrow(xw))
+    install_paced_transport()
+    options(wet.pcic_base = NULL)   # PCIC's own address, from here on
+    fetch_all <- function(need) {
+      for (i in seq_len(nrow(need))) {
+        gridded_fetch(need$v[i], bbox, need$y[i], need$run[i], pcic_dir, f_log)
+        if (i %% 12L == 0L) stamp(i, " of ", nrow(need), " files")
+      }
+    }
+    fetch_all(miss[["RCP 4.5"]])
+    fetch_all(miss[["RCP 8.5 check"]])
+    chk <- r85_check()
+    if (r85_must_score(chk)) {
+      stamp("the RCP 8.5 check says RCP 8.5 is scored too: fetching its other years")
+      fetch_all(miss[["RCP 8.5 other years, if scored"]])
+    } else {
+      stamp("the RCP 8.5 check says RCP 8.5 need not be scored")
+    }
+  } else {
+    stamp("to fetch, listings: ", left, " of ", nrow(xw), " (no gridded file is asked for)")
+  }
+  for (k in seq_along(xw$subid)) {
+    listing_retry(xw$subid[k], listing_dir, f_log, TRUE)
+    if (k %% 500L == 0L) stamp("listings: ", k, " of ", nrow(xw))
+  }
+  stamp("fetched; now write the report with WET_SCENARIO_FETCH unset")
+  quit(save = "no")
+}
+
+# ---- rule 4, from the cache ----------------------------------------------------------------------
+listing_ids <- file.path(listing_dir, paste0(xw$subid, ".json.gz"))
+r4 <- if (n_listing_missing() == 0L) {
+  # rule 4 sets the listings against the pilot's bulk cache: without it, no run would be compared
+  if (!dir.exists(pilot_raw)) stop("the pilot's bulk cache is not under ", pilot_raw, call. = FALSE)
+  rule4(xw, xw$subid, function(id) listing(id, listing_dir, f_log, FALSE), listing_ids, pilot_raw,
+        gcms6, ssps, domains)
+}
+
+# ---- rule 5's score, from the cache --------------------------------------------------------------
 r5 <- NULL
-r85_files <- character()
-if (fetch) {
-  r5 <- list(r45 = score_set("rcp45"), r85chk = r85_check())
-  chk <- r5$r85chk[r5$r85chk$year %in% r85_years, ]
-  r5$r85_scored <- any(chk$max_diff > chk$step)
-  if (r5$r85_scored) r5$r85 <- score_set("rcp85")
-  r5$pass <- r5$r45$pass && (!r5$r85_scored || r5$r85$pass)
-  keep <- fr$glacier <= glacier_cut
-  r5$no_glacier <- c(stat_ann = stats::median(r5$r45$s$stat_ann[keep]), d_nse = stats::median(r5$r45$s$d_nse[keep]),
-                     n = sum(keep))
+r5_missing <- NULL
+n_miss <- sum(is.na(cached_files(rbind(need_45, need_85))))
+if (n_miss) {
+  r5_missing <- sprintf("%d of %d one-year files are not cached", n_miss, nrow(need_45) + nrow(need_85))
+} else {
+  chk <- r85_check()
+  scored_85 <- r85_must_score(chk)
+  n_rest <- if (scored_85) sum(is.na(cached_files(need_85rest))) else 0L
+  if (n_rest) {
+    r5_missing <- sprintf("RCP 8.5 must be scored and %d of its %d other one-year files are not cached", n_rest,
+                          nrow(need_85rest))
+  } else {
+    r5 <- list(r45 = score_set("rcp45"), r85chk = chk$table, r85_files = chk$files, r85_scored = scored_85)
+    if (scored_85) r5$r85 <- score_set("rcp85")
+    r5$pass <- r5$r45$pass && (!scored_85 || r5$r85$pass)
+  }
 }
-DBI::dbDisconnect(conn)
+
+# the two figures the rules report beside each scored set, deciding nothing; `s` is in `fr`'s order
+beside_lines <- function(s, rcp) {
+  keep <- fr$glacier <= glacier_cut
+  c(sprintf("median signed annual difference, %s (deciding nothing): %s", rcp, fmt(stats::median(s$s$signed))),
+    sprintf("without the %d gauges more than 5 %% glacier, %s (deciding nothing): |dQ|/Qobs %s, dNSE %s",
+            sum(!keep), rcp, fmt(stats::median(s$s$stat_ann[keep])), fmt(stats::median(s$s$d_nse[keep]))))
+}
 
 # ---- report ---------------------------------------------------------------------------------------
 log <- read_fetch_log(f_log)
 first_fetch <- fetch_guard(log, reg$utc)   # again at the end, so a run that fetched names its own first request
+access_line <- paste("requests made one at a time by the shared reader's manners",
+                     "(research/pcic_hydrology.md, \"Access and robots.txt\")")
 log_line <- if (is.null(log)) "requests logged: none" else {
-  sprintf("requests logged: %d, %.1f MiB, %.1f minutes (<data root>/logs/169/scenario_basis_fetch.tsv)", nrow(log),
-          sum(as.numeric(log$bytes)) / 2^20, sum(as.numeric(log$secs)) / 60)
+  sprintf("requests logged: %d, %.1f MiB (<data root>/logs/169/scenario_basis_fetch.tsv)", nrow(log),
+          sum(as.numeric(log$bytes)) / 2^20)
 }
 fmt <- function(x, d = 3) ifelse(is.na(x), "-", formatC(x, format = "f", digits = d))
 pilot_dom <- grep("^Fraser ", pilot[grep("^## Domains", pilot):length(pilot)], value = TRUE)[1]
@@ -449,26 +444,24 @@ rep <- c(
   sprintf("pilot report: %s md5 %s", f_pilot, unname(tools::md5sum(f_pilot))),
   sprintf("PNWNAmet gridded files (%s, %d one-year files): md5 of md5s %s", pnw_run, pnw$n_files, pnw$files_md5),
   log_line,
-  sprintf("PCIC access: %s", if (fetch) "WET_SCENARIO_FETCH=1, requests made one at a time" else access),
+  sprintf("PCIC access: %s", if (is.null(log) || !nrow(log)) "no request logged" else access_line),
   "",
   "## Rule 4: what each CMIP6 run lacks against the stored crosswalk",
   sprintf("crosswalk outlets: %d; S (flag is not no_series): %d", nrow(xw), sum(xw$flag_txt != "no_series"))
 )
 if (is.null(r4)) {
-  rep <- c(rep, sprintf("not run: %s; the listings are not cached (<data root>/scenario_basis/listing)", access))
+  rep <- c(rep, sprintf("not run: %d of %d listings are not cached (<data root>/channel_scale/listing)",
+                        n_listing_missing(), nrow(xw)))
 } else {
-  rep <- c(rep,
-    sprintf("listings: md5 of md5s %s", r4$listing_md5),
-    sprintf("outlets where PNWNAmet's listing and S disagree: %d", nrow(r4$disagree)),
-    if (nrow(r4$disagree)) sprintf("  %d %s %s", r4$disagree$subid, r4$disagree$domain, r4$disagree$flag_txt),
-    "model          scenario             A     B  fails day  no series  >100  A placed  A Fraser  A Coast  A Columbia  A Peace  whole in",
-    sprintf("%-14s %-18s %5d %5d %10d %10d %5s %9d %9d %8d %11d %8d  %s", r4$runs$model, r4$runs$scenario,
-            r4$runs$a, r4$runs$b, r4$runs$fails_day, r4$runs$no_series, ifelse(r4$runs$stops_job, "yes", "no"),
-            r4$runs$a_placed, r4$runs$a_fraser, r4$runs$a_coast, r4$runs$a_columbia, r4$runs$a_peace,
-            r4$runs$whole_in),
-    "A by flag and verdict:",
-    sprintf("  %-14s %-18s %s; %s", r4$runs$model, r4$runs$scenario,
-            ifelse(nzchar(r4$runs$a_flags), r4$runs$a_flags, "none"), r4$runs$verdict))
+  asked <- log$file[log$what == "listing"]
+  rep <- c(
+    rep,
+    rule4_lines(r4, domains),
+    sprintf("listings whose last logged request answered 404, each cached as empty: %d", last_404(log)),
+    sprintf(paste("listings the request log holds no request for, from earlier caches: %d (the channel-scale",
+                  "pilot's, some fetched before these rules were registered, or the temperature comparison's;",
+                  "a listing holds no flow value)"), sum(!basename(listing_ids) %in% asked))
+  )
 }
 rep <- c(rep,
   "",
@@ -492,24 +485,31 @@ rep <- c(rep,
   ""
 )
 if (is.null(r5)) {
-  rep <- c(rep, sprintf("CMIP5 score: not run: %s. No CMIP5 file was asked for.", access))
+  rep <- c(rep, sprintf("CMIP5 score: not run: %s. A report asks PCIC for no file.", r5_missing))
 } else {
   rep <- c(rep,
     sprintf("RCP 4.5, the six GCMs: median |dQ|/Qobs %s, median dNSE %s: %s", fmt(stats::median(r5$r45$s$stat_ann)),
             fmt(stats::median(r5$r45$s$d_nse)), if (r5$r45$pass) "pass" else "fail"),
     sprintf("  %s: %d one-year files, md5 of md5s %s", vapply(names(cmip5), run5, "", rcp = "rcp45"),
             r5$r45$n_files, r5$r45$md5),
-    sprintf("RCP 8.5 check files (%d): md5 of md5s %s", length(r85_files), md5_text(sort(unname(tools::md5sum(r85_files))))),
+    sprintf("RCP 8.5 check files (%d): md5 of md5s %s", length(r5$r85_files),
+            md5_text(sort(unname(tools::md5sum(r5$r85_files))))),
     "each GCM alone (deciding nothing): |dQ|/Qobs, dNSE",
-    sprintf("  %-12s %s %s", rownames(r5$r45$per_gcm), fmt(r5$r45$per_gcm[, "stat_ann"]), fmt(r5$r45$per_gcm[, "d_nse"])),
-    sprintf("median signed annual difference (deciding nothing): %s", fmt(stats::median(r5$r45$s$signed))),
-    sprintf("without the %d gauges more than 5 %% glacier (deciding nothing): |dQ|/Qobs %s, dNSE %s",
-            nrow(fr) - r5$no_glacier[["n"]], fmt(r5$no_glacier[["stat_ann"]]), fmt(r5$no_glacier[["d_nse"]])),
+    sprintf("  %-12s %s %s", rownames(r5$r45$per_gcm), fmt(r5$r45$per_gcm[, "stat_ann"]),
+            fmt(r5$r45$per_gcm[, "d_nse"])),
+    beside_lines(r5$r45, "RCP 4.5"),
     "RCP 8.5 against RCP 4.5, largest daily cell difference (mm) and the larger scale_factor:",
     sprintf("  %-12s %d %-8s %10s %10s%s", r5$r85chk$gcm, r5$r85chk$year, r5$r85chk$variable, fmt(r5$r85chk$max_diff, 6),
             fmt(r5$r85chk$step, 6), ifelse(r5$r85chk$year == r85_report_only, "  (reported only)", "")),
-    if (r5$r85_scored) sprintf("RCP 8.5 scored: median |dQ|/Qobs %s, dNSE %s: %s", fmt(stats::median(r5$r85$s$stat_ann)),
-                               fmt(stats::median(r5$r85$s$d_nse)), if (r5$r85$pass) "pass" else "fail")
+    if (r5$r85_scored) c(
+      sprintf("RCP 8.5 scored: median |dQ|/Qobs %s, dNSE %s: %s", fmt(stats::median(r5$r85$s$stat_ann)),
+              fmt(stats::median(r5$r85$s$d_nse)), if (r5$r85$pass) "pass" else "fail"),
+      sprintf("  %s: %d one-year files, md5 of md5s %s", vapply(names(cmip5), run5, "", rcp = "rcp85"),
+              r5$r85$n_files, r5$r85$md5),
+      "each GCM alone under RCP 8.5 (deciding nothing): |dQ|/Qobs, dNSE",
+      sprintf("  %-12s %s %s", rownames(r5$r85$per_gcm), fmt(r5$r85$per_gcm[, "stat_ann"]),
+              fmt(r5$r85$per_gcm[, "d_nse"])),
+      beside_lines(r5$r85, "RCP 8.5"))
     else "RCP 8.5 not scored: its 1981, 1993 and 2005 equal RCP 4.5's within the packing step",
     sprintf("verdict: %s", if (r5$pass) "the Fraser builds on CMIP5 gridded"
             else "DECISION TO USER: neither generation meets rule 2 in the Fraser"))

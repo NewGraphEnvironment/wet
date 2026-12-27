@@ -21,7 +21,7 @@ Durable record: `research/discharge_publish.md` (Status, manifest, Postgres) and
 
 ## Evidence
 
-- m4: `~/Projects/repo/wet/data/logs/103/` (segment_output, the BUILD before and after the upload, the reload, `pickmove.*`, part md5s before).
+- m4: the main checkout's `data/logs/103/` (segment_output, the BUILD before and after the upload, the reload, `pickmove.*`, part md5s before).
 - m1: `data/logs/103/` (pcic_routed_compare, the vignette data, map and figure scripts, the full test run).
 - Probes: `evidence/` in this archive.
 - Reports: `data/checks/{pcic_routed_compare,segment_output,discharge_publish}_20260717.txt`.

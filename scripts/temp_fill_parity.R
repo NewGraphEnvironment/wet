@@ -22,15 +22,20 @@
 # weekly), their observation set (realtime_raw_20250521) and archive
 # revisions since, which this script does not separate.
 #
-# Inputs: data/temp_fill/{water,air}_2002_2025.rds (from scripts/temp_fill_validate.R)
+# Inputs: scripts/temp_fill_validate.R's water and air caches under data/temp_fill/, as read on its
+# fill_read_date (its fill_files() and fill_load(), taken by parse(); the report names both files
+# and their md5s). wet_temp_fill() screens the days beside a gap by default (#222).
 # Output: data/checks/temp_fill_skeena_parity.txt
 
 pkgload::load_all(".", quiet = TRUE)
 options(width = 160)
 stopifnot(requireNamespace("gsdd", quietly = TRUE))
-dir <- "data/temp_fill"
-water <- readRDS(file.path(dir, "water_2002_2025.rds"))
-air <- readRDS(file.path(dir, "air_2002_2025.rds"))
+source("scripts/temp_baseline_lib.R")  # tb_take() and tb_inputs_line()
+v <- new.env()
+tb_take("scripts/temp_fill_validate.R", c("fill_read_date", "fill_files", "fill_load"), v)
+inputs <- v$fill_load(v$fill_files("data/temp_fill"))
+water <- inputs$water
+air <- inputs$air
 
 theirs_site <- data.frame(
   station_number = c("08EE020", "08EE012", "08EB005", "08EF005", "08EB003", "08EB007", "08ED001",
@@ -102,6 +107,7 @@ steps <- c(A_to_B = mean(site$B - site$A), B_to_C = mean(site$C - site$B), C_to_
 lines <- c(sprintf("GSDD parity with hill_etal2025Spatialstream, 17 Skeena stations, 2015-2024 (#40), %s",
                    format(Sys.time(), "%Y-%m-%d")),
            sprintf("wet %s, gsdd %s", utils::packageVersion("wet"), utils::packageVersion("gsdd")),
+           tb_inputs_line(inputs$files),
            sprintf("filled days in the 1 Mar - 30 Nov windows: %.1f %% (mean over station-years)",
                    100 * mean(r$frac_filled, na.rm = TRUE)),
            "", "## By site, mean over years (degC-days). D = theirs (Table 8), with its 95 % PI",

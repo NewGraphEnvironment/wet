@@ -109,6 +109,17 @@
 #      by parse() instead of copying them, and holds the cache's base columns and its set of rows to
 #      #45's content-keyed caches (C above). Where this text says verdict() is "copied verbatim", read "taken from
 #      #45's script". It changes no number.
+#   4. 2026-12-15 (#285, #291), before any check ran on the fit blended across zone lines (province
+#      run 042b51cc4a, #266): the one stop condition under "Definitions", that the fit reproduces the
+#      four medians stated above, takes them by province run (`known`). Run 768876badf keeps the four
+#      registered; run 042b51cc4a's are small +1.9 % raw and +16.5 % adjusted, larger -15.1 % raw and
+#      -6.4 % adjusted (blending moves the adjusted balance only). The small pair is printed in
+#      data/checks/wb_validation_20260717.txt (lines 63 and 106), made before this check ran on that
+#      fit; the larger pair was read from its cv_aet-cfu.rds, as for the registered four. Any other
+#      run stops. No threshold, check or verdict function changes. As registered, on run 768876badf:
+#      A concentrated, B undecided, C compensating. On any run but 768876badf the report's title and
+#      its "Reproduced before any check" line name this amendment, since those medians were neither
+#      registered nor known before the rule; on 768876badf the report's text is unchanged.
 
 # Registered at 9f5a0da ("Register the small-basin diagnosis rule (#176)").
 #
@@ -141,7 +152,12 @@ d$small <- d$area_km2 < 100
 err <- function(m, o) 100 * (m - o) / o
 d$e_raw <- err(d$raw, d$obs)
 d$e_adj <- err(d$adj, d$obs)
-known <- c(small_raw = 1.9, small_adj = 14.3, large_raw = -15.1, large_adj = -6.7)
+# the stated medians, by province run (Amendment 4)
+known <- switch(basename(key_dir),
+                "768876badf" = c(small_raw = 1.9, small_adj = 14.3, large_raw = -15.1, large_adj = -6.7),
+                "042b51cc4a" = c(small_raw = 1.9, small_adj = 16.5, large_raw = -15.1, large_adj = -6.4),
+                stop("no stated medians for province run ", basename(key_dir), " (Amendment 4)", call. = FALSE))
+registered_run <- identical(basename(key_dir), "768876badf")
 got <- c(small_raw = med(d$e_raw[d$small]), small_adj = med(d$e_adj[d$small]),
          large_raw = med(d$e_raw[!d$small]), large_adj = med(d$e_adj[!d$small]))
 if (sum(d$small) != 84 || any(round(got, 1) != known)) {
@@ -360,7 +376,8 @@ say <- function(...) out <<- c(out, ...)
 f1 <- function(x) ifelse(is.na(x), "     -", sprintf("%+6.1f", x))
 f2 <- function(x) ifelse(is.na(x), "-", sprintf("%.2f", x))
 mark <- function(ns, nl) ifelse(ns < sb_min_n | nl < sb_min_n, "*", " ")
-say("# Why the open balance runs high at small basins (#176), under the rule registered at 9f5a0da",
+say(paste0("# Why the open balance runs high at small basins (#176), under the rule registered at 9f5a0da",
+           if (registered_run) "" else " and its Amendment 4 (2026-12-15)"),
     "",
     sprintf("fit: %s, province run %s, scoring code %s (equal to the fit's); HYDAT %s", release, basename(key_dir),
             score_code_md5, release),
@@ -368,7 +385,8 @@ say("# Why the open balance runs high at small basins (#176), under the rule reg
             sum(d$small), sum(!d$small)),
     "error: 100 * (modelled - observed) / observed, annual; raw is P - AET, adjusted the held-out balance as shipped",
     "",
-    "Reproduced before any check (registered, known before the rule):",
+    if (registered_run) "Reproduced before any check (registered, known before the rule):" else
+      "Reproduced before any check (stated by Amendment 4, 2026-12-15, before the check ran on this fit):",
     sprintf("  median error, small: raw %+.1f %%, adjusted %+.1f %%; larger: raw %+.1f %%, adjusted %+.1f %%",
             got[["small_raw"]], got[["small_adj"]], got[["large_raw"]], got[["large_adj"]]),
     "")
