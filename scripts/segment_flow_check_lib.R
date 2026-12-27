@@ -127,8 +127,9 @@ sfc_check_mark <- function(part, rule, source) {
 
 # Each segment's default source, from the annual rows of both sources' monthly parts and the rule
 # wet_source_pick() applies, written out again: routed PCIC where it has a flow, unless that is
-# under far_low of the balance's on the polygon's own line. Both flows are taken at the polygon's
-# outlet, so the balance's is put back there. data.frame(linear_feature_id, routed).
+# under far_low of the balance's on the polygon's own line. The balance's flow is taken at the
+# polygon's outlet, as the published pick took it, so a scaled one is put back there; routed PCIC's
+# is as published. data.frame(linear_feature_id, routed).
 sfc_routed_default <- function(routed, balance, rule, far_low) {
   r0 <- routed[routed$month == 0L & !is.na(routed$q_m3s), ]
   b0 <- balance[balance$month == 0L & !is.na(balance$q_m3s), ]
@@ -154,8 +155,9 @@ sfc_check_pick <- function(part, default, source) {
 # sfc_rule()'s linear_feature_id, case and ratio, `time` the time column, `cols` the columns
 # that must be identical on every row. A row listed twice in one build pairs twice, so the caller
 # holds `rows` to both manifests. One row of counts, each but `rows`, `scaled` and `moved` a fault:
-# `one_side`, a row in one build only; `other`, a row where a column of `cols` differs; `flow`, a balance flow in the case that is not the earlier one times the ratio (sfc_tol),
-# or any other flow that is not the earlier one; `mark`, an area_source that is not the rule's.
+# `one_side`, a row in one build only; `other`, a row where a column of `cols` differs; `flow`, a
+# balance flow in the case that is not the earlier one times the ratio (sfc_tol), or any other flow
+# that is not the earlier one; `mark`, an area_source that is not the rule's.
 # `scaled` counts the balance's rows in the case, `moved` every row whose flow changed, and
 # `largest` is the largest relative distance of a scaled flow from the earlier one times the ratio.
 sfc_compare <- function(duck, old, new, rule, source, time = "month",

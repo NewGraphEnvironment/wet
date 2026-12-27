@@ -24,14 +24,17 @@ worker_defs <- function(ex, root) {
 
 # Every call to clusterApplyLB() a script makes, at its top level or in a function of its own or of a
 # file it sources, taken in the order it runs: what its worker function reads, through the script's
-# functions, that is not yet on the workers. list(calls, missing)
+# functions, that is not yet on the workers, and what a clusterEvalQ() block reads that is not. A
+# worker function that reaches an object of the package needs a block that loads it, or `wet:::`.
+# list(calls, missing)
 worker_missing <- function(ex, root) {
   own <- worker_defs(ex, root)
+  pkg <- setdiff(names(walk_wet_files(root)), own$names)
   there <- character()
   calls <- 0L
   missing <- character()
   reads <- function(f, seen = character()) {
-    g <- intersect(worker_find(f), own$names)
+    g <- intersect(worker_find(f), c(own$names, pkg))
     for (k in setdiff(intersect(g, names(own$fns)), seen)) {
       seen <- c(seen, k)
       g <- union(g, reads(own$fns[[k]], seen))
@@ -45,7 +48,14 @@ worker_missing <- function(ex, root) {
     if (head == "function") return(invisible())
     if (head == "makeCluster") there <<- character()
     if (head == "clusterExport") there <<- union(there, eval(e[[3]]))
-    if (head == "clusterEvalQ") there <<- union(there, worker_defs(as.list(e[[3]])[-1], root)$names)
+    if (head == "clusterEvalQ") {
+      block <- as.list(e[[3]])[-1]
+      made <- worker_defs(block, root)$names
+      f <- eval(call("function", NULL, e[[3]]))
+      missing <<- union(missing, setdiff(intersect(all.names(body(f)), own$names), c(there, made)))
+      if ("load_all" %in% all.names(body(f))) made <- c(made, pkg)
+      there <<- union(there, made)
+    }
     if (head == "clusterApplyLB") {
       calls <<- calls + 1L
       f <- e[[4]]
@@ -79,7 +89,8 @@ test_that("each script's workers have what they read, when they read it", {
     expect_identical(r$calls, calls[[f]], info = f)
     expect_identical(r$missing, character(), info = f)
   }
-  # each way a name can fail to be there, put in: not sent, a library not sourced, sent too late
+  # ways a name can fail to be there, put in: not sent, a library not sourced, sent too late, not
+  # sent for the workers' own set-up, and the package not loaded
   planted <- function(f, from, to) {
     x <- src(f)
     i <- grep(from, x, fixed = TRUE)
@@ -94,4 +105,8 @@ test_that("each script's workers have what they read, when they read it", {
   x <- sub('"ds_day", "cols_day", ', '"ds_day", ', x, fixed = TRUE)
   x <- sub('c("day_fold", ', 'c("day_fold", "cols_day", ', x, fixed = TRUE)
   expect_identical(look(x)$missing, "cols_day")
+  expect_identical(planted("segment_daily_output.R", 'c("build_code", "wd", ', 'c("build_code", '), "wd")
+  expect_identical(planted("segment_flow_compare.R", 'c("wd", "rule", ', 'c("wd", '), "rule")
+  expect_true("wet_shape_daily" %in% planted("segment_daily_output.R", "suppressMessages(devtools::load_all(quiet = TRUE))",
+                                             "NULL"))
 })

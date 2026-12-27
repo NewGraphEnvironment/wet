@@ -436,8 +436,9 @@ sources <- list(
                            "February's flow, which the month weights by how often the period holds each day,",
                            "which can put February's day mean above or below it. The flow generated above each",
                            "of PCIC's outlets is shared out by the upstream area of the watershed polygon a",
-                           "segment is given, which on 1.2 % of main-flow segments is",
-                           "measured further down the river (area_source mainflow_tree on wet_balance's rows)."),
+                           "segment is given, which on 1.2 % of main-flow segments is on the segment's own",
+                           "line but measured further down the river (area_source mainflow_tree on",
+                           "wet_balance's rows)."),
        citation = "Pacific Climate Impacts Consortium, University of Victoria. Hydromosaic routed streamflow. https://services.pacificclimate.org/",
        provenance = list(routed = sub("^routed: ", "", routed_line), routed_fingerprint = routed_fp,
                     routed_daily_fingerprint = daily_fp, lookup_md5 = rd$lut_md5)),
@@ -674,7 +675,7 @@ for (code in codes_seg) {
   }
 
   ids <- unique(c(pr$linear_feature_id, pb$linear_feature_id))
-  here <- sfc_at(rule, ids)
+  here <- rule[match(ids, rule$linear_feature_id), ]  # the rule's rows, which every check looks up again
   default[[code]] <- sfc_routed_default(pr, pb, here, routed_far_low)
   st <- as.data.frame(arrow::read_parquet(file.path(fit_dir, "segment", paste0(code, ".parquet")),
                                           col_select = c(cols_val, "source")))

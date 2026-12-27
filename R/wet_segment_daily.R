@@ -19,10 +19,10 @@
 #' plain day mean can sit above or below it. Neither has an annual row: month
 #' 0 is not the mean of the 365 days.
 #'
-#' On the 1.2 % of main-flow segments whose watershed polygon is coded further
-#' down the river, the `wet_balance` days are over the segment's own upstream
-#' area and the `pcic_routed` days are not adjusted, as the months are
-#' ([wet_segment_monthly()]).
+#' On the 1.2 % of main-flow segments whose watershed polygon is on their own
+#' line but coded further down the river, the `wet_balance` days are over the
+#' segment's own upstream area and the `pcic_routed` days are not adjusted, as
+#' the months are ([wet_segment_monthly()]).
 #'
 #' @section Where the values come from:
 #' From the Postgres table `discharge.fwa_v1_segment_daily` that

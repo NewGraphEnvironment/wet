@@ -45,7 +45,7 @@ f_report <- if (table_only) {
   wb_report("segment_flow_compare", release)
 }
 dir.create(dirname(f_report), recursive = TRUE, showWarnings = FALSE)
-old_report_at <- "5b45fbe6"  # origin/main when #379 was planned
+old_report_at <- "5b45fbe6"  # the commit holding the set-aside build's publish report
 bulkley <- c(17076630, 17077989, 17078112, 17077858, 17077857)
 
 # ---- the two trees, each the one its report names -------------------------------------------------

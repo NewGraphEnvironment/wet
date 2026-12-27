@@ -144,8 +144,8 @@ DBI::dbDisconnect(conn)
 # river, from the tree and the lookup the monthly table was built from
 rd <- sfl_segments(pg, routed_own_line_sql, workers = 4L)
 if (!all(sfl_input_lines(rd) %in% sr)) {
-  stop("the database's main-flow tree or lookup is not the one ", f_seg_report, " names: ",
-       paste(sfl_input_lines(rd), collapse = "; "))
+  stop("the database's main-flow tree, lookup or segments further down their river are not the ones ", f_seg_report,
+       " names: ", paste(sfl_input_lines(rd), collapse = "; "))
 }
 seg <- rd$seg[c("linear_feature_id", "watershed_group_code", "watershed_feature_id", "case", "area_tree_m2")]
 stamp(nrow(weights), " weighted segments, ", length(fold$subid), " sub-basins; ", daily_fp)
