@@ -3,10 +3,10 @@
 ## Provenance
 rules registered: 4fd260e (2026-11-25 18:52:21 UTC)
 first fetch: 2026-12-19 19:39:40 UTC
-script commit: b824bbe1
+script commit: 6942ed38
 routed: pcic.discharge_monthly (PNWNAmet historical 1981-2010), built by NewGraphEnvironment/fwapg at 5d50cc1
 table: 40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s
-bundle: inst/vignette-data/monthly_values.rds md5 b926997c1eeef8c37ae318434aa0ce93
+bundle: inst/vignette-data/monthly_values.rds md5 278cf650bbdf3e8b626b80c2744275c3
 pilot report: data/checks/channel_scale_pilot_20260717.txt md5 b75a6dbd05d041abfd92aaff6d340769
 PNWNAmet gridded files (TPS_gridded_obs_init, 60 one-year files): md5 of md5s 428be6535b76330eb3e37c903a22fd03
 requests logged: 49117, 11953.3 MiB (<data root>/logs/169/scenario_basis_fetch.tsv)

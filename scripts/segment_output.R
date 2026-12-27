@@ -9,13 +9,20 @@
 # fwa_streams_watersheds_lut. Writes, per top-level basin (gitignored):
 #   <fit>/segment/<CODE>.parquet
 #     linear_feature_id, month (0 annual, 1-12), runoff_mm, q_m3s, coverage,
-#     source (pcic_routed, wet_balance), period, pick
+#     area_source (polygon, mainflow_tree), source (pcic_routed, wet_balance),
+#     period, pick
 # one row per segment, month and source with a value, and the tracked report
 # wb_report("segment_output", release).
 #
 # - The balance reaches a segment through the lut: every segment of a
 #   fundamental watershed carries that watershed's value, as the vignette maps
 #   it. A segment with no lut row has no value from either source.
+# - Where that watershed's outlet is further down the segment's own river, the
+#   balance's q_m3s is the watershed's times the main-flow tree's area at the
+#   segment over the watershed's, and area_source reads mainflow_tree (#374,
+#   scripts/segment_flow_lib.R). Its runoff_mm and coverage stay the
+#   watershed's. Every other row reads polygon, a routed row there among them:
+#   fwapg shares routed flow out by the watershed's area (#387).
 # - Routed annual flow is the mean of the 12 monthly means (routed_annual()'s
 #   definition, #58), and needs all twelve. Its runoff_mm is over wet's
 #   accumulated area of the segment's watershed, on 365.25 days a year and
@@ -25,8 +32,9 @@
 #   cover.
 # - Off a watershed's own line, the balance rows carry the watershed's value,
 #   which is another line's flow: they are never the pick there.
-# - pick: wet_source_pick() on annual flow at routed_far_low, the same source
-#   for all 13 months. A segment off its watershed's own line
+# - pick: wet_source_pick() on annual flow at routed_far_low, the balance's as
+#   it is at the watershed's outlet, and the same source for all 13 months. A
+#   segment off its watershed's own line
 #   (routed_own_line_sql: side channels, and connectors sitting in another
 #   stream's watershed or off the main line) keeps routed, because the
 #   balance there is another line's flow.
@@ -39,6 +47,8 @@
 devtools::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")
 source("scripts/pcic_routed_lib.R")
+source("scripts/segment_lut_area_lib.R")  # sla_class(), the md5s of the tree and the lookup
+source("scripts/segment_flow_lib.R")
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 
 # the report cites the commit it was built at, so that commit must hold the
@@ -87,12 +97,15 @@ if (!setequal(codes, sub("\\.parquet$", "", basename(out_files)))) {
 fwapg_commit <- routed_commit()
 f_routed <- wb_report("pcic_routed_compare", release)
 rr <- readLines(f_routed)
-conn <- DBI::dbConnect(RPostgres::Postgres(),
-                       host = Sys.getenv("WET_PGHOST", "localhost"),
-                       port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
-                       dbname = Sys.getenv("WET_PGDATABASE", "fwapg"),
-                       user = Sys.getenv("WET_PGUSER", "postgres"),
-                       password = Sys.getenv("WET_PGPASSWORD", "postgres"))
+pg <- function() {
+  DBI::dbConnect(RPostgres::Postgres(),
+                 host = Sys.getenv("WET_PGHOST", "localhost"),
+                 port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
+                 dbname = Sys.getenv("WET_PGDATABASE", "fwapg"),
+                 user = Sys.getenv("WET_PGUSER", "postgres"),
+                 password = Sys.getenv("WET_PGPASSWORD", "postgres"), connect_timeout = 10)
+}
+conn <- pg()
 routed_fp <- routed_fingerprint(conn)
 routed_line <- routed_report_line(fwapg_commit)
 if (!(any(rr == routed_line) && any(rr == sprintf("table: %s", routed_fp)))) {
@@ -100,24 +113,18 @@ if (!(any(rr == routed_line) && any(rr == sprintf("table: %s", routed_fp)))) {
        ": rerun scripts/pcic_routed_compare.R")
 }
 
-# every FWA segment, with its watershed where the lut has one
-sql_seg <- "
-  SELECT s.linear_feature_id, s.watershed_group_code, s.edge_type, s.stream_order, l.watershed_feature_id,
-         coalesce(%s, false) AS own_line
-  FROM whse_basemapping.fwa_stream_networks_sp s
-  LEFT JOIN whse_basemapping.fwa_streams_watersheds_lut l USING (linear_feature_id)
-  LEFT JOIN whse_basemapping.fwa_watersheds_poly w ON w.watershed_feature_id = l.watershed_feature_id"
-seg <- DBI::dbGetQuery(conn, sprintf(sql_seg, routed_own_line_sql))
+# every FWA segment, with its watershed where the lut has one, and whether that
+# watershed's outlet is further down the segment's river
+rd <- sfl_segments(pg, routed_own_line_sql)
+seg <- rd$seg
 stopifnot(is.logical(seg$own_line), !anyNA(seg$own_line))
-stopifnot(!anyDuplicated(seg$linear_feature_id), max(seg$linear_feature_id) < .Machine$integer.max)
-seg$linear_feature_id <- as.integer(seg$linear_feature_id)
-seg$watershed_feature_id <- as.integer(seg$watershed_feature_id)
 seg$basin <- NA_character_
-stamp(nrow(seg), " segments, ", sum(!is.na(seg$watershed_feature_id)), " with a watershed")
+stamp(nrow(seg), " segments, ", sum(!is.na(seg$watershed_feature_id)), " with a watershed, ", sum(seg$case),
+      " measured further down their river")
 
 dir.create(file.path(fit_dir, "segment"))
 days <- c(365.25, wet_month_days())
-cols_out <- c("linear_feature_id", "month", "runoff_mm", "q_m3s", "coverage", "source", "period", "pick")
+cols_out <- c("linear_feature_id", "month", "runoff_mm", "q_m3s", "coverage", "area_source", "source", "period", "pick")
 period_routed <- routed_run$period
 period_balance <- "1981-2010"
 tally <- list()
@@ -131,7 +138,7 @@ for (code in codes) {
   i_seg <- which(seg$watershed_feature_id %in% ws)
   if (any(!is.na(seg$basin[i_seg]))) stop("segments of basin ", code, " already belong to another basin")
   seg$basin[i_seg] <- code
-  s <- seg[i_seg, c("linear_feature_id", "watershed_feature_id", "own_line")]
+  s <- seg[i_seg, c("linear_feature_id", "watershed_feature_id", "own_line", "case", "area_tree_m2")]
 
   # the balance: the watershed's value on each of its segments. wb_output.R
   # writes the watersheds in one order, month by month
@@ -141,6 +148,7 @@ for (code in codes) {
   iw <- match(s$watershed_feature_id, bal$watershed_feature_id[seq_len(nws)])
   s$q_balance <- bal$discharge_m3s[iw]
   s$area_m2 <- up$upstream_area_m2[match(s$watershed_feature_id, up$watershed_feature_id)]
+  s$ratio <- sfl_ratio(s, s$area_m2)  # NA where the balance's flow stays the watershed's
 
   # routed: all twelve months on the segment, in month order, so month 0 is
   # their mean summed in that order. Before #101 the rows came in the old
@@ -157,6 +165,7 @@ for (code in codes) {
   # some basins (the Yukon and Liard headwaters) have no routed segment at all
   rt0 <- if (nrow(rt)) stats::aggregate(q_m3s ~ linear_feature_id, rt, mean) else rt[c("linear_feature_id", "q_m3s")]
   s$q_routed <- rt0$q_m3s[match(s$linear_feature_id, rt0$linear_feature_id)]
+  # routed PCIC's flow against the balance's at the watershed's outlet, before that is scaled
   s$source <- wet_source_pick(s$q_routed, s$q_balance, routed_far_low, own_line = s$own_line)
 
   # balance rows: 13 per segment whose watershed has a value
@@ -165,8 +174,8 @@ for (code in codes) {
   bm <- bal[rep(iw[kb], 13) + rep(0:12 * nws, each = length(kb)), ]
   rows_b <- if (length(kb)) data.frame(
     linear_feature_id = rep(sb$linear_feature_id, 13), month = rep(0:12, each = nrow(sb)),
-    runoff_mm = bm$runoff_mm, q_m3s = bm$discharge_m3s, coverage = bm$coverage,
-    source = "wet_balance", period = period_balance,
+    runoff_mm = bm$runoff_mm, q_m3s = sfl_flow(bm$discharge_m3s, rep(sb$ratio, 13)), coverage = bm$coverage,
+    area_source = rep(sfl_area_source(sb$ratio), 13), source = "wet_balance", period = period_balance,
     pick = rep(sb$source == "wet_balance", 13)
   )
 
@@ -180,7 +189,7 @@ for (code in codes) {
     rows_r <- data.frame(
       linear_feature_id = rq$linear_feature_id, month = as.integer(rq$month),
       runoff_mm = rq$q_m3s * days[rq$month + 1] * 86400 / sr$area_m2[j] * 1000 * ifelse(sr$own_line[j], 1, NA),
-      q_m3s = rq$q_m3s, coverage = NA_real_,
+      q_m3s = rq$q_m3s, coverage = NA_real_, area_source = "polygon",
       source = "pcic_routed", period = period_routed,
       pick = sr$source[j] == "pcic_routed"
     )
@@ -208,7 +217,11 @@ for (code in codes) {
     pick_balance = sum(s$source %in% "wet_balance"),
     flipped = sum(!is.na(s$q_routed) & s$source %in% "wet_balance"),
     routed_no_area = sum(!is.na(s$q_routed) & is.na(s$area_m2)),
-    routed_off_line = sum(!is.na(s$q_routed) & !s$own_line)
+    routed_off_line = sum(!is.na(s$q_routed) & !s$own_line),
+    case_balance = sum(s$case & !is.na(s$q_balance)),
+    case_pick_balance = sum(s$case & s$source %in% "wet_balance"),
+    case_pick_routed = sum(s$case & s$source %in% "pcic_routed"),
+    case_neither = sum(s$case & is.na(s$source))
   )
   seg_q[[code]] <- s[c("linear_feature_id", "q_routed", "q_balance", "source")]
   stamp(code, ": ", nrow(s), " segments, ", nrow(out), " rows")
@@ -222,6 +235,21 @@ n_routed_unplaced <- DBI::dbGetQuery(conn, sprintf("
   sum(vapply(tally, function(x) x$both + x$routed_only, integer(1)))
 DBI::dbDisconnect(conn)
 tally <- do.call(rbind, tally)
+# the count's tree and lookup (data/checks/segment_lut_area.txt) must give the count's segments, and
+# with its run, fit and routed table too, the count's picks
+case_n <- colSums(tally[c("case_pick_balance", "case_pick_routed", "case_neither")])
+counted <- rd$tree_md5 == "178f5c304b0db6c6f289eb91bcd3b1a9" && rd$lut_md5 == "1b725daa5a92306c20615d4275861e60"
+picks_counted <- counted && basename(key_dir) == "042b51cc4a" && release == "20260717" &&
+  score_code_md5 == "df3280b5c3ff52385f631bc09d3eaadd" &&
+  routed_fp == "40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s"
+if (counted && sum(case_n) != 53833) {
+  stop(sum(case_n), " segments are measured further down their river, not the 53,833 ",
+       "data/checks/segment_lut_area.txt counted")
+}
+if (picks_counted && !identical(unname(case_n), c(20497, 33314, 22))) {
+  stop("the segments measured further down their river pick ", paste(case_n, collapse = ", "),
+       " (balance, routed, neither), not the 20,497, 33,314 and 22 data/checks/segment_lut_area.txt counted")
+}
 seg_q <- do.call(rbind, seg_q)
 
 # ---- report -----------------------------------------------------------------------------------
@@ -260,9 +288,10 @@ writeLines(c(
   "# Per-segment flow from either source (#57)", "",
   sprintf("wet commit %s; fit %s, province run %s, scoring code %s", wet_commit, release, basename(key_dir),
           score_code_md5),
-  routed_line, sprintf("table: %s", routed_fp),
-  sprintf("pick: routed PCIC unless its annual flow is under %.2f x the balance's, then the balance (wet_source_pick);",
+  routed_line, sprintf("table: %s", routed_fp), sfl_input_lines(rd),
+  sprintf("pick: routed PCIC unless its annual flow is under %.2f x the balance's at the watershed's outlet, then the",
           routed_far_low),
+  "balance (wet_source_pick);",
   "a segment off its watershed's own line keeps routed (routed_own_line_sql: side channels, and connectors in",
   "another stream's watershed or off the main line)",
   sprintf("periods: routed %s, balance %s", period_routed, period_balance), "",
@@ -278,6 +307,13 @@ writeLines(c(
           sum(tally$pick_balance), sum(tally$flipped)),
   sprintf("routed segments with runoff_mm NA: %d off their own line (another line's area), %d with no accumulated area",
           sum(tally$routed_off_line), sum(tally$routed_no_area)),
+  "", "## Segments on their watershed's own line whose watershed is coded further down the river (#374)",
+  sprintf("segments: %d; picking the balance: %d, routed: %d, neither: %d", sum(case_n), case_n[[1]], case_n[[2]],
+          case_n[[3]]),
+  sprintf("with a balance row, its flow over the main-flow tree's area (area_source mainflow_tree): %d",
+          sum(tally$case_balance)),
+  "their routed rows are not adjusted (#387)",
+  if (!picks_counted) "not the inputs data/checks/segment_lut_area.txt counted these picks on, so held to no count",
   "", "## By basin",
   sprintf("%-4s %9s %9s %9s %9s %8s %9s %9s %9s", "code", "segments", "both", "rt_only", "bal_only", "neither",
           "pick_rt", "pick_bal", "flipped"),

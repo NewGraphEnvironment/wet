@@ -1,7 +1,7 @@
 # Monthly flow against HYDAT at the calibration gauges: region, season, basin size (#6), routed PCIC's
 # seasonal shape (#67) and DFO's Fraser validation (#162)
 
-wet commit 7f98587d; fit 20260717 (HYDAT 2026-07-17 08:08:08.000), province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd; AET cfu, shares donor (snow)
+wet commit 6942ed38; fit 20260717 (HYDAT 2026-07-17 08:08:08.000), province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd; AET cfu, shares donor (snow)
 routed: pcic.discharge_monthly (PNWNAmet historical 1981-2010), built by NewGraphEnvironment/fwapg at 5d50cc1
 table: 40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s
 daily: 13961436 rows, 38146 sub-basins, total q_acc 636692683.390903 m3/s; weights 3377037 rows, shares 566023.132307756

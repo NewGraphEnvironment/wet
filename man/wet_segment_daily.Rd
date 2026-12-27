@@ -63,10 +63,10 @@ the month weights by how often the period holds each day, so February's
 plain day mean can sit above or below it. Neither has an annual row: month
 0 is not the mean of the 365 days.
 
-On 1.2 \% of main-flow segments the \code{wet_balance} days are those of a basin
-on the same line but coded further down the river, nearly always a larger one, as the months are
-(\code{\link[=wet_segment_monthly]{wet_segment_monthly()}}), and not of the area \code{\link[=wet_segment_traits]{wet_segment_traits()}} gives
-them.
+On the 1.2 \% of main-flow segments whose watershed polygon is on their own
+line but coded further down the river, the \code{wet_balance} days are over the
+segment's own upstream area and the \code{pcic_routed} days are not adjusted, as
+the months are (\code{\link[=wet_segment_monthly]{wet_segment_monthly()}}).
 }
 
 \section{Where the values come from}{

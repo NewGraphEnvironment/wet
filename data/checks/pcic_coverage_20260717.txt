@@ -1,8 +1,8 @@
 # Which product covers which watershed group (#169, #5), HYDAT 20260717
 
 ## Provenance
-wet commit 25177052; live build a1f0a66c (segment table 87aa0663); 43 segment_monthly parts, historical
-live parts md5 0f2f8a258b6a514c99f7dadace6c6135; verified against the manifest before and after the read
+wet commit 62ed6c28; live build 79ce4296 (segment table 3db89b67); 43 segment_monthly parts, historical
+live parts md5 1b2b5b0e8e4978779002cdd3d9231fcc; verified against the manifest before and after the read
 routed: pcic.discharge_monthly (PNWNAmet historical 1981-2010), built by NewGraphEnvironment/fwapg at 5d50cc1
 table: 40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s
 held to data/checks/discharge_publish_20260717.txt (rows over 13, picks) and data/checks/segment_output_20260717.txt (each group's picks)
@@ -10,7 +10,7 @@ gridded cells: one day of 3 cached PNWNAmet subsets (Peace, Fraser, Columbia; no
   the CMIP5 runs' domain is PCIC's statement (the same three basins), not measured here
 CMIP6 GCMs by domain: the pilot's listings at its scored gauges' outlets (data/checks/channel_scale_pilot_20260717.txt): Fraser 9, Coast 8, Columbia 9, Peace 9
 rules 4 and 5 (data/checks/scenario_basis_20260717.txt): rule 4 ran; rule 5's CMIP5 score ran: the Fraser builds on CMIP5 gridded
-gauges: inst/vignette-data/monthly_values.rds md5 b926997c1eeef8c37ae318434aa0ce93
+gauges: inst/vignette-data/monthly_values.rds md5 278cf650bbdf3e8b626b80c2744275c3
 group table: <data root>/pcic_coverage/coverage_20260717.tsv md5 c103317d95416f3910d6be499b8b3759
 
 ## Classes (breaks fixed before the table was read)

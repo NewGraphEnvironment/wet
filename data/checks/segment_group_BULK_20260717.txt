@@ -1,6 +1,6 @@
 # One watershed group's balance from the shipped fit: BULK (#157)
 
-wet commit e6d9ec74; fit 20260717 of province run 042b51cc4a; scoring code df3280b5c3ff52385f631bc09d3eaadd
+wet commit 47e6bb71; fit 20260717 of province run 042b51cc4a; scoring code df3280b5c3ff52385f631bc09d3eaadd
 fit and samples: this machine (data/wb/042b51cc4a/fit_20260717)
 annual AET cfu; adjustment applied; monthly shares donor
 
@@ -14,9 +14,74 @@ reached from BULK's rows (wet_ws_reach()), used: 35191 polygons, 20970 of them B
   BULK  province run
   MORR  province run
 sampled by this run:
-  BULK 20970 polygons 9 s
+  BULK 20970 polygons 19 s
 
-BULK resampled: identical() to the province run's sample (20970 polygons, 71 columns)
+BULK resampled: not identical(); largest difference per column that differs:
+  p_yr         1.45e-06 (NA differs on 0 rows)
+  aet_yr       2.28e-07 (NA differs on 0 rows)
+  ro_raw       1.44e-06 (NA differs on 0 rows)
+  t_yr         2.49e-08 (NA differs on 0 rows)
+  elev         5.58e-06 (NA differs on 0 rows)
+  e_km         2.99e-08 (NA differs on 0 rows)
+  n_km         2.65e-08 (NA differs on 0 rows)
+  ppt_01       1.71e-07 (NA differs on 0 rows)
+  ppt_02       7.53e-08 (NA differs on 0 rows)
+  ppt_03       7.7e-08 (NA differs on 0 rows)
+  ppt_04       1.48e-07 (NA differs on 0 rows)
+  ppt_05       4.34e-08 (NA differs on 0 rows)
+  ppt_06       7.79e-08 (NA differs on 0 rows)
+  ppt_07       6.01e-08 (NA differs on 0 rows)
+  ppt_08       4.11e-08 (NA differs on 0 rows)
+  ppt_09       1.05e-07 (NA differs on 0 rows)
+  ppt_10       2.31e-07 (NA differs on 0 rows)
+  ppt_11       2.49e-07 (NA differs on 0 rows)
+  ppt_12       2.1e-07 (NA differs on 0 rows)
+  tave_01      5.64e-09 (NA differs on 0 rows)
+  tave_02      1.41e-08 (NA differs on 0 rows)
+  tave_03      2.91e-08 (NA differs on 0 rows)
+  tave_04      3.56e-08 (NA differs on 0 rows)
+  tave_05      3.41e-08 (NA differs on 0 rows)
+  tave_06      3.59e-08 (NA differs on 0 rows)
+  tave_07      3.25e-08 (NA differs on 0 rows)
+  tave_08      3.18e-08 (NA differs on 0 rows)
+  tave_09      2.78e-08 (NA differs on 0 rows)
+  tave_10      2.49e-08 (NA differs on 0 rows)
+  tave_11      2.09e-08 (NA differs on 0 rows)
+  tave_12      6.02e-09 (NA differs on 0 rows)
+  aet_01       2.15e-08 (NA differs on 0 rows)
+  aet_02       2.15e-08 (NA differs on 0 rows)
+  aet_03       5.7e-08 (NA differs on 0 rows)
+  aet_04       8.56e-08 (NA differs on 0 rows)
+  aet_05       1.14e-07 (NA differs on 0 rows)
+  aet_06       2.15e-08 (NA differs on 0 rows)
+  aet_07       2.85e-08 (NA differs on 0 rows)
+  aet_08       4.29e-08 (NA differs on 0 rows)
+  aet_09       5.65e-08 (NA differs on 0 rows)
+  aet_10       1.64e-08 (NA differs on 0 rows)
+  aet_11       1.23e-08 (NA differs on 0 rows)
+  aet_12       1.61e-08 (NA differs on 0 rows)
+  pet_yr       1.27e-06 (NA differs on 0 rows)
+  aet_lc       1.95e-06 (NA differs on 0 rows)
+  aet_tc       1.24e-07 (NA differs on 0 rows)
+  ppt_tc       4.98e-07 (NA differs on 0 rows)
+  aet_fu       1.04e-06 (NA differs on 0 rows)
+  aet_cfu      8.54e-07 (NA differs on 0 rows)
+  aet_fu15     5.81e-07 (NA differs on 0 rows)
+  aet_fu20     8.59e-07 (NA differs on 0 rows)
+  aet_fu35     1.17e-06 (NA differs on 0 rows)
+  aet_mod16    1.61e-06 (NA differs on 0 rows)
+  aet_cmod16   1.88e-07 (NA differs on 0 rows)
+  frac_mod16   3.19e-09 (NA differs on 0 rows)
+  snowmelt_doy_50 1.46e-08 (NA differs on 0 rows)
+  swe_max      1.52e-07 (NA differs on 0 rows)
+  z01          1.38e-11 (NA differs on 0 rows)
+  zp01         8.44e-09 (NA differs on 0 rows)
+  z05          9.19e-11 (NA differs on 0 rows)
+  zp05         8.64e-08 (NA differs on 0 rows)
+  z08          4.01e-10 (NA differs on 0 rows)
+  zp08         5.8e-07 (NA differs on 0 rows)
+  z09          4.01e-10 (NA differs on 0 rows)
+  zp09         1.45e-06 (NA differs on 0 rows)
 
 ## Upstream means against the province run's
 basin 400: 20970 of BULK's watersheds, 70 columns; identical in every column: 11196; NA on one side: 0
@@ -24,10 +89,10 @@ basin 400: 20970 of BULK's watersheds, 70 columns; identical in every column: 11
   zone columns of the basin outside the reach: 2, nonzero on the group's rows: 0
 
 ## Published product
-live build a1f0a66c (manifest built 2026-12-05T01:46:19Z, read from https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); balance fit 20260717 of run 042b51cc4a
+live build 79ce4296 (manifest built 2026-12-27T06:10:50Z, read from https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); balance fit 20260717 of run 042b51cc4a
 parts read: 3, all matching the manifest before (3) and after (3) the read:
-  c343e411111ff1e98031eade06ff1fef segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-400.parquet
-  5b455b5a625c3263989b01b0abc4bc72 segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-400.parquet
+  b6bcd781675182aa519e173c3afd2a42 segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-400.parquet
+  a6f4508c4e47c46d069e474b1755148e segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-400.parquet
   6e0bbfb1d0b72e3f002dd05b440d08bc watershed_monthly/scenario=historical/forcing=climr/source=wet_balance/part-400.parquet
 rows of BULK: 272610 watershed, 390481 balance segment, 390481 routed segment
 
@@ -35,17 +100,18 @@ rows of BULK: 272610 watershed, 390481 balance segment, 390481 routed segment
 watersheds: 20970; with no balance value (dropped, as the publish drops them): 0 rows
 segments: 32472; with a balance value: 30037; picked balance: 793, routed: 29244, neither: 2435
 rows written: 272610 watershed, 390481 balance segment
+balance segments measured further down their river, their flow over the main-flow tree's area: 233
 
 ## Time per step (s)
-  closure              0.8
-  reach                0.1
-  published read       7.4
-  extents              1.8
-  sampling             9.2
-  accumulation         2.3
-  province upstream     0.4
-  fit                  1.0
-  segments             0.5
+  closure              1.1
+  reach                0.2
+  published read      12.9
+  extents              2.8
+  sampling            19.2
+  accumulation         4.7
+  province upstream     0.9
+  fit                  2.2
+  segments             0.6
 
 ## Parity: this build against the published rows
 rows on one side only: 0 watershed, 0 balance segment
@@ -57,7 +123,9 @@ watershed        bc_fraction   1e-09    272610         0            0
 balance segment  q_m3s         1e-09    390481         0     1.02e-12
 balance segment  runoff_mm     1e-09    390481         0     9.09e-13
 balance segment  coverage      1e-09    390481         0            0
+balance segment  area_source       0    390481         0            0
 balance segment  pick              0    390481         0            0
+routed segment   area_source       0    390481         0            0
 routed segment   pick              0    390481         0            0
 
 watersheds with a row beyond tolerance (either table): 0; at a calibration gauge: 0

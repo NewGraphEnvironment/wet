@@ -76,15 +76,18 @@ the run's rows is an error. Scoring the table before it is published
 (\code{scripts/pcic_routed_compare.R}) reads it this way.
 
 The balance's flow on a segment is the flow at the outlet of the fundamental
-watershed polygon the Freshwater Atlas's lookup gives it. On 1.2 \% of
-main-flow segments that polygon is on the segment's own line but coded
-further down the river, so
-\code{wet_balance} there is the flow of another basin, nearly always a larger one.
-The upstream area \code{\link[=wet_segment_traits]{wet_segment_traits()}} gives for those segments is the
-segment's own (its \code{area_source} reads \code{"mainflow_tree"}), so that area and
-this flow describe two places. \code{pcic_routed} flow does not depend on the
-polygon; the \code{runoff_mm} published beside it, which this function does not
-return, does.
+watershed polygon the Freshwater Atlas's lookup gives it, with one
+exception. On 1.2 \% of main-flow segments that polygon is on the segment's
+own line but coded further down the river, nearly always with a larger
+basin. There the flow is the polygon's depth of runoff over the segment's
+own upstream area, the main-flow tree's that \code{\link[=wet_segment_traits]{wet_segment_traits()}} gives.
+\code{pcic_routed} is not adjusted there: the flow generated above each of PCIC's
+outlets is shared out by the area at the polygon's outlet, so it is still
+the flow at that outlet, except on a segment that holds one of PCIC's own.
+In the published rows, though not here, \code{area_source} reads
+\code{"mainflow_tree"} on the adjusted rows and \code{"polygon"} on every other, and
+the \code{runoff_mm} and \code{coverage} of a \code{wet_balance} row are its polygon's,
+adjusted or not.
 
 Reading parts with no \code{groups} reads the segment ID column of every part
 (about half a minute for a few segments over HTTPS, and nearly the whole

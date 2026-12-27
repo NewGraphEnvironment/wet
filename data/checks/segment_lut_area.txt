@@ -1,7 +1,7 @@
 Segments whose lookup polygon is measured further down their river (#364), by scripts/segment_lut_area.R
 
 catchment tree: live parts md5 9e1dbd86c6d8a9e4d032401185249c1e, built 2026-12-25T08:20:51Z
-discharge tree: live parts md5 7282f2f303c3cdaa9e08cb494e5a7bd1, built 2026-12-05T01:46:19Z
+discharge tree: live parts md5 1ae9e6578a21b2d680434107c9f72024, built 2026-12-27T06:10:50Z
 fwapg 5d50cc1, the commit the catchment build names, and the discharge build for its routed PCIC
 main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9 over the sources, areas and polygons read (fwapg records no commit for it)
 lookup: md5 1b725daa5a92306c20615d4275861e60 over the segments and the polygons it gives them
@@ -9,8 +9,8 @@ the polygons' areas: province run 768876badf, the one the catchment tree names
 baseline frame df0de9be8a; stations file md5 e0f7d84a4fcabb0a689d4ebce42484e4
 
 The case (downstream): a segment on its polygon's own line whose lookup polygon has a local code below its own.
-The balance's flow and routed PCIC's runoff_mm stand on the area at that polygon's outlet there; the catchment
-tree is to publish the main-flow tree's (the last check).
+The catchment tree's area and the balance's flow stand on the main-flow tree's area there; the balance's depth
+and coverage are its polygon's, and routed PCIC's rows are not adjusted.
 The gap is the area at the outlet over the main-flow tree's, less one.
 
 ## Every segment, by where its lookup polygon is coded
@@ -88,9 +88,9 @@ publishing the balance    20,497   7,858  18,274  14,874  12,399   8,472  5,203 
 publishing routed PCIC    33,314  12,758  28,181  22,207  18,580  12,484  7,940   4,370
 with neither source           22       3      22      21      17      15     13      13
 
-of the balance's picks, routed PCIC has a flow far below it (under 0.2 of it) on 2,246; the rest have no routed flow
-at the tree's area, the balance's depth of runoff kept: 600 would publish routed PCIC, 3 would go the other way
-Routed PCIC's flow does not use this area; its runoff_mm does.
+of the balance's picks, routed PCIC has a flow under 0.2 of the balance's at the polygon's outlet on 2,246; the rest have no routed flow
+Routed PCIC's rows are not adjusted: fwapg shares the flow generated above each of PCIC's outlets by the area at
+the polygon's outlet (NewGraphEnvironment/fwapg#68), and runoff_mm is over it.
 
 ## Who reads such a segment
 gauges of the water temperature baseline's frame: 5 of 209
@@ -142,5 +142,9 @@ the lookup's polygon is the published one on every segment -> pass
 segments on their own stream at another local code, the fwapg fork's count: 71,402 -> pass
 the five Bulkley segments of #364 are in the case, at the polygon's 1,103 km2 and the tree's 1,056.0 and 881.7 -> pass
 logger NHG_01FW022's segment is in the case, at 3,353.0 km2 at the polygon's outlet -> pass
-the published pick is made again from the published flows on every segment in the case -> pass
+the rule restated gives the same segments in the case -> pass
+the balance's annual flow is its polygon's wherever that has one, over the main-flow tree's area in the case -> pass
+area_source reads mainflow_tree on the balance's rows in the case and polygon on every other -> pass
+every pick is the source rule's, remade on the balance's flow at the polygon's outlet -> pass
 the catchment tree publishes the rule's area on every segment, the tree's in the case and the polygon's elsewhere -> pass
+annual rows checked: 4,529,939 of the balance and 3,377,037 of routed PCIC; off the rule: 0 flows, 0 marks, 0 picks
