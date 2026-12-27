@@ -82,13 +82,13 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 - [x] Only on answer 2 (a): `WET_PUBLISH=1 Rscript scripts/discharge_publish.R` from the build's checkout. If the harness refuses the write, hand the owner the bare command. The live-build line it writes is committed; `wet_catalog_verify()` passes on the live tree
 - [x] Tell the projects that read the flow tables of the new build, by an issue in each, as soon as the upload is verified: `knowledge` and `fresh` when this plan was written, and whatever else a code search of the organisation finds. Each loaded table is dropped and loaded again
 - [x] The upper Bulkley's five segments read through `wet_segment_traits()`, `wet_segment_monthly()` and a duckdb read of the live parts: the mark `mainflow_tree`, the balance's annual flow over the tree's area (1,056.0 km² on one, 881.7 km² on four) giving the row's `runoff_mm`; the numbers go in `findings.md`
-- [ ] The loaded Postgres table the network join reads is dropped and loaded again from the live build (`wet_db_load()`); it was loaded from a build two before this one, so its picks move by more than this rule. Then `scripts/discharge_network_join.R`, both parts where the schema its tracked report names is at hand
+- [x] The loaded Postgres table the network join reads is dropped and loaded again from the live build (`wet_db_load()`); it was loaded from a build two before this one, so its picks move by more than this rule. Then `scripts/discharge_network_join.R`, both parts where the schema its tracked report names is at hand
 - [x] `scripts/segment_lut_area.R` on the live trees: every check passes; its planted break still fails; a second run is byte-identical
 - [x] `scripts/segment_group.R`: the three reports (`BULK`, `BULK` from the published fit, `SALR`)
-- [ ] The bundles, under their guards: `data-raw/segment_vignette_data.R`, `data-raw/segment_vignette_map.R`, `data-raw/monthly_vignette_data.R`; `scripts/departure_site.R gosnell` under both of its window sets, then `data-raw/chinook_sites_data.R`; `data-raw/readme_figure.R`. Each bundle names the live build's receipt, the same across them; every element a rebuild did not mean to change is `identical()` to the committed one
+- [x] The bundles, under their guards: `data-raw/segment_vignette_data.R`, `data-raw/segment_vignette_map.R`, `data-raw/monthly_vignette_data.R`; `scripts/departure_site.R gosnell` under both of its window sets, then `data-raw/chinook_sites_data.R`; `data-raw/readme_figure.R`. Each bundle names the live build's receipt, the same across them; every element a rebuild did not mean to change is `identical()` to the committed one
 - [ ] Then what reads the bundles: `scripts/gauge_monthly_compare.R`, whose gauge table must equal the monthly bundle's; `scripts/pcic_coverage.R` and `scripts/pcic_coverage_map.R` (the report, the group table's md5, `research/pcic_coverage.png`); `scripts/scenario_basis.R` from its cache, with no request
-- [ ] The two articles rendered against the installed branch: `vignettes/segment-discharge.Rmd` and `vignettes/articles/flow-change-sparse-gauges.Rmd`, their checks passing; the text diff holds only the column paragraph's edit and the numbers the new build moved, each of those traced to a balance flow that was scaled
-- [ ] The three searches of "Decided at the gate" run again on the branch: every reader of the build or of a bundle is in the rerun list, the record list, or move 44's
+- [x] The two articles rendered against the installed branch: `vignettes/segment-discharge.Rmd` and `vignettes/articles/flow-change-sparse-gauges.Rmd`, their checks passing; the text diff holds only the column paragraph's edit and the numbers the new build moved, each of those traced to a balance flow that was scaled
+- [x] The three searches of "Decided at the gate" run again on the branch: every reader of the build or of a bundle is in the rerun list, the record list, or move 44's
 
 ## Phase 5: What it means, where readers look
 
@@ -96,7 +96,7 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 - [ ] `research/catchment_traits_segments.md`, `research/segment_group.md`, `research/pcic_scenarios.md`, `research/water_balance_method.md`, `research/README.md`: each sentence that states a pick count or the area a flow or a depth is over, found by search and held to its report
 - [x] `CLAUDE.md`, above the generated conventions: the four scripts, the two new libs and the comparison script, the receipt, the count's flow section, and the paragraph on an area read through the lookup, which no longer warns against dividing one tree by the other
 - [ ] `README.md` only where a number it states moved; `NEWS.md`, under the development heading
-- [ ] #374's body and #379's: what was built, the counts, and what is left
+- [x] #374's body and #379's: what was built, the counts, and what is left
 - [x] The follow-up issues, each naming move 50 and placed nowhere in `planning/backlog.md`: routed rows (#387), the segment's own depth (#388), the calibration gauges' area (#389)
 
 ## Owed at the end (reported, done after merge)

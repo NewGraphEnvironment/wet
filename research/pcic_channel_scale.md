@@ -39,7 +39,7 @@ All in the Fraser. The headwater and the confluence were chosen by rules registe
 | Fraser River at Hope (regulated) | 08MF005 | 216,659.4 | 2,663.59 | 2,590.73 | 2,591.08 | 2,701.66 | 2,476.28 |
 | Lillooet River near Pemberton (glacier) | 08MG005 | 2,076.2 | 122.10 | 116.29 | 116.29 | 86.95 | 99.58 |
 
-Annual flow, 1981–2010, m³/s. "balance published" is the build the pilot read (parts digest d554e3aa…), before the zone adjustment was blended across zone lines. On the blended build, live since 2026-12-15, it reads 0.13, 33.85, 105.00, 9.32, 2,671.77 and 88.43 in the order above (read on 2026-12-15, #291); routed is unchanged, and no rule reads the balance. "wet's accumulation" is PCIC's gridded PNWNAmet runoff plus baseflow accumulated over FWA watersheds (centroid sampling, accumulated area), unrouted.
+Annual flow, 1981–2010, m³/s. "balance published" is the build the pilot read (parts digest d554e3aa…), before the zone adjustment was blended across zone lines. Since the blended build of 2026-12-15 it reads 0.13, 33.85, 105.00, 9.32, 2,671.77 and 88.43 in the order above (read on 2026-12-15, #291, and the same on the build of 2026-12-27); routed is unchanged, and no rule reads the balance. "wet's accumulation" is PCIC's gridded PNWNAmet runoff plus baseflow accumulated over FWA watersheds (centroid sampling, accumulated area), unrouted.
 
 - At every site rule 1 holds: at an outlet's own segment the published flow is PCIC's series; at the interior headwater it is rebuilt exactly from the raw series of the outlets around it and the segment's area share (0.361).
 - At Hope the networks disagree above the outlet and routed reads 0.014 % above PCIC's own. PCIC sits 2.7 % below HYDAT there, despite the regulated record.

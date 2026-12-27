@@ -134,3 +134,11 @@ Not faults in the build, which compares every value, but inputs a later reader c
 - Whether a segment outside the case is on its own line decides its `pick` and where routed `runoff_mm` is missing. No report or receipt carries an md5 of it; the case's own md5 covers the case alone.
 - `scripts/segment_group.R` does not hold its database to the md5s of the main-flow tree and the lookup, though the manifest now carries both.
 - The count (`scripts/segment_lut_area.R`) and the comparison of two builds do not check for a clean tree.
+
+## What the readers of the build show (2026-12-27)
+
+- The three bundles of the segment-discharge article and the comparison article's bundle are `identical()` to the committed ones in every value; only the build's names, dates and md5s moved, and the days and months remade from the fit now cover three gauges and twelve months, because the whole fit is at hand here. Both articles' text differs only in the `area_source` paragraph, the build, its date and that list of gauges.
+- The province map's figure differs from the one rendered from `main` only in the order of its legend keys. Its map is the same pixel for pixel.
+- The README's map, the gauge comparison and Gosnell's normals did not move.
+- The loaded Postgres table holds 4,532,843 default rows, 20,497 of them marked `mainflow_tree`. `scripts/discharge_network_join.R` stopped on it, because a whole load's `subset` is missing and the report's table could not print a missing string: the branch that reads `discharge.wet_load` had never run. Fixed in the script.
+- The three searches name no reader outside the plan's lists.
