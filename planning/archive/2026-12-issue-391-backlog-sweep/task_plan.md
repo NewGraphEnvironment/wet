@@ -86,17 +86,17 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] No closure comments: the report proposes none
 - [x] Step 8 on this branch, never the default branch: commit `planning/backlog.md` ("Backlog pass: 3 moves, 3 batches, 0 closures")
 - [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
-- [ ] Step 8's re-read with `MODE=push` before each push
+- [x] Step 8's re-read with `MODE=push` before each push
 
 ## Phase 3: Close out
 
-- [ ] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived `findings.md` (`FROZEN=`); the PR body carrying `Closes #391` outside any code span (no closures to close)
+- [x] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived `findings.md` (`FROZEN=`); the PR body carrying `Closes #391` outside any code span (no closures to close)
 
 ## Validation
 
 - [x] Tests: none run here, since no code changes (`planning/` only); the pull request's checks run them
 - [x] `/code-check` run over the branch: five rounds, ended by enumeration (`review-verdict.md`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification: the coverage check prints all 40 frozen issues placed; the tick check prints `TICK: every open move ticks cleanly on a copy`; `lanes` prints the pairs above and no `UNKNOWN`; the model check names no word outside the rubric; the scan prints `SCAN: clean`; `backlog_edits.py` over origin's file gives the draft, and refuses its own output.
