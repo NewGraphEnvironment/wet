@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.16.0
 
 - The water balance’s published flow on a segment partway up a river is
   the flow there. On 53,833 main-flow segments (1.2 %) the Freshwater
