@@ -110,8 +110,8 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 - [x] Tests pass
 - [x] `/code-check` clean (`/code-check branch`, before any table is made)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
