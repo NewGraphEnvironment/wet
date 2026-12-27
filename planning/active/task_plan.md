@@ -86,16 +86,16 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 - [x] `scripts/segment_lut_area.R` on the live trees: every check passes; its planted break still fails; a second run is byte-identical
 - [x] `scripts/segment_group.R`: the three reports (`BULK`, `BULK` from the published fit, `SALR`)
 - [x] The bundles, under their guards: `data-raw/segment_vignette_data.R`, `data-raw/segment_vignette_map.R`, `data-raw/monthly_vignette_data.R`; `scripts/departure_site.R gosnell` under both of its window sets, then `data-raw/chinook_sites_data.R`; `data-raw/readme_figure.R`. Each bundle names the live build's receipt, the same across them; every element a rebuild did not mean to change is `identical()` to the committed one
-- [ ] Then what reads the bundles: `scripts/gauge_monthly_compare.R`, whose gauge table must equal the monthly bundle's; `scripts/pcic_coverage.R` and `scripts/pcic_coverage_map.R` (the report, the group table's md5, `research/pcic_coverage.png`); `scripts/scenario_basis.R` from its cache, with no request
+- [x] Then what reads the bundles: `scripts/gauge_monthly_compare.R`, whose gauge table must equal the monthly bundle's; `scripts/pcic_coverage.R` and `scripts/pcic_coverage_map.R` (the report, the group table's md5, `research/pcic_coverage.png`); `scripts/scenario_basis.R` from its cache, with no request
 - [x] The two articles rendered against the installed branch: `vignettes/segment-discharge.Rmd` and `vignettes/articles/flow-change-sparse-gauges.Rmd`, their checks passing; the text diff holds only the column paragraph's edit and the numbers the new build moved, each of those traced to a balance flow that was scaled
 - [x] The three searches of "Decided at the gate" run again on the branch: every reader of the build or of a bundle is in the rerun list, the record list, or move 44's
 
 ## Phase 5: What it means, where readers look
 
 - [x] `research/discharge_publish.md`: the rule in the flow tables as built, the mark, the counts, that routed rows wait on fwapg, what the checks hold, the reports that stand as the earlier build's record, the gauge scores' area under answer 4, and its "Postgres" section's drop-and-load-again note
-- [ ] `research/catchment_traits_segments.md`, `research/segment_group.md`, `research/pcic_scenarios.md`, `research/water_balance_method.md`, `research/README.md`: each sentence that states a pick count or the area a flow or a depth is over, found by search and held to its report
+- [x] `research/catchment_traits_segments.md`, `research/segment_group.md`, `research/pcic_scenarios.md`, `research/water_balance_method.md`, `research/README.md`: each sentence that states a pick count or the area a flow or a depth is over, found by search and held to its report
 - [x] `CLAUDE.md`, above the generated conventions: the four scripts, the two new libs and the comparison script, the receipt, the count's flow section, and the paragraph on an area read through the lookup, which no longer warns against dividing one tree by the other
-- [ ] `README.md` only where a number it states moved; `NEWS.md`, under the development heading
+- [x] `README.md` only where a number it states moved; `NEWS.md`, under the development heading
 - [x] #374's body and #379's: what was built, the counts, and what is left
 - [x] The follow-up issues, each naming move 50 and placed nowhere in `planning/backlog.md`: routed rows (#387), the segment's own depth (#388), the calibration gauges' area (#389)
 
