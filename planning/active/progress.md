@@ -98,3 +98,6 @@ mandate; the merge stays with me.
 - Umbrellas filed: move 52 is #392, move 53 is #393, move 54 is #394; each body's batch part is printed from `planning/backlog.md` and agrees with it
 - Member bodies edited as `findings.md` drafts them: #76, #334, #387, #388, #389
 - The stand-in numbers were replaced by a Python edit: a `sed` pattern with `\|` matches nothing in macOS `sed`
+- `/code-check branch`, five rounds (21:05 to 21:42 UTC): 4, 3, 2, 1 and 1 findings, every one confirmed at its source and fixed, all but one of them in batch 67. Two of round 2's were inside round 1's fixes, so rounds 3 to 5 enumerated: 454 rows, then 151, then 66
+- The last fix, the scenario report taken off batches 67 and 68's Touches lines (the text already kept it as July's record), was checked by script and not by a sixth reviewer
+- #388's body corrected again: a polygon goes to one segment at most
