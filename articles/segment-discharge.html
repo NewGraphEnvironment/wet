@@ -207,7 +207,13 @@ reads it when given the connection:</p>
 <code>runoff_mm</code>, the same water as a depth over the area upstream
 (NA for a routed row off its watershed’s own line),
 <code>coverage</code>, the share of that area the balance’s inputs cover
-(NA on a routed row), and <code>period</code>.</p>
+(NA on a routed row), <code>area_source</code> and <code>period</code>.
+Some segments on their watershed’s own line are given a polygon measured
+further down their river. There the balance’s flow is taken over the
+segment’s own upstream area and <code>area_source</code> reads
+<code>mainflow_tree</code>; its depth and coverage stay the polygon’s,
+routed PCIC is not adjusted, and <code>pick</code> was chosen before
+that change.</p>
 </div>
 <div class="section level2">
 <h2 id="what-a-year-looks-like">What a year looks like<a class="anchor" aria-label="anchor" href="#what-a-year-looks-like"></a>
@@ -604,13 +610,13 @@ basin size and lake outlets, not by region or zone.</li>
 <h2 id="software-and-citation">Software and citation<a class="anchor" aria-label="anchor" href="#software-and-citation"></a>
 </h2>
 <p>The flows in this article, the routed values at the gauges and the
-picks on the map are the published product’s, read on 2026-12-15 from
-the build at <code>wet</code> commit a1f0a66c. Before they were written,
+picks on the map are the published product’s, read on 2026-12-27 from
+the build at <code>wet</code> commit 79ce4296. Before they were written,
 routed PCIC’s values were held equal to <code>fwapg</code>‘s routed
 table and its days at the Bulkley gauges were routed again from the
 sub-basin days there, and the balance’s months and days were made again
-from the fit at 08EE004 and 08EE013; the build’s own check of its
-published flows, <a href="https://github.com/NewGraphEnvironment/wet/blob/main/data/checks/discharge_publish_20260717.txt" class="external-link">its
+from the fit at 08EE003, 08EE004 and 08EE013; the build’s own check of
+its published flows, <a href="https://github.com/NewGraphEnvironment/wet/blob/main/data/checks/discharge_publish_20260717.txt" class="external-link">its
 report</a>, covers the rest. The province shares are from the segment
 table that build was cut from. The gauges’ daily flows are HYDAT’s. The
 scores compare routed PCIC as published, and the balance held out by its
@@ -661,7 +667,7 @@ BC Freshwater Atlas</em>. New Graph Environment Ltd. <a href="doi:10.5281/zenodo
 <ul>
 <li>The product: <code>s3://fresh-bc/discharge/fwa/v1/</code>. The
 bucket allows no listing, so a reader starts from its manifest, <a href="https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json" class="external-link uri">https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json</a>,
-as <code><a href="../reference/wet_catalog.html">wet_catalog()</a></code> does. This article reads the build of 5
+as <code><a href="../reference/wet_catalog.html">wet_catalog()</a></code> does. This article reads the build of 27
 December 2026.</li>
 <li>Routed flow: the Pacific Climate Impacts Consortium, University of
 Victoria (<a href="https://beehive.pacificclimate.org/chyp/" class="external-link">hydromosaic</a>: VIC-GL

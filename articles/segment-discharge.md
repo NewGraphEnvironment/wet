@@ -157,7 +157,12 @@ wet_db_load(conn, cat)   # discharge.fwa_v1_segment_monthly
 Besides flow (`q_m3s`) a row carries `runoff_mm`, the same water as a
 depth over the area upstream (NA for a routed row off its watershed’s
 own line), `coverage`, the share of that area the balance’s inputs cover
-(NA on a routed row), and `period`.
+(NA on a routed row), `area_source` and `period`. Some segments on their
+watershed’s own line are given a polygon measured further down their
+river. There the balance’s flow is taken over the segment’s own upstream
+area and `area_source` reads `mainflow_tree`; its depth and coverage
+stay the polygon’s, routed PCIC is not adjusted, and `pick` was chosen
+before that change.
 
 ## What a year looks like
 
@@ -337,12 +342,12 @@ published days, as its difference from the daily record. {.table}
 ## Software and citation
 
 The flows in this article, the routed values at the gauges and the picks
-on the map are the published product’s, read on 2026-12-15 from the
-build at `wet` commit a1f0a66c. Before they were written, routed PCIC’s
+on the map are the published product’s, read on 2026-12-27 from the
+build at `wet` commit 79ce4296. Before they were written, routed PCIC’s
 values were held equal to `fwapg`‘s routed table and its days at the
 Bulkley gauges were routed again from the sub-basin days there, and the
-balance’s months and days were made again from the fit at 08EE004 and
-08EE013; the build’s own check of its published flows, [its
+balance’s months and days were made again from the fit at 08EE003,
+08EE004 and 08EE013; the build’s own check of its published flows, [its
 report](https://github.com/NewGraphEnvironment/wet/blob/main/data/checks/discharge_publish_20260717.txt),
 covers the rest. The province shares are from the segment table that
 build was cut from. The gauges’ daily flows are HYDAT’s. The scores
@@ -398,7 +403,7 @@ Version 0.15.1, <https://github.com/NewGraphEnvironment/wet>.
   <https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json>,
   as
   [`wet_catalog()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog.md)
-  does. This article reads the build of 5 December 2026.
+  does. This article reads the build of 27 December 2026.
 - Routed flow: the Pacific Climate Impacts Consortium, University of
   Victoria ([hydromosaic](https://beehive.pacificclimate.org/chyp/):
   VIC-GL hydrologic model output routed with Raven, PNWNAmet forcing),

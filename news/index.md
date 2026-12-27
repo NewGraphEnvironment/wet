@@ -1,5 +1,25 @@
 # Changelog
 
+## wet (development version)
+
+- The water balance’s published flow on a segment partway up a river is
+  the flow there. On 53,833 main-flow segments (1.2 %) the Freshwater
+  Atlas gives the segment a watershed polygon on its own line but
+  measured further down the river, and the balance’s flow was the one at
+  that polygon’s outlet. `q_m3s` on those segments is now the polygon’s
+  depth of runoff over the segment’s own upstream area, by month and by
+  day. The balance is the default on 20,497 of them, and on half of
+  those its mean annual flow comes down by 14 % or more. The published
+  segment rows carry a new column, `area_source` (`"mainflow_tree"` on
+  the adjusted rows, `"polygon"` on every other). `runoff_mm`,
+  `coverage`, `pick` and every `pcic_routed` row are as they were:
+  routed PCIC on these segments waits on fwapg
+  ([\#387](https://github.com/NewGraphEnvironment/wet/issues/387)). A
+  flow table loaded into Postgres before this has to be dropped and
+  loaded again. `scripts/segment_flow_compare.R` holds every row to the
+  build before it
+  ([\#374](https://github.com/NewGraphEnvironment/wet/issues/374)).
+
 ## wet 0.15.1
 
 - No function changed. The two checks wet’s climate scenarios wait on
