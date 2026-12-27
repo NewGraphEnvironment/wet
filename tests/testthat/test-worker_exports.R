@@ -108,6 +108,6 @@ test_that("each script's workers have what they read, when they read it", {
   expect_identical(planted("segment_daily_output.R", 'c("build_code", "wd", ', 'c("build_code", '), "wd")
   expect_identical(planted("segment_flow_compare.R", 'c("wd", "rule", ', 'c("wd", '), "rule")
   expect_true("wet_shape_daily" %in% planted("segment_daily_output.R",
-                                               "suppressMessages(devtools::load_all(quiet = TRUE))",
+                                             "suppressMessages(devtools::load_all(quiet = TRUE))",
                                              "NULL"))
 })
