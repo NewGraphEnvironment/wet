@@ -1,0 +1,45 @@
+The balance's flow on the segment's own area against the build before it (#374), by scripts/segment_flow_compare.R
+
+before: tree parts md5 7282f2f303c3cdaa9e08cb494e5a7bd1
+after:  tree parts md5 1ae9e6578a21b2d680434107c9f72024
+main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9
+lookup: md5 1b725daa5a92306c20615d4275861e60
+segments further down their river: md5 bc22406403b6d03ae4088b4e21768146
+the polygons' areas: province run 042b51cc4a
+
+## Every row of both builds
+scaled: the balance's rows on segments measured further down their river; moved: every row whose flow changed;
+largest: the largest relative distance of a scaled flow from the earlier one times the two areas' ratio.
+rows by  source                  rows  one side   other   flow   mark       scaled        moved   largest
+month    pcic_routed       43,901,481         0       0      0      0            0            0         0
+month    wet_balance       58,889,207         0       0      0      0      699,400      686,855         0
+doy      pcic_routed    1,232,618,505         0       0      0      0            0            0         0
+doy      wet_balance    1,653,427,735         0       0      0      0   19,637,000   19,284,775         0
+
+watershed parts: 24, 24 with the earlier bytes
+fit files: 247, 247 with the earlier bytes
+
+## How far the balance's mean annual flow moved on the segments in the case, % of the earlier flow
+                                   n  quartile    median  quartile      >5 %     >25 %    halved
+the balance is the default    20,497     -33.4     -14.3      -4.1    14,503     6,858     2,946
+routed PCIC is the default    33,303     -31.6     -11.7      -2.5    21,519    10,370     4,193
+with no flow before: 763
+
+## The upper Bulkley (blue line 360873822), mean annual flow, m3/s
+  17076630     5.034 ->    4.818  routed PCIC is the default
+  17077989     5.034 ->    4.022  routed PCIC is the default
+  17078112     5.034 ->    4.022  routed PCIC is the default
+  17077858     5.034 ->    4.022  routed PCIC is the default
+  17077857     5.034 ->    4.022  routed PCIC is the default
+
+## Checks
+every part has its twin in the other build -> pass
+every pair holds the rows each build lists for it, none twice -> pass
+no row is in one build only -> pass
+every other column is identical on every row -> pass
+every flow is the earlier one, times the two areas' ratio in the case -> pass
+every mark is the rule's -> pass
+no flow of routed PCIC's changed, and the balance's only in the case -> pass
+the upper Bulkley's five segments are in the case -> pass
+the watershed parts are byte for byte the earlier ones -> pass
+the fit files are byte for byte the earlier ones -> pass

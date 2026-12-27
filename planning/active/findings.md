@@ -98,3 +98,22 @@ None yet.
 ## Cut in review: how the default source is chosen in the case
 
 The help of `wet_segment_monthly()` and the reports of `scripts/segment_output.R` and `scripts/segment_lut_area.R` each carried a sentence on it, found wrong in round 1 (it left out the segments that hold one of PCIC's outlets) and, reworded, in round 2 (it left out the segments with one source and those off their polygon's line). It is cut rather than worded a third time. The rule stands in `R/wet_source_pick.R`: every `pick` is as it was published before, made before the balance's flow is scaled.
+
+## Planted faults in copies of the built parts (2026-12-27)
+
+One fault at a time, put into rows read back from the built tree; no file was written. Monthly: drainage 700 (1,339,559 routed and 1,343,784 balance rows, 1,434 segments in the case). Daily: group BULK (10,963,505 rows of each source). "Compare" is `sfc_compare()` against the earlier build's part; the others are the BUILD's checks. As built, none is red.
+
+| fault | red, monthly | red, daily |
+|---|---|---|
+| the mark swapped on a balance row, in the case or out of it | mark; compare mark | the same |
+| the mark swapped on a routed row, in the case or out of it | mark; compare mark | the same |
+| a balance flow scaled outside the case | depth, flow; compare flow | the same |
+| a balance flow left unscaled inside it | depth, flow; compare flow | the same |
+| a routed `runoff_mm` over the tree's area | depth; compare other | the same |
+| a balance row missing | flow; compare one side, rows | the same |
+| the pick made on the scaled flow | pick; compare other (42 segments) | no segment of the drainage would change |
+| the class read the other way round | depth, mark, flow, pick; compare flow, mark | depth, mark, flow; compare flow, mark |
+
+## The two builds, row by row (2026-12-27)
+
+`data/checks/segment_flow_compare_20260717.txt`: 102,790,688 monthly and 2,886,046,240 daily rows paired, none in one build only; every column but `q_m3s` and `area_source` identical on every row, `pick` among them; no routed flow changed; 699,400 monthly and 19,637,000 daily balance rows scaled by the two areas' ratio. The 24 watershed parts and 247 fit files are byte for byte the earlier ones. From the local manifest, `scripts/segment_group.R BULK` gives 0 differing on every column and the count passes every check.
