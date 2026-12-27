@@ -91,3 +91,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-27, the build
+
+- The go: the re-read found the same 40 issues open, main unmoved and no claim, branch or pull request changed since the park; all 40 placed
+- Umbrellas filed: move 52 is #392, move 53 is #393, move 54 is #394; each body's batch part is printed from `planning/backlog.md` and agrees with it
+- Member bodies edited as `findings.md` drafts them: #76, #334, #387, #388, #389
+- The stand-in numbers were replaced by a Python edit: a `sed` pattern with `\|` matches nothing in macOS `sed`
