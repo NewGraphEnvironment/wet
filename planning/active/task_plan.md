@@ -79,7 +79,7 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 ## Phase 4: The upload and what reads the live build
 
 - [ ] With a new column and help that describes the new build, the pull request is not merged before the upload is verified
-- [ ] Only on answer 2 (a): `WET_PUBLISH=1 Rscript scripts/discharge_publish.R` from the build's checkout. If the harness refuses the write, hand the owner the bare command. The live-build line it writes is committed; `wet_catalog_verify()` passes on the live tree
+- [x] Only on answer 2 (a): `WET_PUBLISH=1 Rscript scripts/discharge_publish.R` from the build's checkout. If the harness refuses the write, hand the owner the bare command. The live-build line it writes is committed; `wet_catalog_verify()` passes on the live tree
 - [ ] Tell the projects that read the flow tables of the new build, by an issue in each, as soon as the upload is verified: `knowledge` and `fresh` when this plan was written, and whatever else a code search of the organisation finds. Each loaded table is dropped and loaded again
 - [ ] The upper Bulkley's five segments read through `wet_segment_traits()`, `wet_segment_monthly()` and a duckdb read of the live parts: the mark `mainflow_tree`, the balance's annual flow over the tree's area (1,056.0 km² on one, 881.7 km² on four) giving the row's `runoff_mm`; the numbers go in `findings.md`
 - [ ] The loaded Postgres table the network join reads is dropped and loaded again from the live build (`wet_db_load()`); it was loaded from a build two before this one, so its picks move by more than this rule. Then `scripts/discharge_network_join.R`, both parts where the schema its tracked report names is at hand
@@ -92,9 +92,9 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 ## Phase 5: What it means, where readers look
 
-- [ ] `research/discharge_publish.md`: the rule in the flow tables as built, the mark, the counts, that routed rows wait on fwapg, what the checks hold, the reports that stand as the earlier build's record, the gauge scores' area under answer 4, and its "Postgres" section's drop-and-load-again note
+- [x] `research/discharge_publish.md`: the rule in the flow tables as built, the mark, the counts, that routed rows wait on fwapg, what the checks hold, the reports that stand as the earlier build's record, the gauge scores' area under answer 4, and its "Postgres" section's drop-and-load-again note
 - [ ] `research/catchment_traits_segments.md`, `research/segment_group.md`, `research/pcic_scenarios.md`, `research/water_balance_method.md`, `research/README.md`: each sentence that states a pick count or the area a flow or a depth is over, found by search and held to its report
-- [ ] `CLAUDE.md`, above the generated conventions: the four scripts, the two new libs and the comparison script, the receipt, the count's flow section, and the paragraph on an area read through the lookup, which no longer warns against dividing one tree by the other
+- [x] `CLAUDE.md`, above the generated conventions: the four scripts, the two new libs and the comparison script, the receipt, the count's flow section, and the paragraph on an area read through the lookup, which no longer warns against dividing one tree by the other
 - [ ] `README.md` only where a number it states moved; `NEWS.md`, under the development heading
 - [ ] #374's body and #379's: what was built, the counts, and what is left
 - [x] The follow-up issues, each naming move 50 and placed nowhere in `planning/backlog.md`: routed rows (#387), the segment's own depth (#388), the calibration gauges' area (#389)
