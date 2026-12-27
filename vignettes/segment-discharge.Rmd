@@ -984,7 +984,7 @@ build at `wet` commit `r pub$wet_commit`. Before they were written, routed
 PCIC's values were held equal to `fwapg`'s routed table and its days at the
 Bulkley gauges were routed again from the sub-basin days there, and the
 balance's months and days were made again from the fit at
-`r paste(pm$shape_stations, collapse = " and ")`; the build's own check of
+`r sub("(.*), ", "\\1 and ", paste(sort(pm$shape_stations), collapse = ", "))`; the build's own check of
 its published flows, [its report](`r gh(pub$report)`), covers the rest. The
 province shares are from the segment table that build was cut from. The
 gauges' daily flows are HYDAT's. The scores compare routed PCIC as
