@@ -126,3 +126,11 @@ Read through `wet_segment_traits()`, `wet_segment_monthly()` and a duckdb read o
 |---|---|---|---|
 | 17076630 | 1,056.0 | 4.818 | 5.686 |
 | 17077857, 17077858, 17077989, 17078112 | 881.7 | 4.022 | 4.658 |
+
+## What no md5 in the reports names (2026-12-26, from review)
+
+Not faults in the build, which compares every value, but inputs a later reader could not tell had moved:
+
+- Whether a segment outside the case is on its own line decides its `pick` and where routed `runoff_mm` is missing. No report or receipt carries an md5 of it; the case's own md5 covers the case alone.
+- `scripts/segment_group.R` does not hold its database to the md5s of the main-flow tree and the lookup, though the manifest now carries both.
+- The count (`scripts/segment_lut_area.R`) and the comparison of two builds do not check for a clean tree.
