@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 5
+rounds: 8
 inside-fix: yes
-reviewed: 0da61ad241267cf70539883d713be662a701c8ca
-set: every code and data read in scripts/temp_flow_inputs.R, temp_flow_recover.R, temp_flow.R, temp_flow_forms.R and temp_flow_lib.R, master process and workers (round 5's table, 30 rows, 0 uncovered)
+reviewed: 26873e6b88758ce694c43a132ebd499d5104cf92
+set: every sentence the merge resolution and its two fixes wrote or changed in CLAUDE.md and research/station_temperature_fill.md, and every other sentence there and in the archive README stating a fact they changed (round 8's table, 92 rows; 1 does not hold: main's own sentence on the October caches, left as main wrote it, the exception named in this branch's block)
