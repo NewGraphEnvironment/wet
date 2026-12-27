@@ -206,8 +206,8 @@ For 17 of the 28 the nearest gauge the baseline trains on is neither upstream no
 
 **Checks.**
 - In sample, `a2s_3` reproduces the whole-station baseline's benchmark, 97.5 on its 889 truth years.
-- The runs read the baseline's earlier frame, `edfbc29809`. #276's frame above, `df0de9be8a`, holds the same stations, truth years and own `a1`–`a3` (`planning/archive/2026-12-issue-294-*/README.md`), so these scores stand beside its benchmark. `scripts/temp_flow_recover.R` and `scripts/temp_flow.R` refuse to run on it until their inputs are built again.
-- Held out, `a2s_3` equals the fill's hidden-season open loop to 0.1 in the mean (131.6 and 131.6). Single years differ by up to 1.5 °C-days, because the two score a season's missing days differently.
+- The runs read the baseline's earlier frame, `edfbc29809`, and the archive as read on 2026-10-07 with air from cd 0.6.1. #276's frame above, `df0de9be8a`, holds the same stations, truth years and own `a1`–`a3` (`planning/archive/2026-12-issue-294-*/README.md`), so these scores stand beside its benchmark. `scripts/temp_flow_recover.R` and `scripts/temp_flow.R` refuse to run on it until the inputs are built again, and the scores until the recovery is rerun too.
+- Held out, `a2s_3` equals the fill's hidden-season open loop, as scored on that October read, to 0.1 in the mean (131.6 and 131.6). Single years differ by up to 1.5 °C-days, because the two score a season's missing days differently.
 - The recovery (`data/checks/temp_flow_recover.txt`) simulated 30 stations on their real air and flow. It found flow where it drove the water (by 23.0), found none where it did not, and credited a seasonal truth to `a2s_5`.
 
 **Limits.**
