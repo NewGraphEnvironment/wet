@@ -368,7 +368,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 47 | #366 | 59, 60: the catchment tree's manifest and catalogue checks exported, segment area on double-line rivers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/375 | N | — | opus |
 | - [x] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/376 | S | — | opus |
 | - [x] 49 | #378 | 63: the catchment tree's area on segments measured further down their river (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/381 | N | — | opus |
-| - [ ] 50 | #379 | 64: the flow tables on the same segments (1 issue) | open | D | 25, 49 | fable then opus |
+| - [x] 50 | #379 | 64: the flow tables on the same segments (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/390 | D | 25, 49 | fable then opus |
 | - [ ] 51 | #385 | 65: scenario flows per segment, from PCIC's gridded runs in the Fraser and its routed runs elsewhere (1 issue) | open | J | 50 | fable then opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
@@ -1654,7 +1654,7 @@ is uploaded when built, the two trees disagreeing until batch 64's upload, or, w
 
 ### 64. The flow tables on the same segments
 
-- [ ] Carried by move 50, #379
+- [x] Carried by move 50, #379 (merged in https://github.com/NewGraphEnvironment/wet/pull/390)
 
 #374 applies the same rule to the flow tables: the balance's flow at a segment in the case is taken over the main-flow
 tree's area, routed PCIC's `runoff_mm` is over that area too, and `pick` is made again. 20,497 segments publish the balance

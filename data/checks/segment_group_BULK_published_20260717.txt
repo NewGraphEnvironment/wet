@@ -1,6 +1,6 @@
 # One watershed group's balance from the shipped fit: BULK (#157)
 
-wet commit c93709db; fit 20260717 of province run 042b51cc4a; scoring code df3280b5c3ff52385f631bc09d3eaadd
+wet commit 47e6bb71; fit 20260717 of province run 042b51cc4a; scoring code df3280b5c3ff52385f631bc09d3eaadd
 fit and samples: published (https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json), 3 files fetched and checked against their md5; after the build 3 of 3 still match
 annual AET cfu; adjustment applied; monthly shares donor
 
@@ -18,10 +18,10 @@ reached from BULK's rows (wet_ws_reach()), used: 35191 polygons, 20970 of them B
 the province run's upstream/ is not on this machine: not compared
 
 ## Published product
-live build a1f0a66c (manifest built 2026-12-05T01:46:19Z, read from https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); balance fit 20260717 of run 042b51cc4a
+live build 79ce4296 (manifest built 2026-12-27T06:10:50Z, read from https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); balance fit 20260717 of run 042b51cc4a
 parts read: 3, all matching the manifest before (3) and after (3) the read:
-  c343e411111ff1e98031eade06ff1fef segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-400.parquet
-  5b455b5a625c3263989b01b0abc4bc72 segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-400.parquet
+  b6bcd781675182aa519e173c3afd2a42 segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-400.parquet
+  a6f4508c4e47c46d069e474b1755148e segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-400.parquet
   6e0bbfb1d0b72e3f002dd05b440d08bc watershed_monthly/scenario=historical/forcing=climr/source=wet_balance/part-400.parquet
 rows of BULK: 272610 watershed, 390481 balance segment, 390481 routed segment
 
@@ -29,15 +29,16 @@ rows of BULK: 272610 watershed, 390481 balance segment, 390481 routed segment
 watersheds: 20970; with no balance value (dropped, as the publish drops them): 0 rows
 segments: 32472; with a balance value: 30037; picked balance: 793, routed: 29244, neither: 2435
 rows written: 272610 watershed, 390481 balance segment
+balance segments measured further down their river, their flow over the main-flow tree's area: 233
 
 ## Time per step (s)
-  closure              0.4
-  reach                0.5
-  published read       5.9
-  extents              2.4
-  sample fetch         2.1
-  accumulation        12.8
-  fit                  3.2
+  closure              0.3
+  reach                0.2
+  published read       5.3
+  extents              2.7
+  sample fetch         0.0
+  accumulation         3.6
+  fit                  1.4
   segments             0.3
 
 ## Parity: this build against the published rows
@@ -50,7 +51,9 @@ watershed        bc_fraction   1e-09    272610         0            0
 balance segment  q_m3s         1e-09    390481         0     1.02e-12
 balance segment  runoff_mm     1e-09    390481         0     9.09e-13
 balance segment  coverage      1e-09    390481         0            0
+balance segment  area_source       0    390481         0            0
 balance segment  pick              0    390481         0            0
+routed segment   area_source       0    390481         0            0
 routed segment   pick              0    390481         0            0
 
 watersheds with a row beyond tolerance (either table): 0; at a calibration gauge: 0

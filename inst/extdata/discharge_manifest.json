@@ -66,8 +66,8 @@
       "code": "SALR",
       "drainage": "Salmon River",
       "rows": 730,
-      "bytes": 12214,
-      "md5": "42bab5c6e0b42619fb0975a8a2bd44f9"
+      "bytes": 12465,
+      "md5": "f6299cabf0a748900b89a22bca81ec4c"
     },
     {
       "key": "segment_daily/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-SALR.parquet",
@@ -78,8 +78,8 @@
       "code": "SALR",
       "drainage": "Salmon River",
       "rows": 730,
-      "bytes": 12138,
-      "md5": "e2d74aadebb2fd83a7c666ee46149787"
+      "bytes": 12355,
+      "md5": "57f64b78641ca5b6b8e77de2f3768fe6"
     },
     {
       "key": "segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet",
@@ -90,8 +90,8 @@
       "code": "100",
       "drainage": "Fraser River",
       "rows": 26,
-      "bytes": 1715,
-      "md5": "56b34d071c96da5199e58b55be22f7cd"
+      "bytes": 1958,
+      "md5": "87142221960e629cb9ab45af714b06c3"
     },
     {
       "key": "segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-100.parquet",
@@ -102,8 +102,8 @@
       "code": "100",
       "drainage": "Fraser River",
       "rows": 26,
-      "bytes": 1599,
-      "md5": "594e585f9977d626ab4650fc7302868f"
+      "bytes": 1809,
+      "md5": "2fe1b7b651929656e994d9ed5cfd75c7"
     },
     {
       "key": "watershed_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet",
@@ -114,8 +114,8 @@
       "code": "100",
       "drainage": "Fraser River",
       "rows": 13,
-      "bytes": 1697,
-      "md5": "90970571a9cdc86c4b30216937308a12"
+      "bytes": 1696,
+      "md5": "30f8102816fb99c16d2004f46b336b34"
     }
   ]
 }

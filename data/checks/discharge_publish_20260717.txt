@@ -1,57 +1,103 @@
 # Published discharge, build (#7)
 
-wet commit a1f0a66c (segment table built at 87aa0663); fit 20260717, province run 042b51cc4a; crate 0.24.0
+wet commit 79ce4296 (segment table built at 3db89b67); fit 20260717, province run 042b51cc4a; crate 0.28.0
 arrow 25.0.1, duckdb 1.5.6 (a part's bytes depend on the writer's version)
 routed: pcic.discharge_monthly (PNWNAmet historical 1981-2010), built by NewGraphEnvironment/fwapg at 5d50cc1
 table: 40524444 rows, 3377037 segments, 0 null flows, total 179854603.510890 m3/s
+main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9
+lookup: md5 1b725daa5a92306c20615d4275861e60
+segments further down their river: md5 bc22406403b6d03ae4088b4e21768146
 tree: data/publish/discharge/fwa/v1 -> s3://fresh-bc/discharge/fwa/v1/
-tree parts md5 7282f2f303c3cdaa9e08cb494e5a7bd1
+tree parts md5 1ae9e6578a21b2d680434107c9f72024
 fit 20260717 of province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd: fits.rds and 246 group samples, 1.46 GB
-tree fit and receipt md5 ad15d16fc1b33c476ff4ff59240f0471
-receipt recipe_id 992583362e8072bbb83f971fe9c6f1fcc5e67b893625a19f49ddfa9d25bf8fc1
-receipt hashed in 109 s
+tree fit and receipt md5 20c86752106dcd1c62e81c9cde64b2c2
+receipt recipe_id 354453c191dce6a34b0dd043410a060df0a044d96b80314e5b155838c8c67892
+receipt hashed in 172 s
 
 ## Cross-checks against the segment report, and value by value
-routed_rows     ok
-balance_rows    ok
-picked_routed   ok
-picked_balance  ok
-hive_read       ok
-routed_values   ok
-routed_annual   ok
-routed_total    ok
-balance_values  ok
-parts_as_table  ok
-watershed_values ok
-daily_segments  ok
-daily_picked    ok
-daily_values    ok
-daily_months    ok
-daily_hive_read ok
+routed_rows       ok
+balance_rows      ok
+picked_routed     ok
+picked_balance    ok
+hive_read         ok
+routed_values     ok
+routed_annual     ok
+routed_total      ok
+balance_values    ok
+parts_as_table    ok
+balance_depth     ok
+area_depth        ok
+area_source       ok
+pick_again        ok
+watershed_values  ok
+daily_segments    ok
+daily_picked      ok
+daily_values      ok
+daily_area_depth  ok
+daily_area_source ok
+daily_pick_again  ok
+daily_months      ok
+daily_hive_read   ok
 
-## Value cross-checks (#64): every published flow, and four segment columns, against their sources
-check                             compared  differing  largest diff  codes differing
-routed months 1-12 = fwapg        40524444          0             0  
-routed month 0 = mean of 1-12      3377037          0      9.09e-13  
-balance = fit output via lut      58889207          0             0  
-segment parts = table: q_m3s     102790688          0             0  
-segment parts = table: runoff_mm   102790688          0             0  
-segment parts = table: coverage   102790688          0             0  
-segment parts = table: pick      102790688          0             0  
-watershed parts = fit output      41904356          0             0  
-daily routed = routed again     1232618505          0             0  
-daily balance = output x shape via lut  1653427735          0             0  
-daily balance months = segment parts    54359268          0      3.64e-12  
-daily parts = table: q_m3s      2886046240          0             0  
-daily parts = table: runoff_mm  2886046240          0             0  
-daily parts = table: coverage   2886046240          0             0  
-daily parts = table: pick       2886046240          0             0  
+## Value cross-checks (#64): every published flow, and five segment columns, against their sources
+check                                           compared  differing  largest diff  codes differing
+routed months 1-12 = fwapg                      40524444          0             0  
+routed month 0 = mean of 1-12                    3377037          0      9.09e-13  
+balance = fit output via lut                    58889207          0             0  
+balance runoff_mm = fit output via lut          58889207          0             0  
+balance coverage = fit output via lut           58889207          0             0  
+segment parts = table: q_m3s                   102790688          0             0  
+segment parts = table: runoff_mm               102790688          0             0  
+segment parts = table: coverage                102790688          0             0  
+segment parts = table: area_source             102790688          0             0  
+segment parts = table: pick                    102790688          0             0  
+segment runoff_mm = flow over its area         102790688          0      2.98e-08  
+segment area_source = the rule's               102790688          0             0  
+segment pick = made again                      102790688          0             0  
+watershed parts = fit output                    41904356          0             0  
+daily routed = routed again                   1232618505          0             0  
+daily balance = output x shape via lut        1653427735          0             0  
+daily balance months = segment parts            54359268          0      3.64e-12  
+daily parts = table: q_m3s                    2886046240          0             0  
+daily parts = table: runoff_mm                2886046240          0             0  
+daily parts = table: coverage                 2886046240          0             0  
+daily parts = table: area_source              2886046240          0             0  
+daily parts = table: pick                     2886046240          0             0  
+daily runoff_mm = flow over its area          2886046240          0      2.33e-10  
+daily area_source = the rule's                2886046240          0             0  
+daily pick = made again                       2886046240          0             0  
 routed months 1-12, total rounded to 1e-6 per value: 179854603.510890 m3/s; the table's fingerprint: 179854603.510890 m3/s
 daily routed values one 1e-5 step apart at a rounding tie (not counted as differing): 0
-daily: table built at fd6df743; routed days and weights: 13961436 rows, 38146 sub-basins, total q_acc 636692683.390903 m3/s; weights 3377037 rows, shares 566023.132307756
+daily: table built at 3739f35a; routed days and weights: 13961436 rows, 38146 sub-basins, total q_acc 636692683.390903 m3/s; weights 3377037 rows, shares 566023.132307756
 
 ## Against the published tree
-parts identical to the published build a1f0a66c: 512 of 512 here, 512 published (https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); live parts md5 7282f2f303c3cdaa9e08cb494e5a7bd1
+parts identical to the published build 79ce4296: 512 of 512 here, 512 published (https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); live parts md5 1ae9e6578a21b2d680434107c9f72024
+
+## Watershed parts against the tree that was live when this was built
+100 identical
+200 identical
+300 identical
+400 identical
+500 identical
+600 identical
+700 identical
+800 identical
+900 identical
+905 identical
+910 identical
+915 identical
+920 identical
+925 identical
+930 identical
+935 identical
+940 identical
+945 identical
+950 identical
+955 identical
+960 identical
+970 identical
+990 identical
+999 identical
 
 ## What a reader sees (duckdb, hive_partitioning = true, over the local tree)
 historical PNWNAmet  pcic_routed     43901481 rows   3219925 fresh-subquery rows
@@ -849,4 +895,4 @@ WILL Willow River
 WORC Work Channel
 ZYMO Zymoetz River
 
-## Totals: 512 parts, 33.35 GB
+## Totals: 512 parts, 33.43 GB

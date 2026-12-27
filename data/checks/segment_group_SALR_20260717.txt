@@ -1,6 +1,6 @@
 # One watershed group's balance from the shipped fit: SALR (#157)
 
-wet commit e6d9ec74; fit 20260717 of province run 042b51cc4a; scoring code df3280b5c3ff52385f631bc09d3eaadd
+wet commit 47e6bb71; fit 20260717 of province run 042b51cc4a; scoring code df3280b5c3ff52385f631bc09d3eaadd
 fit and samples: this machine (data/wb/042b51cc4a/fit_20260717)
 annual AET cfu; adjustment applied; monthly shares donor
 
@@ -14,9 +14,67 @@ reached from SALR's rows (wet_ws_reach()), used: 4589 polygons, 4587 of them SAL
   LSAL  province run
   SALR  province run
 sampled by this run:
-  SALR 4587 polygons 2 s
+  SALR 4587 polygons 5 s
 
-SALR resampled: identical() to the province run's sample (4587 polygons, 65 columns)
+SALR resampled: not identical(); largest difference per column that differs:
+  p_yr         9.94e-07 (NA differs on 0 rows)
+  aet_yr       6.09e-07 (NA differs on 0 rows)
+  ro_raw       1.6e-06 (NA differs on 0 rows)
+  t_yr         1.38e-08 (NA differs on 0 rows)
+  elev         2.16e-06 (NA differs on 0 rows)
+  e_km         1.02e-08 (NA differs on 0 rows)
+  n_km         2.86e-07 (NA differs on 0 rows)
+  ppt_01       1.29e-07 (NA differs on 0 rows)
+  ppt_02       1.16e-07 (NA differs on 0 rows)
+  ppt_03       5.46e-08 (NA differs on 0 rows)
+  ppt_04       2.16e-07 (NA differs on 0 rows)
+  ppt_05       2.04e-07 (NA differs on 0 rows)
+  ppt_06       4.61e-08 (NA differs on 0 rows)
+  ppt_07       5.13e-08 (NA differs on 0 rows)
+  ppt_08       3.28e-08 (NA differs on 0 rows)
+  ppt_09       2.18e-08 (NA differs on 0 rows)
+  ppt_10       1.54e-07 (NA differs on 0 rows)
+  ppt_11       9.92e-08 (NA differs on 0 rows)
+  ppt_12       1.07e-07 (NA differs on 0 rows)
+  tave_01      5.48e-09 (NA differs on 0 rows)
+  tave_02      1.22e-08 (NA differs on 0 rows)
+  tave_03      1.41e-08 (NA differs on 0 rows)
+  tave_04      1.63e-08 (NA differs on 0 rows)
+  tave_05      1.71e-08 (NA differs on 0 rows)
+  tave_06      1.63e-08 (NA differs on 0 rows)
+  tave_07      1.29e-08 (NA differs on 0 rows)
+  tave_08      1.19e-08 (NA differs on 0 rows)
+  tave_09      1.25e-08 (NA differs on 0 rows)
+  tave_10      1.66e-08 (NA differs on 0 rows)
+  tave_11      1.85e-08 (NA differs on 0 rows)
+  tave_12      1.16e-08 (NA differs on 0 rows)
+  aet_01       2.57e-09 (NA differs on 0 rows)
+  aet_02       1.7e-08 (NA differs on 0 rows)
+  aet_03       3.05e-07 (NA differs on 0 rows)
+  aet_04       1.83e-08 (NA differs on 0 rows)
+  aet_05       3.04e-07 (NA differs on 0 rows)
+  aet_06       3.07e-07 (NA differs on 0 rows)
+  aet_07       3.07e-07 (NA differs on 0 rows)
+  aet_08       7.37e-09 (NA differs on 0 rows)
+  aet_09       1.36e-08 (NA differs on 0 rows)
+  aet_10       2.68e-09 (NA differs on 0 rows)
+  aet_11       2.12e-09 (NA differs on 0 rows)
+  aet_12       9.39e-10 (NA differs on 0 rows)
+  pet_yr       8.51e-07 (NA differs on 0 rows)
+  aet_lc       3.12e-06 (NA differs on 0 rows)
+  aet_tc       1.28e-08 (NA differs on 0 rows)
+  ppt_tc       5.1e-07 (NA differs on 0 rows)
+  aet_fu       6.35e-07 (NA differs on 0 rows)
+  aet_cfu      6.35e-07 (NA differs on 0 rows)
+  aet_fu15     3.79e-07 (NA differs on 0 rows)
+  aet_fu20     5.37e-07 (NA differs on 0 rows)
+  aet_fu35     7.13e-07 (NA differs on 0 rows)
+  aet_mod16    1.87e-06 (NA differs on 0 rows)
+  aet_cmod16   6.09e-07 (NA differs on 0 rows)
+  frac_mod16   2.63e-09 (NA differs on 0 rows)
+  snowmelt_doy_50 8.39e-08 (NA differs on 0 rows)
+  swe_max      3.42e-07 (NA differs on 0 rows)
+  zp08         9.94e-07 (NA differs on 0 rows)
 
 ## Upstream means against the province run's
 basin 100: 4587 of SALR's watersheds, 68 columns; identical in every column: 2860; NA on one side: 0
@@ -24,10 +82,10 @@ basin 100: 4587 of SALR's watersheds, 68 columns; identical in every column: 286
   zone columns of the basin outside the reach: 32, nonzero on the group's rows: 0
 
 ## Published product
-live build a1f0a66c (manifest built 2026-12-05T01:46:19Z, read from https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); balance fit 20260717 of run 042b51cc4a
+live build 79ce4296 (manifest built 2026-12-27T06:10:50Z, read from https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); balance fit 20260717 of run 042b51cc4a
 parts read: 3, all matching the manifest before (3) and after (3) the read:
-  7d3aa221979ef5312b20b2a027b6b846 segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-100.parquet
-  6a0f0327bcb774a2353a3854d197860d segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet
+  42f282ff1fb311faa7821bdc03d04ac8 segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-100.parquet
+  94fc55a7bb5fba0603ef353f9a1fe6c3 segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet
   495d3733cb45d943fc637f1e072ca500 watershed_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet
 rows of SALR: 59631 watershed, 117000 balance segment, 117000 routed segment
 
@@ -35,17 +93,18 @@ rows of SALR: 59631 watershed, 117000 balance segment, 117000 routed segment
 watersheds: 4587; with no balance value (dropped, as the publish drops them): 0 rows
 segments: 9384; with a balance value: 9000; picked balance: 6, routed: 8994, neither: 384
 rows written: 59631 watershed, 117000 balance segment
+balance segments measured further down their river, their flow over the main-flow tree's area: 32
 
 ## Time per step (s)
-  closure              1.3
+  closure              0.5
   reach                0.0
-  published read       2.9
-  extents              1.6
-  sampling             2.4
-  accumulation         0.3
-  province upstream     1.7
-  fit                  0.2
-  segments             0.2
+  published read       2.1
+  extents              2.8
+  sampling             5.0
+  accumulation         0.6
+  province upstream     3.6
+  fit                  0.4
+  segments             0.3
 
 ## Parity: this build against the published rows
 rows on one side only: 0 watershed, 0 balance segment
@@ -57,7 +116,9 @@ watershed        bc_fraction   1e-09     59631         0            0
 balance segment  q_m3s         1e-09    117000         0     9.24e-14
 balance segment  runoff_mm     1e-09    117000         0     4.55e-13
 balance segment  coverage      1e-09    117000         0            0
+balance segment  area_source       0    117000         0            0
 balance segment  pick              0    117000         0            0
+routed segment   area_source       0    117000         0            0
 routed segment   pick              0    117000         0            0
 
 watersheds with a row beyond tolerance (either table): 0; at a calibration gauge: 0

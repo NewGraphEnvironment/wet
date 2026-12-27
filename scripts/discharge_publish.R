@@ -8,7 +8,9 @@
 # its daily table (scripts/segment_daily_output.R, #99) and balance output
 # (scripts/wb_output.R), adds each feature's watershed
 # group from fwapg, conforms every part to its crate schema, checks every
-# written flow (and four segment columns) against its source (#64), and writes
+# written flow (and five segment columns) against its source (#64), with the
+# area rule of segments measured further down their river restated apart from the
+# tables' code (#374, scripts/segment_flow_check_lib.R), and writes
 #   data/publish/discharge/fwa/v1/<unit>_monthly/scenario=/forcing=/source=/part-<code>.parquet
 #   data/publish/discharge/fwa/v1/segment_daily/scenario=/forcing=/source=/part-<GROUP>.parquet
 #   data/publish/discharge/fwa/v1/fit/fits.rds, fit/sample/part-<GROUP>.parquet (#160)
@@ -32,7 +34,8 @@
 # Run where the full province run is: the segment table is built there, and
 # BUILD refuses a reduced bundle. Needs arrow, duckdb, crate (with crate#31's
 # schemas), the fwapg connection from WET_PG*, and for PUBLISH the aws CLI
-# with write access to the bucket.
+# with write access to the bucket. The daily parts are written and checked, a
+# watershed group at a time, by WET_WORKERS processes (4 unless set).
 
 publish <- identical(Sys.getenv("WET_PUBLISH"), "1")
 message(if (publish) "PUBLISH run" else "BUILD run (no upload)")
@@ -48,6 +51,10 @@ if (!publish) {
 devtools::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")
 source("scripts/discharge_publish_lib.R")
+source("scripts/segment_lut_area_lib.R")  # the md5s naming the main-flow tree and the lookup
+source("scripts/segment_flow_check_lib.R")  # the area rule restated, and its checks
+workers <- as.integer(Sys.getenv("WET_WORKERS", "4"))
+stopifnot(!is.na(workers), workers >= 1L)
 source("scripts/pcic_routed_lib.R")  # routed_table, routed_where, routed_run, routed_fingerprint()
 # the routed source's forcing key is the run's model
 stopifnot(identical(publish_forcing[["pcic_routed"]], routed_run$model))
@@ -276,12 +283,15 @@ routed_line <- grep("^routed: ", sr, value = TRUE)
 routed_fp <- sub("^table: ", "", grep("^table: ", sr, value = TRUE))
 stopifnot(length(routed_line) == 1L, length(routed_fp) == 1L)
 
-conn <- DBI::dbConnect(RPostgres::Postgres(),
-                       host = Sys.getenv("WET_PGHOST", "localhost"),
-                       port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
-                       dbname = Sys.getenv("WET_PGDATABASE", "fwapg"),
-                       user = Sys.getenv("WET_PGUSER", "postgres"),
-                       password = Sys.getenv("WET_PGPASSWORD", "postgres"))
+pg <- function() {
+  DBI::dbConnect(RPostgres::Postgres(),
+                 host = Sys.getenv("WET_PGHOST", "localhost"),
+                 port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
+                 dbname = Sys.getenv("WET_PGDATABASE", "fwapg"),
+                 user = Sys.getenv("WET_PGUSER", "postgres"),
+                 password = Sys.getenv("WET_PGPASSWORD", "postgres"), connect_timeout = 10)
+}
+conn <- pg()
 seg_grp <- DBI::dbGetQuery(conn, "
   SELECT linear_feature_id::int AS id, watershed_group_code AS g FROM whse_basemapping.fwa_stream_networks_sp")
 ws_grp <- DBI::dbGetQuery(conn, "
@@ -302,11 +312,22 @@ if (!identical(routed_fingerprint(conn), routed_fp)) {
 }
 rt_all <- DBI::dbGetQuery(conn, sprintf("
   SELECT linear_feature_id::int AS linear_feature_id, month, q_m3s FROM %s WHERE %s", routed_table, routed_where))
-lut <- DBI::dbGetQuery(conn, "
-  SELECT linear_feature_id::int AS linear_feature_id, watershed_feature_id::int AS watershed_feature_id
-  FROM whse_basemapping.fwa_streams_watersheds_lut")
-stopifnot(!anyDuplicated(lut$linear_feature_id))
 DBI::dbDisconnect(conn)
+# which watershed gives a segment its values, and the area its balance flow
+# stands on, by the rule restated apart from the tables' code; from the
+# main-flow tree and the lookup both tables name
+rd <- sfc_fetch(pg)
+rule <- sfc_rule(rd$apart, sfc_polygons(key_dir))
+case_md5 <- sfc_case_md5(rule)
+input_lines <- c(paste("main-flow tree: md5", rd$tree_md5), paste("lookup: md5", rd$lut_md5),
+                 paste("segments further down their river: md5", case_md5))
+for (r in list(sr, dr)) {
+  if (!all(input_lines %in% r)) {
+    stop("the database's main-flow tree, lookup or segments further down their river are not the ones the segment ",
+         "tables' reports name: ", paste(input_lines, collapse = "; "))
+  }
+}
+rd$apart <- NULL
 stamp(nrow(seg_grp), " segments and ", nrow(ws_grp), " watersheds with their groups; ", length(codes), " codes")
 
 unlink(root, recursive = TRUE)
@@ -315,7 +336,7 @@ part_path <- function(dataset, source, code) {
   file.path(root, sub(".*/", "", dataset), "scenario=historical", paste0("forcing=", publish_forcing[[source]]),
             paste0("source=", source), paste0("part-", code, ".parquet"))
 }
-cols_seg <- c("linear_feature_id", "month", "runoff_mm", "q_m3s", "coverage", "source", "period", "pick")
+cols_seg <- c("linear_feature_id", "month", "runoff_mm", "q_m3s", "coverage", "area_source", "source", "period", "pick")
 period_balance <- character()
 tally <- list()
 for (f in seg_files) {
@@ -367,8 +388,9 @@ for (f in ws_files) {
 }
 # the daily parts: one per source and watershed group, in row groups of 2,048
 # segments' days
-cols_day <- c("linear_feature_id", "doy", "runoff_mm", "q_m3s", "coverage", "source", "period", "pick")
-for (f in day_files) {
+cols_day <- c("linear_feature_id", "doy", "runoff_mm", "q_m3s", "coverage", "area_source", "source", "period", "pick")
+write_day <- function(f) {
+  out <- list()
   g <- sub("\\.parquet$", "", basename(f))
   x <- as.data.frame(arrow::read_parquet(f))
   if (!identical(names(x), cols_day)) stop(f, " has columns ", paste(names(x), collapse = ", "))
@@ -381,13 +403,25 @@ for (f in day_files) {
     if (!nrow(p)) next
     publish_part_write(publish_part_prepare(p, ds_day, "linear_feature_id"), part_path(ds_day, src, g),
                        rows_per_group = 365L * 2048L)
-    tally[[length(tally) + 1L]] <- data.frame(dataset = "segment_daily", source = src, code = g, rows = nrow(p),
-                                              segments = length(unique(p$linear_feature_id)),
-                                              picked = sum(p$pick & p$doy == 1L))
+    out[[src]] <- data.frame(dataset = "segment_daily", source = src, code = g, rows = nrow(p),
+                             segments = length(unique(p$linear_feature_id)), picked = sum(p$pick & p$doy == 1L))
   }
-  rm(x, p)
+  rm(x, p, key)
   gc(verbose = FALSE)
+  do.call(rbind, out)
 }
+cl <- parallel::makeCluster(workers, outfile = "")
+wd <- getwd()
+parallel::clusterExport(cl, c("wd", "root", "seg_grp", "ds_day", "cols_day", "part_path"))
+invisible(parallel::clusterEvalQ(cl, {
+  setwd(wd)
+  suppressMessages(devtools::load_all(quiet = TRUE))
+  source("scripts/discharge_publish_lib.R")
+  source("scripts/segment_flow_check_lib.R")
+}))
+# the largest groups first, the tally in the files' order
+by_size <- order(-file.size(day_files), day_files)
+tally <- c(tally, parallel::clusterApplyLB(cl, day_files[by_size], write_day)[order(by_size)])
 stamp(length(day_files), " daily groups written")
 tally <- do.call(rbind, tally)
 
@@ -400,14 +434,24 @@ sources <- list(
                            "month: each month and each day is routed and clamped at zero on its own, which",
                            "can put the days' mean above the month, and 28 February also carries 29",
                            "February's flow, which the month weights by how often the period holds each day,",
-                           "which can put February's day mean above or below it."),
+                           "which can put February's day mean above or below it. The flow generated above each",
+                           "of PCIC's outlets is shared out by the upstream area of the watershed polygon a",
+                           "segment is given, which on 1.2 % of main-flow segments is on the segment's own",
+                           "line but measured further down the river (area_source mainflow_tree on",
+                           "wet_balance's rows)."),
        citation = "Pacific Climate Impacts Consortium, University of Victoria. Hydromosaic routed streamflow. https://services.pacificclimate.org/",
        provenance = list(routed = sub("^routed: ", "", routed_line), routed_fingerprint = routed_fp,
-                    routed_daily_fingerprint = daily_fp)),
+                    routed_daily_fingerprint = daily_fp, lookup_md5 = rd$lut_md5)),
   list(source = "wet_balance",
        description = paste(c("wet's open water balance (#11): climr 1981-2010 precipitation and temperature,",
                              "CGIAR actual evapotranspiration floored by Fu-Budyko, fitted at HYDAT gauges,",
                              "accumulated upstream over FWA fundamental watersheds.",
+                             # the area the flow stands on where the polygon is further down the river (#374)
+                             paste("A segment reads the watershed polygon the Freshwater Atlas gives it; where that",
+                                   "polygon is on the segment's own line but coded further down the river",
+                                   "(area_source mainflow_tree) its flow is the polygon's depth of runoff over the",
+                                   "main-flow tree's upstream area at the segment, and its runoff_mm and coverage",
+                                   "stay the polygon's."),
                              # the zone adjustment's shares, blended across zone lines (#263)
                              sprintf(paste("Its per-zone adjustment is blended across hydrologic zone lines:",
                                            "each zone's weight falls off linearly from 1 at its edge to 0 at %g km",
@@ -440,7 +484,8 @@ sources <- list(
                                          fits$share_method)),
                              NULL), collapse = " "),
        citation = "New Graph Environment Ltd. wet: stream flow for the BC Freshwater Atlas. https://github.com/NewGraphEnvironment/wet",
-       provenance = list(fit_release = release, province_run = basename(key_dir)))
+       provenance = list(fit_release = release, province_run = basename(key_dir),
+                         mainflow_tree_md5 = rd$tree_md5, lookup_md5 = rd$lut_md5))
 )
 # ---- the fit beside the product (#160) and the build's receipt (#161) --------------------------------
 # fits.rds as the fit ships it, and each watershed group's province-run sample
@@ -481,7 +526,9 @@ receipt <- wet_receipt_write(
   root, publish_id, wet_commit_full, as.character(utils::packageVersion("wet")),
   inputs = list(province_run = basename(key_dir), fit = paste(release, score_code_md5, sep = "/"),
                 hydat_release = release, pcic_routed = paste(sub("^routed: ", "", routed_line), routed_fp, sep = "; "),
-                pcic_routed_daily = daily_fp, fwapg = fwapg_commit),
+                pcic_routed_daily = daily_fp, fwapg = fwapg_commit,
+                lookup = paste0("md5 ", rd$lut_md5, ", segments further down their river md5 ", case_md5),
+                mainflow_tree = paste("md5", rd$tree_md5)),
   settings = list(crate_version = crate_version),
   files = c(part_keys, unname(fit_files)), built = built_time)
 receipt_secs <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
@@ -547,27 +594,54 @@ hive <- DBI::dbGetQuery(duck, sprintf("
 DBI::dbDisconnect(duck, shutdown = TRUE)
 checks["hive_read"] <- sum(hive$rows) == sum(seg_t$rows) && sum(hive$fresh) == picked_routed + picked_balance
 
-# ---- value cross-checks: every published flow, and four segment columns, against their sources ------
+# ---- value cross-checks: every published flow, and five segment columns, against their sources ------
 # Each written part is read back. Routed months 1-12 against fwapg's table,
 # routed month 0 against the mean of the part's own twelve months, the
 # balance's 13 months against the fit's output reached through the lut (the
-# segment table's join, done again here), four columns of every segment row
+# segment table's join, done again here) and taken over the segment's own area
+# where the rule says so, five columns of every segment row
 # against the segment table it was cut from, and each watershed row against
-# the fit's output. Counts alone cannot see a value that moved; these count
+# the fit's output. Each row's depth, mark and pick are made again from the
+# parts and the rule (scripts/segment_flow_check_lib.R). Counts alone cannot see a value that moved; these count
 # and size every one that did. Values copied from a double are compared
 # exactly; only the two means of twelve months meet within 1e-9, since R's
 # mean() and a sum over 12 round differently in the last bits.
-cols_val <- c("linear_feature_id", "month", "q_m3s", "runoff_mm", "coverage", "pick")
+cols_val <- c("linear_feature_id", "month", "q_m3s", "runoff_mm", "coverage", "area_source", "pick")
 read_part <- function(path, cols = cols_val) {
   # a source with no segment in a drainage writes no part
   if (!file.exists(path)) return(stats::setNames(data.frame(matrix(numeric(), 0, length(cols))), cols))
   as.data.frame(arrow::read_parquet(path, col_select = cols))
 }
-vc <- list()
-vc_add <- function(check, code, r) {
-  vc[[length(vc) + 1L]] <<- data.frame(check = check, code = code, compared = r[["compared"]],
-                                       differing = r[["differing"]], max_abs_diff = r[["max_abs_diff"]])
+vc_row <- function(check, code, r) {
+  data.frame(check = check, code = code, compared = r[["compared"]], differing = r[["differing"]],
+             max_abs_diff = r[["max_abs_diff"]])
 }
+vc <- list()
+vc_add <- function(check, code, r) vc[[length(vc) + 1L]] <<- vc_row(check, code, r)
+# every column of a part but its keys and period, against the table it was cut
+# from; area_source as whether it reads mainflow_tree, its text being
+# sfc_check_mark()'s
+vc_table <- function(prefix, code, parts, st, time) {
+  scaled <- function(x) transform(x, area_source = area_source == "mainflow_tree")
+  st <- scaled(st)
+  do.call(rbind, lapply(c("q_m3s", "runoff_mm", "coverage", "area_source", "pick"), function(v) {
+    do.call(rbind, lapply(names(parts), function(src) {
+      vc_row(paste0(prefix, " parts = table: ", v), code,
+             wet_values_compare(scaled(parts[[src]]), st[st$source == src, ], value = v, tol = 0, time = time))
+    }))
+  }))
+}
+# each row's depth, mark and pick, made again from the parts and the rule
+vc_rule <- function(prefix, code, parts, rule, default, time) {
+  do.call(rbind, lapply(names(parts), function(src) {
+    x <- parts[[src]]
+    if (!nrow(x)) return(NULL)
+    rbind(vc_row(paste(prefix, "runoff_mm = flow over its area"), code, sfc_check_depth(x, rule, src, time)),
+          vc_row(paste(prefix, "area_source = the rule's"), code, sfc_check_mark(x, rule, src)),
+          vc_row(paste(prefix, "pick = made again"), code, sfc_check_pick(x, default, src)))
+  }))
+}
+default <- list()  # each segment's default source, by drainage
 routed_seen <- integer()
 routed_micro <- 0  # the routed total in 1e-6 m3/s, rounded per value as the fingerprint rounds
 for (code in codes_seg) {
@@ -586,24 +660,30 @@ for (code in codes_seg) {
 
   pb <- read_part(part_path(ds_seg, "wet_balance", code))
   out <- as.data.frame(arrow::read_parquet(file.path(fit_dir, "output", paste0(code, ".parquet")),
-                                           col_select = c("watershed_feature_id", "month", "discharge_m3s")))
+                                           col_select = c("watershed_feature_id", "month", "discharge_m3s", "runoff_mm",
+                                                          "coverage")))
   k_out <- as.numeric(out$watershed_feature_id) * 16 + out$month
   valued <- out$watershed_feature_id[out$month == 0L & !is.na(out$discharge_m3s)]
-  l <- lut[lut$watershed_feature_id %in% valued, ]
+  l <- rule[rule$watershed_feature_id %in% valued, ]
   expected <- data.frame(linear_feature_id = rep(l$linear_feature_id, 13), month = rep(0:12, each = nrow(l)))
-  expected$q_m3s <- out$discharge_m3s[match(as.numeric(rep(l$watershed_feature_id, 13)) * 16 + expected$month, k_out)]
-  vc_add("balance = fit output via lut", code, wet_values_compare(pb, expected, tol = 0))
+  o <- match(as.numeric(rep(l$watershed_feature_id, 13)) * 16 + expected$month, k_out)
+  expected$q_m3s <- out$discharge_m3s[o]
+  vc_add("balance = fit output via lut", code, sfc_check_flow(pb, expected, l))
+  for (v in c("runoff_mm", "coverage")) {
+    expected[[v]] <- out[[v]][o]
+    vc_add(paste("balance", v, "= fit output via lut"), code, wet_values_compare(pb, expected, value = v, tol = 0))
+  }
 
+  ids <- unique(c(pr$linear_feature_id, pb$linear_feature_id))
+  here <- rule[match(ids, rule$linear_feature_id), ]  # the rule's rows, which every check looks up again
+  default[[code]] <- sfc_routed_default(pr, pb, here, routed_far_low)
   st <- as.data.frame(arrow::read_parquet(file.path(fit_dir, "segment", paste0(code, ".parquet")),
                                           col_select = c(cols_val, "source")))
-  for (v in c("q_m3s", "runoff_mm", "coverage", "pick")) {
-    for (src in c("pcic_routed", "wet_balance")) {
-      vc_add(paste("segment parts = table:", v), code,
-             wet_values_compare(if (src == "pcic_routed") pr else pb, st[st$source == src, ], value = v, tol = 0))
-    }
-  }
+  parts <- list(pcic_routed = pr, wet_balance = pb)
+  vc[[length(vc) + 1L]] <- vc_table("segment", code, parts, st, "month")
+  vc[[length(vc) + 1L]] <- vc_rule("segment", code, parts, here, default[[code]], "month")
   stamp(code, ": values checked")
-  rm(pr, m112, pb, out, l, expected, st)
+  rm(pr, m112, pb, out, l, o, expected, st, parts, here)
   gc(verbose = FALSE)
 }
 # the watershed parts: each row the fit's output for that watershed and month,
@@ -621,30 +701,26 @@ for (code in codes_ws) {
 # distinct upstream set summed once, by colSums), so they are compared after
 # rounding: equal, or one 1e-5 step apart where the raw value sits on a
 # rounding tie, counted on its own. The balance's days are made again from the
-# fit's output and shape, through the lut, and must be equal; their months
-# must be the segment parts' months (relative 1e-9). Four columns of every
-# daily part are checked against the daily table it was cut from.
+# fit's output and shape, through the lut and the area rule, and must be equal
+# (to 1e-12 where the rule scales them); their months must be the segment
+# parts' months (relative 1e-9). Five columns of every daily part are checked
+# against the daily table it was cut from, and its depth, mark and pick are
+# made again as the monthly parts' are.
 shape <- readRDS(file.path(fit_dir, "shape_daily.rds"))
 stopifnot(identical(shape$method, "donor"), identical(shape$code_md5, fits$code_md5))
 m_doy <- wet:::wet_doy_month()
-bal_days <- list()  # by drainage: watershed IDs and their 365 days
-for (code in codes_ws) {
+# every watershed with a value: its months and the shape's predictors
+bal_in <- do.call(rbind, lapply(codes_ws, function(code) {
   out <- as.data.frame(arrow::read_parquet(file.path(fit_dir, "output", paste0(code, ".parquet")),
                                            col_select = c("watershed_feature_id", "month", "discharge_m3s")))
   up <- readRDS(file.path(key_dir, "upstream", paste0(code, ".rds")))
   nws <- nrow(up)
   stopifnot(identical(out$watershed_feature_id[seq_len(nws)], up$watershed_feature_id))
-  q_mon <- matrix(out$discharge_m3s[out$month > 0L], nws, 12)
-  ok <- which(!is.na(out$discharge_m3s[seq_len(nws)]))
-  bal_days[[code]] <- list(id = up$watershed_feature_id[ok],
-                           q = wet_shape_daily(q_mon[ok, , drop = FALSE],
-                                               wet_shape_predict(shape$fit, up[ok, shape$static])))
-  rm(out, up, q_mon)
-}
-bal_ws <- unlist(lapply(bal_days, `[[`, "id"), use.names = FALSE)
-bal_at <- cbind(rep(seq_along(bal_days), vapply(bal_days, function(b) length(b$id), 1L)),
-                unlist(lapply(bal_days, function(b) seq_along(b$id)), use.names = FALSE))
-stopifnot(!anyDuplicated(bal_ws))
+  ok <- !is.na(out$discharge_m3s[seq_len(nws)])
+  q_mon <- matrix(out$discharge_m3s[out$month > 0L], nws, 12, dimnames = list(NULL, paste0("q", 1:12)))
+  data.frame(id = up$watershed_feature_id, up[shape$static], q_mon)[ok, ]
+}))
+stopifnot(!anyDuplicated(bal_in$id))
 route_by_set <- function(fold, w) {
   key <- vapply(w$upstream_subids, paste, "", collapse = ",")
   u <- unique(key)
@@ -655,29 +731,31 @@ route_by_set <- function(fold, w) {
   sums <- matrix(sums, ncol = 365)
   sums[match(key, u), , drop = FALSE] + fold$q_local[match(w$subid, fold$subid), , drop = FALSE] * w$share
 }
-cols_dval <- c("linear_feature_id", "doy", "q_m3s", "runoff_mm", "coverage", "pick")
+cols_dval <- c("linear_feature_id", "doy", "q_m3s", "runoff_mm", "coverage", "area_source", "pick")
 # the balance's published months 1-12, read once
 seg_bal <- do.call(rbind, lapply(codes_seg, function(code) {
   x <- read_part(part_path(ds_seg, "wet_balance", code), c("linear_feature_id", "month", "q_m3s"))
   x[x$month > 0L, ]
 }))
-day_tie <- 0
-day_seen <- list()
-for (g in groups_day) {
+default <- do.call(rbind, default)
+# one group's checks: `x` holds its code, the balance's months and predictors on
+# its watersheds, its segments' weights, rule, default source and published months
+check_day <- function(x) {
+  g <- x$g
+  vc <- list()
+  vc_add <- function(check, r) vc[[length(vc) + 1L]] <<- vc_row(check, g, r)
+  tie_n <- 0
   pr <- read_part(part_path(ds_day, "pcic_routed", g), cols_dval)
   pb <- read_part(part_path(ds_day, "wet_balance", g), cols_dval)
   # a group with no routed segment (the Liard, the Yukon and Alsek headwaters,
   # the Hay) has no routed part, so a side can be empty
   ids_r <- unique(pr$linear_feature_id)
   ids_b <- unique(pb$linear_feature_id)
-  day_seen[[g]] <- data.frame(source = rep(c("pcic_routed", "wet_balance"), c(length(ids_r), length(ids_b))),
-                              id = c(ids_r, ids_b))
   if (nrow(pr)) {
-    ids <- unique(pr$linear_feature_id)
-    w <- day_inp$weights[match(ids, day_inp$weights$linear_feature_id), ]
+    w <- x$weights[match(ids_r, x$weights$linear_feature_id), ]
     stopifnot(!anyNA(w$linear_feature_id))
-    raw <- route_by_set(day_inp$fold, w)
-    mine <- data.frame(linear_feature_id = rep(ids, each = 365), doy = rep(1:365, length(ids)),
+    raw <- route_by_set(day_fold, w)
+    mine <- data.frame(linear_feature_id = rep(ids_r, each = 365), doy = rep(1:365, length(ids_r)),
                        q_m3s = wet:::wet_routed_round(pmax(as.vector(t(raw)), 0)), raw = as.vector(t(raw)))
     r <- wet_values_compare(pr, mine, tol = 0, time = "doy")
     # the one-step differences that sit on a tie, which two summation orders may round apart
@@ -685,39 +763,60 @@ for (g in groups_day) {
     f <- abs(mine$raw[j]) * 1e5
     tie <- !is.na(j) & pr$q_m3s != mine$q_m3s[j] & abs(pr$q_m3s - mine$q_m3s[j]) <= 1.000001e-5 &
       abs(f - floor(f) - 0.5) < 1e-6 + 1e-10 * f
-    day_tie <- day_tie + sum(tie)
-    vc_add("daily routed = routed again", g,
-           c(compared = r[["compared"]], differing = r[["differing"]] - sum(tie), max_abs_diff = r[["max_abs_diff"]]))
+    tie_n <- sum(tie)
+    vc_add("daily routed = routed again",
+           c(compared = r[["compared"]], differing = r[["differing"]] - tie_n, max_abs_diff = r[["max_abs_diff"]]))
     rm(raw, mine)
   }
   if (nrow(pb)) {
-    ids <- unique(pb$linear_feature_id)
-    ws <- lut$watershed_feature_id[match(ids, lut$linear_feature_id)]
-    at <- bal_at[match(ws, bal_ws), , drop = FALSE]
+    q <- wet_shape_daily(as.matrix(x$bal[paste0("q", 1:12)]), wet_shape_predict(shape$fit, x$bal[shape$static]))
+    at <- match(x$rule$watershed_feature_id[match(ids_b, x$rule$linear_feature_id)], x$bal$id)
     stopifnot(!anyNA(at))
-    q <- t(vapply(seq_along(ids), function(i) bal_days[[at[i, 1]]]$q[at[i, 2], ], numeric(365)))
-    expected <- data.frame(linear_feature_id = rep(ids, each = 365), doy = rep(1:365, length(ids)),
-                           q_m3s = as.vector(t(q)))
-    vc_add("daily balance = output x shape via lut", g, wet_values_compare(pb, expected, tol = 0, time = "doy"))
+    expected <- data.frame(linear_feature_id = rep(ids_b, each = 365), doy = rep(1:365, length(ids_b)),
+                           q_m3s = as.vector(t(q[at, , drop = FALSE])))
+    vc_add("daily balance = output x shape via lut", sfc_check_flow(pb, expected, x$rule, "doy"))
     # the balance's months, as the segment parts publish them
     mon <- stats::aggregate(q_m3s ~ linear_feature_id + month,
                             data.frame(pb[c("linear_feature_id", "q_m3s")], month = m_doy[pb$doy]), mean)
-    vc_add("daily balance months = segment parts", g,
-           wet_values_compare(mon, seg_bal[seg_bal$linear_feature_id %in% ids, ]))
+    vc_add("daily balance months = segment parts", wet_values_compare(mon, x$months))
     rm(q, expected, mon)
   }
   st <- as.data.frame(arrow::read_parquet(file.path(fit_dir, "segment_daily", paste0(g, ".parquet")),
                                           col_select = c(cols_dval, "source")))
-  for (v in c("q_m3s", "runoff_mm", "coverage", "pick")) {
-    for (src in c("pcic_routed", "wet_balance")) {
-      vc_add(paste("daily parts = table:", v), g,
-             wet_values_compare(if (src == "pcic_routed") pr else pb, st[st$source == src, ], value = v, tol = 0,
-                                time = "doy"))
-    }
-  }
-  rm(pr, pb, st)
+  parts <- list(pcic_routed = pr, wet_balance = pb)
+  out <- list(vc = rbind(do.call(rbind, vc), vc_table("daily", g, parts, st, "doy"),
+                         vc_rule("daily", g, parts, x$rule, x$default, "doy")),
+              tie = tie_n,
+              seen = data.frame(source = rep(c("pcic_routed", "wet_balance"), c(length(ids_r), length(ids_b))),
+                                id = c(ids_r, ids_b)))
+  rm(pr, pb, st, parts)
   gc(verbose = FALSE)
+  out
 }
+day_fold <- day_inp$fold
+parallel::clusterExport(cl, c("day_fold", "shape", "m_doy", "fit_dir", "cols_val", "cols_dval",
+                              "read_part", "vc_row", "vc_table",
+                              "vc_rule", "route_by_set"))
+groups_run <- groups_day[order(-file.size(file.path(fit_dir, "segment_daily", paste0(groups_day, ".parquet"))),
+                               groups_day)]
+rule_by <- split(rule, rule$watershed_group_code)[groups_run]
+weights_by <- split(day_inp$weights, factor(day_inp$weights$watershed_group_code, groups_run))
+months_by <- split(seg_bal, factor(seg_grp$g[match(seg_bal$linear_feature_id, seg_grp$id)], groups_run))
+rm(seg_bal)
+day_in <- lapply(groups_run, function(g) {
+  r <- rule_by[[g]]
+  list(g = g, rule = r, weights = weights_by[[g]], months = months_by[[g]],
+       default = default[default$linear_feature_id %in% r$linear_feature_id, ],
+       bal = bal_in[bal_in$id %in% r$watershed_feature_id, ])
+})
+rm(rule_by, weights_by, months_by, bal_in)
+invisible(gc(verbose = FALSE))
+day_out <- parallel::clusterApplyLB(cl, day_in, check_day)[match(groups_day, groups_run)]
+parallel::stopCluster(cl)
+rm(day_in)
+vc <- c(vc, lapply(day_out, `[[`, "vc"))
+day_tie <- sum(vapply(day_out, `[[`, 0, "tie"))
+day_seen <- lapply(day_out, `[[`, "seen")
 stamp("daily values checked")
 
 # fwapg's routed rows on no published segment
@@ -739,9 +838,23 @@ checks["routed_total"] <- identical(routed_total, fp_total)
 checks["balance_values"] <- n_vc("balance = fit output via lut", "differing") == 0 &&
   n_vc("balance = fit output via lut", "compared") == sum(bt$rows)
 tbl_checks <- grep("^segment parts = table: ", vc_sum$check, value = TRUE)
-checks["parts_as_table"] <- length(tbl_checks) == 4L &&
+checks["parts_as_table"] <- length(tbl_checks) == 5L &&
   all(vapply(tbl_checks, n_vc, 0, "differing") == 0) &&
   all(vapply(tbl_checks, n_vc, 0, "compared") == sum(seg_t$rows))
+# the balance's depth and coverage are its watershed's, and on every row the
+# depth, the mark and the pick are what the parts' flows and the rule give
+depth_checks <- paste("balance", c("runoff_mm", "coverage"), "= fit output via lut")
+checks["balance_depth"] <- all(vapply(depth_checks, function(k) {
+  n_vc(k, "differing") == 0 && n_vc(k, "compared") == sum(bt$rows)
+}, TRUE))
+rule_checks <- c(area_depth = "runoff_mm = flow over its area", area_source = "area_source = the rule's",
+                 pick_again = "pick = made again")
+rule_ok <- function(prefix, rows) {
+  vapply(rule_checks, function(k) {
+    n_vc(paste(prefix, k), "differing") == 0 && n_vc(paste(prefix, k), "compared") == rows
+  }, TRUE)
+}
+checks[names(rule_checks)] <- rule_ok("segment", sum(seg_t$rows))
 ws_t <- tally[tally$dataset == "watershed_monthly", ]
 checks["watershed_values"] <- n_vc("watershed parts = fit output", "differing") == 0 &&
   n_vc("watershed parts = fit output", "compared") == sum(ws_t$rows)
@@ -760,10 +873,11 @@ checks["daily_picked"] <- sum(day_t$picked[day_t$source == "pcic_routed"]) == pi
   sum(day_t$picked[day_t$source == "wet_balance"]) == picked_balance
 day_checks <- c("daily routed = routed again", "daily balance = output x shape via lut",
                 grep("^daily parts = table: ", vc_sum$check, value = TRUE))
-checks["daily_values"] <- length(day_checks) == 6L && all(vapply(day_checks, n_vc, 0, "differing") == 0) &&
+checks["daily_values"] <- length(day_checks) == 7L && all(vapply(day_checks, n_vc, 0, "differing") == 0) &&
   all(vapply(day_checks, n_vc, 0, "compared") ==
         c(sum(day_t$rows[day_t$source == "pcic_routed"]), sum(day_t$rows[day_t$source == "wet_balance"]),
-          rep(sum(day_t$rows), 4)))
+          rep(sum(day_t$rows), 5)))
+checks[paste0("daily_", names(rule_checks))] <- rule_ok("daily", sum(day_t$rows))
 checks["daily_months"] <- n_vc("daily balance months = segment parts", "differing") == 0 &&
   n_vc("daily balance months = segment parts", "compared") == 12 * sum(day_t$segments[day_t$source == "wet_balance"])
 duck <- DBI::dbConnect(duckdb::duckdb())
@@ -781,6 +895,11 @@ stamp("value cross-checks: ", sum(vc_sum$compared), " values compared, ", sum(vc
 cat_pub <- tryCatch(wet_catalog(publish_url), error = function(e) NULL)
 pub_line <- publish_live_line(cat_local, cat_pub)
 stamp(pub_line)
+# the watershed parts stand on no segment's area, so the same writer gives the
+# same bytes: said part by part, since the line above gives a total only
+ws_parts <- cat_local[cat_local$dataset == ds_ws, ]
+ws_live <- if (is.null(cat_pub)) rep(NA_character_, nrow(ws_parts)) else cat_pub$md5[match(ws_parts$key, cat_pub$key)]
+ws_said <- ifelse(is.na(ws_live), "not read", ifelse(ws_live == ws_parts$md5, "identical", "other bytes"))
 
 seg_paths <- cat_local$href[cat_local$dataset == ds_seg]
 group_probe <- "BULK"
@@ -795,20 +914,22 @@ writeLines(c(
           release, basename(key_dir), crate_version),
   sprintf("arrow %s, duckdb %s (a part's bytes depend on the writer's version)",
           utils::packageVersion("arrow"), utils::packageVersion("duckdb")),
-  routed_line, sprintf("table: %s", routed_fp),
+  routed_line, sprintf("table: %s", routed_fp), input_lines,
   sprintf("tree: %s -> s3://%s/%s/", root, publish_bucket, publish_id), publish_tree_line(cat_local),
   publish_fit_lines(cat_local), sprintf("receipt hashed in %.0f s", receipt_secs), "",
   "## Cross-checks against the segment report, and value by value",
-  sprintf("%-15s %s", names(checks), ifelse(checks, "ok", "FAIL")), "",
-  "## Value cross-checks (#64): every published flow, and four segment columns, against their sources",
-  sprintf("%-30s %11s %10s %13s  %s", "check", "compared", "differing", "largest diff", "codes differing"),
-  sprintf("%-30s %11.0f %10.0f %13.3g  %s", vc_sum$check, vc_sum$compared, vc_sum$differing, vc_sum$max_abs_diff,
+  sprintf("%-17s %s", names(checks), ifelse(checks, "ok", "FAIL")), "",
+  "## Value cross-checks (#64): every published flow, and five segment columns, against their sources",
+  sprintf("%-44s %11s %10s %13s  %s", "check", "compared", "differing", "largest diff", "codes differing"),
+  sprintf("%-44s %11.0f %10.0f %13.3g  %s", vc_sum$check, vc_sum$compared, vc_sum$differing, vc_sum$max_abs_diff,
           vc_sum$codes_differing),
   sprintf("routed months 1-12, total rounded to 1e-6 per value: %s m3/s; the table's fingerprint: %s m3/s",
           routed_total, fp_total),
   sprintf("daily routed values one 1e-5 step apart at a rounding tie (not counted as differing): %.0f", day_tie),
   sprintf("daily: table built at %s; routed days and weights: %s", day_commit, daily_fp), "",
   publish_live_heading, pub_line, "",
+  "## Watershed parts against the tree that was live when this was built",
+  sprintf("%s %s", ws_parts$code, ws_said), "",
   "## What a reader sees (duckdb, hive_partitioning = true, over the local tree)",
   sprintf("%-10s %-9s %-12s %11.0f rows %9.0f fresh-subquery rows", hive$scenario, hive$forcing, hive$source,
           hive$rows, hive$fresh),

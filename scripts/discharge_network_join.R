@@ -50,7 +50,10 @@ q <- function(sql) {
 out <- character()
 say <- function(...) out <<- c(out, paste0(...))
 tbl <- function(df) {
-  df[] <- lapply(df, function(x) if (is.numeric(x)) format(x, big.mark = ",", scientific = FALSE, trim = TRUE) else as.character(x))
+  df[] <- lapply(df, function(x) {
+    x <- if (is.numeric(x)) format(x, big.mark = ",", scientific = FALSE, trim = TRUE) else as.character(x)
+    ifelse(is.na(x), "NA", x)   # a missing string has no width: wet_load's subset, on a whole load
+  })
   w <- pmax(nchar(names(df)), vapply(df, function(x) max(nchar(x), 0L), integer(1)))
   line <- function(v) paste(mapply(function(x, k) formatC(x, width = k), v, w), collapse = "  ")
   c(line(names(df)), apply(df, 1, line))
@@ -74,7 +77,7 @@ if (has_load) {
     where dataset = 'discharge/fwa/v1/segment_monthly' and scenario = 'historical'
     group by manifest, built, wet_commit, recipe_id, subset
     order by manifest, built, wet_commit, recipe_id, subset")
-  say("loaded build (discharge.wet_load, historical):")
+  say("loaded build (discharge.wet_load, historical; subset NA: every row):")
   say(tbl(ld))
 } else {
   say("loaded build: discharge.wet_load absent (a load by an older wet); the table comment reads")

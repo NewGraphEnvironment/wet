@@ -1,3 +1,7 @@
+# wet 0.16.0
+
+* The water balance's published flow on a segment partway up a river is the flow there. On 53,833 main-flow segments (1.2 %) the Freshwater Atlas gives the segment a watershed polygon on its own line but measured further down the river, and the balance's flow was the one at that polygon's outlet. `q_m3s` on those segments is now the polygon's depth of runoff over the segment's own upstream area, by month and by day. The balance is the default on 20,497 of them, and on half of those its mean annual flow comes down by 14 % or more. The published segment rows carry a new column, `area_source` (`"mainflow_tree"` on the adjusted rows, `"polygon"` on every other). `runoff_mm`, `coverage`, `pick` and every `pcic_routed` row are as they were: routed PCIC on these segments waits on fwapg (#387). A flow table loaded into Postgres before this has to be dropped and loaded again. `scripts/segment_flow_compare.R` holds every row to the build before it (#374).
+
 # wet 0.15.1
 
 * No function changed. The two checks wet's climate scenarios wait on have run (`scripts/scenario_basis.R`, `data/checks/scenario_basis_20260717.txt`). Of PCIC's 18 routed CMIP6 runs, 16 cover every outlet the 1981–2010 flow is built on, and TaiESM1's two have nothing on the coast. In the Fraser, PCIC's gridded CMIP5 runs give 1981–2010 flow close enough to build on, under both RCP 4.5 and RCP 8.5. No scenario is published yet (#382). `research/pcic_hydrology.md` is re-read against PCIC's files (#205), and the coverage report says where GEOGLOWS v2 is scored (#355).
