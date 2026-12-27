@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wet</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,10 @@
       <small>Source: <a href="https://github.com/NewGraphEnvironment/wet/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.16.1" id="wet-0161">wet 0.16.1<a class="anchor" aria-label="anchor" href="#wet-0161"></a></h2>
+<ul><li>No function changed. Giving air2stream a river’s flow does not make its water temperature better by enough to use. With each year held out in turn at 133 gauges, the best form with measured flow misses a growing season’s degree days by 125.3 °C-days, against 126.0 for the best form on air temperature alone, and every form does worse on the flow wet publishes per segment than that form does. The rule, set before any fit, asked for a gain of 10. The model for reaches with no station starts from the three-parameter form <code><a href="../reference/wet_temp_fill.html">wet_temp_fill()</a></code> already fits (<a href="https://github.com/NewGraphEnvironment/wet/issues/325" class="external-link">#325</a>; <code>scripts/temp_flow.R</code>, <code>data/checks/temp_flow_20260717.txt</code>; <code>research/station_temperature_fill.md</code>, “Does discharge explain the miss?”).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.16.0" id="wet-0160">wet 0.16.0<a class="anchor" aria-label="anchor" href="#wet-0160"></a></h2>
 <ul><li>The water balance’s published flow on a segment partway up a river is the flow there. On 53,833 main-flow segments (1.2 %) the Freshwater Atlas gives the segment a watershed polygon on its own line but measured further down the river, and the balance’s flow was the one at that polygon’s outlet. <code>q_m3s</code> on those segments is now the polygon’s depth of runoff over the segment’s own upstream area, by month and by day. The balance is the default on 20,497 of them, and on half of those its mean annual flow comes down by 14 % or more. The published segment rows carry a new column, <code>area_source</code> (<code>"mainflow_tree"</code> on the adjusted rows, <code>"polygon"</code> on every other). <code>runoff_mm</code>, <code>coverage</code>, <code>pick</code> and every <code>pcic_routed</code> row are as they were: routed PCIC on these segments waits on fwapg (<a href="https://github.com/NewGraphEnvironment/wet/issues/387" class="external-link">#387</a>). A flow table loaded into Postgres before this has to be dropped and loaded again. <code>scripts/segment_flow_compare.R</code> holds every row to the build before it (<a href="https://github.com/NewGraphEnvironment/wet/issues/374" class="external-link">#374</a>).</li>

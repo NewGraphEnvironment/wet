@@ -1,5 +1,22 @@
 # Changelog
 
+## wet 0.16.1
+
+- No function changed. Giving air2stream a river’s flow does not make
+  its water temperature better by enough to use. With each year held out
+  in turn at 133 gauges, the best form with measured flow misses a
+  growing season’s degree days by 125.3 °C-days, against 126.0 for the
+  best form on air temperature alone, and every form does worse on the
+  flow wet publishes per segment than that form does. The rule, set
+  before any fit, asked for a gain of 10. The model for reaches with no
+  station starts from the three-parameter form
+  [`wet_temp_fill()`](https://newgraphenvironment.github.io/wet/reference/wet_temp_fill.md)
+  already fits
+  ([\#325](https://github.com/NewGraphEnvironment/wet/issues/325);
+  `scripts/temp_flow.R`, `data/checks/temp_flow_20260717.txt`;
+  `research/station_temperature_fill.md`, “Does discharge explain the
+  miss?”).
+
 ## wet 0.16.0
 
 - The water balance’s published flow on a segment partway up a river is
