@@ -190,9 +190,9 @@ Before/after: mean carried departure 2011-2025 minus mean before 1981 (log, or d
 
 (max is reported, never scored, so its change has no interval.)
 
-The normal: wet's published segment_daily, build digest 7282f2f303c3cdaa9e08cb494e5a7bd1, on the mouth segment 139028198 (measure 0.0 m, edge type 1450), 1981-2010:
-  part wet_balance MORR md5 b0e22c185e57dcaebeb942a02fdebd3e
-  part pcic_routed MORR md5 8e6bcacf28ec9895e3a8c559e17d16be
+The normal: wet's published segment_daily, build digest 1ae9e6578a21b2d680434107c9f72024, on the mouth segment 139028198 (measure 0.0 m, edge type 1450), 1981-2010:
+  part wet_balance MORR md5 b65f4a765ceb93bb3118ebbeb3a5e713
+  part pcic_routed MORR md5 1070c651034303ab41795214e3ae3b9a
 
   window      pcic_routed  wet_balance  pick
   migration        34.436       23.584  pcic_routed
@@ -202,7 +202,7 @@ The normal: wet's published segment_daily, build digest 7282f2f303c3cdaa9e08cb49
 
 The normal's error at the box gauges (migration-mean departure pool, snap accepted): log(published pick / observed 1981-2010 mean of the window's complete years).
 A gauge marked * is in the water balance's station set (data/wb/stations_20260717.rds), where the balance is fitted and publishes the gauge's own monthly shares, so it is partly in sample there.
-  parts read: wet_balance BABL 2095f56dfb166ac42b6f52845c4c977a; wet_balance BULK ceed8e56c07cf25a6e3494d5d1404f78; wet_balance FRAN 7e8d25b312e1fdb50d42696576776d26; wet_balance KISP cc528429023a23cfc1fb6090cbefb157; wet_balance KITR f110d96f5e98543cd1547665919c9817; wet_balance KLUM 1aaea0cedd7bbcea38bbdf03096e8f45; wet_balance LEUT a79269bca2e838efa85b8f97a5c9fa3f; wet_balance LKEL 1d6bd04b4d2c45a4b32b909c730f62c2; wet_balance LNAR bdf110e59106769c261acab1e2f8f982; wet_balance MORR b0e22c185e57dcaebeb942a02fdebd3e; wet_balance TSAY 0f4f3a942f18e305e11515cb0288bb3d; wet_balance UEUT 7cdee1c7000e4ca9fbf36ded5d546ff9; wet_balance UNRS d2207d01337cc0f55c29205653cdd30f; wet_balance ZYMO 5c3fe9f9131a61ca6cda871b4140b356; pcic_routed BABL e64a4738e8ec5a1fc859c1ac61b28b38; pcic_routed BULK 2ff3949c85f9b48e9c41619b9e4815ee; pcic_routed FRAN f7e5a3d857671c9275e3e57656b9d732; pcic_routed KISP 44f7bc99d2a47aac275b0f1e6f036f74; pcic_routed KITR 956dba5ab95434b2d310671aa75822f9; pcic_routed KLUM 80b7a3e3b9aaefe895752a83926d23f2; pcic_routed LEUT 8f5f3c00cdafd8d073a1477e34c87308; pcic_routed LKEL 638eb0cf5b11f6bdd216d1c957178bcf; pcic_routed LNAR df79c94ae06f08a11a86b1f88faa8b5a; pcic_routed MORR 8e6bcacf28ec9895e3a8c559e17d16be; pcic_routed TSAY 9d6ca3d7b8e1be80f463318e46bc659b; pcic_routed UEUT 2434cf0db56f0d8e85eb6f33486ca677; pcic_routed UNRS f2147bee4df7977c22a1738cbb6f5c99; pcic_routed ZYMO 545105204da5e0abe00d2e8a3b4dcdd8
+  parts read: wet_balance BABL a1560d9465aa0027e4fa5bb400b6d815; wet_balance BULK aa4909977db3d207bda656fe01f476e8; wet_balance FRAN 36e327ddf87ddf5dbe0fb099907bc227; wet_balance KISP 0b52d5eb9b012cf535e2ebb45bbe8001; wet_balance KITR fe75bd0109404b69755cf59fceff23f6; wet_balance KLUM 895a176fad406868601b1afd647db120; wet_balance LEUT b96a2c13c9ca7f0260e7438547250972; wet_balance LKEL ee94dd5588e20a22dbac248aa6b82492; wet_balance LNAR 12e421b122bf5778ee99112ba63b3e57; wet_balance MORR b65f4a765ceb93bb3118ebbeb3a5e713; wet_balance TSAY d95eb381fb4993c5189f1253bd1132b0; wet_balance UEUT 04ce9ec112ece29f56ec4ec99f9c9719; wet_balance UNRS 2dfb8327675a04908cd4c28747957f59; wet_balance ZYMO fbb5132e2aed4b9f2357908355805ab3; pcic_routed BABL edbac7c390d6cba34e8e7df646499231; pcic_routed BULK d8581356bbb6cf1affb90ed87c7c2511; pcic_routed FRAN db3aaccd432e129e0e158bc09825c57b; pcic_routed KISP f76e05ceef9681966070d30ab179150c; pcic_routed KITR c7db971e59294dc73d0d25566b742a59; pcic_routed KLUM 7a73b0277ca3424438f25ebc20c51d48; pcic_routed LEUT 7ea6eeb97d45d38c7e978b9b2bfa0d26; pcic_routed LKEL afb7d1ccfa09a264194d12520c2ece9a; pcic_routed LNAR 9b29f887b60e1baad5e375ad22ac2cc6; pcic_routed MORR 1070c651034303ab41795214e3ae3b9a; pcic_routed TSAY 1f57bff392cb15120594f2474b49d7bf; pcic_routed UEUT 327b775b1f9b88460b2218d2d4c69960; pcic_routed UNRS 25054c8d4d2b5a0b55aeffbadaa05b1a; pcic_routed ZYMO 638b295c59df23056bbc18459bb3287d
 
   window         n       q25    median       q75    n (no *)    median   med |r|
   migration     29    -0.125     0.039     0.209           7     0.035     0.079
