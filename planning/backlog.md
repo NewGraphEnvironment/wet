@@ -1820,9 +1820,8 @@ What the refit meets, read for this pass.
 - **#76 needs the database changed first.** The local fwapg does not hold the tie-break in `fwa_indexpoint()`. The fork has it as one
   migration file of three. That file alone replaces one function. The fork's own update script would apply all three here, since
   this database records no version: they also replace both `fwa_watershedatmeasure()` functions and refill
-  `whse_basemapping.fwa_named_streams`. The file has changed since `research/station_snap.md` measured it, and no longer adds the argument that
-  `tests/testthat/helper-fwapg.R`, `tests/testthat/test-wet_station_snap.R` and `scripts/station_snap_sweep.R` know it by, so
-  those are changed and the sweep is run again first.
+  `whse_basemapping.fwa_named_streams`. `research/station_snap.md`, the live snap tests and `scripts/station_snap_sweep.R` were all
+  written for an earlier version of that file, so they are held to the present one, in a trial, before the owner is asked.
 - **The acceptance script reads both fits from one province run,** and refuses one not current under today's scoring code
   (`scripts/wb_fit_accept.R`). #334's edits give the run a new key, so the shipped release's fit is made again under
   the new run before the newer one is compared with it. The script takes only a later release. A refit on the shipped one needs
@@ -1831,22 +1830,26 @@ What the refit meets, read for this pass.
   each takes a dated amendment.
 - **The comparison with other groups' products names the July release and the present gauges.** On a newer release
   `scripts/geoglows_crosswalk.R` and `scripts/runoff_products_compare.R` stop until `scripts/runoff_products_rule.R` has a second dated
-  amendment. On either release the crosswalk is made again, since it matches on the gauges' areas, and those two and `scripts/wally_compare.R`
-  hold the gauge counts, 315 and 283, as numbers.
+  amendment. On either release the crosswalk is made again, since it matches on the gauges' areas.
+- **Any upload makes the two Gosnell site reports run again,** on July's release: the comparison article's data script stops unless
+  they read the live build.
 - **Move 44's answers change what is left.** If it makes the stations file and the fit again itself, this batch is
   #389 and #334, and #76 too unless the database was changed first. If it leaves the snap as it is, #76 is 08KD006 alone.
 - **It is probably two pull requests,** as the last refit was (moves 28 and 34): the refit, the tables and the upload, then the
   diagnostics and the article bundles. The last build of the flow tables took about 7.3 hours on a shared machine, and 45 minutes more to upload.
-- **What it leaves alone:** the catchment tree and the temperature baseline read an earlier province run and are not made again. Once the
+- **What it leaves alone:** the catchment tree and the temperature baseline read an earlier province run and are not made again. The
+  tree's code list names `scripts/wb_small_basin.R` and the logger baseline's names `scripts/wb_fit_lib.R`, both edited here, so each report then
+  stands as a record of the code before. Once the
   stations file is, the baseline's gauge frame can be rebuilt, and the owner is asked then about its three gauges.
 - **One more may ride:** if fwapg has settled its downstream walk by then, #111 may change the fit's folds, which are
   hashed into the scores too. It stays a single until then.
 
-The plan lists what reads the release, the run or the build by three searches: the release's date in `scripts/`, `data-raw/`, `R/`
-and the tests; what sources `scripts/wb_cv_lib.R`; and what calls the catalogue or a segment reader. #389 was split from move 50, so
+The plan lists what reads the release, the run or the build by four searches: the release's date in `scripts/`, `data-raw/`, `R/`
+and the tests; what sources `scripts/wb_cv_lib.R`; what calls the catalogue or a segment reader; and the gauge counts, 315 and 283,
+written as numbers in the scripts and the tests. #389 was split from move 50, so
 it joins a move other than that one. Members: #389, #76, #334.
 
-**Touches:** `scripts/wb_cv_lib.R`, `scripts/pcic_routed_compare.R`, `scripts/gauge_monthly_compare.R`, `scripts/wb_stations.R`, `scripts/wb_fit_lib.R`, `scripts/wb_province.R`, `R/wet_zone_soft.R`, `R/wet_wb_fit.R`, `man/wet_wb_fit.Rd`, `scripts/wb_fit_accept.R`, `scripts/wb_small_basin.R`, `scripts/wb_gauge_diversion.R`, `scripts/discharge_publish.R`, `scripts/segment_output.R`, `inst/receipt/discharge_fwa_v1.yaml`, `tests/testthat/helper-hydat.R`, `tests/testthat/test-wet_station_daily.R`, `tests/testthat/test-publish_report_live.R`, `data/checks/wb_province_run.txt`, `data/checks/segment_lut_area.txt`, `data/checks/scenario_basis_20260717.txt`, `inst/extdata/station_sources/regulation_20261028.csv`, `data/checks/station_regulation_20261028.txt`, `inst/extdata/station_sources/hydat_join_20261028.csv`, `data/checks/station_hydat_join_20261028.txt`, `research/station_sources.md`, `data-raw/segment_vignette_data.R`, `data-raw/monthly_vignette_data.R`, `inst/vignette-data/segment_values.rds`, `inst/vignette-data/segment_map.rds`, `inst/vignette-data/monthly_values.rds`, `inst/vignette-data/chinook_sites_values.rds`, `vignettes/segment-discharge.Rmd`, `man/figures/readme-pick.png`, `README.md`, `research/wb_runoff_annual.png`, `research/station_snap.md`, `research/water_balance_method.md`, `research/monthly_error.md`, `research/discharge_publish.md`, `research/segment_group.md`, `research/wally.md`, `research/runoff_products.md`, `research/pcic_scenarios.md`, `research/pcic_channel_scale.md`, `research/chinook_sites.md`, `research/temperature_bayesian_alignment.md`, `research/README.md`, `CLAUDE.md`, `tests/testthat/helper-fwapg.R`, `tests/testthat/test-wet_station_snap.R`, `scripts/station_snap_sweep.R`, `data/checks/station_snap_sweep_20260717.txt`, `scripts/geoglows_crosswalk.R`, `scripts/runoff_products_compare.R`, `scripts/runoff_products_rule.R`, `tests/testthat/test-runoff_products_rule.R`, `scripts/wally_compare.R`, a new report of `scripts/temperature_bayesian_alignment_check.R`, and each of the fit's, the tables' and the diagnostics' reports, new under a newer release's date or rewritten under the shipped one's; only if the shipped release is scored again, a new `scripts/wb_refit_area_rule.R` and a new `tests/testthat/test-wb_refit_area_rule.R`
+**Touches:** `scripts/wb_cv_lib.R`, `scripts/pcic_routed_compare.R`, `scripts/gauge_monthly_compare.R`, `scripts/wb_stations.R`, `scripts/wb_fit_lib.R`, `scripts/wb_province.R`, `R/wet_zone_soft.R`, `R/wet_wb_fit.R`, `man/wet_wb_fit.Rd`, `scripts/wb_fit_accept.R`, `scripts/wb_small_basin.R`, `scripts/wb_gauge_diversion.R`, `scripts/discharge_publish.R`, `scripts/segment_output.R`, `inst/receipt/discharge_fwa_v1.yaml`, `tests/testthat/helper-hydat.R`, `tests/testthat/test-wet_station_daily.R`, `tests/testthat/test-publish_report_live.R`, `data/checks/wb_province_run.txt`, `data/checks/segment_lut_area.txt`, `data/checks/scenario_basis_20260717.txt`, `inst/extdata/station_sources/regulation_20261028.csv`, `data/checks/station_regulation_20261028.txt`, `inst/extdata/station_sources/hydat_join_20261028.csv`, `data/checks/station_hydat_join_20261028.txt`, `research/station_sources.md`, `data-raw/segment_vignette_data.R`, `data-raw/monthly_vignette_data.R`, `inst/vignette-data/segment_values.rds`, `inst/vignette-data/segment_map.rds`, `inst/vignette-data/monthly_values.rds`, `inst/vignette-data/chinook_sites_values.rds`, `vignettes/segment-discharge.Rmd`, `man/figures/readme-pick.png`, `README.md`, `research/wb_runoff_annual.png`, `research/station_snap.md`, `research/water_balance_method.md`, `research/monthly_error.md`, `research/discharge_publish.md`, `research/segment_group.md`, `research/wally.md`, `research/runoff_products.md`, `research/pcic_scenarios.md`, `research/pcic_channel_scale.md`, `research/chinook_sites.md`, `research/temperature_bayesian_alignment.md`, `research/README.md`, `CLAUDE.md`, `tests/testthat/helper-fwapg.R`, `tests/testthat/test-wet_station_snap.R`, `scripts/station_snap_sweep.R`, `data/checks/station_snap_sweep_20260717.txt`, `scripts/geoglows_crosswalk.R`, `scripts/runoff_products_compare.R`, `scripts/runoff_products_rule.R`, `tests/testthat/test-runoff_products_rule.R`, `scripts/wally_compare.R`, `tests/testthat/test-vignette_data.R`, `data/checks/departure_site_gosnell_bulk_20260717.txt`, `data/checks/departure_site_gosnell_morr_20260717.txt`, `data/checks/discharge_network_join_20260717.txt`, a new report of `scripts/temperature_bayesian_alignment_check.R`, and each of the fit's, the tables' and the diagnostics' reports, new under a newer release's date or rewritten under the shipped one's; only if the shipped release is scored again, a new `scripts/wb_refit_area_rule.R` and a new `tests/testthat/test-wb_refit_area_rule.R`
 
 Gate (the owner's):
 
@@ -1858,7 +1861,7 @@ Gate (the owner's):
   one above the gauge, as batch 66 measures it? The second fits those gauges on what the flow tables do not yet carry.
 - Which other scripts move to the newest release? The departure, station and temperature scripts read the same default, and
   several of the departure and station ones stop on any release but July's: each keeps July's by its setting, or its rule is amended. Reports
-  not rerun stay as records of the July release.
+  not rerun stay as records of the July release, the two Gosnell ones aside.
 - Does the refit wait so that one build and one upload also carry batch 68, or the segment's own depth if move 52's
   answer was yes? Waiting saves a build and a reload in every repository that reads the flows, and holds the refit back.
 - The upload, which replaces the published flows. The old ones come back only from a copy kept first.
