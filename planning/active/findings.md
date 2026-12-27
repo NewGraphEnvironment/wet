@@ -117,3 +117,12 @@ One fault at a time, put into rows read back from the built tree; no file was wr
 ## The two builds, row by row (2026-12-27)
 
 `data/checks/segment_flow_compare_20260717.txt`: 102,790,688 monthly and 2,886,046,240 daily rows paired, none in one build only; every column but `q_m3s` and `area_source` identical on every row, `pick` among them; no routed flow changed; 699,400 monthly and 19,637,000 daily balance rows scaled by the two areas' ratio. The 24 watershed parts and 247 fit files are byte for byte the earlier ones. From the local manifest, `scripts/segment_group.R BULK` gives 0 differing on every column and the count passes every check.
+
+## The upper Bulkley on the live tree (2026-12-27)
+
+Read through `wet_segment_traits()`, `wet_segment_monthly()` and a duckdb read of the live parts. The balance's mean annual flow over the segment's own area gives the row's `runoff_mm`, 143.974 mm, on all five; `area_source` reads `mainflow_tree` on the balance's rows and `polygon` on routed PCIC's, and routed PCIC is the default on each, as before.
+
+| segment | area, km² | balance, m³/s | routed, m³/s |
+|---|---|---|---|
+| 17076630 | 1,056.0 | 4.818 | 5.686 |
+| 17077857, 17077858, 17077989, 17078112 | 881.7 | 4.022 | 4.658 |

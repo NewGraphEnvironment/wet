@@ -78,13 +78,13 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 ## Phase 4: The upload and what reads the live build
 
-- [ ] With a new column and help that describes the new build, the pull request is not merged before the upload is verified
+- [x] With a new column and help that describes the new build, the pull request is not merged before the upload is verified
 - [x] Only on answer 2 (a): `WET_PUBLISH=1 Rscript scripts/discharge_publish.R` from the build's checkout. If the harness refuses the write, hand the owner the bare command. The live-build line it writes is committed; `wet_catalog_verify()` passes on the live tree
-- [ ] Tell the projects that read the flow tables of the new build, by an issue in each, as soon as the upload is verified: `knowledge` and `fresh` when this plan was written, and whatever else a code search of the organisation finds. Each loaded table is dropped and loaded again
-- [ ] The upper Bulkley's five segments read through `wet_segment_traits()`, `wet_segment_monthly()` and a duckdb read of the live parts: the mark `mainflow_tree`, the balance's annual flow over the tree's area (1,056.0 km² on one, 881.7 km² on four) giving the row's `runoff_mm`; the numbers go in `findings.md`
+- [x] Tell the projects that read the flow tables of the new build, by an issue in each, as soon as the upload is verified: `knowledge` and `fresh` when this plan was written, and whatever else a code search of the organisation finds. Each loaded table is dropped and loaded again
+- [x] The upper Bulkley's five segments read through `wet_segment_traits()`, `wet_segment_monthly()` and a duckdb read of the live parts: the mark `mainflow_tree`, the balance's annual flow over the tree's area (1,056.0 km² on one, 881.7 km² on four) giving the row's `runoff_mm`; the numbers go in `findings.md`
 - [ ] The loaded Postgres table the network join reads is dropped and loaded again from the live build (`wet_db_load()`); it was loaded from a build two before this one, so its picks move by more than this rule. Then `scripts/discharge_network_join.R`, both parts where the schema its tracked report names is at hand
-- [ ] `scripts/segment_lut_area.R` on the live trees: every check passes; its planted break still fails; a second run is byte-identical
-- [ ] `scripts/segment_group.R`: the three reports (`BULK`, `BULK` from the published fit, `SALR`)
+- [x] `scripts/segment_lut_area.R` on the live trees: every check passes; its planted break still fails; a second run is byte-identical
+- [x] `scripts/segment_group.R`: the three reports (`BULK`, `BULK` from the published fit, `SALR`)
 - [ ] The bundles, under their guards: `data-raw/segment_vignette_data.R`, `data-raw/segment_vignette_map.R`, `data-raw/monthly_vignette_data.R`; `scripts/departure_site.R gosnell` under both of its window sets, then `data-raw/chinook_sites_data.R`; `data-raw/readme_figure.R`. Each bundle names the live build's receipt, the same across them; every element a rebuild did not mean to change is `identical()` to the committed one
 - [ ] Then what reads the bundles: `scripts/gauge_monthly_compare.R`, whose gauge table must equal the monthly bundle's; `scripts/pcic_coverage.R` and `scripts/pcic_coverage_map.R` (the report, the group table's md5, `research/pcic_coverage.png`); `scripts/scenario_basis.R` from its cache, with no request
 - [ ] The two articles rendered against the installed branch: `vignettes/segment-discharge.Rmd` and `vignettes/articles/flow-change-sparse-gauges.Rmd`, their checks passing; the text diff holds only the column paragraph's edit and the numbers the new build moved, each of those traced to a balance flow that was scaled
