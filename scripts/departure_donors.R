@@ -17,7 +17,12 @@
 # script, the windows file, the station registries and regulation file, and
 # wet's R code. It does not cover the fwapg database or the installed
 # packages: after either changes, remove the cache before a rerun. Extensions
-# are fitted per held-out gauge and never cached.
+# are fitted per held-out gauge and never cached. The whole test runs once
+# under the rule as amended (#316: 08JC017 and 08NJ168 read as one record with
+# the provincial stations that continue them) and once as registered, on the
+# same inputs, in blocks of gauges on WET_WORKERS processes (default 6); the
+# report's sections 1 to 6 are the amended rule's, section 7 sets the two beside
+# each other.
 #
 # Writes the tracked report data/checks/departure_donors_20260717_20261028.txt
 # (no timestamp, so a rerun writes it byte for byte) and
@@ -27,8 +32,9 @@
 # Stops, beyond the rule's own refusals, when: a scored year carries a
 # station's extended value; a gauge whose box holds no candidate gets two
 # different carries; the held-out gauge, or in the leak-free pool a gauge or
-# station related to it, reaches an extension chain or a carry's donors; or
-# the pools at 08KA012 and 08KE014 differ from the counts lines of the Swift
+# station related to it, reaches an extension chain or a carry's donors; a
+# station-day is held twice across HYDAT's side and the stations outside it
+# (dd_once()); or the pools at 08KA012 and 08KE014 differ from the counts lines of the Swift
 # and Naver site reports (so the box and pools are scripts/departure_site.R's).
 
 pkgload::load_all(quiet = TRUE)
@@ -38,7 +44,8 @@ stamp <- function(...) message(format(Sys.time(), "%H:%M:%S "), ...)
 
 # ---- the rule as registered ---------------------------------------------------------------------
 rule_file <- "scripts/departure_donors_rule.R"
-rule_commit <- "a7455e45363078872ccc0a2a3ae564120b718a43"
+rule_registered <- "a7455e45363078872ccc0a2a3ae564120b718a43"
+rule_commit <- "ee10de5c8ec6f2955f80c0c75071e9daa59351f1"  # Amendment 1
 rule_md5 <- local({
   tmp <- tempfile()
   st <- system2("git", c("show", paste0(rule_commit, ":", rule_file)), stdout = tmp, stderr = FALSE)
@@ -115,28 +122,20 @@ hy <- cached("hydat_stations", local({   # local(): on.exit() needs a frame
     ORDER BY s.STATION_NUMBER")
 }))
 nat <- hy[hy$regulated == 0 & !is.na(hy$lon) & !is.na(hy$lat) & !is.na(hy$drainage_area_gross_km2), ]
-ws_h <- cached("hydat_window_stats", {
-  stamp("reading HYDAT days for ", nrow(nat), " natural BC gauges")
-  d <- daily_or_stop(nat$station_number, hydat, to = NULL, sources = "hydat")
-  w <- wet_window_stats(d, windows, stats = stats)
-  w[order(w$station_number, w$variable, w$period, w$year, method = "radix"), cols]
-})
-ws_h_by <- split(ws_h, ws_h$station_number)
-n_mig_h <- vapply(nat$station_number, function(s) {
-  w <- ws_h_by[[s]]
-  if (is.null(w)) 0L else sum(w$variable == "q_mean" & w$period == "migration")
-}, 0L)
+joins <- wet:::wet_hydat_joins(dd_snapshot)
+if (!identical(joins[order(joins$station_number), names(dd_joins)], dd_joins)) {
+  stop("the joined gauges are not the two the rule's Amendment 1 names", call. = FALSE)
+}
+stopifnot(all(joins$hydat_number %in% nat$station_number))
 
-# ---- outside HYDAT: natural stations, provisional and unchecked days ----------------------------
+# ---- the days: HYDAT's side, the joined gauges' records, and the natural stations outside it --------
 sl <- wet_station_list()
-st_o <- sl[sl$regulation %in% "natural", c("station_number", "name", "lon", "lat", "source", "regulation", "hydat_site")]
-st_o <- st_o[order(st_o$station_number, method = "radix"), ]
-rownames(st_o) <- NULL
-o_data <- cached("outside_window_stats", {
-  stamp("reading days for ", nrow(st_o), " natural stations outside HYDAT")
-  d <- daily_or_stop(st_o$station_number, hydat, to = NULL, sources = c("bcenv", "bcwatertool"))
+st_all <- sl[sl$regulation %in% "natural", c("station_number", "name", "lon", "lat", "source", "regulation", "hydat_site")]
+st_all <- st_all[order(st_all$station_number, method = "radix"), ]
+rownames(st_all) <- NULL
+# window statistics with each window-year's day status: any and every day with a value unchecked
+stats_status <- function(d) {
   w <- wet_window_stats(d, windows, stats = stats)
-  # a window-year's day status: any and every day with a value inside the window unchecked
   d$unchk <- ifelse(is.na(d$q_m3s), NA_real_, as.numeric(d$status %in% "unchecked"))
   u <- wet_window_stats(d[c("station_number", "date", "unchk")], windows, stats = c("min", "max"), value = "unchk")
   u <- stats::reshape(u[c("station_number", "period", "year", "variable", "value")], direction = "wide",
@@ -145,18 +144,48 @@ o_data <- cached("outside_window_stats", {
   w <- merge(w[cols], u, by = c("station_number", "period", "year"), all.x = TRUE, sort = FALSE)
   w <- w[order(w$station_number, w$variable, w$period, w$year, method = "radix"), ]
   rownames(w) <- NULL
-  list(ws = w, days = data.frame(table(source = d$source, status = d$status, useNA = "ifany")),
-       n_days = nrow(d), first = tapply(d$date, d$station_number, min))
+  if (anyNA(w$q_max) || anyNA(w$q_min)) stop("a station window-year has no day status", call. = FALSE)
+  w$any_unchecked <- w$q_max == 1
+  w$all_unchecked <- w$q_min == 1
+  w
+}
+dat <- cached("window_stats", {
+  stamp("reading HYDAT days for ", nrow(nat), " natural BC gauges")
+  h <- daily_or_stop(nat$station_number, hydat, to = NULL, sources = "hydat")
+  hj <- daily_or_stop(joins$hydat_number, hydat, to = NULL, sources = c("hydat", "bcenv"))
+  stamp("reading days for ", nrow(st_all), " natural stations outside HYDAT")
+  o <- daily_or_stop(st_all$station_number, hydat, to = NULL, sources = c("bcenv", "bcwatertool"))
+  own <- h[h$station_number %in% joins$hydat_number, ]
+  if (!isTRUE(all.equal(own, hj[hj$source == "hydat", ], check.attributes = FALSE, tolerance = 0)) ||
+      !setequal(hj$station_number[hj$source == "bcenv"], joins$hydat_number)) {
+    stop("a joined gauge's record is not its approved days and its provincial station's", call. = FALSE)
+  }
+  h_joined <- rbind(h[!h$station_number %in% joins$hydat_number, ], hj)
+  # each station-day once, under each version of the rule
+  dd_once(h, o)
+  dd_once(h_joined, o[o$station_number %in% dd_outside(st_all)$station_number, ])
+  w <- wet_window_stats(h, windows, stats = stats)
+  list(h = w[order(w$station_number, w$variable, w$period, w$year, method = "radix"), cols],
+       joined = stats_status(hj), o = stats_status(o),
+       joined_days = data.frame(table(station_number = hj$station_number, source = hj$source, status = hj$status),
+                                stringsAsFactors = FALSE),
+       days = data.frame(table(station_number = o$station_number, source = o$source, status = o$status),
+                         stringsAsFactors = FALSE))
 })
-ws_o <- o_data$ws
-if (anyNA(ws_o$q_max) || anyNA(ws_o$q_min)) stop("a station window-year has no day status", call. = FALSE)
-ws_o$any_unchecked <- ws_o$q_max == 1
-ws_o$all_unchecked <- ws_o$q_min == 1
 
 # ---- fwapg: station areas and codes, HYDAT snaps ------------------------------------------------
 reg <- utils::read.csv(file.path("inst", "extdata", "station_sources", sprintf("regulation_%s.csv", dd_snapshot)),
                        stringsAsFactors = FALSE, colClasses = c(station_number = "character"))
-st_o$linear_feature_id <- reg$linear_feature_id[match(st_o$station_number, reg$station_number)]
+st_all$linear_feature_id <- reg$linear_feature_id[match(st_all$station_number, reg$station_number)]
+# the gauges with enough migration years under either version of the rule
+n_mig_of <- function(ws) {
+  m <- ws[ws$variable == "q_mean" & ws$period == "migration", ]
+  stats::setNames(as.integer(table(factor(m$station_number, nat$station_number))), nat$station_number)
+}
+ws_joined <- rbind(dat$h[!dat$h$station_number %in% joins$hydat_number, ], dat$joined[cols])
+ws_joined <- ws_joined[order(ws_joined$station_number, ws_joined$variable, ws_joined$period, ws_joined$year,
+                             method = "radix"), ]
+rownames(ws_joined) <- NULL
 connect <- function() {
   DBI::dbConnect(RPostgres::Postgres(),
                  host = Sys.getenv("WET_PGHOST", "localhost"),
@@ -169,7 +198,7 @@ connect <- function() {
 fw <- cached("fwapg", local({
   conn <- connect()
   on.exit(DBI::dbDisconnect(conn))
-  ids <- st_o$linear_feature_id[!is.na(st_o$linear_feature_id)]
+  ids <- st_all$linear_feature_id[!is.na(st_all$linear_feature_id)]
   lk <- DBI::dbGetQuery(conn, sprintf("
     SELECT l.linear_feature_id::double precision AS linear_feature_id,
            w.wscode_ltree::text AS wscode, w.localcode_ltree::text AS localcode,
@@ -180,28 +209,40 @@ fw <- cached("fwapg", local({
     WHERE l.linear_feature_id IN (%s)
     ORDER BY l.linear_feature_id", paste(sprintf("%.0f", ids), collapse = ",")))
   if (anyDuplicated(lk$linear_feature_id)) stop("a station segment has two watershed polygons", call. = FALSE)
-  pool_ids <- nat$station_number[n_mig_h >= dd_min_years]
+  pool_ids <- nat$station_number[pmax(n_mig_of(dat$h), n_mig_of(ws_joined)) >= dd_min_years]
   stamp("snapping ", length(pool_ids), " HYDAT gauges")
   sn <- wet_station_snap(conn, nat[nat$station_number %in% pool_ids, c("station_number", "lon", "lat",
                                                                        "drainage_area_gross_km2")])
   list(lookup = lk, snap = sn[order(sn$station_number, method = "radix"),
                               c("station_number", "wscode", "localcode", "accepted")])
 }))
-lk <- fw$lookup[match(st_o$linear_feature_id, fw$lookup$linear_feature_id), ]
-st_o$drainage_area_gross_km2 <- lk$upstream_area_km2
-st_o$wscode <- lk$wscode
-st_o$localcode <- lk$localcode
+lk <- fw$lookup[match(st_all$linear_feature_id, fw$lookup$linear_feature_id), ]
+st_all$drainage_area_gross_km2 <- lk$upstream_area_km2
+st_all$wscode <- lk$wscode
+st_all$localcode <- lk$localcode
 sn <- fw$snap
-st_o$hydat_flag <- hy$regulated[match(st_o$hydat_site, hy$station_number)]
-st_o$n_mig <- vapply(st_o$station_number, function(s) {
-  sum(ws_o$station_number == s & ws_o$variable == "q_mean" & ws_o$period == "migration")
+st_all$hydat_flag <- hy$regulated[match(st_all$hydat_site, hy$station_number)]
+st_all$n_mig <- vapply(st_all$station_number, function(s) {
+  sum(dat$o$station_number == s & dat$o$variable == "q_mean" & dat$o$period == "migration")
 }, 0L)
+
+# ---- the two versions of the rule -------------------------------------------------------------------
+# HYDAT's window statistics (`ws_h`), the stations outside it (`st`), theirs (`ws_o`), and the
+# gauges held out: only those with enough migration years can be in their own box pool
+version_of <- function(ws_h, st) {
+  list(ws_h = ws_h, st = st, ws_o = dat$o[dat$o$station_number %in% st$station_number, ],
+       held = nat$station_number[n_mig_of(ws_h) >= dd_min_years])
+}
+vers <- list(registered = version_of(dat$h, st_all), amended = version_of(ws_joined, dd_outside(st_all)))
+stopifnot(nrow(vers$amended$st) == nrow(st_all) - nrow(joins))
+# sections 1 to 6 read the amended version
+st_o <- vers$amended$st
+ws_o <- vers$amended$ws_o
 
 # ---- one test run -------------------------------------------------------------------------------
 combos <- expand.grid(variable = c("q_mean", "q_min7", "q_cov_day", "q_max"), period = c("migration", "spawning"),
                       stringsAsFactors = FALSE)
 combos <- combos[order(match(combos$variable, c("q_mean", "q_min7", "q_cov_day", "q_max")), combos$period), ]
-held_ids <- nat$station_number[n_mig_h >= dd_min_years]   # only these can be in their own box pool
 
 # related to g: box-pool gauges with accepted snaps and stations, upstream or downstream of g
 related_of <- function(g, box_ids, cand_st) {
@@ -217,22 +258,20 @@ related_of <- function(g, box_ids, cand_st) {
   rsort(out)
 }
 
-# The whole test under one configuration. `xo` the stations' window statistics,
+# The test under one configuration, over the held-out gauges `gauges`. `st` the stations
+# outside HYDAT, `ws_h` HYDAT's window statistics, `xo` the stations' window statistics,
 # `combos_run` the statistics and windows, `k` the carry's, `min_fit5` the
 # sensitivity's fit-year floor, `exclude` a function(st, box) returning the
 # stations to leave out of candidacy, `all_gauges` whether a gauge whose box holds
 # no candidate is run (the main run, for the identity assertion) or only counted.
-run_test <- function(xo, combos_run, k = dd_k, min_fit5 = FALSE, exclude = NULL, all_gauges = TRUE, label = "") {
-  st <- st_o
+run_test <- function(gauges, st, ws_h, xo, combos_run, k = dd_k, min_fit5 = FALSE, exclude = NULL, all_gauges = TRUE) {
+  ws_h_by <- split(ws_h[cols], ws_h$station_number)
   st$n_mig <- vapply(st$station_number, function(s) {
     sum(xo$station_number == s & xo$variable == "q_mean" & xo$period == "migration")
   }, 0L)
   xo_by <- split(xo[cols], xo$station_number)
   out <- list()
-  n_g <- 0
-  for (g in held_ids) {
-    n_g <- n_g + 1
-    if (n_g %% 100 == 0) stamp(label, ": gauge ", n_g, " of ", length(held_ids))
+  for (g in gauges) {
     gi <- nat[nat$station_number == g, ]
     box <- dd_box(gi$lon, gi$lat)
     ids <- nat$station_number[dd_in_box(nat$lon, nat$lat, box)]
@@ -319,7 +358,7 @@ parity <- vapply(names(parity_gauges), function(site) {
   gi <- nat[nat$station_number == g, ]
   box <- dd_box(gi$lon, gi$lat)
   ids <- nat$station_number[dd_in_box(nat$lon, nat$lat, box)]
-  pools <- dd_pools(do.call(rbind, ws_h_by[intersect(ids, names(ws_h_by))]), ids)
+  pools <- dd_pools(ws_joined[ws_joined$station_number %in% ids, ], ids)
   got <- c(length(pools$box), length(pools$ext), length(pools$dep("q_mean", "migration")))
   if (!identical(got, want)) {
     stop(g, ": pools ", paste(got, collapse = ", "), " differ from the ", site, " site report's ",
@@ -329,25 +368,54 @@ parity <- vapply(names(parity_gauges), function(site) {
 }, "")
 
 # ---- the runs -----------------------------------------------------------------------------------
-stamp("main run")
-main <- run_test(ws_o, combos, label = "main")
 mig <- combos[combos$variable == "q_mean" & combos$period == "migration", ]
+checked <- dat$joined[!dat$joined$any_unchecked, cols]   # the joined gauges' window-years with no unchecked day
 sens_defs <- list(
   list(label = "stations with at least 5 fit years only", args = list(min_fit5 = TRUE)),
-  list(label = "window-years with no unchecked day only", args = list(xo = ws_o[!ws_o$any_unchecked, ])),
+  list(label = "window-years with no unchecked day only",
+       args = list(xo = ws_o[!ws_o$any_unchecked, ],
+                   ws_h = rbind(ws_joined[!ws_joined$station_number %in% joins$hydat_number, ], checked))),
   list(label = "the carry's k = 3", args = list(k = 3)),
   list(label = "the carry's k = 8", args = list(k = 8)),
   list(label = "without the stations at a HYDAT site whose gauge is in the box pool or regulated",
        args = list(exclude = function(st, box_ids) {
          st$station_number[!is.na(st$hydat_site) & (st$hydat_site %in% box_ids | st$hydat_flag %in% 1)]
        })))
-sens <- lapply(sens_defs, function(s) {
-  stamp("sensitivity: ", s$label)
-  a <- list(xo = ws_o, combos_run = mig, all_gauges = FALSE, label = s$label)
-  a[names(s$args)] <- s$args   # not modifyList(), which merges a data frame column by column
-  do.call(run_test, a)
-})
-saveRDS(list(main = main, sens = sens, rule_commit = rule_commit, rule_md5 = rule_md5), file.path(cache, "results.rds"))
+config <- function(v, ...) {
+  a <- list(st = vers[[v]]$st, ws_h = vers[[v]]$ws_h, xo = vers[[v]]$ws_o, ...)
+  list(gauges = vers[[v]]$held, args = a)
+}
+runs <- c(list(amended = config("amended", combos_run = combos), registered = config("registered", combos_run = combos)),
+          lapply(stats::setNames(sens_defs, paste0("sens", seq_along(sens_defs))), function(s) {
+            x <- config("amended", combos_run = mig, all_gauges = FALSE)
+            x$args[names(s$args)] <- s$args   # not modifyList(), which merges a data frame column by column
+            x
+          }))
+# blocks of at most 25 gauges; every gauge is its own test, so the blocks do not meet
+jobs <- do.call(c, lapply(names(runs), function(r) {
+  b <- split(runs[[r]]$gauges, ceiling(seq_along(runs[[r]]$gauges) / 25))
+  lapply(unname(b), function(g) list(run = r, gauges = g))
+}))
+workers <- as.integer(Sys.getenv("WET_WORKERS", "6"))
+stamp(length(jobs), " blocks on ", workers, " processes")
+cl <- parallel::makePSOCKcluster(workers)
+done <- tryCatch({
+  parallel::clusterExport(cl, c("runs", "run_test", "related_of", "nat", "sn", "cols", "rsort"))
+  invisible(parallel::clusterEvalQ(cl, {
+    pkgload::load_all(quiet = TRUE)
+    source("scripts/departure_donors_rule.R")
+    NULL
+  }))
+  parallel::parLapplyLB(cl, jobs, function(j) do.call(run_test, c(list(gauges = j$gauges), runs[[j$run]]$args)),
+                        chunk.size = 1)
+}, finally = parallel::stopCluster(cl))
+result_of <- function(r) do.call(c, done[vapply(jobs, function(j) j$run == r, TRUE)])
+main <- result_of("amended")
+main_reg <- result_of("registered")
+sens <- lapply(names(runs)[-(1:2)], result_of)
+stamp("runs done")
+saveRDS(list(main = main, registered = main_reg, sens = sens, rule_commit = rule_commit, rule_md5 = rule_md5),
+        file.path(cache, "results.rds"))
 
 # ---- summaries ----------------------------------------------------------------------------------
 as_rows <- function(res) {
@@ -381,6 +449,8 @@ verdict_of <- function(rows) {
 }
 mrows <- as_rows(main)
 verdict <- verdict_of(mrows)
+rrows <- as_rows(main_reg)
+verdict_reg <- verdict_of(rrows)
 srows <- lapply(sens, as_rows)
 
 out <- character()
@@ -389,7 +459,10 @@ lab <- function(v, p) sprintf("%s %s", p, sub("^q_", "", v))
 
 say("# Natural stations outside HYDAT as departure donors: the held-out test (#211, #202)", "",
     sprintf("HYDAT %s (approved days); station snapshot %s (provisional and unchecked days alike).", release, dd_snapshot),
-    sprintf("Rule: the header of %s, registered at %s; rule file md5 %s.", rule_file, substr(rule_commit, 1, 8), rule_md5),
+    sprintf("Two gauges are read as one record with the provincial station that continues them: %s.",
+            paste(sprintf("%s by %s", joins$hydat_number, joins$station_number), collapse = ", ")),
+    sprintf("Rule: the header of %s, registered at %s, Amendment 1 at %s (#316); rule file md5 %s. Sections 1 to 6 are the amended rule's; section 7 gives both versions.",
+            rule_file, substr(rule_registered, 1, 8), substr(rule_commit, 1, 8), rule_md5),
     "Windows: the Bulkley chinook migration (05-01..08-01) and spawning (08-01..09-15) windows; a complete window-year at min_frac 0.8; baseline 1981-2010.",
     "")
 
@@ -398,24 +471,35 @@ mw <- ws_o[ws_o$variable == "q_mean" & ws_o$period == "migration", ]
 n_by <- table(factor(mw$station_number, levels = st_o$station_number))
 n_by24 <- table(factor(mw$station_number[mw$year <= dd_fit_last], levels = st_o$station_number))
 n_base <- table(factor(mw$station_number[mw$year %in% dd_baseline], levels = st_o$station_number))
-returns_days <- sum(st_o$station_number %in% names(o_data$first))
+o_days <- dat$days[dat$days$Freq > 0 & dat$days$station_number %in% st_o$station_number, ]
+returns_days <- length(unique(o_days$station_number))
+o_tab <- stats::aggregate(Freq ~ source + status, o_days, sum)
+o_tab <- o_tab[order(o_tab$status, o_tab$source, method = "radix"), ]
+j_tab <- dat$joined_days[dat$joined_days$Freq > 0, ]
+j_tab <- j_tab[order(j_tab$station_number, -match(j_tab$source, c("bcenv", "hydat")), j_tab$status, method = "radix"), ]
 hist_line <- function(tab) {
   h <- table(as.integer(tab))
   paste(sprintf("%s at %d", names(h), as.integer(h)), collapse = ", ")
 }
 seen <- c(stations = 75, ge3 = 36, ge3_2024 = 33, base10 = 0, window_years = 185, all_unchecked = 58)
-here <- c(stations = nrow(st_o), ge3 = sum(n_by >= 3), ge3_2024 = sum(n_by24 >= 3), base10 = sum(n_base >= 10),
-          window_years = nrow(mw), all_unchecked = sum(mw$all_unchecked))
+# the header's counts are of the population as registered, the joined stations in it
+rw <- vers$registered$ws_o
+rw <- rw[rw$variable == "q_mean" & rw$period == "migration", ]
+r_n <- function(x) as.integer(table(factor(x$station_number, levels = vers$registered$st$station_number)))
+here <- c(stations = nrow(vers$registered$st), ge3 = sum(r_n(rw) >= 3), ge3_2024 = sum(r_n(rw[rw$year <= dd_fit_last, ]) >= 3),
+          base10 = sum(r_n(rw[rw$year %in% dd_baseline, ]) >= 10), window_years = nrow(rw),
+          all_unchecked = sum(rw$all_unchecked))
 dec <- table(paste0(floor(mw$year / 10) * 10, "s"))
 wb <- ws_o[ws_o$year %in% dd_baseline & dd_usable(ws_o$value, ws_o$variable), ]
 base_all <- if (nrow(wb)) as.vector(table(paste(wb$station_number, wb$variable, wb$period))) else 0L
 max_base_all <- max(c(0L, base_all))
 say("## 1. The population", "",
-    sprintf("Natural stations outside HYDAT (wet_station_list(), regulation \"natural\"): %d (provincial %d, Water Tool %d); %d return days.",
-            nrow(st_o), sum(st_o$source == "bcenv"), sum(st_o$source == "bcwatertool"), returns_days),
-    sprintf("Days returned: %d. By source and status: %s.", o_data$n_days,
-            paste(sprintf("%s %s %d", o_data$days$source, o_data$days$status, o_data$days$Freq)[o_data$days$Freq > 0],
-                  collapse = "; ")),
+    sprintf("Natural stations outside HYDAT (wet_station_list(), regulation \"natural\", less the %d whose record a HYDAT gauge now holds): %d (provincial %d, Water Tool %d); %d return days.",
+            nrow(joins), nrow(st_o), sum(st_o$source == "bcenv"), sum(st_o$source == "bcwatertool"), returns_days),
+    sprintf("Days returned: %d. By source and status: %s.", sum(o_tab$Freq),
+            paste(sprintf("%s %s %d", o_tab$source, o_tab$status, o_tab$Freq), collapse = "; ")),
+    sprintf("Days of the joined gauges, by source and status: %s.",
+            paste(sprintf("%s %s %s %d", j_tab$station_number, j_tab$source, j_tab$status, j_tab$Freq), collapse = "; ")),
     sprintf("Complete migration window-years (mean) per station: %s. At least 3: %d; at least 5: %d; at least 10: %d.",
             hist_line(n_by), sum(n_by >= 3), sum(n_by >= 5), sum(n_by >= 10)),
     sprintf("Through %d: at least 3: %d; at least 5: %d.", dd_fit_last, sum(n_by24 >= 3), sum(n_by24 >= 5)),
@@ -431,7 +515,7 @@ say("## 1. The population", "",
             sum(!is.na(st_o$hydat_site)), sum(st_o$hydat_flag %in% 0), sum(st_o$hydat_flag %in% 1),
             sum(!is.na(st_o$hydat_site) & is.na(st_o$hydat_flag))),
     "",
-    "Against the rule header's counts as seen before registration (named where they differ, not corrected there):")
+    "Against the rule header's counts as seen before registration, of the population as registered (named where they differ, not corrected there):")
 for (nm in names(seen)) {
   say(sprintf("  %-14s as seen %4d, here %4d%s", nm, seen[[nm]], here[[nm]], if (seen[[nm]] != here[[nm]]) "  DIFFERS" else ""))
 }
@@ -601,6 +685,45 @@ for (pool in c("loo", "leakfree")) {
                                    st_o$station_number)))
     say(sprintf("  %-8s %-8s %2d %s %s %s  %s", s$gauge[j], pool, s$n_years[j], fmt(s$rmse_without[j]), fmt(s$rmse_with[j]),
                 fmt(s$diff[j], 4), paste(used, collapse = " ")))
+  }
+}
+
+# ---- 7. the two versions of the rule ------------------------------------------------------------
+say("", "## 7. The rule as registered and as amended, on the same inputs (migration mean)", "",
+    "As registered, the two joined gauges are read to their last federal day and their provincial stations are candidates.", "")
+vers_line <- function(what, v) {
+  sprintf("  %-14s median difference %s leave-one-gauge-out (%d gauges), %s leak-free (%d): %s (%s).", what,
+          fmt(v$med_loo, 4), v$n_loo, fmt(v$med_lf, 4), v$n_lf,
+          if (v$ship) "the estimated-baseline route ships" else "the donor pool stays HYDAT-only", v$reason)
+}
+say(vers_line("as registered", verdict_reg), vers_line("as amended", verdict), "")
+pick <- function(rows, pool) {
+  rows[rows$variable == "q_mean" & rows$period == "migration" & rows$pool == pool & rows$scored, ]
+}
+used_by <- function(res, g, pool) {
+  r <- res[[paste(g, "q_mean", "migration", pool, sep = "|")]]
+  rsort(unique(unlist(lapply(r$with$donors[match(r$years, r$with$year)], dd_donor_ids))))
+}
+for (pool in c("loo", "leakfree")) {
+  a <- pick(rrows, pool)
+  b <- pick(mrows, pool)
+  both <- intersect(a$gauge, b$gauge)
+  da <- a$diff[match(both, a$gauge)]
+  db <- b$diff[match(both, b$gauge)]
+  names_of <- function(x) if (length(x)) paste(x, collapse = ", ") else "none"
+  say(sprintf("%s: scored by both %d; by the registered rule only: %s; by the amended only: %s.",
+              if (pool == "loo") "Leave-one-gauge-out" else "Leak-free", length(both),
+              names_of(setdiff(a$gauge, b$gauge)), names_of(setdiff(b$gauge, a$gauge))),
+      sprintf("  Over the gauges both score: median difference %s as registered, %s as amended; equal at %d.",
+              fmt(stats::median(da), 4), fmt(stats::median(db), 4), sum(abs(da - db) < 1e-12)))
+}
+say("", "The gauges scored as registered: gauge, pool, scored years, RMSE without, with, difference, stations among the donors in the scored years", "")
+for (pool in c("loo", "leakfree")) {
+  s <- pick(rrows, pool)
+  for (j in seq_len(nrow(s))) {
+    say(sprintf("  %-8s %-8s %2d %s %s %s  %s", s$gauge[j], pool, s$n_years[j], fmt(s$rmse_without[j]),
+                fmt(s$rmse_with[j]), fmt(s$diff[j], 4),
+                paste(intersect(used_by(main_reg, s$gauge[j], pool), vers$registered$st$station_number), collapse = " ")))
   }
 }
 

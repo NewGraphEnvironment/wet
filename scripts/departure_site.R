@@ -303,6 +303,14 @@ if (site$kind == "extend") {
   site_in_box(site, tg$lon, tg$lat)
 }
 daily <- suppressWarnings(wet_station_daily(st_all$station_number, hydat, to = NULL, sources = "hydat"))
+# the amendment of 2026-12-28 (#316): a box gauge its provincial station continues, read as one record
+joined <- site_joined(st_all$station_number)
+if (target %in% joined$hydat_number) stop(target, " is a joined gauge, which the amendment does not cover as a target", call. = FALSE)
+if (nrow(joined)) daily <- site_joined_daily(daily, joined, hydat)
+joined_note <- if (!nrow(joined)) "" else {
+  sprintf(", and after them the provincial station's days, which nobody has approved, at %s (the header's amendment of 2026-12-28)",
+          paste(sprintf("%s (%s)", joined$hydat_number, joined$station_number), collapse = ", "))
+}
 
 # fwapg through libpq's bare PG*, as the pilot: the snaps behind the leak-free
 # sensitivity and the normal's error, and the ungauged target's stream
@@ -512,7 +520,7 @@ pool$short <- pool$n_mig >= 3 & pool$n_mig <= 10
 
 say(sprintf("# %s Chinook pilot (%s, %s windows): extended window flows and donor-carried departures (#126)",
             site$name, site$site_id, wname), "",
-    sprintf("HYDAT %s, approved daily flows only. Rule: #120's, taken over per site in scripts/departure_site.R's header, registered at efc23f1 (amended dc33a61) before any body code.", release),
+    sprintf("HYDAT %s, approved daily flows only%s. Rule: #120's, taken over per site in scripts/departure_site.R's header, registered at efc23f1 (amended dc33a61) before any body code.", release, joined_note),
     sprintf("Site (scripts/departure_sites.csv): %s, %s; target %s%s.", site$site_id, site$kind,
             if (site$kind == "extend") target else sprintf("%s (blue line %d, mouth %s, %s)", site$name, site$blue_line_key,
                                                           site$target_lon, site$target_lat),

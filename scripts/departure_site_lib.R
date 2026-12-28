@@ -73,6 +73,40 @@ site_in_box <- function(site, lon, lat) {
   invisible(TRUE)
 }
 
+# The box gauges among `numbers` whose record a provincial station continues
+# (#227): data.frame(station_number, hydat_number). scripts/departure_site.R's
+# amendment of 2026-12-28 (#316) reads each as one record.
+site_joined <- function(numbers) wet:::wet_hydat_joins(wet:::wet_bcenv_snapshot, numbers)
+
+# `daily`, the box's approved days, with each joined gauge's rows replaced by
+# its joined record: the same approved days, then the provincial station's. A
+# source that fails stops the run, since a gauge cut short would look like one
+# that ended.
+site_joined_daily <- function(daily, joined, hydat, read = wet_station_daily) {
+  j <- withCallingHandlers(
+    read(joined$hydat_number, hydat, to = NULL, sources = c("hydat", "bcenv")),
+    warning = function(w) {
+      if (grepl("^source \".*\" skipped", conditionMessage(w))) {
+        stop("a joined gauge's record failed: ", conditionMessage(w), call. = FALSE)
+      }
+      invokeRestart("muffleWarning")
+    })
+  key <- c("station_number", "date", "q_m3s")
+  was <- daily[daily$station_number %in% joined$hydat_number, key]
+  now <- j[j$source == "hydat", key]
+  if (!isTRUE(all.equal(was, now, check.attributes = FALSE, tolerance = 0))) {
+    stop("a joined gauge's approved days are not HYDAT's", call. = FALSE)
+  }
+  if (!setequal(j$station_number[j$source == "bcenv"], joined$hydat_number)) {
+    stop("a joined gauge came back with no provincial day", call. = FALSE)
+  }
+  out <- rbind(daily[!daily$station_number %in% joined$hydat_number, ], j)
+  out <- out[order(out$station_number, out$date), ]
+  if (anyDuplicated(out[c("station_number", "date")])) stop("a station-day is held twice", call. = FALSE)
+  rownames(out) <- NULL
+  out
+}
+
 # The site's Chinook window sets: a named list, one per group in `windows`,
 # each a data.frame(window, start, end) of the CH migration and spawning rows
 site_windows <- function(site, dir = file.path("inst", "vignette-data")) {

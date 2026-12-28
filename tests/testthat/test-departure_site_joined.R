@@ -1,0 +1,52 @@
+# scripts/departure_site_lib.R's joined gauges (#316): scripts/ is not shipped, so these run
+# under devtools::test() only
+site_env <- function() {
+  f <- testthat::test_path("..", "..", "scripts", "departure_site_lib.R")
+  testthat::skip_if_not(file.exists(f), "scripts/ is not in the installed package")
+  e <- new.env()
+  sys.source(f, envir = e)
+  e
+}
+rows <- function(id, from, n, source = "hydat", q = 1) {
+  data.frame(station_number = id, date = as.Date(from) + seq_len(n) - 1, q_m3s = q, symbol = NA_character_,
+             source = source, status = if (source == "hydat") "approved" else "unchecked")
+}
+
+test_that("a joined gauge's rows are its approved days then the provincial ones; every other gauge is unchanged", {
+  e <- site_env()
+  daily <- rbind(rows("08AA001", "2000-01-01", 5), rows("08JC017", "2000-01-01", 3), rows("08ZZ001", "2000-01-01", 4))
+  joined <- data.frame(station_number = "08JC0002", hydat_number = "08JC017")
+  got <- NULL
+  read <- function(stations, hydat, to, sources) {
+    got <<- list(stations = stations, sources = sources)
+    warning("gap between sources, left unfilled: 08JC017")
+    rbind(rows("08JC017", "2000-01-01", 3), rows("08JC017", "2001-01-01", 2, "bcenv", 9))
+  }
+  expect_no_warning(d <- e$site_joined_daily(daily, joined, "h", read))
+  expect_equal(got, list(stations = "08JC017", sources = c("hydat", "bcenv")))
+  expect_equal(d$station_number, rep(c("08AA001", "08JC017", "08ZZ001"), c(5, 5, 4)))
+  expect_equal(d[d$station_number != "08JC017", ], daily[daily$station_number != "08JC017", ], ignore_attr = TRUE)
+  expect_equal(d$q_m3s[d$station_number == "08JC017"], c(1, 1, 1, 9, 9))
+})
+
+test_that("a joined gauge whose provincial read fails, or changes its approved days, stops the run", {
+  e <- site_env()
+  daily <- rows("08JC017", "2000-01-01", 3)
+  joined <- data.frame(station_number = "08JC0002", hydat_number = "08JC017")
+  failed <- function(...) {
+    warning("source \"bcenv\" skipped: no snapshot")
+    daily
+  }
+  expect_error(e$site_joined_daily(daily, joined, "h", failed), "record failed")
+  expect_error(e$site_joined_daily(daily, joined, "h", function(...) daily), "no provincial day")
+  other <- function(...) rbind(rows("08JC017", "2000-01-01", 3, q = 2), rows("08JC017", "2001-01-01", 2, "bcenv"))
+  expect_error(e$site_joined_daily(daily, joined, "h", other), "not HYDAT's")
+  twice <- function(...) rbind(daily, rows("08JC017", "2000-01-03", 1, "bcenv"))
+  expect_error(e$site_joined_daily(daily, joined, "h", twice), "held twice")
+})
+
+test_that("only a gauge a provincial station continues is joined", {
+  e <- site_env()
+  expect_equal(e$site_joined(c("08KE014", "08JC017"))$hydat_number, "08JC017")
+  expect_equal(nrow(e$site_joined(c("08KE014", "08EE013"))), 0)
+})
