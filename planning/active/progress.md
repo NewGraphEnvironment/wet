@@ -98,3 +98,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-28 (UTC): resumed
+
+- Merged origin/main (v0.16.1, the 2026-12-27 backlog sweep) at 146c980c, before anything is accumulated. Of the plan's files only `CLAUDE.md` and `NEWS.md` moved, neither in a line this plan edits; no file under `R/` changed. The plan stands.
+- The owner's answer to decision 1 read from #385's body: (a), fetch now and build the Fraser unpublished. Recorded in the plan; no decision is open.
+- Members re-check for batch 65: #382 free.
