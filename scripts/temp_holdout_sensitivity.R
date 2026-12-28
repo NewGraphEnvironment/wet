@@ -10,7 +10,8 @@
 #   2. the low-flow share's gain (data/checks/temp_trait_candidates.txt) with the river's own segment
 #      at the three gauges whose frame segment is a side channel or a connector
 #      (data/checks/temp_baseline_own_line.txt names both).
-# Each part first makes the published gains again from the same functions, and stops if it cannot.
+# Each part first predicts and scores the published arms again through the functions it uses for its
+# own, and stops unless every season's GSDD is the cached one within 1e-6 degC-days.
 #
 # Needs both scripts' caches under the code as it stands, and the live discharge manifest. Writes
 # data/checks/temp_holdout_sensitivity.txt. WET_WORKERS processes, 4 by default.
@@ -67,18 +68,30 @@ predicted <- function(form, pool, keep) {
   dimnames(p) <- dimnames(th)
   p
 }
+# Stops unless `new` holds the GSDD of `old` at every station-year of every run.
+same_scores <- function(new, old, what) {
+  m <- match(paste(new$run, new$station_number, new$year), paste(old$run, old$station_number, old$year))
+  if (nrow(new) != nrow(old) || anyNA(m) || anyDuplicated(m) || !identical(is.na(new$gsdd), is.na(old$gsdd[m])) ||
+        max(abs(new$gsdd - old$gsdd[m]), na.rm = TRUE) > 1e-6) {
+    stop(what, " is not made again", call. = FALSE)
+  }
+}
 all_in <- rep(TRUE, length(ids))
 for (f in ts_forms) for (p in ts_pools) {
   stopifnot(max(abs(predicted(f, p, all_in) - r$cv[[f]][[p]]$regression$mean)) < 1e-8)
 }
-runs <- list()
-for (f in ts_forms) for (p in ts_pools) {
-  runs[[paste(f, p, "regression")]] <- list(form = f, theta = predicted(f, p, !ids %in% out))
+scored <- function(keep) {
+  runs <- list()
+  for (f in ts_forms) for (p in ts_pools) {
+    runs[[paste(f, p, "regression")]] <- list(form = f, theta = predicted(f, p, keep))
+  }
+  ts_score_all(cl, ids, z, years, runs)
 }
-sc <- ts_score_all(cl, ids, z, years, runs)
+published <- r$scores[r$scores$run %in% ts_need, ]
+same_scores(scored(all_in), published, "the seasonal form's published score")
+sc <- scored(!ids %in% out)
 set <- stats::setNames(ts_set(st$glacier), ids)
 natural <- stats::setNames(st$regulated == "natural", ids)
-published <- r$scores[r$scores$run %in% ts_need, ]
 gains <- function(sc) {
   b <- ts_statistic(sc, set, fr$truth)
   g <- vapply(ts_pools, function(p) {
@@ -125,11 +138,12 @@ k <- !is.na(side$winter_share)
 th <- tb_theta(as.matrix(fr$fit[c("a1", "a2", "a3")]))
 rownames(th) <- ids
 ctx <- list(ids = ids, z = z, x = x, th = th, fold = st$fold, related = fr$related, cl = cl, years = years)
-moved <- ttc_arm(ctx, k, share)
-parallel::stopCluster(cl)
+regression <- function(d) d[grepl(" regression$", d$run), ]
 traits <- arms[["winter_share traits"]]
 with <- arms[["winter_share with"]]
-regression <- function(d) d[grepl(" regression$", d$run), ]
+same_scores(ttc_arm(ctx, k, side$winter_share), regression(with), "the low-flow share's published score")
+moved <- ttc_arm(ctx, k, share)
+parallel::stopCluster(cl)
 gain2 <- function(w) colMeans(ttc_compare(regression(traits), w)$gain)
 g2 <- rbind(gain2(regression(with)), gain2(moved))
 
@@ -137,7 +151,8 @@ lines <- c(
   "What two gains on the temperature baseline's holdout rest on (#331, #333, #342)",
   "Made after the scores were seen, in review: not a test, and no rule reads it.",
   sprintf("frame: %s; code: seasonal %s, traits %s", fr$key, ts_code, code),
-  r$inputs, "",
+  r$inputs,
+  "both published arms predicted and scored again here: the cached GSDD at every station-year, within 1e-6", "",
   "## The largest seasonal swings among the stations' own fits (degC), with the response rate a3",
   fmt(data.frame(station = ids[o[1:5]], swing = swing[o[1:5]], eq0 = r$own$a2s_5[o[1:5], "eq0"],
                  a3 = stats::plogis(r$own$a2s_5[o[1:5], "rate"]), observed_days = fr$fit$n_obs[o[1:5]],

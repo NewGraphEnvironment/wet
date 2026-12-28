@@ -2,6 +2,7 @@ What two gains on the temperature baseline's holdout rest on (#331, #333, #342)
 Made after the scores were seen, in review: not a test, and no rule reads it.
 frame: df0de9be8a; code: seasonal 7bfa8fd200ea87e42655b370bb69a8cc, traits 5b2be8a3b88e19f20440c4b07007ca55
 inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
+both published arms predicted and scored again here: the cached GSDD at every station-year, within 1e-6
 
 ## The largest seasonal swings among the stations' own fits (degC), with the response rate a3
  station  swing      eq0       a3 observed_days  set regulated
