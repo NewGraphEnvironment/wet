@@ -68,15 +68,15 @@ The amendments and the joined reads are built only under decision 7(a). The reru
 - [x] 7(a): `scripts/departure_donors.R`: the HYDAT side reads the joined record, and the joined provincial stations leave the outside candidates; each station-day is mapped to one identity and the run stops on a day held twice; both rule versions are scored in one run on this move's inputs; the report's "approved days" line says what is read
 - [x] 7(a): tests: a joined pair counted once, a gauge that is not joined unchanged, and 08NH0001 put back among the candidates stops the run
 - [x] Commit, then the site runs, each followed by its snow run, Swift's and Naver's first (the donor script reads their reports), others beside them as the database and memory take. All seven if `scripts/departure_site.R` changed, since the bundle refuses series of another version; else those whose box holds a moved gauge. Naver's and Swift's reports name gauges that move; no Maxan or Gosnell report does, so Maxan's parity checks must still pass. A site with no joined and no moved gauge must be byte-identical (Gosnell's names the live build)
-- [ ] The donor script, in the background (about 25 minutes cold; longer with two rule versions)
-- [ ] Attribute the donor report's changes: batches 51, 52 and 56 (old rule, old report against new inputs) apart from #316 (old rule against new). 08NH0001 is the only outside station behind 7 of the 50 gauges scored leave-one-out and 8 of the 53 leak-free, so also compare the two rules on the gauges both score
+- [x] The donor script, in the background (about 25 minutes cold; longer with two rule versions)
+- [x] Attribute the donor report's changes: batches 51, 52 and 56 (old rule, old report against new inputs) apart from #316 (old rule against new). 08NH0001 is the only outside station behind 7 of the 50 gauges scored leave-one-out and 8 of the 53 leak-free, so also compare the two rules on the gauges both score
 - [x] Commit the reports, then rebuild `inst/vignette-data/chinook_sites_values.rds` (it refuses an uncommitted tree); install the branch before building the article; where numbers moved, revise the article and `research/chinook_sites.md`, each sentence held by its check, within the article's word cap
 - [x] The article's closing section says its flows are from the HYDAT release: name the provincial record at Corkscrew Creek too, once Naver's bundle holds it
 - [x] `research/station_sources.md` and `CLAUDE.md` say which record the departure scripts read at the two gauges
 
 ## Phase 5: close out
 
-- [ ] The full test suite, split into independent groups of files run at the same time, with skips counted; `lintr` per file against `origin/main`; `pkgdown::check_pkgdown()`; `R CMD check`
+- [x] The full test suite, split into independent groups of files run at the same time, with skips counted; `lintr` per file against `origin/main`; `pkgdown::check_pkgdown()`; `R CMD check`
 - [ ] Every tracked report this move writes is byte-identical on a rerun, or says why it is not (the live archive)
 - [ ] Run logs moved to the main checkout's `data/logs/341/`, and new caches with them
 - [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push`; members left open by an answer are named in the pull request
