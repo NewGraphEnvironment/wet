@@ -1,5 +1,21 @@
 # Changelog
 
+## wet (development version)
+
+- No function changed. On the 53,833 main-flow segments (1.2 %) whose
+  watershed polygon is measured further down the river, the water
+  balance’s published depth of runoff is the one over the basin the
+  polygon drains, and its flow there assumes that depth holds upstream.
+  It nearly always does: of the 19,980 segments counted, where the
+  balance is the default, the shipped fit applied to the ground above
+  the segment gives a depth more than 10 % away from the published one
+  on 2.2 %. The rule, set before any depth was read, asked for 10 % of
+  them before the tables would be worth rebuilding for it
+  ([\#388](https://github.com/NewGraphEnvironment/wet/issues/388);
+  `scripts/segment_depth.R`, `data/checks/segment_depth_20260717.txt`;
+  `research/discharge_publish.md`, “Flow on segments measured further
+  down their river”).
+
 ## wet 0.17.1
 
 - No function changed. The Fraser’s mean flows for 2011–2040, 2041–2070
