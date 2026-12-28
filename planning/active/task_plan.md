@@ -28,42 +28,23 @@ No plan gate ran in this pane: the plan was drafted for the coordinator's plan g
 
 The issue's one comment is the claim notice, which asks for nothing.
 
-## Open decisions
+## Decided by the owner, 2026-12-28
 
-1. **Which stations count as glacier or snowmelt streams, the group the seasonal form is tested in?** The rule reads the form's gain inside this group and outside it, and the threshold becomes the line between reaches that would use the seasonal form and those that would not. Counts are from the frame's 209 stations.
-   - (a) Recommended: glacier cover of at least 1 % of the upstream area. 52 stations, 224 station-years, in 29 of the 71 folds; 157 stations outside. A trace of ice (44 stations sit between 0 and 1 %) does not put a stream in the group.
-   - (b) any glacier upstream. 96 stations, 483 station-years. This is the split #325's breakdown printed, where the hint was seen.
-   - (c) glacier cover of at least 1 %, or half the snow gone on or after 30 May (day 150). 64 stations. Late snowmelt and glaciers overlap heavily here: only 2 stations melt that late with no glacier, so this adds 12 stations with a trace of ice.
-   If not answered: nothing is registered or scored for batch 54. A registered threshold cannot be redone once scores are seen, and every earlier rule's threshold was the owner's, so the build stops at the rule's draft and asks.
-2. **How much must a form or a trait gain to count?** The same margin serves both batches: the seasonal form against the three-parameter form, and each candidate trait against the eight traits, in both pools.
-   - (a) Recommended: 10 °C-days of growing-season degree days, the margin the baseline's rule and #325's rule used. It is a high bar here: #325's hint at glacier stations was 9.2 on each gauge's own fit, and a simulated swing of 3 °C gained 15.2 there. Through parameters predicted from traits the likeliest outcome is "not taken", and the report will carry a range on the gain so a near miss can be told from no effect.
-   - (b) 5 °C-days. Easier to pass; a form or trait adopted at 5 adds two parameters, or a trait to compute on every segment, for a gain half the size the other rules asked for.
-   If not answered: nothing is registered or scored, as decision 1.
-3. **Can the seasonal form be adopted outside the group?** #325's rule already settled that the reach model starts from the three-parameter form, having looked at all stations together.
-   - (a) Recommended: only the group can adopt it. The stations outside are scored and reported, and #325's outcome stands there. One try at the margin, on the stations the question is about.
-   - (b) either set can adopt it on its own pass. Two tries at the margin, and a pass outside the group would overturn #325's registered outcome for most reaches.
-   If not answered: only the group can adopt, as (a).
-4. **How many stations must have a trait before its rule gives a verdict?** A trait with gaps is scored on the stations that have it; with few stations a pass or a fail could be noise.
-   - (a) Recommended: 100 stations. Under that the scores print with no verdict. #325's verdict rested on 133.
-   - (b) 50 stations. Lets a trait known in fewer basins be judged, on a regression of ten coefficients with under 50 stations in training.
-   If not answered: nothing is registered or scored for batch 55, as decision 1.
-5. **The published floodplain layers cover the whole upstream basin of 40 of the frame's 209 stations. What does this move do with the floodplain trait (#332)?** The layers hold 23 watershed groups; the frame's basins touch 163. The 40 stations hold 132 station-years in 14 folds.
-   - (a) Recommended: leave it out of this move. #332 stays open with the coverage written into it and waits on floodplain layers for the frame's other watershed groups, which this move asks the floodplain project for; the next backlog sweep places #332 again. This pull request gets smaller, and nothing published changes. The harness built here for groundwater scores it later as one more column.
-   - (b) compute the trait at the 40 now and print its scores with no verdict. A first look only, for the cost of the download, its checksums and the intersection with the watersheds, in a pull request the review already found large. #332 is then marked done at the merge and the verdict is filed as its own issue; marking it done changes nothing published and it can be reopened.
-   - (c) take a verdict on the 40 stations now. Quick, but ten coefficients fitted on under 40 stations, so a pass or a fail could be noise.
-   If not answered: it is left out of this move, as (a).
-6. **Which groundwater measure is tested (#333)?** A baseflow filter cannot tell groundwater from snowmelt, glacier melt, lake storage or a dam's releases, so a pass here says a signal exists, not that a trait is adopted.
-   - (a) Recommended: two that need no new download. The gauge's own baseflow index from its HYDAT days, which exists at gauges only, so it shows the most a flow-based groundwater trait could add; and the winter low-flow share of routed PCIC's published flow at the segment, which exists wherever routed PCIC does (207 of 209 stations on the earlier frame; not the far north). Mapped geology (aquifers, permeability) is read and tabled in `research/`, and computed only in a follow-up issue if either measure passes.
-   - (b) those two, and one mapped measure computed now (the upstream mean of a published permeability map). One more large download, fetched once, and a longer build and review.
-   - (c) a mapped measure only. Tests the kind of trait that could go on every segment without flow, but skips the check of whether a groundwater signal helps at all.
-   If not answered: the two flow-based measures, as (a).
+Read from the issue's "Answered at the plan gate, 2026-12-28" (its author is the OWNER) at the resume; every answer is option (a).
+
+1. **The group:** glacier cover of at least 1 % of the upstream area. 52 stations, 224 station-years, in 29 of the 71 folds; 157 stations outside. A trace of ice (44 stations between 0 and 1 %) does not put a stream in the group.
+2. **The margin, both batches:** 10 °C-days of growing-season degree days, the margin the baseline's rule and #325's rule used. The report carries a range on the gain, so a near miss can be told from no effect.
+3. **Which sets can adopt the seasonal form:** only the group. The stations outside are scored and reported, and #325's outcome stands there.
+4. **Stations a trait needs before its rule gives a verdict:** 100. Under that the scores print with no verdict.
+5. **The floodplain trait (#332):** left out of this move. #332 stays open with the coverage written into it (40 of the frame's 209 stations; the layers hold 23 watershed groups, the frame's basins touch 163) and waits on floodplain layers for the other groups, which this move asks the floodplain project for; the next backlog sweep places it again.
+6. **The groundwater measures (#333):** the gauge's own baseflow index from its HYDAT days, and the winter low-flow share of routed PCIC's published flow at the segment. Mapped geology is read and tabled in `research/`, and computed only in a follow-up issue if either measure passes. A pass says a signal exists, not that a trait is adopted.
 
 ## Phase 1: Batch 54, the seasonal form at glacier and snowmelt streams (#331)
 
 Runs on the machine that holds the baseline frame and the pinned caches, from this worktree, with `WET_DATA_ROOT` naming the main checkout's `data/`. Run logs go under `<WET_DATA_ROOT>/logs/342/`.
 
-- [ ] Before building: the backlog's members re-check for batch 54, as /planning-init step 4 gives it
-- [ ] Read the owner's answers to decisions 1 to 5 in the issue body. With decision 1 or 2 unanswered, draft the rule and stop this batch there
+- [x] Before building: the backlog's members re-check for batch 54, as /planning-init step 4 gives it
+- [x] Read the owner's answers to decisions 1 to 5 in the issue body. With decision 1 or 2 unanswered, draft the rule and stop this batch there
 - [ ] If decision 5 leaves #332 out of this move: take #332 out of batch 55's member table and its row of the order table in `planning/backlog.md`, note on that batch's carry line that #332 was dropped at the gate with the date, check that the backlog then reads #332 as placed in no move, push that commit, and only then take #332's row out of this issue's batch 55 table. Write the coverage measured (40 of 209 stations, 23 of 163 watershed groups) and what it waits on into #332's body, and ask the floodplain project for the frame's other watershed groups
 - [ ] Register the rule alone: `scripts/temp_seasonal_rule.R` (pure functions: the group, the margin, which sets can adopt, `ts_verdict()` and its text) with `tests/testthat/test-temp_seasonal_rule.R`, in a commit of their own, before any five-parameter set is predicted for a station. Its header says what was seen first: #325's breakdown by glacier cover and its recovery's gain of 15.2 at a 3 °C swing, this plan's counts of the group at each threshold, and the baseline's scores. The scoring script names that commit and refuses another version of the file
   - The rule: the statistic is the baseline's (the mean over stations of each station's mean absolute GSDD error over its truth years), read on two sets, the group and the rest, on the station-years "Decided at the gate" names. On a set that can adopt (decision 3), the seasonal form is taken when the regression's predicted five-parameter run beats its predicted three-parameter run by the margin or more in both pools; exactly the margin counts; a pass in one pool only is reported as that and is not taken. The reach model starts from the seasonal form on a set where it is taken and from the three-parameter form elsewhere
