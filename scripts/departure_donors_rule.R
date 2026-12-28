@@ -162,7 +162,44 @@
 #
 # ---- amendments, in order --------------------------------------------------------------------
 #
-# (none)
+# Amendment 1, 2026-12-28 (#316; the owner's decision of that day, at #341's plan gate).
+#
+# Two HYDAT gauges are read as one record with the provincial station that
+# continues them (wet_station_list()'s `continues_hydat`, #227): 08JC017
+# (Corkscrew Creek) by 08JC0002 and 08NJ168 (Five Mile Creek) by 08NH0001.
+#   - HYDAT's side: these two gauges' days come from
+#     wet_station_daily(sources = c("hydat", "bcenv")), approved days to the
+#     gauge's last federal day and the provincial station's after it,
+#     provisional and unchecked alike. Every other gauge keeps approved days
+#     only. Pools, held-out gauges, scored years and the carry read the joined
+#     record as they read any gauge's.
+#   - Outside HYDAT: 08JC0002 and 08NH0001 are not candidates and not in the
+#     population, which falls from 75 stations to 73 (dd_outside()).
+#   - Each station-day counts once: a provincial day under the HYDAT number is
+#     its provincial station's day, and the run stops when a station-day is
+#     held twice across the two sides (dd_once()).
+#   - The sensitivity "window-years with no unchecked day only" covers the
+#     joined gauges' window-years too.
+# Five Mile Creek is joined only because the reader leaves out its days from
+# 2021-01-02 to 2023-04-25, which read two to four times too high (#321).
+# Nothing else of the rule changes, the verdict's bar included.
+#
+# Reason: read apart, a joined gauge's own years since 2016 stood outside its
+# 1981-2010 baseline, and its provincial station entered as a stranger on an
+# estimated one.
+#
+# As seen before this amendment: this test's report under the rule as
+# registered (stays HYDAT-only, +0.0317 leave-one-gauge-out and +0.0147
+# leak-free, 08NH0001 the only outside station behind 7 of the 50 gauges
+# scored and 8 of the 53); the join's yearly ratios for both pairs
+# (data/checks/station_hydat_join_20261028.txt); the high years
+# (data/checks/station_hydat_join_years_20261028.txt); and that 08JC017 holds
+# 10 baseline years and lies in Naver Creek's box, 08NJ168 in no site's. No
+# carried departure, pool or score with a joined record had been computed.
+#
+# The report gives the verdict under the rule as registered and under this
+# amendment, on the same inputs, over all the gauges each scores and over
+# those both score.
 
 # ---- constants ---------------------------------------------------------------------------------
 
@@ -409,4 +446,32 @@ dd_gauge <- function(g, v, p, xh, xo, st_tab, cand, ext, dep, drop = character()
   rm <- c(without = dd_rmse(ob, a0$anomaly[match(yrs, a0$year)]),
           with = dd_rmse(ob, a1$anomaly[match(yrs, a1$year)]))
   res(TRUE, "scored", yrs, rm, obs = obs, without = a0, with = a1, eligible = eligible, rows = rows)
+}
+
+# ---- Amendment 1's functions ---------------------------------------------------------------------
+
+# The two joined pairs the amendment names.
+dd_joins <- data.frame(station_number = c("08JC0002", "08NH0001"), hydat_number = c("08JC017", "08NJ168"))
+
+# The stations outside HYDAT, less those whose record is now a HYDAT gauge's.
+dd_outside <- function(st, joins = dd_joins) {
+  st[!st$station_number %in% joins$station_number, ]
+}
+
+# Stop when a station-day is held twice across HYDAT's side `h` and the
+# stations outside it `o` (daily rows: station_number, date, source). A
+# provincial day under a joined gauge's number is its provincial station's.
+dd_once <- function(h, o, joins = dd_joins) {
+  p <- h$source %in% "bcenv"
+  if (!all(h$station_number[p] %in% joins$hydat_number)) {
+    stop("a gauge that is not joined holds a provincial day", call. = FALSE)
+  }
+  id <- h$station_number
+  id[p] <- joins$station_number[match(id[p], joins$hydat_number)]
+  key <- paste(c(id, o$station_number), c(as.integer(h$date), as.integer(o$date)))
+  if (anyDuplicated(key)) {
+    k <- strsplit(key[duplicated(key)][1], " ", fixed = TRUE)[[1]]
+    stop("a station-day is held twice: ", k[1], " on ", as.Date(as.integer(k[2]), origin = "1970-01-01"), call. = FALSE)
+  }
+  invisible(TRUE)
 }

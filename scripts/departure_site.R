@@ -228,6 +228,31 @@
 # variables, a per-year file missing or unlike its pcic.series row, a year
 # whose download fails or is cut off, and 1981-2010 bins failing parity with
 # that run's pcic.subbasin_daily (routed_years_check()).
+#
+# ---- amendment, 2026-12-28 (#316; the owner's decision of that day, at #341's plan gate) ----------
+#
+# "HYDAT approved days only", above, has two exceptions: a box gauge whose
+# record the provincial station at its site continues (wet_station_list()'s
+# `continues_hydat`, #227) is read with wet_station_daily(sources =
+# c("hydat", "bcenv")), its approved days to its last federal day and the
+# provincial station's after it, provisional and unchecked alike. They are
+# 08JC017 (Corkscrew Creek, by 08JC0002), in Naver Creek's box, and 08NJ168
+# (Five Mile Creek, by 08NH0001), in no site's box today and joined only
+# because the reader leaves out its days from 2021-01-02 to 2023-04-25, which
+# read two to four times too high (#321). Each day counts once: the
+# provincial stations are read under the HYDAT number alone. Every other
+# gauge keeps approved days only, and every statistic, pool, threshold and
+# verdict rule is unchanged. A failed read of a joined gauge stops the run,
+# where a failed read is otherwise a warning. The report's first line says so
+# only where the box holds such a gauge, so the other sites' reports do not
+# change. A joined gauge that is the target or a snow gauge is not handled:
+# scripts/departure_site_snow.R reads HYDAT alone.
+#
+# As seen before this amendment: Naver Creek's reports under approved days
+# only; the join's yearly ratios for both pairs
+# (data/checks/station_hydat_join_20261028.txt); and that 08JC017 holds 10
+# baseline years. No extension, carry or score with a joined record had been
+# computed.
 
 
 devtools::load_all(quiet = TRUE)
