@@ -1,0 +1,159 @@
+Five Mile Creek's provincial years, 08NH0001 joined under 08NJ168 (#321), snapshot 20261028, HYDAT 20260717
+Produced by scripts/station_hydat_join_years.R, whose header states the test.
+stored days d68c95cfd3_v2; days of at least 20 hours, none dropped by a read-time rule
+
+reference 08NE087: DEER CREEK AT DEER PARK
+reference 08NH115: SULLIVAN CREEK NEAR CANYON
+reference 08NJ026: DUHAMEL CREEK ABOVE DIVERSIONS
+reference 08NJ130: ANDERSON CREEK NEAR NELSON
+reference 08NJ160: LEMON CREEK ABOVE SOUTH LEMON CREEK
+
+== Median daily ratio of the gauge to each reference, by year (years with 90 common days)
+  year   08NE087  08NH115  08NJ026  08NJ130  08NJ160
+  2016      1.35    20.02     0.71    13.64     0.21
+  2017      0.90    10.74     0.66     7.20     0.21
+  2018      1.23    11.82     0.54    10.71     0.23
+  2019      1.18    19.69     0.64    10.87     0.27
+  2020      1.33    16.36     0.69    13.82     0.29
+  2021      4.06    75.57     2.06    37.17     0.71
+  2022      4.66   109.09     2.48    51.72     0.80
+  2023      1.36        -     0.97    18.30     0.26
+  2024      1.13    12.44     0.66     9.57     0.20
+  2025      1.20        -     0.50    11.63     0.22
+  1983-2015 yearly medians at 08NE087: 0.83-1.83
+  1983-2015 yearly medians at 08NH115: 8.12-25.55
+  1983-2015 yearly medians at 08NJ026: 0.42-0.99
+  1983-2015 yearly medians at 08NJ130: 6.58-17.14
+  1983-2015 yearly medians at 08NJ160: 0.14-0.29
+
+== Months above the 1983-2015 ratios of the calendar month, at how many references
+  2016-10  high at 3 of 5  HIGH
+  2017-01  high at 1 of 5
+  2017-03  high at 1 of 5
+  2017-12  high at 2 of 5
+  2018-01  high at 2 of 5
+  2018-06  high at 1 of 5
+  2019-05  high at 1 of 5
+  2019-10  high at 1 of 5
+  2019-11  high at 1 of 5
+  2020-01  high at 1 of 5
+  2020-02  high at 1 of 5
+  2020-05  high at 2 of 5
+  2020-07  high at 2 of 5
+  2020-10  high at 1 of 5
+  2020-12  high at 2 of 5
+  2021-01  high at 5 of 5  HIGH
+  2021-02  high at 5 of 5  HIGH
+  2021-03  high at 4 of 5  HIGH
+  2021-04  high at 4 of 5  HIGH
+  2021-05  high at 5 of 5  HIGH
+  2021-06  high at 2 of 5
+  2021-07  high at 3 of 5  HIGH
+  2021-08  high at 5 of 5  HIGH
+  2021-09  high at 5 of 5  HIGH
+  2021-10  high at 5 of 5  HIGH
+  2021-11  high at 5 of 5  HIGH
+  2021-12  high at 5 of 5  HIGH
+  2022-01  high at 5 of 5  HIGH
+  2022-02  high at 5 of 5  HIGH
+  2022-03  high at 5 of 5  HIGH
+  2022-04  high at 4 of 5  HIGH
+  2022-05  high at 5 of 5  HIGH
+  2022-07  high at 4 of 4  HIGH
+  2022-08  high at 4 of 4  HIGH
+  2022-09  high at 4 of 4  HIGH
+  2022-10  high at 4 of 4  HIGH
+  2022-11  high at 4 of 4  HIGH
+  2022-12  high at 4 of 4  HIGH
+  2023-01  high at 4 of 4  HIGH
+  2023-02  high at 4 of 4  HIGH
+  2023-03  high at 4 of 4  HIGH
+  2023-04  high at 3 of 4  HIGH
+  2023-05  high at 2 of 4
+  2024-04  high at 1 of 5
+  2024-05  high at 2 of 5
+  2024-06  high at 1 of 5
+  2024-07  high at 1 of 5
+  2025-05  high at 1 of 4
+  months with a ratio: 108; high at most references: 27; low at most references: 0
+  the excursion's months: 2021-01 to 2023-04; inside it, not high: 2021-06; high outside it: 2016-10
+
+== The excursion's days
+  first day 2021-01-02 (10 of 62 days in the two months on the wrong side of it)
+  last day  2023-04-25 (9 of 53 days in the two months on the wrong side of it)
+  days inside: 828 (provisional 823, unchecked 5); outside: 2710 (provisional 2443, unchecked 267)
+  hours inside, by grade: Very Good 16827, Estimated 3204, Unspecified 19
+  hours outside, by grade: Very Good 33041, RISC A 16416, Undefined 6246, RISC E 6124, Poor 2126, Estimated 1461, Unspecified 31
+
+== Daily flow around each end (m3/s), with how the day reads
+  2020-12-25    0.412  not high
+  2020-12-26    0.401  not high
+  2020-12-27    0.389  not high
+  2020-12-28    0.389  not high
+  2020-12-29    0.389  not high
+  2020-12-30    0.387  not high
+  2020-12-31    0.381  not high
+  2021-01-01    0.349  not high
+  2021-01-02    0.351  high
+  2021-01-03    0.328  not high
+  2021-01-04    0.348  high
+  2021-01-05    0.337  high
+  2021-01-06    0.347  high
+  2021-01-07    0.370  high
+  2021-01-08    0.376  high
+  2021-01-09    0.373  high
+  2021-01-10    0.374  high
+
+  2023-04-17    1.148  high
+  2023-04-18    1.160  high
+  2023-04-19    1.234  high
+  2023-04-20    1.222  high
+  2023-04-21    1.255  high
+  2023-04-22    1.164  high
+  2023-04-23    0.843  high
+  2023-04-24    1.338  high
+  2023-04-25    1.565  high
+  2023-04-26    1.526  not high
+  2023-04-27    2.001  not high
+  2023-04-28    2.371  not high
+  2023-04-29    3.795  not high
+  2023-04-30    5.559  not high
+  2023-05-01    9.006  not high
+  2023-05-02   12.711  not high
+  2023-05-03   13.935  not high
+
+== Complete months of the excursion (m3/s): the station, then 08NJ168's 1983-2015 mean, highest month and highest day
+  2021-01    0.407    0.213   0.454   0.848
+  2021-02    0.427    0.202   1.037   3.680
+  2021-03    0.485    0.267   1.025   3.090
+  2021-04    2.044    0.883   1.648   9.070
+  2021-05   11.977    4.372   6.461  16.800
+  2021-07    1.125    1.639   5.046   9.980
+  2021-08    1.226    0.410   1.418   4.260
+  2021-09    2.775    0.310   1.066   3.490
+  2021-10    3.234    0.383   0.963   2.490
+  2021-11    9.543    0.535   1.801   7.100
+  2022-01    7.631    0.213   0.454   0.848
+  2022-02    6.947    0.202   1.037   3.680
+  2022-03    4.699    0.267   1.025   3.090
+  2022-04    2.047    0.883   1.648   9.070
+  2022-05    8.868    4.372   6.461  16.800
+  2022-07    5.334    1.639   5.046   9.980
+  2022-08    1.027    0.410   1.418   4.260
+  2022-09    0.760    0.310   1.066   3.490
+  2022-10    0.660    0.383   0.963   2.490
+  2022-11    0.683    0.535   1.801   7.100
+  2022-12    0.659    0.319   0.915   2.090
+  2023-01    0.681    0.213   0.454   0.848
+  2023-02    0.589    0.202   1.037   3.680
+  2023-03    0.591    0.267   1.025   3.090
+  2023-04    1.500    0.883   1.648   9.070
+
+== The join's verdict against 08NJ130, by the registered rule's functions
+  every day:                 JOINED (inside the HYDAT years' range): provincial median 13.15 over 10 years; HYDAT range 7.08 to 18.47
+  the excursion left out:    JOINED (inside the HYDAT years' range): provincial median 11.16 over 8 years; HYDAT range 7.08 to 18.47
+  provincial years left (year, months, ratio): 2016 4 14.97; 2017 9 8.01; 2018 11 9.10; 2019 9 10.99; 2020 10 15.43; 2023 7 15.11; 2024 11 9.61; 2025 12 11.33
+
+Attribution: the gauge's record. The references are five separate gauges, and all or most of them
+read the same months high, so no one reference makes the excursion. The files read give no cause
+(a rating, a shift or the stage sensor), and most of the days carry a grade, so nothing in them marks it.

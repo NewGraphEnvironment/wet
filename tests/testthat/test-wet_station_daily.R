@@ -688,10 +688,16 @@ test_that("from and to trim the joined days, and a seam gap is warned about", {
   expect_true(all(w$source == "bcenv" & w$station_number == "08AA001"))
 })
 
-test_that("the day rules' key follows the bound and the hours a day needs", {
+test_that("the day rules' key follows the bound, the hours a day needs and the faulty days", {
   k <- wet_bcenv_read_key()
   expect_match(k, "^[0-9a-f]{10}$")
-  local_mocked_bindings(wet_bcenv_bound = replace(wet_bcenv_bound, ".default", 1))
+  local({
+    local_mocked_bindings(wet_bcenv_bound = replace(wet_bcenv_bound, ".default", 1))
+    expect_false(identical(wet_bcenv_read_key(), k))
+  })
+  # and the days left out as a gauge's fault
+  expect_identical(wet_bcenv_read_key(), k)
+  local_mocked_bindings(wet_bcenv_faults = transform(wet_bcenv_faults, to = "2023-04-26"))
   expect_false(identical(wet_bcenv_read_key(), k))
 })
 
@@ -721,6 +727,11 @@ test_that("live: Five Mile Creek's HYDAT record continues with the provincial st
   expect_true(all(format(p$date, "%Y") >= "2016"))
   own <- wet_station_daily("08NH0001", sources = "bcenv", to = NULL)
   expect_equal(p[c("date", "q_m3s", "status")], own[c("date", "q_m3s", "status")], ignore_attr = TRUE)
+  # the days the gauge read too high (#321) are missing under both numbers, the days either side kept
+  for (x in list(p, own)) {
+    expect_false(any(x$date >= as.Date("2021-01-02") & x$date <= as.Date("2023-04-25")))
+    expect_true(all(as.Date(c("2021-01-01", "2023-04-26")) %in% x$date))
+  }
   expect_chained(d)
 })
 

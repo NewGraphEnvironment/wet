@@ -8,8 +8,9 @@
 # never read as these: per station and day, the mean flow of the
 # hours used, how many hours there were and how many of them were ungraded.
 # The rules a caller may want to revisit (how many hours make a day, what an
-# ungraded hour means for status, the plausibility bound) are applied when the
-# days are read, not stored, so changing one needs no rebuild.
+# ungraded hour means for status, the plausibility bound, the days a gauge is
+# known to have read wrong) are applied when the days are read, not stored, so
+# changing one needs no rebuild.
 #
 # Building the days, from the probe that surveyed these files
 # (scripts/station_sources_probe.R, #123):
@@ -37,7 +38,8 @@
 # Unverified), and "provisional" for a day whose hours are all graded: the files carry no
 # approval, so no provincial day is "approved".
 wet_bcenv_daily <- function(stations = NULL, snapshot = wet_bcenv_snapshot, bound = wet_bcenv_bound,
-                            min_hours = wet_bcenv_min_hours, cache_dir = tools::R_user_dir("wet", "cache")) {
+                            min_hours = wet_bcenv_min_hours, cache_dir = tools::R_user_dir("wet", "cache"),
+                            faults = wet_bcenv_faults) {
   if (!is.null(stations) && (!is.character(stations) || anyNA(stations))) {
     stop("`stations` must be a character vector of station numbers, or NULL for all", call. = FALSE)
   }
@@ -52,7 +54,8 @@ wet_bcenv_daily <- function(stations = NULL, snapshot = wet_bcenv_snapshot, boun
   if (!nrow(d)) return(wet_daily_empty())
   d <- d[d$q_m3s >= 0, ]
   cap <- wet_bcenv_cap(d$station_number, d$q_m3s, bound)
-  d <- d[is.na(cap) | d$q_m3s <= cap, ]
+  # after the cap's median is taken, so leaving a fault's days out moves no cap
+  d <- d[(is.na(cap) | d$q_m3s <= cap) & !wet_bcenv_faulty(d$station_number, d$date, faults), ]
   if (!nrow(d)) return(wet_daily_empty())
   d <- d[order(d$station_number, d$date, method = "radix"), ]
   data.frame(station_number = d$station_number, date = d$date, q_m3s = d$q_m3s, symbol = NA_character_,
@@ -69,6 +72,23 @@ wet_bcenv_daily <- function(stations = NULL, snapshot = wet_bcenv_snapshot, boun
 wet_bcenv_bound <- c(.default = 2490.71, "07E" = 108.94, "07F" = 2490.71, "08C" = 39.34, "08E" = 119.78,
                      "08F" = 49.06, "08G" = 389.68, "08H" = 268.07, "08J" = 482.14, "08K" = 205.26,
                      "08L" = 535.45, "08M" = 581.48, "08N" = 535.71, "10B" = 51.52)
+
+# Days a provincial gauge's record is known not to measure its stream's flow,
+# left out as missing: station and first and last day. Five Mile Creek
+# (08NH0001) reads two to four times too high against five nearby gauges
+# (scripts/station_hydat_join_years.R, which holds this table to the days it
+# measures; #321), with nothing in the province's files marking the days. A row
+# is the owner's decision (2026-12-28), never one a script adds.
+wet_bcenv_faults <- data.frame(station_number = "08NH0001", from = "2021-01-02", to = "2023-04-25")
+
+# Whether each station-day lies in a row of `faults` (NULL for none).
+wet_bcenv_faulty <- function(ids, date, faults) {
+  out <- logical(length(ids))
+  for (i in seq_len(NROW(faults))) {
+    out <- out | (ids == faults$station_number[i] & date >= as.Date(faults$from[i]) & date <= as.Date(faults$to[i]))
+  }
+  out
+}
 
 # Each day's cap: its station's ratio bound times the median of the station's
 # positive flows among the days given (all its complete days in the snapshot);
@@ -116,13 +136,15 @@ wet_bcenv_days_key <- function(snapshot) {
 }
 
 # What the read-time day rules are, which wet_bcenv_daily() applies to the
-# stored days and the days key does not cover: the plausibility bound and the
-# hours a day needs, both at their defaults (first 10 characters of an md5).
+# stored days and the days key does not cover: the plausibility bound, the
+# hours a day needs and the days left out as a gauge's fault, all at their
+# defaults (first 10 characters of an md5).
 # The HYDAT join table records it, since its verdicts were measured on those days.
 wet_bcenv_read_key <- function() {
   b <- wet_bcenv_bound
   substr(wet_md5_text(c(paste0(names(b), "=", sprintf("%.17g", b)),
-                        paste0("min_hours=", wet_bcenv_min_hours))), 1, 10)
+                        paste0("min_hours=", wet_bcenv_min_hours),
+                        do.call(paste, c(list("fault"), wet_bcenv_faults)))), 1, 10)
 }
 
 # The hours of readings a provincial day needs, wet_bcenv_daily()'s default.

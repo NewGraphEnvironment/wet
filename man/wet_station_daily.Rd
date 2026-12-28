@@ -41,7 +41,11 @@ provincial network's stations named in \code{snapshot}'s station registry,
 from the province's hourly files (Open Government Licence - British
 Columbia), with duckdb: a day is a local-standard-time day with at least
 20 hours, hours graded Unusable left out, and a day above a plausibility
-bound measured on HYDAT dropped. \code{"bcwatertool"} reads the Water Tool's
+bound measured on HYDAT dropped. Five Mile Creek's days from 2 January
+2021 to 25 April 2023 (\code{"08NH0001"}, and \code{"08NJ168"} which it continues)
+are left out too: they read two to four times too high against five nearby
+gauges, and nothing in the province's files marks them. They are missing
+like any gap inside one source, so no warning names them. \code{"bcwatertool"} reads the Water Tool's
 third-party gauges from a pinned snapshot of its daily files (the terms
 each publisher's file states, given as \code{credit} by \code{\link[=wet_station_list]{wet_station_list()}}):
 a day as the Tool gives it, a day above the same bound (its sub-drainage
