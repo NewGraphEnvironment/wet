@@ -22,12 +22,17 @@
 # rows and, for one watershed group, the published days.
 #
 # The sums above the segments and at the polygons, and the published rows, are cached under
-# <WET_DATA_ROOT>/segment_depth/, keyed on their inputs and code. From the caches a run takes the
-# minutes reading the tree, the lookup and the segments takes. WET_SD_GROUPS names watershed groups
+# <WET_DATA_ROOT>/segment_depth/, keyed on the tree's tables as read, the lookup, the samples and the
+# code behind each. The polygons' watershed codes are in no key: the published monthly rows, held on
+# every run, are what a change there would miss. From the caches a run takes the minutes reading the
+# tree, the lookup and the segments takes. WET_SD_GROUPS names watershed groups
 # that reach no other (data/checks/segment_group_closure.txt), and measures only the case in them.
-# WET_SD_PLANT puts in a fault that must stop the run: `drop` loses one group's polygons, `move`
-# gives a polygon to the wrong segment, `coef` adds 1 mm to every zone's intercept. A trial or a
-# planted run caches apart and reports to <WET_DATA_ROOT>/logs/388/, never data/checks/.
+# WET_SD_PLANT puts in a fault that must stop the run, one or two for each stop: `drop` loses one
+# group's polygons and `move` gives a polygon to the wrong segment (the walk); `coef` adds 1 mm to
+# every zone's intercept (the monthly rows); `area` makes each segment's area 0.1 % larger (the
+# segments' annual rows); `day` moves half of 1 January's water to the next day (the published
+# days). A trial or a planted run reports to <WET_DATA_ROOT>/logs/388/, never data/checks/; a trial
+# caches apart, and a planted run shares only the caches its fault does not reach.
 #
 # Writes data/checks/segment_depth_<release>.txt, byte-identical on a rerun.
 
@@ -36,6 +41,7 @@ source("scripts/wb_fit_lib.R")
 source("scripts/pcic_routed_lib.R")  # routed_own_line_sql
 source("scripts/segment_lut_area_lib.R")
 source("scripts/segment_flow_lib.R")
+source("scripts/discharge_publish_lib.R")  # publish_fit_lines()
 source("scripts/segment_depth_rule.R")
 source("scripts/segment_depth_lib.R")
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
@@ -45,7 +51,9 @@ release <- wb_shipped_release
 tol <- 1e-9
 trial <- strsplit(Sys.getenv("WET_SD_GROUPS"), ",")[[1]]
 plant <- Sys.getenv("WET_SD_PLANT")
-if (!plant %in% c("", "drop", "move", "coef")) stop("WET_SD_PLANT is drop, move or coef, not ", plant)
+if (!plant %in% c("", "drop", "move", "coef", "area", "day")) {
+  stop("WET_SD_PLANT is drop, move, coef, area or day, not ", plant)
+}
 apart_run <- length(trial) > 0 || nzchar(plant)
 f_report <- if (apart_run) {
   file.path(root, "logs", "388", sprintf("segment_depth_%s.txt", paste(c(plant[nzchar(plant)], trial), collapse = "_")))
@@ -80,8 +88,9 @@ rep_day <- at_head(wb_report("segment_daily_output", release))
 
 cat_q <- wet_catalog()
 digest <- wet_catalog_digest(cat_q)
-if (!any(grepl(paste("live parts md5", digest), at_head(wb_report("discharge_publish", release)), fixed = TRUE))) {
-  stop("the live build's parts md5 is ", digest, ", not the one its tracked report names")
+rep_pub <- at_head(wb_report("discharge_publish", release))
+if (!any(grepl(paste("live parts md5", digest), rep_pub, fixed = TRUE)) || !all(publish_fit_lines(cat_q) %in% rep_pub)) {
+  stop("the live build's parts (md5 ", digest, "), fit or receipt are not those its tracked report names")
 }
 pfit <- attr(cat_q, "fit")
 bal <- attr(cat_q, "source_provenance")$wet_balance
@@ -110,6 +119,10 @@ if (all(file.exists(f_shape))) {
         !any(grepl(paste("shape code", shape$shape_code_md5), rep_day, fixed = TRUE))) {
     stop(f_shape[2], " is not the shape the published days were made with")
   }
+}
+if (plant == "day") {
+  shape$fit$w[, 2] <- shape$fit$w[, 2] + shape$fit$w[, 1] / 2
+  shape$fit$w[, 1] <- shape$fit$w[, 1] / 2
 }
 if (plant == "coef") fits$wb$coef$a <- fits$wb$coef$a + 1  # 1 mm, in every zone: a trial holds few
 
@@ -164,6 +177,12 @@ polys <- sort(unique(c(case$watershed_feature_id, gauges$wf)))
 
 tree_job$wait()
 tables <- tree_job$get_result()  # an error there is an error here
+tables_md5 <- local({
+  tmp <- tempfile()
+  on.exit(unlink(tmp))
+  saveRDS(tables, tmp, compress = FALSE)
+  unname(tools::md5sum(tmp))
+})
 tree <- tables$tree
 poly <- tables$poly
 shares <- tables$shares
@@ -225,7 +244,7 @@ cols <- c(sd_cols(fits), zones)
 code <- unname(tools::md5sum(file.path("R", c("wet_upstream_means.R", "wet_upstream_sums.R", "wet_ws_fetch.R"))))
 key <- function(entry, ...) {
   used <- files$md5[match(names(smp), files$group)]
-  substr(wet_md5_text(c(sfl_input_lines(rd), used, code, sd_code(entry), cols, trial, ...)), 1, 10)
+  substr(wet_md5_text(c(sfl_input_lines(rd), tables_md5, used, code, sd_code(entry), cols, trial, ...)), 1, 10)
 }
 save_atomic <- function(x, f) {
   tmp <- tempfile(tmpdir = dirname(f))
@@ -254,8 +273,8 @@ if (!file.exists(f_own)) {
 }
 if (!file.exists(f_pub)) {
   stamp("sums at ", fmt_n(length(polys)), " polygons, by basin")
-  # two at once: the largest basin holds 930,163 polygons, several GB in one process
-  cl <- parallel::makeCluster(2)
+  # three at once: the largest basin holds 930,163 polygons, several GB in one process
+  cl <- parallel::makeCluster(3)
   parallel::clusterExport(cl, "wd")
   invisible(parallel::clusterEvalQ(cl, {
     setwd(wd)
@@ -311,6 +330,7 @@ if (!all(parity <= tol)) {
   stop("STOP, before any difference: the fit at the polygons does not give the published monthly rows: ",
        paste(names(parity), sprintf("%.2g", parity), collapse = ", "))
 }
+if (plant == "area") case$area_tree_m2 <- case$area_tree_m2 * 1.001
 pub_mm <- matrix(NA_real_, length(polys), 13)
 pub_mm[k] <- pm$runoff_mm
 # each segment's published depth is its polygon's, and its flow that depth over the segment's own area
@@ -324,11 +344,12 @@ if (!(seg_parity <= tol) || !all(pb$area_source %in% c("mainflow_tree", NA))) {
 
 # one group's published days
 day_group <- "ADMS"
-day_line <- "the daily shape is not on this machine: the published days were not made again"
-if (!is.null(shape)) {
+day_line <- "the published days were not made again: no daily shape on this machine"
+want <- which(case$watershed_group_code == day_group & !is.na(pub_mm[ip, 1]))
+if (!length(want)) day_line <- paste("the published days were not made again: the trial does not hold", day_group)
+if (!is.null(shape) && length(want)) {
   p <- cat_q[cat_q$dataset == "discharge/fwa/v1/segment_daily" & cat_q$source == "wet_balance" & cat_q$code == day_group, ]
   stopifnot(nrow(p) == 1L)
-  want <- which(case$watershed_group_code == day_group & !is.na(pub_mm[ip, 1]))
   pd <- as.data.frame(arrow::read_parquet(wet:::wet_part_fetch(p, tools::R_user_dir("wet", "cache")),
                                           col_select = c("linear_feature_id", "doy", "q_m3s")))
   pd <- pd[pd$linear_feature_id %in% case$linear_feature_id[want], ]
