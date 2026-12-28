@@ -51,8 +51,12 @@ wet_station_daily(
   is joined to it and `"hydat"` is asked too. `"provisional"` reads the
   water-temp-bc archive of ECCC daily means (option
   `wet.provisional_root`, default
-  `s3://water-temp-bc/data/canonical/Parameter=6/`) with duckdb, and
-  `"realtime"` calls
+  `s3://water-temp-bc/data/canonical/Parameter=6/`) with duckdb, leaving
+  out the provisional days of a gauge that never reads above 0 in that
+  archive (08MG022 is the one there is, most likely a gauge that
+  measures level only), so it comes back as no flow rather than a dry
+  river; its days at 0 are left out of `"realtime"` too when both are
+  asked. A stream dry on some days keeps them. `"realtime"` calls
   [`tidyhydat::realtime_ws()`](https://docs.ropensci.org/tidyhydat/reference/realtime_ws.html)
   for the days after the other sources end (at most about 18 months
   back). `"bcenv"` reads the provincial network's stations named in
@@ -60,9 +64,14 @@ wet_station_daily(
   Government Licence - British Columbia), with duckdb: a day is a
   local-standard-time day with at least 20 hours, hours graded Unusable
   left out, and a day above a plausibility bound measured on HYDAT
-  dropped. `"bcwatertool"` reads the Water Tool's third-party gauges
-  from a pinned snapshot of its daily files (the terms each publisher's
-  file states, given as `credit` by
+  dropped. Five Mile Creek's days from 2 January 2021 to 25 April 2023
+  (`"08NH0001"`, and `"08NJ168"` which it continues) are left out too:
+  as a ratio to each of five nearby gauges, the flow of 2021 and 2022 is
+  two to four times the largest of any federal year, and nothing in the
+  province's files marks the days. They are missing like any gap inside
+  one source, so no warning names them. `"bcwatertool"` reads the Water
+  Tool's third-party gauges from a pinned snapshot of its daily files
+  (the terms each publisher's file states, given as `credit` by
   [`wet_station_list()`](https://newgraphenvironment.github.io/wet/reference/wet_station_list.md)):
   a day as the Tool gives it, a day above the same bound (its
   sub-drainage taken from the nearest HYDAT station) dropped; and the

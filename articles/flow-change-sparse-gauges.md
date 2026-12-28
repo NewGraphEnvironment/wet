@@ -227,9 +227,14 @@ Morice. ERA5-Land’s 0.1° cells are coarse here.
 
 The flows in this article are from HYDAT release 20260717 ([Environment
 and Climate Change Canada
-2021](#ref-environmentandclimatechangecanada2021NationalWater)). Gosnell
-Creek’s typical flow and the hydrographs are `wet`‘s published daily
-flow (build 1ae9e65; for these four streams, routed flow from the
+2021](#ref-environmentandclimatechangecanada2021NationalWater)). One of
+the gauges around Naver Creek, on Corkscrew Creek, lends no year to
+Naver’s record but counts in its scores and in the errors behind its 90%
+ranges. It is continued past its federal record by British Columbia’s
+own station there, under the [Open Government Licence – British
+Columbia](https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc).
+Gosnell Creek’s typical flow and the hydrographs are `wet`‘s published
+daily flow (build 1ae9e65; for these four streams, routed flow from the
 Pacific Climate Impacts Consortium ([Pacific Climate Impacts Consortium,
 n.d.](#ref-pacificclimateimpactsconsortiumGriddedHydrologic)), placed on
 the Freshwater Atlas by New Graph’s fork of `fwapg` ([Norris and Irvine
@@ -271,7 +276,7 @@ The software, each cited:
   2026a](#ref-bookdown)) render the article, all in R ([R Core Team
   2025](#ref-base)).
 
-The data were bundled at `wet` commit `e42790be`; this build ran on
+The data were bundled at `wet` commit `b9a599df`; this build ran on
 `wet` 0.16.1, `cd` 0.6.13 (commit b7df70d) and `gq` 0.25.2 (commit
 de792f0). To cite `wet`:
 
