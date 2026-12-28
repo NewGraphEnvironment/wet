@@ -77,5 +77,8 @@ publish_own <- c(
   "scripts/wb_run_published.R", "scripts/wb_run_published_lib.R",
   # the Fraser's scenario flows (#382): they read the atlas and PCIC's gridded runs, by the segment
   # tables' own area code, and write a cache of their own and a report
-  "scripts/scenario_output.R", "scripts/scenario_output_lib.R"
+  "scripts/scenario_output.R", "scripts/scenario_output_lib.R",
+  # a segment's own depth of runoff against the published one (#388): it reads the published build and
+  # the main-flow tree, and writes a cache of its own and a report
+  "scripts/segment_depth_rule.R"
 )

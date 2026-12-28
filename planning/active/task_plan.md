@@ -18,22 +18,18 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 - **`scripts/segment_lut_area_lib.R` and `scripts/segment_flow_lib.R` are used and not edited:** both are in what the published trees are built from, so an edit would make those stale.
 - **`pick` cannot move by this alone.** It is made at the polygon's outlet, before the balance is scaled, so the segment's own depth changes no default source under today's rule. The report says so; #387 is where that changes.
 
-## Open decisions
+## Decided by the owner
 
-1. **How different must the runoff depth be before the flow tables should carry a segment's own?** On these segments the published flow assumes the depth upstream is the same as further down the river. This sets the line before anyone has seen the numbers. It is judged on the 20,497 segments that show this flow by default, though a change would reach all 53,800 that carry it, and in percent, so a dry basin with little runoff counts like any other. For scale: the balance is typically off by about 31 % at headwater gauges and 18 % on larger nested rivers. The tables are to be rebuilt anyway for the next two pieces of work, so carrying this too costs mostly the code and its review. You are asked again, with the numbers, before anything published changes.
-   - (a) Recommended: worth it if at least 1 in 10 of those segments is off by more than 10 %. Catches an error a reader would notice and ignores small ones. Changes no live data.
-   - (b) stricter: at least 1 in 10 off by more than 5 %. A yes becomes likelier, for differences well inside the balance's own error. Changes no live data.
-   - (c) looser: at least 1 in 10 off by more than 20 %. Only differences about as large as the balance's own error would count. Changes no live data.
-   If not answered: the build writes the code and tests that need no depth, then stops before reading any and asks again.
+1. **How different must the runoff depth be: (a)** (answered 2026-12-28, in #392's body): worth it if at least 1 in 10 of those segments is off by more than 10 %. Judged on the segments whose default flow is the balance's, in percent, so a dry basin counts like any other. The owner is asked again, with the numbers, before anything published changes.
 
 ## Phase 1: The rule, before any depth is read (batch 66, #388)
 
-- [ ] Before building: the backlog's members re-check for batch 66, as /planning-init step 4 gives it
-- [ ] Read the owner's answer in #392's body; move it from "Open decisions" to a "Decided by the owner" section
-- [ ] `scripts/segment_depth_rule.R`: the owner's line (size and share) and its base (own over published, less one); the control's 1 % and which segment stands for a polygon; what is counted, what is kept apart and each count's denominator; how a depth of zero is taken (zero at both is no difference; zero at one alone is past every line); and `sd_verdict()` returning worth it, not worth it or unresolved
-- [ ] `tests/testthat/test-segment_depth_rule.R`, red first: a count just under, at and just over the line, on both signs; the estimates, the segments with no covered ground and those under half covered kept apart and numbered; covered ground with no depth refused; the control's count on the other side, or on under half of the segments, reads unresolved
-- [ ] Both committed with their line in `scripts/discharge_publish_own.R` and nothing else, no measuring script in the tree. The script later refuses a rule file other than that commit's, and the commit is an ancestor of the report's: that, and not a date, shows the rule came first
-- [ ] If the owner has not answered: only the parts of Phase 2 that read no depth are built, then the build stops and asks. `data/checks/segment_flow_compare_20260717.txt` shows flows on five of these segments, so it is not shown with the question
+- [x] Before building: the backlog's members re-check for batch 66, as /planning-init step 4 gives it
+- [x] Read the owner's answer in #392's body; move it from "Open decisions" to a "Decided by the owner" section
+- [x] `scripts/segment_depth_rule.R`: the owner's line (size and share) and its base (own over published, less one); the control's 1 % and which segment stands for a polygon; what is counted, what is kept apart and each count's denominator; how a depth of zero is taken (zero at both is no difference; zero at one alone is past every line); and `sd_verdict()` returning worth it, not worth it or unresolved
+- [x] `tests/testthat/test-segment_depth_rule.R`, red first: a count just under, at and just over the line, on both signs; the estimates, the segments with no covered ground and those under half covered kept apart and numbered; covered ground with no depth refused; the control's count on the other side, or on under half of the segments, reads unresolved
+- [x] Both committed with their line in `scripts/discharge_publish_own.R` and nothing else, no measuring script in the tree. The script later refuses a rule file other than that commit's, and the commit is an ancestor of the report's: that, and not a date, shows the rule came first
+- [x] (not needed: answered 2026-12-28) If the owner has not answered: only the parts of Phase 2 that read no depth are built, then the build stops and asks. `data/checks/segment_flow_compare_20260717.txt` shows flows on five of these segments, so it is not shown with the question
 
 ## Phase 2: The walk and the depths, tests first
 

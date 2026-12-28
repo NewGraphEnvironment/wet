@@ -100,3 +100,8 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-28, the build
+
+- Resumed 19:21 UTC; merged origin/main (v0.17.1). Of the plan's files, main moved `scripts/discharge_publish_own.R` and `tests/testthat/test-worker_exports.R` (each gained an entry for the scenario script), `planning/backlog.md` (moves 44 and 51 ticked), `research/discharge_publish.md`, `research/README.md` and `CLAUDE.md`; none changes a phase
+- Members re-check for batch 66: #388 free. The owner answered decision 1 with (a)
