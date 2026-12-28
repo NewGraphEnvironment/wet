@@ -12,8 +12,9 @@
 # and its repository, under the lock that keeps one reader at PCIC, every request logged to
 # <data root>/logs/385/scenario_output_fetch.tsv (research/pcic_hydrology.md, "Access and robots.txt").
 # With WET_SCENARIO_OUT_FETCH unset no request is made: every gridded read goes to an address that
-# refuses, and a run and period whose files are not all cached is reported "not built". The fetch asks
-# for every run's 2099 first, and a file already cached is not asked for again.
+# refuses. A later run and period whose files are not all cached is reported "not built", and a
+# missing file of 1981-2010 stops the build. The fetch asks for every run's 2099 first, and a file
+# already cached is not asked for again.
 #
 # The build needs the 720 files of 1981-2010 rule 5 read (scripts/scenario_basis.R) and a database
 # holding the main-flow tree and the lookup the published flow tables were built on. Before it
@@ -109,7 +110,7 @@ n_seg <- so_basin_segments(segrep, "100")
 if (nrow(seg) != n_seg) stop(nrow(seg), " segments with a polygon in the Fraser, the segment report counts ", n_seg)
 stamp(nrow(ws), " polygons, ", nrow(seg), " segments, ", sum(seg$case), " of them further down their river")
 
-# the pilot's four Fraser sites, and rule 5's gauges with their segments from the bundle it read
+# four of the pilot's six Fraser sites, and rule 5's gauges with their segments from the bundle it read
 sites <- utils::read.csv(file.path("scripts", "channel_scale_sites.csv"), colClasses = "character")
 sites <- sites[match(c("salmon", "quesnel", "hope", "lillooet"), sites$site_id), ]
 f_bundle <- file.path("inst", "vignette-data", "monthly_values.rds")
@@ -178,7 +179,7 @@ i <- match(site_ws, d$watershed_feature_id)
 # as rule 5 converted: the total-area mean, the twelve months' sum, 365 days
 q_par <- wet_mm_to_m3s(rowSums(d[i, so_months]) * d$coverage[i], d$upstream_area_m2[i])
 par_lines <- parity_lines(stats::setNames(q_par, sites$site_id), pilot)
-stamp("PNWNAmet at the pilot's four sites: equal; its accumulation ",
+stamp("PNWNAmet at four of the pilot's six sites: equal; its accumulation ",
       if (pnw$made) sprintf("made in %.0f s", pnw$secs) else "cached")
 
 chk <- parallel::clusterApplyLB(cl, list(d), one_check)[[1]]
