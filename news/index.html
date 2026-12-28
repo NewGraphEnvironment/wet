@@ -41,6 +41,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<ul><li>No function changed. The Fraser’s mean flows for 2011–2040, 2041–2070 and 2070–2099 are built from PCIC’s gridded CMIP5 runs, six models under RCP 4.5 and RCP 8.5, and checked; they are not published yet (<a href="https://github.com/NewGraphEnvironment/wet/issues/382" class="external-link">#382</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/398" class="external-link">#398</a>). The seasons change far more than the year does: by 2070–2099 under RCP 8.5 the median of 73 gauges has 11.5 % more flow in the year, and 56 % less in August (<code>scripts/scenario_output.R</code>, <code>data/checks/scenario_output_20260717.txt</code>; <code>research/pcic_scenarios.md</code>).</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.17.0" id="wet-0170">wet 0.17.0<a class="anchor" aria-label="anchor" href="#wet-0170"></a></h2>
 <ul><li>
 <code><a href="../reference/wet_station_snap.html">wet_station_snap()</a></code> keeps a river’s gauge on its river. Where the snap lands on a side channel or a connector, it moves to the nearest segment of the same river within 500 m whose upstream area is within 2 %; 29 of British Columbia’s HYDAT gauges move, the Quesnel River near Quesnel among them. <code>lake</code> is <code>NA</code> where a snap is refused, since it described a stream the gauge is not on (<a href="https://github.com/NewGraphEnvironment/wet/issues/361" class="external-link">#361</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/345" class="external-link">#345</a>). The published flows and the stations they were fitted to do not change until the next HYDAT release’s refit.</li>
