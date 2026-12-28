@@ -72,8 +72,11 @@ if (file.exists(f_traits)) {
   months <- wet_segment_monthly(NULL, lfid, source = "pcic_routed",
                                 groups = sort(unique(groups$watershed_group_code)), catalog = catalog)
   low <- ttc_low_share(months, st$linear_feature_id)
-  # the build is overwritten in place: the parts read are the manifest's only if it still stands
-  if (!identical(wet_catalog_digest(wet_catalog()), digest)) {
+  # the build is overwritten in place, its parts first and its manifest last, so the manifest alone
+  # cannot show a read made during an upload: the parts themselves are held to it, after the read
+  parts <- catalog[catalog$dataset == "discharge/fwa/v1/segment_monthly" & catalog$source == "pcic_routed", ]
+  if (!nrow(parts) || !all(wet_catalog_verify(parts)$ok) ||
+        !identical(wet_catalog_digest(wet_catalog()), digest)) {
     stop("the discharge build changed during the read", call. = FALSE)
   }
   side <- data.frame(station_number = ids, bfi_gauge = bfi[, "bfi"], bfi_years = as.integer(bfi[, "years"]),
@@ -233,7 +236,9 @@ lines <- c(
           stats::cor(side[both, ttc_candidates[1]], side[both, ttc_candidates[2]])),
   "",
   paste("The area behind log_area at 08JB002, 08LE020, 08LF033, 08NE039 and 08NL050 is the frame's, measured further",
-        "down their river, none more than 0.2 % off."))
+        "down their river, none more than 0.2 % off."),
+  paste("The low-flow share at 08KH006, 08MH141 and 08NM050 is not their river's: the frame's segment there is a side",
+        "channel or a connector (data/checks/temp_baseline_own_line.txt)."))
 ttc_code_same(code)
 writeLines(lines, file.path("data", "checks", "temp_trait_candidates.txt"))
 cat(lines, sep = "\n")
