@@ -93,19 +93,19 @@ Needs the Freshwater Atlas database beside the frame, for the segments' watershe
 - [x] List the new scripts in `scripts/discharge_publish_own.R` (files no segment table is built from), after reading what each sources, so the next discharge build does not stop on them; its test warns on a script left off. #325's scripts are not listed there either: say so in the pull request, and leave them to their own change
 - [x] File each follow-up as its own issue naming move 45, placed nowhere in `planning/backlog.md`: a passing trait on every segment, in `wet_segment_traits()` and the published tree (stored data, the owner's); a groundwater term in the equation, only if a groundwater measure passes; a mapped groundwater measure, only if either flow-based one passes; under decision 5 (b), the floodplain trait's verdict once the layers cover the minimum
 - [x] Bring #331 and #333's bodies up to date with their outcomes, each linking its report and research section (#332's by Phase 1's checkbox, or here under decision 5 (b) or (c))
-- [ ] Pull request body: `Bump: patch`, and which member issues the merge marks done
+- [x] Pull request body: `Bump: patch`, and which member issues the merge marks done
 
 ## Owed at the end (reported, done after merge)
 
 - [ ] Write into the kriging move's issue (#239) which form's parameters the kriging predicts, and on which stations, from Phase 1's outcome
-- [ ] Copy this worktree's run logs into the main checkout's `data/logs/342/` if any were written under the worktree, before the worktree is removed
+- [x] Copy this worktree's run logs into the main checkout's `data/logs/342/` if any were written under the worktree, before the worktree is removed
 
 ## Validation
 
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
