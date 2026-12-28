@@ -139,8 +139,9 @@ sd_published_means <- function(ws, values, irregular, want, cols) {
 
 # ---- the reads --------------------------------------------------------------------------------------
 # A group's published sample: the columns given that it holds, cover and the in-BC share
+sd_sample_cols <- function(f) names(arrow::ParquetFileReader$create(f)$GetSchema())
 sd_read_sample <- function(f, cols) {
-  have <- names(arrow::open_dataset(f)$schema)
+  have <- sd_sample_cols(f)
   as.data.frame(arrow::read_parquet(f, col_select = tidyselect::all_of(
     intersect(c("watershed_feature_id", cols, "cover", "in_bc"), have)
   )))

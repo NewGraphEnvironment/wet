@@ -67,7 +67,7 @@ rule_commit <- "17b12842bdd9de203bb9af0bb594469a865d4ccc"
 if (!identical(git("rev-parse", paste0(rule_commit, ":", f_rule)), git("hash-object", "--no-filters", "--", f_rule))) {
   stop(f_rule, " is not the rule registered at ", substr(rule_commit, 1, 8))
 }
-git("merge-base", "--is-ancestor", rule_commit, "HEAD")
+invisible(git("merge-base", "--is-ancestor", rule_commit, "HEAD"))
 dirty <- git("status", "--porcelain", "--", "R", "scripts")
 if (length(dirty)) stop("commit these first:\n", paste(dirty, collapse = "\n"))
 at_head <- function(f) {
@@ -121,7 +121,7 @@ pg <- function() {
     user = Sys.getenv("WET_PGUSER", "postgres"), password = Sys.getenv("WET_PGPASSWORD", "postgres"),
     connect_timeout = 10, bigint = "numeric"
   )
-  DBI::dbExecute(conn, "SET default_transaction_read_only = on")
+  invisible(DBI::dbExecute(conn, "SET default_transaction_read_only = on"))
   conn
 }
 pg_ids <- function(x) paste0("{", paste(sprintf("%.0f", x), collapse = ","), "}")
@@ -203,7 +203,7 @@ rm(tree, poly)
 stamp("fetching ", length(groups), " samples")
 smp <- vapply(match(sort(files$group[files$role == "sample" & in_run(files$group)]), files$group), fetch, "")
 names(smp) <- sub("^part-([A-Z]{4})\\.parquet$", "\\1", basename(smp))
-zones <- sort(unique(unlist(lapply(smp, function(f) grep("^zp?[0-9]+$", names(arrow::open_dataset(f)$schema), value = TRUE)))))
+zones <- sort(unique(unlist(lapply(smp, function(f) grep("^zp?[0-9]+$", sd_sample_cols(f), value = TRUE)))))
 cols <- c(sd_cols(fits), zones)
 # what the caches are made from: the inputs, the library and what it calls to sum
 code <- unname(tools::md5sum(c("scripts/segment_depth_lib.R", file.path("R", c("wet_upstream_means.R", "wet_upstream_sums.R", "wet_ws_fetch.R")))))
