@@ -112,3 +112,10 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | #316 | Read the joined HYDAT gauges in the departure scripts |
 
 
+
+## Found while building, 2026-12-28 (not fixed here)
+
+- `R/wet_temp_fill.R` (lines 84-85) still says UTC-7 is "the Peace and parts of the Kootenays". The file is in `tb_code_files`, so an edit stales the temperature baseline's recovery report; noted on #336, which edits that file.
+- `DBI::dbConnect(RPostgres::Postgres())` crashes R inside a `parallel::mclapply()` fork on macOS; a PSOCK cluster whose workers load the package works.
+- At 08NJ008 the balance's published flow falls from 820.3 to 775.4 m3/s (-5.5 %) between two segments whose snapped areas differ by 0.11 %. Not explained; it is not a balance gauge.
+- `scripts/air_station_check.R` takes over 14 minutes and up to about 18 GB of memory. Rerun after the snap change, its report is byte-identical.
