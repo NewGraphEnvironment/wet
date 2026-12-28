@@ -62,7 +62,7 @@ From `frame_df0de9be8a.rds` (`stations$glacier`, `stations$snowmelt_doy_50`, the
 - Half the snow gone (`snowmelt_doy_50`): quartiles 117, 133 and 150; the tenth and ninetieth percentiles 107 and 162.
 - Stations melting on or after day 135: 97, of which 27 have no glacier; day 140: 87, 21 with none; day 145: 64, 9; day 150: 50, 2; day 160: 27, 0.
 - Glacier cover of at least 1 % or melt on or after day 150: 64 stations; with day 140: 98.
-- Correlation of glacier cover with the melt date 0.50, of any glacier with it 0.62. Nearly every late-melting station has some glacier upstream; the reverse does not hold.
+- Correlation of glacier cover with the melt date 0.50, of any glacier with it 0.62. Of the 50 stations melting on or after day 150, 48 have some glacier upstream; at day 135 it is 70 of 97.
 - Among the 52 at 1 % or more: 40 natural, 11 regulated, 1 unflagged; 11 lake outlets; sub-drainages 08M 14, 08N 8, 08E 7, 08G 6, 08F 4, 08K 4, 08L 4, 08D 2, 08J 2, 08C 1.
 
 ### What the code already allows
@@ -131,7 +131,7 @@ From `frame_df0de9be8a.rds` (`stations$glacier`, `stations$snowmelt_doy_50`, the
 
 ## Comments left as they stand in files a run is keyed on
 
-Found in review round 3. Each file is hashed into its reports (and the two rule files are held to their registering commits), so a changed comment would mean another run; no score or verdict reads any of them. The write-up states each correctly.
+Found in review round 3. Each file is hashed into its reports (and the two rule files are held to their registering commits), so a changed comment would mean another run; no score or verdict reads any of them. The right reading of each is here.
 
 - `scripts/temp_trait_candidates_rule.R`: "the low month is in winter in the interior" does not hold at nine interior gauges (08EC004, 08EE003, 08EE013, 08LE108, 08LG010, 08NE039, 08NM165, 08NM174, 08NM248), where it falls between August and October. "Shows the most a flow-based groundwater trait could add" means that an index modelled for reaches is not expected to do better. Of the filter's passes only the first starts at the measured flow. "A weaker trait will not pass" is not exact: a planted column a little noisier than the one reported gained 11.9 in the blocked pool.
 - `scripts/temp_seasonal.R` and its report: "the rule reads the first row's gains alone". It reads the first two rows, and only the first can adopt the form.
@@ -139,3 +139,6 @@ Found in review round 3. Each file is hashed into its reports (and the two rule 
 - `scripts/temp_trait_candidates.R`: a first run scores and caches the candidates before it looks at parity and the plants, and judges nothing until both hold.
 - `scripts/temp_seasonal_recover.R`: the old report is removed once the code and the rule are checked, not when the run starts.
 - `WET_WORKERS=2.9` runs as 2 in both libs; no result depends on it.
+- `scripts/temp_seasonal.R` and `scripts/temp_trait_candidates.R`: each report prints more than its rule lists (the fitted swings, the held-out parameters and the recovery's power; the glacier row, the correlation with the parameters, the variance the eight traits explain and the candidates' correlation).
+- `scripts/temp_seasonal_lib.R`: it is also loaded by the groundwater traits' lib and, through it, by `scripts/temp_holdout_sensitivity.R`. The run is linear in the swing's two parts only while the water stays above 0 °C and at one response rate, and a phase can come back as exactly −0.5.
+- `scripts/temp_trait_candidates_rule.R`, for a later candidate: scores are printed under "no verdict" only when at least one candidate reaches 100 stations; when none does, the script stops with none. The plants are made at the start of a run and read before any candidate is judged, after a first run has scored them all.

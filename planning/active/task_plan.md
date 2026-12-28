@@ -1,6 +1,6 @@
 # Task: Backlog move 45: The seasonal form, floodplain share and groundwater on the temperature baseline holdout (#342)
 
-**If we do it:** we learn, each under a rule registered before any score, whether air2stream's seasonal form helps where glaciers or late snowmelt drive the water, and whether floodplain extent or groundwater upstream helps predict a reach's water temperature; what passes, the reach model starts from. **If we never do:** glacier-fed reaches keep the air-only form, which misses them by about 145 °C-days of growing-season degree days against about 116 elsewhere, and two candidate traits that bear on warming are never tested.
+**If we do it:** we learn, each under a rule registered before any score, whether air2stream's seasonal form helps where glaciers or late snowmelt drive the water, and whether floodplain extent or groundwater upstream helps predict a reach's water temperature; what passes, the reach model starts from. **If we never do:** glacier-fed reaches keep the air-only form, which at gauges, on their own fits, misses by about 145 °C-days of growing-season degree days against about 116 elsewhere, and two candidate traits that bear on warming are never tested.
 
 Members: #331 (batch 54), #332 and #333 (batch 55). One phase per batch, one pull request, batch 54 first. Everything the move waited on has merged: PR #337 (#325) and moves 34, 37, 38, 40, 41, 42, 44, 46 and 47 are ticked in `planning/backlog.md` at 56bc83c6.
 
