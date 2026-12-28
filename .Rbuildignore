@@ -13,3 +13,5 @@
 ^data-raw$
 ^CITATION\.cff$
 ^vignettes/articles$
+^\.pre-commit-config\.yaml$
+^\.gitleaks\.toml$
