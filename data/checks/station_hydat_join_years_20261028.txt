@@ -76,7 +76,7 @@ reference 08NJ160: LEMON CREEK ABOVE SOUTH LEMON CREEK
   2024-07  high at 1 of 5
   2025-05  high at 1 of 4
   months with a ratio: 108; high at most references: 27; low at most references: 0
-  the excursion's months: 2021-01 to 2023-04; inside it, not high: 2021-06; high outside it: 2016-10
+  the excursion's months: 2021-01 to 2023-04; inside it, not high: 2021-06; with too few days for a ratio: 2022-06; high outside it: 2016-10
 
 == The excursion's days
   first day 2021-01-02 (10 of 62 days in the two months on the wrong side of it)
