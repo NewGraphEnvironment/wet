@@ -52,8 +52,10 @@ test_that("only a gauge a provincial station continues is joined", {
 })
 
 test_that("a series made from another provincial record of its joined gauges is refused", {
-  e <- site_env()
+  testthat::skip_if_not(dir.exists(testthat::test_path("..", "..", "scripts")), "scripts/ is not in the installed package")
   withr::local_dir(testthat::test_path("..", ".."))
+  e <- new.env()
+  sys.source(file.path("scripts", "departure_site_lib.R"), envir = e)
   x <- list(box_gauges = c("08KE014", "08JC017"), joined = e$site_joined_key(c("08KE014", "08JC017")))
   expect_named(x$joined, c("snapshot", "join_table", "lib"))
   expect_true(e$site_joined_current(x, "f"))
@@ -67,4 +69,32 @@ test_that("a series made from another provincial record of its joined gauges is 
   expect_error(e$site_joined_current(list(), "f"), "another provincial record")
   # a box with no joined gauge has no key
   expect_true(e$site_joined_current(list(box_gauges = "08EE013", joined = NULL), "f"))
+})
+
+test_that("the key names the lib a run sourced, not the one on disk when it is called", {
+  testthat::skip_if_not(dir.exists(testthat::test_path("..", "..", "scripts")), "scripts/ is not in the installed package")
+  d <- withr::local_tempdir()
+  dir.create(file.path(d, "scripts"))
+  f <- file.path(d, "scripts", "departure_site_lib.R")
+  file.copy(testthat::test_path("..", "..", "scripts", "departure_site_lib.R"), f)
+  withr::local_dir(d)
+  ran <- new.env()
+  sys.source(f, envir = ran)
+  cat("# an edit made during the run\n", file = f, append = TRUE)
+  x <- list(box_gauges = "08JC017", joined = ran$site_joined_key("08JC017"))
+  now <- new.env()
+  sys.source(f, envir = now)
+  expect_error(now$site_joined_current(x, "f"), "another provincial record")
+  expect_true(ran$site_joined_current(x, "f"))
+})
+
+test_that("a snow series fitted to another site series is refused", {
+  e <- site_env()
+  f <- withr::local_tempfile(fileext = ".rds")
+  saveRDS(1, f)
+  s <- list(site_series = unname(tools::md5sum(f)))
+  expect_true(e$site_snow_current(s, f))
+  saveRDS(2, f)
+  expect_error(e$site_snow_current(s, f), "another")
+  expect_error(e$site_snow_current(list(), f), "another")
 })

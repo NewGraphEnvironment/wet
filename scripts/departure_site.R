@@ -307,6 +307,7 @@ if (site$kind == "extend") {
 daily <- suppressWarnings(wet_station_daily(st_all$station_number, hydat, to = NULL, sources = "hydat"))
 # the amendment of 2026-12-28 (#316): a box gauge its provincial station continues, read as one record
 joined <- site_joined(st_all$station_number)
+joined_key <- site_joined_key(st_all$station_number)   # as read here, not as the files stand at the save
 if (target %in% joined$hydat_number) stop(target, " is a joined gauge, which the amendment does not cover as a target", call. = FALSE)
 if (nrow(joined)) daily <- site_joined_daily(daily, joined, hydat)
 joined_note <- if (!nrow(joined)) "" else {
@@ -1492,6 +1493,6 @@ saveRDS(list(site = site, windows = windows, release = release, ship = ship, k_m
              race = list(med = dec$med, rule_pick = dec$ship, gauges = main$n[["gauges"]], below_floor = below_floor),
              carried = list(median = head_q[2], q = head_q, n = sum(!is.na(cm$held$nse)), usable = usable,
                             short = med_na(cm$short$nse)),
-             normal = if (site$kind == "ungauged") pub_out else NULL, cov = cov_out, joined = site_joined_key(st_all$station_number),
+             normal = if (site$kind == "ungauged") pub_out else NULL, cov = cov_out, joined = joined_key,
              box_gauges = st_all$station_number, code_md5 = code_md5), rds)
 }

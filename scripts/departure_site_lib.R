@@ -17,6 +17,9 @@
 # regional map it shares with its neighbours in the article.
 
 site_file <- file.path("scripts", "departure_sites.csv")
+# this file as it was sourced, NA when sourced from outside the repository root: an edit made
+# while a run is going must not be recorded as what the run used (site_joined_key())
+site_lib_md5 <- unname(tools::md5sum(file.path("scripts", "departure_site_lib.R")))
 
 # One site's row as a list, validated
 site_get <- function(id, file = site_file) {
@@ -79,17 +82,17 @@ site_in_box <- function(site, lon, lat) {
 site_joined <- function(numbers) wet:::wet_hydat_joins(wet:::wet_bcenv_snapshot, numbers)
 
 # What the joined gauges among `numbers` are read from, NULL where none is
-# joined: the provincial snapshot, the join table and this file, whose
-# site_joined_daily() reads them. The table stands for the station registry,
+# joined: the provincial snapshot, the join table and this file as sourced,
+# whose site_joined_daily() reads them. A run takes it when it reads the days,
+# never when it saves them. The table stands for the station registry,
 # the stored days, the days left out on reading and the regulation status: wet
 # refuses one built from others than it holds.
 site_joined_key <- function(numbers) {
   if (!nrow(site_joined(numbers))) return(NULL)
   snapshot <- wet:::wet_bcenv_snapshot
-  md5 <- unname(tools::md5sum(c(wet:::wet_station_sources_path(sprintf("hydat_join_%s.csv", snapshot)),
-                                file.path("scripts", "departure_site_lib.R"))))
-  stopifnot(!anyNA(md5))
-  c(snapshot = snapshot, join_table = md5[1], lib = md5[2])
+  table_md5 <- unname(tools::md5sum(wet:::wet_station_sources_path(sprintf("hydat_join_%s.csv", snapshot))))
+  stopifnot(!is.na(table_md5), !is.na(site_lib_md5))
+  c(snapshot = snapshot, join_table = table_md5, lib = site_lib_md5)
 }
 
 # Stop unless a site series `x` (scripts/departure_site.R's rds, read from
@@ -97,6 +100,15 @@ site_joined_key <- function(numbers) {
 site_joined_current <- function(x, file) {
   if (is.null(x$box_gauges) || !identical(x$joined, site_joined_key(x$box_gauges))) {
     stop(file, " was made from another provincial record of its joined gauges: rerun scripts/departure_site.R", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+# Stop unless a snow series `s` (scripts/departure_site_snow.R's rds) was
+# fitted to the site series now in `site_rds`, by that file's md5.
+site_snow_current <- function(s, site_rds) {
+  if (is.null(s$site_series) || !identical(s$site_series, unname(tools::md5sum(site_rds)))) {
+    stop("the snow series was fitted to another ", site_rds, ": rerun scripts/departure_site_snow.R", call. = FALSE)
   }
   invisible(TRUE)
 }

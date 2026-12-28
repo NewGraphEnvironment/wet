@@ -133,6 +133,7 @@ for (id in site_ids) {
   for (group in names(site_windows(site))) {
     x <- read_series("site", id, group)
     s <- read_series("snow", id, group)
+    site_snow_current(s, file.path("data", "departure", sprintf("departure_site_%s_%s_%s.rds", id, tolower(group), release)))
     rp <- report_of("site", id, group)
     rs <- report_of("snow", id, group)
     reports[c(rp$path, rs$path)] <- c(rp$md5, rs$md5)

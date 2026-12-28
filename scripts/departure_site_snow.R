@@ -14,7 +14,8 @@
 # data/checks/departure_site_snow_<site>_<group>_20260717.txt (no timestamp)
 # and, after it, the gitignored
 # data/departure/departure_site_snow_<site>_<group>_20260717.rds (`snow`,
-# `series`, `fits`, `release`, `site`, `code_md5`). fwapg through the WET_PG*
+# `series`, `fits`, `release`, `site`, `code_md5`, and `site_series`, the md5
+# of the site series it was fitted to). fwapg through the WET_PG*
 # variables, as #121's run; cd's annual ERA5-Land layers as
 # there, with each file's CD_RUN_TIME, CD_SHA and CD_VERSION reported.
 #
@@ -173,6 +174,7 @@ site_rds <- file.path("data", "departure", sprintf("departure_site_%s_%s_%s.rds"
 
 # ---- the site run's series ---------------------------------------------------------------------
 if (!file.exists(site_rds)) stop("no ", site_rds, ": run scripts/departure_site.R ", site$site_id, call. = FALSE)
+site_series <- unname(tools::md5sum(site_rds))   # which site series this one is fitted to
 pr <- readRDS(site_rds)
 if (!identical(pr$release, release)) stop(site_rds, " is for release ", pr$release, call. = FALSE)
 if (!identical(pr$code_md5, site_md5)) {
@@ -566,5 +568,5 @@ rds <- file.path("data", "departure", sprintf("departure_site_snow_%s_%s_%s.rds"
 dir.create(dirname(rds), recursive = TRUE, showWarnings = FALSE)
 saveRDS(list(release = release, site = site, windows = windows, gauges = gauges, snow = snow, series = series,
              fits = fits, nest = nest, cap_binds = cap_binds, cov_series = cov_series, cov_fits = cov_fits,
-             code_md5 = code_md5), rds)
+             site_series = site_series, code_md5 = code_md5), rds)
 }
