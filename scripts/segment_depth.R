@@ -19,7 +19,8 @@
 #
 # It stops before any depth is worked out unless every segment's walk gives the tree's own area, and
 # before any difference is reported unless the same code at the polygons gives the published monthly
-# rows and, for one watershed group, the published days.
+# rows, and the published days of one watershed group, ADMS, where the daily shape is on the machine and
+# the run holds that group.
 #
 # The sums above the segments and at the polygons, and the published rows, are cached under
 # <WET_DATA_ROOT>/segment_depth/, keyed on the tree's tables as read, the lookup, the samples and the
@@ -49,6 +50,7 @@ fmt_n <- function(x) formatC(x, format = "d", big.mark = ",")
 root <- Sys.getenv("WET_DATA_ROOT", "data")
 release <- wb_shipped_release
 tol <- 1e-9
+day_group <- "ADMS"  # whose published days are made again
 trial <- strsplit(Sys.getenv("WET_SD_GROUPS"), ",")[[1]]
 plant <- Sys.getenv("WET_SD_PLANT")
 if (!plant %in% c("", "drop", "move", "coef", "area", "day")) {
@@ -121,6 +123,7 @@ if (all(file.exists(f_shape))) {
   }
 }
 if (plant == "day") {
+  if (is.null(shape) || (length(trial) && !day_group %in% trial)) stop("WET_SD_PLANT=day needs the daily shape and ", day_group)
   shape$fit$w[, 2] <- shape$fit$w[, 2] + shape$fit$w[, 1] / 2
   shape$fit$w[, 1] <- shape$fit$w[, 1] / 2
 }
@@ -239,8 +242,8 @@ smp <- vapply(match(sort(files$group[files$role == "sample" & in_run(files$group
 names(smp) <- sub("^part-([A-Z]{4})\\.parquet$", "\\1", basename(smp))
 zones <- sort(unique(unlist(lapply(smp, function(f) grep("^zp?[0-9]+$", sd_sample_cols(f), value = TRUE)))))
 cols <- c(sd_cols(fits), zones)
-# what a cache is made from: the inputs, and the library's functions behind `entry` with what they call
-# of the package, so an edit to a table's code remakes no sum
+# what a cache is made from: the inputs, the library's functions behind `entry` and the package's files
+# that read and sum the polygons, so an edit to a table's code remakes no sum
 code <- unname(tools::md5sum(file.path("R", c("wet_upstream_means.R", "wet_upstream_sums.R", "wet_ws_fetch.R"))))
 key <- function(entry, ...) {
   used <- files$md5[match(names(smp), files$group)]
@@ -343,7 +346,6 @@ if (!(seg_parity <= tol) || !all(pb$area_source %in% c("mainflow_tree", NA))) {
 }
 
 # one group's published days
-day_group <- "ADMS"
 day_line <- "the published days were not made again: no daily shape on this machine"
 want <- which(case$watershed_group_code == day_group & !is.na(pub_mm[ip, 1]))
 if (!length(want)) day_line <- paste("the published days were not made again: the trial does not hold", day_group)
@@ -416,8 +418,8 @@ verdict <- if (length(trial) && deciding[["n"]] == 0) {
 # ---- what carrying the segment's own depth would change --------------------------------------------------------
 stamp("months and days")
 k_all <- which(x$apart == "counted" & x$has_pub)
-# where neither depth is above zero there is no water to move
-k_wet <- k_all[x$own[k_all] > 0 | x$pub[k_all] > 0]
+# water changes month or day only where there is water by both depths
+k_wet <- k_all[x$own[k_all] > 0 & x$pub[k_all] > 0]
 moved_month <- sd_shift(at_own$share[io[k_wet], , drop = FALSE], at_poly$share[ip[k_wet], , drop = FALSE])
 d_month <- vapply(1:12, function(m) sd_diff(mm_own[io[k_all], m + 1], pub_mm[ip[k_all], m + 1]), numeric(length(k_all)))
 moved_day <- NULL
@@ -545,7 +547,7 @@ lines <- c(
   "", "By how far apart the two areas are (the polygon's over the segment's, less one)", tab(by(all_k, x$band)),
   "", "The same, where the balance is the default", tab(by(counted, x$band)),
   "", "By the two together", tab(by(all_k, size_band)),
-  "", "By the hydrologic zone most of the ground above the segment is in", tab(by(all_k, x$zone)),
+  "", "By the hydrologic zone with the largest share of the ground above the segment", tab(by(all_k, x$zone)),
   "", "By how the tree came by the segment's area", tab(by(all_k, x$from)),
   "", "## The control: the polygon's outlet, found both ways",
   sprintf("polygons of the case: %s; with a segment of the tree on their own line that carries their codes: %s",
@@ -558,7 +560,7 @@ lines <- c(
   sprintf("On the %s segments counted that have a published depth. Nothing published is changed by this report.", fmt_n(length(k_all))),
   sprintf("runoff_mm and annual q_m3s: the tables above; q_m3s would be the own depth over the area it is over now"),
   "", "each month's depth and flow, own against published: segments past 10 %, and quartiles of the difference in percent", months_tab,
-  "", sprintf("The next lines leave out %s segments whose depth is zero both ways, with no water to move.",
+  "", sprintf("The next lines leave out %s segments with a depth of zero, own or published: no water changes month or day there.",
               fmt_n(length(k_all) - length(k_wet))),
   sprintf("share of a year's water that changes month: quartiles %s %%; over 5 %% on %s segments", quart(100 * moved_month),
           fmt_n(sum(moved_month > 0.05))),
