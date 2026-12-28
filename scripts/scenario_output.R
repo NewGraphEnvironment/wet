@@ -16,8 +16,9 @@
 # for every run's 2099 first, and a file already cached is not asked for again.
 #
 # The build needs the 720 files of 1981-2010 rule 5 read (scripts/scenario_basis.R) and a database
-# holding the main-flow tree and the lookup the published flow tables were built on; it checks both
-# before it accumulates anything.
+# holding the main-flow tree and the lookup the published flow tables were built on. Before it
+# accumulates anything it holds the database to those, and checks that the 720 files are there; that
+# they, and PNWNAmet's 60, are the ones rule 5 read is checked by md5 after, before the report is written.
 # It needs no province run and no fit. WET_WORKERS (default 4) processes accumulate.
 #
 # Accumulations are kept under <data root>/scenario_output/. Report: data/checks/scenario_output_<release>.txt
