@@ -1,3 +1,7 @@
+# wet (development version)
+
+* No function changed. Two ways to better predict a stream's temperature where there is no record were tested at 209 gauges held out in turn, and neither is taken. air2stream's seasonal form misses a season's degree days by about 5 °C-days less than the three-parameter form where glaciers feed the stream, under the 10 asked for (#331), and a measure of groundwater, the gauge's own baseflow index or the published low-flow share, changes the error by under 1 (#333). The seasonal form did better at the other gauges, by about 16, which the test was not set up to adopt; #401 asks for a fresh one (`research/station_temperature_fill.md`).
+
 # wet 0.17.1
 
 * No function changed. The Fraser's mean flows for 2011–2040, 2041–2070 and 2070–2099 are built from PCIC's gridded CMIP5 runs, six models under RCP 4.5 and RCP 8.5, and checked; they are not published yet (#382, #398). The seasons change far more than the year does: by 2070–2099 under RCP 8.5 the median of 73 gauges has 11.5 % more flow in the year, and 56 % less in August (`scripts/scenario_output.R`, `data/checks/scenario_output_20260717.txt`; `research/pcic_scenarios.md`).

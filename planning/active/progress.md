@@ -1,5 +1,13 @@
 # Progress — Backlog move 45: The seasonal form, floodplain share and groundwater on the temperature baseline holdout (#342)
 
+## Build session 2026-12-28
+
+- Resumed; merged origin/main at 0eab6001; the owner's six answers (all option a) recorded; #332 dropped from batch 55 (2b80d1b5), floodplains#157 filed
+- Phase 1: rule registered 8d7ac6f4; recovery PASS 7370c01a; scores d5cce424: the seasonal form is not taken at the 52 glacier stations (5.2 / 4.6), and gains 15.9 / 15.6 outside, which cannot adopt it; follow-up #401
+- Phase 2: candidates tabled f67fff15; rule registered 672d2980; scores: neither measure passes (-0.9 / -0.9, 0.8 / 0.8)
+- Both reports byte-identical on a rerun from cache
+- Next: `/code-check branch` (three rounds at least, findings in `planning/active/review-round<N>.md`), `/planning-archive`, `/gh-pr-push`; then the member issues' bodies are up to date and #239 is told after the merge
+
 ## Session 2026-12-28
 
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate

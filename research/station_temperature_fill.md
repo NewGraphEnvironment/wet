@@ -1,6 +1,6 @@
 # Gap-filled water temperature at stations, and GSDD
 
-**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-12-15 (the Skeena parity), 2026-12-15 (stations with no record), 2026-12-17 (the logger sites), 2026-12-15 (discharge forms) · **Issues:** #40, #213, #253 (the logger sites), #325 (discharge forms), #222 and #247 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276, which found #336) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; the Skeena parity and the whole-station holdout read the same archive and cube (`fill_files()`, `fill_load()`); gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`; the discharge forms from `scripts/temp_flow_inputs.R`, `scripts/temp_flow_recover.R` and `scripts/temp_flow.R` → `data/checks/temp_flow_*.txt`, rule registered at b71536b0, runs in `planning/archive/2026-12-issue-325-*/`
+**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-12-15 (the Skeena parity), 2026-12-15 (stations with no record), 2026-12-17 (the logger sites), 2026-12-15 (discharge forms), 2026-12-28 (the seasonal form and groundwater traits, whose own headers say what made them) · **Issues:** #40, #213, #253 (the logger sites), #325 (discharge forms), #331 (the seasonal form), #333 (groundwater), #222 and #247 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276, which found #336) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; the Skeena parity and the whole-station holdout read the same archive and cube (`fill_files()`, `fill_load()`); gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`; the discharge forms from `scripts/temp_flow_inputs.R`, `scripts/temp_flow_recover.R` and `scripts/temp_flow.R` → `data/checks/temp_flow_*.txt`, rule registered at b71536b0, runs in `planning/archive/2026-12-issue-325-*/`
 
 ## The method
 
@@ -216,9 +216,52 @@ For 17 of the 28 the nearest gauge the baseline trains on is neither upstream no
 - The seasonal form beats the three-parameter one by 5.3 held out, under the 10 that would move the reach model to it.
 - Step 3 of #325, the discharge form's parameters predicted from traits, was to run only if flow helped; it does not, so it is not done.
 
+## The seasonal form at a station with no record
+
+**Verified:** 2026-12-28 · **Issues:** #331 (from #342; its hint came from #325, above) · **Produced by:** `scripts/temp_seasonal_recover.R` → `data/checks/temp_seasonal_recover.txt`, then `scripts/temp_seasonal.R` → `data/checks/temp_seasonal.txt`; the rule in `scripts/temp_seasonal_rule.R`, registered at 8d7ac6f4 · frame `df0de9be8a`
+
+**Not taken where glaciers feed the stream.** With its parameters predicted from catchment traits, air2stream's seasonal form (`a2s_5`) beats the three-parameter form (`a2s_3`) by 5.2 °C-days of GSDD error (blocked) and 4.6 (leak-free) at the 52 stations with at least 1 % glacier cover upstream. The rule asked for 10 in both pools. The reach model starts from the three-parameter form there, as it does everywhere else.
+
+| GSDD error, °C-days | stations | own parameters | predicted, blocked | predicted, leak-free |
+|---|---|---|---|---|
+| glacier cover 1 % or more: three-parameter | 52 | 116.2 | 245.0 | 252.3 |
+| glacier cover 1 % or more: seasonal | 52 | 98.6 | 239.8 | 247.7 |
+| every other station: three-parameter | 157 | 91.3 | 310.0 | 313.1 |
+| every other station: seasonal | 157 | 84.0 | 294.1 | 297.5 |
+
+**The test.** Each station's own fit of each form gives its parameters; the baseline's regression on its eight traits predicts them at stations held out, in the baseline's two pools. The seasonal term is predicted as two parts of its swing at equilibrium (its cosine and sine), so a swing of zero needs no phase. The group and the margin are the owner's, and only the group could adopt the form.
+
+**What the scores show.**
+- **The glacier stations cannot settle it.** A 90 % interval over resampled stations runs from −26 to 32 °C-days (blocked). At the 40 natural stations among them the seasonal form is worse, by 9.7 blocked and 6.4 leak-free.
+- **It does better where nobody expected it.** At the 157 other stations the gain is 15.9 blocked and 15.6 leak-free (interval 4 to 27), over the margin; at the 96 natural ones it is 10.8 and 10.4 (interval −3 to 25). The rule did not let those stations adopt the form, because #325 had already settled them on each gauge's own fits. These scores have now been seen, so they cannot be the test either: #401 asks for one on data not yet scored.
+- **It helps the season's total, not its days.** Daily RMSE is slightly worse for the seasonal form in both sets, by 0.01 to 0.05 °C, while the station's own fits improve by 0.11 to 0.12.
+- **Its parameters are hard to predict.** The regression explains 4 % of the variance of the seasonal form's equilibrium intercept held out, against 33 % for the three-parameter form's, 11 % of the swing's cosine part and none of its sine part (blocked). The swing is as large outside the group as in it: a median of 2.6 °C in both.
+
+**Recovery, run first.** All 209 stations were simulated on their own air from known parameters. With no seasonal term the rule took the form on neither set; with a swing of 6 °C in the group alone it took it there. It also took it at 3 °C and not at 1.5, so a real swing of 3 °C at the glacier stations, shared by them all, would have been seen. A swing in the group alone also gave the *other* stations a gain (11 at 3 °C, 25 to 26 at 6), because one regression trains on every station and the three-parameter form's parameters are bent by the group's: a gain outside the group is not proof of a seasonal signal there.
+
+**Limits.**
+- Before the recovery had passed, a trial of the script scored 29 of the real station-years to find bugs. The rule was registered before it and nothing in the rule or the recovery's settings changed after.
+- The logger sites were not scored: their rule fixes its inputs.
+
 ## Groundwater as a ninth trait
 
-**Verified:** 2026-12-28 · **Issues:** #333 (from #342)
+**Verified:** 2026-12-28 · **Issues:** #333 (from #342) · **Produced by:** `scripts/temp_trait_candidates.R` → `data/checks/temp_trait_candidates.txt`; the rule in `scripts/temp_trait_candidates_rule.R`, registered at 672d2980 after the seasonal form's scores and before any candidate entered a fit · frame `df0de9be8a`, HYDAT 2026-07-17, discharge build digest 1ae9e657
+
+**Neither measure passes.** Added to the baseline's eight traits, a gauge's own baseflow index and the published low-flow share change the held-out GSDD error by under 1 °C-day. The rule asked for a gain of 10 in both pools.
+
+| | stations | eight traits, blocked / leak-free | with the measure | gain | 90 % interval, blocked |
+|---|---|---|---|---|---|
+| the gauge's baseflow index | 188 | 289.3 / 292.5 | 290.3 / 293.4 | −0.9 / −0.9 | −8 to 7 |
+| the published low-flow share | 207 | 295.9 / 300.1 | 295.1 / 299.3 | 0.8 / 0.8 | −6 to 8 |
+
+GSDD error in °C-days, the regression's, as in the whole-station holdout above; each row's two arms are fitted on the same stations.
+
+**What it means for the reach model.** Neither enters it. The baseflow index was the most a flow-based measure could add, since it reads the gauge's own record, so carrying it to reaches by a model is not worth building for this regression. The mapped measures below were not tested, and the owner's gate was to compute one only if a flow-based one passed; nor is a groundwater term in the equation pursued (#333). The result does not show that groundwater has no effect on these streams:
+- **The filter's slow flow is not groundwater alone.** The eight traits already explain 75 % of the index's variance: it follows basin size (correlation 0.72) and lake cover (0.55). What is left after them carries no signal here.
+- **At the 128 natural gauges the index gains 7.5 blocked and 7.2 leak-free** (interval −0 to 16), under the margin and read after the fact. A dam changes a river's slow flow for other reasons.
+- **The low-flow share is a model's, and mostly winter's.** Its lowest month falls between December and April at 156 of the 207 stations and in August or September at 47.
+- **The test sees only a large effect.** A planted column that lifted the explained variance of the equilibrium intercept from 0.33 to 0.57 held out gained 13 to 15 and passed; a column of noise gained nothing. A weaker trait would not pass.
+- **The gauges are mostly rivers.** Spring-fed creeks, where groundwater matters most, are hardly among them.
 
 **The candidates, read before any was tested.** What each measures, and what it cannot tell apart; nothing but listings and metadata was fetched.
 
@@ -230,7 +273,7 @@ For 17 of the 28 the nearest gauge the baseline trains on is neither upstream no
 | the province's mapped aquifers | 1,166 polygons of developed aquifers (`WHSE_WATER_MANAGEMENT.GW_AQUIFERS_CLASSIFICATION_SVW`) | an aquifer nobody has drilled from no aquifer: only developed ones are mapped | not counted: the layer was not fetched | polygons from geology, hydrology and topography | Open Government Licence - British Columbia; the WFS host serves no robots.txt |
 | permeability, GLHYMPS 2.0 | the permeability of the ground at and near the surface, from geological maps (doi 10.5683/SP2/TTJNIU) | whether there is water to move, and where it comes out | all, by its global extent | geological map polygons | CC BY 4.0; one zip of 2.6 GB; the host's robots.txt does not allow its metadata API |
 
-The first two are tested (the owner's choice, 2026-12-28): they need no new download, and the first shows the most a flow-based measure could add. The mapped ones are computed only if either passes.
+The first two were tested (the owner's choice, 2026-12-28): they need no new download, and the first shows the most a flow-based measure could add. The mapped ones were to be computed only if either passed, so they are not.
 
 ## Using it
 
@@ -241,8 +284,9 @@ The first two are tested (the owner's choice, 2026-12-28): they need no new down
 ## Not done
 
 - No hierarchical fit: each station is alone, and a sparse one is fitted only from 365 observed days.
-- No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges, and air2stream's seasonal form beats the three-parameter one by 5.3 °C-days held out, under the margin that would adopt it (#325).
+- No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges, air2stream's seasonal form beats the three-parameter one by 5.3 °C-days held out, under the margin that would adopt it (#325), and with its parameters predicted from traits it is not taken where glaciers feed the stream (#331).
 - The fill's validation is at ECCC gauges only; loggers were held out of the whole-station baseline alone.
 - The interval has no parameter uncertainty.
 - At a station with no record: no network model (#223), no interval on GSDD, and on stream order 1 or 2 one creek gauge (08LE108) and no logger site.
+- No groundwater trait: neither measure tested helps the baseline (#333). No floodplain trait: the published floodplain layers cover the whole basin of 40 of the 209 stations, and the rule needs 100 (#332).
 - No discharge in the model: air2stream's flow forms do not beat it by the registered margin at the gauges (#325), so neither the fill nor the baseline takes flow.
