@@ -26,7 +26,9 @@
 # - the files' times are UTC; an hour belongs to the day of its local standard
 #   time, UTC-8, or UTC-7 for stations in the Peace and Liard drainages (WSC
 #   drainage areas 07 and 10), which keep Mountain Standard Time all year, so a
-#   provincial day means the same day as a HYDAT or ECCC one. `utc = TRUE`
+#   provincial day means the same day as a HYDAT or ECCC one (the four stations
+#   the files hold there are in 07F and 10C, all UTC-7 at ECCC; the part of 07E
+#   ECCC keeps at UTC-8 holds none, so a station there needs this looked at). `utc = TRUE`
 #   builds UTC days instead, the survey's rule, which only the harvest report's
 #   reproduction of the survey uses.
 #

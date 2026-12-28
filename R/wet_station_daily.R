@@ -55,8 +55,12 @@
 #'   provincial station at its site is joined to it and `"hydat"` is asked
 #'   too. `"provisional"` reads the water-temp-bc archive of ECCC daily means
 #'   (option `wet.provisional_root`, default
-#'   `s3://water-temp-bc/data/canonical/Parameter=6/`) with duckdb, and
-#'   `"realtime"` calls [tidyhydat::realtime_ws()] for the days after the
+#'   `s3://water-temp-bc/data/canonical/Parameter=6/`) with duckdb, leaving out
+#'   the provisional days of a gauge that never reads above 0 in that archive
+#'   (08MG022 is the one there is, most likely a gauge that measures level
+#'   only), so it comes back as no flow rather than a dry river; its days at 0
+#'   are left out of `"realtime"` too when both are asked. A stream dry on some
+#'   days keeps them. `"realtime"` calls [tidyhydat::realtime_ws()] for the days after the
 #'   other sources end (at most about 18 months back). `"bcenv"` reads the
 #'   provincial network's stations named in `snapshot`'s station registry,
 #'   from the province's hourly files (Open Government Licence - British
@@ -161,11 +165,16 @@ wet_station_daily <- function(stations, hydat = wet_hydat_path(), from = NULL, t
   # therefore never fills a hole inside HYDAT's approved record, which ECCC
   # chose not to publish, whatever window is asked for.
   out <- wet_daily_empty()
+  dry <- character()
   if ("hydat" %in% sources && length(federal)) {
     out <- wet_daily_try("hydat", wet_hydat_daily(hydat, federal))
   }
   if ("provisional" %in% sources && length(federal)) {
     pv <- wet_daily_try("provisional", wet_provisional_daily(federal))
+    # judged on the archive's whole record, before any day is cut, so no
+    # window or HYDAT's end changes which gauges are left out
+    dry <- wet_never_flowed(pv)
+    pv <- pv[!(pv$station_number %in% dry & pv$status == "provisional"), ]
     out <- rbind(out, wet_daily_after(pv, out))
   }
   if ("realtime" %in% sources && length(federal)) {
@@ -181,6 +190,8 @@ wet_station_daily <- function(stations, hydat = wet_hydat_path(), from = NULL, t
       wet_daily_try("realtime", wet_realtime_daily(st, start, end))
     })
     rt <- do.call(rbind, c(list(wet_daily_empty()), rt))
+    # the same gauge's zeros in the feed, which would otherwise come back; a day it reads above 0 stays
+    rt <- rt[!(rt$station_number %in% dry & rt$status == "provisional" & rt$q_m3s <= 0), ]
     out <- rbind(out, wet_daily_after(rt, out))
   }
   # A HYDAT gauge the provincial station at its site continues (wet_hydat_joins(),
@@ -374,6 +385,15 @@ wet_daily_after <- function(x, prior) {
   x[is.na(cut) | as.numeric(x$date) > cut, ]
 }
 
+# Stations whose record `d` (the archive's whole record, wet_provisional_daily())
+# never reads above 0: most likely a gauge that measures level only, whose
+# discharge field holds 0 (08MG022, 1,400 days, the only one of 298 on
+# 2026-12-28; scripts/station_day_stamps.R, #339). A failed read gives no rows
+# and so names no station.
+wet_never_flowed <- function(d) {
+  setdiff(unique(d$station_number), d$station_number[d$q_m3s > 0])
+}
+
 # A failing source is skipped, not fatal: the others are still worth returning.
 # Two registries claiming one number is a broken package, not a failing source.
 # tryCatch() nests its handlers, so the conflict is recorded and raised after it returns.
@@ -441,8 +461,15 @@ wet_hydat_daily <- function(hydat, stations) {
 }
 
 # ECCC daily means archived monthly by water-temp-bc: the whole archive for the
-# stations. Timestamps are 08:00 UTC, local midnight, so the UTC calendar date
-# is the day the mean describes.
+# stations. The UTC calendar date of a stamp is the day the mean describes,
+# whichever of two hours it is stamped at: 07:00 UTC, local midnight, at the
+# UTC-7 stations of the Columbia and Kootenay basins (08N, 19) and at 10DA001;
+# 08:00 UTC at every other, which is local midnight at the UTC-8 stations and
+# 01:00 local standard time at 18 UTC-7 stations in the Peace and Liard (07E,
+# 07F, 10B, 10C). Checked against HYDAT's own days: the same day matches best
+# at every station with enough overlap to compare, 13 of those 18 among them; the
+# other 5 (10BE) have none (scripts/station_day_stamps.R,
+# data/checks/station_day_stamps_20261228.txt, #319).
 wet_provisional_daily <- function(stations) {
   if (!requireNamespace("duckdb", quietly = TRUE)) {
     stop("install duckdb to read provisional flows", call. = FALSE)
