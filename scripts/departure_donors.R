@@ -45,7 +45,7 @@ stamp <- function(...) message(format(Sys.time(), "%H:%M:%S "), ...)
 # ---- the rule as registered ---------------------------------------------------------------------
 rule_file <- "scripts/departure_donors_rule.R"
 rule_registered <- "a7455e45363078872ccc0a2a3ae564120b718a43"
-rule_commit <- "08aa950d93f0bc15cbc8e48c33961b5169c032e7"  # Amendment 1
+rule_commit <- "17b7304891a1dcde9d8f095d89307bb224f2c15e"  # Amendment 1
 rule_md5 <- local({
   tmp <- tempfile()
   st <- system2("git", c("show", paste0(rule_commit, ":", rule_file)), stdout = tmp, stderr = FALSE)
