@@ -15,13 +15,14 @@
 # refuses, and a run and period whose files are not all cached is reported "not built". The fetch asks
 # for every run's 2099 first, and a file already cached is not asked for again.
 #
-# The build needs a database holding the main-flow tree and the lookup the published flow tables were
-# built on, which it checks first, and the 720 files of 1981-2010 rule 5 read (scripts/scenario_basis.R).
+# The build needs the 720 files of 1981-2010 rule 5 read (scripts/scenario_basis.R) and a database
+# holding the main-flow tree and the lookup the published flow tables were built on; it checks both
+# before it accumulates anything.
 # It needs no province run and no fit. WET_WORKERS (default 4) processes accumulate.
 #
 # Accumulations are kept under <data root>/scenario_output/. Report: data/checks/scenario_output_<release>.txt
-# (tracked), byte-identical on a rerun at one commit. Findings: research/pcic_scenarios.md. Connection
-# from WET_PG*.
+# (tracked), byte-identical on a rerun at one commit with no fetch running. Findings: research/pcic_scenarios.md.
+# Connection from WET_PG*.
 
 devtools::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")           # wb_release(), wb_report()
@@ -69,6 +70,7 @@ pg <- function() {
 conn <- pg()
 bbox <- so_bbox(conn)
 need <- so_need(bbox, pcic_dir)
+log <- read_fetch_log(f_log)   # read with the files, so the report's two counts are of one moment
 is_base <- need$y %in% so_periods[[so_base]]
 if (anyNA(need$file[is_base])) {
   stop(sum(is.na(need$file[is_base])), " of the ", sum(is_base), " files of 1981-2010 are not cached in ", pcic_dir,
@@ -283,7 +285,6 @@ for (k in seq_len(nrow(combos))) {
 }
 
 # ---- report --------------------------------------------------------------------------------------------------
-log <- read_fetch_log(f_log)
 log_line <- if (is.null(log)) {
   "requests logged: none"
 } else {
