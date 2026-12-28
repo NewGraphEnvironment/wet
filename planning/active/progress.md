@@ -8,8 +8,10 @@
 - Both reports byte-identical on a rerun from cache
 - #331's and #333's bodies carry their outcomes; #332's its coverage; #342's batch 55 table has #333 alone
 - Review round 1 started 2026-12-28 20:21 UTC, two reviewers (`review-round1.md` the seasonal form, `review-round1b.md` the groundwater traits), and the full test suite beside them
-- Round 1: nine findings, no verdict changed. The seasonal gain outside the group rests on two stations' fits (15.9 to 7.3 without them), so the write-up, #331 and #401 are corrected; `scripts/temp_holdout_sensitivity.R` reports it. The traits run was made again with the parts it read held to the manifest: every number the same
-- Next: rounds 2 and 3 at least, the verdict, `/planning-archive`, `/gh-pr-push` (`Bump: patch`; the merge marks #331 and #333 done; name the older scripts missing from `scripts/discharge_publish_own.R`), then wait on the checks. After the merge: tell #239 the kriging predicts the three-parameter form's parameters at every station
+- Round 1: ten findings, no verdict changed. The seasonal gain outside the group passes the margin only with two stations' fits in the training (15.9 to 9.3 without them, or 7.3 with them out of the seasonal form's training alone), so the write-up, #331 and #401 are corrected; `scripts/temp_holdout_sensitivity.R` reports it. The traits run was made again with the parts it read held to the manifest: every number the same
+- Round 2: six findings, four inside round 1's fixes; the sensitivity script now makes the published scores again before its own
+- Round 3, an enumeration by two reviewers: 929 of the 1,240 sentences and messages the branch and its five issues hold (the rest are the plan's and #342's, reviewed before the build) and 106 guards. No verdict or published number changed
+- Next: the last fixes read once more, the verdict, `/planning-archive`, `/gh-pr-push` (`Bump: patch`; the merge marks #331 and #333 done; name the older scripts missing from `scripts/discharge_publish_own.R`), then wait on the checks. After the merge: tell #239 the kriging predicts the three-parameter form's parameters at every station
 
 ## Session 2026-12-28
 

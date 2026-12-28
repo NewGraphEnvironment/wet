@@ -2,7 +2,7 @@
 
 ## Issue context
 
-**If we do it:** we learn, each under a rule registered before any score, whether air2stream's seasonal form helps where glaciers or late snowmelt drive the water, and whether floodplain extent or groundwater upstream helps predict a reach's water temperature; what passes, the reach model starts from. **If we never do:** glacier-fed reaches keep the air-only form, which misses them by about 145 °C-days of growing-season degree days against about 116 elsewhere, and two candidate traits that bear on warming are never tested.
+**If we do it:** we learn, each under a rule registered before any score, whether air2stream's seasonal form helps where glaciers or late snowmelt drive the water, and whether floodplain extent or groundwater upstream helps predict a reach's water temperature; what passes, the reach model starts from. **If we never do:** glacier-fed reaches keep the air-only form, which at gauges, on their own fits, misses by about 145 °C-days of growing-season degree days against about 116 elsewhere, and two candidate traits that bear on warming are never tested.
 
 Order: `planning/backlog.md`, move 45. Run `/planning-init <this issue>`: one phase per batch, one PR, batch 54 first. It waits on the merge of PR #337 (#325, air2stream with discharge, whose forms and scores batch 54 reuses), and on moves 34, 37, 38, 40, 41, 42, 44 and 46 (`CLAUDE.md`; with 37, 38 and 46 the baseline's frame and holdout, which they rerun or correct first, and its research file), and on move 47 (batch 60, settled on 2026-12-22: the frame and its scores stand as they are; 5 of its 209 gauges, 08JB002, 08LE020, 08LF033, 08NE039 and 08NL050, read an area measured further down their river, none more than 0.2 % off, and #373 changes the published catchment tree and not the frame; a new trait computed by the same recipe has the same limit on those segments, `data/checks/segment_lut_area.txt`). Move 23 (kriging) waits on this move.
 
@@ -62,7 +62,7 @@ From `frame_df0de9be8a.rds` (`stations$glacier`, `stations$snowmelt_doy_50`, the
 - Half the snow gone (`snowmelt_doy_50`): quartiles 117, 133 and 150; the tenth and ninetieth percentiles 107 and 162.
 - Stations melting on or after day 135: 97, of which 27 have no glacier; day 140: 87, 21 with none; day 145: 64, 9; day 150: 50, 2; day 160: 27, 0.
 - Glacier cover of at least 1 % or melt on or after day 150: 64 stations; with day 140: 98.
-- Correlation of glacier cover with the melt date 0.50, of any glacier with it 0.62. Late melt and glaciers pick nearly the same stations at the late thresholds.
+- Correlation of glacier cover with the melt date 0.50, of any glacier with it 0.62. Nearly every late-melting station has some glacier upstream; the reverse does not hold.
 - Among the 52 at 1 % or more: 40 natural, 11 regulated, 1 unflagged; 11 lake outlets; sub-drainages 08M 14, 08N 8, 08E 7, 08G 6, 08F 4, 08K 4, 08L 4, 08D 2, 08J 2, 08C 1.
 
 ### What the code already allows
@@ -111,7 +111,7 @@ From `frame_df0de9be8a.rds` (`stations$glacier`, `stations$snowmelt_doy_50`, the
 
 ### Phase 1: a smoke test scored 29 real station-years before the recovery passed
 
-- The two scripts were tried on a cut-down copy (14 group stations, 15 others, one truth year each) to find bugs before the code hash fixed them. The scoring script's trial ran on real records, so five-parameter scores at 29 station-years were seen before the recovery report existed: the seasonal form lost by 46 in the group and by 85 outside, on a regression of nine coefficients trained on under 28 stations, which says little about the full frame.
+- The two scripts were tried on a cut-down copy (14 group stations, 15 others, one truth year each) to find bugs before the code hash fixed them. The scoring script's trial ran on real records, so five-parameter scores at 29 station-years were seen before the recovery report existed: the seasonal form lost by 46 in the group and by 85 outside, on a regression of nine coefficients trained on at most 28 stations, which says little about the full frame.
 - The rule was registered before it (8d7ac6f4) and the recovery's settings were fixed in the plan; neither was changed after. The one fix the trial led to makes the cache directory. A later trial should run on simulated records.
 
 ### The floodplain layers: which groups matter most
@@ -121,10 +121,21 @@ From `frame_df0de9be8a.rds` (`stations$glacier`, `stations$snowmelt_doy_50`, the
 ### Phase 2: what the candidates' sources say (read, no data fetched)
 
 - Counts on the 209 stations: 196 have any HYDAT flow at release 20260717, 188 have at least 5 complete years (194 at least 3; median 50 among those with flow); 207 have routed PCIC's months at their segment (not 10AC005, 10CD004). Both measures pass the 100-station minimum.
-- The Lyne and Hollick filter's published standard, Ladson et al. (2013, doi 10.7158/13241583.2013.11465417), is not in the group library and has no open copy. Its settings were read from CRAN's hydroEvents 0.13.0, `baseflowB()` ("after Ladson et al"): alpha 0.925, 3 passes, 30 days reflected at each end, each pass starting at the measured flow; and from an open paper that cites it: 0.925 and three passes (forward, backward, forward) are Nathan and McMahon (1990)'s, for daily flow (doi 10.1016/j.jhydrol.2024.131483, p. 2).
+- The Lyne and Hollick filter's published standard, Ladson et al. (2013, doi 10.7158/13241583.2013.11465417), is not in the group library and has no open copy. Its settings were read from CRAN's hydroEvents 0.13.0, `baseflowB()` ("after Ladson et al"): alpha 0.925, 3 passes, 30 days reflected at each end, the first pass starting at the measured flow and each later one at what the pass before left; and from an open paper that cites it: 0.925 and three passes (forward, backward, forward) are Nathan and McMahon (1990)'s, for daily flow (doi 10.1016/j.jhydrol.2024.131483, p. 2).
 - GLHYMPS 2.0 (doi 10.5683/SP2/TTJNIU): CC BY 4.0, one zip of 2,595,563,951 bytes. The host's robots.txt lists its metadata API as not allowed; one metadata request was made in the same command that read it, and no more.
 - The province's mapped aquifers: 1,166 polygons, Open Government Licence - British Columbia, "developed ground water aquifers in BC (that have been mapped)".
 
 ### Errors that cost a retry
 
 - The degree-day call costs about 50 ms of processor time a station-year whatever is batched (gsdd's cost is per year), so scoring is minutes of processor time. On a machine at a load of 200 a `nice` process gets about a thirteenth of a core: do not `nice` the runs.
+
+## Comments left as they stand in files a run is keyed on
+
+Found in review round 3. Each file is hashed into its reports (and the two rule files are held to their registering commits), so a changed comment would mean another run; no score or verdict reads any of them. The write-up states each correctly.
+
+- `scripts/temp_trait_candidates_rule.R`: "the low month is in winter in the interior" does not hold at nine interior gauges (08EC004, 08EE003, 08EE013, 08LE108, 08LG010, 08NE039, 08NM165, 08NM174, 08NM248), where it falls between August and October. "Shows the most a flow-based groundwater trait could add" means that an index modelled for reaches is not expected to do better. Of the filter's passes only the first starts at the measured flow. "A weaker trait will not pass" is not exact: a planted column a little noisier than the one reported gained 11.9 in the blocked pool.
+- `scripts/temp_seasonal.R` and its report: "the rule reads the first row's gains alone". It reads the first two rows, and only the first can adopt the form.
+- `scripts/temp_trait_candidates_lib.R`: the side table is built in `scripts/temp_trait_candidates.R`, not in the lib; a later candidate also needs its name in the registered rule, by a dated amendment.
+- `scripts/temp_trait_candidates.R`: a first run scores and caches the candidates before it looks at parity and the plants, and judges nothing until both hold.
+- `scripts/temp_seasonal_recover.R`: the old report is removed once the code and the rule are checked, not when the run starts.
+- `WET_WORKERS=2.9` runs as 2 in both libs; no result depends on it.

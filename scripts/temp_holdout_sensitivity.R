@@ -10,10 +10,12 @@
 #   2. the low-flow share's gain (data/checks/temp_trait_candidates.txt) with the river's own segment
 #      at the three gauges whose frame segment is a side channel or a connector
 #      (data/checks/temp_baseline_own_line.txt names both).
-# Each part first predicts and scores the published arms again through the functions it uses for its
-# own, and stops unless every season's GSDD is the cached one within 1e-6 degC-days.
+# Each part first predicts and scores both arms of its published gain again through the functions it
+# uses for its own, and stops unless every season's GSDD, predicted and observed, is the cached one
+# within 1e-6 degC-days.
 #
-# Needs both scripts' caches under the code as it stands, and the live discharge manifest. Writes
+# Needs both scripts' caches under the code as it stands, the baseline's frame and the temperature
+# caches it names, and the live discharge build (its manifest and three groups' monthly parts). Writes
 # data/checks/temp_holdout_sensitivity.txt. WET_WORKERS processes, 4 by default.
 
 lib_md5 <- tools::md5sum("scripts/temp_trait_candidates_lib.R")
@@ -68,11 +70,11 @@ predicted <- function(form, pool, keep) {
   dimnames(p) <- dimnames(th)
   p
 }
-# Stops unless `new` holds the GSDD of `old` at every station-year of every run.
+# Stops unless `new` holds the predicted and observed GSDD of `old` at every station-year of every run.
 same_scores <- function(new, old, what) {
   m <- match(paste(new$run, new$station_number, new$year), paste(old$run, old$station_number, old$year))
   if (nrow(new) != nrow(old) || anyNA(m) || anyDuplicated(m) || !identical(is.na(new$gsdd), is.na(old$gsdd[m])) ||
-        max(abs(new$gsdd - old$gsdd[m]), na.rm = TRUE) > 1e-6) {
+        max(abs(new$gsdd - old$gsdd[m]), na.rm = TRUE) > 1e-6 || max(abs(new$gsdd_obs - old$gsdd_obs[m])) > 1e-6) {
     stop(what, " is not made again", call. = FALSE)
   }
 }
@@ -132,6 +134,9 @@ stopifnot(vapply(names(river), function(s) {
 }, logical(1)))
 low <- ttc_low_share(wet_segment_monthly(NULL, unname(river), source = "pcic_routed", catalog = catalog,
                                          groups = c("QUES", "LFRA", "OKAN")), unname(river))
+# as scripts/temp_trait_candidates.R: the parts themselves are held to the manifest, after the read
+parts <- catalog[catalog$dataset == "discharge/fwa/v1/segment_monthly" & catalog$source == "pcic_routed", ]
+stopifnot(nrow(parts) > 0, all(wet_catalog_verify(parts)$ok))
 share <- side$winter_share
 share[match(names(river), ids)] <- low$share
 k <- !is.na(side$winter_share)
@@ -141,6 +146,7 @@ ctx <- list(ids = ids, z = z, x = x, th = th, fold = st$fold, related = fr$relat
 regression <- function(d) d[grepl(" regression$", d$run), ]
 traits <- arms[["winter_share traits"]]
 with <- arms[["winter_share with"]]
+same_scores(ttc_arm(ctx, k), regression(traits), "the eight traits' published score")
 same_scores(ttc_arm(ctx, k, side$winter_share), regression(with), "the low-flow share's published score")
 moved <- ttc_arm(ctx, k, share)
 parallel::stopCluster(cl)
@@ -152,7 +158,9 @@ lines <- c(
   "Made after the scores were seen, in review: not a test, and no rule reads it.",
   sprintf("frame: %s; code: seasonal %s, traits %s", fr$key, ts_code, code),
   r$inputs,
-  "both published arms predicted and scored again here: the cached GSDD at every station-year, within 1e-6", "",
+  paste("both arms of each published gain predicted and scored again here: the cached GSDD at every station-year,",
+        "within 1e-6"),
+  "",
   "## The largest seasonal swings among the stations' own fits (degC), with the response rate a3",
   fmt(data.frame(station = ids[o[1:5]], swing = swing[o[1:5]], eq0 = r$own$a2s_5[o[1:5], "eq0"],
                  a3 = stats::plogis(r$own$a2s_5[o[1:5], "rate"]), observed_days = fr$fit$n_obs[o[1:5]],

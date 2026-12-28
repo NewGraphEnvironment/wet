@@ -1390,8 +1390,7 @@ other watershed groups, and scores later as one more column of the same side tab
 
 **Touches:** `research/station_temperature_fill.md`, `research/catchment_traits_segments.md`, and a new `scripts/temp_trait_candidates.R` with its rules, side table and report (named at the plan gate)
 
-Gate: the groundwater measure, picked once each candidate is read; which floodplain layer, and whether it covers every
-watershed group the frame holds; each trait's rule registered before any score; a trait that passes enters
+Gate: the groundwater measure, picked once each candidate is read; the rule registered before any score; a trait that passes enters
 `wet_segment_traits()` and the published catchment tree only through its own issue (stored data, the owner's).
 
 ### 56. The snap: the lake flag on a refused snap, and gauges off their watershed's own line
