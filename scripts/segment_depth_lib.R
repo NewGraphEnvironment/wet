@@ -137,6 +137,20 @@ sd_published_means <- function(ws, values, irregular, want, cols) {
   up
 }
 
+# The code of the functions named and of every sd_ object they reach, as text, for a cache's key
+sd_code <- function(entry, env = environment(sd_code)) {
+  seen <- character()
+  todo <- entry
+  while (length(todo)) {
+    f <- get(todo[1], envir = env)
+    seen <- c(seen, todo[1])
+    if (is.function(f)) todo <- c(todo, intersect(codetools::findGlobals(f), ls(env, pattern = "^sd_")))
+    todo <- setdiff(todo, seen)
+  }
+  seen <- sort(seen, method = "radix")
+  unlist(lapply(seen, function(n) c(n, deparse(get(n, envir = env), control = c("keepNA", "keepInteger")))))
+}
+
 # ---- the reads --------------------------------------------------------------------------------------
 # A group's published sample: the columns given that it holds, cover and the in-BC share
 sd_sample_cols <- function(f) names(arrow::ParquetFileReader$create(f)$GetSchema())

@@ -170,3 +170,17 @@ test_that("the gauges are read from the count's report", {
   expect_identical(g$station[g$kind == "short record"], c("08DA009", "10BB001"))
   expect_error(l$sd_gauges("nothing"), "names no")
 })
+
+test_that("a cache's key moves with the code behind it and with no other", {
+  l <- local_lib()
+  was <- list(own = l$sd_code("sd_own_job"), pub = l$sd_code("sd_published_job"))
+  expect_true(all(c("sd_own_job", "sd_group_sums", "sd_read_sample", "sd_sample_cols") %in% was$own))
+  expect_false("sd_row" %in% unlist(was))
+  l$sd_row <- function(...) NULL
+  expect_identical(l$sd_code("sd_own_job"), was$own)
+  body(l$sd_group_sums)[[2]] <- quote(lack <- character())
+  expect_false(identical(l$sd_code("sd_own_job"), was$own))
+  expect_identical(l$sd_code("sd_published_job"), was$pub)
+  l$sd_sample_cols <- function(f) "p"
+  expect_false(identical(l$sd_code("sd_published_job"), was$pub))
+})

@@ -26,8 +26,8 @@
 # minutes reading the tree, the lookup and the segments takes. WET_SD_GROUPS names watershed groups
 # that reach no other (data/checks/segment_group_closure.txt), and measures only the case in them.
 # WET_SD_PLANT puts in a fault that must stop the run: `drop` loses one group's polygons, `move`
-# gives a polygon to the wrong segment, `coef` changes a coefficient of the fit. A trial or a planted
-# run caches apart and reports to <WET_DATA_ROOT>/logs/388/, never data/checks/.
+# gives a polygon to the wrong segment, `coef` adds 1 mm to every zone's intercept. A trial or a
+# planted run caches apart and reports to <WET_DATA_ROOT>/logs/388/, never data/checks/.
 #
 # Writes data/checks/segment_depth_<release>.txt, byte-identical on a rerun.
 
@@ -111,7 +111,7 @@ if (all(file.exists(f_shape))) {
     stop(f_shape[2], " is not the shape the published days were made with")
   }
 }
-if (plant == "coef") fits$wb$coef$a[1] <- fits$wb$coef$a[1] + 1
+if (plant == "coef") fits$wb$coef$a <- fits$wb$coef$a + 1  # 1 mm, in every zone: a trial holds few
 
 # ---- the database --------------------------------------------------------------------------------------
 pg <- function() {
@@ -220,11 +220,12 @@ smp <- vapply(match(sort(files$group[files$role == "sample" & in_run(files$group
 names(smp) <- sub("^part-([A-Z]{4})\\.parquet$", "\\1", basename(smp))
 zones <- sort(unique(unlist(lapply(smp, function(f) grep("^zp?[0-9]+$", sd_sample_cols(f), value = TRUE)))))
 cols <- c(sd_cols(fits), zones)
-# what the caches are made from: the inputs, the library and what it calls to sum
-code <- unname(tools::md5sum(c("scripts/segment_depth_lib.R", file.path("R", c("wet_upstream_means.R", "wet_upstream_sums.R", "wet_ws_fetch.R")))))
-key <- function(...) {
+# what a cache is made from: the inputs, and the library's functions behind `entry` with what they call
+# of the package, so an edit to a table's code remakes no sum
+code <- unname(tools::md5sum(file.path("R", c("wet_upstream_means.R", "wet_upstream_sums.R", "wet_ws_fetch.R"))))
+key <- function(entry, ...) {
   used <- files$md5[match(names(smp), files$group)]
-  substr(wet_md5_text(c(sfl_input_lines(rd), used, code, cols, trial, ...)), 1, 10)
+  substr(wet_md5_text(c(sfl_input_lines(rd), used, code, sd_code(entry), cols, trial, ...)), 1, 10)
 }
 save_atomic <- function(x, f) {
   tmp <- tempfile(tmpdir = dirname(f))
@@ -232,8 +233,8 @@ save_atomic <- function(x, f) {
   if (!file.rename(tmp, f)) stop("could not write ", f)
   invisible(f)
 }
-f_own <- file.path(cache, sprintf("own_%s.rds", key("own", plant, sprintf("%.0f", nodes))))
-f_pub <- file.path(cache, sprintf("published_ground_%s.rds", key("pub", sprintf("%.0f", polys))))
+f_own <- file.path(cache, sprintf("own_%s.rds", key(c("sd_nearest", "sd_parts", "sd_own_job", "sd_gather", "sd_down"), plant, sprintf("%.0f", nodes))))
+f_pub <- file.path(cache, sprintf("published_ground_%s.rds", key("sd_published_job", sprintf("%.0f", polys))))
 basins <- sort(unique(cat_q$code[cat_q$dataset == "discharge/fwa/v1/watershed_monthly"]), method = "radix")
 wd <- getwd()
 if (!file.exists(f_own)) {
@@ -275,7 +276,7 @@ stopifnot(identical(as.numeric(ground$watershed_feature_id), as.numeric(polys)),
 
 # ---- the published rows ---------------------------------------------------------------------------------
 parts <- cat_q[cat_q$scenario == "historical" & cat_q$dataset %in% paste0("discharge/fwa/v1/", c("segment", "watershed"), "_monthly"), ]
-f_rows <- file.path(cache, sprintf("published_rows_%s.rds", key("rows", digest, sprintf("%.0f", c(polys, case$linear_feature_id, gauges$id)))))
+f_rows <- file.path(cache, sprintf("published_rows_%s.rds", key("sd_published_rows", digest, sprintf("%.0f", c(polys, case$linear_feature_id, gauges$id)))))
 if (!file.exists(f_rows)) {
   stamp("reading the published rows")
   verified <- function() {
