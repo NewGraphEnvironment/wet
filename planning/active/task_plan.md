@@ -4,7 +4,7 @@ Four batches, one pull request, in the order 51, 52, 56, 53. Batch 51 (#335, #32
 
 ## Decided at the gate
 
-No owner was at this gate; these are the plan's own mechanism choices, made 2026-12-27. What is the owner's is under "Open decisions".
+No owner was at this gate; these are the plan's own mechanism choices, made 2026-12-27. What is the owner's is under "Answered at the plan gate".
 
 - **All eight members stay in this pull request.** The moves it waited on (34, 37, 38, 40, 41, 42, 47) and PR #337 are merged.
 - **The regulation script runs from the snapshot directory it already has** (20261124, `WET_REG_SNAPSHOT`), linked into this checkout's `data/`, so it makes no request to the province.
@@ -16,39 +16,15 @@ No owner was at this gate; these are the plan's own mechanism choices, made 2026
 - **Reports that batches 51 and 56 stale are rerun whatever the answer to decision 7**: the donor test reads the regulation table and 08NH0001's days, and Naver's box holds two gauges the snap change moves (08KH006, 08KG003).
 - **A site report's rule line changes only where its box holds a joined gauge**, so the other sites' reports stay byte-identical unless a snap moved.
 
-## Open decisions
+## Answered at the plan gate, 2026-12-28 (the owner's, in the issue's "Answered at the plan gate, 2026-12-28")
 
-1. **Five Mile Creek's provincial flows read two to four times too high from January 2021 to spring 2023: keep, flag or drop those days?** Five nearby gauges agree that the fault is in this gauge's record. In January 2022 it averages 7.6 m³/s, where the federal gauge's highest January day in 33 years was 0.85.
-   - (a) Recommended: drop them. The days read as missing, so no average or trend can use them. The province's files are untouched, and a later edit brings the days back. If the final dates differ from this span by more than a month, you are asked again.
-   - (b) flag them. The days still come back, marked as unchecked, and anything that does not look at the mark uses the high flows. A later edit undoes it.
-   - (c) keep them, and say so in the documentation. Anything reading this creek uses the high flows. They can still be dropped later.
-   If not answered: the days are kept, as (c), and #321 stays open with the evidence.
-2. **One gauge of 298, Harrison River below Morris Creek (08MG022), reports a flow of 0 on all of its 1,400 days: drop, flag or only document it?** It most likely measures water level only.
-   - (a) Recommended: drop a gauge's unapproved record when it has never read above 0. Asking for that gauge then gives nothing instead of a dry river. A stream that is dry only on some days is unaffected; one that has never once had flow in the record would be dropped too, and today there is none. A later edit undoes it.
-   - (b) flag it. The zeros still come back, with a mark that every user has to know about. A later edit undoes it.
-   - (c) document it. The zeros still come back and read as a dry river. Nothing to undo.
-   If not answered: the record is dropped, as (a).
-3. **The stream temperature test that used measured flow (#325) has three reports made from a set of gauges that has since been replaced, and this move edits the code that reads its flow. Rerun the test, or leave its reports as the record?** Its saved inputs were already unusable before this move, so the next temperature move has to build its own either way.
-   - (a) Recommended: leave them. The finding, that flow does not improve the model, stands as published. The test can still be rerun later.
-   - (b) rerun it on the current gauges. That is about an hour and a half of computing after its scripts are adapted, and its published numbers would change. The old reports stay in the history, so it can be undone.
-   If not answered: the reports stay as the record, as (a).
-4. **When wet cannot match a gauge to a stream, what should its "sits at a lake outlet" answer say?** Today it says yes or no about a stream the gauge is not on.
-   - (a) Recommended: leave it blank. No result in wet changes, and the one outside user we know of already blanks it. A later edit undoes it.
-   - (b) keep the yes or no, and explain in the help that it means nothing for an unmatched gauge. Nothing to undo.
-   If not answered: it is left blank, as (a).
-5. **Some river gauges are matched to a side channel or a short connector beside the river, where the published flow can be far too small (0.28 m³/s on the Quesnel, which carries about 240). Move them to the river?** This affects 37 of 1,867 matched BC gauges, 8 of them among the 453 the water balance uses or tests on.
-   - (a) Recommended: move such a gauge to the nearest piece of the same river, within 500 m and with a drainage area within 2 % of the one it had. By a first count 29 of the 37 move, 7 of the balance's 8 among them. The Klinaklini's west channel gauge, which is on a channel by name, stays. Nothing published changes by itself, and a later edit undoes it. If the final count moves any other gauge, you are asked again.
-   - (b) a smaller fix: move only where the river was already one of the five streams wet looks at. The Quesnel, Taku and Wapiti gauges stay on their side channels. A later edit undoes it.
-   - (c) leave the matching as it is and list the gauges in the documentation. Nothing to undo.
-   If not answered: the matching is left as it is, as (c), and #361 stays open with the count.
-6. **If gauges move, when do the water balance and the temperature model pick up the new places?** At the five balance gauges that would move, the balance's published flow differs by at most 2.2 % between the two places.
-   - (a) Recommended: at the next federal data release, when the balance is rebuilt anyway. Nothing published changes now. Until then the temperature model's gauge set cannot be rebuilt without a workaround, and when it is, the three gauges you chose on 2026-12-20 to leave where they are would move, unless you say otherwise then. It can be brought forward at any time.
-   - (b) now. The balance and every report made from it are rerun, about a move's work of its own, and the published flow tables are uploaded over the live ones. The live tables can be put back only from a copy kept beforehand.
-   If not answered: they wait for the next release, as (a).
-7. **The scripts that track how stream flow has changed read approved federal days for each federal gauge. At the two gauges the province took over (Corkscrew Creek and Five Mile Creek), may they go on with the province's days, which nobody has approved?** The test of outside gauges already reads those two provincial records, as separate gauges; this would make them one record with the federal one.
-   - (a) Recommended: yes, with the change dated in both written rules and each day counted once. Five Mile Creek joins only if decision 1 drops its high days; otherwise only Corkscrew Creek does. Naver Creek's reports and, where its numbers move, the comparison article are updated, and the test's result is shown under the old rule beside the new. A later edit and rerun undo it.
-   - (b) no. The scripts go on reading those gauges to 2007 and 2015 only. Reports that the other batches affect are still rerun. Nothing to undo.
-   If not answered: the rules stay as they are, as (b), and #316 stays open.
+1. **Five Mile Creek's high provincial days: (a) drop them.** They read as missing. If the final dates differ from January 2021 to April 2023 by more than a month, the owner is asked again.
+2. **08MG022's all-zero record: (a) drop** a gauge's unapproved record when it has never read above 0.
+3. **#325's three reports: (a) leave them** as the record.
+4. **`lake` on a refused snap: (a) `NA`.**
+5. **Gauges off their watershed's own line: (a) move** to the nearest piece of the same river, within 500 m and with an area within 2 % of the one it had. 29 of the 37 are expected to move; if the final count moves any other gauge, the owner is asked again.
+6. **When the balance and the temperature model take the new places: (a) at the next HYDAT release's refit.** Nothing is rebuilt now.
+7. **The two joined gauges in the departure scripts: (a) yes**, by a dated amendment in both rules, each day counted once; Five Mile Creek joins because decision 1 drops its high days. The donor test shows the old rule beside the new.
 
 ## Phase 1: batch 51, the regulation statuses and Five Mile Creek's years (#335, #321)
 
@@ -68,7 +44,7 @@ No owner was at this gate; these are the plan's own mechanism choices, made 2026
 - [ ] #317: `wet_temp_daily()`'s step 2 names the Peace, the Liard and the Columbia and Kootenay basins; read `R/wet_bcenv_daily.R`'s "Peace and Liard" line against the provincial files and leave or correct it with the reason
 - [ ] #339: apply decision 2 in the provisional reader, judged on the station's whole archive record, never on `from`/`to`, and carried to its real-time days, which would otherwise bring the zeros back; tests for an all-zero record, a record with some zeros, an all-zero provisional record after a HYDAT one, and a failed read; `?wet_station_daily` says it
 - [ ] `devtools::document()`; `CLAUDE.md` "Station flow after HYDAT" and `research/station_flow_departure.md` where decision 2 needs them
-- [ ] Decision 3: leave #325's three reports, and say in `CLAUDE.md` and `research/station_temperature_fill.md` that they are the record of the reader at v0.16.1; or rerun the chain
+- [ ] Decision 3 (a): #325's three reports stay; `CLAUDE.md` already calls them the record of one run (main, e6e4ae5a), so add only that this move's reader edits stale their inputs key, there and in `research/station_temperature_fill.md`
 
 ## Phase 3: batch 56, the snap (#345, #361)
 
