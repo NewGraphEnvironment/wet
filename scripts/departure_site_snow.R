@@ -14,7 +14,8 @@
 # data/checks/departure_site_snow_<site>_<group>_20260717.txt (no timestamp)
 # and, after it, the gitignored
 # data/departure/departure_site_snow_<site>_<group>_20260717.rds (`snow`,
-# `series`, `fits`, `release`, `site`, `code_md5`). fwapg through the WET_PG*
+# `series`, `fits`, `release`, `site`, `code_md5`, and `site_series`, the md5
+# of the site series it was fitted to). fwapg through the WET_PG*
 # variables, as #121's run; cd's annual ERA5-Land layers as
 # there, with each file's CD_RUN_TIME, CD_SHA and CD_VERSION reported.
 #
@@ -173,11 +174,13 @@ site_rds <- file.path("data", "departure", sprintf("departure_site_%s_%s_%s.rds"
 
 # ---- the site run's series ---------------------------------------------------------------------
 if (!file.exists(site_rds)) stop("no ", site_rds, ": run scripts/departure_site.R ", site$site_id, call. = FALSE)
+site_series <- unname(tools::md5sum(site_rds))   # which site series this one is fitted to
 pr <- readRDS(site_rds)
 if (!identical(pr$release, release)) stop(site_rds, " is for release ", pr$release, call. = FALSE)
 if (!identical(pr$code_md5, site_md5)) {
   stop(site_rds, " was written by another scripts/departure_site.R: rerun it", call. = FALSE)
 }
+site_joined_current(pr, site_rds)
 stopifnot(identical(as.integer(pr$baseline), baseline), pr$k_main == 5, pr$level == level)
 windows <- pr$windows
 target <- if (site$kind == "extend") site$target_station else site$site_id
@@ -215,6 +218,8 @@ if (length(site$snow_gauges)) {
                         paste(cand, collapse = ", "))
 }
 if (length(gauges) < 2) stop("fewer than two snow gauges found", call. = FALSE)
+# scripts/departure_site.R's amendment of 2026-12-28 (#316) does not cover a joined snow gauge
+if (nrow(site_joined(gauges))) stop("a snow gauge is a joined gauge: its series holds provincial days", call. = FALSE)
 for (g in gauges) for (w in windows$window) {
   if (n_base(g, w) < 10) stop(g, " has ", n_base(g, w), " baseline years in ", w, ", fewer than 10", call. = FALSE)
 }
@@ -563,5 +568,5 @@ rds <- file.path("data", "departure", sprintf("departure_site_snow_%s_%s_%s.rds"
 dir.create(dirname(rds), recursive = TRUE, showWarnings = FALSE)
 saveRDS(list(release = release, site = site, windows = windows, gauges = gauges, snow = snow, series = series,
              fits = fits, nest = nest, cap_binds = cap_binds, cov_series = cov_series, cov_fits = cov_fits,
-             code_md5 = code_md5), rds)
+             site_series = site_series, code_md5 = code_md5), rds)
 }

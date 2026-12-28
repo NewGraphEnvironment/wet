@@ -34,7 +34,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
   WFS file dams_01.csv md5 66056baa1d1d876225b128841bbe6fa9
   terms: WRIS_DAMS_PUBLIC_SVW (catalogue record bc-dams) Open Government Licence - British Columbia;
          WLS_WATER_RIGHTS_LICENCES_SV (record water-rights-licences-public) Access Only: only values wet computes ship
-  published build: catalog digest d554e3aad481d86bffa4baef687287ed; 43 segment_monthly historical parts verified before and 43 after the read
+  published build: catalog digest 1ae9e6578a21b2d680434107c9f72024; 43 segment_monthly historical parts verified before and 43 after the read
   dams: 2485, 1838 regulating for the rule (active, Regulated or Regulated - Part 3 Exempt), 1838 of those located
   licence rows: 118717; Current 95422; counted (located, surface, consumptive or storage, kept, quantity > 0, not rediverted) 58081; power PODs 845; no volume (Amendment 2) 1646
   surface licence rows with no location, so tested upstream of no station: consumptive with a volume 95, consumptive with no volume 27, power 2, storage with a volume 2, storage with no volume 2
@@ -74,7 +74,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
 
 == Against the status file shipped before Amendment 4
   status file at a08f3207: 257 stations; this run: 261
-  published build: catalog digest d554e3aad481d86bffa4baef687287ed then, d554e3aad481d86bffa4baef687287ed now
+  published build: catalog digest d554e3aad481d86bffa4baef687287ed then, 1ae9e6578a21b2d680434107c9f72024 now
   added: 4:
     WTS1015 hakai unknown: no accepted snap
     WTS693 hakai unknown: no accepted snap
@@ -82,7 +82,15 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
     WTS819 hakai unknown: no accepted snap
   dropped: 0
   status moved: 0
-  same status, reasons reworded or reshared: 0
+  same status, reasons reworded or reshared: 8:
+    08HA0021: 1 regulating dam upstream; licensed use 11.9 % -> 1 regulating dam upstream; licensed use 13.5 %
+    08HB0031: no regulating dam; licensed use 0.1 %, storage 0.0 % -> no regulating dam; licensed use 0.0 %, storage 0.0 %
+    08HB0033: no regulating dam; licensed use 0.1 %, storage 0.0 % -> no regulating dam; licensed use 0.0 %, storage 0.0 %
+    08LG0006: 3 regulating dams upstream; licensed use 29.9 %; licensed storage 16.3 % -> 3 regulating dams upstream; licensed use 30.6 %; licensed storage 16.7 %
+    08LG0013: 3 regulating dams upstream; licensed storage 19.7 % -> 3 regulating dams upstream; licensed storage 20.1 %
+    08LG0015: 25 regulating dams upstream; licensed use 21.0 %; licence with no volume upstream -> 25 regulating dams upstream; licensed use 21.4 %; licence with no volume upstream
+    08NM0005: 3 regulating dams upstream; licensed storage 116.7 % -> 3 regulating dams upstream; licensed storage 103.5 %
+    08NM0028: 4 regulating dams upstream; licensed use 54.0 %; licensed storage 97.4 %; power licence upstream -> 4 regulating dams upstream; licensed use 47.6 %; licensed storage 85.9 %; power licence upstream
 
 == Population
   261 stations: 211 provincial, 46 Water Tool listings of their own (7 continuing listings folded into their provincial station)
@@ -156,7 +164,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    08HA0006  prov  regulated name          19                   0.0921   3   
    08HA0019  prov  unknown   -                    8.4                        
    08HA0020  prov  regulated name and area 12     20.7    1.04  0.291    3   
-   08HA0021  prov  regulated name          21                   0.0302   1   
+   08HA0021  prov  regulated name          21                   0.0265   1   
    08HA0022  prov  regulated name and area 2      301.8   1.03  12.7     6   
    08HA0023  prov  regulated name          3                    17.3     3   
    08HA0024  prov  regulated name          12                   17.5     3   
@@ -191,16 +199,16 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    08HB0025  prov  natural   name          30                   0.186    0   
    08HB0027  prov  unknown   -                                               
    08HB0030  prov  natural   name          4                    0.827    0   
-   08HB0031  prov  natural   name          374                  0.0683   0   
+   08HB0031  prov  natural   name          374                  0.115    0   
    08HB0032  prov  natural   name          1                    0.784    0   
-   08HB0033  prov  natural   name          2                    0.0978   0   
+   08HB0033  prov  natural   name          2                    0.154    0   
    08HB0034  prov  natural   name          4                    0.28     0   
    08HB0037  prov  regulated name and area 2      28.0    1.04  1.1      2   
-   08HB0040  prov  natural   name          18                   0.11     0   
-   08HC0001  prov  regulated name and area 7      2.5     0.93  0.283    1   
+   08HB0040  prov  natural   name          18                   0.177    0   
+   08HC0001  prov  regulated name and area 7      2.5     0.93  0.294    1   
    08HC0002  prov  unknown   -                                               
    08HC0003  prov  unknown   -                                               
-   08HC0004  prov  regulated name          74                   0.279    1   
+   08HC0004  prov  regulated name          74                   0.291    1   
    08HD0003  prov  natural   name          6                    4.98     0   
    08HF0001  prov  natural   name          20                   10.1     0   
    08JC0001  prov  natural   name and area 10     57.0    1.00  0.132    0   
@@ -223,12 +231,12 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    08LF0011  prov  natural   name          8                    0.267    0   
    08LG0003  prov  regulated name          3                    7.08     16  
    08LG0004  prov  regulated name          9                    7.2      20  
-   08LG0006  prov  regulated name and area 11     228.8   1.01  0.66     3   
+   08LG0006  prov  regulated name and area 11     228.8   1.01  0.644    3   
    08LG0007  prov  regulated name          13                   6.15     17  
    08LG0008  prov  regulated name          3                    16.9     99  
    08LG0009  prov  regulated name          4                    0.957    8   
-   08LG0013  prov  regulated name          5                    0.546    3   
-   08LG0015  prov  regulated name and area 2      1191.0  1.00  2.98     25  
+   08LG0013  prov  regulated name          5                    0.534    3   
+   08LG0015  prov  regulated name and area 2      1191.0  1.00  2.93     25  
    08LG0019  prov  unknown   -                                               
    08LG0020  prov  regulated name          8                    4.78     15  
    08MB0001  prov  unknown   name          6                    0.186    0   
@@ -246,25 +254,25 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    08MH0009  prov  unknown   -                                               
    08MH0014  prov  unknown   name          10                   0.257    0   
    08MH0016  prov  unknown   -                                               
-   08MH0020  prov  regulated name          2                    4.89     0   
+   08MH0020  prov  regulated name          2                    5.12     0   
    08MH0022  prov  unknown   name          4                    0.204    0   
-   08MH0027  prov  unknown   name and area 1      26.4    1.03  0.781    0   
+   08MH0027  prov  unknown   name and area 1      26.4    1.03  0.857    0   
    08MH0028  prov  unknown   -                                               
    08MH0029  prov  unknown   -                                               
    08MH0031  prov  unknown   -                                               
    08MH0032  prov  regulated -                                               
    08MH0033  prov  unknown   -                                               
-   08MH0034  prov  natural   name          1                    0.194    0   
+   08MH0034  prov  natural   name          1                    0.229    0   
    08MH0035  prov  unknown   -                                               
    08MH0036  prov  unknown   -                                               
    08MH0037  prov  unknown   -                                               
-   08MH0038  prov  natural   name          17                   0.00512  0   
+   08MH0038  prov  natural   name          17                   0.00605  0   
    08MH0039  prov  unknown   -                                               
    08MH0040  prov  unknown   -                                               
    08MH0041  prov  unknown   -                                               
    08MH0042  prov  unknown   -                                               
-   08MH0048  prov  unknown   name          0                    1.19     0   
-   08MH0049  prov  unknown   name          4                    1.19     0   
+   08MH0048  prov  unknown   name          0                    1.27     0   
+   08MH0049  prov  unknown   name          4                    1.27     0   
    08MH0051  prov  unknown   name and area 3      15.0    1.08  0.55     0   
    08MH0052  prov  regulated name          13                   0.314    1   
    08MH0053  prov  regulated name          2                    1.11     3   
@@ -297,7 +305,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    08NM0002  prov  regulated name and area 5      202.3   1.01  0.566    2   
    08NM0003  prov  natural   name and area 0      294.7   1.00  2.32     0   
    08NM0004  prov  natural   name and area 7      184.7   1.00  1.06     0   
-   08NM0005  prov  regulated name and area 6      66.2    0.99  0.458    3   
+   08NM0005  prov  regulated name and area 6      66.2    0.99  0.516    3   
    08NM0006  prov  regulated name and area 4      202.9   1.02  0.475    1   
    08NM0008  prov  regulated name          20                   0.566    2   
    08NM0009  prov  regulated name          20                   1.7      20  
@@ -317,7 +325,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    08NM0024  prov  regulated name          50                   0.041    0   
    08NM0025  prov  regulated name and area 8      69.6    1.09  0.573    0   
    08NM0026  prov  regulated name          6                    0.274    0   
-   08NM0028  prov  regulated name          2                    0.549    4   
+   08NM0028  prov  regulated name          2                    0.622    4   
    08NM0029  prov  unknown   -                                               
    08NM0030  prov  unknown   -                                               
    08NM0032  prov  unknown   -                                               
@@ -382,8 +390,8 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    HRB2629   tool  natural   name and area 72     457.5   1.00  1.97     0   
    HRB2632   tool  natural   name and area 2      105.3   1.00  0.432    0   
    HRB2633   tool  natural   name and area 14     158.4   1.00  0.698    0   
-   HRB2634   tool  natural   area          32     482.7   1.00  1.08     0   
-   HRB3142   tool  regulated name          25                   0.264    4   
+   HRB2634   tool  natural   area          32     482.7   1.00  1.06     0   
+   HRB3142   tool  regulated name          25                   0.437    4   
    HRB3143   tool  unknown   -                                               
    HRB3144   tool  unknown   -                                               
    HRB3145   tool  unknown   -                                               
@@ -418,7 +426,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    144.1  0.2   0  
                    
    1.4    0.9   0  
-   11.9   0.0   0  
+   13.5   0.0   0  
    1.5    0.2   0  
    1.4    0.6   0  
    1.4    0.6   0  
@@ -453,16 +461,16 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    1.0    0.7   0  
                    
    0.1    0.0   1  
-   0.1    0.0   0  
    0.0    0.0   0  
-   0.1    0.0   0  
+   0.0    0.0   0  
+   0.0    0.0   0  
    0.2    0.0   0  
    0.0    11.3  0  
    0.0    0.0   0  
-   2.8    0.0   0  
+   2.7    0.0   0  
                    
                    
-   6.8    0.5   0  
+   6.5    0.5   0  
    0.0    0.0   0  
    0.0    0.0   0  
    0.0    0.0   0  
@@ -485,12 +493,12 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    1.4    0.0   0  
    1.8    0.9   1  
    2.1    1.0   1  
-   29.9   16.3  0  
+   30.6   16.7  0  
    9.1    6.1   0  
    14.1   17.1  3  
    11.2   21.2  0  
-   0.1    19.7  0  
-   21.0   9.8   2  
+   0.1    20.1  0  
+   21.4   9.9   2  
                    
    6.6    6.0   0  
    0.8    0.0   0  
@@ -508,9 +516,9 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
                    
    0.0    0.0   0  
                    
-   4.0    0.4   5  
+   3.8    0.4   5  
    0.0    0.0   0  
-   2.4    0.8   2  
+   2.2    0.7   2  
                    
                    
                    
@@ -559,7 +567,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    17.8   14.8  0  
    1.0    0.1   0  
    3.5    2.2   0  
-   4.7    116.7 0  
+   4.2    103.5 0  
    36.3   9.2   0  
    12.3   14.8  0  
    98.4   75.0  5  
@@ -579,7 +587,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    52.9   0.0   0  
    103.6  13.1  0  
    13.3   1.5   0  
-   54.0   97.4  0  
+   47.6   85.9  0  
                    
                    
                    
@@ -645,7 +653,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    0.0    0.0   0  
    0.0    0.0   0  
    0.0    0.0   0  
-   1.4    0.8   0  
+   0.8    0.5   0  
                    
                    
                    
@@ -680,7 +688,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    name; 3 regulating dams upstream; licensed use 144.1 %                                                                            
    no accepted snap                                                                                                                  
    3 regulating dams upstream                                                                                                        
-   1 regulating dam upstream; licensed use 11.9 %                                                                                    
+   1 regulating dam upstream; licensed use 13.5 %                                                                                    
    6 regulating dams upstream; power licence upstream; licence with no volume upstream                                               
    3 regulating dams upstream                                                                                                        
    3 regulating dams upstream                                                                                                        
@@ -715,9 +723,9 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    no regulating dam; licensed use 1.0 %, storage 0.7 %                                                                              
    no accepted snap                                                                                                                  
    no regulating dam; licensed use 0.1 %, storage 0.0 %                                                                              
-   no regulating dam; licensed use 0.1 %, storage 0.0 %                                                                              
    no regulating dam; licensed use 0.0 %, storage 0.0 %                                                                              
-   no regulating dam; licensed use 0.1 %, storage 0.0 %                                                                              
+   no regulating dam; licensed use 0.0 %, storage 0.0 %                                                                              
+   no regulating dam; licensed use 0.0 %, storage 0.0 %                                                                              
    no regulating dam; licensed use 0.2 %, storage 0.0 %                                                                              
    2 regulating dams upstream; licensed storage 11.3 %                                                                               
    no regulating dam; licensed use 0.0 %, storage 0.0 %                                                                              
@@ -747,12 +755,12 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    no regulating dam; licensed use 1.4 %, storage 0.0 %                                                                              
    16 regulating dams upstream                                                                                                       
    20 regulating dams upstream                                                                                                       
-   3 regulating dams upstream; licensed use 29.9 %; licensed storage 16.3 %                                                          
+   3 regulating dams upstream; licensed use 30.6 %; licensed storage 16.7 %                                                          
    17 regulating dams upstream; licence with no volume upstream                                                                      
    99 regulating dams upstream; licensed use 14.1 %; licensed storage 17.1 %; licence with no volume upstream                        
    8 regulating dams upstream; licensed use 11.2 %; licensed storage 21.2 %                                                          
-   3 regulating dams upstream; licensed storage 19.7 %                                                                               
-   25 regulating dams upstream; licensed use 21.0 %; licence with no volume upstream                                                 
+   3 regulating dams upstream; licensed storage 20.1 %                                                                               
+   25 regulating dams upstream; licensed use 21.4 %; licence with no volume upstream                                                 
    no accepted snap                                                                                                                  
    15 regulating dams upstream                                                                                                       
    power licence upstream                                                                                                            
@@ -821,7 +829,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    2 regulating dams upstream; licensed use 17.8 %; licensed storage 14.8 %; power licence upstream                                  
    no regulating dam; licensed use 1.0 %, storage 0.1 %                                                                              
    no regulating dam; licensed use 3.5 %, storage 2.2 %                                                                              
-   3 regulating dams upstream; licensed storage 116.7 %                                                                              
+   3 regulating dams upstream; licensed storage 103.5 %                                                                              
    1 regulating dam upstream; licensed use 36.3 %; licence with no volume upstream                                                   
    2 regulating dams upstream; licensed use 12.3 %; licensed storage 14.8 %; power licence upstream                                  
    20 regulating dams upstream; licensed use 98.4 %; licensed storage 75.0 %; power licence upstream; licence with no volume upstream
@@ -841,7 +849,7 @@ Produced by scripts/station_regulation.R under the rule in scripts/station_regul
    licensed use 52.9 %                                                                                                               
    licensed use 103.6 %; licensed storage 13.1 %                                                                                     
    licensed use 13.3 %                                                                                                               
-   4 regulating dams upstream; licensed use 54.0 %; licensed storage 97.4 %; power licence upstream                                  
+   4 regulating dams upstream; licensed use 47.6 %; licensed storage 85.9 %; power licence upstream                                  
    no accepted snap                                                                                                                  
    no accepted snap                                                                                                                  
    no accepted snap                                                                                                                  

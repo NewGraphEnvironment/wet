@@ -1,0 +1,77 @@
+The archive's provisional daily flows: their stamps, their day labels and their zeros (#319, #339), read 20261228
+Produced by scripts/station_day_stamps.R, whose header gives the comparison.
+610828 rows at 298 stations, 2015-12-31 to 2026-12-02; station-days given twice: 0; HYDAT 20260717
+
+== Stations by standard offset and stamp
+  no offset, stamped 08:00 UTC (? local standard time)           1 stations
+  UTC-7, stamped 07:00 UTC (00:00 local standard time)           20 stations
+    08N 19, 10D 1
+  UTC-7, stamped 08:00 UTC (01:00 local standard time)           18 stations
+    07E 1, 07F 11, 10B 5, 10C 1
+  UTC-8, stamped 08:00 UTC (00:00 local standard time)           259 stations
+  stations with more than one stamp: 0
+
+== The label against HYDAT's day, at the 267 stations with 60 days to compare
+  the day of HYDAT the provisional label matches best (-1 the day before, +0 the same day, +1 the day after)
+  UTC-7, stamped 07:00 UTC (00:00 local standard time)           +0: 19; within 0.5 % on the same day: 81 to 100 % of days
+  UTC-7, stamped 08:00 UTC (01:00 local standard time)           +0: 13; within 0.5 % on the same day: 80 to 100 % of days
+  UTC-8, stamped 08:00 UTC (00:00 local standard time)           +0: 235; within 0.5 % on the same day: 20 to 100 % of days
+  stations whose best day is not the same day alone: none
+
+== The UTC-7 stations: stamp, days compared, mean absolute log difference at -1, 0 and +1, same-day share
+  07EF004  08:00   3148  0.0721 0.0115 0.0694  92 %
+  07FA004  08:00   3276  0.0869 0.0016 0.0868  97 %
+  07FB002  08:00    440  0.0652 0.0057 0.0621  82 %
+  07FB003  08:00    440  0.0701 0.0007 0.0697  95 %
+  07FB008  08:00    873  0.0698 0.0000 0.0677  100 %
+  07FC001  08:00    847  0.0790 0.0000 0.0791  100 %
+  07FC003  08:00    440  0.0928 0.0000 0.0927  100 %
+  07FD001  08:00    264  0.1134 0.0030 0.1183  96 %
+  07FD002  08:00   3279  0.0839 0.0042 0.0838  90 %
+  07FD007  08:00    397  0.1356 0.0157 0.1444  80 %
+  07FD010  08:00   3277  0.0829 0.0012 0.0829  100 %
+  07FD019  08:00   2691  0.1044 0.0318 0.1050  88 %
+  08NA002  07:00    289  0.0424 0.0000 0.0423  100 %
+  08NA006  07:00    289  0.0699 0.0000 0.0697  100 %
+  08NA011  07:00    276  0.0924 0.0000 0.0921  100 %
+  08NB005  07:00   3235  0.0510 0.0129 0.0505  95 %
+  08NB014  07:00    276  0.1190 0.0000 0.1189  100 %
+  08NB020  07:00    212  0.1911 0.0000 0.1910  100 %
+  08NB021  07:00    805  0.0939 0.0014 0.0940  99 %
+  08NF001  07:00    805  0.0681 0.0000 0.0679  100 %
+  08NG065  07:00   3343  0.0588 0.0035 0.0574  92 %
+  08NG076  07:00    308  0.0655 0.0000 0.0654  100 %
+  08NG077  07:00    299  0.1052 0.0000 0.1047  100 %
+  08NH084  07:00    276  0.1012 0.0000 0.1011  100 %
+  08NH139  07:00    308  0.1399 0.0000 0.1394  100 %
+  08NK002  07:00   3272  0.0536 0.0046 0.0548  92 %
+  08NK016  07:00    503  0.0290 0.0000 0.0290  100 %
+  08NK018  07:00    503  0.0433 0.0000 0.0432  100 %
+  08NK022  07:00   2395  0.0449 0.0106 0.0454  81 %
+  08NK026  07:00    398  0.0867 0.0085 0.0879  86 %
+  08NK030  07:00      0       -      -      -  -
+  10BE001  08:00      0       -      -      -  -
+  10BE004  08:00      0       -      -      -  -
+  10BE007  08:00      0       -      -      -  -
+  10BE009  08:00      0       -      -      -  -
+  10BE013  08:00      0       -      -      -  -
+  10CD004  08:00    303  0.1601 0.0000 0.1646  100 %
+  10DA001  07:00   1818  0.0473 0.0038 0.0480  95 %
+
+== Records that are 0
+  0 on every day: 1 station (08MG022, 1400 days)
+  0 on some days and above 0 on others: 14
+    08EC014  228 of 610 days
+    10CD004  238 of 1106 days
+    08NM242  200 of 1135 days
+    08NM139  187 of 1130 days
+    07FD007  41 of 1141 days
+    08NM241  36 of 1031 days
+    07FD001  36 of 1074 days
+    08NM249  6 of 1142 days
+    07FB008  5 of 1140 days
+    08NM165  5 of 1142 days
+    07FC003  3 of 1142 days
+    08EF006  1 of 468 days
+    08HB086  1 of 613 days
+    08HD026  1 of 1134 days

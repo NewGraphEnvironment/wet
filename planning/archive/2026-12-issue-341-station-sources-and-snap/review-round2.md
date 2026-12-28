@@ -1,0 +1,48 @@
+# Code review, round 2: Phase 4's scripts, round 1's fixes, then the rest (#341)
+
+## Checklist read
+
+- code-check-python.md: in full.
+- code-check.md: the prose of the 14 H3s under Mechanisms, their table rows and evidence blocks skipped; and "Documentation Staleness". 24 other headings not read in full.
+- code-check-r.md: 20 sections: `clusterApply()`; `modifyList()`; `identical()` on two reader results; Rscript reads a script as it runs; `$` on a list; `stats::aggregate()`; `match()` and NA; `sort()` and `order()`; `data.frame()` recycling; `paste()` zero length; a library call that dispatches on a global option; `tryCatch(warning = )`; `system2(stdout = TRUE)`; a `function(...)` mock; `skip_if_not()`; tests under `R CMD check`; as.POSIXct on a Date; never name a durable artifact by a hash; Postgres row order; `expect_false(identical())`. 119 not read.
+- code-check-spatial.md: 4 sections: GDAL's reservation and PSOCK workers; a relation between FWA codes; FWA lookup area; a name is not a key. 99 not read.
+- code-check-shell.md: "Git plumbing calls whose default answers a different question", most of it. 77 not read (the diff has no shell script).
+
+index, diff and changed files read from file
+
+Line numbers are the checkout's at d36e75db.
+
+## What each guard covers
+
+| token | computed from | what the guarded code reads that it does not cover |
+|---|---|---|
+| the donor script's cache key | the release, the snapshot, the rule file's md5, the running script, the windows CSV, every file in `inst/extdata/station_sources/` (so both snapshots' manifests, the registries, the join and regulation tables) and every `R/*.R` (so the faulty days, the bound and the snap) | fwapg and the installed packages, as the header says; `scripts/wb_fit_lib.R`, which gives only the release and HYDAT's path. The Swift and Naver counts lines are read on every run, not cached. No finding |
+| `rule_commit` | the rule file's bytes | the run "as registered" uses the amended file's functions. Every function above the amendment is byte-identical to the registering commit's (the diff only appends, and replaces the "(none)" line), so this holds. No finding |
+| `dd_once()` | station and date of the daily rows, with a provincial day under a joined number given its station's number | it runs only when the days are read, not on a cache hit, and the window statistics are made from those same rows. It maps the two joined pairs only: another station at a HYDAT gauge's site is a different identity, as the rule has it. No finding |
+| `site_joined_daily()`'s checks | the approved days against the box read, at least one provincial day per joined gauge, one row per station-day | nothing the site run reads beyond it. No finding |
+| the site series' `code_md5` | `scripts/departure_site.R` alone, with the release | the joined read and what it reads: finding 2 |
+| `wet_bcenv_read_key()` | as in round 1's table | unchanged by round 1's fixes |
+
+## Findings
+
+1. **[severity: bug]** scripts/departure_site.R:248-249 (from ee10de5c) — "A joined gauge that is the target or a snow gauge is not handled: scripts/departure_site_snow.R reads HYDAT alone" is false for a snow gauge. The snow script reads no daily flow from HYDAT, only station coordinates and areas. `obs_series()` takes each snow gauge's flow from `pr$ws`, the window statistics the site run saved, and since 9f22b079 those are made from the joined record. A joined gauge used as a snow gauge would therefore enter the regressions with its unapproved provincial years, in a report that opens "HYDAT 20260717." and names no other source. The target case is guarded by a stop at line 307; the snow case has no stop, and the text tells a reader none is needed. No site has such a gauge today: 08NJ168 is in no box, and 08JC017 is not a named snow gauge and is far short of the 30 years an extension donor needs, so no report is wrong. Read from: `grep` for the daily reader in the snow script (no call), its lines 186-188 and 265-275, and `ws = ws` in the site script's `saveRDS()`. Either stop in the snow script when a snow gauge is joined, or say that its joined record is what is fitted.
+   The same sentence block says a failed read "is otherwise a warning" (line 246). In this script it is silent: line 305 wraps the box read in `suppressWarnings()`.
+   - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies"
+
+2. **[severity: fragile]** scripts/departure_site_snow.R:178, data-raw/chinook_sites_data.R:104 — both accept a site series on the md5 of `scripts/departure_site.R` and the HYDAT release, and Naver's series now also depends on inputs neither names: the provincial snapshot, the join table, `wet_bcenv_faults` and the bound in `R/`, and `site_joined_daily()`, which this branch put in `scripts/departure_site_lib.R`. Before the branch the days a site run read were fixed by the release. Now a changed faulty-day row, a new snapshot or a fix to the joined read leaves the old series accepted, so the snow reports and the article's bundle would be rebuilt from it with no stop. The site report does not name the snapshot either: its line says only "the provincial station's days ... at 08JC017 (08JC0002)". Today only the note in progress.md ("or to its lib after a run means running it again") covers it. Read from: the names saved by the site script's `saveRDS()` (no snapshot, no key) and the two comparisons. Saving the snapshot, `wet_bcenv_read_key()` and the lib's md5 in the series where a gauge is joined, and comparing them, would close it; since all the site runs are to be made again anyway, it costs nothing extra now.
+   - **Rule:** code-check.md "Written data outlives the fix" ; code-check.md "A guard's scope, escape hatches, and remedies"
+
+3. **[severity: fragile]** research/station_snap.md:23 — the row for "the departure site and donor reports" lists 08MH141 as the donor report's moved gauge. It is the only one that report names, but not the only one the test reads. The donor script snaps every natural BC gauge with 3 migration years and uses the snap's watershed codes for the leak-free pool. Probe: of the moved gauges, 10BB002 and 10BC001 are natural, hold 13 and 14 complete Junes in 1981-2010, and change `localcode` when they move, so they are held out in the test under new codes; 08NB006 (19 complete Junes in all) and 08NJ007 (8) are natural and change codes too, and 08KH006 is in the donor test as well as in Naver's box. Whoever attributes the donor report's leak-free changes from this row (the plan's next step) would look at one gauge of at least six. Round 1's fixes changed this table's first row, not this one.
+   - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies"
+
+## Checked and holding
+
+- **The donor script's refactor.** The script as it was at ee10de5c and as it is now were read side by side, and both tests run on one made-up set of nine gauges and four stations, in one process, on the migration mean and centre day under both pools. The run "as registered" is `identical()` to the old `run_test()`'s result, names and order included (36 results). The new code from the runs to the last report line completes, in an environment holding only what the workers are sent, the rule file and the package, so no variable is missing from the export. The real 6-process cluster was not run: a one-worker trial had not finished starting after three minutes at this load.
+- The two joined stations leave the amended candidates and stay in the registered ones; the held-out gauges, the pools, the sensitivities' arguments (`xo` and `ws_h` both replaced for the unchecked-day one), HYDAT's flag and the order of the blocks' results are as intended. Section 1's "as seen" counts are taken on the population as registered, which is what the header counted.
+- The joined table read by the script is `identical()` to the pairs the amendment names. No Water Tool gauge continues 08JC0002 or 08NH0001, so neither station's record is split between publishers.
+- **The amendments' numbers.** 75 stations are 52 provincial and 23 Tool, less two is 73. The tracked donor report gives +0.0317 and +0.0147, 50 and 53 gauges, and 08NH0001 as the only station behind 7 and 8 of them. 08JC017 holds 10 baseline years in Naver's report, and lies in no other site's box; 08NJ168 is in none.
+- 08aa950d changes one clause in each amendment and no function. It edits the text of an amendment already committed, where the rule file asks for a dated entry; the report will name that commit, and no donor score exists yet, so this is reported here and not as a finding.
+- **Round 1's fixes.** The months with no ratio come from the votes table (June 2022 alone); the two-to-four-times wording matches the report's yearly medians against the largest federal year (2.1 to 4.3); the distances of the gauges that stay agree with round 1's measurements; the border connectors are left out in the distance search itself.
+- Not findings, since the plan holds them open: CLAUDE.md and research/station_sources.md still say the departure scripts read the two gauges' HYDAT years only. One more sentence will need the same change and is named in no list: the article's closing section says its flows "are from HYDAT release ..." (vignettes/articles/flow-change-sparse-gauges.Rmd:674), which stops being the whole source once Naver's bundle is rebuilt.
+- The live reads were not run to the end: the donor script's own read of HYDAT and the provincial files was stopped after nearly five minutes at this load, so the check that a joined gauge's approved days equal HYDAT's is read, not run, here.
+- Added lines were searched for home paths, host names, addresses and credentials: nothing to report.

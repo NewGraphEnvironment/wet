@@ -1,3 +1,15 @@
+# wet 0.17.1
+
+* No function changed. The Fraser's mean flows for 2011–2040, 2041–2070 and 2070–2099 are built from PCIC's gridded CMIP5 runs, six models under RCP 4.5 and RCP 8.5, and checked; they are not published yet (#382, #398). The seasons change far more than the year does: by 2070–2099 under RCP 8.5 the median of 73 gauges has 11.5 % more flow in the year, and 56 % less in August (`scripts/scenario_output.R`, `data/checks/scenario_output_20260717.txt`; `research/pcic_scenarios.md`).
+
+# wet 0.17.0
+
+* `wet_station_snap()` keeps a river's gauge on its river. Where the snap lands on a side channel or a connector, it moves to the nearest segment of the same river within 500 m whose upstream area is within 2 %; 29 of British Columbia's HYDAT gauges move, the Quesnel River near Quesnel among them. `lake` is `NA` where a snap is refused, since it described a stream the gauge is not on (#361, #345). The published flows and the stations they were fitted to do not change until the next HYDAT release's refit.
+* `wet_station_daily()` leaves out two kinds of day that are not a stream's flow. Five Mile Creek's provincial record (`"08NH0001"`, and `"08NJ168"`, which it continues) reads far too high from 2 January 2021 to 25 April 2023 and is missing there (#321). A gauge whose provisional record is 0 on every day most likely reports level only, and its zeros are no longer returned as flow: one gauge, 08MG022 (#339).
+* The day labels of provisional flows were checked against HYDAT at 267 gauges, and none is a day off (#319). `?wet_temp_daily` now names the basins that keep UTC-7 (#317).
+* The flow departure scripts read Corkscrew Creek and Five Mile Creek as one record each with the provincial station that continues them (#316). In the article on streams with few gauges, Naver Creek's ranges move by a few points and no conclusion changes.
+* A pre-commit hook runs gitleaks on staged changes; contributors install it once per clone with `pre-commit install --allow-missing-config`. No function changed.
+
 # wet 0.16.1
 
 * No function changed. Giving air2stream a river's flow does not make its water temperature better by enough to use. With each year held out in turn at 133 gauges, the best form with measured flow misses a growing season's degree days by 125.3 °C-days, against 126.0 for the best form on air temperature alone, and every form does worse on the flow wet publishes per segment than that form does. The rule, set before any fit, asked for a gain of 10. The model for reaches with no station starts from the three-parameter form `wet_temp_fill()` already fits (#325; `scripts/temp_flow.R`, `data/checks/temp_flow_20260717.txt`; `research/station_temperature_fill.md`, "Does discharge explain the miss?").
