@@ -16,7 +16,7 @@
 # the code it sources and inst/extdata/station_sources/ are committed, and stops on a candidate with no
 # provincial day. Rerun it after any rewrite of the provincial registry, the stored provincial
 # days (manifest or reader version), the read-time day rules (wet_bcenv_bound, the hours a day
-# needs) or the regulation status: wet refuses a join table built from others than the package
+# needs, wet_bcenv_faults) or the regulation status: wet refuses a join table built from others than the package
 # holds. Other changes to the code the verdict runs are not recorded in the table.
 
 # An interactive session does not halt on a stop() in code it reads at top level (stdin, or

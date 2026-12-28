@@ -17,10 +17,11 @@
 #'     water temperatures overlap.
 #'   \item Each reading is placed in its hour and day of local standard time
 #'     (no daylight saving), from the station's offset in
-#'     `tidyhydat::allstations` (UTC-8 for most BC stations, UTC-7 for the
-#'     Peace and parts of the Kootenays). A station that table does not list
-#'     is taken as UTC-8, with a warning. UTC days would split the afternoon
-#'     maximum, which falls near 00:00 UTC.
+#'     `tidyhydat::allstations` (UTC-8 for most BC stations; UTC-7 for most in
+#'     the Peace and the Liard and for part of the Columbia and Kootenay
+#'     basins). A station that table does not list is taken as UTC-8, with a
+#'     warning. UTC days would split the afternoon maximum, which falls
+#'     near 00:00 UTC.
 #'   \item Readings are averaged within each hour, and `t_mean_c` is the mean
 #'     of those hourly means, so a 15-minute hour does not outweigh an hourly
 #'     one. `t_min_c` and `t_max_c` are over the readings themselves.

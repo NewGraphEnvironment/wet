@@ -1,7 +1,7 @@
 A HYDAT gauge continued by the provincial station at its site (#227), snapshot 20261028
 
 rule: scripts/station_hydat_join_rule.R at its registering commit d09d7c720cfc5ac350d583848f2680679d30f27a
-HYDAT 20260717; provincial snapshot 20261028, registry md5 377347e147efa6e5a0df6f975df8d452, days d68c95cfd3_v2, day rules 243c08190d; regulation status md5 1f6a8b1d17a77a6cf2e518dd0c2c2aa8
+HYDAT 20260717; provincial snapshot 20261028, registry md5 377347e147efa6e5a0df6f975df8d452, days d68c95cfd3_v2, day rules cadac25cae; regulation status md5 09bd23cb4bc772725ef5b8be07f099b2
 candidates: 2 of 211 provincial stations (natural, at a HYDAT gauge with a 1981-2010 baseline that stopped before
   the provincial record began); the two pairs #227 measured
 reference pool: 1562 BC HYDAT gauges flagged natural, nearest first; HYDAT's approved days only, so a
@@ -36,7 +36,7 @@ a year counts with 3 compared months; each era needs 3 counted years
 
 08NH0001 (Five Mile Creek at WSC Station 08NJ168) continuing 08NJ168
   HYDAT 08NJ168: 1983-05-01 to 2015-07-21; provincial 08NH0001: 2016-07-29 to 2026-10-19 (registry first and last), natural in the shipped status
-  complete months: HYDAT 386, provincial 104
+  complete months: HYDAT 386, provincial 79
   reference: 08NJ130 (ANDERSON CREEK NEAR NELSON), 4.10 km, the nearest of 2 read that spans both eras (HYDAT to 2025)
   months compared: Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
   HYDAT years (year, compared months, median ratio):
@@ -79,12 +79,10 @@ a year counts with 3 compared months; each era needs 3 counted years
     2018  11 months  9.1048
     2019   9 months  10.9851
     2020  10 months  15.4324
-    2021  10 months  35.8642
-    2022  11 months  54.8485
-    2023  11 months  19.8616
+    2023   7 months  15.1107
     2024  11 months  9.6112
     2025  12 months  11.3301
-  provincial median 13.1494; HYDAT range 7.0782 to 18.4673
+  provincial median 11.1576; HYDAT range 7.0782 to 18.4673
   verdict: JOINED (inside the HYDAT years' range)
 
 written: inst/extdata/station_sources/hydat_join_20261028.csv (2 rows, 2 joined)

@@ -918,7 +918,7 @@ The gauges the 1951-1980 years rest on (extended: years per source; carried: eve
 
 ## 6. covariance_pick where PCIC covers the site (#147)
 
-PCIC's per-year sub-basin days: 62 files, 1951-2012, built by NewGraphEnvironment/fwapg at 26d75826bc8dc7bf7308d86e06f15fac70fb5ba8 (pcic.series); rows md5 53c39c4e23343f64ff48d1c46b0ce187; their 1981-2010 bins for the 196 sub-basins read held to the 1981-2010 run's pcic.subbasin_daily (worst 0.24 of the bound).
+PCIC's per-year sub-basin days: 62 files, 1951-2012, built by NewGraphEnvironment/fwapg at 26d75826bc8dc7bf7308d86e06f15fac70fb5ba8 (pcic.series); rows md5 53c39c4e23343f64ff48d1c46b0ce187; their 1981-2010 bins for the 197 sub-basins read held to the 1981-2010 run's pcic.subbasin_daily (worst 0.24 of the bound).
 Covered (snap accepted and a pcic.segment_weights row): 50 of 54 box-pool gauges; not covered: 08EC014, 08JA002, 08JA005, 08JA006. The target, gosnell: covered.
 Leave-one-gauge-out over each statistic's covered departure pool, k = 5 from the rest, both weightings on the same years (centred log NSE, days for cov_day); leak-free drops each gauge's related gauges:
 

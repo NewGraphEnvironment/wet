@@ -380,7 +380,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 41 | #307 | 47: the rest of the archived planning text (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/357 | P | 33, 34, 36, 37, 38, 39, 40 | sonnet |
 | - [x] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/358 | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
-| - [ ] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the snap's lake flag and its gauges off their own line (8 issues) | open: PR #337 merged | B | 34, 37, 38, 40, 41, 42, 47 | opus |
+| - [x] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the snap's lake flag and its gauges off their own line (8 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/397 | B | 34, 37, 38, 40, 41, 42, 47 | opus |
 | - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | open: PR #337 merged | G | 34, 37, 38, 40, 41, 42, 44, 46, 47 | fable then opus |
 | - [x] 46 | #353 | 58: the baseline frame's gauges off their own line, and the Nadina River logger's stream (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/362 | G | 38 | fable then opus |
 | - [x] 47 | #366 | 59, 60: the catchment tree's manifest and catalogue checks exported, segment area on double-line rivers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/375 | N | — | opus |
@@ -1284,7 +1284,7 @@ Gate: none for the owner.
 
 ### 51. Station sources on the blended build: regulation statuses and Five Mile Creek's provincial years
 
-- [ ] Carried by move 44, #341
+- [x] Carried by move 44, #341 (merged in https://github.com/NewGraphEnvironment/wet/pull/397)
 
 #335 reruns `scripts/station_regulation.R` from its WFS snapshot on the blended build (no new request): its report names the
 catalog digest of the build before blending, and a station moves only where its licensed share crosses 10 % of a `pick`
@@ -1304,7 +1304,7 @@ by the plan; the join's registered rule changes only by a dated amendment.
 
 ### 52. The UTC-7 stations' day stamps and all-zero records in the readers
 
-- [ ] Carried by move 44, #341
+- [x] Carried by move 44, #341 (merged in https://github.com/NewGraphEnvironment/wet/pull/397)
 
 #317 names the basins UTC-7 covers in `wet_temp_daily()`'s documentation (the Peace, the Liard, and the Columbia and
 Kootenay basins, as move 43's re-read measured on the archive), where it says "the Peace and parts of the Kootenays". #319
@@ -1335,7 +1335,7 @@ changes what it returns at those stations, goes to the owner too.
 
 ### 53. The joined gauges in the departure scripts
 
-- [ ] Carried by move 44, #341
+- [x] Carried by move 44, #341 (merged in https://github.com/NewGraphEnvironment/wet/pull/397)
 
 #316 has `scripts/departure_site.R` and `scripts/departure_donors.R` read the two HYDAT gauges the provincial station at their
 site continues (Corkscrew Creek, 08JC017 by 08JC0002; Five Mile Creek, 08NJ168 by 08NH0001) with `c("hydat", "bcenv")`
@@ -1398,7 +1398,7 @@ watershed group the frame holds; each trait's rule registered before any score; 
 
 ### 56. The snap: the lake flag on a refused snap, and gauges off their watershed's own line
 
-- [ ] Carried by move 44, #341
+- [x] Carried by move 44, #341 (merged in https://github.com/NewGraphEnvironment/wet/pull/397)
 
 #345: `wet_station_snap()` returns `lake` for a station whose snap it refused (`accepted = FALSE`), computed against the
 refused candidate's upstream area, not the gauge's, so it can be `TRUE` or `FALSE` for a stream the gauge is not on
