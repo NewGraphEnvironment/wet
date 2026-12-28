@@ -83,7 +83,8 @@ test_that("each script's workers have what they read, when they read it", {
   look <- function(x) worker_missing(parse(text = x, keep.source = FALSE), root)
   # the calls at the top level, in verify() each time it is called, and in the libraries' readers
   calls <- c(segment_output.R = 1L, segment_daily_output.R = 3L, discharge_publish.R = 3L,
-             segment_flow_compare.R = 4L, segment_lut_area.R = 3L, scenario_output.R = 4L)
+             segment_flow_compare.R = 4L, segment_lut_area.R = 3L, scenario_output.R = 4L,
+             segment_depth.R = 3L)
   for (f in names(calls)) {
     r <- look(src(f))
     expect_identical(r$calls, calls[[f]], info = f)
@@ -101,6 +102,7 @@ test_that("each script's workers have what they read, when they read it", {
   expect_identical(planted("segment_daily_output.R", 'c("build_code", ', "c("), "build_code")
   expect_true("sfl_ratio" %in% planted("segment_daily_output.R", 'source("scripts/segment_flow_lib.R")', "NULL"))
   expect_true("sfc_sql" %in% planted("segment_lut_area.R", 'source("scripts/segment_flow_check_lib.R")', "NULL"))
+  expect_true("sd_read_sample" %in% planted("segment_depth.R", 'source("scripts/segment_depth_lib.R")', "NULL"))
   x <- src("discharge_publish.R")
   x <- sub('"ds_day", "cols_day", ', '"ds_day", ', x, fixed = TRUE)
   x <- sub('c("day_fold", ', 'c("day_fold", "cols_day", ', x, fixed = TRUE)

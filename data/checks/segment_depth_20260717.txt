@@ -1,0 +1,261 @@
+A segment's own depth of runoff where its polygon is measured further down the river (#388), by scripts/segment_depth.R
+
+rule: scripts/segment_depth_rule.R registered at 17b12842, before any depth was read
+discharge tree: live parts md5 1ae9e6578a21b2d680434107c9f72024, built 2026-12-27T06:10:50Z
+fit 20260717 of province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd; fits.rds md5 38ae17b5b6cf6dfe22316683d1a6560b
+main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9
+lookup: md5 1b725daa5a92306c20615d4275861e60
+segments further down their river: md5 bc22406403b6d03ae4088b4e21768146
+daily shape: donor, k = 5, shape code 5ce21a5e1b50cbcb1e7a3cb9d8c5296e
+
+The case: a segment on its polygon's own line whose lookup polygon has a local code below its own. Published
+runoff_mm there is the depth over everything above the polygon's outlet. The segment's own depth is the same fit on
+the ground above the segment by the main-flow tree. The difference is own over published, less one; both flows are
+over the segment's own area, so it is the same difference in annual flow.
+
+## Checked before any difference was read
+the polygons walked give the tree's upstream_area_ha on all 73,977 segments, within 1e-09 relative
+the fit at 20,491 polygons gives their 266,084 published monthly rows (runoff_mm, q_m3s, coverage, bc_fraction), within 1e-09
+the 53,800 published annual rows of the case are the polygon's depth over the segment's own area, within 1e-09
+ADMS's published days made again: 24,820 rows on 68 segments, within 1e-09 relative
+
+## The verdict under the rule
+the owner's line: worth it if at least 1 in 10 of the segments are off by more than 10 %
+the case: 53,833 segments; the balance is the default flow on 20,497
+                         the case    default the balance
+  an estimate                 812                    335
+  no covered ground            23                      1
+  under half covered          198                    181
+  counted                  52,800                 19,980
+past 10 %, of the segments counted:
+  the deciding count                                                    437 of 19,980  2.2 %
+  the control: where the polygon agrees by either way of finding it     393 of 19,239  2.0 %
+the control keeps 96.3 % of the segments counted (it needs half)
+VERDICT: not worth it (both counts read the same)
+
+The same count at the lines not chosen, and cut other ways (deciding nothing)
+  past  5 %: 1,070 of 19,980, 5.4 %; on the control's segments 912 of 19,239, 4.7 %
+  past 20 %: 188 of 19,980, 0.9 %; on the control's segments 161 of 19,239, 0.8 %
+  past 10 % and by 10 mm a year or more: 314 of 19,980, 1.6 %
+  past 10 %, the segment's own the larger: 135; the published the larger: 302
+  only what flows in from above                                         228 of 14,423  1.6 %
+  the lookup's polygon, moved up its line to it, and what flows in      208 of  5,503  3.8 %
+  another polygon placed on it, and what flows in                         1 of     54  1.9 %
+
+## Annual depth, own against published
+Segments past each size either way, quartiles of the difference in percent and in mm. Every table leaves out the
+segments kept apart above but its own rows for them.
+
+By default source
+                 segments    >1 %   >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+all of the case    52,800  15,229  3,334  1,292    479    364    134      84      2.4 %   -0.1   +0.1   +0.7      -0      +0      +5
+the balance        19,980   4,866  1,070    437    188    161     73      54      2.2 %   -0.1   +0.1   +0.4      -0      +0      +2
+routed PCIC        32,820  10,363  2,264    855    291    203     61      30      2.6 %   -0.0   +0.2   +0.8      -0      +1      +7
+
+Kept apart
+                    segments  >1 %  >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+an estimate              798   329   113     54     15     14      5       1      6.8 %   -1.4   -0.1   +0.3      -7      -0      +1
+under half covered       198    95    62     19      3      3      3       3      9.6 %   -2.3   +0.0   +0.1      -7      +0      +0
+  with no published depth: 33; of them with a depth of their own: 0
+
+By the area above the segment
+                 segments   >1 %   >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+under 1 km2         6,979  2,675    889    426    161    115     33      18      6.1 %   -1.5   -0.2   +0.1      -8      -1      +0
+1 to 10            21,371  5,292  1,111    442    204    178     65      50      2.1 %   -0.1   +0.1   +0.5      -0      +0      +3
+10 to 100          14,368  5,087    937    319     95     56     32      15      2.2 %   +0.0   +0.3   +1.4      +0      +1     +19
+100 to 1,000        6,586  1,656    285     83     12     12      4       1      1.3 %   +0.1   +0.3   +0.8      +0      +1      +7
+1,000 to 10,000     2,952    446    103     14      6      3      0       0      0.5 %   +0.0   +0.1   +0.4      +0      +1      +2
+10,000 and over       544     73      9      8      1      0      0       0      1.5 %   +0.0   +0.0   +0.2      +0      +0      +1
+
+The same, where the balance is the default
+                 segments   >1 %  >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+under 1 km2         2,866    983   329    170     72     53     13      10      5.9 %   -1.2   -0.1   +0.1      -5      -0      +0
+1 to 10             8,458  1,502   306    146     78     72     36      29      1.7 %   -0.1   +0.0   +0.3      -0      +0      +1
+10 to 100           5,680  1,672   283    101     35     34     23      14      1.8 %   +0.0   +0.1   +0.9      +0      +0      +7
+100 to 1,000        1,919    478    96     18      2      2      1       1      0.9 %   +0.0   +0.1   +0.6      +0      +0      +3
+1,000 to 10,000       895    185    55      1      0      0      0       0      0.1 %   +0.0   +0.2   +0.6      +0      +1      +3
+10,000 and over       162     46     1      1      1      0      0       0      0.6 %   +0.1   +0.3   +1.6      +0      +1      +5
+
+By how far apart the two areas are (the polygon's over the segment's, less one)
+             segments   >1 %   >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+within 1 %      7,313     63      1      1      1      1      0       0      0.0 %   +0.0   +0.1   +0.2      +0      +0      +1
+1 to 5 %        9,307  1,168     32      7      2      1      1       1      0.1 %   +0.0   +0.2   +0.6      +0      +1      +5
+5 to 10 %       6,069  1,280     88      6      1      1      0       0      0.1 %   +0.0   +0.2   +0.8      +0      +0      +7
+10 to 25 %      9,997  2,815    340    100     29     29     13      13      1.0 %   -0.1   +0.2   +0.9      -0      +0      +9
+25 to 50 %      7,798  3,078    530    180     64     44     24      19      2.3 %   -0.2   +0.2   +1.3      -0      +0     +17
+50 to 100 %     5,699  2,802    707    235     65     44     16       7      4.1 %   -0.6   +0.1   +1.7      -1      +0     +18
+over 100 %      6,617  4,023  1,636    763    317    244     80      44     11.5 %   -3.1   -0.5   +0.3     -11      -1      +1
+
+The same, where the balance is the default
+             segments   >1 %  >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+within 1 %      2,184     47     1      1      1      1      0       0      0.0 %   +0.0   +0.1   +0.2      +0      +0      +1
+1 to 5 %        3,342    326     4      4      1      1      1       1      0.1 %   +0.0   +0.1   +0.4      +0      +0      +2
+5 to 10 %       2,447    315    23      0      0      0      0       0      0.0 %   -0.0   +0.1   +0.4      -0      +0      +2
+10 to 25 %      3,905    762   134     38     17     17      7       7      1.0 %   -0.0   +0.1   +0.6      -0      +0      +3
+25 to 50 %      3,256  1,116   166     58     22     22     20      16      1.8 %   -0.2   +0.0   +0.8      -0      +0      +6
+50 to 100 %     2,147    851   178     53     12      9      3       3      2.5 %   -0.3   +0.1   +1.1      -1      +0      +9
+over 100 %      2,699  1,449   564    283    135    111     42      27     10.5 %   -3.0   -0.4   +0.2      -8      -0      +0
+
+By the two together
+                              segments   >1 %  >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+within 1 %, under 1 km2            169      0     0      0      0      0      0       0      0.0 %   +0.0   +0.0   +0.0      +0      +0      +0
+1 to 5 %, under 1 km2              123      0     0      0      0      0      0       0      0.0 %   -0.1   -0.0   +0.0      -1      -0      +0
+5 to 10 %, under 1 km2             249     15     1      1      1      1      0       0      0.4 %   -0.1   -0.0   +0.2      -2      -0      +2
+10 to 25 %, under 1 km2            853     85     1      0      0      0      0       0      0.0 %   -0.3   -0.0   +0.2      -3      -0      +1
+25 to 50 %, under 1 km2          1,184    218    18      6      3      1      0       0      0.5 %   -0.4   -0.0   +0.2      -3      -0      +1
+50 to 100 %, under 1 km2         1,254    513    85     24     13      9      6       6      1.9 %   -1.2   -0.2   +0.2      -8      -0      +1
+over 100 %, under 1 km2          3,147  1,844   784    395    144    104     27      12     12.6 %   -4.3   -0.9   +0.0     -20      -2      +0
+within 1 %, 1 to 10                251      0     0      0      0      0      0       0      0.0 %   +0.0   +0.0   +0.0      +0      +0      +0
+1 to 5 %, 1 to 10                2,329     26     2      2      0      0      0       0      0.1 %   +0.0   +0.1   +0.2      +0      +0      +2
+5 to 10 %, 1 to 10               2,998    244     5      2      0      0      0       0      0.1 %   -0.0   +0.1   +0.4      -0      +0      +3
+10 to 25 %, 1 to 10              5,903  1,038   105     31     14     14      9       9      0.5 %   -0.1   +0.1   +0.5      -0      +0      +3
+25 to 50 %, 1 to 10              4,289  1,264   176     65     33     26     13       9      1.5 %   -0.2   +0.1   +0.8      -0      +0      +4
+50 to 100 %, 1 to 10             2,965  1,159   250     77     20     16      2       1      2.6 %   -0.6   +0.0   +0.8      -1      +0      +3
+over 100 %, 1 to 10              2,636  1,561   573    265    137    122     41      31     10.1 %   -2.4   -0.3   +0.6      -4      -0      +1
+within 1 %, 10 to 100            1,303      5     0      0      0      0      0       0      0.0 %   +0.0   +0.1   +0.1      +0      +0      +1
+1 to 5 %, 10 to 100              4,219    395    10      4      1      0      0       0      0.1 %   +0.0   +0.2   +0.5      +0      +0      +4
+5 to 10 %, 10 to 100             2,170    619    38      1      0      0      0       0      0.0 %   +0.1   +0.4   +1.1      +0      +1     +14
+10 to 25 %, 10 to 100            2,623  1,227    88     33     15     15      4       4      1.3 %   +0.1   +0.8   +1.7      +0      +3     +33
+25 to 50 %, 10 to 100            1,928  1,269   220     82     21     13     11      10      4.3 %   +0.1   +1.5   +3.3      +0     +25     +71
+50 to 100 %, 10 to 100           1,330    991   328    104     27     15      6       0      7.8 %   +0.4   +2.5   +4.5      +1     +44    +113
+over 100 %, 10 to 100              795    581   253     95     31     13     11       1     11.9 %   -1.9   +0.3   +3.6      -2      +0     +42
+within 1 %, 100 to 1,000         2,939     11     1      1      1      1      0       0      0.0 %   +0.0   +0.1   +0.2      +0      +0      +2
+1 to 5 %, 100 to 1,000           2,104    522     7      1      1      1      1       1      0.0 %   +0.3   +0.6   +1.0      +1      +4      +9
+5 to 10 %, 100 to 1,000            549    322    36      0      0      0      0       0      0.0 %   +0.5   +1.2   +2.1      +1      +9     +23
+10 to 25 %, 100 to 1,000           500    365    92     31      0      0      0       0      6.2 %   +0.5   +1.4   +2.9      +1     +16     +34
+25 to 50 %, 100 to 1,000           326    272    84     15      1      1      0       0      4.6 %   -1.6   +1.2   +3.6      -6     +14     +44
+50 to 100 %, 100 to 1,000          133    130    41     28      4      4      2       0     21.1 %   +1.7   +2.4   +4.0      +2     +52     +73
+over 100 %, 100 to 1,000            35     34    24      7      5      5      1       0     20.0 %   -9.0   -3.6   +4.5    -304      -6     +23
+within 1 %, 1,000 to 10,000      2,198     46     0      0      0      0      0       0      0.0 %   +0.0   +0.1   +0.2      +0      +0      +1
+1 to 5 %, 1,000 to 10,000          476    185    13      0      0      0      0       0      0.0 %   +0.2   +0.8   +1.3      +1      +4      +9
+5 to 10 %, 1,000 to 10,000          77     57     7      1      0      0      0       0      1.3 %   -0.8   +1.1   +3.0      -2      +3     +17
+10 to 25 %, 1,000 to 10,000        115     97    52      4      0      0      0       0      3.5 %   -0.0   +4.8   +6.4      -0     +21     +27
+25 to 50 %, 1,000 to 10,000         66     50    27      7      6      3      0       0     10.6 %   -7.7   -0.7   +3.7     -18      -1     +19
+50 to 100 %, 1,000 to 10,000        16      8     2      1      0      0      0       0      6.2 %   -0.9   -0.8   +1.1      -5      -5      +3
+over 100 %, 1,000 to 10,000          4      3     2      1      0      0      0       0     25.0 %   -5.0   -0.7   +7.9     -40      -5     +39
+within 1 %, 10,000 and over        453      1     0      0      0      0      0       0      0.0 %   +0.0   +0.0   +0.1      +0      +0      +0
+1 to 5 %, 10,000 and over           56     40     0      0      0      0      0       0      0.0 %   +0.9   +1.6   +3.2      +3      +7     +10
+5 to 10 %, 10,000 and over          26     23     1      1      0      0      0       0      3.8 %   +1.7   +1.8   +4.1      +9     +10     +12
+10 to 25 %, 10,000 and over          3      3     2      1      0      0      0       0     33.3 %   -2.2   +9.9  +11.3     -13     +48     +62
+25 to 50 %, 10,000 and over          5      5     5      5      0      0      0       0    100.0 %  +14.9  +14.9  +14.9     +40     +40     +40
+50 to 100 %, 10,000 and over         1      1     1      1      1      0      0       0    100.0 %  +24.3  +24.3  +24.3     +63     +63     +63
+
+By the hydrologic zone with the largest share of the ground above the segment
+         segments   >1 %  >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+zone 01     7,523  3,414   530     58      5      4      0       0      0.8 %   +0.1   +0.6   +1.8      +1     +14     +44
+zone 02     3,144  1,041   216     94     18     15      1       0      3.0 %   -0.1   +0.1   +0.7      -1      +1      +4
+zone 03     4,643  1,809   659    341    168    142     71      56      7.3 %   +0.0   +0.2   +0.9      +0      +1      +4
+zone 04     9,334    777   103      9      1      0      0       0      0.1 %   -0.1   +0.0   +0.2      -0      +0      +0
+zone 05       978    311    68     24      6      3      2       0      2.5 %   -0.1   +0.2   +0.7      -0      +1      +4
+zone 06     2,750    627    54     16      5      4      0       0      0.6 %   -0.1   +0.1   +0.5      -0      +0      +0
+zone 07       717    311    99     41     17     16     10       3      5.7 %   +0.0   +0.3   +1.1      +0      +1      +4
+zone 08     2,587    828   195     66     14      8      2       2      2.6 %   -0.1   +0.1   +0.6      -0      +0      +2
+zone 09       502    175    61     31      8      8      0       0      6.2 %   -0.0   +0.3   +0.9      -0      +2      +7
+zone 10     2,251    543    27     15      6      1      0       0      0.7 %   -0.0   +0.2   +0.6      -1      +5     +23
+zone 11     1,007     62     2      0      0      0      0       0      0.0 %   -0.1   +0.0   +0.1      -2      +0      +1
+zone 12       474     97    23      5      2      2      0       0      1.1 %   -0.0   +0.1   +0.4      -0      +1      +3
+zone 13       926    309    66     15      1      0      0       0      1.6 %   -0.3   +0.1   +0.5      -3      +1      +5
+zone 14     1,039    275    82     38      6      5      2       0      3.7 %   -0.1   +0.1   +0.5      -0      +1      +4
+zone 15     6,876  1,788   444    206     83     45      3       0      3.0 %   -0.2   +0.1   +0.4      -0      +0      +0
+zone 16       180     90    22      8      3      1      0       0      4.4 %   +0.1   +0.4   +2.1      +0      +1      +3
+zone 17       299    137    47     19     13     13      2       1      6.4 %   -1.5   +0.0   +0.5      -1      +0      +0
+zone 18       653    199    55     24     11      8      2       2      3.7 %   -0.1   +0.2   +0.7      -1      +2      +8
+zone 19       362    150    60     34     21     13      2       1      9.4 %   -0.7   +0.1   +0.6      -8      +0      +5
+zone 20       469    187    85     60     41     36     21      12     12.8 %   +0.0   +0.0   +1.4      +0      +0      +6
+zone 21       154     55    20      2      0      0      0       0      1.3 %   -1.6   +0.0   +0.4     -10      +0      +3
+zone 22       308     93    33     16      3      3      0       0      5.2 %   -0.1   +0.2   +0.8      -1      +3      +9
+zone 23       169     66    23     13      7      6      0       0      7.7 %   -0.0   +0.3   +0.9      -0      +1      +3
+zone 24       445    124    52     33     18     17     13       7      7.4 %   +0.0   +0.0   +0.4      +0      +0      +0
+zone 25     1,756    671   137     52     20     13      2       0      3.0 %   -0.1   +0.3   +1.1      -2      +3     +15
+zone 26     2,408    892   146     65      2      1      1       0      2.7 %   +0.1   +0.5   +1.5      +2     +15     +48
+zone 27       345     93    18      5      0      0      0       0      1.4 %   -0.2   +0.1   +0.5      -4      +1     +10
+zone 28       297     53     4      0      0      0      0       0      0.0 %   -0.1   +0.0   +0.3      -1      +1      +4
+zone 29       204     52     3      2      0      0      0       0      1.0 %   -0.0   +0.1   +0.7      -1      +3     +26
+
+By how the tree came by the segment's area
+                                                                  segments    >1 %   >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+only what flows in from above                                       36,957  10,721  2,131    746    253    198     76      52      2.0 %   -0.0   +0.2   +0.8      -0      +0      +7
+the lookup's polygon, moved up its line to it, and what flows in    15,648   4,430  1,192    540    223    165     57      32      3.5 %   -0.3   +0.0   +0.4      -1      +0      +2
+another polygon placed on it, and what flows in                        195      78     11      6      3      1      1       0      3.1 %   +0.1   +0.4   +1.3      +0      +3     +11
+
+## The control: the polygon's outlet, found both ways
+polygons of the case: 20,491; with a segment of the tree on their own line that carries their codes: 20,366
+agreeing within 1 %: in area 19,424, in area and depth 19,397
+The depth at that segment by the tree against the published depth of the polygon
+          segments  >1 %  >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
+polygons    20,343   366    93     38     11     11      6       6      0.2 %   -0.0   +0.0   +0.0      -0      +0      +0
+
+## What carrying the segment's own depth would change in the published columns
+On the 52,800 segments counted that have a published depth. Nothing published is changed by this report.
+runoff_mm and annual q_m3s: the tables above; q_m3s would be the own depth over the area it is over now
+
+each month's depth and flow, own against published: segments past 10 %, and quartiles of the difference in percent
+  Jan     2,554    4.8 %  -0.1, +0.1, +0.7
+  Feb     2,541    4.8 %  -0.1, +0.1, +0.7
+  Mar     2,526    4.8 %  -0.1, +0.1, +0.6
+  Apr     2,517    4.8 %  -0.1, +0.1, +0.6
+  May     1,987    3.8 %  -0.1, +0.1, +0.6
+  Jun     1,980    3.8 %  -0.1, +0.1, +0.7
+  Jul     2,279    4.3 %  -0.1, +0.1, +0.7
+  Aug     2,795    5.3 %  -0.1, +0.1, +0.8
+  Sep     2,133    4.0 %  -0.1, +0.1, +0.7
+  Oct     1,749    3.3 %  -0.1, +0.1, +0.7
+  Nov     2,141    4.1 %  -0.1, +0.1, +0.6
+  Dec     2,312    4.4 %  -0.1, +0.1, +0.7
+
+The next lines leave out 781 segments with a depth of zero, own or published: no water changes month or day there.
+share of a year's water that changes month: quartiles 0.0, 0.0, 0.1 %; over 5 % on 749 segments
+share of a month's water that changes day, the mean of a segment's twelve months: quartiles 0.0, 0.0, 0.0 %; over 5 % on 45 segments
+  the shares and the shape are read from the nearest gauges, and a polygon at a calibration gauge publishes that gauge's own.
+  Segments whose polygon is one: 73 of these. On them the water that changes month: quartiles 0.0, 0.4, 0.6 %; on the rest 0.0, 0.0, 0.1 %
+
+coverage, over all 53,800 with a published depth: own less published, quartiles +0.0000, +0.0000, +0.0000; falling under 0.95: 8; rising to it: 83
+  losing their value, with no covered ground of their own: 4; gaining one: 0
+pick: unchanged. It is made on both sources at the polygon's outlet, before the balance is put over the segment's own
+area, so the segment's own depth does not enter it; #387 is where that would change.
+
+## The gauges on such a segment, and the segment 08KH006 would be put on
+What the fit takes on each ground: P and AET in mm, elevation in m, position in km, the day half the snow has melted, peak
+snow in mm, and the share of the ground in each hydrologic zone. An observed depth would be rescaled by the area ratio.
+  07FD004, calibration: segment 116007147, LPCE; polygon's area over the segment's 1.0629; own depth over the published +1.00 %
+    polygon      338.86 km2  depth   68.0 mm  coverage 1.0000  P  463.6  AET 395.6  elev  772.8  e_km 1359.2  n_km 1289.7  melt 101.3  swe   99.1  zones 06 1.00
+    segment      318.80 km2  depth   68.6 mm  coverage 1.0000  P  464.4  AET 395.8  elev  777.3  e_km 1359.0  n_km 1290.5  melt 101.4  swe   99.1  zones 06 1.00
+  08NP004, calibration: segment 706873734, ELKR; polygon's area over the segment's 1.0267; own depth over the published +1.18 %
+    polygon       96.08 km2  depth  657.5 mm  coverage 1.0000  P 1020.0  AET 549.7  elev 1772.2  e_km 1825.7  n_km  520.8  melt 137.5  swe  353.2  zones 20 1.00
+    segment       93.58 km2  depth  665.3 mm  coverage 1.0000  P 1024.9  AET 549.4  elev 1781.1  e_km 1825.5  n_km  520.8  melt 137.7  swe  353.5  zones 20 1.00
+  08KF001, calibration: segment 702441450, NAZR; polygon's area over the segment's 1.0074; own depth over the published +0.11 %
+    polygon     3163.46 km2  depth   62.3 mm  coverage 1.0000  P  463.8  AET 380.8  elev 1202.1  e_km 1165.9  n_km  844.4  melt 105.1  swe  122.9  zones 15 1.00
+    segment     3140.13 km2  depth   62.4 mm  coverage 1.0000  P  463.6  AET 380.6  elev 1204.0  e_km 1166.0  n_km  844.1  melt 105.2  swe  123.0  zones 15 1.00
+  08NK016, calibration: segment 706829295, ELKR; polygon's area over the segment's 1.0040; own depth over the published +0.50 %
+    polygon     1848.35 km2  depth  409.7 mm  coverage 0.9942  P  832.5  AET 501.6  elev 1963.2  e_km 1787.4  n_km  635.7  melt 144.5  swe  290.8  zones 19 0.95, 20 0.05
+    segment     1841.01 km2  depth  411.8 mm  coverage 0.9942  P  833.4  AET 501.4  elev 1966.2  e_km 1787.4  n_km  635.8  melt 144.5  swe  290.7  zones 19 0.95, 20 0.05
+  10AC004, calibration: segment 12006104, BLUR; polygon's area over the segment's 1.0035; own depth over the published +0.41 %
+    polygon     1662.84 km2  depth  393.5 mm  coverage 1.0000  P  745.6  AET 388.7  elev 1306.3  e_km  786.9  n_km 1625.7  melt 145.1  swe  275.6  zones 03 0.69, 02 0.31
+    segment     1657.06 km2  depth  395.2 mm  coverage 1.0000  P  746.5  AET 388.7  elev 1308.4  e_km  786.7  n_km 1625.7  melt 145.1  swe  276.0  zones 03 0.69, 02 0.31
+  08NE039, calibration: segment 707308034, LARL; polygon's area over the segment's 1.0019; own depth over the published +0.20 %
+    polygon      348.13 km2  depth  353.1 mm  coverage 1.0000  P  986.0  AET 560.4  elev 1390.5  e_km 1584.3  n_km  492.2  melt 129.1  swe  412.5  zones 22 0.61, 23 0.39
+    segment      347.47 km2  depth  353.9 mm  coverage 1.0000  P  986.6  AET 560.4  elev 1391.5  e_km 1584.3  n_km  492.2  melt 129.2  swe  412.6  zones 22 0.61, 23 0.39
+  08NL050, calibration: segment 707494080, SIML; polygon's area over the segment's 1.0016; own depth over the published +0.24 %
+    polygon      395.14 km2  depth   95.4 mm  coverage 1.0000  P  692.7  AET 458.0  elev 1654.0  e_km 1429.9  n_km  515.2  melt 137.8  swe  321.8  zones 24 1.00
+    segment      394.49 km2  depth   95.6 mm  coverage 1.0000  P  693.0  AET 458.1  elev 1655.0  e_km 1429.9  n_km  515.3  melt 137.8  swe  321.8  zones 24 1.00
+  10BE012, calibration: segment 31032400, COAL; polygon's area over the segment's 1.0010; own depth over the published +0.12 %
+    polygon     3720.41 km2  depth  335.9 mm  coverage 1.0000  P  670.6  AET 397.3  elev 1302.1  e_km  961.3  n_km 1560.1  melt 140.2  swe  221.6  zones 03 1.00
+    segment     3716.54 km2  depth  336.3 mm  coverage 1.0000  P  670.8  AET 397.3  elev 1302.9  e_km  961.3  n_km 1560.1  melt 140.3  swe  221.6  zones 03 1.00
+  08JB002, calibration: segment 701132394, FRAN; polygon's area over the segment's 0.9994; own depth over the published -0.04 %
+    polygon     4000.76 km2  depth  182.0 mm  coverage 1.0000  P  608.8  AET 422.6  elev  971.0  e_km  991.6  n_km  997.3  melt 131.0  swe  312.9  zones 08 0.91, 09 0.09
+    segment     4003.10 km2  depth  181.9 mm  coverage 1.0000  P  608.7  AET 422.6  elev  971.0  e_km  991.6  n_km  997.4  melt 131.0  swe  312.8  zones 08 0.91, 09 0.09
+  07EA007, calibration: segment 49083226, FINL; polygon's area over the segment's 1.0005; own depth over the published +0.04 %
+    polygon     1683.12 km2  depth  496.4 mm  coverage 1.0000  P  752.4  AET 402.9  elev 1554.2  e_km 1085.7  n_km 1374.3  melt 151.6  swe  342.3  zones 03 0.98, 04 0.02
+    segment     1682.32 km2  depth  496.6 mm  coverage 1.0000  P  752.5  AET 402.9  elev 1554.5  e_km 1085.8  n_km 1374.3  melt 151.6  swe  342.4  zones 03 0.98, 04 0.02
+  07FB001, calibration: segment 167014783, PINE; polygon's area over the segment's 1.0004; own depth over the published +0.04 %
+    polygon    12146.63 km2  depth  451.3 mm  coverage 1.0000  P  920.2  AET 470.0  elev 1157.7  e_km 1282.5  n_km 1147.1  melt 132.7  swe  311.7  zones 07 0.89, 12 0.07, 06 0.04
+    segment    12141.54 km2  depth  451.5 mm  coverage 1.0000  P  920.3  AET 470.1  elev 1157.9  e_km 1282.5  n_km 1147.0  melt 132.7  swe  311.8  zones 07 0.89, 12 0.07, 06 0.04
+  08DA009, short record: segment 216008353, UBIR; polygon's area over the segment's 1.0060; own depth over the published +0.12 %
+    polygon      118.02 km2  depth  638.7 mm  coverage 1.0000  P 1018.9  AET 418.8  elev 1530.5  e_km  793.9  n_km 1333.9  melt 162.8  swe  782.2  zones 05 0.92, 01 0.08
+    segment      117.31 km2  depth  639.4 mm  coverage 1.0000  P 1019.9  AET 418.6  elev 1532.7  e_km  793.9  n_km 1333.9  melt 162.8  swe  782.3  zones 05 0.92, 01 0.08
+  10BB001, short record: segment 108009265, LKEC; polygon's area over the segment's 1.0011; own depth over the published +0.11 %
+    polygon    22938.39 km2  depth  406.9 mm  coverage 1.0000  P  712.1  AET 395.3  elev 1324.0  e_km  918.8  n_km 1517.0  melt 143.5  swe  271.0  zones 03 0.91, 05 0.07, 02 0.01
+    segment    22912.11 km2  depth  407.3 mm  coverage 1.0000  P  712.3  AET 395.4  elev 1324.5  e_km  918.8  n_km 1516.9  melt 143.5  swe  271.1  zones 03 0.91, 05 0.07, 02 0.01
+  08KH006, a snap named in move 44: segment 702643531, QUES; polygon's area over the segment's 1.0054; own depth over the published +0.47 %
+    polygon    11620.87 km2  depth  520.0 mm  coverage 1.0000  P  951.0  AET 521.3  elev 1269.9  e_km 1327.6  n_km  857.7  melt 131.3  swe  420.0  zones 14 0.77, 16 0.17, 15 0.04, 13 0.02
+    segment    11558.37 km2  depth  522.5 mm  coverage 1.0000  P  952.9  AET 521.4  elev 1271.9  e_km 1328.0  n_km  857.6  melt 131.4  swe  421.4  zones 14 0.77, 16 0.17, 15 0.03, 13 0.02

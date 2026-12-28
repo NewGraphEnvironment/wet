@@ -83,5 +83,8 @@ publish_own <- c(
   # reports
   "scripts/temp_seasonal.R", "scripts/temp_seasonal_lib.R", "scripts/temp_seasonal_recover.R",
   "scripts/temp_seasonal_rule.R", "scripts/temp_holdout_sensitivity.R", "scripts/temp_trait_candidates.R",
-  "scripts/temp_trait_candidates_lib.R", "scripts/temp_trait_candidates_rule.R"
+  "scripts/temp_trait_candidates_lib.R", "scripts/temp_trait_candidates_rule.R",
+  # a segment's own depth of runoff against the published one (#388): it reads the published build and
+  # the main-flow tree, and writes a cache of its own and a report
+  "scripts/segment_depth.R", "scripts/segment_depth_lib.R", "scripts/segment_depth_rule.R"
 )

@@ -1,0 +1,45 @@
+## Checklist read
+
+- `code-check-python.md`: in full (the diff holds no Python).
+- `code-check.md`: the prose of all 14 H3s under `## Mechanisms`, tables skipped; also "Do not edit files a long test run is reading", "Documentation Staleness", "Test the cold/create path of idempotent code, not just the warm no-op", "An ordered dispatch makes severity ordering load-bearing, and nothing enforces it", "An assertion that matches an interpolated value cannot see the claim around it". The other 20 H3s: index line only.
+- `code-check-r.md`: "`paste()` with a zero-length argument returns length ONE, not zero", "`match()` treats NA as a matchable VALUE, so two unknowns join to each other", "`sort()` and `order()` collate by `LC_COLLATE`, so a canonical form is locale-dependent", "arrow in R: grouped slice needs the duckdb bridge, and `col_select` is tidy-evaluated", "duckdb in R: the query that autoloads `icu` binds unreliably, so `LOAD icu` before it", "`deparse(body(f))` excludes formal defaults, so a body scan cannot see a default", "`deparse()` re-encodes non-ASCII, so it answers about itself rather than the file", "Never name a durable artifact by a hash the library reserves the right to change", "Postgres row order is never fixed unless the query fixes it, so a pick, a float sum and a presence check can each depend on it", "`system2(stdout = TRUE)` warns on a non-zero exit instead of raising, so a `tryCatch(error =)` around it never fires", "Rscript reads a script as it runs, so never edit a script while a run of it is in flight", "`clusterApply()` returns `NULL` for no tasks, not an empty list", "Forked `parallel::mclapply()` workers segfault in `glm.fit` under macOS Accelerate BLAS". The other 126: index line only.
+- `code-check-spatial.md`: "FWA lookup area follows watershed codes, so side channels get the river's", "A relation between FWA watershed codes is not a place", "FWA main flow is not edge type 1000 alone", "FWA `upstream_route_measure` misses the next segment's start", "A Freshwater Atlas main stem's downstream end lies on the receiving river's centreline, not at the confluence". The other 98: index line only.
+- `code-check-shell.md`: none of its 78 sections (the diff holds no shell); index only.
+- index, diff and changed files read from file
+
+## What each token covers
+
+| token | computed from | read by the guarded code and not covered | what catches it |
+|---|---|---|---|
+| `key()` for `own_*.rds` | the three input md5s, `tables_md5`, the samples' md5s, three `R/` files, `sd_code()` of the five entry functions, `cols`, `trial`, `plant`, the node ids | the lines in the script itself that assemble the job; installed packages | each run walks again and holds the cached areas to the walk |
+| `tables_md5` | the tree, polygon and share tables as read, serialized uncompressed | nothing in the walk. It moves with the R version, which only remakes a cache. Stable between runs: the `area` plant reused the polygon sums and rows the `day` plant had written | - |
+| `key()` for `published_ground_*.rds` | the same less `plant`, with the polygon ids | the polygons' watershed codes and the irregular pairs (accepted) | the monthly rows, on every run |
+| `key()` for `published_rows_*.rds` | the same, with the live parts digest and the ids | `wet_sql_in()` | the digest names every part; the monthly and annual rows |
+| `sd_code()` | the text of the functions named and of every `sd_` object they reach, formals included | anything not named `sd_*` | the three `R/` files hold the rest that sums |
+| live-build guard | the parts digest, the fit and receipt digest, the fit line, `recipe_id`, all against the tracked report at HEAD | nothing: `fits.rds` and every sample are in the second digest | - |
+| `sfl_input_lines()` | the tree, the lookup, the ids of the case | `downstream_id`, `depth`, the shares table | `tables_md5` for the caches; the walk against the tree's own areas |
+| the shape's guard | `fits.rds` md5, and the shape's own code, release and AET stamps | the bytes of `shape_daily.rds` | ADMS's published days |
+| rule guard | the rule file's blob at 17b12842 | nothing | - |
+
+No uncovered input is left that a later check does not catch, bar installed packages.
+
+## Findings
+
+- **[severity: bug]** scripts/segment_depth.R:418-430 and 561-569, the report's "over 5 % on 817 segments" and "over 5 % on 52 segments"; research/discharge_publish.md:155 ("would move more than 5 % of the year's water to another month on 817 segments") — both counts include segments that have no water to move. `k_all` keeps the segments whose published depth and own depth are both zero, and `moved_month` and `moved_day` compare the shares alone, without the depth they multiply. Reproduced from the first run's caches with donor code of my own for the months: of the 52,800 counted, 745 have a published depth of zero, and 727 of those have an own depth of zero as well. 54 of the 817 are among the 727, so 763 is the number with water that moves. For days, 7 of the 52 are, so 45. On the 727 every monthly and daily published value is zero either way, so carrying the own depth changes nothing there. The section is titled "What carrying the segment's own depth would change in the published columns". The quartiles on those lines, and the split by calibration gauge, are taken over the same set. Leave out the segments with zero at both, and say how many. The verdict, the annual tables and the monthly table are not affected: `sd_diff()` gives 0 at both zero.
+  - **Rule:** code-check.md "A proxy is not the property" ; code-check.md "One fact derived twice"
+
+- **[severity: bug]** CLAUDE.md:103 ("97.6 % of the 52,800 it could be compared on, estimates apart") and research/water_balance_method.md:256 ("97.6 % of the 52,800 where the two could be compared") — the population is misdescribed. This hits two sentences an earlier round already changed. 52,800 is the number counted by the rule, not the number that could be compared. The report's own "Kept apart" table compares 996 more: 798 estimates and 198 with under half their own ground covered, so 53,796 have both depths. CLAUDE.md's "estimates apart" still leaves out the 198, and the other sentence names neither group. Those left out miss more often (6.8 % and 9.6 % past 10 %). Over all 53,796 the share within 10 % is 97.5 %, so only the words are wrong. "Of the 52,800 the rule counts, estimates and segments under half covered apart" is true. NEWS.md's "of the 19,980 segments compared" has the same slip in a smaller form ("counted").
+  - **Rule:** code-check.md "One fact derived twice"
+
+## Checked and found right
+
+- **The walk, by another route.** For 143 segments of the case in ADMS and ATNA, everything above was found by following `downstream_id` upward one segment at a time, and the polygons and shares there summed directly. Area, P, AET, elevation and peak snow equal the cached sums to 1.3e-14 relative.
+- **The fit.** The zone adjustment written out by hand from the coefficients gives the published annual depth at all the polygons to 1.3e-13.
+- **The counts, recomputed from the caches.** On the 52,055 counted segments with a published depth above zero: 1,274 past 10 %, and 429 of 19,717 where the balance is the default. The report's 1,292 and 437 of 19,980 are those plus the 18 and 8 with zero published and not zero of their own. Also the same: 54 estimates and 19 under half covered past 10 %, and the coverage crossings (8 and 83). The monthly counts sit 18 below the report's in every month, which is the same 18. The quartiles agree to the precision printed.
+- `sd_nearest()`, `sd_parts()`, `sd_group_sums()`, `sd_gather()`, `sd_down()` and `sd_means()` against `R/wet_upstream_means.R`; `sd_fit()` against `scripts/wb_output.R`; `sd_at_gauge()` against `wet_donor_mean()`; the index vectors `io`, `ip`, `is` and `i_node`; `sd_past()` on -1 and Inf; the bands' closed ends; the direction of both `crosses()` calls; the gauge rows.
+- **The rule, clause by clause.** D1 to D5 are applied as written. Not recomputed: the control's 393 of 19,239, whose join was read only.
+- **The plants.** All five fire their own stop, by message, in the trial logs: `drop` and `move` the walk, `coef` the monthly rows, `area` the segments' annual rows, `day` the published days.
+- **The prose.** Every other figure in NEWS.md, research/discharge_publish.md, research/water_balance_method.md, research/README.md and CLAUDE.md agrees with the report; 15,687 is `data/checks/segment_lut_area.txt`'s. "Usually a larger one" holds: the polygon's area is the smaller on 358 of 53,037 segments.
+- **Private text in the added lines.** Searched for home paths, addresses, tunnels, host names and private repositories: nothing beyond the connection defaults the other scripts already carry.
+- The four test files the diff adds or relies on pass (193 expectations, none failed or skipped).
+- The run then in flight had not finished when this was written, so the report's byte identity on a rerun is not confirmed here.
