@@ -105,3 +105,6 @@ mandate; the merge stays with me.
 
 - Resumed 19:21 UTC; merged origin/main (v0.17.1). Of the plan's files, main moved `scripts/discharge_publish_own.R` and `tests/testthat/test-worker_exports.R` (each gained an entry for the scenario script), `planning/backlog.md` (moves 44 and 51 ticked), `research/discharge_publish.md`, `research/README.md` and `CLAUDE.md`; none changes a phase
 - Members re-check for batch 66: #388 free. The owner answered decision 1 with (a)
+- Phase 1: the rule registered alone at 17b12842, before the measuring script or any depth
+- Phase 2: the walk, its tests, the script (75c6c63b on). The walk gives the tree's area on all 73,977 segments measured, and the fit at 20,491 polygons gives the published rows. The `coef` plant did not stop the first trial, because the coefficient it changed was of a zone the trial's groups hold none of; it now changes every zone's (1dbf4789)
+- The verdict: not worth it, 437 of 19,980 (2.2 %) past 10 %, 2.0 % on the control

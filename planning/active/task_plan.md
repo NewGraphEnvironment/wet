@@ -33,17 +33,17 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 ## Phase 2: The walk and the depths, tests first
 
-- [ ] `tests/testthat/test-segment_depth_lib.R` on a made-up tree small enough to sum by hand, red first: a polygon counted at the nearest segment of the case below it; a branch joining between two of them; a shared polygon split by its hectares; a polygon given to no segment left out; ground with no sample lowering `coverage` and not the depth; a zone absent from a group read as share 0; the sums the same whatever the row order
-- [ ] `scripts/segment_depth_lib.R` (`sd_*`): the nearest segment of the case at or below each polygon, the sums passed down, the means in `wet_upstream_means()`'s terms (depth weighted by covered area, `in_bc` by area), the size classes and the tables
-- [ ] Extra segments can be added to the case's, for the ones measured whatever class they are in: the polygon-coded segments of the control, the 11 calibration gauges and 2 short-record gauges `data/checks/segment_lut_area.txt` lists, and segment 702643531
-- [ ] `scripts/segment_depth.R`, its stages cached under `<WET_DATA_ROOT>/segment_depth/` and keyed on their inputs and code. The walk runs on workers by watershed group, each group's sample reduced to sums before it is returned. The first run also fetches about 1.5 GB of samples; from its caches it takes the two to four minutes that reading the tree, lookup and segment md5s from the database takes, and those are not cached
-- [ ] The published side's means, which the parity stop and the daily shape need, are a step of their own: `wet_upstream_means()` needs a whole basin, so it runs by top-level basin (24) with each basin's irregular pairs, reads only the columns the fit uses, and keeps the case's polygons. The province run took about 6 minutes for this; the largest basin has 930,163 polygons, so its memory is measured before two run at once
-- [ ] A trial on ADMS and ATNA, which reach no other group; its report goes under `data/logs/`
-- [ ] It refuses: another version of the rule; uncommitted `R/` or `scripts/`; a main-flow tree, lookup or set of segments whose md5 is not the one `data/checks/segment_output_20260717.txt` names; a live build other than the one the tracked publish report names; a published file off its md5
-- [ ] It stops before any depth is worked out unless every walk gives the tree's `upstream_area_ha` (1e-9 relative) and every polygon walked has a row in its group's sample
-- [ ] It stops before any difference is reported unless the fit at the case's polygons gives the published monthly rows (1e-9), and, for one group, its daily shape gives the published days
+- [x] `tests/testthat/test-segment_depth_lib.R` on a made-up tree small enough to sum by hand, red first: a polygon counted at the nearest segment of the case below it; a branch joining between two of them; a shared polygon split by its hectares; a polygon given to no segment left out; ground with no sample lowering `coverage` and not the depth; a zone absent from a group read as share 0; the sums the same whatever the row order
+- [x] `scripts/segment_depth_lib.R` (`sd_*`): the nearest segment of the case at or below each polygon, the sums passed down, the means in `wet_upstream_means()`'s terms (depth weighted by covered area, `in_bc` by area), the size classes and the tables
+- [x] Extra segments can be added to the case's, for the ones measured whatever class they are in: the polygon-coded segments of the control, the 11 calibration gauges and 2 short-record gauges `data/checks/segment_lut_area.txt` lists, and segment 702643531
+- [x] `scripts/segment_depth.R`, its stages cached under `<WET_DATA_ROOT>/segment_depth/` and keyed on their inputs and code. The walk runs on workers by watershed group, each group's sample reduced to sums before it is returned. The first run also fetches about 1.5 GB of samples; from its caches it takes the two to four minutes that reading the tree, lookup and segment md5s from the database takes, and those are not cached
+- [x] The published side's means, which the parity stop and the daily shape need, are a step of their own: `wet_upstream_means()` needs a whole basin, so it runs by top-level basin (24) with each basin's irregular pairs, reads only the columns the fit uses, and keeps the case's polygons. The province run took about 6 minutes for this; the largest basin has 930,163 polygons, so its memory is measured before two run at once
+- [x] A trial on ADMS and ATNA, which reach no other group; its report goes under `data/logs/`
+- [x] It refuses: another version of the rule; uncommitted `R/` or `scripts/`; a main-flow tree, lookup or set of segments whose md5 is not the one `data/checks/segment_output_20260717.txt` names; a live build other than the one the tracked publish report names; a published file off its md5
+- [x] It stops before any depth is worked out unless every walk gives the tree's `upstream_area_ha` (1e-9 relative) and every polygon walked has a row in its group's sample
+- [x] It stops before any difference is reported unless the fit at the case's polygons gives the published monthly rows (1e-9), and, for one group, its daily shape gives the published days
 - [ ] The three stops shown to fire, each on a planted fault: a group's polygons dropped, a polygon given to the wrong segment, a coefficient changed. A planted run reports outside `data/checks/`
-- [ ] `scripts/discharge_publish_own.R` gains each new script in the commit that adds it, after checking that no table script reads it; `test-publish_own.R` passes. `tests/testthat/test-worker_exports.R` lists its scripts by hand, so `segment_depth.R` joins it with its count of worker calls and one planted fault
+- [x] `scripts/discharge_publish_own.R` gains each new script in the commit that adds it, after checking that no table script reads it; `test-publish_own.R` passes. `tests/testthat/test-worker_exports.R` lists its scripts by hand, so `segment_depth.R` joins it with its count of worker calls and one planted fault
 
 ## Phase 3: The numbers, and the owner's second answer
 
@@ -57,8 +57,8 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 ## Phase 4: The record
 
-- [ ] `research/discharge_publish.md`, "Flow on segments measured further down their river": the finding in place of the pointer to #388, with the bound on what it does and does not show (it compares two model depths and scores neither against a gauge; the control tests the tree's ground at the polygon's outlet, not at the segment, where on 15,687 of them the tree counts the whole polygon, land beside or below the segment included)
-- [ ] `research/water_balance_method.md` where it says what a segment reads; the rows for both files in `research/README.md`; `CLAUDE.md`'s script list
+- [x] `research/discharge_publish.md`, "Flow on segments measured further down their river": the finding in place of the pointer to #388, with the bound on what it does and does not show (it compares two model depths and scores neither against a gauge; the control tests the tree's ground at the polygon's outlet, not at the segment, where on 15,687 of them the tree counts the whole polygon, land beside or below the segment included)
+- [x] `research/water_balance_method.md` where it says what a segment reads; the rows for both files in `research/README.md`; `CLAUDE.md`'s script list
 - [ ] #388's body carries the result; #389's and #387's say what it means for them, in a sentence each
 
 ## Owed at the end (reported, done after merge)

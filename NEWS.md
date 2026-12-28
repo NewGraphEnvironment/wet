@@ -1,3 +1,7 @@
+# wet 0.17.1.9000 (development version)
+
+* No function changed. The water balance's published depth of runoff on a segment partway up a river is the depth over the larger basin its watershed polygon drains, and its flow there assumes that depth holds upstream. It nearly always does: applied to the ground above each of the 53,833 segments, the shipped fit gives a depth more than 10 % away from the published one on 2.2 % of those where the balance is the default. The rule, set before any depth was read, asked for 10 % of them before the tables would be worth rebuilding for it (#388; `scripts/segment_depth.R`, `data/checks/segment_depth_20260717.txt`; `research/discharge_publish.md`, "Flow on segments measured further down their river").
+
 # wet 0.17.1
 
 * No function changed. The Fraser's mean flows for 2011–2040, 2041–2070 and 2070–2099 are built from PCIC's gridded CMIP5 runs, six models under RCP 4.5 and RCP 8.5, and checked; they are not published yet (#382, #398). The seasons change far more than the year does: by 2070–2099 under RCP 8.5 the median of 73 gauges has 11.5 % more flow in the year, and 56 % less in August (`scripts/scenario_output.R`, `data/checks/scenario_output_20260717.txt`; `research/pcic_scenarios.md`).

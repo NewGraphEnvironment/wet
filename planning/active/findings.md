@@ -54,3 +54,10 @@ in the published columns.
 - **The control.** 20,371 of the case's 20,491 lookup polygons have a tree segment that carries the polygon's own codes; on 16,439 of them such a segment is also given that polygon by the lookup.
 - **Cover above the segments** (samples' `cover` walked down the tree): none on 37 of the case, under 0.5 on 235, under 0.95 on 622. Every polygon walked has a row in its group's sample.
 - **Sizes for the first question.** `data/checks/segment_lut_area.txt`: 20,497 of the case publish the balance by default, 33,314 routed PCIC, 22 neither; the area gap's quartiles are 3.2, 14.7 and 48.6 %. `data/checks/wb_validation_20260717.txt`: held-out mean absolute error 30.6 % on headwater gauges, 17.8 % on nested ones. The last build took about 7.3 hours and 45 minutes more to upload.
+
+## Met while building (2026-12-28)
+
+- **A forked child cannot use the database client on macOS.** `parallel::mcparallel()` around a query aborted R in the child, which took the parent's temporary directory with it. A new process (`callr::r_bg()`) reads the tree's tables beside the segments instead.
+- **`arrow::open_dataset()` failed in the script** ("Attempted to register factory for scheme 'file'"), and reads the schema no better than `arrow::ParquetFileReader`, which the script uses.
+- **ADMS and ATNA have no segment whose default is the balance,** so the trial counts none and gives no verdict.
+- **Time.** On a busy machine: the reads by group 2 to 3 minutes, the sums above 73,977 segments 1 minute, the sums at the polygons by basin 24 minutes on two workers, the published rows 4 minutes, the rest 3.5 minutes. The first three sets are cached.
