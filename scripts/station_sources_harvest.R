@@ -19,7 +19,8 @@
 #     days dropped, status), each station whose first-last years, window-years
 #     outside HYDAT or pass moved is listed with the rule that moved it:
 #     "LST" where local-standard-time days alone move it, "bound" where only
-#     the bound and the negative rule do. Per network: stations, days, the
+#     the bound and the negative rule do, "fault" where the days left out as a
+#     gauge's fault (wet_bcenv_faults) do. Per network: stations, days, the
 #     status shares, and days the bound dropped.
 #
 # The Water Tool's third-party gauges (#144, #195), on the pinned Tool snapshot
@@ -192,7 +193,9 @@ held <- unique(lst$station_number)  # every station with a usable hour, complete
 lst_all <- lst
 lst <- lst[lst$hours >= 20, ]
 shipped <- wet_bcenv_daily(NULL, snapshot)
+bounded <- wet_bcenv_daily(NULL, snapshot, faults = NULL)  # the shipped rules but the days left out as a gauge's fault
 t2 <- station_table(lst[, c("station_number", "date", "q_m3s")])
+tb <- station_table(bounded)
 t3 <- station_table(shipped)
 # per station, element by element; two NAs are equal
 differs <- function(x, y) ifelse(is.na(x) | is.na(y), is.na(x) != is.na(y), x != y)
@@ -201,9 +204,11 @@ moved <- function(a, b) {
   differs(a$first, b$first) | differs(a$last, b$last) | a$wy_new != b$wy_new | a$pass != b$pass
 }
 by_lst <- moved(t1, t2)
-by_bound <- moved(t2, t3)
-any_move <- by_lst | by_bound
-drop_bound <- nrow(lst[lst$q_m3s >= 0, ]) - nrow(shipped)
+by_bound <- moved(t2, tb)
+by_fault <- moved(tb, t3)
+any_move <- by_lst | by_bound | by_fault
+drop_bound <- nrow(lst[lst$q_m3s >= 0, ]) - nrow(bounded)
+drop_fault <- nrow(bounded) - nrow(shipped)
 rng <- lapply(split(shipped$date, shipped$station_number), range)
 reg_first <- as.Date(vapply(st_meta$station_number, function(s) if (is.null(rng[[s]])) NA_real_ else
   as.numeric(rng[[s]][1]), 0), origin = "1970-01-01")
@@ -445,11 +450,14 @@ out <- c(
   sprintf("  verdict: %s",
           if (length(fail)) paste("FAIL:", paste(fail, collapse = ", ")) else "PASS, the survey reproduced"),
   "",
-  "Tier (ii): the shipped rules (local standard time days, the plausibility bound, negative days dropped, status)",
+  paste("Tier (ii): the shipped rules (local standard time days, the plausibility bound, negative days and a gauge's",
+        "faulty days dropped, status)"),
   sprintf(paste0("  complete days: %d under the survey's rules, %d",
            " under local standard time, %d shipped"), nrow(utc), nrow(lst),
           nrow(shipped)),
-  sprintf("  days dropped: %d by the plausibility bound, %d negative", drop_bound, neg),
+  sprintf("  days dropped: %d by the plausibility bound, %d negative, %d as a gauge's fault (%s)", drop_bound, neg,
+          drop_fault, paste(wet_bcenv_faults$station_number, wet_bcenv_faults$from, "to", wet_bcenv_faults$to,
+                            collapse = "; ")),
   sprintf(paste0("  stations: %d read, %d with a complete day; passing %d under the",
            " survey's rules, %d under local standard time, %d shipped"),
           nrow(t3), sum(t3$daily), sum(t1$pass), sum(t2$pass), sum(t3$pass)),
@@ -472,7 +480,8 @@ out <- c(
            " moved (%d): station, rule, survey -> LST -> shipped"),
           sum(any_move)),
   sprintf("  %s  %-9s  %s-%s %d %s  ->  %s-%s %d %s  ->  %s-%s %d %s", t1$station_id[any_move],
-          ifelse(by_lst & by_bound, "LST+bound", ifelse(by_lst, "LST", "bound"))[any_move],
+          vapply(which(any_move), function(i) paste(c("LST", "bound", "fault")[c(by_lst[i], by_bound[i], by_fault[i])],
+                                                    collapse = "+"), ""),
           t1$first[any_move], t1$last[any_move], t1$wy_new[any_move], ifelse(t1$pass, "pass", "-")[any_move],
           t2$first[any_move], t2$last[any_move], t2$wy_new[any_move], ifelse(t2$pass, "pass", "-")[any_move],
           t3$first[any_move], t3$last[any_move], t3$wy_new[any_move], ifelse(t3$pass, "pass", "-")[any_move]),

@@ -228,6 +228,33 @@
 # variables, a per-year file missing or unlike its pcic.series row, a year
 # whose download fails or is cut off, and 1981-2010 bins failing parity with
 # that run's pcic.subbasin_daily (routed_years_check()).
+#
+# ---- amendment, 2026-12-28 (#316; the owner's decision of that day, at #341's plan gate) ----------
+#
+# "HYDAT approved days only", above, has two exceptions: a box gauge whose
+# record the provincial station at its site continues (wet_station_list()'s
+# `continues_hydat`, #227) is read with wet_station_daily(sources =
+# c("hydat", "bcenv")), its approved days to its last federal day and the
+# provincial station's after it, provisional and unchecked alike. They are
+# 08JC017 (Corkscrew Creek, by 08JC0002), in Naver Creek's box, and 08NJ168
+# (Five Mile Creek, by 08NH0001), in no site's box today and admitted here by
+# the owner only because the reader leaves out its days from 2021-01-02 to
+# 2023-04-25, which read far too high (#321). Each day counts once: the
+# provincial stations are read under the HYDAT number alone. Every other
+# gauge keeps approved days only, and every statistic, pool, threshold and
+# verdict rule is unchanged. A failed read of a joined gauge stops the run.
+# The report's first line says so only where the box holds such a gauge, so
+# the other sites' reports do not change. A joined gauge as the target or as a
+# snow gauge is not covered: this script and scripts/departure_site_snow.R
+# stop on one. The rds carries `joined`, the record a joined gauge was read
+# from (site_joined_key() in scripts/departure_site_lib.R), or NULL, and its
+# readers refuse a series whose record is no longer the one read today.
+#
+# As seen before this amendment: Naver Creek's reports under approved days
+# only; the join's yearly ratios for both pairs
+# (data/checks/station_hydat_join_20261028.txt); and that 08JC017 holds 10
+# baseline years. No extension, carry or score with a joined record had been
+# computed.
 
 
 devtools::load_all(quiet = TRUE)
@@ -278,6 +305,15 @@ if (site$kind == "extend") {
   site_in_box(site, tg$lon, tg$lat)
 }
 daily <- suppressWarnings(wet_station_daily(st_all$station_number, hydat, to = NULL, sources = "hydat"))
+# the amendment of 2026-12-28 (#316): a box gauge its provincial station continues, read as one record
+joined <- site_joined(st_all$station_number)
+joined_key <- site_joined_key(st_all$station_number)   # as read here, not as the files stand at the save
+if (target %in% joined$hydat_number) stop(target, " is a joined gauge, which the amendment does not cover as a target", call. = FALSE)
+if (nrow(joined)) daily <- site_joined_daily(daily, joined, hydat)
+joined_note <- if (!nrow(joined)) "" else {
+  sprintf(", and after them the provincial station's days (snapshot %s), which nobody has approved, at %s (the header's amendment of 2026-12-28)",
+          wet:::wet_bcenv_snapshot, paste(sprintf("%s (%s)", joined$hydat_number, joined$station_number), collapse = ", "))
+}
 
 # fwapg through libpq's bare PG*, as the pilot: the snaps behind the leak-free
 # sensitivity and the normal's error, and the ungauged target's stream
@@ -487,7 +523,7 @@ pool$short <- pool$n_mig >= 3 & pool$n_mig <= 10
 
 say(sprintf("# %s Chinook pilot (%s, %s windows): extended window flows and donor-carried departures (#126)",
             site$name, site$site_id, wname), "",
-    sprintf("HYDAT %s, approved daily flows only. Rule: #120's, taken over per site in scripts/departure_site.R's header, registered at efc23f1 (amended dc33a61) before any body code.", release),
+    sprintf("HYDAT %s, approved daily flows only%s. Rule: #120's, taken over per site in scripts/departure_site.R's header, registered at efc23f1 (amended dc33a61) before any body code.", release, joined_note),
     sprintf("Site (scripts/departure_sites.csv): %s, %s; target %s%s.", site$site_id, site$kind,
             if (site$kind == "extend") target else sprintf("%s (blue line %d, mouth %s, %s)", site$name, site$blue_line_key,
                                                           site$target_lon, site$target_lat),
@@ -1457,5 +1493,6 @@ saveRDS(list(site = site, windows = windows, release = release, ship = ship, k_m
              race = list(med = dec$med, rule_pick = dec$ship, gauges = main$n[["gauges"]], below_floor = below_floor),
              carried = list(median = head_q[2], q = head_q, n = sum(!is.na(cm$held$nse)), usable = usable,
                             short = med_na(cm$short$nse)),
-             normal = if (site$kind == "ungauged") pub_out else NULL, cov = cov_out, code_md5 = code_md5), rds)
+             normal = if (site$kind == "ungauged") pub_out else NULL, cov = cov_out, joined = joined_key,
+             box_gauges = st_all$station_number, code_md5 = code_md5), rds)
 }

@@ -215,3 +215,36 @@ test_that("dd_gauge lets any other error from the extension or the carry propaga
   expect_error(e$dd_gauge("H1", "q_mean", "migration", d$xh, d$xo, bad, "S1", d$pool, d$pool),
                "no positive drainage area")
 })
+
+# Amendment 1 (#316): a joined gauge and its provincial station are one record
+day_rows <- function(id, dates, source) {
+  data.frame(station_number = id, date = as.Date(dates), q_m3s = 1, source = source)
+}
+
+test_that("a joined pair's days count once, and a gauge that is not joined is unchanged", {
+  e <- dd_env()
+  h <- rbind(day_rows("08NJ168", c("2015-07-20", "2015-07-21"), "hydat"), day_rows("08NJ168", c("2016-07-29", "2016-07-30"), "bcenv"),
+             day_rows("08NJ130", c("2016-07-29", "2016-07-30"), "hydat"))
+  st <- data.frame(station_number = c("08HB0011", "08JC0002", "08NH0001"), regulation = "natural")
+  out <- e$dd_outside(st)
+  expect_equal(out$station_number, "08HB0011")
+  o <- rbind(day_rows("08HB0011", "2016-07-29", "bcenv"), day_rows("08NH0001", c("2016-07-29", "2016-07-30"), "bcenv"))
+  expect_true(e$dd_once(h, o[o$station_number %in% out$station_number, ]))
+  # as registered: the gauge to its last federal day, its station apart
+  expect_true(e$dd_once(h[h$source == "hydat", ], o))
+})
+
+test_that("a joined station put back among the stations outside HYDAT stops the run", {
+  e <- dd_env()
+  h <- day_rows("08NJ168", c("2016-07-29", "2016-07-30"), "bcenv")
+  expect_error(e$dd_once(h, day_rows("08NH0001", "2016-07-30", "bcenv")), "held twice: 08NH0001 on 2016-07-30")
+  # and so does a day given twice on one side, or a provincial day under a gauge that is not joined
+  expect_error(e$dd_once(rbind(h, h[1, ]), h[0, ]), "held twice")
+  expect_error(e$dd_once(day_rows("08NJ130", "2016-07-29", "bcenv"), h[0, ]), "not joined")
+})
+
+test_that("Amendment 1 names the pairs the package joins", {
+  e <- dd_env()
+  j <- wet_hydat_joins(e$dd_snapshot)
+  expect_equal(j[order(j$station_number), c("station_number", "hydat_number")], e$dd_joins, ignore_attr = TRUE)
+})

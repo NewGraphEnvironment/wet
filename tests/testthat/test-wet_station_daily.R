@@ -198,6 +198,59 @@ test_that("a window inside a HYDAT hole still gets no provisional flow there", {
   expect_true(all(d$source == "hydat"))
 })
 
+test_that("a gauge the archive never reads above 0 gives no provisional flow, in any window", {
+  h <- local_hydat()
+  local_offline()
+  days <- as.character(seq(as.Date("1985-01-01"), as.Date("1985-01-10"), by = "day"))
+  local_mocked_bindings(wet_provisional_daily = function(stations) {
+    d <- rbind(eccc_rows("08AA001", days, 0), eccc_rows("08AA004", days, c(0, 0, 3, rep(0, 7))))
+    wet_eccc_daily(d[d$station_number %in% stations, ], "provisional")
+  })
+  # after HYDAT: the federal record stands, and no zero follows it
+  d <- wet_station_daily("08AA001", h, to = "1985-01-10", sources = c("hydat", "provisional"))
+  expect_equal(max(d$date), as.Date("1984-12-31"))
+  # alone: no flow found, not a dry river
+  expect_warning(e <- wet_station_daily("08AA001", h, sources = "provisional"), "no flow found for: 08AA001")
+  expect_equal(nrow(e), 0)
+  # a stream with flow on one day keeps its zeros, even in a window that holds only zeros
+  k <- wet_station_daily("08AA004", h, sources = "provisional")
+  expect_equal(k$q_m3s, c(0, 0, 3, rep(0, 7)))
+  w <- wet_station_daily("08AA004", h, from = "1985-01-05", to = "1985-01-07", sources = "provisional")
+  expect_equal(w$q_m3s, c(0, 0, 0))
+})
+
+test_that("an approved zero is kept, whatever the rest of the record reads", {
+  h <- local_hydat()
+  local_offline()
+  local_mocked_bindings(wet_provisional_daily = function(stations) {
+    wet_eccc_daily(rbind(eccc_rows("08AA001", "1985-01-01", 0, approval = "Final/Finales"),
+                         eccc_rows("08AA001", "1985-01-02", 0)), "provisional")
+  })
+  d <- wet_station_daily("08AA001", h, sources = "provisional")
+  expect_equal(d$date, as.Date("1985-01-01"))
+  expect_equal(d$status, "approved")
+})
+
+test_that("real-time does not bring an all-zero gauge's zeros back, and a failed archive read judges nothing", {
+  h <- local_hydat()
+  feed <- function(q) function(station, from, to) {
+    wet_eccc_daily(eccc_rows(station, as.character(Sys.Date() - 5:3), q), "realtime")
+  }
+  zeros <- function(stations) wet_eccc_daily(eccc_rows("08AA001", as.character(Sys.Date() - 30:11), 0), "provisional")
+  src <- c("provisional", "realtime")
+  local_mocked_bindings(wet_provisional_daily = zeros, wet_realtime_daily = feed(0))
+  expect_warning(d <- wet_station_daily("08AA001", h, sources = src), "no flow found")
+  expect_equal(nrow(d), 0)
+  # a day the feed reads above 0 is flow
+  local_mocked_bindings(wet_realtime_daily = feed(c(0, 2, 0)))
+  d <- wet_station_daily("08AA001", h, sources = src)
+  expect_equal(d$q_m3s, 2)
+  # the archive not read: the feed's zeros are returned as read
+  local_mocked_bindings(wet_provisional_daily = function(...) stop("no network in tests"), wet_realtime_daily = feed(0))
+  expect_warning(d <- wet_station_daily("08AA001", h, sources = src), "\"provisional\" skipped")
+  expect_equal(d$q_m3s, c(0, 0, 0))
+})
+
 test_that("real-time never fills a provisional hole before a window's end", {
   h <- local_hydat()
   local_offline()
@@ -688,10 +741,16 @@ test_that("from and to trim the joined days, and a seam gap is warned about", {
   expect_true(all(w$source == "bcenv" & w$station_number == "08AA001"))
 })
 
-test_that("the day rules' key follows the bound and the hours a day needs", {
+test_that("the day rules' key follows the bound, the hours a day needs and the faulty days", {
   k <- wet_bcenv_read_key()
   expect_match(k, "^[0-9a-f]{10}$")
-  local_mocked_bindings(wet_bcenv_bound = replace(wet_bcenv_bound, ".default", 1))
+  local({
+    local_mocked_bindings(wet_bcenv_bound = replace(wet_bcenv_bound, ".default", 1))
+    expect_false(identical(wet_bcenv_read_key(), k))
+  })
+  # and the days left out as a gauge's fault
+  expect_identical(wet_bcenv_read_key(), k)
+  local_mocked_bindings(wet_bcenv_faults = transform(wet_bcenv_faults, to = "2023-04-26"))
   expect_false(identical(wet_bcenv_read_key(), k))
 })
 
@@ -721,6 +780,11 @@ test_that("live: Five Mile Creek's HYDAT record continues with the provincial st
   expect_true(all(format(p$date, "%Y") >= "2016"))
   own <- wet_station_daily("08NH0001", sources = "bcenv", to = NULL)
   expect_equal(p[c("date", "q_m3s", "status")], own[c("date", "q_m3s", "status")], ignore_attr = TRUE)
+  # the days the gauge read too high (#321) are missing under both numbers, the days either side kept
+  for (x in list(p, own)) {
+    expect_false(any(x$date >= as.Date("2021-01-02") & x$date <= as.Date("2023-04-25")))
+    expect_true(all(as.Date(c("2021-01-01", "2023-04-26")) %in% x$date))
+  }
   expect_chained(d)
 })
 

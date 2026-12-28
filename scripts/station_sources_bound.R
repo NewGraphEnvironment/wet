@@ -72,7 +72,8 @@ bound <- c(.default = default, stats::setNames(subs$max[subs$n >= min_sub], subs
 bound_nat <- round(max(nat$ratio), 2)
 
 # ---- the provincial snapshot under that bound -------------------------------------------------
-pv <- wet_bcenv_daily(NULL, bound = Inf)
+# faults = NULL: the reader takes each cap's median before it leaves a gauge's faulty days out
+pv <- wet_bcenv_daily(NULL, bound = Inf, faults = NULL)
 pv$cap <- wet_bcenv_cap(pv$station_number, pv$q_m3s, bound)
 pv$dropped <- !is.na(pv$cap) & pv$q_m3s > pv$cap
 # the median each cap was taken from, read back from the cap, not computed again

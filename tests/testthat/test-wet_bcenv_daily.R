@@ -164,3 +164,22 @@ test_that("the shipped bound is the measured one: finite, per sub-drainage, with
   line <- grep("^As R \\(wet_bcenv_bound\\): ", readLines(rep), value = TRUE)
   expect_identical(eval(parse(text = sub("^As R \\(wet_bcenv_bound\\): ", "", line))), wet_bcenv_bound)
 })
+
+test_that("a gauge's faulty days are left out, both ends included, and move no cap", {
+  f <- local_bcenv_fixture()
+  all <- wet_bcenv_daily(c("08ZZ0001", "08ZZ0002"), bound = 100, cache_dir = f$cache, faults = NULL)
+  bad <- data.frame(station_number = "08ZZ0001", from = "2020-06-03", to = "2020-06-05")
+  d <- wet_bcenv_daily(c("08ZZ0001", "08ZZ0002"), bound = 100, cache_dir = f$cache, faults = bad)
+  # the days either side are kept, another station's untouched
+  a <- d[d$station_number == "08ZZ0001", ]
+  expect_equal(format(a$date), c("2020-06-02", "2020-06-06", "2020-06-09"))
+  expect_equal(d[d$station_number == "08ZZ0002", ], all[all$station_number == "08ZZ0002", ], ignore_attr = TRUE)
+  # the cap is of the median with the faulty day in (4.5); without the 5 on 2020-06-06 it would be 4
+  cap <- 1e6 / 4.5 * (1 + 1e-9)
+  mid <- data.frame(station_number = "08ZZ0001", from = "2020-06-06", to = "2020-06-06")
+  expect_equal(wet_bcenv_daily("08ZZ0001", bound = cap, cache_dir = f$cache, faults = mid)$q_m3s, c(2, 3, 4, 1e6, 6))
+  # every day faulty leaves no row, in the reader's shape
+  none <- wet_bcenv_daily("08ZZ0001", bound = 100, cache_dir = f$cache,
+                          faults = data.frame(station_number = "08ZZ0001", from = "2020-01-01", to = "2020-12-31"))
+  expect_equal(none, wet_daily_empty())
+})

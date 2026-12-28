@@ -1,6 +1,6 @@
 # Naver Creek Chinook pilot (naver, COTR windows): extended window flows and donor-carried departures (#126)
 
-HYDAT 20260717, approved daily flows only. Rule: #120's, taken over per site in scripts/departure_site.R's header, registered at efc23f1 (amended dc33a61) before any body code.
+HYDAT 20260717, approved daily flows only, and after them the provincial station's days (snapshot 20261028), which nobody has approved, at 08JC017 (08JC0002) (the header's amendment of 2026-12-28). Rule: #120's, taken over per site in scripts/departure_site.R's header, registered at efc23f1 (amended dc33a61) before any body code.
 Site (scripts/departure_sites.csv): naver, extend; target 08KE014.
 Windows (CH, candy_etal2002discussionpaper; fisheriesandoceanscanadaNuSEDSNewSalmon, inst/vignette-data/life_history_cotr.csv): migration 04-01..08-09, spawning 08-10..09-06.
 Box: natural (REGULATED = 0) BC gauges, lon -124.49..-120.69, lat 52.33..54.53. Baseline 1981-2010.
@@ -10,7 +10,7 @@ Extension fixed at ols, k = 5 (#126's gate); carried departures inverse-distance
 ## 1. The pool
 
 Natural box gauges in STATIONS: 81; excluded for no drainage area or coordinates: 0.
-Box pool (>= 3 complete migration years): 54. Extension pool (>= 30 and a 5-year run): 17. Departure pool (>= 10 baseline migration years): 24. Short-record (3..10 years): 19.
+Box pool (>= 3 complete migration years): 54. Extension pool (>= 30 and a 5-year run): 17. Departure pool (>= 10 baseline migration years): 24. Short-record (3..10 years): 18.
 Target, complete migration-window years by this definition: 08KE014 18 (1956-1958, 1960, 1962-1975).
 
   station  name                                            km2  mig  spw first  last  <81 base 11-25 pool
@@ -46,10 +46,10 @@ Target, complete migration-window years by this definition: 08KE014 18 (1956-195
   08KH013  Cariboo River Near Keithley Creek            2873.0   14   14  1961  1974   14    0     0
   08KH022  Mackay River at the Mouth                     140.3   14   13  1972  1985    9    5     0
   08JC005  Chilako River Near Prince George             3370.0   13   15  1961  1974   13    0     0
+  08JC017  Corkscrew Creek Near the Mouth                131.4   13   13  1997  2019    0   10     3 dep
   08KH029  Camp Creek Near the Mouth                       5.7   13   15  1999  2013    0   11     2 dep
   08KH007  Horsefly River at Horsefly                   2176.0   11   12  1948  1958   11    0     0
   08KH018  Barlow Creek Near Quesnel                      70.6   11   12  1964  1974   11    0     0
-  08JC017  Corkscrew Creek Near the Mouth                131.4   10   10  1997  2006    0   10     0 dep SHORT
   08KC002  Wright Creek at the Mouth                     178.7    8   10  1967  1974    8    0     0 SHORT
   08KH008  Little Horsefly River Near Horsefly           426.2    8    8  1950  1957    8    0     0 SHORT
   08KE005  Cuisson Creek Near Alexandria                 145.5    7    8  1947  1953    7    0     0 SHORT
@@ -156,26 +156,26 @@ Leave-one-year-out at 08KE014 (migration mean, m3/s; fit on the other 17 years):
 ## 3. Donor-carried departures (question 2)
 
 Leave-one-gauge-out at the departure pool (24 gauges on the migration mean), k = 5 donors from the rest; scored on the years both series have, each centred on its mean over them (log NSE; 0 is no departure).
-HEADLINE: median per-gauge NSE 0.63 (quartiles 0.46 to 0.72) over 24 gauges scored; 0 not scored (fewer than 3 years).
+HEADLINE: median per-gauge NSE 0.62 (quartiles 0.46 to 0.70) over 24 gauges scored; 0 not scored (fewer than 3 years).
 USABLE (departure-pool median >= 0.5, #120's threshold): YES.
-Short-record gauges, scored from the full departure pool: median NSE 0.61 over 17 scored (2 not scored).
+Short-record gauges, scored from the full departure pool: median NSE 0.60 over 16 scored (2 not scored).
 
 By setting (median and quartiles over gauges; short-record median):
 
   setting                        n     q25  median     q75  short  median
-  migration mean, k = 5         24    0.46    0.63    0.72     17    0.61
-  k = 3                         24    0.45    0.60    0.74     14    0.52
-  k = 8                         24    0.52    0.60    0.71     19    0.69
-  spawning mean                 24    0.03    0.41    0.58     16    0.30
-  migration min7                23    0.11    0.25    0.38     17    0.20
-  spawning min7                 23    0.22    0.41    0.60     16    0.33
-  migration cov_day (days)      24    0.24    0.61    0.71     12    0.63
-  spawning cov_day (days)       24   -0.05    0.35    0.42     16    0.06
-  leak-free                     24    0.22    0.54    0.65     17    0.58
+  migration mean, k = 5         24    0.46    0.62    0.70     16    0.60
+  k = 3                         24    0.45    0.59    0.74     13    0.52
+  k = 8                         24    0.52    0.59    0.70     18    0.65
+  spawning mean                 24    0.03    0.41    0.58     15    0.27
+  migration min7                23    0.11    0.22    0.38     16    0.18
+  spawning min7                 23    0.17    0.41    0.60     15    0.34
+  migration cov_day (days)      24    0.24    0.61    0.71     11    0.65
+  spawning cov_day (days)       24   -0.05    0.35    0.41     15    0.05
+  leak-free                     24    0.22    0.54    0.63     16    0.55
 
 Per gauge, migration mean, k = 5 (years scored, NSE):
 
-  07EE009  50   0.79   08JC017  10   0.72   08JE001  75   0.43   08KA004  72   0.72
+  07EE009  50   0.79   08JC017  13   0.56   08JE001  75   0.43   08KA004  72   0.72
   08KB001  72   0.60   08KB003  65   0.72   08KB006  45   0.60   08KC001  64   0.56
   08KD001  37   0.29   08KD006  31   0.74   08KD007  47   0.83   08KE009  44   0.48
   08KE016  60   0.64   08KE024  52   0.02   08KE032  16   0.72   08KF001  29   0.67
@@ -184,11 +184,11 @@ Per gauge, migration mean, k = 5 (years scored, NSE):
 
 Short-record gauges, migration mean, k = 5:
 
-  08JC007   3   0.61   08JC009   4   0.82   08JC013   3  -0.19   08JC017  10   0.72
-  08KC002   8   0.58   08KD002   3   0.51   08KE003   4  -0.02   08KE005   0      -
-  08KE019   1      -   08KE020   5   0.50   08KE022   3   0.21   08KE028   7   0.79
-  08KE029   6   0.82   08KE033   5   0.46   08KE034   5   0.82   08KG004   6   0.62
-  08KH008   8   0.62   08KH021   4   0.73   08KH025   7   0.58
+  08JC007   3   0.61   08JC009   4   0.82   08JC013   3  -0.19   08KC002   8   0.58
+  08KD002   3   0.51   08KE003   4  -0.02   08KE005   0      -   08KE019   1      -
+  08KE020   5   0.50   08KE022   3   0.21   08KE028   7   0.79   08KE029   6   0.82
+  08KE033   5   0.46   08KE034   5   0.82   08KG004   6   0.62   08KH008   8   0.62
+  08KH021   4   0.73   08KH025   7   0.58
 
 ## 4. The answer at 08KE014
 
@@ -213,12 +213,12 @@ extended: 90 % interval from 2000 draws resampling years in each period and addi
 carried: 90 % interval from 2000 draws resampling years in each period and adding a held-out carried residual to each year; set.seed(126).
 
   statistic window     pre post    change  % normal      90 % interval     carried  % normal      90 % interval  pre post
-  mean      migration   53   15     0.129      13.7       -4.9..37.4 %       0.109      11.5      -12.8..41.6 %   26   14
-  mean      spawning    42   14    -0.368     -30.8      -57.3..14.8 %      -0.795     -54.8     -72.8..-25.9 %   28   14
-  min7      migration   53   15    -0.003      -0.3      -29.1..40.5 %      -0.067      -6.5      -37.1..37.6 %   26   14
-  min7      spawning    42   14    -0.195     -17.7      -46.2..25.8 %      -0.340     -28.8       -50.9..5.7 %   28   14
-  cov_day   migration   54   15    -2.889         -          -8.0..1.6      -8.265         -        -14.8..-1.8   25   14
-  cov_day   spawning    42   14    -0.684         -          -2.3..1.0      -0.704         -          -2.7..1.3   28   14
+  mean      migration   53   15     0.129      13.7       -4.9..37.4 %       0.109      11.5      -11.8..40.4 %   26   14
+  mean      spawning    42   14    -0.368     -30.8      -57.3..14.8 %      -0.795     -54.8     -72.6..-26.2 %   28   14
+  min7      migration   53   15    -0.003      -0.3      -29.1..40.5 %      -0.067      -6.5      -36.1..38.2 %   26   14
+  min7      spawning    42   14    -0.195     -17.7      -46.2..25.8 %      -0.340     -28.8       -52.8..9.0 %   28   14
+  cov_day   migration   54   15    -2.889         -          -8.0..1.6      -8.265         -        -14.9..-1.4   25   14
+  cov_day   spawning    42   14    -0.684         -          -2.3..1.0      -0.704         -          -2.6..1.4   28   14
   max       migration   53   15     0.019       1.9                  -       0.184      20.2                  -   26   14
   max       spawning    42   14    -0.510     -40.0                  -      -1.415     -75.7                  -   28   14
 
@@ -1031,12 +1031,12 @@ Each route's mean over its 2016-2025 years minus its mean over its 1951-1980 yea
 cover: the share of 1000 simulated series with no change whose interval covers zero (each period normal with the series' own SD there, 500 draws each, the same residual pool); set.seed(1520). The comparison article calls the interval a 90 % range only where every cover it draws on is at least 0.87.
 
   statistic window     ref  rec  extended  % normal      90 % interval  cover    ref  rec   carried  % normal      90 % interval  cover
-  mean      migration   30   10     0.017       1.8      -18.3..25.9 %  0.968     26    9    -0.000      -0.0      -26.0..36.0 %  0.931
-  mean      spawning    30    9    -0.553     -42.5       -69.8..7.1 %  0.955     28    9    -0.889     -58.9     -77.6..-22.6 %  0.940
-  min7      migration   30   10     0.006       0.6      -35.4..52.1 %  1.000     26    9    -0.154     -14.3      -44.3..36.1 %  0.986
-  min7      spawning    30    9    -0.345     -29.2      -57.0..20.4 %  0.956     28    9    -0.413     -33.8       -58.4..4.9 %  0.953
-  cov_day   migration   30   10    -4.010         -          -9.8..2.2  0.997     25    9    -7.833         -        -15.0..-0.4  0.947
-  cov_day   spawning    30    9    -0.879         -          -3.0..1.3  0.987     28    9    -0.498         -          -2.8..1.7  0.965
+  mean      migration   30   10     0.017       1.8      -18.1..26.0 %  0.988     26    9    -0.000      -0.0      -25.1..36.1 %  0.920
+  mean      spawning    30    9    -0.553     -42.5       -69.8..7.2 %  0.956     28    9    -0.889     -58.9     -77.5..-23.0 %  0.948
+  min7      migration   30   10     0.006       0.6      -36.4..54.4 %  1.000     26    9    -0.154     -14.3      -46.6..35.0 %  0.993
+  min7      spawning    30    9    -0.345     -29.2      -57.2..20.4 %  0.949     28    9    -0.413     -33.8      -60.0..10.5 %  0.962
+  cov_day   migration   30   10    -4.010         -          -9.9..2.2  0.999     25    9    -7.833         -        -14.9..-0.3  0.933
+  cov_day   spawning    30    9    -0.879         -          -3.0..1.2  0.988     28    9    -0.498         -          -2.8..1.8  0.965
   max       migration   30   10    -0.001      -0.1                  -      -     26    9     0.053       5.4                  -      -
   max       spawning    30    9    -0.644     -47.5                  -      -     28    9    -1.510     -77.9                  -      -
 
@@ -1052,46 +1052,46 @@ The gauges the 1951-1980 years rest on (extended: years per source; carried: eve
 
 ## 6. covariance_pick where PCIC covers the site (#147)
 
-PCIC's per-year sub-basin days: 62 files, 1951-2012, built by NewGraphEnvironment/fwapg at 26d75826bc8dc7bf7308d86e06f15fac70fb5ba8 (pcic.series); rows md5 53c39c4e23343f64ff48d1c46b0ce187; their 1981-2010 bins for the 185 sub-basins read held to the 1981-2010 run's pcic.subbasin_daily (worst 0.31 of the bound).
+PCIC's per-year sub-basin days: 62 files, 1951-2012, built by NewGraphEnvironment/fwapg at 26d75826bc8dc7bf7308d86e06f15fac70fb5ba8 (pcic.series); rows md5 53c39c4e23343f64ff48d1c46b0ce187; their 1981-2010 bins for the 189 sub-basins read held to the 1981-2010 run's pcic.subbasin_daily (worst 0.31 of the bound).
 Covered (snap accepted and a pcic.segment_weights row): 52 of 54 box-pool gauges; not covered: 08KD001, 08KE019. The target, 08KE014: covered.
 Leave-one-gauge-out over each statistic's covered departure pool, k = 5 from the rest, both weightings on the same years (centred log NSE, days for cov_day); leak-free drops each gauge's related gauges:
 
   setting                       n     q25   dist    q75     q25 cov_pk    q75  fall   km d   km c
-  migration mean               23    0.50   0.60   0.72    0.67   0.74   0.81     0     57     84
-  spawning mean                23    0.07   0.38   0.56    0.38   0.56   0.69     0     57     93
-  migration min7               22    0.11   0.27   0.37   -0.12   0.31   0.47     1     55     94
-  spawning min7                22    0.25   0.40   0.59    0.43   0.64   0.70     0     55     92
-  migration cov_day (days)     23    0.22   0.53   0.76    0.55   0.80   0.92     0     57     91
-  spawning cov_day (days)      23   -0.06   0.34   0.42   -0.16   0.30   0.49     0     57     95
-  leak-free                    23    0.30   0.54   0.65    0.59   0.70   0.77     0     66     96
+  migration mean               23    0.50   0.60   0.70    0.70   0.79   0.84     0     57     82
+  spawning mean                23    0.07   0.38   0.56    0.36   0.61   0.70     0     57     91
+  migration min7               22    0.11   0.24   0.37   -0.16   0.36   0.52     0     55     98
+  spawning min7                22    0.21   0.40   0.59    0.49   0.64   0.73     0     55     91
+  migration cov_day (days)     23    0.22   0.53   0.76    0.55   0.79   0.92     0     57     87
+  spawning cov_day (days)      23   -0.06   0.30   0.42   -0.20   0.32   0.49     0     57     95
+  leak-free                    23    0.30   0.54   0.63    0.61   0.71   0.79     0     66    107
 
 (dist, cov_pk: distance's and covariance_pick's quartiles and median; fall: scored gauges where covariance_pick fell back to distance; km d, km c: the median over the scored gauges of the mean ground distance to the donors used.)
 Section 3's distance (donors from the whole departure pool, covered or not), migration mean, at the 23 of these 23 scored gauges that section 3 also scores: median 0.63, deciding nothing.
 
 Per gauge, migration mean (years scored, distance, covariance_pick):
 
-  07EE009  50   0.79   0.79   08JC017  10   0.72   0.81   08JE001  73   0.43   0.32
-  08KA004  72   0.72   0.88   08KB001  72   0.60   0.90   08KB003  65   0.72   0.84
-  08KB006  45   0.56   0.74   08KC001  64   0.56   0.72   08KD006  31   0.74   0.80
-  08KD007  47   0.83   0.88   08KE009  44   0.29   0.65   08KE016  60   0.64   0.68
-  08KE024  52  -0.06   0.77   08KE032  16   0.72   0.75   08KF001  29   0.67   0.71
-  08KG001  58   0.63   0.69   08KG003  21   0.67   0.71   08KH001  95   0.59   0.79
-  08KH003  62   0.60   0.60   08KH006  72  -0.07  -0.48   08KH029  13   0.29   0.53
-  08KH030  26  -0.04   0.84   08MC045  27   0.56   0.60
+  07EE009  50   0.79   0.79   08JC017  13   0.56   0.71   08JE001  73   0.44   0.31
+  08KA004  72   0.72   0.89   08KB001  72   0.60   0.93   08KB003  65   0.72   0.84
+  08KB006  45   0.56   0.74   08KC001  64   0.56   0.70   08KD006  31   0.74   0.80
+  08KD007  47   0.83   0.88   08KE009  44   0.29   0.65   08KE016  60   0.64   0.79
+  08KE024  52  -0.06   0.84   08KE032  16   0.72   0.78   08KF001  29   0.67   0.71
+  08KG001  58   0.63   0.69   08KG003  21   0.67   0.71   08KH001  95   0.59   0.84
+  08KH003  52   0.63   0.83   08KH006  85   0.06   0.87   08KH029  13   0.29   0.48
+  08KH030  26  -0.04   0.88   08MC045  27   0.56   0.60
 
-VERDICT (#147's rule, migration mean): covariance_pick ships; gain 0.139 leave-one-out, 0.159 leak-free.
+VERDICT (#147's rule, migration mean): covariance_pick ships; gain 0.190 leave-one-out, 0.168 leak-free.
 
 The carried route at 08KE014 under covariance_pick, from its covered pool less itself (k = 5 of the 15 nearest).
 Before/after (2011-2025 minus before 1981), 90 % interval from 2000 draws adding a held-out covariance_pick residual to each year, set.seed(147); and 1951-1980 to 2016-2025, with its interval (set.seed(1471)) and cover (set.seed(1472)), as section 5:
 
   statistic window     pre post   carried  % normal      90 % interval    ref  rec   carried  % normal      90 % interval  cover
-  mean      migration   27   15    -0.019      -1.9      -19.3..19.4 %     27   10    -0.117     -11.0       -27.4..9.8 %  0.964
-  mean      spawning    52   15    -0.392     -32.4      -53.0..-1.1 %     28   10    -0.428     -34.8       -59.4..8.9 %  0.952
-  min7      migration   52   14     0.596      81.4      32.5..149.9 %     28    9     0.503      65.4       6.7..151.2 %  0.994
-  min7      spawning    56   15    -0.303     -26.1      -44.7..-0.2 %     30   10    -0.383     -31.8       -53.4..0.5 %  0.956
-  cov_day   migration   50   14    -5.633         -        -10.2..-1.0     27    9    -6.761         -        -12.1..-1.0  0.941
-  cov_day   spawning    53   15    -0.363         -          -1.8..1.2     29   10    -0.451         -          -2.4..1.3  0.997
-  max       migration   14   14     0.117      12.5                  -     14    9     0.052       5.4                  -      -
+  mean      migration   27   15    -0.019      -1.9      -18.2..17.5 %     27   10    -0.117     -11.0       -27.2..8.2 %  0.957
+  mean      spawning    52   15    -0.392     -32.4      -51.9..-2.2 %     28   10    -0.428     -34.8       -59.5..8.3 %  0.968
+  min7      migration   41   14     0.375      45.5       5.9..104.0 %     30    9     0.354      42.5      -4.8..118.6 %  0.996
+  min7      spawning    54   15    -0.348     -29.4      -47.9..-2.4 %     30   10    -0.387     -32.1       -54.6..5.0 %  0.979
+  cov_day   migration   50   14    -5.633         -        -10.1..-1.1     27    9    -6.761         -        -12.1..-1.0  0.952
+  cov_day   spawning    53   15    -0.363         -          -1.9..1.2     29   10    -0.451         -          -2.3..1.5  0.997
+  max       migration   52   14     0.314      36.9                  -     28    9     0.193      21.3                  -      -
   max       spawning    27   15    -0.511     -40.0                  -     27   10    -0.563     -43.1                  -      -
 
 No covered donor, so not carried: none.
@@ -1099,11 +1099,11 @@ Fell back to distance at the target: none.
 The gauges the 1951-1980 years rest on (every donor named in those years):
   migration mean: carried 07EE009, 08KC001, 08KD006, 08KD007.
   spawning mean: carried 07EE009, 08KD006, 08KD007, 08KH003.
-  migration min7: carried 08KD006, 08KD007, 08KF001, 08KG001, 08KH003.
-  spawning min7: carried 07EE009, 08KD006, 08KD007, 08KH001, 08KH003.
+  migration min7: carried 08KD006, 08KD007, 08KF001, 08KG001, 08KH006.
+  spawning min7: carried 07EE009, 08KD006, 08KD007, 08KH003, 08KH006.
   migration cov_day: carried 07EE009, 08KD006, 08KD007, 08KE024, 08KH003.
   spawning cov_day: carried 07EE009, 08KB003, 08KD006, 08KE016, 08KH003.
-  migration max: carried 08KD006, 08KD007, 08KG001, 08KG003.
+  migration max: carried 08KD006, 08KD007, 08KG001, 08KH003.
   spawning max: carried 07EE009, 08KD006, 08KD007, 08KE009.
 
 Under covariance_pick, migration mean per year at 08KE014: the carried departure (% of normal):

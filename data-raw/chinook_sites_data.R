@@ -104,6 +104,7 @@ read_series <- function(kind, site_id, group) {
   if (!identical(x$code_md5, md5[[kind]]) || !identical(x$release, release)) {
     stop(f, " was made by another script or release: rerun it", call. = FALSE)
   }
+  if (kind == "site") site_joined_current(x, f)
   x
 }
 report_of <- function(kind, site_id, group) {
@@ -132,6 +133,7 @@ for (id in site_ids) {
   for (group in names(site_windows(site))) {
     x <- read_series("site", id, group)
     s <- read_series("snow", id, group)
+    site_snow_current(s, file.path("data", "departure", sprintf("departure_site_%s_%s_%s.rds", id, tolower(group), release)))
     rp <- report_of("site", id, group)
     rs <- report_of("snow", id, group)
     reports[c(rp$path, rs$path)] <- c(rp$md5, rs$md5)

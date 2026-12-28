@@ -17,6 +17,9 @@
 # regional map it shares with its neighbours in the article.
 
 site_file <- file.path("scripts", "departure_sites.csv")
+# this file as it was sourced, NA when sourced from outside the repository root: an edit made
+# while a run is going must not be recorded as what the run used (site_joined_key())
+site_lib_md5 <- unname(tools::md5sum(file.path("scripts", "departure_site_lib.R")))
 
 # One site's row as a list, validated
 site_get <- function(id, file = site_file) {
@@ -71,6 +74,72 @@ site_in_box <- function(site, lon, lat) {
     stop(site$site_id, ": the target (", lon, ", ", lat, ") lies outside its box", call. = FALSE)
   }
   invisible(TRUE)
+}
+
+# The box gauges among `numbers` whose record a provincial station continues
+# (#227): data.frame(station_number, hydat_number). scripts/departure_site.R's
+# amendment of 2026-12-28 (#316) reads each as one record.
+site_joined <- function(numbers) wet:::wet_hydat_joins(wet:::wet_bcenv_snapshot, numbers)
+
+# What the joined gauges among `numbers` are read from, NULL where none is
+# joined: the provincial snapshot, the join table and this file as sourced,
+# whose site_joined_daily() reads them. A run takes it when it reads the days,
+# never when it saves them. The table stands for the station registry,
+# the stored days, the days left out on reading and the regulation status: wet
+# refuses one built from others than it holds.
+site_joined_key <- function(numbers) {
+  if (!nrow(site_joined(numbers))) return(NULL)
+  snapshot <- wet:::wet_bcenv_snapshot
+  table_md5 <- unname(tools::md5sum(wet:::wet_station_sources_path(sprintf("hydat_join_%s.csv", snapshot))))
+  stopifnot(!is.na(table_md5), !is.na(site_lib_md5))
+  c(snapshot = snapshot, join_table = table_md5, lib = site_lib_md5)
+}
+
+# Stop unless a site series `x` (scripts/departure_site.R's rds, read from
+# `file`) was made from the joined record as it is read today.
+site_joined_current <- function(x, file) {
+  if (is.null(x$box_gauges) || !identical(x$joined, site_joined_key(x$box_gauges))) {
+    stop(file, " was made from another provincial record of its joined gauges: rerun scripts/departure_site.R", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+# Stop unless a snow series `s` (scripts/departure_site_snow.R's rds) was
+# fitted to the site series now in `site_rds`, by that file's md5.
+site_snow_current <- function(s, site_rds) {
+  if (is.null(s$site_series) || !identical(s$site_series, unname(tools::md5sum(site_rds)))) {
+    stop("the snow series was fitted to another ", site_rds, ": rerun scripts/departure_site_snow.R", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+# `daily`, the box's approved days, with each joined gauge's rows replaced by
+# its joined record: the same approved days, then the provincial station's. A
+# source that fails stops the run, since a gauge cut short would look like one
+# that ended.
+site_joined_daily <- function(daily, joined, hydat, read = wet_station_daily) {
+  j <- withCallingHandlers(
+    read(joined$hydat_number, hydat, to = NULL, sources = c("hydat", "bcenv")),
+    warning = function(w) {
+      if (grepl("^source \".*\" skipped", conditionMessage(w))) {
+        stop("a joined gauge's record failed: ", conditionMessage(w), call. = FALSE)
+      }
+      invokeRestart("muffleWarning")
+    })
+  key <- c("station_number", "date", "q_m3s")
+  was <- daily[daily$station_number %in% joined$hydat_number, key]
+  now <- j[j$source == "hydat", key]
+  if (!isTRUE(all.equal(was, now, check.attributes = FALSE, tolerance = 0))) {
+    stop("a joined gauge's approved days are not HYDAT's", call. = FALSE)
+  }
+  if (!setequal(j$station_number[j$source == "bcenv"], joined$hydat_number)) {
+    stop("a joined gauge came back with no provincial day", call. = FALSE)
+  }
+  out <- rbind(daily[!daily$station_number %in% joined$hydat_number, ], j)
+  out <- out[order(out$station_number, out$date), ]
+  if (anyDuplicated(out[c("station_number", "date")])) stop("a station-day is held twice", call. = FALSE)
+  rownames(out) <- NULL
+  out
 }
 
 # The site's Chinook window sets: a named list, one per group in `windows`,

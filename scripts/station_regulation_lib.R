@@ -141,7 +141,9 @@ rg_licence_rows <- function(lic) {
   lic
 }
 
-# ---- snap (R/wet_station_snap.R:50-67, with gnis_name and the watershed group) --------------
+# ---- snap (wet_station_snap()'s query as it was at dacbdc50, with gnis_name and the watershed
+# group). wet_station_snap() has since moved a snap off its watershed's own line to the river
+# (#361); this picker keeps its registered rule and does not.
 rg_sql_snap <- "
     SELECT s.station_number,
            c.linear_feature_id::double precision AS linear_feature_id,

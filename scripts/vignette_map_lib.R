@@ -49,10 +49,11 @@ vm_catchments <- function(conn, st, simplify_m) {
   catch <- do.call(rbind, lapply(seq_len(nrow(st)), function(i) {
     sql <- sprintf("
       WITH p AS (
-        SELECT c.blue_line_key, c.downstream_route_measure
-        FROM whse_basemapping.fwa_indexpoint(
-          ST_Transform(ST_SetSRID(ST_MakePoint(%.10f, %.10f), 4326), 3005), 1000, 5) c
-        WHERE c.linear_feature_id = %.0f)
+        SELECT s.blue_line_key, s.downstream_route_measure + s.length_metre * ST_LineLocatePoint(
+                 ST_LineMerge(s.geom), ST_Transform(ST_SetSRID(ST_MakePoint(%.10f, %.10f), 4326), 3005)
+               ) AS downstream_route_measure
+        FROM whse_basemapping.fwa_stream_networks_sp s
+        WHERE s.linear_feature_id = %.0f)
       SELECT '%s' AS station_number, w.area_ha / 100 AS area_km2,
              ST_Normalize(ST_Force2D(w.geom)) AS geom
       FROM p, whse_basemapping.fwa_watershedatmeasure(p.blue_line_key, p.downstream_route_measure) w",
