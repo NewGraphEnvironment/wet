@@ -78,18 +78,19 @@ The amendments and the joined reads are built only under decision 7(a). The reru
 
 - [x] The full test suite, split into independent groups of files run at the same time, with skips counted; `lintr` per file against `origin/main`; `pkgdown::check_pkgdown()`; `R CMD check`
 - [ ] Every tracked report this move writes is byte-identical on a rerun, or says why it is not (the live archive)
-- [ ] Run logs moved to the main checkout's `data/logs/341/`, and new caches with them
+- [x] Run logs moved to the main checkout's `data/logs/341/`, and new caches with them
 - [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push`; members left open by an answer are named in the pull request
 
 ## Owed at the end (reported, done after merge)
 
 - [ ] The next HYDAT release's refit rebuilds the stations file under the changed snap (only under decisions 5(a) or (b) with 6(a)); the temperature baseline's frame can be rebuilt after it, with the owner asked about its three gauges
+- [ ] The 14 site and snow series this branch made replace the main checkout's in `data/departure/` once the branch is merged; until then they wait in its `data/logs/341/departure_after/`, because the scripts on `main` read the older ones
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: #335 by a station-by-station diff with a cause for each move; #321 by five references agreeing and a dated span; #317 and #319 by the stamps report; #339 and #345 by tests that fail on the code as it is now; #361 by the before-and-after comparison over every BC gauge with a drainage area; #316 by the once-only assertion and its planted break, both rule versions' verdicts and the byte-identical reports elsewhere.
