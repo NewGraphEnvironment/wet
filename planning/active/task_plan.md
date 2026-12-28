@@ -61,8 +61,8 @@ No owner was at this gate; these are the plan's own mechanism choices, made 2026
 The amendments and the joined reads are built only under decision 7(a). The reruns happen whatever its answer.
 
 - [x] Before building: the backlog's members re-check for batch 53, as /planning-init step 4 gives it
-- [ ] `/code-check` over Phases 1 to 3 first: a later fix under `R/` would stale the donor cache, and one in the two reader files the logger report
-- [ ] Rerun `scripts/temp_baseline_loggers.R` as "Decided at the gate" says. `data/checks/temp_baseline_own_line.txt` is the record of its frame and is not rerun
+- [x] `/code-check` over Phases 1 to 3 first: a later fix under `R/` would stale the donor cache, and one in the two reader files the logger report
+- [x] Rerun `scripts/temp_baseline_loggers.R` as "Decided at the gate" says. `data/checks/temp_baseline_own_line.txt` is the record of its frame and is not rerun
 - [x] 7(a): a commit of its own, before any score: the dated amendment appended to `scripts/departure_donors_rule.R` and to `scripts/departure_site.R`'s header, saying what had been seen (the join's ratios, the donor report, this plan's probes), that Five Mile Creek joins only without its high days, that the "no unchecked day" sensitivity covers joined days too, and that the outside count falls from 75 to 73. The donor script's `rule_commit` moves to it in the next commit, and neither is rebased
 - [x] 7(a): `scripts/departure_site.R`: joined gauges in the box, and only those, read `c("hydat", "bcenv")`; a failed provincial read stops the run (its read muffles warnings today)
 - [x] 7(a): `scripts/departure_donors.R`: the HYDAT side reads the joined record, and the joined provincial stations leave the outside candidates; each station-day is mapped to one identity and the run stops on a day held twice; both rule versions are scored in one run on this move's inputs; the report's "approved days" line says what is read
