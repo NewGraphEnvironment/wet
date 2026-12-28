@@ -63,7 +63,7 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 - [x] `research/discharge_publish.md`, "Flow on segments measured further down their river": the finding in place of the pointer to #388, with the bound on what it does and does not show (it compares two model depths and scores neither against a gauge; the control tests the tree's ground at the polygon's outlet, not at the segment, where on 15,687 of them the tree counts the whole polygon, land beside or below the segment included)
 - [x] `research/water_balance_method.md` where it says what a segment reads; the rows for both files in `research/README.md`; `CLAUDE.md`'s script list
-- [ ] #388's body carries the result; #389's and #387's say what it means for them, in a sentence each
+- [x] #388's body carries the result; #389's and #387's say what it means for them, in a sentence each
 
 ## Owed at the end (reported, done after merge)
 
