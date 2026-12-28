@@ -416,16 +416,16 @@ verdict <- if (length(trial) && deciding[["n"]] == 0) {
 # ---- what carrying the segment's own depth would change --------------------------------------------------------
 stamp("months and days")
 k_all <- which(x$apart == "counted" & x$has_pub)
-sh_own <- at_own$share[io[k_all], , drop = FALSE]
-sh_pub <- at_poly$share[ip[k_all], , drop = FALSE]
-moved_month <- sd_shift(sh_own, sh_pub)
+# where neither depth is above zero there is no water to move
+k_wet <- k_all[x$own[k_all] > 0 | x$pub[k_all] > 0]
+moved_month <- sd_shift(at_own$share[io[k_wet], , drop = FALSE], at_poly$share[ip[k_wet], , drop = FALSE])
 d_month <- vapply(1:12, function(m) sd_diff(mm_own[io[k_all], m + 1], pub_mm[ip[k_all], m + 1]), numeric(length(k_all)))
 moved_day <- NULL
 if (!is.null(shape)) {
   # each polygon's and each segment's shape once, a few thousand rows at a time
-  moved_day <- do.call(rbind, lapply(split(seq_along(k_all), (seq_along(k_all) - 1L) %/% 5000L), function(b) {
-    sd_day_shift(wet_shape_predict(shape$fit, own[io[k_all[b]], shape$static]),
-                 wet_shape_predict(shape$fit, ground[ip[k_all[b]], shape$static]))
+  moved_day <- do.call(rbind, lapply(split(k_wet, (seq_along(k_wet) - 1L) %/% 5000L), function(b) {
+    sd_day_shift(wet_shape_predict(shape$fit, own[io[b], shape$static]),
+                 wet_shape_predict(shape$fit, ground[ip[b], shape$static]))
   }))
 }
 
@@ -558,15 +558,17 @@ lines <- c(
   sprintf("On the %s segments counted that have a published depth. Nothing published is changed by this report.", fmt_n(length(k_all))),
   sprintf("runoff_mm and annual q_m3s: the tables above; q_m3s would be the own depth over the area it is over now"),
   "", "each month's depth and flow, own against published: segments past 10 %, and quartiles of the difference in percent", months_tab,
+  "", sprintf("The next lines leave out %s segments whose depth is zero both ways, with no water to move.",
+              fmt_n(length(k_all) - length(k_wet))),
   sprintf("share of a year's water that changes month: quartiles %s %%; over 5 %% on %s segments", quart(100 * moved_month),
           fmt_n(sum(moved_month > 0.05))),
   if (is.null(moved_day)) "share of a month's water that changes day: not measured" else
     sprintf("share of a month's water that changes day, the mean of a segment's twelve months: quartiles %s %%; over 5 %% on %s segments",
             quart(100 * rowMeans(moved_day)), fmt_n(sum(rowMeans(moved_day) > 0.05))),
   sprintf("  the shares and the shape are read from the nearest gauges, and a polygon at a calibration gauge publishes that gauge's own."),
-  sprintf("  Segments whose polygon is one: %s of those counted. On them the water that changes month: quartiles %s %%; on the rest %s %%",
-          fmt_n(sum(x$at_gauge[k_all])), quart(100 * moved_month[x$at_gauge[k_all]]),
-          quart(100 * moved_month[!x$at_gauge[k_all]])),
+  sprintf("  Segments whose polygon is one: %s of these. On them the water that changes month: quartiles %s %%; on the rest %s %%",
+          fmt_n(sum(x$at_gauge[k_wet])), quart(100 * moved_month[x$at_gauge[k_wet]]),
+          quart(100 * moved_month[!x$at_gauge[k_wet]])),
   "",
   sprintf("coverage, over all %s with a published depth: own less published, quartiles %s; falling under 0.95: %s; rising to it: %s",
           fmt_n(sum(x$has_pub)), quart((x$cov_own - x$cov_pub)[x$has_pub], "%+.4f"), fmt_n(crosses(x$cov_pub, x$cov_own)),
