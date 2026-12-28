@@ -126,7 +126,7 @@ pg <- function() {
 }
 pg_ids <- function(x) paste0("{", paste(sprintf("%.0f", x), collapse = ","), "}")
 # the tree's tables, read by a process of their own while the segments are read by group
-read_tree <- function() {
+read_tree <- function(pg) {
   conn <- pg()
   on.exit(DBI::dbDisconnect(conn))
   list(
@@ -140,7 +140,8 @@ read_tree <- function() {
   )
 }
 stamp("reading the segments, the tree and the lookup by group, and the tree's tables")
-tree_job <- parallel::mcparallel(read_tree())
+# a new process, not a fork: the database client crashes in a forked child on macOS
+tree_job <- callr::r_bg(read_tree, list(pg = pg))
 rd <- sfl_segments(pg, routed_own_line_sql)
 if (!all(sfl_input_lines(rd) %in% rep_seg)) {
   stop("the database's main-flow tree, lookup or segments are not those the segment tables were built from:\n",
@@ -161,8 +162,8 @@ rm(seg)
 rd$seg <- NULL
 polys <- sort(unique(c(case$watershed_feature_id, gauges$wf)))
 
-tables <- parallel::mccollect(tree_job)[[1]]
-if (!is.list(tables)) stop("could not read the main-flow tree's tables: ", as.character(tables))
+tree_job$wait()
+tables <- tree_job$get_result()  # an error there is an error here
 tree <- tables$tree
 poly <- tables$poly
 shares <- tables$shares
