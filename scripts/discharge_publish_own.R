@@ -77,5 +77,10 @@ publish_own <- c(
   "scripts/wb_run_published.R", "scripts/wb_run_published_lib.R",
   # the Fraser's scenario flows (#382): they read the atlas and PCIC's gridded runs, by the segment
   # tables' own area code, and write a cache of their own and a report
-  "scripts/scenario_output.R", "scripts/scenario_output_lib.R"
+  "scripts/scenario_output.R", "scripts/scenario_output_lib.R",
+  # the temperature baseline's seasonal form and groundwater traits (#331, #333): they read the
+  # temperature caches, HYDAT and the published flow, and write caches of their own and reports
+  "scripts/temp_seasonal.R", "scripts/temp_seasonal_lib.R", "scripts/temp_seasonal_recover.R",
+  "scripts/temp_seasonal_rule.R", "scripts/temp_trait_candidates.R", "scripts/temp_trait_candidates_lib.R",
+  "scripts/temp_trait_candidates_rule.R"
 )
