@@ -140,7 +140,7 @@ within 1 %, 10,000 and over        453      1     0      0      0      0      0 
 25 to 50 %, 10,000 and over          5      5     5      5      0      0      0       0    100.0 %  +14.9  +14.9  +14.9     +40     +40     +40
 50 to 100 %, 10,000 and over         1      1     1      1      1      0      0       0    100.0 %  +24.3  +24.3  +24.3     +63     +63     +63
 
-By the hydrologic zone most of the ground above the segment is in
+By the hydrologic zone with the largest share of the ground above the segment
          segments   >1 %  >5 %  >10 %  >20 %  >25 %  >50 %  >100 %  past 10 %  % q25  % q50  % q75  mm q25  mm q50  mm q75
 zone 01     7,523  3,414   530     58      5      4      0       0      0.8 %   +0.1   +0.6   +1.8      +1     +14     +44
 zone 02     3,144  1,041   216     94     18     15      1       0      3.0 %   -0.1   +0.1   +0.7      -1      +1      +4
@@ -203,9 +203,9 @@ each month's depth and flow, own against published: segments past 10 %, and quar
   Nov     2,141    4.1 %  -0.1, +0.1, +0.6
   Dec     2,312    4.4 %  -0.1, +0.1, +0.7
 
-The next lines leave out 727 segments whose depth is zero both ways, with no water to move.
-share of a year's water that changes month: quartiles 0.0, 0.0, 0.1 %; over 5 % on 763 segments
-share of a month's water that changes day, the mean of a segment's twelve months: quartiles 0.0, 0.0, 0.1 %; over 5 % on 45 segments
+The next lines leave out 781 segments with a depth of zero, own or published: no water changes month or day there.
+share of a year's water that changes month: quartiles 0.0, 0.0, 0.1 %; over 5 % on 749 segments
+share of a month's water that changes day, the mean of a segment's twelve months: quartiles 0.0, 0.0, 0.0 %; over 5 % on 45 segments
   the shares and the shape are read from the nearest gauges, and a polygon at a calibration gauge publishes that gauge's own.
   Segments whose polygon is one: 73 of these. On them the water that changes month: quartiles 0.0, 0.4, 0.6 %; on the rest 0.0, 0.0, 0.1 %
 
