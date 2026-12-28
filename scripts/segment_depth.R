@@ -214,7 +214,8 @@ key <- function(...) {
 save_atomic <- function(x, f) {
   tmp <- tempfile(tmpdir = dirname(f))
   saveRDS(x, tmp, compress = FALSE)
-  file.rename(tmp, f)
+  if (!file.rename(tmp, f)) stop("could not write ", f)
+  invisible(f)
 }
 f_own <- file.path(cache, sprintf("own_%s.rds", key("own", plant, sprintf("%.0f", nodes))))
 f_pub <- file.path(cache, sprintf("published_ground_%s.rds", key("pub", sprintf("%.0f", polys))))
@@ -248,6 +249,7 @@ if (!file.exists(f_pub)) {
   r <- parallel::clusterApplyLB(cl, basins, sd_published_job, pg = pg, smp = smp, want = polys, only = trial, cols = cols)
   parallel::stopCluster(cl)
   r <- do.call(rbind, r)
+  stopifnot(!anyDuplicated(r$watershed_feature_id))
   save_atomic(r[order(r$watershed_feature_id), ], f_pub)
   rm(r)
 }
@@ -368,7 +370,11 @@ counted <- x$source == "the balance" & x$apart == "counted"
 tally <- function(k, line = sd_line) c(past = sum(sd_past(x$d[k], line)), n = sum(k))
 deciding <- tally(counted)
 second <- tally(counted & x$agrees)
-verdict <- sd_verdict(deciding[["past"]], deciding[["n"]], second[["past"]], second[["n"]])
+verdict <- if (length(trial) && deciding[["n"]] == 0) {
+  list(verdict = "none", why = "no segment of the trial's groups is counted")
+} else {
+  sd_verdict(deciding[["past"]], deciding[["n"]], second[["past"]], second[["n"]])
+}
 
 # ---- what carrying the segment's own depth would change --------------------------------------------------------
 stamp("months and days")
@@ -390,6 +396,7 @@ if (!is.null(shape)) {
 stamp("report")
 pct <- function(a, b) if (b == 0) "-" else sprintf("%.1f %%", 100 * a / b)
 tab <- function(t) {
+  if (is.null(t)) return("  none")
   num <- function(v, f) ifelse(is.na(v), "-", ifelse(is.finite(v), sprintf(f, v), "Inf"))
   o <- data.frame(label = t$label, segments = fmt_n(t$segments))
   for (l in seq_along(sd_lines)) o[[sprintf(">%g %%", 100 * sd_lines[l])]] <- fmt_n(t[[sd_line_names[l]]])
@@ -402,7 +409,7 @@ tab <- function(t) {
 }
 by <- function(k, f) sd_rows(x$d[k], x$mm[k], droplevels(f[k]))
 all_k <- x$apart == "counted" & x$has_pub
-quart <- function(v, f = "%.1f") paste(sprintf(f, stats::quantile(v, c(.25, .5, .75), type = 1)), collapse = ", ")
+quart <- function(v, f = "%.1f") if (!length(v)) "-" else paste(sprintf(f, stats::quantile(v, c(.25, .5, .75), type = 1)), collapse = ", ")
 crosses <- function(from, to) sum(x$has_pub & from >= 0.95 & to < 0.95)
 count_row <- function(label, k) {
   t <- tally(k)
@@ -521,7 +528,7 @@ lines <- c(
             quart(100 * rowMeans(moved_day)), fmt_n(sum(rowMeans(moved_day) > 0.05))),
   sprintf("  the shares and the shape are read from the nearest gauges, and a polygon at a calibration gauge publishes that gauge's own."),
   sprintf("  Segments whose polygon is one: %s of those counted. On them the water that changes month: quartiles %s %%; on the rest %s %%",
-          fmt_n(sum(x$at_gauge[k_all])), if (any(x$at_gauge[k_all])) quart(100 * moved_month[x$at_gauge[k_all]]) else "-",
+          fmt_n(sum(x$at_gauge[k_all])), quart(100 * moved_month[x$at_gauge[k_all]]),
           quart(100 * moved_month[!x$at_gauge[k_all]])),
   "",
   sprintf("coverage, over all %s with a published depth: own less published, quartiles %s; falling under 0.95: %s; rising to it: %s",
