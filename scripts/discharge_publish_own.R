@@ -74,5 +74,8 @@ publish_own <- c(
   # diagnostics that read the fit and write a report only (#16, #53, #176)
   "scripts/wb_gauge_diversion.R", "scripts/wb_share_snow.R", "scripts/wb_small_basin.R",
   # a province run and its fit against what is published from them (#370)
-  "scripts/wb_run_published.R", "scripts/wb_run_published_lib.R"
+  "scripts/wb_run_published.R", "scripts/wb_run_published_lib.R",
+  # the Fraser's scenario flows (#382): they read the atlas and PCIC's gridded runs, by the segment
+  # tables' own area code, and write a cache of their own and a report
+  "scripts/scenario_output.R", "scripts/scenario_output_lib.R"
 )

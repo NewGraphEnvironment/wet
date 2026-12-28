@@ -1,6 +1,6 @@
 # What wet's scenarios can be built on, and which product covers which watershed group
 
-**Verified:** 2026-12-27 (both reports and the map rerun on the build of that day: the group table and the map identical, the rules' results the same, #374); 2026-12-25 (rules 4 and 5 run, and the coverage report rerun after them, #241); 2026-12-15 (the coverage report on the blended build, #291); 2026-11-25 · **Issues:** #169 (backlog move 7, which registered the rules), #241 (backlog move 25, which ran them), #4 (scenario period means), #5 (coverage); from #168 (`pcic_channel_scale.md`) · **Produced by:** `scripts/scenario_basis.R` → `data/checks/scenario_basis_20260717.txt` (rules registered at 4fd260e); `scripts/pcic_coverage.R` → `data/checks/pcic_coverage_20260717.txt`; `scripts/pcic_coverage_map.R` → `pcic_coverage.png`. HYDAT 2026-07-17, fwapg 5d50cc1's `pcic` schema; the coverage report the live published build 79ce4296 (a1f0a66c before #374) (rerun by #291: classes, shares and counts unchanged from build a0318b7, the balance error moving at 130 of the 147 groups with a scored gauge; rerun by #241: the group table identical, its md5 unmoved). The scenario-basis report was made twice from the cache at b824bbe1, byte-identical and with no request; the fetch behind it ran 2026-12-19 to 2026-12-25 (`pcic_hydrology.md`, "Access and robots.txt"). Run logs: `data/logs/169/` and `data/logs/241/` (main checkout). **Status:** coverage measured; both checks run, and the scenarios not built.
+**Verified:** 2026-12-28 (the Fraser's scenario flows built, #382); 2026-12-27 (both reports and the map rerun on the build of that day: the group table and the map identical, the rules' results the same, #374); 2026-12-25 (rules 4 and 5 run, and the coverage report rerun after them, #241); 2026-12-15 (the coverage report on the blended build, #291); 2026-11-25 · **Issues:** #169 (backlog move 7, which registered the rules), #241 (backlog move 25, which ran them), #4 (scenario period means), #5 (coverage), #382 and #385 (backlog move 51, which built the Fraser); from #168 (`pcic_channel_scale.md`) · **Produced by:** `scripts/scenario_basis.R` → `data/checks/scenario_basis_20260717.txt` (rules registered at 4fd260e); `scripts/pcic_coverage.R` → `data/checks/pcic_coverage_20260717.txt`; `scripts/pcic_coverage_map.R` → `pcic_coverage.png`; `scripts/scenario_output.R` → `data/checks/scenario_output_20260717.txt`, made twice from the cache at a2af5639, byte-identical and with no request. HYDAT 2026-07-17, fwapg 5d50cc1's `pcic` schema; the coverage report the live published build 79ce4296 (a1f0a66c before #374) (rerun by #291: classes, shares and counts unchanged from build a0318b7, the balance error moving at 130 of the 147 groups with a scored gauge; rerun by #241: the group table identical, its md5 unmoved). The scenario-basis report was made twice from the cache at b824bbe1, byte-identical and with no request; the fetch behind it ran 2026-12-19 to 2026-12-25 (`pcic_hydrology.md`, "Access and robots.txt"). Run logs: `data/logs/169/`, `data/logs/241/` and `data/logs/385/` (main checkout). **Status:** coverage measured; both checks run; the Fraser's scenario flows built and checked, not published; the rest of the province not built.
 
 ## Where things stand
 
@@ -9,7 +9,7 @@ Move 6 chose, by its registered rule 3, CMIP6 routed (PCIC's VIC-GL-Raven channe
 - **Rule 4:** 16 of the 18 CMIP6 runs have a series at every outlet fwapg's crosswalk expects one, so they go through its job as it stands. TaiESM1's two runs have none at any of the 14,577 such outlets on the coast, and all of them elsewhere.
 - **Rule 5:** the Fraser passes on CMIP5 gridded under both pathways. The six models' median 1981–2010 annual flow is a median 3.1 % of observed flow from PNWNAmet's under RCP 4.5 and 3.0 % under RCP 8.5, where the limit is 5 %.
 
-The scenarios themselves are not built (#382). What the build has to settle first is the stored form (period labels, the default source per period, the dataset's keys, the ensemble statistic), which goes to its own plan gate.
+**The Fraser is built, and nothing is published.** Its flows for 1981–2010 and three later periods exist per run (#382; below). In them the seasons move far more than the year does: by 2070–2099 under RCP 8.5 the median gauge has 11.5 % more flow in the year, more than twice as much in each month from December to April, and less than half as much in July and August. The stored form (period labels, the default source per period, the dataset's keys, the ensemble statistic) and the publish are #398, and the coast, Columbia and Peace are #399.
 
 ## Which product covers which watershed group
 
@@ -54,7 +54,7 @@ Run on 2026-12-25 over the listings of all 48,716 outlets:
 
 ## Rule 5: CMIP5 gridded in the Fraser
 
-Rule 5 accumulates RUNOFF + BASEFLOW as the pilot's "wet's accumulation" did (centroid sampling, `wet_upstream_mean(..., "total")` with the irregular pairs, over the Fraser's polygons), month by month with `wet_pcic_monthly()`, at the pilot's 73 Fraser gauges with an outlet. Its parity check holds: PNWNAmet's twelve months summed give the pilot's annual flow at its four Fraser sites to two decimals (Salmon River 20.45 m³/s, Quesnel River 134.18, Fraser at Hope 2,476.28, Lillooet River 99.58). Every gauge's accumulated area equals the bundle's, and PNWNAmet's monthly shares reach a median NSE of 0.90 against the observed shares.
+Rule 5 accumulates RUNOFF + BASEFLOW as the pilot's "wet's accumulation" did (centroid sampling, `wet_upstream_mean(..., "total")` with the irregular pairs, over the Fraser's polygons), month by month with `wet_pcic_monthly()`, at the pilot's 73 Fraser gauges with an outlet. Its parity check holds: PNWNAmet's twelve months summed give the pilot's annual flow at four of its six Fraser sites to two decimals (Salmon River 20.45 m³/s, Quesnel River 134.18, Fraser at Hope 2,476.28, Lillooet River 99.58). Every gauge's accumulated area equals the bundle's, and PNWNAmet's monthly shares reach a median NSE of 0.90 against the observed shares.
 
 The Fraser passes if the median over the 73 gauges of |median over the six GCMs' annual flow − PNWNAmet's| / observed flow is at most 0.05, and the median share NSE of the six GCMs' median month falls no more than 0.05 below PNWNAmet's. RCP 8.5 is scored too where its 1981, 1993 or 2005 differ from RCP 4.5's by more than the packing step. Run on 2026-12-25, it passes on both:
 
@@ -70,6 +70,38 @@ The Fraser passes if the median over the 73 gauges of |median over the six GCMs'
 - **One model alone can miss the limit:** ACCESS1-0 under RCP 8.5 is 0.067 from PNWNAmet. The rule scores the six together, so this decides nothing. Alone, the 12 runs range from 0.019 (CCSM4 under RCP 8.5) to that 0.067.
 
 Rule 5 is not rule 2 verbatim, in three ways the report states: its year is the twelve months' total, where the pilot took the plain mean of twelve monthly mean flows; its PNWNAmet side is the gridded run accumulated unrouted, where the pilot's was the routed outlet series; and its two sides are different models (VICGL against VICGL-RGM), so a fail could have been model structure, not forcing. The CMIP6 row above is therefore a reference, not a like-for-like comparison.
+
+## The Fraser's flows on CMIP5 gridded: built, not published
+
+`scripts/scenario_output.R` accumulates PCIC's twelve gridded CMIP5 runs (six models under RCP 4.5 and RCP 8.5) over the Fraser's 644,710 polygons for 1981–2010, 2011–2040, 2041–2070 and 2070–2099, and takes each to the basin's 1,012,101 segments as the water balance's flow is taken: the depth over the covered area, the flow over the whole upstream area, and the main-flow tree's area on the segments measured further down their river (11,806 with a value). Every change is within one run, against its own 1981–2010, and "the six models" below is their median. The accumulations are kept; no per-segment table is written.
+
+**It matches what came before it.** The 1981–2010 files are the ones rule 5 scored; PNWNAmet by this path gives the pilot's flow at four of its six sites (the other two are not compared); PNWNAmet's upstream sums agree with `wet_upstream_mean()` at every polygon (June) and with the slow pairwise join over one headwater group (SALR, all twelve months), both within 1e-9; the main-flow tree, the lookup and the segment count are the published flow tables'.
+
+**The seasons move far more than the year does.** Median over rule 5's 73 gauges of the six models' median change, percent:
+
+| pathway | period | year | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| RCP 4.5 | 2011–2040 | +1.2 | +17 | +18 | +27 | +33 | +8 | −1 | −12 | −20 | −17 | +5 | +15 | +16 |
+| RCP 4.5 | 2041–2070 | +0.6 | +34 | +43 | +84 | +54 | +12 | −13 | −34 | −40 | −29 | +4 | +31 | +30 |
+| RCP 4.5 | 2070–2099 | +6.0 | +59 | +82 | +134 | +118 | +17 | −15 | −35 | −46 | −24 | +14 | +51 | +55 |
+| RCP 8.5 | 2011–2040 | +0.9 | +21 | +22 | +39 | +34 | +10 | −9 | −22 | −28 | −16 | +1 | +15 | +24 |
+| RCP 8.5 | 2041–2070 | +6.5 | +71 | +77 | +129 | +86 | +18 | −15 | −37 | −41 | −24 | +18 | +63 | +71 |
+| RCP 8.5 | 2070–2099 | +11.5 | +177 | +245 | +330 | +149 | +8 | −40 | −59 | −56 | −39 | +22 | +119 | +166 |
+
+- **More water in winter and early spring, less in summer.** By 2070–2099 under RCP 8.5 all six models give more flow in each of December to March at 71 or more of the 73 gauges, and less in July at 67 and in August at 64. In August 2011–2040 they already agree on less at 47 gauges under RCP 4.5 and 59 under RCP 8.5. Each percentage is of that month's own 1981–2010 flow, so a large one can be a small volume.
+- **The year's flow rises a little, and the models often disagree on its sign.** All six agree at 17 to 22 of the 73 gauges in the last period and under RCP 8.5 in 2041–2070, and at 7 or fewer in the other three cases. The gap between the lowest and highest model at a gauge has a median of 14 to 30 points.
+- **Over all segments the rise is larger:** the median segment gains 19.1 % by 2070–2099 under RCP 8.5 and 10.2 % under RCP 4.5, where the median gauge gains 11.5 % and 6.0 %.
+- **The pathways do not separate in 2011–2040.** RCP 8.5's change is then the smaller one (+1.9 % on the median segment, against +3.7 %), a difference of under 2 points, where the gap between the lowest and highest model at a gauge has a median of 14 and 17.
+- **More of the glacier-fed gauges fall than rise.** At the 11 gauges more than 5 % glacier the median change in the year's flow is below zero in every period and pathway, though 2 to 5 of them rise in each. Chilko River near Redstone (08MA001) falls under every model in every period and pathway, the six models' median by 10 to 28 %. The runs hold no glacier, so neither the melt a shrinking glacier adds nor its later loss is in these numbers. Whether that is why these gauges differ was not tested.
+
+**Limits.**
+
+- Rule 5 scored these runs' 1981–2010 flow. Nothing scores a change.
+- Six models with one run each: their range is not a probability.
+- The year 2070 is in both of the last two periods.
+- 5,239 segments have part of their upstream area outside PCIC's cells, 12,248 are off their polygon's own line and carry that line's flow, and 102 have no value.
+
+**What is left** is the owner's choice of stored form and the publish (#398), and the coast, Columbia and Peace from the routed CMIP6 runs, with the check of how the two generations differ where they meet (#399). Stored as 13 rows a segment, each model's values would be 631 million rows over the four periods, and the ensemble alone 105 million.
 
 ## The readers this needed
 
