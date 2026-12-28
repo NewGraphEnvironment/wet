@@ -80,5 +80,5 @@ publish_own <- c(
   "scripts/scenario_output.R", "scripts/scenario_output_lib.R",
   # a segment's own depth of runoff against the published one (#388): it reads the published build and
   # the main-flow tree, and writes a cache of its own and a report
-  "scripts/segment_depth_rule.R"
+  "scripts/segment_depth.R", "scripts/segment_depth_lib.R", "scripts/segment_depth_rule.R"
 )
