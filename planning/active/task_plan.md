@@ -22,6 +22,10 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 1. **How different must the runoff depth be: (a)** (answered 2026-12-28, in #392's body): worth it if at least 1 in 10 of those segments is off by more than 10 %. Judged on the segments whose default flow is the balance's, in percent, so a dry basin counts like any other. The owner is asked again, with the numbers, before anything published changes.
 
+## Open decisions
+
+2. **Should the flow tables carry a segment's own depth of runoff?** Asked in #392's body on 2026-12-28 with the numbers. Recommended: no, the rule's answer (2.2 % of the segments counted are off by more than 10 %, against the line of 10 %). Nothing in this pull request waits on it.
+
 ## Phase 1: The rule, before any depth is read (batch 66, #388)
 
 - [x] Before building: the backlog's members re-check for batch 66, as /planning-init step 4 gives it
@@ -42,17 +46,17 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 - [x] It refuses: another version of the rule; uncommitted `R/` or `scripts/`; a main-flow tree, lookup or set of segments whose md5 is not the one `data/checks/segment_output_20260717.txt` names; a live build other than the one the tracked publish report names; a published file off its md5
 - [x] It stops before any depth is worked out unless every walk gives the tree's `upstream_area_ha` (1e-9 relative) and every polygon walked has a row in its group's sample
 - [x] It stops before any difference is reported unless the fit at the case's polygons gives the published monthly rows (1e-9), and, for one group, its daily shape gives the published days
-- [ ] The three stops shown to fire, each on a planted fault: a group's polygons dropped, a polygon given to the wrong segment, a coefficient changed. A planted run reports outside `data/checks/`
+- [x] The three stops shown to fire, each on a planted fault: a group's polygons dropped, a polygon given to the wrong segment, a coefficient changed. A planted run reports outside `data/checks/`
 - [x] `scripts/discharge_publish_own.R` gains each new script in the commit that adds it, after checking that no table script reads it; `test-publish_own.R` passes. `tests/testthat/test-worker_exports.R` lists its scripts by hand, so `segment_depth.R` joins it with its count of worker calls and one planted fault
 
 ## Phase 3: The numbers, and the owner's second answer
 
-- [ ] `data/checks/segment_depth_20260717.txt`, byte-identical on a rerun. Annual depth, own against published, past 1, 5, 10, 20, 25, 50 and 100 % either way, with quartiles and the difference in mm (a percentage of a small depth in a dry basin reads large): all of the case, by default source, by basin size, by how far apart the two areas are, by the two together, by hydrologic zone, and by how the tree came by the area, the 812 estimates apart. The deciding count again by how the tree came by the area, and again without differences under 10 mm a year
-- [ ] The control's table, and the verdict under the rule on both counts, with the counts at the lines not chosen
-- [ ] What carrying the own depth would change in the published columns: `runoff_mm` and annual `q_m3s`; each month's flow, with the share of a year's water that changes month; `coverage`, with the rows crossing the 0.95 line `trait_status` uses and any that would lose their value for want of covered ground; the daily shape, as the share of a month's water that changes day; `pick`, unchanged, and why
-- [ ] The monthly shares and daily shape read donors, and a polygon at a calibration gauge publishes that gauge's own shares. The segments whose polygon is such a one are counted apart, because leaving the polygon also leaves the gauge's own shares, whatever the distance
-- [ ] The 13 gauges and segment 702643531, a row each: both areas and their ratio, which rescales the observed depth; both depths and the difference; both coverages; and both sets of what the fit takes: precipitation, AET, the zone shares and the five predictors. #389 chooses the climate it fits on, which the depth alone does not show
-- [ ] Put the second question to the owner, in #392's body with the numbers: should the tables carry the segment's own depth? The recommendation is the rule's verdict; on unresolved it is not to carry it yet, with which of the two ways of finding the ground is in doubt. Phase 4 does not wait for it
+- [x] `data/checks/segment_depth_20260717.txt`, byte-identical on a rerun. Annual depth, own against published, past 1, 5, 10, 20, 25, 50 and 100 % either way, with quartiles and the difference in mm (a percentage of a small depth in a dry basin reads large): all of the case, by default source, by basin size, by how far apart the two areas are, by the two together, by hydrologic zone, and by how the tree came by the area, the 812 estimates apart. The deciding count again by how the tree came by the area, and again without differences under 10 mm a year
+- [x] The control's table, and the verdict under the rule on both counts, with the counts at the lines not chosen
+- [x] What carrying the own depth would change in the published columns: `runoff_mm` and annual `q_m3s`; each month's flow, with the share of a year's water that changes month; `coverage`, with the rows crossing the 0.95 line `trait_status` uses and any that would lose their value for want of covered ground; the daily shape, as the share of a month's water that changes day; `pick`, unchanged, and why
+- [x] The monthly shares and daily shape read donors, and a polygon at a calibration gauge publishes that gauge's own shares. The segments whose polygon is such a one are counted apart, because leaving the polygon also leaves the gauge's own shares, whatever the distance
+- [x] The 13 gauges and segment 702643531, a row each: both areas and their ratio, which rescales the observed depth; both depths and the difference; both coverages; and both sets of what the fit takes: precipitation, AET, the zone shares and the five predictors. #389 chooses the climate it fits on, which the depth alone does not show
+- [x] Put the second question to the owner, in #392's body with the numbers: should the tables carry the segment's own depth? The recommendation is the rule's verdict; on unresolved it is not to carry it yet, with which of the two ways of finding the ground is in doubt. Phase 4 does not wait for it
 - [ ] On a yes, file the rebuild as its own issue naming move 52, holding what it does to `runoff_mm`, `coverage`, the monthly shares, the daily shape and `area_source`; it goes nowhere in `planning/backlog.md`, for the next pass to place. On a no, say so in #388's body with the number it rests on
 
 ## Phase 4: The record

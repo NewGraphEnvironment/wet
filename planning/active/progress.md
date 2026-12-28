@@ -108,3 +108,7 @@ mandate; the merge stays with me.
 - Phase 1: the rule registered alone at 17b12842, before the measuring script or any depth
 - Phase 2: the walk, its tests, the script (75c6c63b on). The walk gives the tree's area on all 73,977 segments measured, and the fit at 20,491 polygons gives the published rows. The `coef` plant did not stop the first trial, because the coefficient it changed was of a zone the trial's groups hold none of; it now changes every zone's (1dbf4789)
 - The verdict: not worth it, 437 of 19,980 (2.2 %) past 10 %, 2.0 % on the control
+- Phase 3: the report, made twice from nothing with the same bytes, then once more from the caches after review round 2 left segments with no water out of the shift counts (817 to 763 by month, 52 to 45 by day). Each of five planted faults stops the run at its own check
+- The owner's second question is in #392's body with the numbers; the result is in #388's, and what it means for them in #387's and #389's
+- Phase 4: the write-up, NEWS and `CLAUDE.md`
+- Review rounds 1 and 2 done; round 2 found a defect inside a round 1 fix, so the review ends on an enumeration
