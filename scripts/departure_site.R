@@ -239,7 +239,7 @@
 # 08JC017 (Corkscrew Creek, by 08JC0002), in Naver Creek's box, and 08NJ168
 # (Five Mile Creek, by 08NH0001), in no site's box today and joined only
 # because the reader leaves out its days from 2021-01-02 to 2023-04-25, which
-# read two to four times too high (#321). Each day counts once: the
+# read far too high (#321). Each day counts once: the
 # provincial stations are read under the HYDAT number alone. Every other
 # gauge keeps approved days only, and every statistic, pool, threshold and
 # verdict rule is unchanged. A failed read of a joined gauge stops the run,

@@ -181,7 +181,7 @@
 #   - The sensitivity "window-years with no unchecked day only" covers the
 #     joined gauges' window-years too.
 # Five Mile Creek is joined only because the reader leaves out its days from
-# 2021-01-02 to 2023-04-25, which read two to four times too high (#321).
+# 2021-01-02 to 2023-04-25, which read far too high (#321).
 # Nothing else of the rule changes, the verdict's bar included.
 #
 # Reason: read apart, a joined gauge's own years since 2016 stood outside its
