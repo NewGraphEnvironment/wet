@@ -70,6 +70,104 @@ test_that("a tie in score and distance goes to the lower segment id, in any orde
   expect_equal(wet:::wet_snap_pick(st, cd[2:1, ], 0.1)$linear_feature_id, 3)
 })
 
+# A river's gauge that snapped to a side channel (#361): the pick, and the
+# river's segments near the gauge as wet_snap_river() reads them
+river <- function(station_number = "A", linear_feature_id, distance_m, upstream_area_km2, wscode = "100",
+                  watershed_feature_id = 10L) {
+  data.frame(station_number = station_number, linear_feature_id = linear_feature_id,
+             watershed_feature_id = watershed_feature_id, wscode = wscode, localcode = "100.1",
+             distance_m = distance_m, upstream_area_km2 = upstream_area_km2)
+}
+off_pick <- function(gross = 100, area = 100, own_line = FALSE, distance_m = 20) {
+  st <- data.frame(station_number = "A", lon = 0, lat = 0, drainage_area_gross_km2 = gross)
+  cd <- cand(station_number = "A", linear_feature_id = 5, distance_m = distance_m, watershed_feature_id = 9L,
+             upstream_area_km2 = area)
+  cd$own_line <- own_line
+  list(st = st, cd = cd, out = wet:::wet_snap_pick(st, cd, 0.1))
+}
+move <- function(p, rv) wet:::wet_snap_move(p$st, p$cd, p$out, rv, dist = 500, dev = 0.02, max_dev = 0.1)
+
+test_that("a pick off its watershed's own line moves to the river's nearest segment", {
+  p <- off_pick()
+  out <- move(p, river(linear_feature_id = c(7, 8), distance_m = c(90, 60), upstream_area_km2 = c(100, 101)))
+  expect_equal(out$linear_feature_id, 8)
+  expect_equal(out$watershed_feature_id, 10L)
+  expect_equal(out$localcode, "100.1")
+  expect_equal(out$distance_m, 60)
+  expect_equal(out$upstream_area_km2, 101)
+  expect_equal(out$area_ratio, 1.01)
+  expect_true(out$accepted)
+  expect_equal(out$reason, "")
+  expect_named(out, names(p$out))
+  # equally near: the lower segment id, in any order
+  tie <- river(linear_feature_id = c(9, 6), distance_m = c(60, 60), upstream_area_km2 = c(100, 100))
+  expect_equal(move(p, tie)$linear_feature_id, 6)
+  expect_equal(move(p, tie[2:1, ])$linear_feature_id, 6)
+})
+
+test_that("a pick stays where nothing qualifies as the river, or where it is on it already", {
+  p <- off_pick()
+  near <- river(linear_feature_id = 8, distance_m = 60, upstream_area_km2 = 100)
+  # both limits, each side of it
+  expect_equal(move(p, transform(near, distance_m = 500))$linear_feature_id, 8)
+  expect_equal(move(p, transform(near, distance_m = 500.1)), p$out)
+  expect_equal(move(p, transform(near, upstream_area_km2 = 101.9))$linear_feature_id, 8)
+  expect_equal(move(p, transform(near, upstream_area_km2 = 102.1)), p$out)
+  expect_equal(move(p, transform(near, upstream_area_km2 = 97.9)), p$out)
+  # another watershed code is another stream; no segment near is no move
+  expect_equal(move(p, transform(near, wscode = "100.2")), p$out)
+  expect_equal(move(p, near[0, ]), p$out)
+  # on its own line
+  own <- off_pick(own_line = TRUE)
+  expect_equal(move(own, near), own$out)
+})
+
+test_that("only an accepted pick moves, and only to a segment that is accepted too", {
+  near <- river(linear_feature_id = 8, distance_m = 60, upstream_area_km2 = 120)
+  refused <- off_pick(area = 120)
+  expect_false(refused$out$accepted)
+  expect_equal(move(refused, near), refused$out)
+  # 109 of 100 is accepted; 111, within 2 % of it, is not
+  edge <- off_pick(area = 109)
+  expect_true(edge$out$accepted)
+  expect_equal(move(edge, transform(near, upstream_area_km2 = 111)), edge$out)
+  expect_equal(move(edge, transform(near, upstream_area_km2 = 109.9))$linear_feature_id, 8)
+})
+
+test_that("the snap's own-line test is the one the published pick uses", {
+  f <- test_path("..", "..", "scripts", "pcic_routed_lib.R")
+  skip_if_not(file.exists(f), "the scripts are not beside the tests")
+  e <- new.env()
+  for (x in as.list(parse(f))) if (is.call(x) && identical(x[[2]], quote(routed_own_line_sql))) eval(x, e)
+  expect_identical(wet:::wet_own_line_sql, e$routed_own_line_sql)
+})
+
+test_that("river gauges leave a side channel or connector, a channel's own gauge stays, and lake is NA where refused", {
+  conn <- local_fwapg()
+  con <- wet:::wet_hydat_connect(local_hydat_pinned("20260717"))
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  ids <- c("08GE001", "08KD001", "08KH006", "08MH141", "08NM050", "08KH001")
+  st <- DBI::dbGetQuery(con, sprintf("
+    SELECT STATION_NUMBER station_number, LONGITUDE lon, LATITUDE lat,
+           DRAINAGE_AREA_GROSS drainage_area_gross_km2
+    FROM STATIONS WHERE STATION_NUMBER IN (%s) ORDER BY 1", paste0("'", ids, "'", collapse = ", ")))
+  out <- wet_station_snap(conn, st)
+  got <- stats::setNames(out$linear_feature_id, out$station_number)
+  expect_equal(got[["08KH006"]], 702643531)  # Quesnel River, which none of its five candidates offers
+  expect_equal(got[["08MH141"]], 701621626)
+  expect_equal(got[["08NM050"]], 707355445)
+  expect_equal(got[["08GE001"]], 86106629)   # Klinaklini's West Channel: the river is 779 m off
+  moved <- out$station_number %in% c("08KH006", "08MH141", "08NM050")
+  expect_true(all(out$accepted[moved]))
+  expect_false(anyNA(out$lake[out$accepted]))
+  # 08KD001's snap is refused; its lake read TRUE for a stream it is not on
+  expect_false(out$accepted[out$station_number == "08KD001"])
+  expect_true(is.na(out$lake[out$station_number == "08KD001"]))
+  # the limits are the caller's
+  still <- wet_station_snap(conn, st[st$station_number == "08KH006", ], river_dist = 0)
+  expect_equal(still$linear_feature_id, 702643498)
+})
+
 test_that("the database has fwapg#41's fwa_indexpoint() wherever WET_FWAPG_CURRENT says it should", {
   if (!fwapg_current_wanted()) skip("WET_FWAPG_CURRENT does not say the database is current")
   # no skip helper and no trial: an unreachable database errors here, and a

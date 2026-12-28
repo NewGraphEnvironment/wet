@@ -1,0 +1,113 @@
+The station snap before and after #361 and #345: a snap off its watershed's own line goes to the river
+Produced by scripts/station_snap_compare.R; before: R/wet_station_snap.R at dacbdc50; HYDAT 20260717
+published flow: live build, catalog digest 1ae9e6578a21b2d680434107c9f72024
+
+gauges: 2269 (2269 in BC with a drainage area; 488 in the water balance's stations file)
+accepted: 1867 before, 1867 after
+accepted off their watershed's own line: 37 before, 8 after
+moved: 29 (5 calibration, 2 test, 10 other natural or unflagged, 12 other regulated)
+off their line and left where they are: 08GE001, 08MF047, 08MF064, 08MH028, 08NH064, 08NH093, 08NM162, 08PA004
+lake at refused gauges, before: TRUE 20, FALSE 378, NA 4; after: NA 402
+lake changed at a moved gauge: 08NM050
+largest change in the balance's published flow at a moved calibration or test gauge: 2.2 %
+
+== Checks
+  PASS  the moved gauges are the 29 agreed
+  PASS  every move is within 500 m of the gauge
+  PASS  every move changes the area by at most 2 %
+  PASS  every moved gauge lands on its watershed's own line
+  PASS  no accepted gauge becomes refused, no refused one accepted
+  PASS  08GE001 stays
+  PASS  08KD006 stays
+  PASS  nothing but lake differs at a gauge that did not move
+  PASS  lake is the same at every accepted gauge that did not move
+  PASS  lake is NA at every refused gauge and at no accepted one
+
+== The gauges that move
+  08KG003 BAEZAEKO RIVER AT LOT 10262 [calibration]
+      from 700413029 (edge type 1100) at 106 m, 1017.2 km2   to 700413104 at 110 m, 1017.2 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 2.315 -> 2.315; pcic_routed 0.1506 -> 1.829; lake FALSE -> FALSE
+  08KH006 QUESNEL RIVER NEAR QUESNEL [calibration]
+      from 702643498 (edge type 1100) at 117 m, 11570.7 km2   to 702643531 at 61 m, 11620.9 km2, area +0.43 %
+      published mean annual flow, m3/s: wet_balance 191.4 -> 190.5; pcic_routed 0.2765 -> 221.4; lake FALSE -> FALSE
+  08MH141 COQUITLAM RIVER ABOVE COQUITLAM LAKE [calibration]
+      from 701621540 (edge type 1100) at 61 m, 48.9 km2   to 701621626 at 14 m, 49.3 km2, area +0.85 %
+      published mean annual flow, m3/s: wet_balance 6.038 -> 6.083; pcic_routed 0.9906 -> 8.931; lake FALSE -> FALSE
+  10BB002 KECHIKA RIVER ABOVE BOYA CREEK [calibration]
+      from 226010359 (edge type 1450) at 554 m, 11271.8 km2   to 226010490 at 90 m, 11282.9 km2, area +0.10 %
+      published mean annual flow, m3/s: wet_balance 179.6 -> 179.5; pcic_routed - -> -; lake FALSE -> FALSE
+  10BC001 COAL RIVER AT THE MOUTH [calibration]
+      from 31026202 (edge type 1450) at 95 m, 9519.1 km2   to 31026317 at 91 m, 9541.7 km2, area +0.24 %
+      published mean annual flow, m3/s: wet_balance 20.65 ->  20.2; pcic_routed - -> -; lake FALSE -> FALSE
+  07GC001 WAPITI RIVER ABOVE MISTANUSK CREEK [test]
+      from 187017911 (edge type 1450) at 93 m, 2402.5 km2   to 187017806 at 166 m, 2402.5 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 56.12 -> 56.12; pcic_routed 0.01423 -> 40.72; lake FALSE -> FALSE
+  08BB001 TAKU RIVER NEAR TULSEQUAH [test]
+      from 69080419 (edge type 1350) at 52 m, 15326.8 km2   to 69080748 at 327 m, 15326.8 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 364.2 -> 364.2; pcic_routed 1.532 -> 288.1; lake FALSE -> FALSE
+  08EE002 BULKLEY RIVER NEAR HUBERT
+      from 17051726 (edge type 1100) at 79 m, 7466.1 km2   to 17051976 at 45 m, 7479.5 km2, area +0.18 %
+      published mean annual flow, m3/s: wet_balance 119.3 -> 119.1; pcic_routed     0 -> 118.3; lake FALSE -> FALSE
+  08FB001 BELLA COOLA RIVER AT BELLA COOLA
+      from 9017075 (edge type 1100) at 189 m, 5067.0 km2   to 9016716 at 402 m, 5067.0 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 199.9 -> 199.9; pcic_routed     0 ->   139; lake FALSE -> FALSE
+  08GA009 HIXON CREEK BELOW ANN LAKE
+      from 189050161 (edge type 1100) at 57 m, 17.4 km2   to 189050607 at 428 m, 17.4 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 2.253 -> 2.253; pcic_routed 1.862 -> 1.862; lake FALSE -> FALSE
+  08HB001 QUALICUM RIVER NEAR BOWSER [regulated]
+      from 710427144 (edge type 1100) at 478 m, 142.3 km2   to 710427049 at 347 m, 142.8 km2, area +0.33 %
+      published mean annual flow, m3/s: wet_balance 6.433 ->  6.45; pcic_routed 0.1444 -> 5.917; lake FALSE -> FALSE
+  08KD003 WILLOW RIVER NEAR WILLOW RIVER
+      from 703861874 (edge type 1350) at 11 m, 3159.0 km2   to 703861886 at 99 m, 3159.0 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 44.77 -> 44.77; pcic_routed 0.07081 -> 37.52; lake FALSE -> FALSE
+  08LC003 SHUSWAP RIVER NEAR LUMBY [regulated]
+      from 703823836 (edge type 1450) at 93 m, 2006.8 km2   to 703823822 at 30 m, 2007.0 km2, area +0.01 %
+      published mean annual flow, m3/s: wet_balance 46.04 -> 46.04; pcic_routed 0.3099 -> 45.39; lake FALSE -> FALSE
+  08LF060 BONAPARTE RIVER NEAR CACHE CREEK [regulated]
+      from 700482964 (edge type 1100) at 237 m, 4402.3 km2   to 700483109 at 27 m, 4402.5 km2, area +0.01 %
+      published mean annual flow, m3/s: wet_balance 9.141 -> 9.141; pcic_routed 0.0008558 -> 4.928; lake FALSE -> FALSE
+  08MC016 ROSE LAKE NEAR OCHILTREE [regulated]
+      from 703370453 (edge type 1450) at 356 m, 87.2 km2   to 703370348 at 344 m, 87.2 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 0.2312 -> 0.2245; pcic_routed 0.004334 -> 0.2639; lake TRUE -> TRUE
+  08MG025 PEMBERTON CREEK NEAR PEMBERTON [regulated]
+      from 701705712 (edge type 1450) at 6 m, 30.8 km2   to 701705789 at 9 m, 30.8 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 1.584 -> 1.584; pcic_routed 1.264 -> 1.264; lake FALSE -> FALSE
+  08MH044 FRASER RIVER AT WHONOCK [regulated]
+      from 701646403 (edge type 1450) at 831 m, 229385.5 km2   to 701646488 at 255 m, 229427.1 km2, area +0.02 %
+      published mean annual flow, m3/s: wet_balance  3389 ->  3391; pcic_routed 1.726 ->  3295; lake FALSE -> FALSE
+  08NA004 COLUMBIA RIVER AT ATHALMER
+      from 706685543 (edge type 1100) at 341 m, 1350.0 km2   to 706686397 at 33 m, 1348.6 km2, area -0.10 %
+      published mean annual flow, m3/s: wet_balance 10.48 -> 10.48; pcic_routed 0.01025 -> 12.76; lake TRUE -> TRUE
+  08NA005 HORSETHIEF CREEK NEAR WILMER
+      from 706679202 (edge type 1100) at 61 m, 605.1 km2   to 706679298 at 82 m, 605.1 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 20.73 -> 20.73; pcic_routed 0.00749 ->  14.1; lake FALSE -> FALSE
+  08NB006 COLUMBIA RIVER AT SURPRISE RAPIDS
+      from 706606037 (edge type 1475) at 784 m, 14391.2 km2   to 706606606 at 122 m, 14320.5 km2, area -0.49 %
+      published mean annual flow, m3/s: wet_balance 333.4 -> 332.3; pcic_routed 87.69 -> 310.3; lake FALSE -> FALSE
+  08ND004 JORDAN RIVER NEAR REVELSTOKE
+      from 707446952 (edge type 1100) at 33 m, 340.6 km2   to 707446935 at 104 m, 340.6 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 15.16 -> 15.16; pcic_routed     0 -> 14.36; lake FALSE -> FALSE
+  08NE098 COLUMBIA RIVER AT CASTLEGAR (AUXILIARY GAUGE NO. 1) [regulated]
+      from 707282863 (edge type 1450) at 366 m, 36928.0 km2   to 707282681 at 38 m, 36925.7 km2, area -0.01 %
+      published mean annual flow, m3/s: wet_balance  1090 ->  1090; pcic_routed 901.7 ->  1091; lake FALSE -> FALSE
+  08NG036 MATHER CREEK ABOVE WAIT CREEK [regulated]
+      from 707669747 (edge type 1100) at 3 m, 214.1 km2   to 707669450 at 113 m, 214.1 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 2.204 -> 2.204; pcic_routed     0 -> 1.631; lake FALSE -> FALSE
+  08NH053 KOOTENAY LAKE NEAR BALFOUR (GAUGE NO. 25) [regulated]
+      from 707081486 (edge type 1475) at 508 m, 45515.0 km2   to 707081745 at 376 m, 45519.8 km2, area +0.01 %
+      published mean annual flow, m3/s: wet_balance 794.7 -> 794.8; pcic_routed 237.4 -> 770.4; lake TRUE -> TRUE
+  08NJ007 KOOTENAY RIVER NEAR BONNINGTON FALLS
+      from 707099687 (edge type 1350) at 566 m, 46498.7 km2   to 707098974 at 213 m, 46511.6 km2, area +0.03 %
+      published mean annual flow, m3/s: wet_balance 820.1 -> 820.2; pcic_routed 0.2293 -> 811.1; lake TRUE -> TRUE
+  08NJ008 KOOTENAY RIVER NEAR BONNINGTON POOL
+      from 707099755 (edge type 1450) at 238 m, 46522.9 km2   to 707100337 at 63 m, 46575.9 km2, area +0.11 %
+      published mean annual flow, m3/s: wet_balance 820.3 -> 775.4; pcic_routed 1.326 -> 812.6; lake FALSE -> FALSE
+  08NM050 OKANAGAN RIVER AT PENTICTON [regulated]
+      from 707355669 (edge type 1450) at 571 m, 5949.6 km2   to 707355445 at 19 m, 5945.4 km2, area -0.07 %
+      published mean annual flow, m3/s: wet_balance 20.12 -> 20.13; pcic_routed 0.007056 -> 20.99; lake FALSE -> TRUE
+  08NM163 CROOKED LAKE AT THE OUTLET [regulated]
+      from 707324569 (edge type 1450) at 321 m, 38.8 km2   to 707324476 at 372 m, 38.8 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 0.3174 -> 0.3174; pcic_routed 0.00128 -> 0.00128; lake FALSE -> FALSE
+  08NM227 GARNET LAKE NEAR SUMMERLAND [regulated]
+      from 707347341 (edge type 1450) at 4 m, 58.0 km2   to 707347342 at 53 m, 58.0 km2, area +0.00 %
+      published mean annual flow, m3/s: wet_balance 0.004591 -> 0.004591; pcic_routed 0.008363 -> 0.08605; lake FALSE -> FALSE

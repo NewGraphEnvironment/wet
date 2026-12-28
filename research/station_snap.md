@@ -1,8 +1,32 @@
-# Station snapping on the FWA: fwa_indexpoint() and what fwapg#41 changes
+# Station snapping on the FWA: the river's own segment, and what fwapg#41 changes
 
-**Verified:** 2026-10-27 · **Issues:** #127 (from NewGraphEnvironment/fwapg#41, PR NewGraphEnvironment/fwapg#43) · **Produced by:** `scripts/station_snap_sweep.R` → `data/checks/station_snap_sweep_20260717.txt`, HYDAT 2026-07-17, fwapg commit b088b43's `db/migrations/202610240132__indexpoint_tiebreak.sql` (md5 `98d84a339d18f1eb11a917c60f9012ad`) tried in a rolled-back transaction; run logs `data/logs/127/station_snap_sweep_*` · **Status:** measured; the database is not migrated (that waits on the upstream review)
+**Verified:** 2026-12-28 (the river's own segment and the lake flag), 2026-10-27 (fwapg#41) · **Issues:** #127 (from NewGraphEnvironment/fwapg#41, PR NewGraphEnvironment/fwapg#43); #341 (#361, #345; #361 from #351) · **Produced by:** `scripts/station_snap_compare.R` → `data/checks/station_snap_compare_20260717.txt`; `scripts/station_snap_sweep.R` → `data/checks/station_snap_sweep_20260717.txt`, HYDAT 2026-07-17, fwapg commit b088b43's `db/migrations/202610240132__indexpoint_tiebreak.sql` (md5 `98d84a339d18f1eb11a917c60f9012ad`) tried in a rolled-back transaction; run logs `data/logs/127/station_snap_sweep_*` · **Status:** measured; the database is not migrated (that waits on the upstream review)
 
-## The answer
+## A river's gauge goes on the river's own segment
+
+**29 of BC's 1,867 matched gauges move from a side channel or a short connector to the river beside it, 7 of them among the 453 the water balance uses or tests on** [M, `scripts/station_snap_compare.R` → `data/checks/station_snap_compare_20260717.txt`, every BC HYDAT gauge with a drainage area]. The snap picks a stream by its upstream area, and the watershed lookup gives a side channel or connector the river's polygon, so it carries the river's area and can win by a fraction of a per cent. The flow routed down it is not the river's: at Quesnel River near Quesnel (08KH006), 0.28 m³/s where the river's segment has 221.
+
+- **The rule** (the owner, 2026-12-28). An accepted snap off its watershed's own line (`wet_own_line_sql`, the test the published `pick` uses) moves to the nearest segment on the own line of a watershed with the same watershed code, within 500 m of the gauge and with an upstream area within 2 % of the one it had, where that segment is accepted too. Without one it stays. The two limits are `wet_station_snap()`'s `river_dist` and `river_dev`.
+- **Why it looks past the five candidates.** `fwa_indexpoint()` offers one point per stream, and at Quesnel the river's nearest segment has no lookup polygon, so the river is not a candidate at all.
+- **Why 2 % and not the snap's 10 %.** At Wapiti River above Mistanusk Creek (07GC001) the river's own candidate is below the creek, with 9 % more area.
+- **8 of the 37 stay.** At 08GE001 (Klinaklini's West Channel, a channel by name), 08MH028 and 08PA004 the river is more than 500 m away; 08MF047, 08MF064, 08NH064, 08NH093 and 08NM162 have no such segment.
+- **Nothing else changes.** Every other gauge keeps its segment, watershed, area and acceptance, and no accepted gauge is refused.
+
+**The lake flag of a refused snap is `NA`** (#345). It was computed for the refused stream, `TRUE` at 20 gauges and `FALSE` at 378. At an accepted gauge it is unchanged but for 08NM050, which is on the Okanagan River now and reads `TRUE`, below Okanagan Lake.
+
+**What the moves reach.** Nothing published changes. At the seven the balance reaches, its published flow differs by at most 2.2 % between the two segments (10BC001), because it reaches a segment through the lookup polygon; routed PCIC's is not close (0.014 against 40.7 m³/s at 07GC001).
+
+| reader | gauges that move | what follows |
+|---|---|---|
+| the balance's stations file and fit, and every report and bundle read from them | 08KG003, 08KH006, 08MH141, 10BB002, 10BC001 (calibration); 07GC001, 08BB001 (test) | **waits** for the next HYDAT release's refit (the owner, 2026-12-28); a rerun of `scripts/wb_stations.R` before it differs from `stations_20260717.rds` at these seven rows (and at 08KD006 on a migrated database, below) |
+| the whole-station temperature baseline's frame | 08KH006, 08MH141, 08NM050 | stays as it is (the owner, 2026-12-20). `scripts/temp_baseline_traits.R` stops where its snap differs from the stations file, so the frame cannot be rebuilt until the refit, and whether the three then move is asked again |
+| the departure site and donor reports | 08KD003, 08KG003, 08KH006 (Naver), 08NB006 (Swift), 08EE002 (Maxan and Gosnell, in no reported number), 08MH141 (donors) | rerun in #341 |
+| the air temperature station check | the archive stations among the 29 | rerun in #341 |
+| `scripts/channel_scale_pilot.R`, `scripts/channel_temp_compare.R`, `scripts/departure_pcic.R` | those of the stations file and the frame | records of their runs, not rerun |
+| the station regulation table, the logger sites | none | they use the picker as it was before this change, under their own registered rules (`scripts/station_regulation_lib.R`) |
+| the articles' maps | none | `vm_catchments()` takes the measure on the snapped segment itself, equal at every gauge drawn |
+
+## What fwapg#41 changes: the answer
 
 Migrating to fwapg#41's `fwa_indexpoint()` moves one station's snap among the 490 swept: **08KD006** (Willow River above Hay Creek, a calibration station). It moves from segment 703862843 to 703862887. Its fundamental watershed changes from 8483126 to 7713002, and its stored upstream area from 2,863.8 to 2,861.1 km². It is accepted either way. The catchment cut at its snapped measure, which came back empty before, is 2,861.2 km² after, against HYDAT's 2,863 km². Every other station keeps its segment, watershed, area, acceptance and lake flag.
 
