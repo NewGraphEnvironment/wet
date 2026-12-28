@@ -77,9 +77,9 @@ The amendments and the joined reads are built only under decision 7(a). The reru
 ## Phase 5: close out
 
 - [x] The full test suite, split into independent groups of files run at the same time, with skips counted; `lintr` per file against `origin/main`; `pkgdown::check_pkgdown()`; `R CMD check`
-- [ ] Every tracked report this move writes is byte-identical on a rerun, or says why it is not (the live archive)
+- [x] Every tracked report this move writes is byte-identical on a rerun, or says why it is not (the live archive)
 - [x] Run logs moved to the main checkout's `data/logs/341/`, and new caches with them
-- [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push`; members left open by an answer are named in the pull request
+- [x] `/code-check branch`, `/planning-archive`, `/gh-pr-push`; members left open by an answer are named in the pull request
 
 ## Owed at the end (reported, done after merge)
 

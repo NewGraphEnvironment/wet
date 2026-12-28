@@ -27,7 +27,7 @@ Wrong turns:
 
 `data/logs/341/*`: the run logs, with the reports and series as they were before under `*_before*` and the new site and snow series under `departure_after/`. The donor test's inputs are cached under `data/departure_donors/e92441402c/`. Reports are under `data/checks/`, named in the research files above.
 
-Repeated runs: the air station check, the join, the bound, the harvest and the snap comparison wrote the same bytes again. The seven site and seven snow reports were each run once in their final form, and the day-stamps report reads a live archive, so a later run writes a new one.
+Repeated runs: the air station check, the join, the bound, the harvest and the snap comparison wrote the same bytes again, and so did the donor test, scored a second time from its cached inputs. The seven site and seven snow reports were each run once in their final form, and the day-stamps report reads a live archive, so a later run writes a new one.
 
 ## Owed
 
