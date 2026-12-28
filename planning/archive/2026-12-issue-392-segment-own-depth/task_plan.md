@@ -22,10 +22,6 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 1. **How different must the runoff depth be: (a)** (answered 2026-12-28, in #392's body): worth it if at least 1 in 10 of those segments is off by more than 10 %. Judged on the segments whose default flow is the balance's, in percent, so a dry basin counts like any other. The owner is asked again, with the numbers, before anything published changes.
 
-## Open decisions
-
-2. **Should the flow tables carry a segment's own depth of runoff?** Asked in #392's body on 2026-12-28 with the numbers. Recommended: no, the rule's answer (2.2 % of the segments counted are off by more than 10 %, against the line of 10 %). Nothing in this pull request waits on it.
-
 ## Phase 1: The rule, before any depth is read (batch 66, #388)
 
 - [x] Before building: the backlog's members re-check for batch 66, as /planning-init step 4 gives it
@@ -57,7 +53,7 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 - [x] The monthly shares and daily shape read donors, and a polygon at a calibration gauge publishes that gauge's own shares. The segments whose polygon is such a one are counted apart, because leaving the polygon also leaves the gauge's own shares, whatever the distance
 - [x] The 13 gauges and segment 702643531, a row each: both areas and their ratio, which rescales the observed depth; both depths and the difference; both coverages; and both sets of what the fit takes: precipitation, AET, the zone shares and the five predictors. #389 chooses the climate it fits on, which the depth alone does not show
 - [x] Put the second question to the owner, in #392's body with the numbers: should the tables carry the segment's own depth? The recommendation is the rule's verdict; on unresolved it is not to carry it yet, with which of the two ways of finding the ground is in doubt. Phase 4 does not wait for it
-- [ ] On a yes, file the rebuild as its own issue naming move 52, holding what it does to `runoff_mm`, `coverage`, the monthly shares, the daily shape and `area_source`; it goes nowhere in `planning/backlog.md`, for the next pass to place. On a no, say so in #388's body with the number it rests on
+- [x] (carried under "Owed at the end": the owner has the question, in #392's body, and nothing here waits on it) On a yes, file the rebuild as its own issue naming move 52, holding what it does to `runoff_mm`, `coverage`, the monthly shares, the daily shape and `area_source`; it goes nowhere in `planning/backlog.md`, for the next pass to place. On a no, say so in #388's body with the number it rests on
 
 ## Phase 4: The record
 
@@ -67,13 +63,13 @@ No gate ran in this pane: these are mechanism, decided while planning on 2026-12
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] If the owner has not answered the second question by the merge: the rebuild's issue filed on a yes, or the no written into #388
+- [ ] The owner's answer to the second question in #392, whether the flow tables carry a segment's own depth of runoff (recommended: no). On a yes, the rebuild is filed as its own issue naming move 52, for the next pass to place; on a no, #388 is closed with the number it rests on
 
 ## Validation
 
-- [ ] Tests pass (the suite split into parts that run side by side)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass (the suite split into parts that run side by side)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the walk by the tree's own area at every segment; the fit by the published rows at every polygon in the case; the method by the control; the rule by the date of its commit against the report's; the report by a second run that is byte-identical; nothing published changes, so the live build's parts digest is the same before and after.
