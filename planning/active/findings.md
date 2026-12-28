@@ -33,7 +33,7 @@ Open, no comments. It gives the two checks' results (`data/checks/scenario_basis
 
 ## Read while planning (2026-12-27, tree at 87378522)
 
-- **The fetch's size and pace.** 12 runs × 2 variables × 119 distinct years (1981–2099) is 2,856 one-year files; 720 are cached (1981–2010), so 2,136 are left, as #385 says. The earlier fetch's log (`<data root>/logs/169/scenario_basis_fetch.tsv`) and `research/pcic_hydrology.md` give 721 gridded requests, 10.6 GiB, in 2.5 hours: about 12.5 s and 14.7 MiB a file, so 7 to 8 hours and about 31 GiB. The machine holding the cache had 258 GB free.
+- **The fetch's size and pace.** 12 runs × 2 variables × 119 distinct years (1981–2099) is 2,856 one-year files; 720 are cached (1981–2010), so 2,136 are left, as #385 says. The earlier fetch's log (`<data root>/logs/169/scenario_basis_fetch.tsv`) and `research/pcic_hydrology.md` give 721 gridded requests, 10.6 GiB, in 2.5 hours: about 12.5 s and 14.7 MiB a file, so 7 to 8 hours and about 31 GiB. The disk holding the cache has room for them.
 - **The Fraser** (FWA code 100) in the local database: 644,710 fundamental watershed polygons, 1,036,146 stream segments, 70 watershed groups. The main-flow tree table and the `pcic` schema are present there.
 - **Rule 5's report prints, for each of the twelve runs, the md5 over its 60 one-year files' md5s** (RCP 4.5 and RCP 8.5), and PNWNAmet's; the area ratio at all 73 gauges is 1.000. So a later build can show its 1981–2010 inputs are the ones scored.
 - **The tracked segment report** names the main-flow tree, the lookup and the segments measured further down their river by md5 (`data/checks/segment_output_20260717.txt`, lines 6 to 8).

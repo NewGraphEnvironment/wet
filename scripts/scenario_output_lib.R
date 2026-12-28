@@ -94,6 +94,21 @@ so_size_out <- function(files, years, bands) {
   files[is.na(s) | s < b[, 1] * 0.999 | s > b[, 2] * 1.001]
 }
 
+# Every cached file of `need` after 2010 is as long as a whole one, by the files of 1981-2010, which
+# rule 5's report names by md5. Nothing outside the build names the later files, and one cut short can
+# pass the reader's checks: its header gives every day, and the days it lacks read as zero.
+so_hold_sizes <- function(need) {
+  is_base <- need$y %in% so_periods[[so_base]]
+  later <- need[!is_base & !is.na(need$file), ]
+  bands <- so_size_bands(need$file[is_base], need$y[is_base])
+  bad <- so_size_out(later$file, later$y, bands)
+  if (length(bad)) {
+    stop(length(bad), " cached files are not the size of a whole year's: look at each, and remove it to have it ",
+         "fetched again: ", paste(basename(bad), collapse = ", "), call. = FALSE)
+  }
+  nrow(later)
+}
+
 # ---- the accumulation ----------------------------------------------------------------------------
 so_monthly <- function(run, years, bbox, dir) {
   wet_pcic_monthly("RUNOFF", bbox, years, run = run, dir = dir) +

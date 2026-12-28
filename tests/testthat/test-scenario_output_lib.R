@@ -342,6 +342,13 @@ test_that("so_sizes() reads the common and leap years' bands and names a file ou
   y <- c(1981L, 1984L, 2012L, 2099L)
   ref <- e$so_size_bands(f[1:2], y[1:2])
   expect_identical(e$so_size_out(f[3:4], y[3:4], ref), f[4])
+  # the build's use of them: a later file cut short stops it, one not yet cached does not
+  n <- data.frame(y = c(y, 2050L), file = c(f, NA))
+  n$y[3] <- 1988L
+  expect_error(e$so_hold_sizes(n), "1 cached files .*: d$")
+  expect_identical(e$so_hold_sizes(n[-4, ]), 0L)
+  writeBin(raw(365), f[4])
+  expect_identical(e$so_hold_sizes(n), 1L)
   # 2100 is not reached, and 2000 is a leap year
   expect_identical(e$so_leap(c(1981, 1984, 2000, 2099)), c(FALSE, TRUE, TRUE, FALSE))
 })

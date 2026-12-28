@@ -33,11 +33,14 @@ git <- function(...) {
   if (!is.null(attr(x, "status"))) stop("git ", paste(c(...), collapse = " "), " failed: ", paste(x, collapse = " "))
   x
 }
-dirty <- git("status", "--porcelain", "--", "R", "scripts", "inst/vignette-data")
+release <- wb_release()
+# the tracked reports the build is held to
+f_ref <- vapply(c(basis = "scenario_basis", pilot = "channel_scale_pilot", segrep = "segment_output"), wb_report, "",
+                release = release)
+dirty <- git("status", "--porcelain", "--", "R", "scripts", "inst/vignette-data", f_ref)
 if (length(dirty)) stop("commit these first, so the recorded commit can rebuild the report:\n",
                         paste(dirty, collapse = "\n"))
 wet_commit <- git("rev-parse", "--short=8", "HEAD")
-release <- wb_release()
 data_root <- Sys.getenv("WET_DATA_ROOT", "data")
 stopifnot(dir.exists(data_root))
 mode <- Sys.getenv("WET_SCENARIO_OUT_FETCH")
@@ -49,9 +52,9 @@ pcic_dir <- file.path(data_root, "pcic")
 acc_dir <- file.path(data_root, "scenario_output")
 f_log <- file.path(data_root, "logs", "385", "scenario_output_fetch.tsv")
 f_report <- file.path("data", "checks", sprintf("scenario_output_%s.txt", release))
-basis <- readLines(wb_report("scenario_basis", release))
-pilot <- readLines(wb_report("channel_scale_pilot", release))
-segrep <- readLines(wb_report("segment_output", release))
+basis <- readLines(f_ref[["basis"]])
+pilot <- readLines(f_ref[["pilot"]])
+segrep <- readLines(f_ref[["segrep"]])
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 pg <- function() {
   DBI::dbConnect(RPostgres::Postgres(),
@@ -84,6 +87,8 @@ if (mode == "1") {
   stamp("fetched ", nrow(todo), " files; now build with WET_SCENARIO_OUT_FETCH unset")
   quit(save = "no")
 }
+
+n_later <- so_hold_sizes(need)
 
 # ---- the database is the one the published flow tables were built on --------------------------------
 rd <- sfl_segments(pg, routed_own_line_sql, workers)
@@ -140,12 +145,14 @@ one_task <- function(x) {
   a$secs <- as.numeric(Sys.time() - t0, units = "secs")
   c(x, a[c("files_md5", "made", "secs")], list(n = length(files)))
 }
-# PNWNAmet's accumulation against the two other ways of making it: wet_upstream_mean() at every polygon
-# for one month, and the pairwise join over one group
-one_check <- function(x) {
+# PNWNAmet accumulated afresh: the same as the one kept, so the accumulations read from the cache are
+# what the code as it stands makes; and against the two other ways of making it, wet_upstream_mean() at
+# every polygon for one month and the pairwise join over one group
+one_check <- function(kept) {
   m <- so_monthly(so_pnw_run, so_periods[[so_base]], bbox, pcic_dir)
   d <- so_accumulate(m, ws, irr)
-  list(identity = so_identity(d, m, ws, irr, month = 6L), oracle = so_oracle(d, m, ws, pairs))
+  list(same = identical(as.list(d), as.list(kept)),
+       identity = so_identity(d, m, ws, irr, month = 6L), oracle = so_oracle(d, m, ws, pairs))
 }
 cl <- parallel::makeCluster(workers)
 invisible(parallel::clusterEvalQ(cl, {
@@ -171,13 +178,17 @@ par_lines <- parity_lines(stats::setNames(q_par, sites$site_id), pilot)
 stamp("PNWNAmet at the pilot's four sites: equal; its accumulation ",
       if (pnw$made) sprintf("made in %.0f s", pnw$secs) else "cached")
 
-chk <- parallel::clusterApplyLB(cl, 1, one_check)[[1]]
+chk <- parallel::clusterApplyLB(cl, list(d), one_check)[[1]]
+if (!chk$same) {
+  stop("PNWNAmet's kept accumulation is not what the code makes now: raise so_version, or if only the software ",
+       "under it moved, set ", acc_dir, " aside", call. = FALSE)
+}
 tol <- 1e-9
 if (chk$identity > tol || chk$oracle$area > tol || chk$oracle$depth > tol) {
   stop(sprintf("the accumulation is not the other functions': identity %.1e, join's area %.1e, depth %.1e",
                chk$identity, chk$oracle$area, chk$oracle$depth), call. = FALSE)
 }
-stamp("the identity and the pairwise join hold")
+stamp("the kept accumulation is the one made afresh, and the identity and the pairwise join hold")
 
 done <- parallel::clusterApplyLB(cl, todo[-1], one_task)
 parallel::stopCluster(cl)
@@ -232,9 +243,17 @@ gauge_lines <- character()
 month_lines <- character()
 seg_lines <- character()
 g_sum <- character()
-for (k in which(combos$built)) {
+for (k in seq_len(nrow(combos))) {
   rcp <- combos$rcp[k]
   p <- combos$period[k]
+  if (!combos$built[k]) {
+    no <- sprintf("%s  %s not built: the period's files are not all cached", label[[rcp]], p)
+    g_sum <- c(g_sum, no)
+    seg_lines <- c(seg_lines, no)
+    gauge_lines <- c(gauge_lines, no)
+    month_lines <- c(month_lines, no)
+    next
+  }
   a <- change_of(q_gauge, rcp, p, 1L)
   en <- so_ensemble(a$pct)
   dq <- so_ensemble(a$dq)
@@ -271,8 +290,6 @@ log_line <- if (is.null(log)) {
   sprintf("requests logged: %d, %d of them answered 200, %.1f GiB, %s to %s (<data root>/logs/385/%s)", nrow(log),
           sum(log$code == "200"), sum(as.numeric(log$bytes)) / 2^30, min(log$utc), max(log$utc), basename(f_log))
 }
-not_built <- "not built: the period's files are not all cached. A report asks PCIC for no file."
-all_later <- all(combos$built)
 n_val <- unique(vapply(count, `[[`, 1, "value"))
 stopifnot(length(n_val) == 1L)   # one mask of cells for every run
 n_big <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
@@ -289,6 +306,9 @@ rep <- c(
   "## Checks",
   "each run's 1981-2010 files against rule 5's report (data/checks/scenario_basis):",
   hold,
+  sprintf("the files after 2010: %d cached, each the size of a whole common or leap year's of 1981-2010 within 0.1 %%",
+          n_later),
+  "PNWNAmet's accumulation made afresh: identical to the one kept",
   "PNWNAmet's annual flow by this accumulation (365 days, the total-area mean) against the pilot's wet acc:",
   par_lines,
   sprintf("covered mean x coverage against wet_upstream_mean()'s total mean, June, %d polygons: within %.0e (relative)",
@@ -315,7 +335,7 @@ rep <- c(
   "The six models' median change in annual flow (percent) on each segment: its quantiles over the segments, and the",
   "share of segments (percent) where all six models agree in sign",
   "pathway  period     segments      5%     25%     50%     75%     95%   all up all down",
-  if (length(seg_lines)) seg_lines else not_built,
+  seg_lines,
   "",
   sprintf("## At the %d gauges rule 5 scored", nrow(g)),
   "Median over the gauges of the six models' median change (percent): the year, the gauges where all six agree in",
@@ -323,16 +343,16 @@ rep <- c(
           sum(g$glacier > glacier_cut)),
   "each month",
   paste0("pathway  period      year    all up  all down  no gl.", paste(sprintf("%5s", month.abb), collapse = "")),
-  if (length(g_sum)) g_sum else not_built,
+  g_sum,
   "",
   "Each gauge: glacier share (* over 0.05), the six models' median 1981-2010 annual flow (m3/s), their median change",
   "in m3/s, and their median, lowest and highest change in percent",
   "station  pathway  period    glacier   base m3/s  d m3/s    median   lowest  highest  sign",
-  if (length(gauge_lines)) gauge_lines else not_built,
+  gauge_lines,
   "",
   "Each gauge by month: the six models' median(lowest,highest) change in percent",
   paste0("station  pathway  period    ", paste(sprintf("%17s", month.abb), collapse = "")),
-  if (length(month_lines)) month_lines else not_built,
+  month_lines,
   "",
   "## What a published set would hold",
   "Rows of 13 (the year and twelve months) for every segment with a value, off-line segments included:",
@@ -340,7 +360,10 @@ rep <- c(
           n_big(n_val * 13 * 48)),
   sprintf("the ensemble alone, one row a pathway: %s rows a period, %s for the four", n_big(n_val * 13 * 2),
           n_big(n_val * 13 * 8)),
-  if (!all_later) "the later periods are not built; the counts assume the same cells hold values"
+  if (!all(tasks$built)) {
+    sprintf("%d of the %d runs and periods are not built; the counts assume the same cells hold values",
+            sum(!tasks$built), nrow(tasks))
+  }
 )
 writeLines(rep, f_report)
 stamp("wrote ", f_report)
