@@ -216,6 +216,22 @@ For 17 of the 28 the nearest gauge the baseline trains on is neither upstream no
 - The seasonal form beats the three-parameter one by 5.3 held out, under the 10 that would move the reach model to it.
 - Step 3 of #325, the discharge form's parameters predicted from traits, was to run only if flow helped; it does not, so it is not done.
 
+## Groundwater as a ninth trait
+
+**Verified:** 2026-12-28 · **Issues:** #333 (from #342)
+
+**The candidates, read before any was tested.** What each measures, and what it cannot tell apart; nothing but listings and metadata was fetched.
+
+| candidate | what it is | what it cannot tell from groundwater | stations of the 209 with it | resolution | terms and access |
+|---|---|---|---|---|---|
+| the gauge's baseflow index | slow flow over total flow, from filtering the gauge's own HYDAT days | snowmelt, glacier melt, lake storage, a dam's releases | 188 (at least 5 complete years; 196 have any flow) | the gauge's whole basin; exists at gauges only | HYDAT, already pinned here |
+| the published low-flow share | the lowest monthly mean over the annual mean, from routed PCIC's published 1981–2010 months | the same, and it is a model's flow, not a measured one | 207 (none at 10AC005 and 10CD004, in the far north) | the segment | published by wet |
+| PCIC's gridded baseflow share | VIC-GL's `BASEFLOW` over `BASEFLOW` + `RUNOFF`, accumulated upstream | how the model splits its soil water, which is set by calibration | 132 at most (Fraser 70, Columbia 45, Peace 17) | 1/16° | PCIC's robots.txt disallows the path; read only under the paced reader |
+| the province's mapped aquifers | 1,166 polygons of developed aquifers (`WHSE_WATER_MANAGEMENT.GW_AQUIFERS_CLASSIFICATION_SVW`) | an aquifer nobody has drilled from no aquifer: only developed ones are mapped | not counted: the layer was not fetched | polygons from geology, hydrology and topography | Open Government Licence - British Columbia; the WFS host serves no robots.txt |
+| permeability, GLHYMPS 2.0 | the permeability of the ground at and near the surface, from geological maps (doi 10.5683/SP2/TTJNIU) | whether there is water to move, and where it comes out | all, by its global extent | geological map polygons | CC BY 4.0; one zip of 2.6 GB; the host's robots.txt does not allow its metadata API |
+
+The first two are tested (the owner's choice, 2026-12-28): they need no new download, and the first shows the most a flow-based measure could add. The mapped ones are computed only if either passes.
+
 ## Using it
 
 - **Seasonal loggers** need `from` and `to` over the growing season, such as `from = "YYYY-03-01"`, `to = "YYYY-11-30"`. Shoulder fills are anchored on one side only. That is the `shoulders` holdout: 0.84 °C, with GSDD within 64 °C-days on average.
