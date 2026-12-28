@@ -8,7 +8,8 @@
 - Both reports byte-identical on a rerun from cache
 - #331's and #333's bodies carry their outcomes; #332's its coverage; #342's batch 55 table has #333 alone
 - Review round 1 started 2026-12-28 20:21 UTC, two reviewers (`review-round1.md` the seasonal form, `review-round1b.md` the groundwater traits), and the full test suite beside them
-- Next: fix round 1's findings (an edit to a file in `ts_code_files` means the recovery, its commit and the scores again; one in `ttc_code_files` the traits run again), rounds 2 and 3 at least, the verdict, `/planning-archive`, `/gh-pr-push` (`Bump: patch`; the merge marks #331 and #333 done; name the older scripts missing from `scripts/discharge_publish_own.R`), then wait on the checks. After the merge: tell #239 the kriging predicts the three-parameter form's parameters at every station
+- Round 1: nine findings, no verdict changed. The seasonal gain outside the group rests on two stations' fits (15.9 to 7.3 without them), so the write-up, #331 and #401 are corrected; `scripts/temp_holdout_sensitivity.R` reports it. The traits run was made again with the parts it read held to the manifest: every number the same
+- Next: rounds 2 and 3 at least, the verdict, `/planning-archive`, `/gh-pr-push` (`Bump: patch`; the merge marks #331 and #333 done; name the older scripts missing from `scripts/discharge_publish_own.R`), then wait on the checks. After the merge: tell #239 the kriging predicts the three-parameter form's parameters at every station
 
 ## Session 2026-12-28
 

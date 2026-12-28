@@ -81,6 +81,6 @@ publish_own <- c(
   # the temperature baseline's seasonal form and groundwater traits (#331, #333): they read the
   # temperature caches, HYDAT and the published flow, and write caches of their own and reports
   "scripts/temp_seasonal.R", "scripts/temp_seasonal_lib.R", "scripts/temp_seasonal_recover.R",
-  "scripts/temp_seasonal_rule.R", "scripts/temp_trait_candidates.R", "scripts/temp_trait_candidates_lib.R",
+  "scripts/temp_seasonal_rule.R", "scripts/temp_holdout_sensitivity.R", "scripts/temp_trait_candidates.R", "scripts/temp_trait_candidates_lib.R",
   "scripts/temp_trait_candidates_rule.R"
 )

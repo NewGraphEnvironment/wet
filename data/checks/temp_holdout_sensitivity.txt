@@ -1,0 +1,44 @@
+What two gains on the temperature baseline's holdout rest on (#331, #333, #342)
+Made after the scores were seen, in review: not a test, and no rule reads it.
+frame: df0de9be8a; code: seasonal 7bfa8fd200ea87e42655b370bb69a8cc, traits 5b2be8a3b88e19f20440c4b07007ca55
+inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
+
+## The largest seasonal swings among the stations' own fits (degC), with the response rate a3
+ station  swing      eq0       a3 observed_days  set regulated
+ 08HA002 29.515  -4.2435 0.004236          5280 rest regulated
+ 08MH149 18.963 -16.8029 0.005261           723 rest regulated
+ 07FB008  8.772   0.7051 0.519307           490 rest   natural
+ 07FC003  7.733   0.9201 0.430689           490 rest   natural
+ 07FD019  7.201   0.9774 0.319757          1416 rest   natural
+median swing 2.6 degC
+
+## The gain (a2s_3 less a2s_5, degC-days) with 08HA002 and 08MH149 out of the regression's training; all stations scored
+                       training              set stations  b.gain lf.gain
+                   as published          glacier       52   5.192   4.579
+                   as published             rest      157  15.921  15.612
+                   as published glacier, natural       40  -9.715  -6.389
+                   as published    rest, natural       96  10.820  10.439
+ two out of the seasonal form's          glacier       52   5.282   9.473
+ two out of the seasonal form's             rest      157   7.287   6.669
+ two out of the seasonal form's glacier, natural       40 -13.857 -10.598
+ two out of the seasonal form's    rest, natural       96  -1.329  -1.998
+         two out of both forms'          glacier       52   1.076   4.766
+         two out of both forms'             rest      157   9.266   9.038
+         two out of both forms' glacier, natural       40 -18.364 -15.573
+         two out of both forms'    rest, natural       96   3.262   2.844
+
+eq0's variance explained held out, blocked: a2s_3 0.33, a2s_5 0.04; without the two stations 0.33 and 0.29
+
+## Daily RMSE, a2s_5 less a2s_3 (degC), as published: averaged over station-years and over stations
+     set     pool over_station_years over_stations
+ glacier  blocked              0.039         0.060
+ glacier leakfree              0.050         0.066
+    rest  blocked              0.021        -0.015
+    rest leakfree              0.013        -0.018
+
+## The low-flow share at three gauges, at the frame's segment and at the river's own
+ station river_segment share_frame share_river
+ 08KH006     702643531      0.0000      0.2944
+ 08MH141     701621626      0.4418      0.4606
+ 08NM050     707355445      0.1587      0.5758
+the low-flow share's gain at 207 stations, degC-days: 0.8 (blocked) and 0.8 (leak-free) as published; 0.5 and 0.5 with the river's segment at the three

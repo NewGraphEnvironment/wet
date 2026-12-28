@@ -233,15 +233,16 @@ For 17 of the 28 the nearest gauge the baseline trains on is neither upstream no
 
 **What the scores show.**
 - **The glacier stations cannot settle it.** A 90 % interval over resampled stations runs from −26 to 32 °C-days (blocked). At the 40 natural stations among them the seasonal form is worse, by 9.7 blocked and 6.4 leak-free.
-- **It does better where nobody expected it.** At the 157 other stations the gain is 15.9 blocked and 15.6 leak-free (interval 4 to 27), over the margin; at the 96 natural ones it is 10.8 and 10.4 (interval −3 to 25). The rule did not let those stations adopt the form, because #325 had already settled them on each gauge's own fits. These scores have now been seen, so they cannot be the test either: #401 asks for one on data not yet scored.
-- **It helps the season's total, not its days.** Daily RMSE is slightly worse for the seasonal form in both sets, by 0.01 to 0.05 °C, while the station's own fits improve by 0.11 to 0.12.
-- **Its parameters are hard to predict.** The regression explains 4 % of the variance of the seasonal form's equilibrium intercept held out, against 33 % for the three-parameter form's, 11 % of the swing's cosine part and none of its sine part (blocked). The swing is as large outside the group as in it: a median of 2.6 °C in both.
+- **The gain outside the group rests on two stations' fits.** At the 157 other stations the gain is 15.9 blocked and 15.6 leak-free (interval 4 to 27), over the margin. The interval holds the training set fixed, and two stations in it, 08HA002 and 08MH149, have fitted swings of 29.5 and 19.0 °C where the next largest is 8.8 and the median 2.6: with response rates near 0.005, their records do not pin those parameters down. With the two left out of the seasonal form's training alone, and every station still scored, the gain is 7.3 and 6.7; at the 96 natural stations it goes from 10.8 and 10.4 to −1.3 and −2.0. The group's stays under the margin (5.3 and 9.5). The rule did not let the other stations adopt the form, because #325 had already settled them on each gauge's own fits, and #401 asks whether a test on data not yet scored is worth making.
+- **The days do not improve with the season in the group.** Averaged over stations, as the GSDD error is, daily RMSE is worse for the seasonal form in the group by 0.06 to 0.07 °C and better outside it by 0.01 to 0.02. The report's tables average it over station-years, where it is worse in both, by 0.01 to 0.05. The station's own fits improve by 0.11 to 0.12.
+- **The swing is hard to predict.** The regression explains 11 % of the variance of the swing's cosine part held out and none of its sine part (blocked). It explains 4 % of the seasonal form's equilibrium intercept against 33 % of the three-parameter form's, mostly for the same two stations: 29 % against 33 % without them. The swing is as large outside the group as in it: a median of 2.6 °C in both.
 
-**Recovery, run first.** All 209 stations were simulated on their own air from known parameters. With no seasonal term the rule took the form on neither set; with a swing of 6 °C in the group alone it took it there. It also took it at 3 °C and not at 1.5, so a real swing of 3 °C at the glacier stations, shared by them all, would have been seen. A swing in the group alone also gave the *other* stations a gain (11 at 3 °C, 25 to 26 at 6), because one regression trains on every station and the three-parameter form's parameters are bent by the group's: a gain outside the group is not proof of a seasonal signal there.
+**Recovery, run first.** All 209 stations were simulated once on their own air from known parameters. With no seasonal term the rule did not take the form in the group; with a swing of 6 or 3 °C in the group alone it did, and at 1.5 it did not. That is one draw, and at 3 °C the gain's standard error is 8.5 °C-days where the real scores' is 17.7, so a true swing of 3 °C could still have been missed. The recovery's checks also ask that the form is not taken outside the group, which the rule makes certain, so they show nothing there. A swing in the group alone gave the *other* stations a gain (11 at 3 °C, 25 to 26 at 6), because one regression trains on every station and the three-parameter form's parameters are bent by the group's: a gain outside the group is not proof of a seasonal signal there.
 
 **Limits.**
 - Before the recovery had passed, a trial of the script scored 29 of the real station-years to find bugs. The rule was registered before it and nothing in the rule or the recovery's settings changed after.
 - The logger sites were not scored: their rule fixes its inputs.
+- The scores without the two fits were made after the scores were seen, in review (`scripts/temp_holdout_sensitivity.R` → `data/checks/temp_holdout_sensitivity.txt`). They bound what the gains show and are not a test.
 
 ## Groundwater as a ninth trait
 
@@ -256,12 +257,13 @@ For 17 of the 28 the nearest gauge the baseline trains on is neither upstream no
 
 GSDD error in °C-days, the regression's, as in the whole-station holdout above; each row's two arms are fitted on the same stations.
 
-**What it means for the reach model.** Neither enters it. The baseflow index was the most a flow-based measure could add, since it reads the gauge's own record, so carrying it to reaches by a model is not worth building for this regression. The mapped measures below were not tested, and the owner's gate was to compute one only if a flow-based one passed; nor is a groundwater term in the equation pursued (#333). The result does not show that groundwater has no effect on these streams:
+**What it means for the reach model.** Neither enters it. The baseflow index reads the gauge's own record, and a modelled index is not expected to do better, so carrying one to reaches is not worth building for this regression. The mapped measures below were not tested, and the owner's gate was to compute one only if a flow-based one passed; nor is a groundwater term in the equation pursued (#333). The result does not show that groundwater has no effect on these streams:
 - **The filter's slow flow is not groundwater alone.** The eight traits already explain 75 % of the index's variance: it follows basin size (correlation 0.72) and lake cover (0.55). What is left after them carries no signal here.
 - **At the 128 natural gauges the index gains 7.5 blocked and 7.2 leak-free** (interval −0 to 16), under the margin and read after the fact. A dam changes a river's slow flow for other reasons.
 - **The low-flow share is a model's, and mostly winter's.** Its lowest month falls between December and April at 156 of the 207 stations and in August or September at 47.
+- **At three gauges the low-flow share is not the river's.** The frame's segments of 08KH006, 08MH141 and 08NM050 are side channels or a connector, where routed PCIC's flow is not the river's (#351, above). With the river's own segment at the three the gain is 0.5 in both pools, not 0.8 (`data/checks/temp_holdout_sensitivity.txt`).
 - **The test sees only a large effect.** A planted column that lifted the explained variance of the equilibrium intercept from 0.33 to 0.57 held out gained 13 to 15 and passed; a column of noise gained nothing. A weaker trait would not pass.
-- **The gauges are mostly rivers.** Spring-fed creeks, where groundwater matters most, are hardly among them.
+- **The gauges are not chosen for groundwater.** None was checked for being spring-fed, and most are on rivers.
 
 **The candidates, read before any was tested.** What each measures, and what it cannot tell apart; nothing but listings and metadata was fetched.
 
@@ -273,7 +275,7 @@ GSDD error in °C-days, the regression's, as in the whole-station holdout above;
 | the province's mapped aquifers | 1,166 polygons of developed aquifers (`WHSE_WATER_MANAGEMENT.GW_AQUIFERS_CLASSIFICATION_SVW`) | an aquifer nobody has drilled from no aquifer: only developed ones are mapped | not counted: the layer was not fetched | polygons from geology, hydrology and topography | Open Government Licence - British Columbia; the WFS host serves no robots.txt |
 | permeability, GLHYMPS 2.0 | the permeability of the ground at and near the surface, from geological maps (doi 10.5683/SP2/TTJNIU) | whether there is water to move, and where it comes out | all, by its global extent | geological map polygons | CC BY 4.0; one zip of 2.6 GB; the host's robots.txt does not allow its metadata API |
 
-The first two were tested (the owner's choice, 2026-12-28): they need no new download, and the first shows the most a flow-based measure could add. The mapped ones were to be computed only if either passed, so they are not.
+The first two were tested (the owner's choice, 2026-12-28): they need no new download, and the first reads the gauge's own flow, which no modelled baseflow index is expected to better. The mapped ones were to be computed only if either passed, so they are not.
 
 ## Using it
 
