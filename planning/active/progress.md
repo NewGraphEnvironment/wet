@@ -12,6 +12,7 @@
 - Round 2: six findings, four inside round 1's fixes; the sensitivity script now makes the published scores again before its own
 - Round 3, an enumeration by two reviewers: 795 sentences and messages read against their sources, 134 of plan text skipped, and 106 guards. No verdict and no number in a report changed; two figures in #331's body were corrected
 - Round 4, an enumeration of round 3's fixes: 92 rows and the changed guards; wording only. The gain outside the group with one station out at a time was run in review and is in no report: nearly all of its fall comes from 08MH149, the one with 723 observed days (`review-round4.md`)
+- Merged origin/main at v0.17.2 (ef726f51): NEWS and the publish own-list resolved by keeping both sides; full suite 1,035 tests, 0 failures
 - Next: the verdict, `/planning-archive`, `/gh-pr-push` (`Bump: patch`; the merge marks #331 and #333 done; name the older scripts missing from `scripts/discharge_publish_own.R`), then wait on the checks. After the merge: tell #239 the kriging predicts the three-parameter form's parameters at every station
 
 ## Session 2026-12-28
