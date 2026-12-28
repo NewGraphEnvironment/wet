@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.17.1
 
 - No function changed. The Fraser’s mean flows for 2011–2040, 2041–2070
   and 2070–2099 are built from PCIC’s gridded CMIP5 runs, six models
