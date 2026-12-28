@@ -104,6 +104,7 @@ read_series <- function(kind, site_id, group) {
   if (!identical(x$code_md5, md5[[kind]]) || !identical(x$release, release)) {
     stop(f, " was made by another script or release: rerun it", call. = FALSE)
   }
+  if (kind == "site") site_joined_current(x, f)
   x
 }
 report_of <- function(kind, site_id, group) {

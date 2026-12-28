@@ -178,6 +178,7 @@ if (!identical(pr$release, release)) stop(site_rds, " is for release ", pr$relea
 if (!identical(pr$code_md5, site_md5)) {
   stop(site_rds, " was written by another scripts/departure_site.R: rerun it", call. = FALSE)
 }
+site_joined_current(pr, site_rds)
 stopifnot(identical(as.integer(pr$baseline), baseline), pr$k_main == 5, pr$level == level)
 windows <- pr$windows
 target <- if (site$kind == "extend") site$target_station else site$site_id
@@ -215,6 +216,8 @@ if (length(site$snow_gauges)) {
                         paste(cand, collapse = ", "))
 }
 if (length(gauges) < 2) stop("fewer than two snow gauges found", call. = FALSE)
+# scripts/departure_site.R's amendment of 2026-12-28 (#316) does not cover a joined snow gauge
+if (nrow(site_joined(gauges))) stop("a snow gauge is a joined gauge: its series holds provincial days", call. = FALSE)
 for (g in gauges) for (w in windows$window) {
   if (n_base(g, w) < 10) stop(g, " has ", n_base(g, w), " baseline years in ", w, ", fewer than 10", call. = FALSE)
 }

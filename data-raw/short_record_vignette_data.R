@@ -77,6 +77,7 @@ read_series <- function(script) {
   x
 }
 srun <- read_series("departure_site")
+site_joined_current(srun, "the Maxan site series")
 snow_rds <- read_series("departure_site_snow")
 report_of <- function(script) {
   file.path("data", "checks", sprintf("%s_%s_%s_%s.txt", script, site$site_id, tolower(wname), release))

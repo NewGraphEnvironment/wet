@@ -50,3 +50,21 @@ test_that("only a gauge a provincial station continues is joined", {
   expect_equal(e$site_joined(c("08KE014", "08JC017"))$hydat_number, "08JC017")
   expect_equal(nrow(e$site_joined(c("08KE014", "08EE013"))), 0)
 })
+
+test_that("a series made from another provincial record of its joined gauges is refused", {
+  e <- site_env()
+  withr::local_dir(testthat::test_path("..", ".."))
+  x <- list(box_gauges = c("08KE014", "08JC017"), joined = e$site_joined_key(c("08KE014", "08JC017")))
+  expect_named(x$joined, c("snapshot", "join_table", "lib"))
+  expect_true(e$site_joined_current(x, "f"))
+  for (k in names(x$joined)) {
+    y <- x
+    y$joined[[k]] <- "other"
+    expect_error(e$site_joined_current(y, "f"), "another provincial record")
+  }
+  # read before the join was: no key, though the box holds a joined gauge; and a series that says neither
+  expect_error(e$site_joined_current(x["box_gauges"], "f"), "another provincial record")
+  expect_error(e$site_joined_current(list(), "f"), "another provincial record")
+  # a box with no joined gauge has no key
+  expect_true(e$site_joined_current(list(box_gauges = "08EE013", joined = NULL), "f"))
+})

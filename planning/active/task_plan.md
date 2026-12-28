@@ -71,7 +71,8 @@ The amendments and the joined reads are built only under decision 7(a). The reru
 - [ ] The donor script, in the background (about 25 minutes cold; longer with two rule versions)
 - [ ] Attribute the donor report's changes: batches 51, 52 and 56 (old rule, old report against new inputs) apart from #316 (old rule against new). 08NH0001 is the only outside station behind 7 of the 50 gauges scored leave-one-out and 8 of the 53 leak-free, so also compare the two rules on the gauges both score
 - [ ] Commit the reports, then rebuild `inst/vignette-data/chinook_sites_values.rds` (it refuses an uncommitted tree); install the branch before building the article; where numbers moved, revise the article and `research/chinook_sites.md`, each sentence held by its check, within the article's word cap
-- [ ] `research/station_sources.md` and `CLAUDE.md` say which record the departure scripts read at the two gauges
+- [ ] The article's closing section says its flows are from the HYDAT release: name the provincial record at Corkscrew Creek too, once Naver's bundle holds it
+- [x] `research/station_sources.md` and `CLAUDE.md` say which record the departure scripts read at the two gauges
 
 ## Phase 5: close out
 

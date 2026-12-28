@@ -242,11 +242,13 @@
 # read far too high (#321). Each day counts once: the
 # provincial stations are read under the HYDAT number alone. Every other
 # gauge keeps approved days only, and every statistic, pool, threshold and
-# verdict rule is unchanged. A failed read of a joined gauge stops the run,
-# where a failed read is otherwise a warning. The report's first line says so
-# only where the box holds such a gauge, so the other sites' reports do not
-# change. A joined gauge that is the target or a snow gauge is not handled:
-# scripts/departure_site_snow.R reads HYDAT alone.
+# verdict rule is unchanged. A failed read of a joined gauge stops the run.
+# The report's first line says so only where the box holds such a gauge, so
+# the other sites' reports do not change. A joined gauge as the target or as a
+# snow gauge is not covered: this script and scripts/departure_site_snow.R
+# stop on one. The rds carries `joined`, the record a joined gauge was read
+# from (site_joined_key() in scripts/departure_site_lib.R), or NULL, and its
+# readers refuse a series whose record is no longer the one read today.
 #
 # As seen before this amendment: Naver Creek's reports under approved days
 # only; the join's yearly ratios for both pairs
@@ -308,8 +310,8 @@ joined <- site_joined(st_all$station_number)
 if (target %in% joined$hydat_number) stop(target, " is a joined gauge, which the amendment does not cover as a target", call. = FALSE)
 if (nrow(joined)) daily <- site_joined_daily(daily, joined, hydat)
 joined_note <- if (!nrow(joined)) "" else {
-  sprintf(", and after them the provincial station's days, which nobody has approved, at %s (the header's amendment of 2026-12-28)",
-          paste(sprintf("%s (%s)", joined$hydat_number, joined$station_number), collapse = ", "))
+  sprintf(", and after them the provincial station's days (snapshot %s), which nobody has approved, at %s (the header's amendment of 2026-12-28)",
+          wet:::wet_bcenv_snapshot, paste(sprintf("%s (%s)", joined$hydat_number, joined$station_number), collapse = ", "))
 }
 
 # fwapg through libpq's bare PG*, as the pilot: the snaps behind the leak-free
@@ -1490,5 +1492,6 @@ saveRDS(list(site = site, windows = windows, release = release, ship = ship, k_m
              race = list(med = dec$med, rule_pick = dec$ship, gauges = main$n[["gauges"]], below_floor = below_floor),
              carried = list(median = head_q[2], q = head_q, n = sum(!is.na(cm$held$nse)), usable = usable,
                             short = med_na(cm$short$nse)),
-             normal = if (site$kind == "ungauged") pub_out else NULL, cov = cov_out, code_md5 = code_md5), rds)
+             normal = if (site$kind == "ungauged") pub_out else NULL, cov = cov_out, joined = site_joined_key(st_all$station_number),
+             box_gauges = st_all$station_number, code_md5 = code_md5), rds)
 }

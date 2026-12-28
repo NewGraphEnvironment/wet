@@ -78,6 +78,29 @@ site_in_box <- function(site, lon, lat) {
 # amendment of 2026-12-28 (#316) reads each as one record.
 site_joined <- function(numbers) wet:::wet_hydat_joins(wet:::wet_bcenv_snapshot, numbers)
 
+# What the joined gauges among `numbers` are read from, NULL where none is
+# joined: the provincial snapshot, the join table and this file, whose
+# site_joined_daily() reads them. The table stands for the station registry,
+# the stored days, the days left out on reading and the regulation status: wet
+# refuses one built from others than it holds.
+site_joined_key <- function(numbers) {
+  if (!nrow(site_joined(numbers))) return(NULL)
+  snapshot <- wet:::wet_bcenv_snapshot
+  md5 <- unname(tools::md5sum(c(wet:::wet_station_sources_path(sprintf("hydat_join_%s.csv", snapshot)),
+                                file.path("scripts", "departure_site_lib.R"))))
+  stopifnot(!anyNA(md5))
+  c(snapshot = snapshot, join_table = md5[1], lib = md5[2])
+}
+
+# Stop unless a site series `x` (scripts/departure_site.R's rds, read from
+# `file`) was made from the joined record as it is read today.
+site_joined_current <- function(x, file) {
+  if (is.null(x$box_gauges) || !identical(x$joined, site_joined_key(x$box_gauges))) {
+    stop(file, " was made from another provincial record of its joined gauges: rerun scripts/departure_site.R", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 # `daily`, the box's approved days, with each joined gauge's rows replaced by
 # its joined record: the same approved days, then the provincial station's. A
 # source that fails stops the run, since a gauge cut short would look like one
