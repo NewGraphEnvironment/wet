@@ -114,4 +114,4 @@ mandate; the merge stays with me.
 - Review rounds 1 and 2 done; round 2 found a defect inside a round 1 fix, so the review ends on an enumeration
 - Review round 3 was an enumeration: 141 members (44 report items, 42 claims, 55 guards), nine wrong, six findings, the verdict unmoved. The largest: 14 segments with a zero depth on one side were in the 763, so 749
 - The whole suite, in three parts: 108 files, 6,400 expectations, none failed, 5 skipped (the station snap's), run before round 3's fixes
-- Next: review round 4 over round 3's fixes and the same set, the verdict, `/planning-archive`, `/gh-pr-push`, then the checks
+- Review round 4, an enumeration of the 40 members changed since round 3: two wrong, one clause in `CLAUDE.md` and one count in #392's question, both fixed; every count recomputed from the caches as stated
