@@ -280,7 +280,7 @@ test_that("each run's 1981-2010 files are held to rule 5's report", {
   expect_true(all(vapply(e$so_runs$run, function(r) sum(startsWith(l, paste0("  ", r, ": "))) == 1L, NA)))
 })
 
-test_that("the tree, the lookup and the case are held to the segment report, and so is the count", {
+test_that("the tree, the lookup and the case are held to the segment report, and its count for a basin is read", {
   root <- so_root()
   e <- so_env(root)
   l <- report_lines(root, "segment_output")
@@ -320,7 +320,7 @@ test_that("the pilot's parity refuses a site changed by one character", {
 
 # ---- the fetch -----------------------------------------------------------------------------------
 
-test_that("so_fetch() asks for each file once by the paced transport and logs it", {
+test_that("so_fetch() asks for each file once, in order, and stops at the first failure", {
   e <- so_env()
   dir <- withr::local_tempdir()
   asked <- character()
@@ -334,7 +334,7 @@ test_that("so_fetch() asks for each file once by the paced transport and logs it
   expect_identical(asked, c("r RUNOFF 2099", "r BASEFLOW 2099", "r RUNOFF 2011"))
 })
 
-test_that("so_sizes() reads the common and leap years' bands and names a file outside its own", {
+test_that("the common and leap years' size bands are read, and a file outside its own is named and stops the build", {
   e <- so_env()
   dir <- withr::local_tempdir()
   f <- file.path(dir, c("a", "b", "c", "d"))
