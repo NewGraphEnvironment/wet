@@ -103,3 +103,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-28 (UTC)
+
+- Resumed: `origin/main` merged (32368ad2); of the plan's files only `CLAUDE.md` had moved, and its text already serves decision 3. All seven decisions answered (a) in the issue; recorded at d6b47f53.
+- **Phase 1** (a83a39ff, 1649a1bb, 89607565). #335: no status moves of 261, from the same snapshot (checksums equal before and after). #321: the high days measure 2021-01-02 to 2023-04-25 (828 days), inside the owner's months, and are left out by `wet_bcenv_faults`; both pairs still join (Five Mile Creek's provincial median 11.16 over 8 years, was 13.15 over 10). The bound script reads the days before the faulty ones are left out, so its counts did not move, against the plan.
+- **Phase 2** (15e9ad17). No label is a day off at the 267 stations with 60 days to compare; 08MG022 is the only all-zero record of 298. The rule sits in `wet_station_daily()`, not in the provisional reader, because it also covers the real-time days. `R/wet_temp_fill.R`'s help still says "the Peace and parts of the Kootenays": an edit there would stale the temperature baseline's recovery report, so it is left.
+- **Phase 3** (0630b8d5). The 29 agreed gauges move and no other. The snap's output columns are unchanged; `vm_catchments()` takes the measure on the segment, equal at the six gauges the articles draw.
+- **Phase 4**, under way: the two amendments alone at ee10de5c, before any score; the scripts after it. The donor test runs both rule versions in blocks on several processes.
