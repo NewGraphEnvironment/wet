@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.17.0
 
 - [`wet_station_snap()`](https://newgraphenvironment.github.io/wet/reference/wet_station_snap.md)
   keeps a river’s gauge on its river. Where the snap lands on a side
@@ -34,6 +34,9 @@
   ([\#316](https://github.com/NewGraphEnvironment/wet/issues/316)). In
   the article on streams with few gauges, Naver Creek’s ranges move by a
   few points and no conclusion changes.
+- A pre-commit hook runs gitleaks on staged changes; contributors
+  install it once per clone with
+  `pre-commit install --allow-missing-config`. No function changed.
 
 ## wet 0.16.1
 
