@@ -1,6 +1,6 @@
 # Chinook pilot sites: which streams, and what the method finds there
 
-**Verified:** 2026-12-27 ("Gosnell's normal": the two flow reports rerun on the build of that day, only the digest and the parts read moving, #374); 2026-12-15 ("Gosnell's normal": Gosnell's four reports rerun on the blended build, only the digest and the parts read moving, #291); 2026-11-27 (re-read: every figure below against `data/checks/chinook_sites_use.txt`, the seven `departure_site_*` and seven `departure_site_snow_*` reports, the pilot's two reports and the donor test's report. From elsewhere: the donor records' 1952–1970 gap is HYDAT 20260717; the upper Fraser box's Alberta part (its −118.5°) is the #126 archive's; the donor test's counts "as seen before registration" are probes', as that section says; literature and the knowledge table's notes were not re-read. The scripts were not re-run) · **Issues:** #126 (component of #118; after #120, #121), #152, #147 (via #167), #182 (via #187), #202 (via #211; spawned #227) · **Produced by:** `scripts/chinook_sites_use.R` → `data/checks/chinook_sites_use.txt` (NuSEDS All Areas 2026-06-01, md5 25bb43441645519f18eb4853dd1cf399; fwapg `bcfishobs.observations`; HYDAT 2026-07-17); `scripts/departure_site.R` and `scripts/departure_site_snow.R` per row of `scripts/departure_sites.csv` → `data/checks/departure_site[_snow]_<site>_<group>_20260717.txt`; article `vignettes/articles/flow-change-sparse-gauges.Rmd`; `scripts/departure_donors.R` under the rule in `scripts/departure_donors_rule.R` → `data/checks/departure_donors_20260717_20261028.txt`
+**Verified:** 2026-12-28 (Naver's rows and the sentences on them, from its four reports rerun with Corkscrew Creek's record joined and the Quesnel gauge on its river, #316, #361; the other sites' reports moved in one count, the PCIC sub-basins read); 2026-12-27 ("Gosnell's normal": the two flow reports rerun on the build of that day, only the digest and the parts read moving, #374); 2026-12-15 ("Gosnell's normal": Gosnell's four reports rerun on the blended build, only the digest and the parts read moving, #291); 2026-11-27 (re-read: every figure below against `data/checks/chinook_sites_use.txt`, the seven `departure_site_*` and seven `departure_site_snow_*` reports, the pilot's two reports and the donor test's report. From elsewhere: the donor records' 1952–1970 gap is HYDAT 20260717; the upper Fraser box's Alberta part (its −118.5°) is the #126 archive's; the donor test's counts "as seen before registration" are probes', as that section says; literature and the knowledge table's notes were not re-read. The scripts were not re-run) · **Issues:** #126 (component of #118; after #120, #121), #152, #147 (via #167), #182 (via #187), #202 (via #211; spawned #227) · **Produced by:** `scripts/chinook_sites_use.R` → `data/checks/chinook_sites_use.txt` (NuSEDS All Areas 2026-06-01, md5 25bb43441645519f18eb4853dd1cf399; fwapg `bcfishobs.observations`; HYDAT 2026-07-17); `scripts/departure_site.R` and `scripts/departure_site_snow.R` per row of `scripts/departure_sites.csv` → `data/checks/departure_site[_snow]_<site>_<group>_20260717.txt`; article `vignettes/articles/flow-change-sparse-gauges.Rmd`; `scripts/departure_donors.R` under the rule in `scripts/departure_donors_rule.R` → `data/checks/departure_donors_20260717_20261028.txt`
 
 The method is in [`station_flow_departure.md`](station_flow_departure.md).
 
@@ -24,6 +24,7 @@ The method is in [`station_flow_departure.md`](station_flow_departure.md).
 
 - **Extension** (gauged sites): OLS on the nearest covering donor, k = 5, fixed before these runs; the pilot's race and its pick are still reported and decide nothing.
 - **Carried departures:** the 5 donors' log departures, weighted by inverse distance, or `covariance_pick` (of the 15 nearest, the 5 whose routed PCIC years correlate best) where it ships at the site. It ships where it beats inverse distance by 0.01 on the migration-window mean at the box's covered gauges, leave-one-gauge-out and leak-free, with at least 10 gauges scored, the target covered and at least 5 covered donors (section 6 of each site report; rule registered in `scripts/departure_site.R`'s header at 68a983d, amended before any run at 37e0633). PCIC's per-year files (fwapg commit 26d7582) come from wet's cache.
+- **One gauge is read past HYDAT:** Corkscrew Creek (08JC017), in Naver's box, is continued after its last federal day by the provincial station at its site (08JC0002), whose days nobody has approved ([`station_sources.md`](station_sources.md); amendment of 2026-12-28 in `scripts/departure_site.R`'s header, #316). It is scored held out; no filled-in or carried year of Naver's uses it.
 - Boxes are the size of Maxan's, centred on the target. PCIC covers every box, the Morice and upper Fraser included; 2 to 4 gauges per box are uncovered (08EC014 and 08JA002, 005 and 006 in the Skeena boxes).
 - Each site runs under the Bulkley's chinook salmon life history timing windows, and each but Maxan also under its own group's:
 
@@ -45,8 +46,8 @@ Carried: median per-gauge centred log NSE at the box's PCIC-covered gauges, both
 | Maxan (BULK) | 49 / 53 | 0.62 | 0.67 | 0.56 / 0.65 | covariance_pick |
 | Swift, BULK | 27 / 30 | 0.55 | 0.61 | 0.56 / 0.56 | distance |
 | Swift, UFRA | 26 / 29 | 0.55 | 0.53 | 0.59 / 0.53 | distance |
-| Naver, BULK | 54 / 58 | 0.58 | 0.75 | 0.47 / 0.66 | covariance_pick |
-| Naver, COTR | 52 / 54 | 0.60 | 0.74 | 0.54 / 0.70 | covariance_pick |
+| Naver, BULK | 54 / 58 | 0.58 | 0.75 | 0.47 / 0.70 | covariance_pick |
+| Naver, COTR | 52 / 54 | 0.60 | 0.79 | 0.54 / 0.71 | covariance_pick |
 | Gosnell, BULK | 50 / 54 | 0.64 | 0.67 | 0.57 / 0.65 | covariance_pick |
 | Gosnell, MORR | 50 / 54 | 0.62 | 0.66 | 0.57 / 0.66 | covariance_pick |
 
@@ -57,8 +58,8 @@ The shipped route's held-out score for each statistic, on the same covered gauge
 | Maxan | 0.67 (0.62) | 0.66 (0.50) | 0.41 (0.22) | 0.59 (0.42) |
 | Swift, BULK | 0.55 | 0.43 | 0.59 | 0.32 |
 | Swift, UFRA | 0.55 | 0.42 | 0.53 | 0.22 |
-| Naver, BULK | 0.75 (0.58) | 0.60 (0.42) | 0.35 (0.30) | 0.64 (0.38) |
-| Naver, COTR | 0.74 (0.60) | 0.56 (0.38) | 0.31 (0.27) | 0.64 (0.40) |
+| Naver, BULK | 0.75 (0.58) | 0.60 (0.40) | 0.41 (0.28) | 0.62 (0.38) |
+| Naver, COTR | 0.79 (0.60) | 0.61 (0.38) | 0.36 (0.24) | 0.64 (0.40) |
 | Gosnell, BULK | 0.67 (0.64) | 0.71 (0.49) | 0.39 (0.33) | 0.56 (0.43) |
 | Gosnell, MORR | 0.66 (0.62) | 0.72 (0.68) | 0.49 (0.29) | 0.57 (0.39) |
 
@@ -79,8 +80,8 @@ The shipped route's held-out score for each statistic, on the same covered gauge
 | Maxan | covariance_pick | −66 % (−82..−36) | −30 % (−49..−4) | −65 % (−81..−37) | −42 % (−68..+3) |
 | Swift, BULK | distance | −15 % (−32..+5) | −5 % (−17..+10) | +1 % (−23..+32) | +49 % (−2..+123) |
 | Swift, UFRA | distance | −15 % (−33..+5) | −6 % (−17..+6) | −6 % (−29..+25) | −3 % (−27..+32) |
-| Naver, BULK | covariance_pick | −35 % (−58..+2) | −13 % (−32..+12) | −30 % (−52..+4) | −16 % (−51..+48) |
-| Naver, COTR | covariance_pick | −35 % (−59..+9) | −11 % (−27..+10) | −32 % (−53..+0) | +65 % (+7..+151) |
+| Naver, BULK | covariance_pick | −35 % (−59..+2) | −13 % (−33..+13) | −30 % (−53..+6) | −16 % (−50..+45) |
+| Naver, COTR | covariance_pick | −35 % (−60..+8) | −11 % (−27..+8) | −32 % (−55..+5) | +43 % (−5..+119) |
 | Gosnell, BULK | covariance_pick | −29 % (−48..−5) | −10 % (−25..+9) | −37 % (−56..−15) | −20 % (−44..+14) |
 | Gosnell, MORR | covariance_pick | −16 % (−42..+23) | −14 % (−28..+3) | −27 % (−48..+3) | −47 % (−66..−19) |
 
@@ -91,15 +92,15 @@ The shipped route's held-out score for each statistic, on the same covered gauge
 | Maxan | −57 % (−76..−28) | −28 % (−46..−5) | −58 % (−78..−21) | +4 % (−49..+107) |
 | Swift, BULK | −27 % (−47..+0) | −4 % (−19..+14) | −18 % (−42..+16) | +55 % (+8..+125) |
 | Swift, UFRA | −32 % (−49..−6) | −5 % (−21..+12) | −27 % (−48..+0) | +2 % (−25..+43) |
-| Naver, BULK | −40 % (−67..+6) | −0 % (−26..+36) | −25 % (−52..+18) | +14 % (−28..+75) |
-| Naver, COTR | −43 % (−70..+7) | +2 % (−18..+26) | −29 % (−57..+20) | +1 % (−35..+52) |
+| Naver, BULK | −40 % (−67..+6) | −0 % (−26..+36) | −25 % (−52..+19) | +14 % (−28..+74) |
+| Naver, COTR | −42 % (−70..+7) | +2 % (−18..+26) | −29 % (−57..+20) | +1 % (−36..+54) |
 
 - **Spawning-window mean.** Lower on the shipped route in every row. Under the Bulkley windows the drop runs, largest first, Maxan (−66 %), Naver (−35 %), Gosnell (−29 %), Swift (−15 %); the range stays below zero only at Maxan and Gosnell. Under Gosnell's own Morice windows it reaches zero. Swift's and Naver's own windows barely move the drop. Filled in, it falls at every gauged site, with the range below zero at Maxan and at Swift under UFRA.
 - **Migration-window mean.** On the shipped route it is lower in every row, by 5 to 30 %; filled in, it is lower at Maxan and Swift, about unchanged at Naver (−0 and +2 %). The range stays below zero only at Maxan, on both routes.
 - **Spawning-window lowest seven-day flow.** Carried, under the Bulkley windows it falls at Maxan, Naver and Gosnell, clearly at Maxan and Gosnell, and holds at Swift (+1 %; filled in, −18 %).
-- **Migration-window lowest seven-day flow** has no common sign: it clearly falls only at Gosnell under the Morice windows and clearly rises only at Naver under the Cottonwood's (carried) and Swift under the Bulkley's (filled in). Its held-out scores are low (above).
+- **Migration-window lowest seven-day flow** has no common sign: it clearly falls only at Gosnell under the Morice windows and clearly rises only at Swift under the Bulkley's (filled in). Its held-out scores are low (above).
 - **The intervals hold their coverage.** Each was put through 1000 simulated no-change series, normal with the series' own SD in each period and the same residual pool: inverse-distance and filled-in intervals covered 0.904–1.000, `covariance_pick`'s 0.92 or more. The article calls a change interval a 90 % range only above 0.87, so every change range it draws on qualifies. It does not call the years figure's OLS band a 90 % range, because its held-out coverage at the three gauged sites, in their Bulkley-window reports, is 83–85 % for the migration-window mean (85–88 % for the spawning-window mean). Not tested: autocorrelated years, and donor sets that differ between periods.
-- **Years behind each period.** 2016–2025 has 9 or 10 on every route; the tenth, where there is one, is 2025, which approved HYDAT holds for only some stations (each report's `rec` column says which series reach it). 1951–1980 has 20–30, with these exceptions on the `covariance_pick` route, which can choose donors with short or broken records: Maxan's means, `min7` and `cov_day` rest on 10 years (their donors, 08EE003, 08EE013 and 08JA016, hold no record from 1952 to 1970; the maximum, which also draws on 08JB002, has 30); Naver's migration-window maximum under the Cottonwood windows on 14; its spawning-window `cov_day` under the Bulkley's on 18; and Gosnell's migration-window `min7` under the Morice's on 17.
+- **Years behind each period.** 2016–2025 has 9 or 10 on every route; the tenth, where there is one, is 2025, which approved HYDAT holds for only some stations (each report's `rec` column says which series reach it). 1951–1980 has 20–30, with these exceptions on the `covariance_pick` route, which can choose donors with short or broken records: Maxan's means, `min7` and `cov_day` rest on 10 years (their donors, 08EE003, 08EE013 and 08JA016, hold no record from 1952 to 1970; the maximum, which also draws on 08JB002, has 30); Naver's spawning-window `cov_day` under the Bulkley windows on 18; and Gosnell's migration-window `min7` under the Morice's on 17.
 - **Naver's filled-in years since 1999** rest, for the migration-window mean, on 08KH006 to 2024 (2025 on 08KH001), and for the spawning-window mean on 08KC001 (08KG001 in 2008–2010 and 2013). The extension's donor rule needs a donor covering every one of the target's 1956–1975 years.
 - The stations beyond HYDAT add no donor at these sites ([`station_sources.md`](station_sources.md), "At the chinook sites' boxes"), and held out province-wide they make carried departures worse (below).
 

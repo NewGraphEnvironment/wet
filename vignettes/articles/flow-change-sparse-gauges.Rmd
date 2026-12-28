@@ -672,7 +672,10 @@ stopifnot(all(v$normal$pick == "pcic_routed"), all(v$daily$source[v$daily$pick] 
 ## Software and citation
 
 The flows in this article are from HYDAT release `r prov$hydat`
-[@environmentandclimatechangecanada2021NationalWater]. Gosnell Creek's typical flow and the
+[@environmentandclimatechangecanada2021NationalWater]. One gauge near Naver Creek, on Corkscrew
+Creek, counts only toward the scores and is continued past its federal record by British Columbia's
+own station there, under the
+[Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc). Gosnell Creek's typical flow and the
 hydrographs are `wet`'s published daily flow (build `r substr(v$normal$digest[1], 1, 7)`; for these
 four streams, routed flow from the Pacific Climate Impacts Consortium
 [@pacificclimateimpactsconsortiumGriddedHydrologic], placed on the Freshwater Atlas by New Graph's
