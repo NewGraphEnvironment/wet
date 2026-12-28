@@ -388,7 +388,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 49 | #378 | 63: the catchment tree's area on segments measured further down their river (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/381 | N | — | opus |
 | - [x] 50 | #379 | 64: the flow tables on the same segments (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/390 | D | 25, 49 | fable then opus |
 | - [x] 51 | #385 | 65: scenario flows per segment, from PCIC's gridded runs in the Fraser and its routed runs elsewhere (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/400 | J | 50 | fable then opus |
-| - [ ] 52 | #392 | 66: a segment's own depth of runoff, measured (1 issue) | open | D | 50 | opus |
+| - [x] 52 | #392 | 66: a segment's own depth of runoff, measured (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/402 | D | 50 | opus |
 | - [ ] 53 | #393 | 67: the next refit: a newer HYDAT release, gauges on the area above them, and the snap and wording held for it (3 issues) | open | D | 44, 52 | fable then opus |
 | - [ ] 54 | #394 | 68: routed PCIC's flow at the segment (1 issue) | **waiting** on the fwapg fork: a segment's share of local flow taken by its own area, and the routed runs published again | D | 52 | opus |
 
@@ -1767,7 +1767,7 @@ check has not been run.
 
 ### 66. A segment's own depth of runoff, measured
 
-- [ ] Carried by move 52, #392
+- [x] Carried by move 52, #392 (merged in https://github.com/NewGraphEnvironment/wet/pull/402)
 
 #388 measures how far the balance's depth of runoff at a segment's polygon is from the segment's own, on the 53,833 main-flow
 segments whose polygon is measured further down their river. Since move 50 the flow published there is the polygon's depth over the
