@@ -68,8 +68,9 @@
 #'   20 hours, hours graded Unusable left out, and a day above a plausibility
 #'   bound measured on HYDAT dropped. Five Mile Creek's days from 2 January
 #'   2021 to 25 April 2023 (`"08NH0001"`, and `"08NJ168"` which it continues)
-#'   are left out too: they read two to four times too high against five nearby
-#'   gauges, and nothing in the province's files marks them. They are missing
+#'   are left out too: as a ratio to each of five nearby gauges, the flow of 2021
+#'   and 2022 is two to four times the largest of any federal year, and nothing
+#'   in the province's files marks the days. They are missing
 #'   like any gap inside one source, so no warning names them. `"bcwatertool"` reads the Water Tool's
 #'   third-party gauges from a pinned snapshot of its daily files (the terms
 #'   each publisher's file states, given as `credit` by [wet_station_list()]):
@@ -241,7 +242,7 @@ wet_station_daily <- function(stations, hydat = wet_hydat_path(), from = NULL, t
 # numbers asked, NULL for every row. No table means no joins. Where an asked
 # number is in the table, a table built from another provincial registry, other
 # stored provincial days (manifest or reader version), other read-time day rules
-# (bound, hours) or another regulation status is refused, and so is one that
+# (bound, hours, faulty days) or another regulation status is refused, and so is one that
 # joins a HYDAT gauge twice or a provincial station to two gauges; a call that
 # asks no number in it reads nothing more.
 wet_hydat_joins <- function(snapshot, numbers = NULL) {

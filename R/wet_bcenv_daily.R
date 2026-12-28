@@ -27,8 +27,9 @@
 #   time, UTC-8, or UTC-7 for stations in the Peace and Liard drainages (WSC
 #   drainage areas 07 and 10), which keep Mountain Standard Time all year, so a
 #   provincial day means the same day as a HYDAT or ECCC one (the four stations
-#   the files hold there are in 07F and 10C, all UTC-7 at ECCC; the part of 07E
-#   ECCC keeps at UTC-8 holds none, so a station there needs this looked at). `utc = TRUE`
+#   the files hold there are in 07F and 10C, all UTC-7 at ECCC; ECCC keeps
+#   most of 07E, all of 10A, and 10BA001 and 10BB002 at UTC-8, and the files
+#   hold no station there, so one that appears needs this looked at). `utc = TRUE`
 #   builds UTC days instead, the survey's rule, which only the harvest report's
 #   reproduction of the survey uses.
 #
@@ -77,7 +78,8 @@ wet_bcenv_bound <- c(.default = 2490.71, "07E" = 108.94, "07F" = 2490.71, "08C" 
 
 # Days a provincial gauge's record is known not to measure its stream's flow,
 # left out as missing: station and first and last day. Five Mile Creek
-# (08NH0001) reads two to four times too high against five nearby gauges
+# (08NH0001) reads far too high there: as a ratio to each of five nearby gauges,
+# its flow in 2021 and 2022 is two to four times the largest of any federal year
 # (scripts/station_hydat_join_years.R, which holds this table to the days it
 # measures; #321), with nothing in the province's files marking the days. A row
 # is the owner's decision (2026-12-28), never one a script adds.

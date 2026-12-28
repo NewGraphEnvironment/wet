@@ -118,7 +118,8 @@ wet_snap_off <- function(cand, picked) {
 # are on the own line of a watershed with the pick's watershed code, with the
 # columns the candidates carry. The distance search runs first, in a query
 # of its own: joined to the lookup in one statement, the planner reads the
-# network by watershed code instead and takes minutes.
+# network by watershed code instead and takes minutes. Border connectors (edge
+# type 6010) are left out, as fwa_indexpoint() leaves them out.
 wet_snap_river <- function(conn, stations, off, dist) {
   i <- match(off$station_number, stations$station_number)
   p <- data.frame(station_number = off$station_number, lon = stations$lon[i], lat = stations$lat[i])
@@ -130,7 +131,8 @@ wet_snap_river <- function(conn, stations, off, dist) {
     CREATE TEMPORARY TABLE %s AS
     SELECT p.station_number, s.linear_feature_id, p.pt
     FROM (SELECT station_number, ST_Transform(ST_SetSRID(ST_MakePoint(lon, lat), 4326), 3005) AS pt FROM %s) p
-    JOIN whse_basemapping.fwa_stream_networks_sp s ON ST_DWithin(s.geom, p.pt, %f)",
+    JOIN whse_basemapping.fwa_stream_networks_sp s ON ST_DWithin(s.geom, p.pt, %f)
+    WHERE s.edge_type <> 6010",
     DBI::dbQuoteIdentifier(conn, near), DBI::dbQuoteIdentifier(conn, tmp), dist))
   on.exit(DBI::dbRemoveTable(conn, near, temporary = TRUE), add = TRUE)
   # distance and measure as fwa_indexpoint() gives a candidate's

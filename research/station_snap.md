@@ -9,7 +9,7 @@
 - **The rule** (the owner, 2026-12-28). An accepted snap off its watershed's own line (`wet_own_line_sql`, the test the published `pick` uses) moves to the nearest segment on the own line of a watershed with the same watershed code, within 500 m of the gauge and with an upstream area within 2 % of the one it had, where that segment is accepted too. Without one it stays. The two limits are `wet_station_snap()`'s `river_dist` and `river_dev`.
 - **Why it looks past the five candidates.** `fwa_indexpoint()` offers one point per stream, and at Quesnel the river's nearest segment has no lookup polygon, so the river is not a candidate at all.
 - **Why 2 % and not the snap's 10 %.** At Wapiti River above Mistanusk Creek (07GC001) the river's own candidate is below the creek, with 9 % more area.
-- **8 of the 37 stay.** At 08GE001 (Klinaklini's West Channel, a channel by name), 08MH028 and 08PA004 the river is more than 500 m away; 08MF047, 08MF064, 08NH064, 08NH093 and 08NM162 have no such segment.
+- **8 of the 37 stay.** At 08GE001 (Klinaklini's West Channel, a channel by name), 08MH028 and 08PA004 the river's nearest matching segment is 630 to 780 m away, and at 08MF047, 08MF064, 08NH064 and 08NM162 it is 1.5 to 2.7 km away; 08NH093 has none within 3 km.
 - **Nothing else changes.** Every other gauge keeps its segment, watershed, area and acceptance, and no accepted gauge is refused.
 
 **The lake flag of a refused snap is `NA`** (#345). It was computed for the refused stream, `TRUE` at 20 gauges and `FALSE` at 378. At an accepted gauge it is unchanged but for 08NM050, which is on the Okanagan River now and reads `TRUE`, below Okanagan Lake.
@@ -18,7 +18,7 @@
 
 | reader | gauges that move | what follows |
 |---|---|---|
-| the balance's stations file and fit, and every report and bundle read from them | 08KG003, 08KH006, 08MH141, 10BB002, 10BC001 (calibration); 07GC001, 08BB001 (test) | **waits** for the next HYDAT release's refit (the owner, 2026-12-28); a rerun of `scripts/wb_stations.R` before it differs from `stations_20260717.rds` at these seven rows (and at 08KD006 on a migrated database, below) |
+| the balance's stations file and fit, and every report and bundle read from them | 08KG003, 08KH006, 08MH141, 10BB002, 10BC001 (calibration); 07GC001, 08BB001 (test) | **waits** for the next HYDAT release's refit (the owner, 2026-12-28); a rerun of `scripts/wb_stations.R` before it differs from `stations_20260717.rds` at these seven rows, in `lake` at the 36 rows of refused snaps, which it holds as `TRUE` or `FALSE` and the snap now returns as `NA` (and at 08KD006 on a migrated database, below) |
 | the whole-station temperature baseline's frame | 08KH006, 08MH141, 08NM050 | stays as it is (the owner, 2026-12-20). `scripts/temp_baseline_traits.R` stops where its snap differs from the stations file, so the frame cannot be rebuilt until the refit, and whether the three then move is asked again |
 | the departure site and donor reports | 08KD003, 08KG003, 08KH006 (Naver), 08NB006 (Swift), 08EE002 (Maxan and Gosnell, in no reported number), 08MH141 (donors) | rerun in #341 |
 | the air temperature station check | the archive stations among the 29 | rerun in #341 |

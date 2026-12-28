@@ -38,7 +38,7 @@
 
 - Preferring any own-line candidate inside the snap's 10 % tolerance would move 07GC001 to below Mistanusk Creek. The 2 % limit is what stops that.
 - Over all 2,269 BC HYDAT gauges with a drainage area: 1,867 accepted, 37 off their own line. With the same watershed code, 2 % and 500 m, 29 move: 7 of the 453; 10 other natural gauges (08EE002, 08FB001, 08GA009, 08KD003, 08NA004, 08NA005, 08NB006, 08ND004, 08NJ007, 08NJ008); 12 regulated (08HB001, 08LC003, 08LF060, 08MC016, 08MG025, 08MH044, 08NE098, 08NG036, 08NH053, 08NM050, 08NM163, 08NM227).
-- 8 stay: 3 have the river beyond 500 m (08GE001 at 779, 08MH028 at 634, 08PA004 at 697), 5 have no such segment (08MF047, 08MF064, 08NH064, 08NH093, 08NM162). No gauge's nearest match has another watershed code.
+- 8 stay: 3 have the river beyond 500 m (08GE001 at 779, 08MH028 at 634, 08PA004 at 697), 4 have it 1.5 to 2.7 km away (08MF047, 08MF064, 08NH064, 08NM162), 1 has none within 3 km (08NH093). No gauge's nearest match has another watershed code.
 - Published mean annual flow at the old and new segment, balance then routed (m³/s): 08KG003 2.315 / 2.315, 0.151 / 1.829; 08KH006 191.4 / 190.5, 0.276 / 221.4; 08MH141 6.038 / 6.083, 0.991 / 8.931; 10BB002 179.6 / 179.5; 10BC001 20.65 / 20.20 (2.2 %); 07GC001 56.12 / 56.12, 0.014 / 40.7; 08BB001 364.2 / 364.2, 1.53 / 288.1.
 
 ## What the edits stale

@@ -168,6 +168,20 @@ test_that("river gauges leave a side channel or connector, a channel's own gauge
   expect_equal(still$linear_feature_id, 702643498)
 })
 
+test_that("the river's segment is never a border connector, which fwa_indexpoint() leaves out", {
+  skip_on_cran()
+  conn <- local_fwapg()
+  # the middle of a border connector on the Similkameen, which passes the own-line test
+  g <- DBI::dbGetQuery(conn, "
+    SELECT 'S1' AS station_number, wscode_ltree::text AS wscode, ST_X(p) AS lon, ST_Y(p) AS lat
+    FROM (SELECT wscode_ltree, ST_Transform(ST_LineInterpolatePoint(ST_LineMerge(geom), 0.5), 4326) AS p
+          FROM whse_basemapping.fwa_stream_networks_sp
+          WHERE linear_feature_id = 863099262 AND edge_type = 6010) s")
+  expect_equal(nrow(g), 1)
+  r <- wet_snap_river(conn, g, g, 500)
+  expect_false(863099262 %in% r$linear_feature_id)
+})
+
 test_that("the database has fwapg#41's fwa_indexpoint() wherever WET_FWAPG_CURRENT says it should", {
   if (!fwapg_current_wanted()) skip("WET_FWAPG_CURRENT does not say the database is current")
   # no skip helper and no trial: an unreachable database errors here, and a

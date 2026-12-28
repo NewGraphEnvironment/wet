@@ -47,8 +47,9 @@ Columbia), with duckdb: a day is a local-standard-time day with at least
 20 hours, hours graded Unusable left out, and a day above a plausibility
 bound measured on HYDAT dropped. Five Mile Creek's days from 2 January
 2021 to 25 April 2023 (\code{"08NH0001"}, and \code{"08NJ168"} which it continues)
-are left out too: they read two to four times too high against five nearby
-gauges, and nothing in the province's files marks them. They are missing
+are left out too: as a ratio to each of five nearby gauges, the flow of 2021
+and 2022 is two to four times the largest of any federal year, and nothing
+in the province's files marks the days. They are missing
 like any gap inside one source, so no warning names them. \code{"bcwatertool"} reads the Water Tool's
 third-party gauges from a pinned snapshot of its daily files (the terms
 each publisher's file states, given as \code{credit} by \code{\link[=wet_station_list]{wet_station_list()}}):

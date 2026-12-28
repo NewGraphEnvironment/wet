@@ -14,7 +14,8 @@
 #
 # The test, written before this script was first run. The plan's probe had already counted the
 # high months (above the range at most references in every month from January 2021 to April
-# 2023 but June 2021, and in October 2016); the day test had not been tried.
+# 2023 but June 2021, and in October 2016); the day test had not been tried. (June 2022 has too
+# few days for a ratio, which the probe's count passed over; the report names such months.)
 # - References: the five gauges the probe read, 08NE087, 08NH115, 08NJ026, 08NJ130 and 08NJ160.
 # - Monthly ratio: the gauge's mean flow over the reference's, on the days both hold, in months
 #   with at least 20 such days and a reference mean above 0.
@@ -162,6 +163,7 @@ fed_day <- vapply(1:12, function(m) max(fed$q_m3s[as.integer(format(fed$date, "%
 fed_mean <- vapply(1:12, function(m) mean(fed_m$q[fed_m$month == m]), 0)
 fed_max <- vapply(1:12, function(m) max(fed_m$q[fed_m$month == m]), 0)
 odd <- votes[votes$is_high & !(idx(votes$ym) >= span_m[1] & idx(votes$ym) <= span_m[2]), ]
+no_ratio <- setdiff(seq(span_m[1], span_m[2]), idx(votes$ym))   # span months with too few common days
 inside_not <- votes[!votes$is_high & idx(votes$ym) >= span_m[1] & idx(votes$ym) <= span_m[2], ]
 st_tab <- function(p) paste(sprintf("%s %d", names(table(p$status)), as.integer(table(p$status))), collapse = ", ")
 gr_line <- function(w) {
@@ -191,9 +193,10 @@ report <- c(
   sprintf("  months with a ratio: %d; high at most references: %d; low at most references: %d%s", nrow(votes),
           sum(votes$is_high), sum(votes$is_low),
           if (any(votes$is_low)) paste0(" (", paste(month_name(votes$ym[votes$is_low]), collapse = ", "), ")") else ""),
-  sprintf("  the excursion's months: %s to %s; inside it, not high: %s; high outside it: %s", month_name(unidx(span_m[1])),
+  sprintf("  the excursion's months: %s to %s; inside it, not high: %s; with too few days for a ratio: %s; high outside it: %s", month_name(unidx(span_m[1])),
           month_name(unidx(span_m[2])),
           if (nrow(inside_not)) paste(month_name(inside_not$ym), collapse = ", ") else "none",
+          if (length(no_ratio)) paste(month_name(unidx(no_ratio)), collapse = ", ") else "none",
           if (nrow(odd)) paste(month_name(odd$ym), collapse = ", ") else "none"),
   "",
   "== The excursion's days",
