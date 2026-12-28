@@ -602,7 +602,9 @@ rather than propose (no imperative, a polite one included), and leave them every
 - **Upstream gets a short issue that offers:** thanks, a reprex, the options as we see them,
   and a pull request if it helps; about 200 words besides an inline diff, no SRED line, a design
   change as a question. Send one when asked, or first only where outside pull requests are
-  routinely merged. One open item per repo, timed around the maintainers' load.
+  routinely merged. One open item per repo, timed around the maintainers' load. Never say what
+  the maintainer is doing or testing. A separate defect gets its own issue, not a comment on a
+  related open one.
 - **Smallest first, written their way.** When they ask for more, send the smallest fix alone
   and offer the rest one at a time. Match their merged commits; leave their changelog to them
   where their log shows they write it.
@@ -934,7 +936,7 @@ Skip names that start with a dot when you list inputs with `pathlib.Path.glob()`
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
 
-*Index only: each rule's heading and first sentence. 51 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 49 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Read-back shape must match write-back shape
 A script that reads a file and writes it **back to the same path** is idempotent only if the reader accepts what the writer produces.
@@ -977,6 +979,9 @@ Before blaming a failure, or its absence, on a skip, find the `test_that()` bloc
 
 ### Reproducibility
 - Branch pins (`pkg@branch`) are not reproducible — document why used; the fuller pin policy (no suffix by default, never a bare SHA) is under "Two repos pinning the same remote" below
+
+### A duplicate knitr chunk label fails the build, and reading the diff will not find it
+Chunk labels must be unique **within a document**.
 
 ### `R CMD build` ships every top-level directory not in `.Rbuildignore`
 - Internal coordination directories (`comms/`, `research/`, `planning/`, `dev/`) land in the tarball and so in the library of anyone installing from GitHub.
@@ -1140,6 +1145,9 @@ Bind per-group results under a zero-row template so an all-dropped result keeps 
 ### `system2(stdout = TRUE)` warns on a non-zero exit instead of raising, so a `tryCatch(error =)` around it never fires
 Read the exit status off the result: `st <- attr(out, "status")`, `NULL` on success (exit 127 raises an error instead).
 
+### `c(name = x)` keeps `x`'s own name, so a value from a named vector becomes `name.X`
+Strip the name before you label it: `c(axis = unname(v[1]))` or `c(axis = v[[1]])`.
+
 ### `read.delim()` quotes by default, so a `"` in a field silently swallows rows
 Read a TSV you wrote unquoted with `quote = "", na.strings = character(), comment.char = "", fill = FALSE`.
 
@@ -1203,7 +1211,7 @@ Print a resampling p of 0 from n draws as `< 1/n`, or compute it as `(r + 1) / (
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
 
-*Index only: each rule's heading and first sentence. 28 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 27 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
@@ -1243,6 +1251,9 @@ Prefer a flavour-free form (`find -newermt`, `python3`), or call the binary by a
 
 ### A destructive setup and its undo must not share one timeout-able command
 Never chain a destructive setup and its undo (`git stash && slow && git stash pop`) in one timeout-able command.
+
+### `git checkout <path>` restores from the index, not from HEAD
+After a `git add`, `git checkout <path>` reinstates the broken *staged* copy, so the "fix" reproduces the failure.
 
 ### Git plumbing calls whose default answers a different question
 Pass the flag that names the question you mean.
@@ -1634,7 +1645,7 @@ Take a segment's top from the next segment's `downstream_route_measure`, and com
 Select main flow with `edge_type IN (1000, 1050, 1200, 1250, 1450)`, and test what the layer is for rather than that it is non-empty.
 
 ### FWA lookup area follows watershed codes, so side channels get the river's
-Never take a side channel's area (edge type 1100, 1150, 1300 or 1350) from `fwa_streams_watersheds_lut`, and check a mouth segment's polygon has its own `wscode_ltree`.
+Never take from `fwa_streams_watersheds_lut` the area of a side channel (edge type 1100, 1150, 1300 or 1350) or of a main-flow segment whose polygon's `localcode_ltree` sorts below its own, and check a mouth segment's polygon has its own `wscode_ltree`.
 
 ### A relation between FWA watershed codes is not a place
 A placement derived from watershed codes needs an independent check before it is trusted: codes say which watersheds are related, not which polygon a segment touches.
@@ -1655,7 +1666,7 @@ Before calling two DEMs the same surface, regress their difference on the refere
 Read a PNG that terra or GDAL wrote with `magick::image_convert(magick::image_read(f), matte = FALSE)`: their nodata becomes a tRNS chunk, which magick reads as alpha.
 
 ### An ogr2ogr load's column order depends on whether it was the database's first
-Set a loaded table's column order yourself when anything hashes its rows: the first load into a database puts the geometry last, every later one second.
+Set a loaded table's column order and row number yourself when anything hashes its rows: the first load into a database puts the geometry last, every later one second, and `ogc_fid` follows arrival order.
 
 ### Headless Chrome's `--screenshot` captures a MapLibre map before it draws
 Capture a mapgl or MapLibre page after a real wait (`chromote`, `Sys.sleep(15)`), never with Chrome's `--screenshot --virtual-time-budget`.
@@ -1840,6 +1851,11 @@ rather than redundant, and a mechanical resolution keeps whichever half git pref
 When main only moved under you, with other work and no duplicate, bring it in with
 `git merge origin/main`, not a rebase: `progress.md` and the archive README cite the
 branch's commit SHAs, and a rebase rewrites every one they name (2026-10-12).
+
+When a merge replaces an earlier, unpushed one that you resolved by hand, compare every file,
+not only the conflicted ones: read `git diff <old resolution> <new merge>` beside
+`git diff <old base> <new base>`, since a change only in the first can be a hand fix the new
+merge lost.
 
 ## Re-read the issue body before the baseline
 
@@ -2038,7 +2054,7 @@ This is the public-repo half of the rule that keeps project and client identifie
 public text. Both apply wherever the destination is public, whichever repo the session is
 running in.
 
-*49 lines of evidence for the rules above are in `conventions/feature-workflow.md`.*
+*52 lines of evidence for the rules above are in `conventions/feature-workflow.md`.*
 
 
 # LLM Behavioral Guidelines
