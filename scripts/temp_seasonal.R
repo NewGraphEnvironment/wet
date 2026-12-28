@@ -73,6 +73,7 @@ if (file.exists(f_scores)) {
   r <- list(frame = fr$key, code = code, inputs = in_line, scores = sc, own = own, cv = pred$cv,
             open = do.call(rbind, lapply(fits, `[[`, "open")), rmse = do.call(rbind, lapply(fits, `[[`, "rmse")))
   ts_code_same(code)
+  dir.create(dirname(f_scores), showWarnings = FALSE)
   saveRDS(r, paste0(f_scores, ".part"))
   if (!file.rename(paste0(f_scores, ".part"), f_scores)) stop("could not move the scores into place")
 }

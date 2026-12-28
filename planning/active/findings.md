@@ -106,3 +106,25 @@ From `frame_df0de9be8a.rds` (`stations$glacier`, `stations$snowmelt_doy_50`, the
 - `scripts/discharge_publish_own.R` lists the files no segment table is built from, and `tests/testthat/test-publish_own.R` warns on a script left off; #325's scripts are not in it (0 matches for `temp_flow`).
 - The review read routed PCIC as covering Peace, Fraser and Columbia only. That is the gridded product (`research/pcic_hydrology.md`, "Gridded runs"); routed PCIC had flow at 207 of the 209 stations on the earlier frame (`data/checks/temp_flow_inputs_20260717.txt`). The count on the current frame is taken in Phase 2's tabling step.
 - `wet_segment_monthly()` with no `groups` reads nearly the whole 1.8 GB for many segments (`R/wet_segment_monthly.R`'s help).
+
+## Build, 2026-12-28
+
+### Phase 1: a smoke test scored 29 real station-years before the recovery passed
+
+- The two scripts were tried on a cut-down copy (14 group stations, 15 others, one truth year each) to find bugs before the code hash fixed them. The scoring script's trial ran on real records, so five-parameter scores at 29 station-years were seen before the recovery report existed: the seasonal form lost by 46 in the group and by 85 outside, on a regression of nine coefficients trained on under 28 stations, which says little about the full frame.
+- The rule was registered before it (8d7ac6f4) and the recovery's settings were fixed in the plan; neither was changed after. The one fix the trial led to makes the cache directory. A later trial should run on simulated records.
+
+### The floodplain layers: which groups matter most
+
+- Taking, at each step, the group that completes the most stations: OKAN 57, SQAM 65, COWN 71, ALBN 75, CAMB 79, KETL 83, KITR 87, SHUL 91, DEAD 94, HOMA 97, LFRA 100. Asked for in NewGraphEnvironment/floodplains#157.
+
+### Phase 2: what the candidates' sources say (read, no data fetched)
+
+- Counts on the 209 stations: 196 have any HYDAT flow at release 20260717, 188 have at least 5 complete years (194 at least 3; median 50 among those with flow); 207 have routed PCIC's months at their segment (not 10AC005, 10CD004). Both measures pass the 100-station minimum.
+- The Lyne and Hollick filter's published standard, Ladson et al. (2013, doi 10.7158/13241583.2013.11465417), is not in the group library and has no open copy. Its settings were read from CRAN's hydroEvents 0.13.0, `baseflowB()` ("after Ladson et al"): alpha 0.925, 3 passes, 30 days reflected at each end, each pass starting at the measured flow; and from Jolánkai-type open papers that cite it: 0.925 and three passes (forward, backward, forward) are Nathan and McMahon (1990)'s, for daily flow (doi 10.1016/j.jhydrol.2024.131483, p. 2).
+- GLHYMPS 2.0 (doi 10.5683/SP2/TTJNIU): CC BY 4.0, one zip of 2,595,563,951 bytes. The host's robots.txt lists its metadata API as not allowed; one metadata request was made in the same command that read it, and no more.
+- The province's mapped aquifers: 1,166 polygons, Open Government Licence - British Columbia, "developed ground water aquifers in BC (that have been mapped)".
+
+### Errors that cost a retry
+
+- The degree-day call costs about 50 ms of processor time a station-year whatever is batched (gsdd's cost is per year), so scoring is minutes of processor time. On a machine at a load of 200 a `nice` process gets about a thirteenth of a core: do not `nice` the runs.
