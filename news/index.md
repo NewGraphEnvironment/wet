@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.17.2
 
 - No function changed. On the 53,833 main-flow segments (1.2 %) whose
   watershed polygon is measured further down the river, the water
