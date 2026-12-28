@@ -387,7 +387,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/376 | S | — | opus |
 | - [x] 49 | #378 | 63: the catchment tree's area on segments measured further down their river (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/381 | N | — | opus |
 | - [x] 50 | #379 | 64: the flow tables on the same segments (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/390 | D | 25, 49 | fable then opus |
-| - [ ] 51 | #385 | 65: scenario flows per segment, from PCIC's gridded runs in the Fraser and its routed runs elsewhere (1 issue) | open | J | 50 | fable then opus |
+| - [x] 51 | #385 | 65: scenario flows per segment, from PCIC's gridded runs in the Fraser and its routed runs elsewhere (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/400 | J | 50 | fable then opus |
 | - [ ] 52 | #392 | 66: a segment's own depth of runoff, measured (1 issue) | open | D | 50 | opus |
 | - [ ] 53 | #393 | 67: the next refit: a newer HYDAT release, gauges on the area above them, and the snap and wording held for it (3 issues) | open | D | 44, 52 | fable then opus |
 | - [ ] 54 | #394 | 68: routed PCIC's flow at the segment (1 issue) | **waiting** on the fwapg fork: a segment's share of local flow taken by its own area, and the routed runs published again | D | 52 | opus |
@@ -1718,7 +1718,7 @@ reports are rerun and which stay as the record of the build they read is the pla
 
 ### 65. Scenario flows per segment
 
-- [ ] Carried by move 51, #385
+- [x] Carried by move 51, #385 (merged in https://github.com/NewGraphEnvironment/wet/pull/400)
 
 #382 builds what move 25's two checks cleared: mean flow per segment for 2011–2040, 2041–2070 and 2070–2099, annual and
 monthly, each as a value and as a change from the same run's own 1981–2010. PCIC's gridded CMIP5 runs serve the Fraser (six

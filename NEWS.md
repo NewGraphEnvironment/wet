@@ -1,3 +1,7 @@
+# wet 0.17.1
+
+* No function changed. The Fraser's mean flows for 2011–2040, 2041–2070 and 2070–2099 are built from PCIC's gridded CMIP5 runs, six models under RCP 4.5 and RCP 8.5, and checked; they are not published yet (#382, #398). The seasons change far more than the year does: by 2070–2099 under RCP 8.5 the median of 73 gauges has 11.5 % more flow in the year, and 56 % less in August (`scripts/scenario_output.R`, `data/checks/scenario_output_20260717.txt`; `research/pcic_scenarios.md`).
+
 # wet 0.17.0
 
 * `wet_station_snap()` keeps a river's gauge on its river. Where the snap lands on a side channel or a connector, it moves to the nearest segment of the same river within 500 m whose upstream area is within 2 %; 29 of British Columbia's HYDAT gauges move, the Quesnel River near Quesnel among them. `lake` is `NA` where a snap is refused, since it described a stream the gauge is not on (#361, #345). The published flows and the stations they were fitted to do not change until the next HYDAT release's refit.
