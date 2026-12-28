@@ -125,7 +125,22 @@ pg <- function() {
   conn
 }
 pg_ids <- function(x) paste0("{", paste(sprintf("%.0f", x), collapse = ","), "}")
-stamp("reading the segments, the tree and the lookup by group")
+# the tree's tables, read by a process of their own while the segments are read by group
+read_tree <- function() {
+  conn <- pg()
+  on.exit(DBI::dbDisconnect(conn))
+  list(
+    tree = DBI::dbGetQuery(conn, "SELECT linear_feature_id AS id, downstream_id AS dn, depth, upstream_area_ha AS area_ha
+      FROM fwapg.mainflow_tree_area ORDER BY linear_feature_id"),
+    poly = DBI::dbGetQuery(conn, "SELECT p.watershed_feature_id AS wf, p.linear_feature_id AS id,
+      w.watershed_group_code AS wsg, p.area_ha, p.shared_ha FROM fwapg.mainflow_tree_area_polygons p
+      JOIN whse_basemapping.fwa_watersheds_poly w USING (watershed_feature_id) ORDER BY 1"),
+    shares = DBI::dbGetQuery(conn, "SELECT linear_feature_id AS id, watershed_feature_id AS wf, share_ha
+      FROM fwapg.mainflow_tree_area_shares ORDER BY 1, 2")
+  )
+}
+stamp("reading the segments, the tree and the lookup by group, and the tree's tables")
+tree_job <- parallel::mcparallel(read_tree())
 rd <- sfl_segments(pg, routed_own_line_sql)
 if (!all(sfl_input_lines(rd) %in% rep_seg)) {
   stop("the database's main-flow tree, lookup or segments are not those the segment tables were built from:\n",
@@ -146,15 +161,14 @@ rm(seg)
 rd$seg <- NULL
 polys <- sort(unique(c(case$watershed_feature_id, gauges$wf)))
 
-stamp("reading the tree's tables")
+tables <- parallel::mccollect(tree_job)[[1]]
+if (!is.list(tables)) stop("could not read the main-flow tree's tables: ", as.character(tables))
+tree <- tables$tree
+poly <- tables$poly
+shares <- tables$shares
+rm(tables)
+stamp("the polygons' own segments")
 conn <- pg()
-tree <- DBI::dbGetQuery(conn, "SELECT linear_feature_id AS id, downstream_id AS dn, depth, upstream_area_ha AS area_ha
-  FROM fwapg.mainflow_tree_area ORDER BY linear_feature_id")
-poly <- DBI::dbGetQuery(conn, "SELECT p.watershed_feature_id AS wf, p.linear_feature_id AS id, w.watershed_group_code AS wsg,
-  p.area_ha, p.shared_ha FROM fwapg.mainflow_tree_area_polygons p
-  JOIN whse_basemapping.fwa_watersheds_poly w USING (watershed_feature_id) ORDER BY 1")
-shares <- DBI::dbGetQuery(conn, "SELECT linear_feature_id AS id, watershed_feature_id AS wf, share_ha
-  FROM fwapg.mainflow_tree_area_shares ORDER BY 1, 2")
 # the tree segments that carry each polygon's own codes, for the control
 coded <- DBI::dbGetQuery(conn, sprintf("
   SELECT w.watershed_feature_id AS poly, s.linear_feature_id AS id, s.downstream_route_measure AS drm, %s AS own_line
