@@ -92,3 +92,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Build, 2026-12-29
+
+- Resumed from the park: nothing on main had moved, and the issue held no answers and the plan no open decisions
+- Go re-read (sweep step 5): no difference in what the pass places; #405 was filed after the freeze and is left for the next pass; the same seven research files flagged by words
+- Wrote `planning/backlog.md` from `backlog_edits.py` over origin's file (equal to the parked draft); all 30 frozen issues placed; the scan of the file and both umbrella bodies clean
+- Filed the umbrellas: move 55 is #406, move 56 is #407; the tick check, the lanes (as the report lists them) and the model check pass, and both bodies agree with the file
+- Edited the bodies of #398, #399, #401 and the fork's issue on the CMIP6 runs, as `findings.md` drafts them
