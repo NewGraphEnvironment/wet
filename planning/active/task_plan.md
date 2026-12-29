@@ -49,7 +49,7 @@ No plan gate in this pane: parked for the coordinator's plan gate. These are the
 
 ## Open decisions
 
-1. **How does HYDAT 2026-10-19 get onto this machine?** The host ECCC serves it from disallows automated readers in the folder it sits in (its `robots.txt`, read 2026-12-29), and answered 403 to the reader's download twice that day. The release goes when the next one replaces it, due around mid-January.
+1. **How does HYDAT 2026-10-19 get onto this machine?** The host ECCC serves it from disallows automated readers in the folder it sits in (its `robots.txt`, read 2026-12-29), and answered 403 to the reader's download twice that day. The release goes when the next one replaces it, due around mid-January. What wet's reader should do about it from now on is #405.
    - (a) Recommended: a person downloads `Hydat_sqlite3_20261019.zip` once in a browser and says where it is; the build unzips it, runs wet's own checks on it (whole, `VERSION` 2026-10-19), backs it up, and goes on.
    - (b) the build tries the reader again, paced, with the owner's word that this download may go past `robots.txt`.
    If not answered: everything that needs no new release goes on (the rest of Phase 1, the snap's trial, the database change, July's stations file and the province run); no stations file or fit is made for the new release.
