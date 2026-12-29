@@ -45,6 +45,7 @@ Suggests:
     RPostgres,
     RSQLite,
     sf,
+    SSN2,
     testthat (>= 3.2.0),
     tidyhydat,
     withr,

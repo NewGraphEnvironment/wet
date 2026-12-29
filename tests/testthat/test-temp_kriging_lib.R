@@ -1,0 +1,273 @@
+# The kriging's shared code (#223, scripts/temp_kriging_lib.R). scripts/ is not in the installed
+# package, so these run from the source tree only.
+local_tkg_lib <- function() {
+  scripts <- testthat::test_path("..", "..", "scripts")
+  testthat::skip_if_not(dir.exists(scripts), "scripts/ is not in the installed package")
+  e <- new.env()
+  for (f in c("temp_kriging_network_lib.R", "temp_baseline_lib.R", "temp_baseline_rule.R", "temp_kriging_rule.R",
+              "temp_kriging_lib.R")) {
+    sys.source(file.path(scripts, f), envir = e)
+  }
+  e
+}
+# SSN2's bundled network: 45 sites on 2 networks, with its stream distances in the sites' order
+local_middle_fork <- function(env = parent.frame()) {
+  testthat::skip_if_not_installed("SSN2")
+  dir <- withr::local_tempdir(.local_envir = env)
+  file.copy(system.file("lsndata", "MiddleFork04.ssn", package = "SSN2"), dir, recursive = TRUE)
+  ssn <- SSN2::ssn_import(file.path(dir, "MiddleFork04.ssn"), overwrite = TRUE)
+  SSN2::ssn_create_distmat(ssn, overwrite = TRUE)
+  pid <- as.numeric(SSN2::ssn_get_netgeom(ssn$obs, "pid", reformat = TRUE)$pid)
+  one <- matrix(NA_real_, length(pid), length(pid))
+  for (m in SSN2::ssn_get_stream_distmat(ssn)) {
+    one[match(as.numeric(rownames(m)), pid), match(as.numeric(colnames(m)), pid)] <- m
+  }
+  o <- sf::st_drop_geometry(ssn$obs)
+  list(ssn = ssn, dist = one + t(one), y = o$Summer_mn, x = as.matrix(o[c("ELEV_DEM", "AREAWTMAP")]), net = o$netID)
+}
+
+test_that("with no network part the kriging is lm(), in the order asked", {
+  l <- local_tkg_lib()
+  m <- local_middle_fork()
+  test <- c(30L, 2L, 11L)
+  train <- !seq_along(m$y) %in% c(test, 20L)
+  p <- l$tkg_predict(m$ssn, m$y, m$x, train, test, network = FALSE)
+  d <- data.frame(y = m$y, m$x)
+  f <- stats::lm(y ~ ELEV_DEM + AREAWTMAP, d[train, ])
+  w <- stats::predict(f, d[test, ], se.fit = TRUE)
+  expect_equal(p$mean, unname(w$fit), tolerance = 1e-8)
+  # the nugget is found by search, so the spread is lm()'s only to the search's tolerance
+  expect_equal(p$sd, unname(sqrt(w$se.fit^2 + w$residual.scale^2)), tolerance = 1e-4)
+  expect_identical(p$df, Inf)
+  expect_false(p$fit$boundary)
+  # a trait with no spread in the training rows is left out
+  flat <- cbind(m$x, flat = ifelse(train, 1, 5))
+  expect_equal(l$tkg_predict(m$ssn, m$y, flat, train, test, network = FALSE)$mean, p$mean, tolerance = 1e-10)
+  # the held-out values are never read
+  y2 <- replace(m$y, !train, NA)
+  expect_identical(l$tkg_predict(m$ssn, y2, m$x, train, test, network = FALSE)$mean, p$mean)
+  expect_error(l$tkg_predict(m$ssn, m$y, m$x, train, c(test, 1L), network = FALSE), "is a training row")
+  expect_error(l$tkg_predict(m$ssn, m$y, m$x, train, test), "stream distances")
+})
+
+test_that("a network with no training site, and one of a single site, are predicted", {
+  l <- local_tkg_lib()
+  m <- local_middle_fork()
+  small <- as.numeric(names(which.min(table(m$net))))
+  test <- which(m$net == small)
+  p <- l$tkg_predict(m$ssn, m$y, m$x, m$net != small, test, dist = m$dist)
+  expect_length(p$mean, length(test))
+  expect_true(all(is.finite(p$mean) & p$sd > 0))
+  # cut the small network to its first site
+  keep <- m$net != small | seq_along(m$net) == test[1]
+  cut <- m$ssn
+  cut$obs <- cut$obs[keep, ]
+  dir <- withr::local_tempdir()
+  SSN2::ssn_write(cut, file.path(dir, "cut.ssn"))
+  cut <- SSN2::ssn_import(file.path(dir, "cut.ssn"), overwrite = TRUE)
+  SSN2::ssn_create_distmat(cut, overwrite = TRUE)
+  k <- match(m$ssn$obs$pid[keep], cut$obs$pid)
+  cut$obs <- cut$obs[k, ]
+  alone <- which(which(keep) == test[1])
+  q <- l$tkg_predict(cut, m$y[keep], m$x[keep, ], seq_len(sum(keep)) != alone, alone, dist = m$dist[keep, keep])
+  # nothing on its network, so it is predicted as from the big network alone
+  expect_equal(q$mean, p$mean[1], tolerance = 1e-4)
+})
+
+test_that("the covariance written by hand is SSN2's", {
+  l <- local_tkg_lib()
+  m <- local_middle_fork()
+  ssn <- m$ssn
+  ssn$obs$y <- m$y
+  f <- SSN2::ssn_lm(y ~ 1, ssn, taildown_type = "exponential", nugget_type = "nugget")
+  td <- stats::coef(f, type = "taildown")
+  ng <- stats::coef(f, type = "nugget")[["nugget"]]
+  expect_gt(ng, 1e-3 * td[["de"]])   # clear of the floor SSN2 sets on the diagonal
+  v <- as.matrix(SSN2::covmatrix(f))
+  expect_equal(unname(l$tkg_cov_td(m$dist, td[["de"]], td[["range"]], ng)), unname(v), tolerance = 1e-8)
+  expect_true(any(v == 0))
+  g <- l$tkg_factor(m$dist, 5000)
+  expect_equal(g %*% t(g), l$tkg_cov_td(m$dist, 1, 5000, 0), tolerance = 1e-12, ignore_attr = TRUE)
+})
+
+# a toy frame: 24 stations in 6 folds, stations 1 and 7, and 2 and 3, on one stream
+toy_frame <- function() {
+  set.seed(3)
+  n <- 24
+  id <- sprintf("s%02d", seq_len(n))
+  x <- matrix(stats::rnorm(n * 3), n, 3, dimnames = list(id, c("a", "b", "c")))
+  th <- matrix(stats::rnorm(n * 3), n, 3, dimnames = list(id, c("eq0", "eq1", "rate")))
+  up <- matrix(FALSE, n, n, dimnames = list(id, id))
+  up[1, 7] <- up[2, 3] <- TRUE
+  list(x = x, th = th, fold = rep(letters[1:6], each = 4), up = up, related = up | t(up), area = 1 + seq_len(n))
+}
+
+test_that("the held-out sets are tb_cv()'s, with and without the reuse of the blocked fits", {
+  l <- local_tkg_lib()
+  d <- toy_frame()
+  for (pool in c("blocked", "leakfree")) {
+    want <- l$tb_cv(d$x, d$th, d$fold, d$related, pool, "regression")$regression
+    got <- l$tkg_cv(l$tkg_regression, d$x, d$th, d$fold, d$related, pool)
+    expect_identical(got[c("mean", "sd", "df")], want[c("mean", "sd", "df")])
+  }
+  b <- l$tkg_cv(l$tkg_regression, d$x, d$th, d$fold, d$related, "blocked")
+  r <- l$tkg_cv(l$tkg_regression, d$x, d$th, d$fold, d$related, "leakfree", blocked = b)
+  expect_identical(which(!r$reused), c(1L, 7L))   # 2 and 3 are related inside one fold
+  expect_equal(r[c("mean", "sd", "df")], got[c("mean", "sd", "df")], tolerance = 1e-12)
+  bad <- d$related
+  bad[1, 2] <- NA
+  expect_error(l$tkg_cv(l$tkg_regression, d$x, d$th, d$fold, bad, "leakfree"), "complete")
+})
+
+test_that("a fit that errors is tried again, then stops the run or falls back and is counted", {
+  l <- local_tkg_lib()
+  d <- toy_frame()
+  testthat::skip_if_not_installed("SSN2")
+  ssn <- list(obs = data.frame(id = seq_len(24)))
+  dist <- matrix(1, 24, 24)
+  tries <- 0
+  fail_until <- 1
+  testthat::local_mocked_bindings(.package = "SSN2", ssn_lm = function(formula, ssn.object, taildown_type, ...) {
+    if (taildown_type == "exponential") {
+      tries <<- tries + 1
+      if (tries <= fail_until) stop("no optimum")
+    }
+    structure(list(missing_index = which(is.na(ssn.object$obs$tkg_y)), optim = list(convergence = 0),
+                   net = taildown_type == "exponential", dots = list(...)), class = "tkg_mock")
+  })
+  registerS3method("predict", "tkg_mock", function(object, ...) {
+    v <- as.numeric(object$missing_index) + if (object$net) 100 else 0
+    list(fit = v, se.fit = rep(1, length(v)))
+  }, envir = asNamespace("stats"))
+  registerS3method("coef", "tkg_mock", function(object, type, ...) {
+    if (type == "nugget") c(nugget = 1) else c(de = 1, range = 0.5)
+  }, envir = asNamespace("stats"))
+  train <- d$fold != "b"
+  p <- l$tkg_predict(ssn, d$th[, 1], d$x, train, 5:8, dist = dist)
+  expect_identical(p$fit$tries, 2L)
+  expect_identical(p$mean, c(105, 106, 107, 108))
+  fail_until <- Inf
+  expect_error(l$tkg_predict(ssn, d$th[, 1], d$x, train, 5:8, dist = dist), class = "tkg_fit_failed")
+  expect_error(l$tkg_krige(ssn, dist)(d$x, d$th, train, 5:8), "eq0 held out at s05, s06, s07, s08.*no optimum")
+  r <- l$tkg_krige(ssn, dist, fallback = TRUE)(d$x, d$th, train, 5:8)
+  expect_true(all(r$fits$failed))
+  expect_identical(r$mean[, 1], c(5, 6, 7, 8))
+})
+
+test_that("each truth draws the network part it says, and an independent copy beside it", {
+  l <- local_tkg_lib()
+  d <- toy_frame()
+  known <- l$tkg_known(d$x, d$th, l$tkg_share, 1)
+  zx <- scale(d$x)
+  expect_equal(unname(apply(zx %*% known$beta, 2, stats::sd)^2 / known$sd_tot^2), rep(0.5, 3))
+  dist <- as.matrix(stats::dist(seq_len(24))) * 1000
+  dist[1:12, 13:24] <- dist[13:24, 1:12] <- NA
+  f <- l$tkg_factor(dist, 2000)
+  set.seed(9)
+  a <- l$tkg_simulate("A", d$x, d$up, d$area, known, f)
+  set.seed(9)
+  base <- l$tb_simulate(d$x, d$up, d$area, known$b0, known$beta, known$sd_net, known$sd_noise)
+  expect_identical(a[names(base)], base)
+  draws <- lapply(l$tkg_truths, function(t) {
+    set.seed(5)
+    replicate(4000, {
+      s <- l$tkg_simulate(t, d$x, d$up, d$area, known, f)
+      c(own = (s$theta - s$fixed)[1:2, 1], alt = (s$alt - s$fixed)[1:2, 1])
+    })
+  })
+  names(draws) <- l$tkg_truths
+  v <- known$sd_tot[[1]]^2
+  for (t in l$tkg_truths) {
+    s <- stats::cov(t(draws[[t]]))
+    expect_equal(unname(diag(s)), rep(0.5 * v, 4), tolerance = 0.08)
+    # stations 1 and 2 are not on one stream but are 1 km apart: only B ties them
+    expect_lt(abs(s[1, 2] / v - if (t == "B") 0.25 * exp(-0.5) else 0), 0.03)
+    expect_lt(abs(s[3, 4]) / v, 0.02)
+  }
+})
+
+test_that("a set's rows are the statistics of its held-out predictions", {
+  l <- local_tkg_lib()
+  d <- toy_frame()
+  known <- l$tkg_known(d$x, d$th, l$tkg_share, 1)
+  set.seed(2)
+  sim <- l$tkg_simulate("A", d$x, d$up, d$area, known, NULL)
+  leaky <- c(1L, 7L)
+  got <- l$tkg_set(sim, d$x, d$fold, list(blocked = NULL, leakfree = d$related, "removes upstream only" = d$up), leaky,
+                   l$tkg_regression)
+  expect_identical(unique(got$rows$pool), c("blocked", "leakfree", "removes upstream only"))
+  reg <- got$rows[got$rows$candidate == "regression", names(got$rows) != "candidate"]
+  expect_equal(reg, got$rows[got$rows$candidate == "kriging", names(got$rows) != "candidate"], ignore_attr = TRUE)
+  m <- l$tb_cv(d$x, sim$theta, d$fold, d$related, "leakfree", "regression")$regression$mean
+  w <- got$rows[got$rows$pool == "leakfree" & got$rows$candidate == "kriging", ]
+  expect_equal(w$sq, unname(colMeans((m - sim$theta)^2)))
+  expect_equal(w$leak, unname(colMeans(((m - sim$theta)^2 - (m - sim$alt)^2)[leaky, ])))
+  expect_null(got$fits)
+})
+
+test_that("tkg_code_files is what the two scripts and the lib load and reach", {
+  testthat::skip_if_not_installed("codetools")
+  l <- local_tkg_lib()
+  root <- testthat::test_path("..", "..")
+  own <- c("scripts/temp_kriging.R", "scripts/temp_kriging_recover.R", "scripts/temp_kriging_lib.R",
+           "scripts/temp_kriging_rule.R")
+  ex <- stats::setNames(lapply(file.path(root, own), parse, keep.source = FALSE), own)
+  # tkg_load()'s take is spelled envir$tb_take(), which the walk does not follow: read from its body
+  taken <- "scripts/temp_fill_validate.R"
+  expect_true(any(grepl(taken, deparse(body(l$tkg_load)), fixed = TRUE)))
+  # the network's two files have a key of their own, which tkg_network_read() holds them to
+  scripts <- function(ex) {
+    setdiff(sort(unique(c(names(ex), taken, unlist(lapply(ex, walk_scripts)))), method = "radix"), l$tkg_network_files)
+  }
+  listed <- function(d) sort(grep(d, l$tkg_code_files, value = TRUE), method = "radix")
+  expect_identical(scripts(ex), listed("^scripts/"))
+  planted <- ex
+  planted[[1]] <- c(planted[[1]], parse(text = 'source("scripts/temp_flow_lib.R")'))
+  expect_identical(setdiff(scripts(planted), listed("^scripts/")), "scripts/temp_flow_lib.R")
+  # the package: every wet object these and the baseline's lib name, and what those reach
+  file_of <- walk_wet_files(root)
+  tk <- new.env()
+  l$tb_take(file.path(root, taken), c("gsdd_year", "fill_files", "fill_load"), tk)
+  used <- c(ex, list(parse(file.path(root, "scripts/temp_baseline_lib.R"), keep.source = FALSE)))
+  named <- unique(c(unlist(lapply(used, all.names)), unlist(lapply(as.list(tk), function(f) all.names(body(f))))))
+  reached <- walk_wet(intersect(named, names(file_of)), file_of)
+  # wet_md5_text() builds the md5 itself, so a change to it moves every md5: it needs no entry
+  at <- file_of[setdiff(reached, "wet_md5_text")]
+  expect_identical(sort(unique(paste0("R/", at)), method = "radix"), listed("^R/"))
+})
+
+test_that("a code file that moves while it is loaded, or while a run is going, stops it", {
+  l <- local_tkg_lib()
+  testthat::skip_if_not_installed("SSN2")
+  testthat::skip_if_not_installed("gsdd")
+  withr::local_dir(withr::local_tempdir())
+  for (d in unique(dirname(l$tkg_code_files))) dir.create(d)
+  for (f in l$tkg_code_files) writeLines(f, f)
+  pre <- l$tkg_code_begin(tools::md5sum("scripts/temp_kriging_lib.R"))
+  md5 <- l$tkg_code_loaded(pre)
+  expect_identical(l$tkg_code_same(md5), md5)
+  expect_error(l$tkg_code_begin("0"), "between its hash and its source")
+  cat("moved\n", file = "R/wet_temp_fill.R", append = TRUE)
+  expect_error(l$tkg_code_loaded(pre), "while it was being loaded")
+  expect_error(l$tkg_code_same(md5), "while this ran")
+})
+
+test_that("recovery first refuses a missing, uncommitted, other or failing report", {
+  l <- local_tkg_lib()
+  f <- withr::local_tempfile(fileext = ".txt")
+  go <- function(frame = "k", code = "c", network = "n", rule = "r") l$tkg_recovery_first(frame, code, network, rule, f)
+  expect_error(go(), "is missing")
+  good <- c("frame: k", "code: c", "network: n", "rule: r", "1. a: PASS", "2. b: PASS", "3. c: PASS", "Recovery: PASS")
+  writeLines(good, f)
+  expect_error(go(), "not committed")
+  l$tb_committed <- function(f) TRUE
+  expect_true(go())
+  expect_error(go(frame = "x"), "another frame")
+  expect_error(go(code = "x"), "another code")
+  expect_error(go(network = "x"), "another network")
+  expect_error(go(rule = "x"), "another rule")
+  for (i in 5:8) {
+    writeLines(replace(good, i, sub("PASS", "FAIL", good[i])), f)
+    expect_error(go(), "did not pass")
+  }
+})
