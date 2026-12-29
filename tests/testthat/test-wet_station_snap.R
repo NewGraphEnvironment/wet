@@ -182,14 +182,15 @@ test_that("the river's segment is never a border connector, which fwa_indexpoint
   expect_false(863099262 %in% r$linear_feature_id)
 })
 
-test_that("the database has fwapg#41's fwa_indexpoint() wherever WET_FWAPG_CURRENT says it should", {
+test_that("the database has the fwapg fork's migrations wherever WET_FWAPG_CURRENT says it should", {
   if (!fwapg_current_wanted()) skip("WET_FWAPG_CURRENT does not say the database is current")
   # no skip helper and no trial: an unreachable database errors here, and a
   # stale one fails, so neither can turn the suite green
   conn <- fwapg_connect()
   on.exit(DBI::dbDisconnect(conn), add = TRUE)
   expect_true(fwapg_indexpoint_current(conn),
-              info = "migration 202610240132__indexpoint_tiebreak (NewGraphEnvironment/fwapg#41) is not applied")
+              info = "migration 202610240132__indexpoint_tiebreak is not applied")
+  expect_false(fwapg_reads_exbc(conn), info = "migration 202610131654__watershedatmeasure_drop_exbc is not applied")
 })
 
 # A station's candidates as wet_station_snap() fetches them, on the same
@@ -219,9 +220,9 @@ watershed_km2 <- function(conn, pos) {
 test_that("08KD006 snaps to the segment starting at its tied vertex, and its watershed comes back", {
   conn <- local_fwapg_indexpoint()
   # Willow River above Hay Creek (HYDAT 2026-07-17). The gauge is exactly as far
-  # from the two Willow segments meeting at a vertex; the old fwa_indexpoint()
-  # returned the lower one, 703862843, at a measure a hair below the upper one's
-  # start, where fwa_locatealong() and fwa_watershedatmeasure() find nothing.
+  # from the two Willow segments meeting at a vertex; before the tie-break
+  # fwa_indexpoint() returned the lower one, 703862843, which the shared measure
+  # is not on, so fwa_locatealong() and fwa_watershedatmeasure() found nothing.
   st <- data.frame(station_number = "08KD006", lon = -122.373062133789, lat = 54.0455589294434,
                    drainage_area_gross_km2 = 2863)
   out <- wet_station_snap(conn, st)
@@ -235,26 +236,16 @@ test_that("08KD006 snaps to the segment starting at its tied vertex, and its wat
   expect_lt(abs(km2 - 2861.2), 2)
 })
 
-# Three more cases from scripts/station_snap_sweep.R's run on HYDAT 2026-07-17
-# (data/checks/station_snap_sweep_20260717.txt, research/station_snap.md)
-
-test_that("a measure at a stream's head is one fwa_locatealong() finds", {
-  conn <- local_fwapg_indexpoint()
-  # Cypress Creek near the mouth: two of its candidates lie on the top segment
-  # of their streams, where the old measure ran past the segment's top by under
-  # a millimetre (110 such candidates in the sweep, every one at a head)
-  st <- data.frame(station_number = "07FA007", lon = -122.624717712402, lat = 56.8233299255371)
-  cd <- candidates(conn, st)
-  head <- cd[cd$blue_line_key %in% c(359001991L, 359001990L), ]
-  expect_setequal(head$linear_feature_id, c(223047489, 223047585))
-  for (i in seq_len(nrow(head))) expect_equal(locate_n(conn, head[i, ]), 1L)
-})
+# Two more cases from scripts/station_snap_sweep.R's run on HYDAT 2026-07-17
+# (data/checks/station_snap_sweep_20260717.txt, research/station_snap.md). A third, 07FA007's two
+# candidates at the head of their streams, was here until #393: only an earlier form of the migration,
+# never merged in the fork, mended the measure there, and the merged one leaves it as it was.
 
 test_that("a tie on a candidate stream goes to the segment starting at the shared vertex", {
   conn <- local_fwapg_indexpoint()
   # Finlay River at Ware: exactly as far from 207086752 and 207086967 on blue
-  # line 359014591; the old function returned 207086967, where
-  # fwa_locatealong() finds nothing
+  # line 359014591; before the tie-break the function returned 207086967, where
+  # fwa_locatealong() finds nothing at the shared measure
   st <- data.frame(station_number = "07EA001", lon = -125.626388549805, lat = 57.4208297729492)
   cd <- candidates(conn, st)
   tie <- cd[cd$blue_line_key == 359014591L, ]
@@ -266,7 +257,11 @@ test_that("08LB050's catchment, which errored, comes back at the same snap", {
   conn <- local_fwapg_indexpoint()
   # Mann Creek near Blackpool: the snap does not move, but
   # fwa_watershedatmeasure() raised "line_interpolate_point: 2nd arg isn't
-  # within [0,1]" at the old measure
+  # within [0,1]" there, from the border-crossing test it made before it read
+  # hydrosheds and NHD, which migration 202610131654 dropped
+  if (fwapg_reads_exbc(conn) && !fwapg_current_wanted()) {
+    skip("fwapg's fwa_watershedatmeasure() predates migration 202610131654__watershedatmeasure_drop_exbc")
+  }
   st <- data.frame(station_number = "08LB050", lon = -120.138328552246, lat = 51.5761108398438,
                    drainage_area_gross_km2 = 287)
   out <- wet_station_snap(conn, st)
