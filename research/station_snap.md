@@ -1,6 +1,6 @@
 # Station snapping on the FWA: the river's own segment, and what the fork's migrations change
 
-**Verified:** 2026-12-29 (the fork's three migrations), 2026-12-28 (the river's own segment and the lake flag) · **Issues:** #393; #127; #341 (#361, #345; #361 from #351) · **Produced by:** `scripts/station_snap_compare.R` → `data/checks/station_snap_compare_20260717.txt`; `scripts/station_snap_sweep.R` → `data/checks/station_snap_sweep_20260717.txt`, HYDAT 2026-07-17, the fwapg fork's `db/migrations/` at 7e4327b tried in rolled-back transactions; run log `data/logs/393/snap_sweep*` · **Status:** measured; the database is not migrated yet (the refit does it, #393)
+**Verified:** 2026-12-29 (the fork's three migrations), 2026-12-28 (the river's own segment and the lake flag) · **Issues:** #393; #127; #341 (#361, #345; #361 from #351) · **Produced by:** `scripts/station_snap_compare.R` → `data/checks/station_snap_compare_20260717.txt`; `scripts/station_snap_sweep.R` → `data/checks/station_snap_sweep_20260717.txt`, HYDAT 2026-07-17, the fwapg fork's `db/migrations/` at 7e4327b tried in rolled-back transactions; run log `data/logs/393/snap_sweep*` · **Status:** measured; the database the refit is made on has the three migrations since 2026-12-29 (#393)
 
 ## A river's gauge goes on the river's own segment
 
@@ -26,9 +26,9 @@
 | the station regulation table, the logger sites | none | they use the picker as it was before this change, under their own registered rules (`scripts/station_regulation_lib.R`) |
 | the articles' maps | none | `vm_catchments()` takes the measure on the snapped segment itself, equal at every gauge drawn |
 
-## What the fork's pending migrations change: the answer
+## What the fork's migrations change: the answer
 
-The fwapg fork holds three migrations the database does not have yet: `202610131654` (`fwa_watershedatmeasure()` stops reading hydrosheds and NHD outside BC), `202610240132` (`fwa_indexpoint()` breaks a tie between two segments of one stream) and `202611131236` (`fwa_named_streams` refilled). Together they move **one station's snap among the 490 swept: 08KD006** (Willow River above Hay Creek, a calibration station), from segment 703862843 to 703862887. Its fundamental watershed changes from 8483126 to 7713002 and its stored upstream area from 2,863.8 to 2,861.1 km². It is accepted either way. Every other station keeps its segment, watershed, area, acceptance and lake flag.
+The fwapg fork holds three migrations, applied to the database the refit is made on (#393): `202610131654` (`fwa_watershedatmeasure()` stops reading hydrosheds and NHD outside BC), `202610240132` (`fwa_indexpoint()` breaks a tie between two segments of one stream) and `202611131236` (`fwa_named_streams` refilled). Together they move **one station's snap among the 490 swept: 08KD006** (Willow River above Hay Creek, a calibration station), from segment 703862843 to 703862887. Its fundamental watershed changes from 8483126 to 7713002 and its stored upstream area from 2,863.8 to 2,861.1 km². It is accepted either way. Every other station keeps its segment, watershed, area, acceptance and lake flag.
 
 Two catchments that did not come back now do: 08KD006's, empty before, is 2,861.2 km² against HYDAT's 2,863, and 08LB050's (Mann Creek near Blackpool), an error before, is 287.5 km² on the same segment. The 482 that came back before are unchanged.
 

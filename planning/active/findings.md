@@ -255,3 +255,10 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 
 - Undo saved under `data/logs/393/undo/`: the four definitions of `fwa_indexpoint()` and `fwa_watershedatmeasure()`, the md5 of all 42 functions in the schemas the fork writes, and a dump of `fwa_named_streams` (11,681 rows, read back; rows' md5 `0e71214bb8f4b5b128e8841283910f43`). The undo loads the functions and the dump and drops `fwapg.db_version`.
 - The fork holds the three migrations and no others. Its update script needs bash 4.3 or later (`${sorted[-1]}`).
+
+### The database change (2026-12-29, 19:41 UTC, 19 s)
+
+- The fork's update script applied its three migrations at 7e4327b (log `data/logs/393/migrate.log`), with nothing else connected. `fwapg.db_version` holds 0, 202610131654, 202610240132 and 202611131236.
+- Of the 42 functions recorded before, three moved, each to the md5 the trial gave: `whse_basemapping.fwa_indexpoint(geometry, ...)` to `7dfc7dab...`, both `fwa_watershedatmeasure()` copies to `b4068974...` and `4207257c...`. `fwa_named_streams` holds 11,681 rows, all names distinct, in 24,797 line parts, as under the trial.
+- The sweep before it, run again with the position fix, covers all 490 stations: 30 picked positions with an upstream border crossing, 443 catchments within 10 % of gross (441 before), one snap moved.
+- The live snap tests under `WET_FWAPG_CURRENT=true`: 14 tests, 0 failed, 0 skipped.
