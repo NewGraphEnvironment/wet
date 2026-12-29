@@ -5,7 +5,16 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `393-backlog-move-53-the-next-refit-of-the-wa` off origin/main
 - Scaffolded PWF baseline from issue #393 with the drafted phases
-- Next: parked 2026-12-28; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-28; paste the block under ## Session 2026-12-29
+
+- Resumed; merged main (move 45: nothing in the plan moved); members free; the owner's four answers recorded (1a, 2b, 3a, 4a); tag `fit-20260717-published` pushed at 740a8a79.
+- Phase 1's code is written and rehearsed, all but the last two checkboxes. Suite run in four shards: 1,043 tests, 0 failed, 5 skipped (the live snap tests, on the unmigrated database). Alignment check PASS, quotes checked.
+- Review: round 1 done and fixed, rounds 2 and 3 to run over `git diff 137987c4..HEAD` (Phase 1's files), ending on the planted defects the plan asks for. Then lintr and the suite again.
+- HYDAT 2026-10-19 is not fetched: open decision 1.
+- Phase 2 begun: `scripts/station_snap_sweep.R`, the test helper and the live tests are rewritten for the present migrations, not yet reviewed. The sweep's run started 18:36 UTC (log `data/logs/393/snap_sweep.log`; it rewrites `data/checks/station_snap_sweep_20260717.txt`). `data/wb/` holds the shipped July stations file at the release's path and under `_shipped/`.
+- Another session uses the same database: before the update script runs, check what it is reading.
+
+### Resume into a fresh session
 
 ### Resume
 

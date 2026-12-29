@@ -3,8 +3,9 @@
 #' Chapman et al. (2018) adjust the raw water balance (P - AET) with a
 #' regression of the gauge residuals within hydrologic zones. Here the
 #' residual `obs - raw` (mm) is regressed, with no global intercept, on each
-#' zone's upstream share `z_k` and the upstream mean of zone-masked
-#' precipitation `zp_k`, so each zone gets its own intercept and slope on P.
+#' zone's upstream share `z_k` and on `zp_k`, the upstream mean of the share
+#' times precipitation, so each zone gets its own intercept and slope on P.
+#' Near a zone line a cell is shared between zones, its shares summing to 1.
 #'
 #' Every predictor is an upstream area-weighted mean of a cell layer on one
 #' analysis mask (see [wet_ws_sample()] and [wet_upstream_means()]). The fitted
@@ -21,8 +22,8 @@
 #' columns carry no information in the data gets coefficient 0.
 #'
 #' @param d `data.frame` with `obs` and `raw` (mm) and, per zone `k`, columns
-#'   `z<k>` (upstream zone share) and `zp<k>` (upstream mean of zone-masked
-#'   annual P), e.g. `z08`, `zp08`.
+#'   `z<k>` (upstream mean of the zone's blended share) and `zp<k>` (upstream
+#'   mean of that share times annual P), e.g. `z08`, `zp08`.
 #' @param min_gauges Minimum stations per zone before it is fitted on its own.
 #' @param pooled Optional character vector of zones to pool, overriding
 #'   `min_gauges`.

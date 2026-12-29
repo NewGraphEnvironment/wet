@@ -135,7 +135,7 @@ Each row is a choice the code makes, with the line that makes it (held there by 
 | `folds_blocked` | `R/wet_cv_folds.R:37` | folds by WSC sub-sub-drainage | aligned |
 | `pool_blocked` | `scripts/temp_baseline_lib.R:195` | a fold's stations held out together, every model refitted | aligned |
 | `pool_leakfree` | `scripts/temp_baseline_lib.R:197` | each station held out with its upstream and downstream neighbours removed | aligned |
-| `related_pairs` | `scripts/wb_cv_lib.R:227` | neighbours are the stations upstream or downstream on the FWA | aligned |
+| `related_pairs` | `scripts/wb_cv_lib.R:248` | neighbours are the stations upstream or downstream on the FWA | aligned |
 | `open_loop_run` | `scripts/temp_baseline.R:139` | the station run on point parameters, no departure and no interval | differs |
 | `benchmark_own` | `scripts/temp_baseline.R:123` | the benchmark is a station's own parameters, fitted on the season scored | differs |
 | `theta_coverage` | `scripts/temp_baseline.R:176` | interval coverage checked against the station's own fitted parameters | differs |

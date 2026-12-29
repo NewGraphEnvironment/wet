@@ -152,3 +152,47 @@ Province run 14.6 to 25 min; one scoring chain 11 min with five variants at a ti
 ## Errors that cost a retry
 
 - 2026-12-28: the issue body was edited between the plan's first read and the baseline (a section "Found while building move 52"); the re-read before the baseline caught it, and the plan took in the 14 scripts for the publish list.
+
+## Phase 1, 2026-12-29
+
+### What moved on main since the park
+
+CLAUDE.md, NEWS.md, `planning/backlog.md`, `research/README.md` and `scripts/discharge_publish_own.R` (move 45, #342). Read against the phases that edit them: the new temperature scripts are already in the publish list, and nothing else touches a phase. The plan stands.
+
+### Every use of a gauge's area in the scripts of Phases 4 and 5, and the area it must read
+
+| where | what it does | area |
+|---|---|---|
+| `scripts/wb_cv_lib.R`, `with_predictors()` | observed depth, `area_km2`, `area_ratio_fwa`, `area_class`, the folds' leak share | the gauge's |
+| `scripts/wb_aet_compare.R:213` | error under 100 km2 | the gauge's, through `area_km2` |
+| `scripts/wb_shape_daily.R:349` | held-out depth back to flow at a gauge | the gauge's, as the segment tables scale flow |
+| `scripts/pcic_routed_compare.R`, errors | routed flow to depth, against observed depth | the gauge's, both sides |
+| `scripts/pcic_routed_compare.R`, the pick | routed against the balance | the polygon's, as `scripts/segment_output.R` picks before it scales |
+| `scripts/wb_output.R`, major rivers | the watershed's modelled flow beside observed flow | the polygon's: the watershed table's own row, unscaled |
+| `scripts/segment_output.R`, `scripts/segment_daily_output.R` | read no gauge | - |
+
+The split issue's: `scripts/runoff_products_compare.R:484` holds the gauge's area equal to the polygon's and stops on this change; `scripts/geoglows_crosswalk.R` matches on `upstream_area_m2`; `scripts/gauge_monthly_compare.R:205` and the two bundles take depth over it and should follow.
+
+### Rehearsals before the review (throwaway copy, the shipped run linked, the database as it stands)
+
+- `scripts/wb_stations.R` on July's release: 336 accepted, 352 selected; against the shipped file only the seven rows the plan lists and `lake` at the 36 refused rows differ, beside the two new columns. 12 calibration gauges are in the case, the 11 the area report lists, at its areas, and 08KH006 (11,620.87 against 11,558.37 km2); 2 test gauges. The furthest tree area from HYDAT's gross is 07FD004's, +3.1 %. 18 s.
+- `scripts/wb_validate.R cfu`: runs, 42 s on a busy machine.
+- `scripts/wb_gauge_area_compare.R`: runs; the fit made again over the gauge's own area equals the stored scores, and the first two columns part only at 08KH006, 08MH141 and 10BB002.
+- `scripts/wb_release_changes.R` on one fit against its own published tables: 0 watersheds changed of 3,223,412, 0 defaults moved of 4,532,843.
+
+## Errors that cost a retry, 2026-12-29
+
+- ECCC answered 403 partway through `wet_hydat()`'s download, twice, ten minutes apart: the first requests of a burst are answered and the next refused. `tidyhydat` 1.0.1 sends about six (the index is read for each of three checks, then a HEAD and the file).
+- The published watershed parts leave out the 22,041 watersheds with no value; the fit's `output/` carries them as `NA`. The changes report pairs on values.
+- The 403 is not only a burst limit: the host's `robots.txt` (read once, 2026-12-29 18:41 UTC) disallows the folder HYDAT is served from, for every agent. No further scripted request is made; the file is asked of the owner (open decision 1). `wet:::wet_hydat()` and `tidyhydat` both read that folder by script, which is worth an issue of its own.
+
+### The review, round 1 (staged diff, 2026-12-29)
+
+Three real findings, all fixed, none in the area calculation: a stale help page; `zp<k>` worded as a share-weighted mean where the code takes the mean of share times P (two equal cells at 1,000 and 400 mm, one in the zone: the code gives 500, that wording 1,000); the changes script comparing the new fit's rivers with themselves on one release, which now stops. `review-staged-round1.md`.
+
+### The fork's migrations, read before the trial
+
+- The three files at the fork's 7e4327b (md5 `a048f8e2`, `8b1c6a37`, `b5605e68`). The first warns that a database without the cross-border watershed polygons loses area outside BC: this one holds 2,053 of them in 40 watershed groups, and has no hydrosheds or NHD table for the old branch to read.
+- The merged tie-break moves 08KD006 (to 703862887, 2,861.1 km2) and 07EA001's candidate, leaves 08EC013, and leaves 07FA007's two stream-head candidates where `fwa_locatealong()` finds nothing: only the unmerged rework mended those, so that live test is removed. 08LB050's catchment comes back at 287.5 km2 through the other migration, which drops the border test that raised the error.
+- 25 planted ties (joints of the Willow River): the upper segment at 13 before, 25 under the trial. The test helper asks this of the function.
+- No wet code reads `whse_basemapping.fwa_named_streams`. Its refill locks the table until the transaction ends, so the sweep tries it apart, briefly.

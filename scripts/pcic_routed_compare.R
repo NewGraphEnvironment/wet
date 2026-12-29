@@ -5,11 +5,13 @@
 #
 # Routed flow is fwapg's pcic.discharge_monthly, one run
 # (scripts/pcic_routed_lib.R): each gauge's mean annual flow is the mean of
-# the 12 monthly means on the segment the gauge snapped to, in mm over wet's
-# accumulated upstream area, against observed runoff over the same area. The
-# balance is scored held out (blocked CV), as it ships. PCIC is a reference
-# here, scored against HYDAT beside our own estimate (CLAUDE.md, "Own
-# estimates first").
+# the 12 monthly means on the segment the gauge snapped to, in mm over the area
+# above the gauge (scripts/wb_cv_lib.R, gauge_area(), #389), against observed
+# runoff over the same area. The default pick is made as the segment tables make
+# it, over the area at the outlet of the segment's polygon, before any flow is
+# scaled to the segment. The balance is scored held out (blocked CV), as it
+# ships. PCIC is a reference here, scored against HYDAT beside our own estimate
+# (CLAUDE.md, "Own estimates first").
 #
 # Report: data/checks/pcic_routed_compare_<release>.txt (tracked, wb_report()).
 # It names the fwapg commit that built the run and the run's fingerprint;
@@ -33,7 +35,8 @@ err_cut <- 20
 
 ho <- shipped_heldout()
 g <- merge(ho$stations, cal[c("station_number", "station_name", "linear_feature_id", "watershed_feature_id",
-                              "upstream_area_m2", "nesting", "zone", "area_km2")], by = "station_number")
+                              "upstream_area_m2", "polygon_area_m2", "area_source", "nesting", "zone", "area_km2")],
+           by = "station_number")
 g$linear_feature_id <- as.integer(g$linear_feature_id)
 stopifnot(nrow(g) == nrow(cal), !anyNA(g$linear_feature_id))
 hydat_release <- sub("^HYDAT release: ", "", grep("^HYDAT release:", readLines(wb_report("stations_wb", release)),
@@ -74,9 +77,11 @@ g$own_line <- edge$own_line[match(g$linear_feature_id, edge$linear_feature_id)]
 stopifnot(!anyNA(g$own_line))
 # The default pick (#57, scripts/segment_output.R) at each gauge, made against
 # the held-out balance so it uses no observed flow; mm over one area compare
-# as the flows do. Its error is the picked source's. A gauge snapped off its
-# watershed's own line (a side channel) keeps routed, as the segment does.
-g$pick <- wet_source_pick(g$routed_mm, g$mod, routed_far_low, own_line = g$own_line)
+# as the flows do, and that area is the polygon's, where the balance's flow is
+# before the segment table scales it (#374). Its error is the picked source's. A
+# gauge snapped off its watershed's own line (a side channel) keeps routed, as
+# the segment does.
+g$pick <- wet_source_pick(routed_mm(g$routed_m3s, g$polygon_area_m2), g$mod, routed_far_low, own_line = g$own_line)
 stopifnot(!anyNA(g$pick))
 g$pick_err <- ifelse(g$pick == "pcic_routed", g$routed_err, g$err_pct)
 cov <- g[!is.na(g$routed_mm), ]
@@ -107,7 +112,10 @@ lines <- c(
   sprintf("table: %s", fp),
   sprintf("routed per gauge: the mean of the 12 monthly means (%s, unweighted by month length) on the segment",
           routed_run$period),
-  "the gauge snapped to, in mm over wet's accumulated upstream area; observed runoff over the same area",
+  "the gauge snapped to, in mm over the area above the gauge; observed runoff over the same area. That area is",
+  sprintf("wet's accumulated upstream area, or the main-flow tree's at %d gauges on a segment partway up its polygon",
+          sum(g$area_source == "mainflow_tree")),
+  "(#389); the default pick is made over the polygon's area at every gauge, as the segment table makes it",
   "",
   sprintf("calibration gauges: %d; with routed flow on their segment: %d; without: %d",
           nrow(g), nrow(cov), nrow(unc)),
@@ -123,6 +131,8 @@ lines <- c(
   score_line("1,000-10,000 km2", cov$area_km2 >= 1000 & cov$area_km2 < 10000),
   score_line(">= 10,000 km2", cov$area_km2 >= 10000),
   vapply(basins, function(b) score_line(b, cov$basin == b), ""),
+  sprintf("mean absolute error to three decimals, all %d: routed %.3f, balance %.3f", nrow(cov),
+          routed_scores(cov$routed_err, err_cut)[["mae"]], routed_scores(cov$err_pct, err_cut)[["mae"]]),
   "",
   "## The default pick (#57): routed unless it carries under the cut of the balance, then the balance",
   sprintf("cut %.2f, against the held-out balance; segments off their own line keep routed; error as %%",
