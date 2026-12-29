@@ -43,7 +43,7 @@ The review moved the network's functions into a lib of their own (so later edits
   - writes `<root>/temp_kriging/network_<key>/`: the landscape network, the `.ssn` object, and one `.rds` with the station table (station, segment, network, additive function value) and the matrices in the frame's station order (total stream distance, flow-connected)
   - writes `data/checks/temp_kriging_network.txt`, byte-identical on a rerun from the cache: the frame, the key, the tree's md5, the SSNbler build and SSN2's version, lines by role, outlets with their station counts, stations alone on their network, the additive function values' range and largest difference, the distance parity, pairs by class (flow-connected; same network, not connected; different networks), and the nearest-neighbour stream distance of the stations that have another station on their network (quartiles). Time and peak memory go to the run log, not the report
 - [ ] Build it from scratch two times (a one-time check): the second build's station table and matrices are `identical()` to the first's. Commit the report; the run log under `<root>/logs/239/`
-- [ ] On the built object, with a simulated response and no real theta: time one tail-down fit and its `.missing` prediction (the seconds go in `findings.md`; Phase 2's set count rests on them); hold out a station that is alone on its network, and every station of one small network, and confirm each is predicted. If SSN2 cannot predict them, stop and write what it does in `findings.md` before Phase 2
+- [x] On the built object, with a simulated response and no real theta: time one tail-down fit and its `.missing` prediction (the seconds go in `findings.md`; Phase 2's set count rests on them); hold out a station that is alone on its network, and every station of one small network, and confirm each is predicted. If SSN2 cannot predict them, stop and write what it does in `findings.md` before Phase 2
 - [ ] `/code-check` on the phase's diff. The two network files are not edited after this phase: a later change to either rebuilds the network and stales everything that names its key
 
 Expected from the planning probes, for the build to confirm, not to hard-code: 28,754 path edges and 20,328 joining segments (49,082 lines), 44 outlets, 185 stations with another station on their network and 24 alone, 640 flow-connected pairs, no two stations on one segment.
@@ -52,7 +52,7 @@ Expected from the planning probes, for the build to confirm, not to hard-code: 2
 
 The review moved both scripts here, ahead of the recovery's long run (the code list names the scoring script, so writing it after the recovery would stale the recovery); put `/code-check` before the registering commit; wrote the PASS lines out; gave the design-settling step a criterion and a ladder; corrected the covariance; and added the interfaces and what a failed fit does.
 
-- [ ] `DESCRIPTION`: `SSN2` in `Suggests`
+- [x] `DESCRIPTION`: `SSN2` in `Suggests`
 - [ ] Tests first, `tests/testthat/test-temp_kriging_lib.R`, on SSN2's bundled example (`skip_if_not_installed("SSN2")`) and toy matrices:
   - `tkg_predict()` with `network = FALSE` returns `lm()`'s predictions within 1e-8, returns its rows in the order asked, and stops when a row asked for is a training row
   - `tkg_predict()` predicts every site of a network whose sites are all held out, and a site on a network cut to that one site

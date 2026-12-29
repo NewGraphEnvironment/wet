@@ -22,7 +22,7 @@ tkg_on_boundary <- function(sill, range, nugget, far) {
 # ---- the simulation -------------------------------------------------------------------------------------
 tkg_truths <- c("A", "B", "C")
 tkg_share <- c(traits = 0.5, network = 0.25, noise = 0.25)   # of theta's variance, the baseline's
-tkg_nearest_m <- NA_real_   # truth B's distance, from the network report
+tkg_nearest_m <- 30104      # truth B's distance: the median in data/checks/temp_kriging_network.txt, 30.104 km
 tkg_range_b <- function() tkg_nearest_m / log(2)
 tkg_seed <- 239L
 tkg_n_sets <- NA_integer_   # sets a truth

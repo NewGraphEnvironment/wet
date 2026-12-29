@@ -105,3 +105,11 @@ mandate; the merge stays with me.
 
 - Nothing had moved on main since the park; the member re-check for batch 25 read `FREE #223`; the plan held no open decision
 - Phase 1 code and tests written; the first full network build started 17:22 UTC
+- Network built 2026-12-29 18:09 UTC, key 8ea7af67e2; the second from-scratch build is running under a scratch data root, log `network_build_2.log`. When it ends: compare `network.rds` (`stations`, `total`, `connected` identical), then tick the build's checkbox and commit the report
+- Review rounds so far (branch mode, files `review-round1.md`, `1b`, `2`, `2b`, `3`): round 2 found two defects inside round 1's fixes and round 3 one more, so the loop ends by enumeration. Round 3 enumerated 128 guards and 149 sentences and left four findings, **not fixed yet**:
+  1. `tkg_predict()`: fit from several starts (SSN2's own, `tkg_start()`'s, and a few fixed ranges), keep the highest likelihood, count disagreements in both reports; the starts go in the rule. Time it, since it multiplies the recovery's hours
+  2. `tkg_beside()`: compare at the printed decimal and say "equals" on a tie
+  3. a station-year with no kriging GSDD: read the cost line on station-years both pools have; say in the scores table which station-years the kriging's rows use; print `left_out` under the end-to-end table
+  4. `scripts/temp_kriging_recover.R`: `tkg_code_same(code)` after the workers' check, before any job
+- Then: tests, commit, a round 4 on those fixes, the pilot (`WET_KRIGING_PILOT=20 WET_WORKERS=5`), the set count, the rule's header, the registering commit, `tkg_rule_commit`, the recovery
+- Owed before a push: the private-reference check on 7116a6f4 and later commits (GitHub's rate limit stopped it)
