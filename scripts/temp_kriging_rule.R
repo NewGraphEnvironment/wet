@@ -4,7 +4,7 @@
 # scores), and tested by tests/testthat/test-temp_kriging_rule.R. Needs nothing.
 
 # ---- the model ----------------------------------------------------------------------------------------
-# A fit that errors is tried once more from these values: the range at the median stream distance
+# A fit that errors, or whose search does not converge, is tried once more from these values: the range at the median stream distance
 # between two stations on one network, the sill and the nugget each this share of the training
 # stations' variance.
 tkg_start_share <- 0.5
@@ -38,7 +38,7 @@ tkg_pools_of <- list(A = c("blocked", "leakfree", "removes upstream only", "remo
 # `leak`: the kriging under truth A, a row per pool and theta, with `pool`, `theta` and `z`, the leak in
 # Monte Carlo standard errors. `gain`: under truth B in blocked CV, a row per theta with `theta` and `z`,
 # the kriging's squared error less the regression's. `failed`: per truth, the share of the kriging's
-# fits that failed two times.
+# fits that failed two times, the end-to-end sets' among truth B's.
 tkg_recover_verdict <- function(leak, gain, failed) {
   one <- function(d, want, what) {
     if (!is.data.frame(d) || !all(c(names(want), "z") %in% names(d)) || nrow(d) != nrow(want) ||

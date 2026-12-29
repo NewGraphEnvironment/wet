@@ -39,7 +39,7 @@ seed <- if (pilot) 2390L else tkg_seed
 n_sets <- if (pilot) pilot else tkg_n_sets
 n_e2e <- if (pilot) 0L else tkg_n_e2e
 if (!pilot) {
-  rule_md5 <- held_md5(tkg_rule_file, tkg_rule_commit)
+  rule_md5 <- tkg_rule_held()
   if (file.exists(tkg_recover_report)) file.remove(tkg_recover_report)
 }
 
@@ -69,7 +69,12 @@ factor_b <- tkg_factor(net$total, tkg_range_b())
 related_of <- list(blocked = NULL, leakfree = related, "removes upstream only" = up, "removes downstream only" = t(up))
 own <- fr$fit[c("rho", "rmse_open")]
 
-key <- substr(wet:::wet_md5_text(c(code, fr$key, net$key, seed)), 1, 10)
+f_in <- in_line <- NULL
+if (n_e2e) {
+  f_in <- fill_files(file.path(root, "temp_fill"))
+  in_line <- tb_inputs_line(f_in)   # the two caches' md5s, so sets made from other ones are not reused
+}
+key <- substr(wet:::wet_md5_text(c(code, fr$key, net$key, seed, in_line)), 1, 10)
 dir_sets <- file.path(root, "temp_kriging", paste0("recover_", key))
 dir.create(dir_sets, recursive = TRUE, showWarnings = FALSE)
 keep <- function(value, name) {
@@ -139,10 +144,7 @@ one_e2e <- function(k) {
 
 # ---- the run ----------------------------------------------------------------------------------------------
 series <- years <- NULL
-in_line <- NULL
 if (n_e2e) {
-  f_in <- fill_files(file.path(root, "temp_fill"))
-  in_line <- tb_inputs_line(f_in)
   inputs <- fill_load(f_in)
   water <- inputs$water[inputs$water$station_number %in% ids, ]
   air <- inputs$air[inputs$air$id %in% ids, ]
@@ -211,7 +213,9 @@ gain_of <- function(truth, pool) {
 leak <- tab[tab$truth == "A" & tab$candidate == "kriging", c("pool", "theta", "leak_z")]
 names(leak)[3] <- "z"
 gain <- gain_of("B", "blocked")
-failed <- vapply(tkg_truths, function(t) mean(fits$failed[fits$truth == t]), numeric(1))
+e2e <- lapply(seq_len(n_e2e), function(k) readRDS(file.path(dir_sets, sprintf("e2e_%04d.rds", k))))
+e2e_failed <- unlist(lapply(e2e, function(s) s$fits$failed))
+failed <- vapply(tkg_truths, function(t) mean(c(fits$failed[fits$truth == t], if (t == "B") e2e_failed)), numeric(1))
 verdict <- tkg_recover_verdict(leak, gain, failed)
 
 if (pilot) {
@@ -237,9 +241,8 @@ fit_tab <- do.call(rbind, lapply(split(fits, paste(fits$truth, match(fits$pool, 
              network_share = q((d$sill / (d$sill + d$nugget))[ok]))
 }))
 rownames(fit_tab) <- NULL
-e2e <- lapply(seq_len(n_e2e), function(k) readRDS(file.path(dir_sets, sprintf("e2e_%04d.rds", k)))$scores)
-run_names <- unique(e2e[[1]]$run)
-e2e_mae <- vapply(e2e, function(s) tb_statistic(s, run_names)$statistic[run_names], numeric(length(run_names)))
+run_names <- unique(e2e[[1]]$scores$run)
+e2e_mae <- vapply(e2e, function(s) tb_statistic(s$scores, run_names)$statistic[run_names], numeric(length(run_names)))
 e2e_tab <- data.frame(run = run_names, gsdd_mae = rowMeans(e2e_mae),
                       range = apply(e2e_mae, 1, function(v) paste(formatC(range(v), format = "f", digits = 1), collapse = " to ")))
 fmt <- function(d, digits = 3) utils::capture.output(print(d, row.names = FALSE, digits = digits))
@@ -277,7 +280,8 @@ lines <- c(
   fmt(fit_tab), "",
   "## End to end under truth B: GSDD mean absolute error by station, degC-days, mean and range over the sets",
   "simulated: the run on the simulated parameters; own_fit: the benchmark",
-  fmt(e2e_tab), "",
+  fmt(e2e_tab),
+  sprintf("the kriging's fits in these sets: %d, failed two times %d", length(e2e_failed), sum(e2e_failed)), "",
   "## Checks", verdict$text)
 tkg_code_same(code)
 writeLines(lines, tkg_recover_report)

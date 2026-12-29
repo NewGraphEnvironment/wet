@@ -146,12 +146,14 @@ test_that("a fit that errors is tried again, then stops the run or falls back an
   dist <- matrix(1, 24, 24)
   tries <- 0
   fail_until <- 1
+  short <- 0L
   testthat::local_mocked_bindings(.package = "SSN2", ssn_lm = function(formula, ssn.object, taildown_type, ...) {
     if (taildown_type == "exponential") {
       tries <<- tries + 1
       if (tries <= fail_until) stop("no optimum")
     }
-    structure(list(missing_index = which(is.na(ssn.object$obs$tkg_y)), optim = list(convergence = 0),
+    structure(list(missing_index = which(is.na(ssn.object$obs$tkg_y)), 
+                   optim = list(convergence = if (taildown_type == "exponential") short else 0L),
                    net = taildown_type == "exponential", dots = list(...)), class = "tkg_mock")
   })
   registerS3method("predict", "tkg_mock", function(object, ...) {
@@ -165,6 +167,13 @@ test_that("a fit that errors is tried again, then stops the run or falls back an
   p <- l$tkg_predict(ssn, d$th[, 1], d$x, train, 5:8, dist = dist)
   expect_identical(p$fit$tries, 2L)
   expect_identical(p$mean, c(105, 106, 107, 108))
+  # a search that stops short counts as a failure
+  tries <- 0
+  fail_until <- 0
+  short <- 1L
+  expect_error(l$tkg_predict(ssn, d$th[, 1], d$x, train, 5:8, dist = dist), "did not converge", class = "tkg_fit_failed")
+  expect_identical(tries, 2)
+  short <- 0L
   fail_until <- Inf
   expect_error(l$tkg_predict(ssn, d$th[, 1], d$x, train, 5:8, dist = dist), class = "tkg_fit_failed")
   expect_error(l$tkg_krige(ssn, dist)(d$x, d$th, train, 5:8), "eq0 held out at s05, s06, s07, s08.*no optimum")
@@ -269,6 +278,14 @@ test_that("a code file that moves while it is loaded, or while a run is going, s
   cat("moved\n", file = "R/wet_temp_fill.R", append = TRUE)
   expect_error(l$tkg_code_loaded(pre), "while it was being loaded")
   expect_error(l$tkg_code_same(md5), "while this ran")
+})
+
+test_that("a rule that is not registered is refused, never held to its own staged copy", {
+  l <- local_tkg_lib()
+  l$held_md5 <- function(file, commit) paste("held to", commit)
+  for (bad in c("", "8d7ac6f4", "HEAD")) expect_error(l$tkg_rule_held(bad), "is not registered")
+  sha <- strrep("a1", 20)
+  expect_identical(l$tkg_rule_held(sha), paste("held to", sha))
 })
 
 test_that("recovery first refuses a missing, uncommitted, other or failing report", {

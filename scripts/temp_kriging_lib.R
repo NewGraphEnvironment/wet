@@ -8,6 +8,13 @@ tkg_lib_file <- "scripts/temp_kriging_lib.R"
 tkg_rule_file <- "scripts/temp_kriging_rule.R"
 tkg_rule_commit <- ""   # the rule's registering commit; empty until it is registered
 
+# The rule file's md5, or a stop unless it is the file its registering commit holds. An empty commit
+# is refused here: `git show :<file>` reads the index, so held_md5() would hold the file to itself.
+tkg_rule_held <- function(commit = tkg_rule_commit) {
+  if (!grepl("^[0-9a-f]{40}$", commit)) stop(tkg_rule_file, " is not registered: tkg_rule_commit names no commit", call. = FALSE)
+  held_md5(tkg_rule_file, commit)
+}
+
 # Everything a run or one of its workers loads, into `envir`.
 tkg_load <- function(envir = globalenv()) {
   suppressMessages(devtools::load_all(quiet = TRUE))
@@ -40,7 +47,8 @@ tkg_ssn <- function(net) {
 # (SSN2::ssn_lm(), REML), else a nugget alone. `ssn`'s stations, `y`, `x` and the stream distances
 # `dist` (metres, NA between networks) are in one order. A trait with no spread in the training rows
 # is left out, as tb_predict() leaves it; the rest are z-scored on the training rows, which changes
-# no prediction. With no `test` row it only fits. A fit that errors is tried once more from tkg_start()'s values, and a second error
+# no prediction. With no `test` row it only fits. A fit that errors, or whose search does not
+# converge (SSN2 returns it without a warning), is tried once more from tkg_start()'s values, and a second error
 # is raised with class `tkg_fit_failed`. Returns tb_predict()'s shape, a value per row of `test`,
 # and `fit`: the covariance, whether it sits on a boundary (tkg_on_boundary()), and the tries.
 tkg_predict <- function(ssn, y, x, train, test, network = TRUE, dist = NULL) {
@@ -69,6 +77,7 @@ tkg_predict <- function(ssn, y, x, train, test, network = TRUE, dist = NULL) {
       a$nugget_initial <- SSN2::nugget_initial("nugget", nugget = start$nugget)
     }
     m <- do.call(SSN2::ssn_lm, a)
+    if (!identical(as.integer(m$optim$convergence), 0L)) stop("the search for the covariance did not converge")
     out <- list(mean = numeric(0), sd = numeric(0), df = Inf)
     if (length(test)) {
       p <- stats::predict(m, newdata = ".missing", se.fit = TRUE)
@@ -80,7 +89,7 @@ tkg_predict <- function(ssn, y, x, train, test, network = TRUE, dist = NULL) {
     if (!all(is.finite(c(out$mean, out$sd)))) stop("SSN2 returned a prediction that is not finite")
     td <- stats::coef(m, type = "taildown")
     out$fit <- data.frame(sill = td[["de"]], range = td[["range"]],
-                          nugget = stats::coef(m, type = "nugget")[["nugget"]], converged = m$optim$convergence == 0)
+                          nugget = stats::coef(m, type = "nugget")[["nugget"]])
     out
   }
   tries <- 1L
