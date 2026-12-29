@@ -113,3 +113,5 @@ mandate; the merge stays with me.
   4. `scripts/temp_kriging_recover.R`: `tkg_code_same(code)` after the workers' check, before any job
 - Then: tests, commit, a round 4 on those fixes, the pilot (`WET_KRIGING_PILOT=20 WET_WORKERS=5`), the set count, the rule's header, the registering commit, `tkg_rule_commit`, the recovery
 - Owed before a push: the private-reference check on 7116a6f4 and later commits (GitHub's rate limit stopped it)
+- The second from-scratch build ended 2026-12-29 18:22 UTC: every field of `network.rds` is `identical()` to the first's (station table, both matrices, the md5 of each distance matrix), the report is the same bytes, and a rerun from the cache writes them again
+- Round 3's four findings fixed: `tkg_predict()` keeps the best of four starts (`tkg_starts` in the rule), a tie reads "equals", the kriging's rows and what is beside them are read on the station-years it has in both pools, and the recovery checks its code before any job
