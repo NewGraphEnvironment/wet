@@ -274,3 +274,9 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 
 - Key `47d09f623f`. Smoke test on BULK and SALR 19:48 to 19:52 UTC, both samples `identical()` to the shipped run's; full run 19:52 to 20:07 UTC, 15 min 30 s with 4 workers (244 groups, the two from the smoke test kept); `data/checks/wb_province_run.txt` holds both logs.
 - `scripts/wb_run_compare.R` against `042b51cc4a`: IDENTICAL, 277 of 277 files byte-identical. So the key moved for the wording alone, and nothing a fit reads from the run changed.
+
+### July's fit under the new run (2026-12-29, 20:13 to 20:27 UTC)
+
+- `pooled_variant.txt` carried from the shipped fit, which holds no `aet_decision.txt`. Ten variants, the comparison, cfu, the pooled-zone test, then all ten, the comparison and cfu again: cfu wins both times, the test fixes `none` again (46.2 % against 76.3 % on 39 decision gauges). Scoring code `14213f5b...`; AET cfu, snow share predictors, donor shares, adjustment kept through the headwater arm.
+- Held out, against the tracked July report: all 27.4 % (27.5), headwater 30.52 % against raw 30.65 % (30.57 and 30.69), nested 17.8 % (17.8). Zone 06, with 3 gauges, moves most: 23.6 to 21.1 %. The rehearsal's figures hold after the tie-break.
+- July's rewritten reports are kept under `data/logs/393/fit_20260717/` and the tracked ones restored.

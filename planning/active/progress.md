@@ -22,6 +22,8 @@
 
 - Phase 3 done 20:12 UTC: run `47d09f623f` identical to the shipped run in every file. Phase 4: July's scoring chain started 20:13 UTC (`data/logs/393/fit_20260717/chain.log` where it runs).
 
+- July's fit done 20:27 UTC, cfu and `none` again. **Stopped here for open decision 1:** every later step reads HYDAT 2026-10-19. Once the file is in: wet's checks on it, the cache and the backup, its stations file twice, the copy to the run machine, then `data/logs/393/fit_chain.sh <release>` there (the same chain; no pooled variant carried).
+
 ### Resume into a fresh session
 
 ### Resume
