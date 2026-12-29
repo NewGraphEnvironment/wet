@@ -50,8 +50,8 @@ tkg_ssn <- function(net) {
 # is left out, as tb_predict() leaves it; the rest are z-scored on the training rows, which changes
 # no prediction. With no `test` row it only fits. With a network part the fit is the best of SSN2's own
 # start and tkg_starts by restricted likelihood; a start that errors, or whose search does not
-# converge (SSN2 returns it without a warning), is passed over. When none is left the error has class
-# `tkg_fit_failed`. Returns tb_predict()'s shape, a value per row of `test`, and `fit`: the
+# converge (SSN2 returns it without a warning), is passed over. When none is left, or the kept fit gives
+# no finite prediction, the error has class `tkg_fit_failed`. Returns tb_predict()'s shape, a value per row of `test`, and `fit`: the
 # covariance, whether it sits on a boundary (tkg_on_boundary()), the starts that gave a fit, and
 # `short`, how far the log-likelihood from SSN2's own start is below the one kept (Inf where that
 # start gave none).
@@ -92,7 +92,8 @@ tkg_predict <- function(ssn, y, x, train, test, network = TRUE, dist = NULL) {
   bad <- vapply(got, inherits, logical(1), "error")
   fail <- function(e) {
     stop(structure(class = c("tkg_fit_failed", "error", "condition"),
-                   list(message = paste("no start gave a fit:", conditionMessage(e)), call = NULL)))
+                   list(message = paste(if (all(bad)) "no start gave a fit:" else "the fit gave no prediction:",
+                                         conditionMessage(e)), call = NULL)))
   }
   if (all(bad)) fail(got[[1]])
   ll <- vapply(got, function(g) if (inherits(g, "error")) -Inf else g$ll, numeric(1))
@@ -115,7 +116,7 @@ tkg_predict <- function(ssn, y, x, train, test, network = TRUE, dist = NULL) {
 }
 
 # The kriging as tkg_cv() calls a predictor: every theta of `th` in turn. With `fallback`, a fit that
-# failed from every start is counted and predicted with no network part (the recovery); without, it stops
+# failed is counted and predicted with no network part (the recovery); without, it stops
 # the run, naming the theta (the real scores).
 tkg_krige <- function(ssn, dist, network = TRUE, fallback = FALSE) {
   force(ssn)

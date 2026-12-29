@@ -8,7 +8,8 @@
 # one and report that it converged. So a fit is made from four starts, SSN2's own and the three
 # below, and the one with the highest restricted likelihood is kept. A start gives the range, in
 # metres, and the network's share of the training stations' variance, the nugget taking the rest. A
-# start that errors or does not converge is passed over; a fit fails when all four do.
+# start that errors or does not converge is passed over; a fit fails when all four do, or when the
+# one kept gives no finite prediction.
 tkg_starts <- data.frame(range = c(3000, 10000, 100000), share = c(0.2, 0.8, 0.5))
 # SSN2's own start fell short when the kept fit's log-likelihood is over its own by more than this.
 tkg_short_min <- 0.5
@@ -66,7 +67,7 @@ tkg_recover_verdict <- function(leak, gain, failed) {
             word(pass[["can_fail"]])),
     sprintf("3. The network is found (truth B, blocked CV: the kriging's squared error less the regression's, z below -%d on every theta): %s",
             tkg_z_max, word(pass[["found"]])),
-    sprintf("Fits that failed from every start (at most %.0f %% under each truth, and in the end-to-end sets): %s",
+    sprintf("Fits that failed (at most %.0f %% under each truth, and in the end-to-end sets): %s",
             100 * tkg_failed_max, word(fits_ok)),
     sprintf("Recovery: %s", word(all(pass) && fits_ok))
   ))
