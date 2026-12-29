@@ -244,7 +244,7 @@ lines <- c(
   "the regression scored again here gives the stored GSDD at every station-year in both pools, within 1e-10 degC-days",
   "the kriging with no network part gives the stored regression's held-out theta in both pools, within 1e-8 of theta's spread",
   sprintf("stations %d; truth station-years %d; read by the statistic %d", length(ids), nrow(fr$truth), length(base_stat$paired)),
-  sprintf("station-years the kriging has no GSDD for: %d%s", nrow(none),
+  sprintf("station-years the kriging has no GSDD for, in either pool: %d%s", nrow(unique(none[c("station_number", "year")])),
           if (nrow(none)) paste0(" (", paste(none$station_number, none$year, none$run, collapse = "; "), ")") else ""),
   "",
   "## Scores by run (GSDD in degC-days, daily RMSE and bias in degC)",

@@ -11,7 +11,7 @@ local_tkg_rule <- function() {
 tkg_good <- function(r) {
   leak <- expand.grid(pool = r$tkg_pools_of$A, theta = r$tkg_theta, stringsAsFactors = FALSE)
   leak$z <- ifelse(leak$pool == "leakfree", 0, -5)
-  list(leak = leak, gain = data.frame(theta = r$tkg_theta, z = -5), failed = c(A = 0, B = 0, C = 0))
+  list(leak = leak, gain = data.frame(theta = r$tkg_theta, z = -5), failed = c(A = 0, B = 0, C = 0, "end to end" = 0))
 }
 
 test_that("the simulation and the thresholds are the registered ones", {
@@ -70,6 +70,9 @@ test_that("each of the three lines passes and fails on its own", {
   w <- do.call(r$tkg_recover_verdict, g)
   expect_false(w$ok)
   expect_true(all(w$pass))
+  # the end-to-end sets are few, so they are read on their own
+  g$failed[] <- c(0, 0, 0, 0.02)
+  expect_false(do.call(r$tkg_recover_verdict, g)$ok)
 })
 
 test_that("a verdict on incomplete results is refused", {

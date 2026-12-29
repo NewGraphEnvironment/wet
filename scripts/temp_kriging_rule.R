@@ -28,7 +28,8 @@ tkg_seed <- 239L
 tkg_n_sets <- NA_integer_   # sets a truth
 tkg_n_e2e <- 3L             # end-to-end sets, under truth B
 tkg_z_max <- 3
-tkg_failed_max <- 0.01      # share of a truth's fits that may fail two times
+tkg_failed_max <- 0.01      # share of the fits that may fail two times, in each of tkg_failed_of
+tkg_failed_of <- c(tkg_truths, "end to end")
 tkg_theta <- c("eq0", "eq1", "rate")
 # the pools each truth is run in; the two planted pools remove one direction of the related stations
 tkg_pools_of <- list(A = c("blocked", "leakfree", "removes upstream only", "removes downstream only"),
@@ -37,8 +38,8 @@ tkg_pools_of <- list(A = c("blocked", "leakfree", "removes upstream only", "remo
 # ---- the recovery's verdict -------------------------------------------------------------------------------
 # `leak`: the kriging under truth A, a row per pool and theta, with `pool`, `theta` and `z`, the leak in
 # Monte Carlo standard errors. `gain`: under truth B in blocked CV, a row per theta with `theta` and `z`,
-# the kriging's squared error less the regression's. `failed`: per truth, the share of the kriging's
-# fits that failed two times, the end-to-end sets' among truth B's.
+# the kriging's squared error less the regression's. `failed`: the share of the kriging's
+# fits that failed two times, under each truth and in the end-to-end sets, each read on its own.
 tkg_recover_verdict <- function(leak, gain, failed) {
   one <- function(d, want, what) {
     if (!is.data.frame(d) || !all(c(names(want), "z") %in% names(d)) || nrow(d) != nrow(want) ||
@@ -49,8 +50,9 @@ tkg_recover_verdict <- function(leak, gain, failed) {
   }
   one(leak, expand.grid(pool = tkg_pools_of$A, theta = tkg_theta, stringsAsFactors = FALSE), "leak")
   one(gain, data.frame(theta = tkg_theta), "gain")
-  if (!identical(sort(names(failed)), tkg_truths) || !all(is.finite(failed)) || any(failed < 0 | failed > 1)) {
-    stop("failed must hold a share for each truth", call. = FALSE)
+  if (!setequal(names(failed), tkg_failed_of) || length(failed) != length(tkg_failed_of) || !all(is.finite(failed)) ||
+        any(failed < 0 | failed > 1)) {
+    stop("failed must hold a share for each truth and for the end-to-end sets", call. = FALSE)
   }
   free <- leak$pool == "leakfree"
   pass <- c(leakfree = all(abs(leak$z[free]) < tkg_z_max), can_fail = all(leak$z[!free] < -tkg_z_max),
@@ -64,7 +66,8 @@ tkg_recover_verdict <- function(leak, gain, failed) {
             word(pass[["can_fail"]])),
     sprintf("3. The network is found (truth B, blocked CV: the kriging's squared error less the regression's, z below -%d on every theta): %s",
             tkg_z_max, word(pass[["found"]])),
-    sprintf("Fits that failed two times (at most %.0f %% of a truth's): %s", 100 * tkg_failed_max, word(fits_ok)),
+    sprintf("Fits that failed two times (at most %.0f %% under each truth, and in the end-to-end sets): %s",
+            100 * tkg_failed_max, word(fits_ok)),
     sprintf("Recovery: %s", word(all(pass) && fits_ok))
   ))
 }

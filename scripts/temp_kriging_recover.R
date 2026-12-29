@@ -215,7 +215,8 @@ names(leak)[3] <- "z"
 gain <- gain_of("B", "blocked")
 e2e <- lapply(seq_len(n_e2e), function(k) readRDS(file.path(dir_sets, sprintf("e2e_%04d.rds", k))))
 e2e_failed <- unlist(lapply(e2e, function(s) s$fits$failed))
-failed <- vapply(tkg_truths, function(t) mean(c(fits$failed[fits$truth == t], if (t == "B") e2e_failed)), numeric(1))
+failed <- c(vapply(tkg_truths, function(t) mean(fits$failed[fits$truth == t]), numeric(1)),
+            "end to end" = if (pilot) 0 else mean(e2e_failed))
 verdict <- tkg_recover_verdict(leak, gain, failed)
 
 if (pilot) {
@@ -227,7 +228,7 @@ if (pilot) {
   print(at_n(gain), digits = 3)
   print(tab, digits = 3)
   secs <- vapply(sets, `[[`, numeric(1), "secs")
-  print(data.frame(truth = tkg_truths, seconds_a_set = as.numeric(tapply(secs, truth_of, mean)), failed = failed,
+  print(data.frame(truth = tkg_truths, seconds_a_set = as.numeric(tapply(secs, truth_of, mean)), failed = failed[tkg_truths],
                    boundary = as.numeric(tapply(fits$boundary, fits$truth, mean))), digits = 3)
   quit(status = 0)
 }
