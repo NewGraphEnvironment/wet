@@ -211,8 +211,8 @@ tkg_md5_files <- function(f) {
 }
 
 # What the network is made from, one value each: the two files above, the frame, the tree and the
-# lines as read, the stations' placement and the SSNbler build. The key is 10 hex over them.
-tkg_recipe_names <- c("code", "frame", "tree", "lines", "placement", "ssnbler")
+# lines as read, the stations' placement and the SSNbler and SSN2 builds. The key is 10 hex over them.
+tkg_recipe_names <- c("code", "frame", "tree", "lines", "placement", "ssnbler", "ssn2")
 tkg_network_key <- function(recipe) {
   if (!identical(names(recipe), tkg_recipe_names) || !all(lengths(recipe) == 1L)) {
     stop("the recipe holds ", paste(tkg_recipe_names, collapse = ", "), ", one value each", call. = FALSE)
@@ -230,6 +230,24 @@ tkg_content <- function(net) {
   s <- net$stations
   tkg_md5_text(c(paste(names(s), collapse = "|"), do.call(paste, c(lapply(s, txt), sep = "|")),
                  txt(net$total), txt(net$connected)))
+}
+
+# From an SSN object on disk, as a fit reads it: `one`, per station (`ids`, in that order) the metres it
+# is above where its path meets each other station's, NA between networks; and each station's
+# `network`. SSN2 names a matrix's rows by the `pid` in the object's own station layer, so this holds
+# only when that layer and the matrices are one build's.
+tkg_ssn_one_way <- function(ssn, ids) {
+  o <- match(ids, ssn$obs$station_number)
+  if (anyNA(o) || nrow(ssn$obs) != length(ids)) stop("the SSN object does not hold the network's stations", call. = FALSE)
+  ng <- SSN2::ssn_get_netgeom(ssn$obs[o, ], c("pid", "NetworkID"), reformat = TRUE)
+  one <- matrix(NA_real_, length(ids), length(ids), dimnames = list(ids, ids))
+  for (m in SSN2::ssn_get_stream_distmat(ssn)) {
+    i <- match(as.numeric(rownames(m)), as.numeric(ng$pid))
+    j <- match(as.numeric(colnames(m)), as.numeric(ng$pid))
+    if (anyNA(c(i, j))) stop("a distance matrix holds a station not in the SSN object", call. = FALSE)
+    one[i, j] <- m
+  }
+  list(one = one, network = as.integer(as.character(ng$NetworkID)))
 }
 
 # The md5 of each distance matrix SSN2 wrote, which a fit reads from disk.

@@ -127,7 +127,7 @@ test_that("a network is refused when its key, its code or its content is not wha
   root <- withr::local_tempdir()
   code <- withr::local_tempfile(lines = "one")
   recipe <- list(code = l$tkg_md5_files(code), frame = "abc", tree = "def", lines = "123", placement = "456",
-                 ssnbler = "x")
+                 ssnbler = "x", ssn2 = "y")
   net <- list(recipe = recipe, stations = data.frame(station_number = "a", afv = 0.123456789012),
               total = matrix(0, 1, 1), connected = matrix(FALSE, 1, 1))
   key <- l$tkg_network_key(recipe)

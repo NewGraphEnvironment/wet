@@ -144,7 +144,7 @@ walked <- tkg_distance(subset, sites)
 
 recipe <- list(code = code, frame = fr$key, tree = tree_md5, lines = lines_md5,
                placement = tkg_md5_text(sprintf("%s %.0f %.3f", sites$station_number, sites$linear_feature_id, sites$up_m)),
-               ssnbler = ssnbler)
+               ssnbler = ssnbler, ssn2 = as.character(utils::packageVersion("SSN2")))
 key <- tkg_network_key(recipe)
 dir <- file.path(root, "temp_kriging", paste0("network_", key))
 say("network:", key)
@@ -203,43 +203,48 @@ build <- function(dir) {
   if (!isTRUE(SSNbler::ssn_check(ssn, check_obs = TRUE, verbose = FALSE))) fail("ssn_check found a problem")
   say("ssn_assemble done:", nrow(ssn$edges), "of", n, "edges")
   SSN2::ssn_create_distmat(ssn, overwrite = TRUE)
-  o <- ssn$obs[match(sites$station_number, ssn$obs$station_number), ]
-  ng <- SSN2::ssn_get_netgeom(o, c("pid", "NetworkID"), reformat = TRUE)
-  # SSN2 keeps, per network, the metres each station is above where it meets each other one
-  one <- matrix(NA_real_, nrow(o), nrow(o), dimnames = dimnames(walked$total))
-  for (m in SSN2::ssn_get_stream_distmat(ssn)) {
-    i <- match(as.numeric(rownames(m)), as.numeric(ng$pid))
-    j <- match(as.numeric(colnames(m)), as.numeric(ng$pid))
-    if (anyNA(c(i, j))) fail("a distance matrix holds a station not in the object")
-    one[i, j] <- m
-  }
-  total <- one + t(one)
-  fc <- !is.na(one) & (one == 0 | t(one) == 0)
+  w <- tkg_ssn_one_way(ssn, sites$station_number)
+  fc <- !is.na(w$one) & (w$one == 0 | t(w$one) == 0)
   diag(fc) <- FALSE
-  if (!identical(is.na(total), is.na(walked$total))) fail("the networks are not the tree's")
-  dist_off <- max(abs(total / walked$total - 1)[upper.tri(total) & !is.na(total)])
-  if (!isTRUE(dist_off <= dist_tol)) fail("a stream distance is not the walk's: ", dist_off)
-  if (length(tkg_pairs_differ(fc, fr$related))) fail("flow connection is not the frame's related stations")
   net <- list(key = key, recipe = recipe,
               stations = data.frame(station_number = sites$station_number, linear_feature_id = sites$linear_feature_id,
                                     up_m = sites$up_m, outlet = subset$outlet[on],
-                                    network = as.integer(as.character(ng$NetworkID)), afv = o$afvArea),
-              total = total, connected = fc, files = tkg_ssn_files(path),
-              checks = list(afv = afv_off, dist = dist_off, afv_range = range(edges$afvArea)))
+                                    network = w$network,
+                                    afv = ssn$obs$afvArea[match(sites$station_number, ssn$obs$station_number)]),
+              total = w$one + t(w$one), connected = fc, files = tkg_ssn_files(path),
+              checks = list(afv = afv_off, afv_range = range(edges$afvArea)))
   saveRDS(net, file.path(dir, "network.rds"))
+}
+# What a network holds against the tree, whether it was built now or read from the cache: every
+# station's additive function value, the stream distances, and flow connection. Returns the largest
+# relative difference in distance.
+check <- function(net) {
+  fail <- function(...) stop("the network is not the tree's: ", ..., call. = FALSE)
+  if (!identical(net$recipe, recipe) || !identical(net$stations$station_number, sites$station_number)) fail("its recipe")
+  if (!isTRUE(max(abs(net$stations$afv / subset$afv[on] - 1)) <= afv_tol)) fail("an additive function value")
+  if (!identical(net$stations$outlet, subset$outlet[on]) || !identical(is.na(net$total), is.na(walked$total))) fail("its networks")
+  off <- max(abs(net$total / walked$total - 1)[upper.tri(net$total) & !is.na(net$total)])
+  if (!isTRUE(off <= dist_tol)) fail("a stream distance: ", off)
+  if (length(tkg_pairs_differ(net$connected, fr$related))) fail("flow connection is not the frame's related stations")
+  off
+}
+same_code <- function() {
+  if (!identical(tkg_md5_files(tkg_network_files), code)) stop("the code changed while this ran: run it again", call. = FALSE)
 }
 
 if (!file.exists(file.path(dir, "network.rds"))) {
   part <- paste0(dir, ".part")
   unlink(part, recursive = TRUE)
   build(part)
+  check(readRDS(file.path(part, "network.rds")))
+  same_code()
   if (!file.rename(part, dir)) stop("could not move the built network to ", dir, call. = FALSE)
   say("built")
 }
 net <- readRDS(file.path(dir, "network.rds"))
-stopifnot(identical(net$recipe, recipe), identical(net$stations$station_number, sites$station_number),
-          identical(tkg_ssn_files(file.path(dir, "stations.ssn")), net$files))
-if (!identical(tkg_md5_files(tkg_network_files), code)) stop("the code changed while this ran: run it again", call. = FALSE)
+dist_off <- check(net)
+stopifnot(identical(tkg_ssn_files(file.path(dir, "stations.ssn")), net$files))
+same_code()
 
 # ---- the report ---------------------------------------------------------------------------------------
 st <- net$stations
@@ -251,7 +256,7 @@ q <- stats::quantile(nearest / 1000, c(0, 0.25, 0.5, 0.75, 1), names = FALSE)
 sizes <- table(as.integer(per))
 gap_lines <- if (nrow(gaps)) {
   sprintf("  %.0f into %.0f (%s), %s", gaps$linear_feature_id, gaps$downstream_id, gaps$downstream_method,
-          ifelse(gaps$on_path, "on a station's path: the network ends there", "a joining segment, left out"))
+          ifelse(gaps$on_path, "on a path", "into a path"))
 }
 out <- c(
   "The whole-station temperature baseline's stations on the stream network, one SSN object (#223, #239)",
@@ -261,14 +266,15 @@ out <- c(
   sprintf("tree: fwapg.mainflow_tree_area, %d segments on or joining the stations' paths; md5 of the tree as read %s",
           nrow(subset), tree_md5),
   sprintf("lines md5 %s; placement md5 %s; network code %s", lines_md5, recipe$placement, code),
-  sprintf("SSNbler %s (%s), SSN2 %s", d$Version, ssnbler, as.character(utils::packageVersion("SSN2"))),
+  sprintf("SSNbler %s (%s), SSN2 %s", d$Version, ssnbler, recipe$ssn2),
   "",
   "## The network",
   sprintf("lines %d: %d on a station's path, %d joining", nrow(subset), sum(subset$role == "path"),
           sum(subset$role == "joining")),
   sprintf("line ends moved onto the node they flow into, off it by %g mm or less: %d (largest %.3f mm)", 1000 * snap_m,
           length(snapped), 1000 * max(0, gap[snapped])),
-  sprintf("steps across a gap between two lines, where the network ends: %d", nrow(gaps)), gap_lines,
+  sprintf("steps across a gap between two lines: %d on a station's path, where the network ends; %d into a path, left out",
+          sum(gaps$on_path), sum(!gaps$on_path)), gap_lines,
   sprintf("outlets %d; stations %d, no two on one segment; alone on their network %d, with another on it %d",
           length(per), nrow(st), sum(alone), sum(!alone)),
   sprintf("  networks by stations: %s", paste(sprintf("%d with %s", as.integer(sizes), names(sizes)), collapse = ", ")),
@@ -278,7 +284,7 @@ out <- c(
   "SSNbler's topology check: no node error; its outlets and edge relationships are the tree's",
   sprintf("additive function values %.3g to %.3g; largest relative difference from the whole tree's %.1g",
           net$checks$afv_range[1], net$checks$afv_range[2], net$checks$afv),
-  sprintf("stream distances: largest relative difference between SSN2's and the walk by hand %.1g", net$checks$dist),
+  sprintf("stream distances: largest relative difference between SSN2's and the walk by hand %.1g", dist_off),
   "flow connection on the tree and on the object: the frame's related stations, pair for pair",
   paste("the subset rule on the fwapg fork's Nechako pilot:", pilot),
   "",

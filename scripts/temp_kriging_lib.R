@@ -22,12 +22,16 @@ tkg_load <- function(envir = globalenv()) {
 
 # ---- the candidate ------------------------------------------------------------------------------------
 # The network's SSN object with its stations in the order of the network's station table, which is
-# the frame's.
+# the frame's. The distances a fit will read, paired with stations by the object's own station layer,
+# must be the network's: a layer from another build would pair them wrongly without an error.
 tkg_ssn <- function(net) {
-  ssn <- SSN2::ssn_import(net$ssn, overwrite = FALSE)
-  i <- match(net$stations$station_number, ssn$obs$station_number)
-  if (anyNA(i) || nrow(ssn$obs) != length(i)) stop("the SSN object does not hold the network's stations", call. = FALSE)
-  ssn$obs <- ssn$obs[i, ]
+  ids <- net$stations$station_number
+  ssn <- suppressMessages(SSN2::ssn_import(net$ssn, overwrite = FALSE))
+  one <- tkg_ssn_one_way(ssn, ids)$one
+  if (!identical(unname(one + t(one)), unname(net$total))) {
+    stop("the SSN object pairs its stations with other distances than the network's", call. = FALSE)
+  }
+  ssn$obs <- ssn$obs[match(ids, ssn$obs$station_number), ]
   ssn
 }
 

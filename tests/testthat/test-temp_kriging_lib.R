@@ -74,6 +74,25 @@ test_that("a network with no training site, and one of a single site, are predic
   expect_equal(q$mean, p$mean[1], tolerance = 1e-4)
 })
 
+test_that("the network's SSN object comes back in the stations' order, and is refused when its layer is another's", {
+  l <- local_tkg_lib()
+  m <- local_middle_fork()
+  ssn <- m$ssn
+  ssn$obs$station_number <- sprintf("s%02d", seq_len(nrow(ssn$obs)))
+  dir <- withr::local_tempdir()
+  SSN2::ssn_write(ssn, file.path(dir, "a.ssn"), copy_dist = TRUE)
+  ids <- rev(ssn$obs$station_number)
+  k <- rev(seq_along(ids))
+  net <- list(ssn = file.path(dir, "a.ssn"), stations = data.frame(station_number = ids), total = m$dist[k, k])
+  expect_identical(l$tkg_ssn(net)$obs$station_number, ids)
+  # two stations of one network change places in the station layer; the matrices stay as they were
+  i <- which(m$net == m$net[1])[1:2]
+  ssn$obs$station_number[i] <- ssn$obs$station_number[rev(i)]
+  SSN2::ssn_write(ssn, file.path(dir, "b.ssn"), copy_dist = TRUE)
+  net$ssn <- file.path(dir, "b.ssn")
+  expect_error(l$tkg_ssn(net), "other distances")
+})
+
 test_that("the covariance written by hand is SSN2's", {
   l <- local_tkg_lib()
   m <- local_middle_fork()
