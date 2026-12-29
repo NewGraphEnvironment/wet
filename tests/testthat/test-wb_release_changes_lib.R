@@ -68,3 +68,24 @@ test_that("a moved default is counted by group and way, and one in a single tabl
   bad$source[1] <- "vic"
   expect_error(e$wrc_picks(old, bad), "not one of the two")
 })
+
+test_that("a copy that is not the live build, or whose output report is another run's, is refused", {
+  e <- wrc()
+  live <- strrep("1a", 16)
+  pub <- c("title", paste0("parts identical: 2 of 2; live parts md5 ", live))
+  out <- c("# output", "", "province run: 042b51cc4a; annual AET: cfu; adjustment applied")
+  expect_true(e$wrc_published(live, "042b51cc4a", pub, out))
+  expect_error(e$wrc_published(strrep("72", 16), "042b51cc4a", pub, out), "not the live build's")
+  expect_error(e$wrc_published(live, "768876badf", pub, out), "the copy of 768876badf")
+  expect_error(e$wrc_published(live, "042b51cc4a", pub[1], out), "0 live builds")
+  expect_error(e$wrc_published(live, "042b51cc4a", pub, out[1:2]), "output report is of province run")
+})
+
+test_that("the tracked publish and output reports name one live build and one run", {
+  e <- wrc()
+  skip_if_not(file.exists(test_path("../../data/checks/discharge_publish_20260717.txt")))
+  pub <- readLines(test_path("../../data/checks/discharge_publish_20260717.txt"))
+  out <- readLines(test_path("../../data/checks/wb_output_20260717.txt"))
+  live <- sub(".*live parts md5 ([0-9a-f]{32}).*", "\\1", grep("live parts md5", pub, value = TRUE))
+  expect_true(e$wrc_published(live, "042b51cc4a", pub, out))
+})

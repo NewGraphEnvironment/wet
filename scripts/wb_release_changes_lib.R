@@ -88,3 +88,20 @@ wrc_pick_lines <- function(x) {
     if (nrow(b)) c(sprintf("%-5s %10s %9s", "group", "to_balance", "to_routed"),
                    sprintf("%-5s %10d %9d", b$group, b$to_balance, b$to_routed)))
 }
+
+# The copy is the published build: its parts' digest is the live one the published release's tracked
+# publish report gives, and its province run the one that release's output report is of (the rivers
+# are read from there). A copy checked against its own manifest alone could be any earlier build.
+wrc_published <- function(digest, province_run, publish_report, output_report) {
+  live <- regmatches(publish_report, regexpr("(?<=live parts md5 )[0-9a-f]{32}", publish_report, perl = TRUE))
+  if (length(live) != 1L) stop("the publish report names ", length(live), " live builds, not one", call. = FALSE)
+  if (!identical(digest, live)) {
+    stop("the copy's parts are not the live build's: md5 ", digest, ", the publish report's ", live, call. = FALSE)
+  }
+  run <- regmatches(output_report, regexpr("(?<=^province run: )[0-9a-f]+", output_report, perl = TRUE))
+  if (!identical(run, province_run)) {
+    stop("the output report is of province run ", paste(run, collapse = ", "), ", the copy of ", province_run,
+         call. = FALSE)
+  }
+  invisible(TRUE)
+}

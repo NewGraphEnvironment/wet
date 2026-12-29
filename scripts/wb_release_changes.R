@@ -2,12 +2,13 @@
 #
 #   Rscript scripts/wb_release_changes.R <a copy of the published tree: the directory of its manifest.json>
 #
-# Run after scripts/wb_output.R and scripts/segment_output.R on a refit, before its upload. It reads the
-# copy's month-0 parts (every part it reads held to the manifest's md5) and the new fit's output/ and
-# segment/, and reports the watersheds whose annual depth of runoff moved, the major rivers' modelled
-# over observed flow beside the published release's output report, and the segments whose default
-# source moved, by watershed group. It decides nothing. scripts/wb_refit_accept.R --changes did the
-# same for #263's refit on one release, and stops on any other.
+# Run after scripts/wb_output.R and scripts/segment_output.R on a refit, before its upload. It refuses a
+# copy that is not the live build the published release's publish report names. It reads the copy's
+# month-0 parts (every part it reads held to the manifest's md5) and the new fit's output/ and segment/,
+# and reports the watersheds whose annual depth of runoff moved, the major rivers' modelled over observed
+# flow beside the published release's output report, and the segments whose default source moved, by
+# watershed group. It decides nothing. scripts/wb_refit_accept.R --changes did the same for #263's refit
+# on one release, and stops on any other.
 #
 # Report: data/checks/wb_release_changes_<release>.txt.
 
@@ -39,8 +40,12 @@ stopifnot(identical(man$id, "discharge/fwa/v1"))
 old_release <- man$fit$release
 if (identical(man$fit$score_code_md5, code_md5)) stop("the copy is the new fit's own tree", call. = FALSE)
 # one output report per release: on one release the major rivers would be the new fit's on both sides
-if (identical(old_release, release)) stop("the published tables are on this release too, HYDAT ", release, call. = FALSE)
+if (identical(old_release, release)) {
+  stop("the published tables are on this release too, HYDAT ", release, call. = FALSE)
+}
 cat_pub <- wet_catalog(file.path(pub, "manifest.json"))
+wrc_published(wet_catalog_digest(cat_pub), man$fit$province_run,
+              readLines(wb_report("discharge_publish", old_release)), readLines(wb_report("wb_output", old_release)))
 part <- function(dataset) {
   p <- cat_pub[cat_pub$dataset == paste0(man$id, "/", dataset), ]
   f <- file.path(pub, p$key)

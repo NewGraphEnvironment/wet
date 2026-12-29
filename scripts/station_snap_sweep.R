@@ -159,9 +159,23 @@ sweep <- function(label) {
   pick <- data.frame(station_number = snap$station_number, linear_feature_id = snap$linear_feature_id,
                      blue_line_key = cand$blue_line_key[i], measure = cand$measure[i],
                      gross_km2 = st$drainage_area_gross_km2[match(snap$station_number, st$station_number)])
-  pick <- pick[!is.na(pick$blue_line_key), ]
-  pick$locatealong <- cand$locatealong[match(paste(pick$station_number, pick$linear_feature_id),
-                                             paste(cand$station_number, cand$linear_feature_id))]
+  pick$locatealong <- cand$locatealong[i]
+  # since #341 a snap can land on a segment of the river that is none of the candidates: its
+  # position is the station's nearest point on that segment, as vm_catchments() takes it
+  for (k in which(is.na(pick$blue_line_key) & !is.na(pick$linear_feature_id))) {
+    s1 <- st[match(pick$station_number[k], st$station_number), ]
+    p <- DBI::dbGetQuery(conn, sprintf("
+      SELECT blue_line_key::int AS blue_line_key, downstream_route_measure + length_metre * ST_LineLocatePoint(
+               ST_LineMerge(geom), ST_Transform(ST_SetSRID(ST_MakePoint(%.10f, %.10f), 4326), 3005)) AS measure
+      FROM whse_basemapping.fwa_stream_networks_sp WHERE linear_feature_id = %.0f",
+                                       s1$lon, s1$lat, pick$linear_feature_id[k]))
+    stopifnot(nrow(p) == 1L, !is.na(p$measure))
+    pick[k, c("blue_line_key", "measure")] <- p
+    r <- try_sql(sprintf("SELECT count(*)::integer AS n FROM whse_basemapping.fwa_locatealong(%d, %.17g)",
+                         p$blue_line_key, p$measure))
+    pick$locatealong[k] <- if (is.character(r)) paste("error:", first_line(r)) else as.character(r$n)
+  }
+  pick <- pick[!is.na(pick$linear_feature_id), ]
   ws <- lapply(seq_len(nrow(pick)), function(k) {
     r <- try_sql(sprintf("SELECT count(*)::integer AS n, sum(area_ha)::double precision / 100 AS km2
                           FROM whse_basemapping.fwa_watershedatmeasure(%d, %.17g)",
@@ -299,19 +313,21 @@ refills <- lapply(which(refill), function(k) {
   list(table = tab, before = nrow(b), after = nrow(a), lost = sum(is.na(i)), gained = sum(!id(a) %in% id(b)),
        order = sum(b$stream_order != a$stream_order[i], na.rm = TRUE),
        geom = sum(b$geom_md5 != a$geom_md5[i], na.rm = TRUE), parts = c(sum(b$parts), sum(a$parts)),
-       rows_back = nrow(b))
+       rows = b)
 })
 conn <- connect()
 back_defs <- fun_defs()
-back_rows <- vapply(refills, function(r) nrow(table_rows(r$table)), 0L)
+# every row, geometry included: the refill keeps the count, so a count could not tell
+back_same <- vapply(refills, function(r) identical(table_rows(r$table), r$rows), NA)
 DBI::dbDisconnect(conn)
-if (!identical(back_defs, old_defs) || !identical(back_rows, vapply(refills, `[[`, 0L, "rows_back"))) {
+refills <- lapply(refills, function(r) r[names(r) != "rows"])
+if (!identical(back_defs, old_defs) || !all(back_same)) {
   stop("after the rollback the functions or the refilled table are not what they were: check the database",
        call. = FALSE)
 }
 moved_defs <- names(old_defs)[old_defs != after$defs[names(old_defs)]]
 stopifnot(identical(names(old_defs), names(after$defs)))
-stamp("rolled back; every function has the definition it had")
+stamp("rolled back; every function has the definition it had and the refilled table its rows")
 
 dir.create(dirname(out_rds), recursive = TRUE, showWarnings = FALSE)
 saveRDS(list(stations = st, before = before, after = after, ties = tie, migrations = basename(migrations),
@@ -415,7 +431,8 @@ lines <- c(
   sprintf("Migrations, from fwapg commit %s:", commit),
   sprintf("  %s (md5 %s)%s", basename(migrations), migration_md5,
           ifelse(refill, ", tried apart: it refills a table", "")),
-  "Applied inside transactions and rolled back; every function below had its old definition after the rollback.",
+  paste("Applied inside transactions and rolled back; after the rollback every function below had its old definition",
+        "and a refilled table its old rows, geometry included."),
   "Functions, md5 of the definition before -> under the trial:",
   sprintf("  %s  %s -> %s", names(old_defs), old_defs, ifelse(names(old_defs) %in% moved_defs, after$defs, "the same")),
   sprintf("fwa_watershedatmeasure() %s; under the trial it %s.", if (exbc) {
