@@ -1,6 +1,6 @@
-# Station snapping on the FWA: the river's own segment, and what fwapg#41 changes
+# Station snapping on the FWA: the river's own segment, and what the fork's migrations change
 
-**Verified:** 2026-12-28 (the river's own segment and the lake flag), 2026-10-27 (fwapg#41) · **Issues:** #127 (from NewGraphEnvironment/fwapg#41, PR NewGraphEnvironment/fwapg#43); #341 (#361, #345; #361 from #351) · **Produced by:** `scripts/station_snap_compare.R` → `data/checks/station_snap_compare_20260717.txt`; `scripts/station_snap_sweep.R` → `data/checks/station_snap_sweep_20260717.txt`, HYDAT 2026-07-17, fwapg commit b088b43's `db/migrations/202610240132__indexpoint_tiebreak.sql` (md5 `98d84a339d18f1eb11a917c60f9012ad`) tried in a rolled-back transaction; run logs `data/logs/127/station_snap_sweep_*` · **Status:** measured; the database is not migrated (that waits on the upstream review)
+**Verified:** 2026-12-29 (the fork's three migrations), 2026-12-28 (the river's own segment and the lake flag) · **Issues:** #393; #127; #341 (#361, #345; #361 from #351) · **Produced by:** `scripts/station_snap_compare.R` → `data/checks/station_snap_compare_20260717.txt`; `scripts/station_snap_sweep.R` → `data/checks/station_snap_sweep_20260717.txt`, HYDAT 2026-07-17, the fwapg fork's `db/migrations/` at 7e4327b tried in rolled-back transactions; run log `data/logs/393/snap_sweep*` · **Status:** measured; the database is not migrated yet (the refit does it, #393)
 
 ## A river's gauge goes on the river's own segment
 
@@ -26,54 +26,34 @@
 | the station regulation table, the logger sites | none | they use the picker as it was before this change, under their own registered rules (`scripts/station_regulation_lib.R`) |
 | the articles' maps | none | `vm_catchments()` takes the measure on the snapped segment itself, equal at every gauge drawn |
 
-## What fwapg#41 changes: the answer
+## What the fork's pending migrations change: the answer
 
-Migrating to fwapg#41's `fwa_indexpoint()` moves one station's snap among the 490 swept: **08KD006** (Willow River above Hay Creek, a calibration station). It moves from segment 703862843 to 703862887. Its fundamental watershed changes from 8483126 to 7713002, and its stored upstream area from 2,863.8 to 2,861.1 km². It is accepted either way. The catchment cut at its snapped measure, which came back empty before, is 2,861.2 km² after, against HYDAT's 2,863 km². Every other station keeps its segment, watershed, area, acceptance and lake flag.
+The fwapg fork holds three migrations the database does not have yet: `202610131654` (`fwa_watershedatmeasure()` stops reading hydrosheds and NHD outside BC), `202610240132` (`fwa_indexpoint()` breaks a tie between two segments of one stream) and `202611131236` (`fwa_named_streams` refilled). Together they move **one station's snap among the 490 swept: 08KD006** (Willow River above Hay Creek, a calibration station), from segment 703862843 to 703862887. Its fundamental watershed changes from 8483126 to 7713002 and its stored upstream area from 2,863.8 to 2,861.1 km². It is accepted either way. Every other station keeps its segment, watershed, area, acceptance and lake flag.
 
-Two more things come back:
-- **`fwa_locatealong()`** now finds a point at every candidate's measure. Before the migration it found none at 114 of the 2,304 candidates.
-- **One more catchment:** 08LB050's (Mann Creek near Blackpool) raised an error before and is 287.5 km² after, on the same segment.
-
-The 480 picked catchments that came back before still come back after, with the same areas. Measures on the same segment moved by at most 1.9 mm (median 0.03 mm).
+Two catchments that did not come back now do: 08KD006's, empty before, is 2,861.2 km² against HYDAT's 2,863, and 08LB050's (Mann Creek near Blackpool), an error before, is 287.5 km² on the same segment. The 482 that came back before are unchanged.
 
 ## What changes, by cause
 
 | cause | where it shows | effect on wet |
 |---|---|---|
-| An exact tie between two segments of one stream now goes to the segment starting at the shared vertex; before, which one came back was the query plan's row order | 76 tied streams at 64 stations. 36 of them now return the other segment. At 4 of them the old segment and measure were ones `fwa_locatealong()` could not place. 3 ties are on the stream a station is snapped to. | 08KD006's snap moves. 08EC013 and 08LB050 are tied on their picked stream but already returned the segment the new rule picks. |
-| The measure comes from the geometry's m, and the measure consumers accept a measure equal to the top of a stream's last segment | 110 candidates, all on the top segment of their stream. The old measure ran past that segment's top by up to 1.1 mm, or sat at it, and `fwa_locatealong()` returned nothing. | None: none of the 110 is a station's pick. |
-| `FWA_SliceWatershedAtPoint` keeps its slice fraction in [0, 1] | 08LB050's catchment: `line_interpolate_point: 2nd arg isn't within [0,1]` before, 287.5 km² after | The vignette map path only (`scripts/vignette_map_lib.R`); 08LB050 is a test station. |
-| The outer order is the raw distance and then the segment id, not the distance rounded to 3 decimals | 0 stations whose 5 returned streams changed | None. |
+| An exact tie between two segments of one stream now goes to the segment starting at the shared vertex; before, the query plan's row order decided | 76 tied streams at 64 stations, 36 of which now return the other segment. At 4 of them `fwa_locatealong()` could not place the old segment and measure. 3 ties are on the stream a station is snapped to. | 08KD006's snap moves. 08EC013 and 08LB050 are tied on their picked stream and already returned the segment the rule picks. |
+| `fwa_watershedatmeasure()` no longer runs the border-crossing test that came before hydrosheds and NHD | 08LB050, where that test raised `line_interpolate_point: 2nd arg isn't within [0,1]` | Maps only (`scripts/vignette_map_lib.R`); 08LB050 is a test station. |
+| The same change, for area outside BC | None of the 29 picked positions with an upstream border crossing changes area: this database holds the cross-border watershed polygons (2,053 of them) and has no hydrosheds or NHD table | None. A database without those polygons would lose that area. |
+| `fwa_named_streams` is refilled with merged lines | the same 11,681 rows by name, stream and group; 457,126 line parts become 24,797 | None: no wet code reads it. |
 
-## What the migration does not fix
+## What the migrations do not fix
 
-After the migration, `fwa_watershedatmeasure()` still returns nothing at 5 picked positions and raises an error at 3. All 8 behave the same way before. Their causes are unresolved; the migration does not touch them.
+- **110 of the 2,304 candidates** are still at a measure where `fwa_locatealong()` finds nothing. None is on the segment a station is snapped to. An earlier form of the tie-break, swept in October 2026 (md5 `98d84a33`), mended them by reading the measure from the geometry; the fork merged a smaller one that does not.
+- **Six picked catchments:** no rows at 08DA011, 08HA066, 08HA067 and 08NE021 (test stations, their snaps refused) and at 08OA003 (calibration, accepted, 0.6 km²), and `more than one row returned by a subquery used as an expression` at 08HF011 (test, accepted, 25 km²). All six behave the same before. 07GC001 and 08MH141, on this list in October, come back since #341 moved them to their river's own segment.
 
-| station | set | accepted | gross km² | result |
-|---|---|---|---|---|
-| 07GC001 | test | yes | 2,403.0 | `more than one row returned by a subquery used as an expression` (upstream crosses into Alberta) |
-| 08HF011 | test | yes | 25.0 | same error |
-| 08MH141 | calibration | yes | 49.1 | same error |
-| 08DA011 | test | no | 0.3 | no rows |
-| 08HA066 | test | no | — | no rows |
-| 08HA067 | test | no | 2.7 | no rows |
-| 08NE021 | test | no | 1.0 | no rows |
-| 08OA003 | calibration | yes | 0.6 | no rows |
+wet's water balance does not cut catchments at the measure: it takes each gauge's fundamental watershed from the snap and sums upstream over FWA codes (`wet_upstream_sums()`). So these reach only a map, and no mapped station is among them.
 
-Two of the eight, 08MH141 and 08OA003, are accepted calibration stations. wet's water balance does not cut catchments at the measure: it takes each gauge's fundamental watershed from the snap and sums upstream over FWA codes (`wet_upstream_sums()`). So these failures reach only a map drawn by `vignette_map_lib.R`, and none of the vignette stations is among them.
+## What the migrations mean for wet's outputs
 
-## The base the trial ran on
-
-The local fwapg the trial ran on still has the `exbc` branch in `fwa_watershedatmeasure()`, which adds area outside BC from hydrosheds and NHD. fwapg's migration `202610131654__watershedatmeasure_drop_exbc` removes that branch and is not applied here. 30 picked positions have an upstream border crossing, where that branch applies. None of them is among the catchments that changed. So the migration's effect measured here does not hinge on the base, but a database that has both migrations has not been swept.
-
-## What a migration would mean for wet's outputs
-
-- **The station table:** rerunning `scripts/wb_stations.R` on a migrated database would change 08KD006's `linear_feature_id`, `watershed_feature_id` and `upstream_area_km2`, and nothing else beyond what the snap's own change moves since #341 (above). The before run reproduced `data/wb/stations_20260717.rds` at all 489 of its stations, so the comparison is not mixed up with changes to the database since July.
-- **Rebuilding the stations file:** `research/water_balance_method.md` ("Reproducing #15 and #18") notes that before the migration, which segment of a tie came back depended on row order, and names 08EC013 and 08KD006. The migration makes it fixed: 08KD006 goes to the upper segment, and 08EC013 already returns it.
-- **The fit:** not rerun for this (decided 2026-10-27; #133 closed). The shipped stations file and fit stay as they are, and the next HYDAT release's refit, which reruns `wb_stations.R` and the scoring chain anyway, picks up 08KD006's new snap. Until then, a rerun of `wb_stations.R` on a migrated database does not reproduce `stations_20260717.rds` at that one row, beside the seven rows and 36 `lake` values #341's snap changes (above); these are the known differences.
+A rerun of `scripts/wb_stations.R` on a migrated database changes 08KD006's `linear_feature_id`, `watershed_feature_id` and `upstream_area_km2`, beside the seven rows and 36 `lake` values the snap's own change moves (above). The refit takes both (#393). Before the tie-break, which segment of a tie came back depended on row order, so a stations file could differ between databases at a tie (`research/water_balance_method.md`, "Reproducing #15 and #18"); after it the rule decides.
 
 ## How it is checked
 
-`scripts/station_snap_sweep.R` sweeps once on the database as it is and once with the migration applied by `wet:::wet_pg_trial()`, each on its own connection. `wet_pg_trial()` blanks the migration's own `BEGIN;`/`COMMIT;` pair, refuses any other transaction control, and checks that the session still holds the transaction it opened. After the rollback, a third connection confirms the old signature is back.
+`scripts/station_snap_sweep.R` sweeps once on the database as it is and once with the two function migrations applied together by `wet:::wet_pg_trial()`, each on its own connection, and tries the table's refill apart, because it locks the table until its transaction ends. After the rollbacks another connection confirms that every function has the definition it had, compared by signature and md5: the arguments do not tell the two versions apart.
 
-The live tests in `tests/testthat/test-wet_station_snap.R` pin 08KD006, 07FA007 (stream heads), 07EA001 (a tie on a candidate stream) and 08LB050. They skip on a database without the migration and run against it under `WET_FWAPG_TRIAL`. Under `WET_FWAPG_CURRENT=true` they fail instead of skipping, and a gate test reads the database's committed state, so a trial cannot satisfy it.
+The live tests in `tests/testthat/test-wet_station_snap.R` pin 08KD006, 07EA001 (a tie on a candidate stream) and 08LB050. The helper asks the function itself whether it breaks ties, at 25 joints of the Willow River: the upper segment came back at 13 before and at 25 under the trial. The tests skip on a database without the migrations and run against them under `WET_FWAPG_TRIAL`. Under `WET_FWAPG_CURRENT=true` they fail instead of skipping, and a gate test reads the database's committed state, so a trial cannot satisfy it.
