@@ -4,7 +4,7 @@ Migrations, from fwapg commit 7e4327b5c34d885535955de1f37df8797cd45340:
   202610131654__watershedatmeasure_drop_exbc.sql (md5 a048f8e21eb65082729b62afc5b5b3f5)
   202610240132__indexpoint_tiebreak.sql (md5 8b1c6a3728769b6ed179dbea9dec5edb)
   202611131236__namedstreams.sql (md5 b5605e68202042e478da709d5dae7bf1), tried apart: it refills a table
-Applied inside transactions and rolled back; every function below had its old definition after the rollback.
+Applied inside transactions and rolled back; after the rollback every function below had its old definition and a refilled table its old rows, geometry included.
 Functions, md5 of the definition before -> under the trial:
   fwa_indexpoint(geometry,double precision,integer)  ac5caf794ea0bce610d75f9a86d35805 -> 7dfc7dabb17091819a0d5a84c63da3d8
   fwa_watershedatmeasure(integer,double precision)  06b8e40006ff22235140f532767bd28d -> b40689742ae6c1859fd03b79cc05d2ac
@@ -13,7 +13,7 @@ Functions, md5 of the definition before -> under the trial:
 fwa_watershedatmeasure() still reads hydrosheds and NHD for area outside BC; under the trial it takes that area from the watershed polygons alone.
 Stations: HYDAT 20260717 calibration 352 and test 137 (data/wb/stations_20260717.rds), and 1 more the vignette maps draw (08EE003); snapped with tolerance 1000 m, 5 candidates.
 Before run against the stations file (segment, watershed, accepted): 7 of 489 differ (08KG003, 08KH006, 08MH141, 10BB002, 10BC001, 07GC001, 08BB001).
-Picked positions with an upstream border crossing, where area outside BC applies: 29 (AB_120, USA_49, YTNWT_60).
+Picked positions with an upstream border crossing, where area outside BC applies: 30 (AB_120, USA_49, YTNWT_60).
 fwa_upstreambordercrossings(), run for that flag on the database as it is, errored at 2 picked positions: 2 x Failed to fetch row : ERROR:  line_interpolate_point: 2nd arg isn't within [0,1].
 
 ## Counts
@@ -23,12 +23,12 @@ fwa_indexpoint() calls that error                                               
 candidates                                                                        2304    2304
 candidates where fwa_locatealong() at the measure returns nothing                  114     110
 candidates where fwa_locatealong() errors                                            0       0
-wet_station_snap() stations with a pick                                            487     487
+wet_station_snap() stations with a pick                                            490     490
   picked position: fwa_locatealong() returns nothing                                 1       0
   picked position: fwa_locatealong() errors                                          0       0
   picked position: fwa_watershedatmeasure() returns nothing                          6       5
   picked position: fwa_watershedatmeasure() errors                                   2       1
-  picked position: watershed within 10 % of HYDAT's gross area                     438     440
+  picked position: watershed within 10 % of HYDAT's gross area                     441     443
 wet_station_snap() accepted                                                        454     454
 
 Stations whose 5 returned streams changed: 0.
