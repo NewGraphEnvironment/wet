@@ -1,0 +1,148 @@
+air2stream's seasonal form at stations with no record, parameters predicted from catchment traits (#331, #342)
+rule scripts/temp_seasonal_rule.R as registered at 8d7ac6f4 (md5 0df1a8f5048b684df39193e9f648922b)
+frame: df0de9be8a
+code: 7bfa8fd200ea87e42655b370bb69a8cc
+gsdd 0.3.0.9007
+inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
+stations 209; truth station-years 889; read by the rule 889
+     set stations truth left_out
+ glacier       52   224        0
+    rest      157   665        0
+parity: the three-parameter arm (own fits, blocked and leak-free regression) is the stored baseline's GSDD at every station-year, within 1e-10
+
+## The rule's outcome
+The seasonal form against the three-parameter form, parameters predicted from traits:
+  glacier: the seasonal form gains 5.2 (blocked) and 4.6 (leak-free) degC-days, needs 10 in both: not taken
+  rest: the seasonal form gains 15.9 (blocked) and 15.6 (leak-free) degC-days, needs 10 in both: beats it, and this set cannot adopt it
+The reach model starts from: a2s_3 on glacier, a2s_3 on rest
+The rule's power: of the swings simulated, it takes the seasonal form in the group at: swing 3, swing 6
+
+## The gain (a2s_3 less a2s_5, degC-days) with a 90 % interval over resampled stations; the rule reads the first row's gains alone
+              set stations b.gain    b.lo  b.hi lf.gain   lf.lo lf.hi
+          glacier       52  5.192 -25.641 32.05   4.579 -22.971 30.00
+             rest      157 15.921   4.274 27.32  15.612   3.952 26.96
+     all stations      209 13.252   1.741 24.27  12.867   1.670 23.61
+ glacier, natural       40 -9.715 -46.744 22.11  -6.389 -39.090 22.94
+    rest, natural       96 10.820  -3.497 24.84  10.439  -3.825 24.27
+
+## Scores by run: glacier (GSDD in degC-days, daily RMSE and bias in degC)
+                       run stations gsdd_mae gsdd_bias  rmse      bias
+                 a2s_3 own       52   116.19   -38.348 1.209 -0.080892
+                 a2s_5 own       52    98.64   -26.732 1.099 -0.058605
+        a2s_3 blocked mean       52   332.59  -106.004 2.348 -0.258982
+  a2s_3 blocked regression       52   245.03    -4.359 1.853  0.034658
+       a2s_3 blocked donor       52   258.89   -30.352 1.913 -0.040869
+       a2s_3 leakfree mean       52   336.94  -112.094 2.357 -0.280192
+ a2s_3 leakfree regression       52   252.26    10.654 1.864  0.082776
+      a2s_3 leakfree donor       52   299.57   -52.641 2.088 -0.121469
+        a2s_5 blocked mean       52   355.13   -54.439 2.445 -0.111230
+  a2s_5 blocked regression       52   239.84    -4.571 1.892  0.012355
+       a2s_5 blocked donor       52   267.06   -10.003 1.922  0.009289
+       a2s_5 leakfree mean       52   359.62   -60.981 2.454 -0.132019
+ a2s_5 leakfree regression       52   247.68     7.791 1.915  0.053372
+      a2s_5 leakfree donor       52   332.04   -48.432 2.085 -0.116756
+
+## Scores by run: rest (GSDD in degC-days, daily RMSE and bias in degC)
+                       run stations gsdd_mae gsdd_bias  rmse     bias
+                 a2s_3 own      157    91.27    0.7652 1.268 -0.03241
+                 a2s_5 own      157    83.96   10.2325 1.152 -0.01602
+        a2s_3 blocked mean      157   439.38 -121.6056 2.392 -0.44735
+  a2s_3 blocked regression      157   310.04   -8.0220 1.968 -0.05495
+       a2s_3 blocked donor      157   324.59  -25.5188 1.949 -0.14216
+       a2s_3 leakfree mean      157   439.72 -125.9831 2.401 -0.46098
+ a2s_3 leakfree regression      157   313.13   -1.9698 1.992 -0.03687
+      a2s_3 leakfree donor      157   326.42  -14.0969 2.063 -0.10364
+        a2s_5 blocked mean      157   452.33 -167.9275 2.461 -0.59186
+  a2s_5 blocked regression      157   294.12   22.5139 1.988  0.02885
+       a2s_5 blocked donor      157   312.93  -22.2206 1.897 -0.14692
+       a2s_5 leakfree mean      157   453.57 -171.7490 2.471 -0.60514
+ a2s_5 leakfree regression      157   297.51   29.4497 2.006  0.05110
+      a2s_5 leakfree donor      157   314.69  -10.3055 2.018 -0.10582
+
+## Scores by run: all stations (GSDD in degC-days, daily RMSE and bias in degC)
+                       run stations gsdd_mae gsdd_bias  rmse      bias
+                 a2s_3 own      209    97.47   -9.0900 1.253 -0.044625
+                 a2s_5 own      209    87.61    0.9187 1.138 -0.026750
+        a2s_3 blocked mean      209   412.81 -117.6745 2.381 -0.399887
+  a2s_3 blocked regression      209   293.86   -7.0990 1.939 -0.032368
+       a2s_3 blocked donor      209   308.24  -26.7366 1.940 -0.116636
+       a2s_3 leakfree mean      209   414.15 -122.4835 2.390 -0.415424
+ a2s_3 leakfree regression      209   297.98    1.2111 1.960 -0.006724
+      a2s_3 leakfree donor      209   319.74  -23.8089 2.069 -0.108134
+        a2s_5 blocked mean      209   428.15 -139.3320 2.457 -0.470758
+  a2s_5 blocked regression      209   280.61   15.6894 1.964  0.024693
+       a2s_5 blocked donor      209   301.52  -19.1420 1.904 -0.107562
+       a2s_5 leakfree mean      209   430.19 -143.8390 2.467 -0.485928
+ a2s_5 leakfree regression      209   285.12   23.9923 1.983  0.051671
+      a2s_5 leakfree donor      209   319.01  -19.9122 2.035 -0.108576
+
+GSDD years a run lacks among those read, by run:
+none
+
+## Each station's own fit: the seasonal swing at equilibrium (degC) and the fitted daily RMSE (degC), medians
+     set swing rmse_a2s_3 rmse_a2s_5
+ glacier 2.615      1.218     1.0667
+    rest 2.558      1.154     0.9854
+
+## Held-out theta against the stations' own, regression: spread, error, share of variance explained
+  form     pool     theta    sd  rmse      r2
+ a2s_3  blocked       eq0 1.763 1.438  0.3317
+ a2s_3  blocked       eq1 0.195 0.157  0.3456
+ a2s_3  blocked      rate 0.752 0.671  0.1996
+ a2s_3 leakfree       eq0 1.763 1.469  0.3018
+ a2s_3 leakfree       eq1 0.195 0.159  0.3319
+ a2s_3 leakfree      rate 0.752 0.677  0.1853
+ a2s_5  blocked       eq0 2.561 2.498  0.0444
+ a2s_5  blocked       eq1 0.293 0.281  0.0710
+ a2s_5  blocked      rate 1.113 1.002  0.1862
+ a2s_5  blocked swing_cos 2.296 2.165  0.1073
+ a2s_5  blocked swing_sin 2.425 2.523 -0.0879
+ a2s_5 leakfree       eq0 2.561 2.513  0.0328
+ a2s_5 leakfree       eq1 0.293 0.281  0.0736
+ a2s_5 leakfree      rate 1.113 1.008  0.1755
+ a2s_5 leakfree swing_cos 2.296 2.161  0.1103
+ a2s_5 leakfree swing_sin 2.425 2.522 -0.0875
+
+## GSDD mean absolute error by station, by glacier cover of the upstream area (degC-days)
+     class stations a2s_3 own a2s_5 own a2s_3 b a2s_5 b a2s_3 lf a2s_5 lf
+  1 to 5 %       27    105.51     96.74   266.6   248.7    280.7    269.1
+      none      113     86.13     78.64   324.4   303.2    324.2    302.8
+  over 5 %       25    127.72    100.70   221.7   230.3    221.6    224.6
+ under 1 %       44    104.49     97.63   273.1   270.9    284.8    283.8
+
+## GSDD mean absolute error by station, by WSC sub-drainage (degC-days)
+ class stations a2s_3 own a2s_5 own a2s_3 b a2s_5 b a2s_3 lf a2s_5 lf
+   07E       10     92.42     95.02   178.5  190.63    180.4   189.28
+   07F        7     95.01     78.38   340.3  319.33    343.6   321.87
+   08C        4    116.17     90.50   157.1   98.88    161.0   100.66
+   08D        3    137.32    145.80   258.8  387.58    262.9   387.44
+   08E       17    112.12    104.73   197.5  197.34    197.2   198.28
+   08F        9    106.05     97.49   318.3  286.94    318.3   286.94
+   08G       16     96.70     82.44   326.2  313.69    326.2   313.69
+   08H       23     81.37     77.58   321.2  316.25    319.6   314.68
+   08J        9     94.82     94.73   367.5  395.80    398.2   439.64
+   08K        8    128.79    126.82   224.1  222.39    232.2   236.52
+   08L       30    101.92    100.61   370.3  333.18    373.2   334.99
+   08M       23    108.30     88.63   283.5  294.24    301.0   311.24
+   08N       45     87.15     67.82   297.2  263.45    297.2   263.41
+   08O        3     62.01     58.28   159.4  145.60    159.4   145.60
+   10A        1     64.86     79.31   166.1   85.99    166.1    85.99
+   10C        1     21.36     21.99   268.6  235.21    268.6   235.21
+
+## GSDD mean absolute error by station, by lake outlet (a lake of 100 ha or more within 3 km upstream, draining most of the basin) (degC-days)
+             class stations a2s_3 own a2s_5 own a2s_3 b a2s_5 b a2s_3 lf a2s_5 lf
+       lake outlet       32    101.81     91.89   405.8   410.4    407.5    410.2
+ not a lake outlet      177     96.69     86.84   273.6   257.1    278.2    262.5
+
+## GSDD mean absolute error by station, by lake and reservoir cover of the upstream area (degC-days)
+     class stations a2s_3 own a2s_5 own a2s_3 b a2s_5 b a2s_3 lf a2s_5 lf
+  1 to 5 %       82    103.36     91.83   315.6   303.8    322.8    311.3
+  over 5 %       31     97.86     95.39   322.6   329.7    331.6    340.4
+ under 1 %       96     92.32     81.50   266.0   245.0    265.9    244.9
+
+## GSDD mean absolute error by station, by HYDAT regulation flag (degC-days)
+     class stations a2s_3 own a2s_5 own a2s_3 b a2s_5 b a2s_3 lf a2s_5 lf
+   natural      136     99.05     87.60   258.3   253.6    260.3    254.8
+ regulated       67     96.35     88.71   366.7   338.1    375.5    349.6
+ unflagged        6     74.14     75.74   286.0   251.5    285.9    251.1
+

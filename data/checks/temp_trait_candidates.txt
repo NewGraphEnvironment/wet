@@ -1,0 +1,81 @@
+Two groundwater measures as a ninth trait of the whole-station temperature baseline (#333, #342)
+rule scripts/temp_trait_candidates_rule.R as registered at 672d2980 (md5 4fdb82e2e52d5b5ff9f0a601da36dc9a)
+frame: df0de9be8a
+code: 5b2be8a3b88e19f20440c4b07007ca55
+gsdd 0.3.0.9007; HYDAT 20260717
+discharge build: 512 parts, digest 1ae9e6578a21b2d680434107c9f72024
+inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
+stations 209; truth station-years 889
+parity: the eight-trait arm on every station is the stored baseline's GSDD at every station-year in both pools, within 1e-10
+
+## The plants, through the same functions: noise must not pass, the stations' own eq0 plus noise must
+  noise, all stations (209 stations) gains 0.4 (blocked) and 0.1 (leak-free) degC-days, needs 10 in both: does not pass
+  signal, all stations (209 stations) gains 14.0 (blocked) and 15.2 (leak-free) degC-days, needs 10 in both: passes
+  noise, stations with, bfi_gauge (188 stations) gains 0.1 (blocked) and -0.5 (leak-free) degC-days, needs 10 in both: does not pass
+  signal, stations with, bfi_gauge (188 stations) gains 13.1 (blocked) and 14.8 (leak-free) degC-days, needs 10 in both: passes
+
+## The rule's outcome
+Adding the candidate to the eight traits, GSDD error at stations held out:
+  bfi_gauge (188 stations) gains -0.9 (blocked) and -0.9 (leak-free) degC-days, needs 10 in both: does not pass
+  winter_share (207 stations) gains 0.8 (blocked) and 0.8 (leak-free) degC-days, needs 10 in both: does not pass
+
+## bfi_gauge: 188 stations, 843 truth station-years, 0 left out
+complete years behind it: median 51, fewest 5
+spread: min 0.318, p10 0.465, p25 0.522, median 0.603, p75 0.682, p90 0.746, max 0.841
+correlation with each trait: elev 0.31, e_km -0.04, n_km 0.28, snowmelt_doy_50 0.34, swe_max 0.17, log_area 0.72, glacier 0.20, lake_cover 0.55
+correlation with the stations' own theta: eq0 0.47, eq1 -0.15, rate -0.31
+share of its variance the eight traits explain: 0.75
+without it: 07EF002 08CE005 08EB007 08FA007 08GD010 08HD033 08HD034 08JB007 08LF094 08LG070 08MF073 08MF074 08MF075 08MF076 08MG022 08MH149 08NB021 08NH127 08NM143 08NM248 08OA004
+gain with a 90 % interval over resampled stations; the rule reads the first row's gains alone
+             stations_read stations  b.gain    b.lo   b.hi lf.gain   lf.lo  lf.hi
+               all with it      188 -0.9159 -8.4670  6.753 -0.8993 -8.4112  6.739
+                   natural      128  7.5260 -0.1092 15.889  7.2267 -0.3289 15.522
+         not a lake outlet      163  1.1730 -6.7690  9.064  1.0502 -6.8298  8.903
+ glacier cover 1 % or more       42  1.5046 -5.8524  9.784  1.9358 -5.3110 10.108
+GSDD mean absolute error by run, degC-days
+                        run stations gsdd_mae
+        traits blocked mean      188    400.3
+  traits blocked regression      188    289.3
+       traits blocked donor      188    293.5
+       traits leakfree mean      188    401.5
+ traits leakfree regression      188    292.5
+      traits leakfree donor      188    297.9
+          with blocked mean      188    400.3
+    with blocked regression      188    290.3
+         with blocked donor      188    293.1
+         with leakfree mean      188    401.5
+   with leakfree regression      188    293.4
+        with leakfree donor      188    295.9
+
+## winter_share: 207 stations, 881 truth station-years, 0 left out
+month of the lowest flow: Jan 16, Feb 67, Mar 64, Apr 3, May 1, Jun 0, Jul 0, Aug 15, Sep 32, Oct 2, Nov 1, Dec 6
+spread: min 0.000, p10 0.091, p25 0.158, median 0.234, p75 0.351, p90 0.501, max 0.909
+correlation with each trait: elev -0.18, e_km 0.11, n_km -0.13, snowmelt_doy_50 -0.33, swe_max -0.16, log_area -0.07, glacier -0.19, lake_cover 0.23
+correlation with the stations' own theta: eq0 0.13, eq1 0.08, rate 0.07
+share of its variance the eight traits explain: 0.23
+without it: 10AC005 10CD004
+gain with a 90 % interval over resampled stations; the rule reads the first row's gains alone
+             stations_read stations  b.gain    b.lo   b.hi lf.gain   lf.lo  lf.hi
+               all with it      207  0.7807  -6.302  7.921  0.8274  -6.366  8.119
+                   natural      134 -2.9439 -11.239  5.462 -2.9341 -11.227  5.604
+         not a lake outlet      175  0.2573  -7.379  7.860  0.3236  -7.438  8.035
+ glacier cover 1 % or more       52 -2.0132 -14.980 10.941 -3.1063 -16.142 10.065
+GSDD mean absolute error by run, degC-days
+                        run stations gsdd_mae
+        traits blocked mean      207    414.7
+  traits blocked regression      207    295.9
+       traits blocked donor      207    309.1
+       traits leakfree mean      207    416.6
+ traits leakfree regression      207    300.1
+      traits leakfree donor      207    321.7
+          with blocked mean      207    414.7
+    with blocked regression      207    295.1
+         with blocked donor      207    312.7
+         with leakfree mean      207    416.6
+   with leakfree regression      207    299.3
+        with leakfree donor      207    321.7
+
+correlation of the two candidates at the 186 stations with both: 0.04
+
+The area behind log_area at 08JB002, 08LE020, 08LF033, 08NE039 and 08NL050 is the frame's, measured further down their river, none more than 0.2 % off.
+The low-flow share at 08KH006, 08MH141 and 08NM050 is not their river's: the frame's segment there is a side channel or a connector (data/checks/temp_baseline_own_line.txt).

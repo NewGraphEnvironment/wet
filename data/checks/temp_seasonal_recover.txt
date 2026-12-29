@@ -1,0 +1,46 @@
+Recovery of air2stream's seasonal form and its rule on simulated stations (#331, #342)
+rule scripts/temp_seasonal_rule.R as registered at 8d7ac6f4 (md5 0df1a8f5048b684df39193e9f648922b)
+frame: df0de9be8a
+code: 7bfa8fd200ea87e42655b370bb69a8cc
+inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
+stations 209 (52 in the group, 157 outside); AR(1) noise rho 0.8, sd 1 degC, one draw per station (seed 342); a7 0.6
+
+## Truth 'none'; station-years left out: glacier 0 of 224, rest 0 of 665
+The seasonal form against the three-parameter form, parameters predicted from traits:
+  glacier: the seasonal form gains 4.4 (blocked) and 6.4 (leak-free) degC-days, needs 10 in both: not taken
+  rest: the seasonal form gains 0.1 (blocked) and 0.1 (leak-free) degC-days, needs 10 in both: not taken
+The reach model starts from: a2s_3 on glacier, a2s_3 on rest
+each station's own true form refitted, RMSE to the noise-free truth, degC: median 0.095 in the group, 0.101 outside; largest 0.496
+a2s_5 refitted in the group, median absolute error of theta: eq0 0.144, eq1 0.0303, rate 0.0646, swing_cos 0.291, swing_sin 0.119
+
+## Truth 'swing 1.5'; station-years left out: glacier 0 of 224, rest 0 of 665
+The seasonal form against the three-parameter form, parameters predicted from traits:
+  glacier: the seasonal form gains 1.6 (blocked) and 1.2 (leak-free) degC-days, needs 10 in both: not taken
+  rest: the seasonal form gains 5.8 (blocked) and 5.4 (leak-free) degC-days, needs 10 in both: not taken
+The reach model starts from: a2s_3 on glacier, a2s_3 on rest
+each station's own true form refitted, RMSE to the noise-free truth, degC: median 0.120 in the group, 0.101 outside; largest 0.496
+a2s_5 refitted in the group, median absolute error of theta: eq0 0.137, eq1 0.0331, rate 0.0691, swing_cos 0.31, swing_sin 0.143
+
+## Truth 'swing 3'; station-years left out: glacier 0 of 224, rest 0 of 665
+The seasonal form against the three-parameter form, parameters predicted from traits:
+  glacier: the seasonal form gains 15.8 (blocked) and 20.0 (leak-free) degC-days, needs 10 in both: taken
+  rest: the seasonal form gains 11.1 (blocked) and 10.8 (leak-free) degC-days, needs 10 in both: beats it, and this set cannot adopt it
+The reach model starts from: a2s_5 on glacier, a2s_3 on rest
+each station's own true form refitted, RMSE to the noise-free truth, degC: median 0.119 in the group, 0.101 outside; largest 0.496
+a2s_5 refitted in the group, median absolute error of theta: eq0 0.155, eq1 0.031, rate 0.0767, swing_cos 0.272, swing_sin 0.186
+
+## Truth 'swing 6'; station-years left out: glacier 0 of 224, rest 0 of 665
+The seasonal form against the three-parameter form, parameters predicted from traits:
+  glacier: the seasonal form gains 25.2 (blocked) and 27.7 (leak-free) degC-days, needs 10 in both: taken
+  rest: the seasonal form gains 26.5 (blocked) and 25.0 (leak-free) degC-days, needs 10 in both: beats it, and this set cannot adopt it
+The reach model starts from: a2s_5 on glacier, a2s_3 on rest
+each station's own true form refitted, RMSE to the noise-free truth, degC: median 0.120 in the group, 0.101 outside; largest 0.496
+a2s_5 refitted in the group, median absolute error of theta: eq0 0.157, eq1 0.0328, rate 0.0573, swing_cos 0.355, swing_sin 0.192
+
+The rule's power: of the swings simulated, it takes the seasonal form in the group at: swing 3, swing 6
+
+## Checks
+1. each station's own true form returns it (median RMSE under 0.25 degC, each set and truth): PASS
+2. under 'none' the seasonal form is taken on neither set: PASS
+3. under 'swing 6' it is taken in the group and not outside: PASS
+Recovery: PASS

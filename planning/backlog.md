@@ -381,7 +381,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/358 | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
 | - [x] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the snap's lake flag and its gauges off their own line (8 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/397 | B | 34, 37, 38, 40, 41, 42, 47 | opus |
-| - [ ] 45 | #342 | 54, 55: the seasonal form, floodplain share and groundwater on the temperature baseline holdout (3 issues) | open: PR #337 merged | G | 34, 37, 38, 40, 41, 42, 44, 46, 47 | fable then opus |
+| - [x] 45 | #342 | 54, 55: the seasonal form and groundwater traits on the temperature baseline holdout (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/403 | G | 34, 37, 38, 40, 41, 42, 44, 46, 47 | fable then opus |
 | - [x] 46 | #353 | 58: the baseline frame's gauges off their own line, and the Nadina River logger's stream (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/362 | G | 38 | fable then opus |
 | - [x] 47 | #366 | 59, 60: the catchment tree's manifest and catalogue checks exported, segment area on double-line rivers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/375 | N | — | opus |
 | - [x] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/376 | S | — | opus |
@@ -453,7 +453,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 52 | #341 | the UTC-7 stations' day stamps and all-zero records in the readers: #317, #319, #339 | 3 | the owner's: an all-zero provisional record dropped, flagged in `status` or documented, since each changes or explains what `wet_station_daily()` returns; and whether #325's input chain reruns on the archive as it then stands or keeps its reports as its record | — | #319 and #339 need one read of the archive's provisional records by station, and #317 is a help fix from the same re-read; they follow PR #337's merge, whose input cache is keyed on `R/wet_station_daily.R`; their edits under `R/` land before batch 53's donor rerun, whose cache is keyed on every file there |
 | 53 | #341 | the joined gauges in the departure scripts: #316 | 1 | the owner's: provincial days admitted by a dated amendment to the site script's registered rule ("HYDAT approved days only") and to the donor rule, each day counted once | — | reads the join batch 51 checks, and rebuilds the donor test's cache once, after batches 52 and 56 |
 | 54 | #342 | the seasonal form at glacier and snowmelt streams: #331 | 1 | the rule registered before any score: the group, the margin, the holdout; predicted parameters or the logger pool | — | reuses the discharge work's forms and the baseline's frame and holdout, in new scripts only, so the recovery's hashed code is untouched |
-| 55 | #342 | floodplain share and groundwater as baseline traits: #332, #333 | 2 | the groundwater measure, picked once each candidate is read; the floodplain layer and its coverage; each rule registered before any score; a trait that passes enters the published catchment tree only through its own issue | — | both add an upstream-share trait by the catchment traits' recipe, in one side table keyed to the baseline's frame, scored on batch 54's holdout by the same new scripts |
+| 55 | #342 | groundwater as a baseline trait: #333 | 1 | the groundwater measure, picked once each candidate is read; the rule registered before any score; a trait that passes enters the published catchment tree only through its own issue | — | one side table keyed to the baseline's frame, scored on batch 54's holdout by new scripts |
 | 56 | #341 | the snap: the lake flag on a refused snap, and gauges off their watershed's own line: #345, #361 | 2 | the owner's: `lake` set to `NA` on a refused snap, or the help saying what it describes (a caller outside wet reads it; either is undone by a later edit); the rule for a candidate off its watershed's own line, which moves up to 8 of the 453 accepted stations; and whether the stations file and fit are rebuilt now (a refit, rerunning every report the fit feeds) or the change rides the next HYDAT release's refit, the baseline's three gauges staying where move 46's gate left them | — | both change what `wet_station_snap()` picks or returns, in one file and its test, landing before batch 53's donor rerun so its cache is built once; the snap's area rule follows batch 60's measurement |
 | 57 | #308 | the discharge file's header: #344 | 1 | — | likely | a one-line edit to the discharge research file's header, adding the issue that loaded the catchment tree into Postgres, in the move that writes up the catchment tree's reader |
 | 58 | #353 | the baseline frame's gauges off their own line, and the Nadina River logger's stream: #351, #348 | 2 | the owner's: the three gauges kept on the river's polygon, reassigned or dropped, with a margin for "a score moves"; a frame change landing before or after the catchment tree's next upload; the logger's stream from the holder's published sheet, a question to the holder only on the owner's word for its wording, and #348 closed or kept if neither settles it; a dated amendment to the logger pool's rule for both | — | both correct what move 38's logger pool rule holds fixed (the gauge frame and the series' files), so one amendment and one rerun serve them, before move 45 scores on the frame and the logger pool |
@@ -1359,7 +1359,7 @@ header rule and to `scripts/departure_donors_rule.R`, each day counted once acro
 
 ### 54. The seasonal form at glacier and snowmelt streams
 
-- [ ] Carried by move 45, #342
+- [x] Carried by move 45, #342 (merged in https://github.com/NewGraphEnvironment/wet/pull/403)
 
 #331 tests air2stream's five-parameter seasonal form, which needs no discharge, where glaciers or late snowmelt drive the
 water: in #325's breakdown (seen after its run, so not a test) the seasonal term cut the air-only form's growing-season
@@ -1376,24 +1376,21 @@ reruns. The kriging (move 23) predicts the same parameters, so it waits on this 
 Gate: the rule registered before any score: the group, the margin, the holdout; scored on predicted parameters or on the
 logger pool.
 
-### 55. Floodplain share and groundwater as baseline traits
+### 55. Groundwater as a baseline trait
 
-- [ ] Carried by move 45, #342
+- [x] Carried by move 45, #342 (#332 dropped at the gate, 2026-12-28) (merged in https://github.com/NewGraphEnvironment/wet/pull/403)
 
-#332 computes each station's upstream floodplain share (floodplain area over upstream area) from the published valley-bottom
-and floodplain layers, built from the national 30 m DEM and the Freshwater Atlas; #333 first finds a province-wide measure
-of groundwater contribution (a baseflow index from separating flow at the gauges and carried to segments, aquifer or
+#333 first finds a measure of groundwater contribution (a baseflow index from separating flow at the gauges, aquifer or
 surficial geology mapping, or a modelled baseflow share), and a groundwater term in the equation comes later, only if the
-trait points that way. Each is an upstream-share trait computed by the recipe the catchment traits use, in one side table
-keyed to the baseline's frame (new scripts only, as batch 54), and scored on the whole-station holdout under a rule
-registered before any score. Each issue closes once its rule is scored and its follow-up is filed as its own issue: for
-#332 the trait on every segment, in `wet_segment_traits()` and the published tree, if it passes; for #333 the groundwater
-term in the equation, if the trait points that way.
+trait points that way. It is held in one side table keyed to the baseline's frame (new scripts only, as batch 54), and
+scored on the whole-station holdout under a rule registered before any score. It closes once its rule is scored and its
+follow-up is filed as its own issue. The floodplain trait this batch also held was taken out at the gate on 2026-12-28: the
+published floodplain layers cover the whole upstream basin of 40 of the frame's 209 stations, so it waits on layers for the
+other watershed groups, and scores later as one more column of the same side table.
 
 **Touches:** `research/station_temperature_fill.md`, `research/catchment_traits_segments.md`, and a new `scripts/temp_trait_candidates.R` with its rules, side table and report (named at the plan gate)
 
-Gate: the groundwater measure, picked once each candidate is read; which floodplain layer, and whether it covers every
-watershed group the frame holds; each trait's rule registered before any score; a trait that passes enters
+Gate: the groundwater measure, picked once each candidate is read; the rule registered before any score; a trait that passes enters
 `wet_segment_traits()` and the published catchment tree only through its own issue (stored data, the owner's).
 
 ### 56. The snap: the lake flag on a refused snap, and gauges off their watershed's own line
