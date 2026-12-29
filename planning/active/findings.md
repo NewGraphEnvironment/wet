@@ -250,3 +250,8 @@ Each planted alone in a copy of the tree, the two test files run on it (10 tests
 Three findings, all fixed, none in the area calculation. The area comparison took any run directory as "published": five others on disk pass its checks, one of them the run before blending, which has the same scoring code; it is now held to the run and scoring code in the publish report. The research file said the database has no hydrosheds or NHD table (it has both, empty) and counted 29 border positions of 487 stations where the text beside it counts 490 (30). The round's list of every guard in the diff, with what each is computed from, found one more gap of the same kind, also closed: the new release's output report is held to the run in use.
 
 The review of Phase 1 ends here, on that list and on the planted defects above. The mechanism of all three rounds: a guard that shows a thing agrees with itself, where the sentence beside it says it is the one meant; what was missing each time is a second record, made elsewhere, that says which.
+
+### Before the database change (2026-12-29)
+
+- Undo saved under `data/logs/393/undo/`: the four definitions of `fwa_indexpoint()` and `fwa_watershedatmeasure()`, the md5 of all 42 functions in the schemas the fork writes, and a dump of `fwa_named_streams` (11,681 rows, read back; rows' md5 `0e71214bb8f4b5b128e8841283910f43`). The undo loads the functions and the dump and drops `fwapg.db_version`.
+- The fork holds the three migrations and no others. Its update script needs bash 4.3 or later (`${sorted[-1]}`).
