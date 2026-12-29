@@ -149,25 +149,29 @@ if (!isTRUE(max(abs(reg$gsdd - was$gsdd), abs(reg$gsdd_obs - was$gsdd_obs), na.r
 }
 
 # ---- the statistic ----------------------------------------------------------------------------------------------
-# The stored runs on the baseline's station-years; the kriging on those of them it has a GSDD for, and
-# the regression beside it on the same ones.
+# The stored runs on the baseline's station-years. The kriging on those of them it has a GSDD for in both
+# pools, and on the same ones what is set beside it: the regression, and the benchmark in its gap.
 kr <- sc[sc$run %in% paste(tb_pools, "kriging"), ]
 kr <- kr[paste(kr$station_number, kr$year) %in% base_stat$paired, ]
 kr$err <- kr$gsdd - kr$gsdd_obs
 rg <- reg[match(paste(kr$station_number, kr$year, sub("kriging", "regression", kr$run)), key_of(reg)), ]
 none <- unique(kr[is.na(kr$err), c("station_number", "year", "run")])
-has <- !is.na(kr$err)
+year_of <- function(d) paste(d$station_number, d$year)
+has <- !year_of(kr) %in% year_of(none)
 mean_by <- function(v, d) tapply(v, list(factor(d$station_number, levels = rownames(base_stat$by_station)), d$run), mean)
 kr_by <- mean_by(abs(kr$err[has]), kr[has, ])
 rg_by <- mean_by(abs((rg$gsdd - rg$gsdd_obs)[has]), rg[has, ])
 stat <- function(m, keep = TRUE) colMeans(m[keep, , drop = FALSE], na.rm = TRUE)
 by_station <- cbind(base_stat$by_station, kr_by)
 benchmark <- base$benchmark
+own <- base$scores[base$scores$run == "benchmark" & year_of(base$scores) %in% year_of(kr[has, ]), ]
+own_by <- mean_by(abs(own$gsdd - own$gsdd_obs), own)
+own_here <- stat(own_by)[["benchmark"]]
 summ <- rbind(base$summary, do.call(rbind, lapply(paste(tb_pools, "kriging"), function(w) {
   d <- kr[has & kr$run == w, ]
   data.frame(run = w, gsdd_mae = stat(kr_by)[[w]], gsdd_mae_median_station = stats::median(kr_by[, w], na.rm = TRUE),
              gsdd_mae_station_year = mean(abs(d$err)), gsdd_bias = mean(d$err), rmse = mean(d$rmse), bias = mean(d$bias),
-             gap = stat(kr_by)[[w]] - benchmark, gap_pct = 100 * (stat(kr_by)[[w]] - benchmark) / benchmark)
+             gap = stat(kr_by)[[w]] - own_here, gap_pct = 100 * (stat(kr_by)[[w]] - own_here) / own_here)
 })))
 scores <- data.frame(candidate = sub("^\\S+ ", "", summ$run[-1]), pool = sub(" .*$", "", summ$run[-1]), gsdd_mae = summ$gsdd_mae[-1])
 verdict <- tb_verdict(scores, benchmark)
@@ -184,7 +188,7 @@ alone <- alone[match(rownames(kr_by), ids)]
 near_tab <- do.call(rbind, lapply(c(FALSE, TRUE), function(a) {
   b <- beside_of(alone == a)
   data.frame(stations = sum(alone == a), on_its_network = if (a) "alone" else "with another station",
-             benchmark = mean(base_stat$by_station[alone == a, "benchmark"]), b.regression = b[["blocked regression"]],
+             benchmark = stat(own_by, alone == a)[["benchmark"]], b.regression = b[["blocked regression"]],
              b.kriging = b[["blocked kriging"]], lf.regression = b[["leakfree regression"]], lf.kriging = b[["leakfree kriging"]])
 }))
 
@@ -205,7 +209,7 @@ cov_tab <- data.frame(theta = tkg_theta, range_km = r$whole$range / 1000,
 all_fits <- rbind(cv$blocked$fits, cv$leakfree$fits)
 fit_tab <- do.call(rbind, lapply(split(all_fits, paste(all_fits$pool, match(all_fits$theta, tkg_theta))), function(d) {
   q <- function(v) paste(formatC(stats::quantile(v, c(0, 0.5, 1)), format = "g", digits = 3), collapse = " / ")
-  data.frame(pool = d$pool[1], theta = d$theta[1], fits = nrow(d), tried_twice = sum(d$tries > 1), boundary = sum(d$boundary),
+  data.frame(pool = d$pool[1], theta = d$theta[1], fits = nrow(d), own_start_short = sum(d$short > tkg_short_min), boundary = sum(d$boundary),
              range_km = q(d$range / 1000), network_share = q(d$sill / (d$sill + d$nugget)))
 }))
 rownames(fit_tab) <- NULL
@@ -246,6 +250,7 @@ lines <- c(
   sprintf("stations %d; truth station-years %d; read by the statistic %d", length(ids), nrow(fr$truth), length(base_stat$paired)),
   sprintf("station-years the kriging has no GSDD for, in either pool: %d%s", nrow(unique(none[c("station_number", "year")])),
           if (nrow(none)) paste0(" (", paste(none$station_number, none$year, none$run, collapse = "; "), ")") else ""),
+  sprintf("the kriging's rows, and what is set beside them, are read on the other %d", sum(has) / 2),
   "",
   "## Scores by run (GSDD in degC-days, daily RMSE and bias in degC)",
   "gsdd_mae is the rule's statistic: the mean over stations of each station's mean absolute GSDD error;",
@@ -265,7 +270,8 @@ lines <- c(
   "range is the distance over which the network part's correlation falls to 0.37; network_share is its share of the variance",
   "the traits leave",
   fmt(cov_tab), "",
-  "## The held-out fits: how many, tried twice, on a boundary; smallest, median and largest range and network share",
+  "## The held-out fits: how many, on a boundary; smallest, median and largest range and network share",
+  sprintf("own_start_short: fits where the best of the four starts has a log-likelihood over SSN2's own by more than %g", tkg_short_min),
   fmt(fit_tab), "",
   unlist(lapply(names(bd), function(k) {
     c(sprintf("## GSDD mean absolute error by station, by %s (degC-days)", k), fmt(bd[[k]], 4), "")

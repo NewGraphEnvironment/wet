@@ -48,10 +48,13 @@ tkg_ssn <- function(net) {
 # (SSN2::ssn_lm(), REML), else a nugget alone. `ssn`'s stations, `y`, `x` and the stream distances
 # `dist` (metres, NA between networks) are in one order. A trait with no spread in the training rows
 # is left out, as tb_predict() leaves it; the rest are z-scored on the training rows, which changes
-# no prediction. With no `test` row it only fits. A fit that errors, or whose search does not
-# converge (SSN2 returns it without a warning), is tried once more from tkg_start()'s values, and a second error
-# is raised with class `tkg_fit_failed`. Returns tb_predict()'s shape, a value per row of `test`,
-# and `fit`: the covariance, whether it sits on a boundary (tkg_on_boundary()), and the tries.
+# no prediction. With no `test` row it only fits. With a network part the fit is the best of SSN2's own
+# start and tkg_starts by restricted likelihood; a start that errors, or whose search does not
+# converge (SSN2 returns it without a warning), is passed over. When none is left the error has class
+# `tkg_fit_failed`. Returns tb_predict()'s shape, a value per row of `test`, and `fit`: the
+# covariance, whether it sits on a boundary (tkg_on_boundary()), the starts that gave a fit, and
+# `short`, how far the log-likelihood from SSN2's own start is below the one kept (Inf where that
+# start gave none).
 tkg_predict <- function(ssn, y, x, train, test, network = TRUE, dist = NULL) {
   x <- as.matrix(x)
   n <- nrow(ssn$obs)
@@ -70,46 +73,49 @@ tkg_predict <- function(ssn, y, x, train, test, network = TRUE, dist = NULL) {
   ssn$obs$tkg_y <- ifelse(train, y, NA_real_)
   for (k in colnames(z)) ssn$obs[[k]] <- z[, k]
   form <- stats::reformulate(colnames(z), "tkg_y")
-  one <- function(start) {
+  v <- stats::var(y[train])
+  fit_from <- function(start) {
     a <- list(form, ssn, taildown_type = if (network) "exponential" else "none", nugget_type = "nugget",
               estmethod = "reml")
     if (!is.null(start)) {
-      if (network) a$taildown_initial <- SSN2::taildown_initial("exponential", de = start$sill, range = start$range)
-      a$nugget_initial <- SSN2::nugget_initial("nugget", nugget = start$nugget)
+      a$taildown_initial <- SSN2::taildown_initial("exponential", de = start$share * v, range = start$range)
+      a$nugget_initial <- SSN2::nugget_initial("nugget", nugget = (1 - start$share) * v)
     }
     m <- do.call(SSN2::ssn_lm, a)
     if (!identical(as.integer(m$optim$convergence), 0L)) stop("the search for the covariance did not converge")
-    out <- list(mean = numeric(0), sd = numeric(0), df = Inf)
-    if (length(test)) {
-      p <- stats::predict(m, newdata = ".missing", se.fit = TRUE)
-      k <- match(test, m$missing_index)
-      if (anyNA(k)) stop("SSN2 did not predict a row it was asked for")
-      out$mean <- unname(p$fit)[k]
-      out$sd <- unname(p$se.fit)[k]
-    }
-    if (!all(is.finite(c(out$mean, out$sd)))) stop("SSN2 returned a prediction that is not finite")
-    td <- stats::coef(m, type = "taildown")
-    out$fit <- data.frame(sill = td[["de"]], range = td[["range"]],
-                          nugget = stats::coef(m, type = "nugget")[["nugget"]])
-    out
+    ll <- as.numeric(stats::logLik(m))
+    if (!is.finite(ll)) stop("the fit has no likelihood")
+    list(model = m, ll = ll)
   }
-  tries <- 1L
-  r <- tryCatch(one(NULL), error = identity)
-  if (inherits(r, "error")) {
-    tries <- 2L
-    r <- tryCatch(one(tkg_start(stats::var(y[train]), dist)), error = identity)
-  }
-  if (inherits(r, "error")) {
+  starts <- c(list(NULL), if (network) lapply(seq_len(nrow(tkg_starts)), function(i) tkg_starts[i, ]))
+  got <- lapply(starts, function(s) tryCatch(fit_from(s), error = identity))
+  bad <- vapply(got, inherits, logical(1), "error")
+  fail <- function(e) {
     stop(structure(class = c("tkg_fit_failed", "error", "condition"),
-                   list(message = paste("the fit failed two times:", conditionMessage(r)), call = NULL)))
+                   list(message = paste("no start gave a fit:", conditionMessage(e)), call = NULL)))
   }
+  if (all(bad)) fail(got[[1]])
+  ll <- vapply(got, function(g) if (inherits(g, "error")) -Inf else g$ll, numeric(1))
+  m <- got[[which.max(ll)]]$model
+  r <- list(mean = numeric(0), sd = numeric(0), df = Inf)
+  if (length(test)) {
+    p <- tryCatch(stats::predict(m, newdata = ".missing", se.fit = TRUE), error = fail)
+    k <- match(test, m$missing_index)
+    if (anyNA(k)) stop("SSN2 did not predict a row it was asked for", call. = FALSE)
+    r$mean <- unname(p$fit)[k]
+    r$sd <- unname(p$se.fit)[k]
+  }
+  if (!all(is.finite(c(r$mean, r$sd)))) fail(simpleError("SSN2 returned a prediction that is not finite"))
+  td <- stats::coef(m, type = "taildown")
+  r$fit <- data.frame(sill = td[["de"]], range = td[["range"]], nugget = stats::coef(m, type = "nugget")[["nugget"]])
   r$fit$boundary <- network && tkg_on_boundary(r$fit$sill, r$fit$range, r$fit$nugget, max(dist, na.rm = TRUE))
-  r$fit$tries <- tries
+  r$fit$starts <- sum(!bad)
+  r$fit$short <- max(ll) - ll[1]
   r
 }
 
 # The kriging as tkg_cv() calls a predictor: every theta of `th` in turn. With `fallback`, a fit that
-# failed two times is counted and predicted with no network part (the recovery); without, it stops
+# failed from every start is counted and predicted with no network part (the recovery); without, it stops
 # the run, naming the theta (the real scores).
 tkg_krige <- function(ssn, dist, network = TRUE, fallback = FALSE) {
   force(ssn)

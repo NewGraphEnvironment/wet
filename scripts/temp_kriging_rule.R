@@ -4,14 +4,14 @@
 # scores), and tested by tests/testthat/test-temp_kriging_rule.R. Needs nothing.
 
 # ---- the model ----------------------------------------------------------------------------------------
-# A fit that errors, or whose search does not converge, is tried once more from these values: the range at the median stream distance
-# between two stations on one network, the sill and the nugget each this share of the training
-# stations' variance.
-tkg_start_share <- 0.5
-tkg_start <- function(variance, dist) {
-  list(range = stats::median(dist[upper.tri(dist)], na.rm = TRUE), sill = tkg_start_share * variance,
-       nugget = tkg_start_share * variance)
-}
+# The restricted likelihood has more than one peak in the range, and SSN2's search can stop on a low
+# one and report that it converged. So a fit is made from four starts, SSN2's own and the three
+# below, and the one with the highest restricted likelihood is kept. A start gives the range, in
+# metres, and the network's share of the training stations' variance, the nugget taking the rest. A
+# start that errors or does not converge is passed over; a fit fails when all four do.
+tkg_starts <- data.frame(range = c(3000, 10000, 100000), share = c(0.2, 0.8, 0.5))
+# SSN2's own start fell short when the kept fit's log-likelihood is over its own by more than this.
+tkg_short_min <- 0.5
 # A fit sits on a boundary when the network carries none of the variance (under this share of it) or
 # its range is beyond the longest stream distance between two stations, `far`.
 tkg_sill_min <- 1e-4
@@ -28,7 +28,7 @@ tkg_seed <- 239L
 tkg_n_sets <- NA_integer_   # sets a truth
 tkg_n_e2e <- 3L             # end-to-end sets, under truth B
 tkg_z_max <- 3
-tkg_failed_max <- 0.01      # share of the fits that may fail two times, in each of tkg_failed_of
+tkg_failed_max <- 0.01      # share of the fits that may fail, in each of tkg_failed_of
 tkg_failed_of <- c(tkg_truths, "end to end")
 tkg_theta <- c("eq0", "eq1", "rate")
 # the pools each truth is run in; the two planted pools remove one direction of the related stations
@@ -39,7 +39,7 @@ tkg_pools_of <- list(A = c("blocked", "leakfree", "removes upstream only", "remo
 # `leak`: the kriging under truth A, a row per pool and theta, with `pool`, `theta` and `z`, the leak in
 # Monte Carlo standard errors. `gain`: under truth B in blocked CV, a row per theta with `theta` and `z`,
 # the kriging's squared error less the regression's. `failed`: the share of the kriging's
-# fits that failed two times, under each truth and in the end-to-end sets, each read on its own.
+# fits that failed, under each truth and in the end-to-end sets, each read on its own.
 tkg_recover_verdict <- function(leak, gain, failed) {
   one <- function(d, want, what) {
     if (!is.data.frame(d) || !all(c(names(want), "z") %in% names(d)) || nrow(d) != nrow(want) ||
@@ -66,7 +66,7 @@ tkg_recover_verdict <- function(leak, gain, failed) {
             word(pass[["can_fail"]])),
     sprintf("3. The network is found (truth B, blocked CV: the kriging's squared error less the regression's, z below -%d on every theta): %s",
             tkg_z_max, word(pass[["found"]])),
-    sprintf("Fits that failed two times (at most %.0f %% under each truth, and in the end-to-end sets): %s",
+    sprintf("Fits that failed from every start (at most %.0f %% under each truth, and in the end-to-end sets): %s",
             100 * tkg_failed_max, word(fits_ok)),
     sprintf("Recovery: %s", word(all(pass) && fits_ok))
   ))
@@ -75,7 +75,7 @@ tkg_recover_verdict <- function(leak, gain, failed) {
 # ---- beside the baseline -----------------------------------------------------------------------------------
 # The kriging's lines under tb_verdict()'s outcome. `scores`: a named vector of the statistic in
 # degC-days, "<pool> <candidate>" for both pools and the candidates `regression` and `kriging`, each pair
-# read on the same station-years. Rule 4 of the baseline: reported beside it, never becoming it.
+# read on the same station-years, the same ones in both pools. Rule 4 of the baseline: reported beside it, never becoming it.
 tkg_beside <- function(scores) {
   need <- as.vector(outer(c("blocked", "leakfree"), c("regression", "kriging"), paste))
   if (!all(need %in% names(scores)) || !all(is.finite(scores[need]))) {
@@ -84,7 +84,8 @@ tkg_beside <- function(scores) {
   f <- function(x) formatC(x, format = "f", digits = 1)
   by <- function(p) {
     g <- scores[[paste(p, "regression")]] - scores[[paste(p, "kriging")]]
-    sprintf("%s the regression by %s", if (g >= 0) "beats" else "is worse than", f(abs(g)))
+    if (round(abs(g), 1) == 0) return("equals the regression")   # a tie at the report's decimal
+    sprintf("%s the regression by %s", if (g > 0) "beats" else "is worse than", f(abs(g)))
   }
   d <- function(k) f(scores[[paste("leakfree", k)]] - scores[[paste("blocked", k)]])
   c("Beside the baseline, deciding nothing (rule 4):",

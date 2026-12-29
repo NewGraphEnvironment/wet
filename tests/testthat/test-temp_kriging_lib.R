@@ -142,48 +142,74 @@ test_that("the held-out sets are tb_cv()'s, with and without the reuse of the bl
   expect_error(l$tkg_cv(l$tkg_regression, d$x, d$th, d$fold, bad, "leakfree"), "complete")
 })
 
-test_that("a fit that errors is tried again, then stops the run or falls back and is counted", {
+test_that("the best of the four starts is kept, and a fit with none stops the run or falls back and is counted", {
   l <- local_tkg_lib()
   d <- toy_frame()
   testthat::skip_if_not_installed("SSN2")
   ssn <- list(obs = data.frame(id = seq_len(24)))
   dist <- matrix(1, 24, 24)
-  tries <- 0
-  fail_until <- 1
-  short <- 0L
-  testthat::local_mocked_bindings(.package = "SSN2", ssn_lm = function(formula, ssn.object, taildown_type, ...) {
-    if (taildown_type == "exponential") {
-      tries <<- tries + 1
-      if (tries <= fail_until) stop("no optimum")
-    }
-    structure(list(missing_index = which(is.na(ssn.object$obs$tkg_y)), 
-                   optim = list(convergence = if (taildown_type == "exponential") short else 0L),
-                   net = taildown_type == "exponential", dots = list(...)), class = "tkg_mock")
+  # each start's log-likelihood by its range, SSN2's own first; NA errors, and `stops_short` does not converge
+  own <- 1
+  ll <- c("3000" = 2, "10000" = 7, "1e+05" = 3)
+  stops_short <- character()
+  seen <- list()
+  testthat::local_mocked_bindings(.package = "SSN2", ssn_lm = function(formula, ssn.object, taildown_type,
+                                                                       taildown_initial = NULL, ...) {
+    net <- taildown_type == "exponential"
+    s <- if (is.null(taildown_initial)) "own" else as.character(taildown_initial$initial[["range"]])
+    v <- if (s == "own") own else ll[[s]]
+    seen[[length(seen) + 1L]] <<- s
+    if (net && is.na(v)) stop("no optimum")
+    structure(list(missing_index = which(is.na(ssn.object$obs$tkg_y)), v = if (net) v else 0,
+                   optim = list(convergence = if (net && s %in% stops_short) 1L else 0L)), class = "tkg_mock")
   })
   registerS3method("predict", "tkg_mock", function(object, ...) {
-    v <- as.numeric(object$missing_index) + if (object$net) 100 else 0
+    v <- object$missing_index + 100 * object$v
     list(fit = v, se.fit = rep(1, length(v)))
   }, envir = asNamespace("stats"))
   registerS3method("coef", "tkg_mock", function(object, type, ...) {
     if (type == "nugget") c(nugget = 1) else c(de = 1, range = 0.5)
   }, envir = asNamespace("stats"))
+  registerS3method("logLik", "tkg_mock", function(object, ...) object$v, envir = asNamespace("stats"))
   train <- d$fold != "b"
-  p <- l$tkg_predict(ssn, d$th[, 1], d$x, train, 5:8, dist = dist)
-  expect_identical(p$fit$tries, 2L)
-  expect_identical(p$mean, c(105, 106, 107, 108))
-  # a search that stops short counts as a failure
-  tries <- 0
-  fail_until <- 0
-  short <- 1L
-  expect_error(l$tkg_predict(ssn, d$th[, 1], d$x, train, 5:8, dist = dist), "did not converge", class = "tkg_fit_failed")
-  expect_identical(tries, 2)
-  short <- 0L
-  fail_until <- Inf
-  expect_error(l$tkg_predict(ssn, d$th[, 1], d$x, train, 5:8, dist = dist), class = "tkg_fit_failed")
+  go <- function() l$tkg_predict(ssn, d$th[, 1], d$x, train, 5:8, dist = dist)
+  p <- go()
+  expect_identical(unlist(seen), c("own", "3000", "10000", "1e+05"))
+  expect_identical(p$mean, 700 + c(5, 6, 7, 8))
+  expect_identical(p$fit[c("starts", "short")], data.frame(starts = 4L, short = 6))
+  # a start that errors, or whose search stops short, is passed over, however high it reads
+  ll[["3000"]] <- NA
+  stops_short <- "10000"
+  p <- go()
+  expect_identical(p$mean, 300 + c(5, 6, 7, 8))
+  expect_identical(p$fit$starts, 2L)
+  own <- NA
+  expect_identical(go()$fit$short, Inf)
+  ll[] <- NA
+  expect_error(go(), "no optimum", class = "tkg_fit_failed")
   expect_error(l$tkg_krige(ssn, dist)(d$x, d$th, train, 5:8), "eq0 held out at s05, s06, s07, s08.*no optimum")
   r <- l$tkg_krige(ssn, dist, fallback = TRUE)(d$x, d$th, train, 5:8)
   expect_true(all(r$fits$failed))
   expect_identical(r$mean[, 1], c(5, 6, 7, 8))
+})
+
+test_that("the kept fit is the best SSN2 gives from the four starts", {
+  l <- local_tkg_lib()
+  m <- local_middle_fork()
+  p <- l$tkg_predict(m$ssn, m$y, m$x, rep(TRUE, 45), integer(0), dist = m$dist)
+  ssn <- m$ssn
+  ssn$obs$y <- m$y
+  z <- scale(m$x)
+  ssn$obs$a <- z[, 1]
+  ssn$obs$b <- z[, 2]
+  own <- SSN2::ssn_lm(y ~ a + b, ssn, taildown_type = "exponential", nugget_type = "nugget")
+  # the restricted likelihood at the kept covariance, given as known, is the one reported
+  at <- SSN2::ssn_lm(y ~ a + b, ssn, nugget_type = "nugget",
+                     taildown_initial = SSN2::taildown_initial("exponential", p$fit$sill, p$fit$range, known = "given"),
+                     nugget_initial = SSN2::nugget_initial("nugget", p$fit$nugget, known = "given"))
+  expect_equal(as.numeric(stats::logLik(at)) - as.numeric(stats::logLik(own)), p$fit$short, tolerance = 1e-6)
+  expect_gte(p$fit$short, 0)
+  expect_length(p$mean, 0)
 })
 
 test_that("each truth draws the network part it says, and an independent copy beside it", {

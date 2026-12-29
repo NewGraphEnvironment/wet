@@ -174,6 +174,7 @@ if (length(todo) || length(todo_e2e) || !done("parity")) {
     parallel::stopCluster(cl)
     stop("a worker loaded code other than this run hashed: run it again", call. = FALSE)
   }
+  tkg_code_same(code)   # all a job runs has been read by now, so no set is kept under another code's key
   if (!done("parity")) {
     off <- unlist(parallel::clusterApplyLB(cl, tkg_theta, one_parity))
     if (!all(off < 1e-8)) {
@@ -229,7 +230,8 @@ if (pilot) {
   print(tab, digits = 3)
   secs <- vapply(sets, `[[`, numeric(1), "secs")
   print(data.frame(truth = tkg_truths, seconds_a_set = as.numeric(tapply(secs, truth_of, mean)), failed = failed[tkg_truths],
-                   boundary = as.numeric(tapply(fits$boundary, fits$truth, mean))), digits = 3)
+                   boundary = as.numeric(tapply(fits$boundary, fits$truth, mean)),
+                   own_start_short = as.numeric(tapply(fits$short > tkg_short_min, fits$truth, mean))), digits = 3)
   quit(status = 0)
 }
 
@@ -237,13 +239,14 @@ if (pilot) {
 fit_tab <- do.call(rbind, lapply(split(fits, paste(fits$truth, match(fits$pool, tkg_pools_of$A), fits$theta)), function(d) {
   q <- function(v) paste(formatC(stats::quantile(v, c(0.25, 0.5, 0.75)), format = "g", digits = 3), collapse = " / ")
   ok <- !d$failed
-  data.frame(truth = d$truth[1], pool = d$pool[1], theta = d$theta[1], fits = nrow(d), tried_twice = sum(d$tries > 1 | d$failed),
+  data.frame(truth = d$truth[1], pool = d$pool[1], theta = d$theta[1], fits = nrow(d), own_start_short = sum(d$short[ok] > tkg_short_min),
              failed = sum(d$failed), boundary = sum(d$boundary), range_km = q(d$range[ok] / 1000),
              network_share = q((d$sill / (d$sill + d$nugget))[ok]))
 }))
 rownames(fit_tab) <- NULL
 run_names <- unique(e2e[[1]]$scores$run)
 e2e_mae <- vapply(e2e, function(s) tb_statistic(s$scores, run_names)$statistic[run_names], numeric(length(run_names)))
+e2e_left <- vapply(e2e, function(s) tb_statistic(s$scores, run_names)$left_out, numeric(1))
 e2e_tab <- data.frame(run = run_names, gsdd_mae = rowMeans(e2e_mae),
                       range = apply(e2e_mae, 1, function(v) paste(formatC(range(v), format = "f", digits = 1), collapse = " to ")))
 fmt <- function(d, digits = 3) utils::capture.output(print(d, row.names = FALSE, digits = digits))
@@ -276,13 +279,15 @@ lines <- c(
   "share_of_floor is the difference over the variance of the network part and the noise together",
   fmt(rbind(gain, gain_of("B", "leakfree"), gain_of("C", "blocked"))), "",
   "## The covariances fitted: quartiles over the fits that did not fail",
+  sprintf("own_start_short: fits where the best of the four starts has a log-likelihood over SSN2's own by more than %g", tkg_short_min),
   sprintf("known: network share %.2f under A and B, 0 under C; range %.1f km under B", tkg_share[["network"]] /
             (tkg_share[["network"]] + tkg_share[["noise"]]), tkg_range_b() / 1000),
   fmt(fit_tab), "",
   "## End to end under truth B: GSDD mean absolute error by station, degC-days, mean and range over the sets",
   "simulated: the run on the simulated parameters; own_fit: the benchmark",
   fmt(e2e_tab),
-  sprintf("the kriging's fits in these sets: %d, failed two times %d", length(e2e_failed), sum(e2e_failed)), "",
+  sprintf("station-years left out of a set, where a run has no GSDD: %s", paste(e2e_left, collapse = ", ")),
+  sprintf("the kriging's fits in these sets: %d, failed %d", length(e2e_failed), sum(e2e_failed)), "",
   "## Checks", verdict$text)
 tkg_code_same(code)
 writeLines(lines, tkg_recover_report)

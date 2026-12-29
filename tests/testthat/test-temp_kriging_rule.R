@@ -27,10 +27,9 @@ test_that("the simulation and the thresholds are the registered ones", {
   expect_equal(exp(-20000 / r$tkg_range_b()), 0.5)
 })
 
-test_that("the retry's starting values and the boundary", {
+test_that("the fit's starts and the boundary", {
   r <- local_tkg_rule()
-  d <- matrix(c(0, 10, 30, NA, 10, 0, 50, NA, 30, 50, 0, NA, NA, NA, NA, 0), 4)
-  expect_identical(r$tkg_start(8, d), list(range = 30, sill = 4, nugget = 4))
+  expect_identical(r$tkg_starts, data.frame(range = c(3000, 10000, 100000), share = c(0.2, 0.8, 0.5)))
   expect_true(r$tkg_on_boundary(0, 10, 1, 50))
   expect_true(r$tkg_on_boundary(1, 51, 1, 50))
   expect_false(r$tkg_on_boundary(1, 50, 1, 50))
@@ -93,5 +92,7 @@ test_that("the kriging's lines beside the baseline say which is better, by pool"
   expect_match(x[2], "kriging 280.0 blocked, 299.5 leak-free")
   expect_match(x[3], "it beats the regression by 13.9 blocked, and is worse than the regression by 1.5 leak-free")
   expect_match(x[4], "costs the kriging 19.5 and the regression 4.1")
+  s[] <- c(298.04, 298.0, 293.9, 293.8)
+  expect_match(r$tkg_beside(s)[3], "it equals the regression blocked, and beats the regression by 0.1 leak-free")
   expect_error(r$tkg_beside(s[-1]), "blocked regression")
 })
