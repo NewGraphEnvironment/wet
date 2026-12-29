@@ -14,6 +14,9 @@
 - Phase 2 begun: `scripts/station_snap_sweep.R`, the test helper and the live tests are rewritten for the present migrations, not yet reviewed. The sweep's run started 18:36 UTC (log `data/logs/393/snap_sweep.log`; it rewrites `data/checks/station_snap_sweep_20260717.txt`). `data/wb/` holds the shipped July stations file at the release's path and under `_shipped/`.
 - Another session uses the same database: before the update script runs, check what it is reading.
 
+- Phase 1 complete. Review: three staged rounds, 3, 2 and 3 findings, all fixed, none in the area calculation, ended on round 3's list of every guard and 26 planted defects (25 caught, one that changes nothing); the fixes are at ea5ad41c, e0ba2c55 and the round 3 commit after 80f808ec. Suite in four parts after the last fix: 1,044 tests, 0 failed, 4 skipped (the live snap tests, until the database change). Lint: nothing new but two prose comments read as code.
+- Phase 2: the first sweep of the three migrations gave what the plan expects; it runs again with the position fix (log `data/logs/393/snap_sweep_2.log`). The undo copies are saved. Next: the live tests under the trial, the database change, both stations files.
+
 ### Resume into a fresh session
 
 ### Resume

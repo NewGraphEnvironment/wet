@@ -70,7 +70,7 @@ Every hashed file reaches its final form and is reviewed before a long run reads
 - [x] `scripts/wb_release_changes.R <the set-aside published tree>`, with its functions tested on toy tables: watersheds whose annual runoff changed against the published month-0 parts, the major rivers' ratios beside July's output report, and segments whose default source moved, by watershed group; writes `data/checks/wb_release_changes_<new>.txt`
 - [x] The publish list: read each of the 14 scripts the issue names, and each script this phase adds, against what `scripts/segment_output.R`, `scripts/wb_output.R` and `scripts/segment_daily_output.R` source or call; add to `publish_own` those none reads; `tests/testthat/test-publish_own.R` passes with no warning
 - [x] `scripts/temperature_bayesian_alignment_check.R` on the edited `scripts/wb_cv_lib.R`: update the row of `research/temperature_bayesian_alignment.md` whose anchor moved and commit its new report (where the library's PDFs cannot be read it prints QUOTES NOT CHECKED and exits 2: say so in `progress.md`)
-- [ ] `devtools::document()`, `devtools::test()`, lintr per changed file against `origin/main`
+- [x] `devtools::document()`, `devtools::test()`, lintr per changed file against `origin/main`
 - [x] `/code-check` on the staged diff, three rounds at least, ending on a table of planted defects for the area function, the stations query and the changes script, each shown to fail in a copy of the tree; then commit. After this commit no file in `scripts/wb_score_md5.R`'s list or `scripts/wb_province.R`'s `code_files` changes again; if one must, or a merge brings one, the runs that hash it are made again from Phase 3 or Phase 4
 
 ## Phase 2: The release, the database and the stations files
