@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.17.3
 
 - No function changed. Two ways to better predict a stream’s temperature
   where there is no record were tested at up to 209 gauges held out in
