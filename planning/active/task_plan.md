@@ -92,15 +92,15 @@ The review added the definition-based checks in the sweep and the helper, 08EC01
 
 - [x] Before building: the backlog's members re-check for batch 67, as `/planning-init` step 4 gives it
 - [x] Preflight on the machine that holds the full runs' inputs, each recorded in `progress.md` with `date -u`: the branch's worktree at the pushed head, clean; its `data/` laid out as `CLAUDE.md` gives it, its own `data/wb/` holding only the two remade stations files and `_shipped/`; one of each input raster; R, terra, GDAL and sf versions beside the last run's (`research/water_balance_method.md`, section 0); the database answering a connect with a 10 s timeout (a stopped engine is the owner's to start); at least 150 GB free where the tables are built
-- [ ] Smoke test: `WET_WB_GROUPS=BULK,SALR Rscript scripts/wb_province.R 4`, both samples `identical()` to the shipped run's
-- [ ] The full run, logged under `data/logs/393/`; the log copied to `data/checks/wb_province_run.txt` and committed; the new key and wall time recorded
-- [ ] `scripts/wb_run_compare.R <shipped run> <new run>`: identical in every file. On any difference stop and attribute it (the code, the software, the inputs) before any score
+- [x] Smoke test: `WET_WB_GROUPS=BULK,SALR Rscript scripts/wb_province.R 4`, both samples `identical()` to the shipped run's
+- [x] The full run, logged under `data/logs/393/`; the log copied to `data/checks/wb_province_run.txt` and committed; the new key and wall time recorded
+- [x] `scripts/wb_run_compare.R <shipped run> <new run>`: identical in every file. On any difference stop and attribute it (the code, the software, the inputs) before any score
 
 ## Phase 4: The two fits, and whether the new release is accepted
 
 The review fixed the order of the rescoring, added the stops the daily shape and the publish make, and named the gate.
 
-- [ ] Before building: the backlog's members re-check for batch 67, as `/planning-init` step 4 gives it
+- [x] Before building: the backlog's members re-check for batch 67, as `/planning-init` step 4 gives it
 - [ ] July's fit under the new run: carry `pooled_variant.txt` from the shipped fit (md5 equal) and `aet_decision.txt` only if it holds one, not `pooled_test.txt`; `scripts/wb_validate.R` for all ten variants, `scripts/wb_aet_compare.R`, `scripts/wb_validate.R cfu`, `scripts/wb_pooled_test.R`, then all ten, the comparison and cfu again. Stop as below unless the test fixes `none` again
 - [ ] The new release's fit: no pooled variant carried, since the test settles it once per fit; copy `aet_decision.txt` only if July's fit holds one; all ten variants, the comparison, the winner, the pooled-zone test; then all ten, the comparison and the winner again whether or not the test fixed a variant, since each validation report quotes the test's outcome
 - [ ] Right after the new release's validation, before the acceptance: its `fits.rds` reads AET cfu, the snow share predictors and the donor share method. Stop, building nothing further, and write it under "Open decisions" with the report's lines, if any of them differs (the daily shape and the publish stop on them, and the published descriptions name them), if either comparison writes no winner ("DECISION TO USER"), or if July's test did not fix `none`

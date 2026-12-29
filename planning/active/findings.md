@@ -269,3 +269,8 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 - Against the shipped file, as the plan expects and nothing else: calibration segments at 08KD006, 08KG003, 08KH006, 08MH141, 10BB002 and 10BC001, test segments at 07GC001 and 08BB001, `lake` at 16 and 20 rows, all of refused snaps, and the two new columns. Selected 352 and 137, accepted 336 and 117, unchanged.
 - Gauges in the case: 12 calibration (07EA007 07FB001 07FD004 08JB002 08KF001 08KH006 08NE039 08NK016 08NL050 08NP004 10AC004 10BE012) and 2 test (08DA009 10BB001). The tree's area over HYDAT's gross is 0.996 to 1.031, well inside 10 %.
 - 08EE013 and 08EE004 are accepted calibration stations; 08EE003 is not one.
+
+### The province run under the new key (2026-12-29)
+
+- Key `47d09f623f`. Smoke test on BULK and SALR 19:48 to 19:52 UTC, both samples `identical()` to the shipped run's; full run 19:52 to 20:07 UTC, 15 min 30 s with 4 workers (244 groups, the two from the smoke test kept); `data/checks/wb_province_run.txt` holds both logs.
+- `scripts/wb_run_compare.R` against `042b51cc4a`: IDENTICAL, 277 of 277 files byte-identical. So the key moved for the wording alone, and nothing a fit reads from the run changed.

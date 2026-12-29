@@ -20,6 +20,8 @@
 - Phase 2: the database changed and checked (bbf8179d); July's stations file made twice, equal, and as expected against the shipped one. The new release's file waits on open decision 1.
 - Phase 3, 2026-12-29 19:45 UTC: members free; worktree at bbf8179d, clean, one of each input raster, R 4.5.2, terra 1.9.46, GDAL 3.8.5, sf 1.1.2 (the last run's), 277 GB free, the database answers with 3,245,453 polygons. Run key `47d09f623f`. Started 19:48 UTC: the two-group smoke test, then the full run if both samples equal the shipped run's, then the comparison (`data/logs/393/chain.log` where it runs).
 
+- Phase 3 done 20:12 UTC: run `47d09f623f` identical to the shipped run in every file. Phase 4: July's scoring chain started 20:13 UTC (`data/logs/393/fit_20260717/chain.log` where it runs).
+
 ### Resume into a fresh session
 
 ### Resume
