@@ -83,8 +83,12 @@ test_that("the network's SSN object comes back in the stations' order, and is re
   SSN2::ssn_write(ssn, file.path(dir, "a.ssn"), copy_dist = TRUE)
   ids <- rev(ssn$obs$station_number)
   k <- rev(seq_along(ids))
-  net <- list(ssn = file.path(dir, "a.ssn"), stations = data.frame(station_number = ids), total = m$dist[k, k])
+  net <- list(ssn = file.path(dir, "a.ssn"), total = m$dist[k, k],
+              stations = data.frame(station_number = ids, network = as.integer(m$net[k])))
   expect_identical(l$tkg_ssn(net)$obs$station_number, ids)
+  other <- net
+  other$stations$network <- 3L - net$stations$network   # the two networks' numbers change places
+  expect_error(l$tkg_ssn(other), "other distances")
   # two stations of one network change places in the station layer; the matrices stay as they were
   i <- which(m$net == m$net[1])[1:2]
   ssn$obs$station_number[i] <- ssn$obs$station_number[rev(i)]

@@ -34,8 +34,9 @@ tkg_load <- function(envir = globalenv()) {
 tkg_ssn <- function(net) {
   ids <- net$stations$station_number
   ssn <- suppressMessages(SSN2::ssn_import(net$ssn, overwrite = FALSE))
-  one <- tkg_ssn_one_way(ssn, ids)$one
-  if (!identical(unname(one + t(one)), unname(net$total))) {
+  w <- tkg_ssn_one_way(ssn, ids)
+  # by pid and by network number: SSN2 pairs a station with its matrix by both
+  if (!identical(unname(w$one + t(w$one)), unname(net$total)) || !identical(w$network, net$stations$network)) {
     stop("the SSN object pairs its stations with other distances than the network's", call. = FALSE)
   }
   ssn$obs <- ssn$obs[match(ids, ssn$obs$station_number), ]
