@@ -41,6 +41,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<ul><li>No function changed. Two ways to better predict a stream’s temperature where there is no record were tested at up to 209 gauges held out in turn, and neither is taken. air2stream’s seasonal form misses a season’s degree days by about 5 °C-days less than the three-parameter form where glaciers feed the stream, under the 10 asked for (<a href="https://github.com/NewGraphEnvironment/wet/issues/331" class="external-link">#331</a>), and a measure of groundwater, the gauge’s own baseflow index or the published low-flow share, changes the error by under 1 (<a href="https://github.com/NewGraphEnvironment/wet/issues/333" class="external-link">#333</a>) (<code>research/station_temperature_fill.md</code>).</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.17.2" id="wet-0172">wet 0.17.2<a class="anchor" aria-label="anchor" href="#wet-0172"></a></h2>
 <ul><li>No function changed. On the 53,833 main-flow segments (1.2 %) whose watershed polygon is measured further down the river, the water balance’s published depth of runoff is the one over the basin the polygon drains, and its flow there assumes that depth holds upstream. It nearly always does: of the 19,980 segments counted, where the balance is the default, the shipped fit applied to the ground above the segment gives a depth more than 10 % away from the published one on 2.2 %. The rule, set before any depth was read, asked for 10 % of them before the tables would be worth rebuilding for it (<a href="https://github.com/NewGraphEnvironment/wet/issues/388" class="external-link">#388</a>; <code>scripts/segment_depth.R</code>, <code>data/checks/segment_depth_20260717.txt</code>; <code>research/discharge_publish.md</code>, “Flow on segments measured further down their river”).</li>
 </ul></div>
