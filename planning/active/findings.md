@@ -1,0 +1,87 @@
+# Findings — Backlog move 23: Kriging on the stream network (#239)
+
+## Issue context
+
+**If we do it:** we learn what the stream network adds to a prediction of water temperature beyond catchment traits, on the same held-out stations as the baseline. **If we never do:** a network model is built with no measure of what the network adds over a regression on traits.
+
+Order: `planning/backlog.md`, move 23. Run `/planning-init <this issue>`: one phase, one PR. The network check on every watershed group that holds a temperature station (NewGraphEnvironment/fwapg#19) closed on 2026-12-21, so it no longer waits on it. It starts after move 20, which changes the fits it reads, and move 31, which added the logger series; and after moves 37 and 38, which rerun the baseline on the screened fill and score it on the logger pool, the path this move is scored through; and after move 45 (#342), which settles the seasonal form and the traits this kriging predicts and is built from, and edits `research/station_temperature_fill.md`.
+
+**What move 45 settled (PR #403, 2026-12-28):** neither the seasonal form nor a groundwater trait was taken. So the kriging predicts the three-parameter form's (`a2s_3`) parameters, at every station, from the baseline's eight catchment traits. #401 holds a test of the seasonal form on data not yet scored, and #332 the floodplain trait; this move waits on neither.
+
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue naming move 23, and leaves it out of `planning/backlog.md`: the next `/backlog-sweep` places it in another move.
+
+## Batch 25: kriging on the stream network
+
+**Why here:** it reuses the baseline's frame, statistic and registered rule (#213), and adds the two things nothing builds yet: stations placed on the network, and an SSN object per basin.
+
+**Touches:** `scripts/temp_baseline.R`, a new build script for the SSN objects, a check report under `data/checks/`, `research/station_temperature_fill.md`.
+
+**Decided at the gate:** where the SSN build lives; how a basin with more than one outlet is handled (one of the two ways `research/temperature_network_model.md` lists); the tail-down part of the simulation, before any real score.
+
+| issue | title |
+|---|---|
+| #223 | Network kriging of air2stream parameters: SSN2 on the whole-station holdout |
+
+The issue's one comment is the claim notice (no ask). #223's body (read 2026-12-29, last edited 2026-12-15) carries the approach the plan follows: the same frame, scores and rule; the traits as fixed effects plus a tail-down covariance fitted with `SSN2` to each of the three transformed parameters; one SSN object per basin from the main-flow tree; both pools; recovery first, with a tail-down simulated part of its own. Its acceptance: the recovery logged before the first real score; a check report and the kriging's rows in `research/station_temperature_fill.md`, by pool, with the same breakdowns; the rule's outcome restated with this candidate beside the baseline. It has no comments.
+
+## Planning probes, 2026-12-29 (read-only, on the build machine)
+
+Each is a measurement the plan's decisions rest on; the build confirms them and hard-codes none.
+
+### The frame and what is stored
+
+- Frame `df0de9be8a` and `scores_df0de9be8a.rds` are under the main checkout's `data/temp_baseline/`; the fill's caches of the 2026-12-03 read are under `data/temp_fill/`.
+- The frame's `stations` table carries, per station: `linear_feature_id`, `wscode`, `localcode`, `lon`, `lat`, `area_km2`, `fold`, the eight traits; the frame also holds `fit`, `truth`, `related`, `dropped`, `provenance`.
+- `data/checks/temp_baseline.txt`: benchmark 97.5; blocked mean 412.8, regression 293.9, donor 308.2; leak-free mean 414.1, regression 298.0, donor 319.7; 889 station-years at 209 stations, none left out.
+
+### The tree in the database
+
+- `whse_basemapping.fwa_stream_networks_mainflow_tree`: 4,510,368 rows; columns `linear_feature_id`, `watershed_group_code`, `blue_line_key`, `source`, `upstream_area_ha`. It carries no parent.
+- `fwapg.mainflow_tree_area` (the fork's area build): 4,510,368 rows; `linear_feature_id`, `downstream_id`, `downstream_method`, `depth`, `local_area_ha`, `shared_area_ha`, `upstream_area_ha`. `downstream_method` is `node` on 4,483,174 rows, `junction` on 93, `line` on 4, and empty on the 27,097 roots. All 28,712 steps on the stations' paths are `node`. Read whole in 6 s.
+- The Freshwater Atlas draws each line from its downstream end (a line's first vertex is its lower end), so SSNbler needs every line reversed.
+- 208 of the 209 stations' segments are in the tree; 08KH006's (702643498, a side channel) is not. The tracked own-line report gives the Quesnel's own segment for it, 702643531.
+
+### What the 209 stations need
+
+- With the three off-line gauges on their river's own segment (the placement the plan takes): paths down the tree hold 28,754 edges, and 20,328 tree segments flow into a path edge and are not one; together 49,082 lines. No two stations share a segment. (With only 08KH006 moved the paths hold 28,756 edges.)
+- 44 outlets hold a station. Stations per outlet: 70 (Fraser), 21 (Columbia), 17 (Peace), 17 (Okanagan), 16 (Skeena), four with 4 (Stikine, Kettle, Campbell, Cowichan), six with 3, five with 2, and 24 with one.
+- By first-level watershed code the stations are 70 (100), 45 (300), 19 (200), 16 (400), 16 (900), 15 (920), 10 (910), 8 (930), 4 (600), 3 (500), 2 (940), 1 (950); they sit in 98 watershed groups.
+- Flow connection walked on the tree against the frame's 640 `related` pairs, under two placements. With only 08KH006 moved to the Quesnel's own segment: 630 pairs, all among the 640; the 10 the tree lacks are all 08NM050's (the gauge on a 12 m connector at Penticton) with 08NM065, 08NM116, 08NM143, 08NM160, 08NM165, 08NM172, 08NM174, 08NM232, 08NM241 and 08NM248. With all three off-line gauges on their river's own segment (08KH006 on 702643531, 08MH141 on 701621626, 08NM050 on 707355445, from the tracked own-line report): 640 pairs, the same 640. So the three go on the river's own segment, and the build holds the object's flow connection to `related`.
+- 185 stations have another station on their network; 24 do not.
+
+### The fork's pilot
+
+- The fwapg fork's `newgraph` branch (7e4327b) holds a working SSN build for one basin, the Nechako, under `extras/mainflow_tree/ssn/`: `sql/ssn_subset.sql` (every site's path to the basin's mouth plus the segments that flow into a path edge, with each edge's share and additive function value worked out over the whole tree), `ssn_build.R` (lines reversed; `lines_to_lsn(check_topology = TRUE, snap_tolerance = 0.001, topo_tolerance = 1)`, the parallel path from 46,340 lines with 4 cores; `sites_to_lsn(snap_tolerance = 1)`; `updist_edges(calc_length = TRUE)`; `afv_edges(infl_col = "upstream_area_ha")`; `ssn_assemble`; `ssn_check`; `SSN2::ssn_create_distmat`), and its stops (node errors, outlets, one relationship per edge less the outlet, a site off its segment, an additive function value more than 1e-9 relative from the whole tree's).
+- Its results: 3,169 path edges and 2,286 stubs, 5,455 lines; 2 minutes; peak memory 2.9 GB; additive function values within 3.9e-15 (relative) of the whole tree's. The fork's README also reports a 52,293-line basin (the Bulkley) through SSNbler's parallel path in 21 minutes.
+- The pilot's tables are in the build machine's database: `fwapg.mainflow_tree_ssn_edges` (5,455 rows: `linear_feature_id`, `role`, node coordinates, `upstream_area_ha`, `downstream_id`, `share`, `afv_tree`) and `fwapg.mainflow_tree_ssn_sites` (23 rows). They were made by SQL that joins lines by their ends, not by `downstream_id`, so they are an independent check on `tkg_subset()` and `tkg_afv()`.
+- The fork's pilot found SSN2's tail-down exponential model with a nugget predicted best on its sites, tail-up alone worst, and warned that with 22 sites the fitted ranges ran far beyond the basin.
+- The fork pins an SSNbler fork build, `NewGraphEnvironment/SSNbler@1c49549`, because SSNbler 1.1.2 on CRAN reports false node errors on Freshwater Atlas lines. The build machine has exactly that build installed (1.1.2.9000, 1c49549), and SSN2 0.4.0.
+- The fork has an open issue to publish each watershed group's SSNbler network files. It does not change what this move reads: those files are one watershed group each, and a station's path to its outlet crosses groups.
+
+### SSN2, probed on its bundled example (MiddleFork04, 45 sites)
+
+- A response set to `NA` is left out of the fit (`missing_index`) and predicted by `predict(model, newdata = ".missing", se.fit = TRUE, interval = "prediction", level = 0.9)`, which returns `fit`, `lwr`, `upr` and `se.fit` for those rows.
+- A nugget-only `ssn_lm()` predicts what `lm()` predicts, to 2.6e-12.
+- `SSN2::covmatrix()` returns a fitted model's covariance among the observed sites.
+- `predict()`'s `df` is `Inf` by default, so `tb_interval()` reads a kriging prediction as normal.
+
+### What the code allows
+
+- `tb_verdict()` takes any further candidate in its scores, lists it under `other`, and never makes it the baseline; its text names the baseline, the two trait candidates and the gap, so the kriging's lines are added beside it.
+- The stored scores hold `scores`, `paired`, `summary`, `theta`, `cv` (held-out theta by pool and method), `verdict` and `benchmark`.
+- The Bayesian alignment check's scope lists the fill, `wet_temp_gsdd()` and the baseline's scripts; this move edits none of them, so it does not rerun.
+- No open pull request in this repository touches these files (none is open).
+- First-party packages the work calls are current on the build machine (cd 0.6.13, crate 0.28.0, fresh 0.67.0); the installed wet is older than the tree, which does not matter because every script loads the tree with `devtools::load_all()`.
+
+## Plan review, 2026-12-29
+
+The review's findings and what each changed are in `review-plan.md`. What it established, each checked again here:
+
+- SSN2 0.4.0's tail-down exponential covariance is `m * de * exp(-h / range)`, with `h` the total stream distance and `m` 1 within a network (`SSN2:::cov_matrix.taildown_exponential`). It has no factor 3; the 3 is in the fork pilot's reference model, not in SSN2. So a correlation of 0.5 at distance d takes a range of d / ln 2.
+- SSN2 sets the nugget on the diagonal to at least 1e-4 of the network variance (`SSN2:::cov_matrix.nugget_nugget`), so a hand-written covariance equals `covmatrix()` only on a fit clear of that floor, or with the same floor.
+- A set of simulated fits under one truth is (71 folds + 97 leak-free refits) x 3 thetas = 504 kriging fits; truth A's two planted pools add up to 582 more. The seconds a fit takes on the real object are not measured yet: Phase 1's last checkbox measures them.
+- The baseline's own "can fail" z for the nearest-stations mean in blocked CV is -7.8 to -8.5 at 1,600 sets over 209 stations (`data/checks/temp_baseline_recover.txt`), which scales to about -4 at 400 sets. Whether a tail-down fit shows that leak as strongly is unknown until the pilot.
+- `tests/testthat/test-worker_exports.R` follows `makeCluster`, `clusterExport`, `clusterEvalQ` and `clusterApplyLB` only, over a fixed list of scripts.
+- `scripts/temperature_bayesian_alignment_check.R` looks up five sentences of `research/station_temperature_fill.md`'s whole-station section word for word.
+- `NEWS.md` opens at `# wet 0.17.3` with no development heading.
+- Move 45's plan decided that a recovery that fails goes to the owner as it is and no setting is tuned to reach a PASS; this plan takes that over.
