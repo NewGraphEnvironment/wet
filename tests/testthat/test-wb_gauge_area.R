@@ -139,12 +139,18 @@ test_that("the segments read from the database are the segment tables' own", {
   # the upper Bulkley's five segments of #364, two others of the group and one listed twice
   ids <- c(17076630, 17077989, 17078112, 17077858, 17077857)
   all <- e$sfl_group_segments(conn, "BULK", own)
-  ids <- c(ids, all$linear_feature_id[!all$case][1:200], ids[1])
+  # and four off their polygon's own line whose polygon is coded further down all the same: only the
+  # own-line test keeps them out of the case
+  off <- c(17065123, 17070801, 17071231, 17071321)
+  ids <- c(ids, off, all$linear_feature_id[!all$case][1:200], ids[1])
   seg <- e$sta_segments(conn, ids)
   expect_identical(seg$linear_feature_id, sort(unique(ids)))
   i <- match(seg$linear_feature_id, all$linear_feature_id)
   class <- e$sla_class(data.frame(wf = seg$watershed_feature_id, seg[c("own_line", "sl", "pl", "poly_lower")]))
   expect_identical(class == "downstream", all$case[i])
+  k <- match(off, seg$linear_feature_id)
+  expect_true(all(seg$poly_lower[k]))
+  expect_false(any(seg$own_line[k] | class[k] == "downstream"))
   expect_identical(seg$area_tree_m2, all$area_tree_m2[i])
   expect_match(e$sta_tree_md5(seg), "^[0-9a-f]{32}$")
   x <- seg

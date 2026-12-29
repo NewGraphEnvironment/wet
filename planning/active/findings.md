@@ -211,3 +211,36 @@ Three real findings, all fixed, none in the area calculation: a stale help page;
 ### The review, round 2 (2026-12-29)
 
 Two real findings, both fixed. The sweep's check that the refilled table was back counted rows, and the refill keeps the count (11,681 both ways, 11,666 geometries different): it now compares every row. The changes script held its copy of the published tree to the copy's own manifest, so an earlier build passed: it now takes the live build's md5 from the published release's publish report and the province run from its output report. Tried on both: the build set aside before move 50 is refused, the live manifest accepted. The second sits where round 1's third finding was fixed (release equal, run and build not), so the loop ends on the table of planted defects. `review-staged-round2.md`.
+
+### The planted defects (Phase 1 review, 2026-12-29)
+
+Each planted alone in a copy of the tree, the two test files run on it (10 tests, all passing unplanted, the database one included). 25 of 26 fail a test. The one that does not, comparing the codes as text, is no defect on this data: every local code is a label of 3 digits and then labels of 6 (0 others among 95,634 polygons in 8 groups), so text and `ltree` sort alike. The first run also missed the own-line test in the query; the database test now holds four segments off their polygon's line whose polygon is coded further down, and catches it.
+
+| planted | result |
+|---|---|
+| area: the case never taken | caught |
+| area: the tree's area at every gauge | caught |
+| area: a source named the wrong way round | caught |
+| area: another polygon than the snap's let through | caught |
+| area: a missing tree area let through | caught |
+| area: a segment not read let through | caught |
+| area: a segment read twice let through | caught |
+| query: hectares left as they are | caught |
+| query: the codes' order reversed | caught |
+| query: the codes compared as text | no difference |
+| query: the own-line test dropped | caught |
+| query: segments with no tree row dropped | caught |
+| fit: the polygon's area kept in the case | caught |
+| fit: the polygon's area lost | caught |
+| fit: a file with no gauge area let through | caught |
+| fit: an area and source that disagree let through | caught |
+| changes: watersheds paired by row | caught |
+| changes: a watershed listed twice let through | caught |
+| changes: % of the new value | caught |
+| changes: a zero counted in the shares | caught |
+| changes: the wrong field of a river's row | caught |
+| changes: defaults paired by row | caught |
+| changes: a default in one table counted as moved | caught |
+| changes: an unnamed source let through | caught |
+| changes: an earlier build let through | caught |
+| changes: another run's river report let through | caught |
