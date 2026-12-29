@@ -196,3 +196,9 @@ Three real findings, all fixed, none in the area calculation: a stale help page;
 - The merged tie-break moves 08KD006 (to 703862887, 2,861.1 km2) and 07EA001's candidate, leaves 08EC013, and leaves 07FA007's two stream-head candidates where `fwa_locatealong()` finds nothing: only the unmerged rework mended those, so that live test is removed. 08LB050's catchment comes back at 287.5 km2 through the other migration, which drops the border test that raised the error.
 - 25 planted ties (joints of the Willow River): the upper segment at 13 before, 25 under the trial. The test helper asks this of the function.
 - No wet code reads `whse_basemapping.fwa_named_streams`. Its refill locks the table until the transaction ends, so the sweep tries it apart, briefly.
+
+### Kept from the rehearsals, for the later phases
+
+- Phase 4's cross-check, July's release rehearsed before the database change: gate 30.52 against 30.65 % at headwater gauges (published 30.57 and 30.69), donor shares ship; the area comparison 27.451, 27.448 and 27.410 over all gauges, 22.865, 22.866 and 21.881 at the gauges whose area changes; routed PCIC 22.327 and the balance 27.565 over 290 gauges. The tie-break then moves 08KD006, so the real run may differ at that gauge.
+- Phase 6's split issue: with move 44's snaps the gauges where routed PCIC is far too low fall from 7 to 4, so the count without them is 286, not 283, on July's release too. The hard-coded 283s listed above and the article's change whatever the new release does.
+- Phase 5's set-aside: the only copy of the published tree found on disk is the one from before move 50, so the live tree is downloaded and verified against its manifest before anything replaces it.
