@@ -90,8 +90,8 @@ The review added the definition-based checks in the sweep and the helper, 08EC01
 
 ## Phase 3: The province run under the new key
 
-- [ ] Before building: the backlog's members re-check for batch 67, as `/planning-init` step 4 gives it
-- [ ] Preflight on the machine that holds the full runs' inputs, each recorded in `progress.md` with `date -u`: the branch's worktree at the pushed head, clean; its `data/` laid out as `CLAUDE.md` gives it, its own `data/wb/` holding only the two remade stations files and `_shipped/`; one of each input raster; R, terra, GDAL and sf versions beside the last run's (`research/water_balance_method.md`, section 0); the database answering a connect with a 10 s timeout (a stopped engine is the owner's to start); at least 150 GB free where the tables are built
+- [x] Before building: the backlog's members re-check for batch 67, as `/planning-init` step 4 gives it
+- [x] Preflight on the machine that holds the full runs' inputs, each recorded in `progress.md` with `date -u`: the branch's worktree at the pushed head, clean; its `data/` laid out as `CLAUDE.md` gives it, its own `data/wb/` holding only the two remade stations files and `_shipped/`; one of each input raster; R, terra, GDAL and sf versions beside the last run's (`research/water_balance_method.md`, section 0); the database answering a connect with a 10 s timeout (a stopped engine is the owner's to start); at least 150 GB free where the tables are built
 - [ ] Smoke test: `WET_WB_GROUPS=BULK,SALR Rscript scripts/wb_province.R 4`, both samples `identical()` to the shipped run's
 - [ ] The full run, logged under `data/logs/393/`; the log copied to `data/checks/wb_province_run.txt` and committed; the new key and wall time recorded
 - [ ] `scripts/wb_run_compare.R <shipped run> <new run>`: identical in every file. On any difference stop and attribute it (the code, the software, the inputs) before any score

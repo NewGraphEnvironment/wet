@@ -262,3 +262,10 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 - Of the 42 functions recorded before, three moved, each to the md5 the trial gave: `whse_basemapping.fwa_indexpoint(geometry, ...)` to `7dfc7dab...`, both `fwa_watershedatmeasure()` copies to `b4068974...` and `4207257c...`. `fwa_named_streams` holds 11,681 rows, all names distinct, in 24,797 line parts, as under the trial.
 - The sweep before it, run again with the position fix, covers all 490 stations: 30 picked positions with an upstream border crossing, 443 catchments within 10 % of gross (441 before), one snap moved.
 - The live snap tests under `WET_FWAPG_CURRENT=true`: 14 tests, 0 failed, 0 skipped.
+
+### July's stations file on the migrated database (2026-12-29)
+
+- Made twice, md5 `313a76dd...` both times, and its report `07b38780...` both times (kept under `data/logs/393/`; the tracked report restored).
+- Against the shipped file, as the plan expects and nothing else: calibration segments at 08KD006, 08KG003, 08KH006, 08MH141, 10BB002 and 10BC001, test segments at 07GC001 and 08BB001, `lake` at 16 and 20 rows, all of refused snaps, and the two new columns. Selected 352 and 137, accepted 336 and 117, unchanged.
+- Gauges in the case: 12 calibration (07EA007 07FB001 07FD004 08JB002 08KF001 08KH006 08NE039 08NK016 08NL050 08NP004 10AC004 10BE012) and 2 test (08DA009 10BB001). The tree's area over HYDAT's gross is 0.996 to 1.031, well inside 10 %.
+- 08EE013 and 08EE004 are accepted calibration stations; 08EE003 is not one.

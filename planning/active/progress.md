@@ -17,6 +17,9 @@
 - Phase 1 complete. Review: three staged rounds, 3, 2 and 3 findings, all fixed, none in the area calculation, ended on round 3's list of every guard and 26 planted defects (25 caught, one that changes nothing); the fixes are at ea5ad41c, e0ba2c55 and the round 3 commit after 80f808ec. Suite in four parts after the last fix: 1,044 tests, 0 failed, 4 skipped (the live snap tests, until the database change). Lint: nothing new but two prose comments read as code.
 - Phase 2: the first sweep of the three migrations gave what the plan expects; it runs again with the position fix (log `data/logs/393/snap_sweep_2.log`). The undo copies are saved. Next: the live tests under the trial, the database change, both stations files.
 
+- Phase 2: the database changed and checked (bbf8179d); July's stations file made twice, equal, and as expected against the shipped one. The new release's file waits on open decision 1.
+- Phase 3, 2026-12-29 19:45 UTC: members free; worktree at bbf8179d, clean, one of each input raster, R 4.5.2, terra 1.9.46, GDAL 3.8.5, sf 1.1.2 (the last run's), 277 GB free, the database answers with 3,245,453 polygons. Run key `47d09f623f`. Started 19:48 UTC: the two-group smoke test, then the full run if both samples equal the shipped run's, then the comparison (`data/logs/393/chain.log` where it runs).
+
 ### Resume into a fresh session
 
 ### Resume
