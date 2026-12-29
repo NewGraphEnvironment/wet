@@ -381,7 +381,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 42 | #308 | 48, 57: the shared point said in the catchment lib, the two trees' points compared, the catchment reader timed, the discharge file's header (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/358 | Q | 33, 34, 37, 38, 39, 40, 41 | sonnet |
 | - [x] 43 | #313 | 49: the station water temperature file re-read (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/318 | R | — | sonnet |
 | - [x] 44 | #341 | 51, 52, 53, 56: station sources on the blended build, the UTC-7 day stamps and all-zero provisional records, the joined gauges in the departure scripts, the snap's lake flag and its gauges off their own line (8 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/397 | B | 34, 37, 38, 40, 41, 42, 47 | opus |
-| - [ ] 45 | #342 | 54, 55: the seasonal form and groundwater traits on the temperature baseline holdout (2 issues) | open: PR #337 merged | G | 34, 37, 38, 40, 41, 42, 44, 46, 47 | fable then opus |
+| - [x] 45 | #342 | 54, 55: the seasonal form and groundwater traits on the temperature baseline holdout (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/403 | G | 34, 37, 38, 40, 41, 42, 44, 46, 47 | fable then opus |
 | - [x] 46 | #353 | 58: the baseline frame's gauges off their own line, and the Nadina River logger's stream (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/362 | G | 38 | fable then opus |
 | - [x] 47 | #366 | 59, 60: the catchment tree's manifest and catalogue checks exported, segment area on double-line rivers (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/375 | N | — | opus |
 | - [x] 48 | #371 | 61, 62: the shipped province run and its fit made again, the discharge build's code check (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/376 | S | — | opus |
@@ -1359,7 +1359,7 @@ header rule and to `scripts/departure_donors_rule.R`, each day counted once acro
 
 ### 54. The seasonal form at glacier and snowmelt streams
 
-- [ ] Carried by move 45, #342
+- [x] Carried by move 45, #342 (merged in https://github.com/NewGraphEnvironment/wet/pull/403)
 
 #331 tests air2stream's five-parameter seasonal form, which needs no discharge, where glaciers or late snowmelt drive the
 water: in #325's breakdown (seen after its run, so not a test) the seasonal term cut the air-only form's growing-season
@@ -1378,7 +1378,7 @@ logger pool.
 
 ### 55. Groundwater as a baseline trait
 
-- [ ] Carried by move 45, #342 (#332 dropped at the gate, 2026-12-28)
+- [x] Carried by move 45, #342 (#332 dropped at the gate, 2026-12-28) (merged in https://github.com/NewGraphEnvironment/wet/pull/403)
 
 #333 first finds a measure of groundwater contribution (a baseflow index from separating flow at the gauges, aquifer or
 surficial geology mapping, or a modelled baseflow share), and a groundwater term in the equation comes later, only if the
