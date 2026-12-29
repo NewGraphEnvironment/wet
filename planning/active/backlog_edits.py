@@ -30,7 +30,7 @@ MOVES = """| - [ ] 55 | #90001 | 69: the Fraser's scenario flows published (1 is
 | - [ ] 56 | #90002 | 70: scenario flows on the coast, Columbia and Peace (1 issue) | **waiting** on the fwapg fork: its crosswalk job run on PCIC's CMIP6 runs, or the owner's answer there not to run it | J | 54, 55 | fable then opus |
 """
 
-ORDER = """| 69 | #90001 | the Fraser's scenario flows published: #398 | 1 | the owner's, all stored data: where the flows go; the names and the last period's years; each model's rows or the ensemble's alone, and which a reader gets by default; how a change is stored; side channels and partial coverage; the segments at the Fraser's edge; the Fraser alone or with batch 70; and the upload | — | the flows are built and kept, so what is left is one stored form, a crate release that names it, and one loader and reader change, which batch 70 builds on |
+ORDER = """| 69 | #90001 | the Fraser's scenario flows published: #398 | 1 | the owner's, all stored data: where the flows go; the names and the last period's years; each model's rows or the ensemble's alone, and which a reader gets by default; how a change is stored; segments off their polygon's own line, and partial coverage; the segments at the Fraser's edge; the Fraser alone or with batch 70; and the upload | — | the flows are built and kept, so what is left is one stored form, a crate release that names it, and one loader and reader change, which batch 70 builds on |
 | 70 | #90002 | scenario flows on the coast, Columbia and Peace: #399 | 1 | the owner's: TaiESM1's inland flows published or left out; and the upload | — | waits on the fwapg fork's runs, whose own questions are asked there first; it takes batch 68's rule for routed rows and batch 69's stored form |
 """
 
@@ -64,10 +64,11 @@ What the build meets, read for this pass.
   of the historical flows. In the published tree, move 53's or move 54's upload would delete the scenario parts, since today's
   build holds the historical scenario alone. Under that answer this batch builds and uploads after move 53, on that live build,
   and every later build of the tree carries the scenario parts.
-- **`scripts/scenario_output.R` reads July's release and today's gauge bundle.** It holds
-  `inst/vignette-data/monthly_values.rds` to the md5 rule 5's report names, and the refit's second pull request makes that
-  bundle again. From then on it needs `WET_HYDAT_RELEASE=20260717` and the bundle as rule 5 read it, from the commit that holds
-  it; rule 5's report is not made again. Building before the bundle moves avoids it.
+- **`scripts/scenario_output.R` reads July's release and today's gauge bundle.** It finds its reference reports by the shipped
+  release, which the refit's first pull request moves: from then on it is run with `WET_HYDAT_RELEASE=20260717`. It also holds
+  `inst/vignette-data/monthly_values.rds` to the md5 rule 5's report names, and the refit's second pull request makes that bundle
+  again. From then on it needs the bundle as rule 5 read it too, and it refuses one that is not committed: so it runs in a
+  checkout that holds that bundle, or is edited to read it from elsewhere. Rule 5's report is not made again.
 - **The Fraser's edge.** This half takes the segments whose polygon is in the Fraser's basin; batch 70's goes by the PCIC domain
   of a segment's outlet. The segments where the two disagree are counted here, from the polygons and the stored crosswalk, with
   no CMIP6 run, so no flow published here is withdrawn later.
@@ -102,7 +103,8 @@ Gate (the owner's):
 - Is a change published beside the flow, or left for the reader to work out? As a column of today's dataset it rewrites every
   historical part too, and every database that has loaded them drops the table and loads it again. In flow or in percent, which
   has no value where the baseline is zero.
-- Are side channels' rows published (12,248 segments, each carrying its main channel's flow)?
+- Are rows published for the 12,248 segments off their polygon's own line, side channels among them, each carrying that line's
+  flow?
 - Where part of the upstream area lies outside PCIC's cells (5,239 segments), is the flow the covered depth over the whole area,
   as built, or the mean over the whole area, as the check that cleared these runs scored it?
 - Which product takes the segments at the Fraser's edge where the two halves disagree, shown with the count?

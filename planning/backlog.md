@@ -486,7 +486,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 66 | #392 | a segment's own depth of runoff, measured: #388 | 1 | the owner's: at the plan, how large a difference is worth rebuilding the tables for; once measured, whether the tables should carry the segment's own depth, which would be its own issue | — | it needs no province run and nothing outside this file; its answer tells batch 67 which climate to fit 11 gauges on, and both batches whether their rebuild has a further issue to take in |
 | 67 | #393 | the next refit: #389, #76, #334 | 3 | the owner's: a newer HYDAT release, or the shipped one scored again; the snap's database change; the climate used at the gauges whose area changes; which scripts move to the newer release; what shares its rebuild; and the upload | — | each of the three needs the stations file, the province run or every score made again, and one refit pays for all of it once; it follows move 44, whose snap rule the stations file takes |
 | 68 | #394 | routed PCIC's flow at the segment: #387 | 1 | the owner's: the default source made again, about 448 segments by a first estimate; what shares its rebuild; the upload; and deleting the catchment tree's earlier parts | — | waits on the fwapg fork; the default source compares both flows at the segment, so it follows batch 66's answer |
-| 69 | #406 | the Fraser's scenario flows published: #398 | 1 | the owner's, all stored data: where the flows go; the names and the last period's years; each model's rows or the ensemble's alone, and which a reader gets by default; how a change is stored; side channels and partial coverage; the segments at the Fraser's edge; the Fraser alone or with batch 70; and the upload | — | the flows are built and kept, so what is left is one stored form, a crate release that names it, and one loader and reader change, which batch 70 builds on |
+| 69 | #406 | the Fraser's scenario flows published: #398 | 1 | the owner's, all stored data: where the flows go; the names and the last period's years; each model's rows or the ensemble's alone, and which a reader gets by default; how a change is stored; segments off their polygon's own line, and partial coverage; the segments at the Fraser's edge; the Fraser alone or with batch 70; and the upload | — | the flows are built and kept, so what is left is one stored form, a crate release that names it, and one loader and reader change, which batch 70 builds on |
 | 70 | #407 | scenario flows on the coast, Columbia and Peace: #399 | 1 | the owner's: TaiESM1's inland flows published or left out; and the upload | — | waits on the fwapg fork's runs, whose own questions are asked there first; it takes batch 68's rule for routed rows and batch 69's stored form |
 
 ### 1. Province inputs and run comparison
@@ -1946,10 +1946,11 @@ What the build meets, read for this pass.
   of the historical flows. In the published tree, move 53's or move 54's upload would delete the scenario parts, since today's
   build holds the historical scenario alone. Under that answer this batch builds and uploads after move 53, on that live build,
   and every later build of the tree carries the scenario parts.
-- **`scripts/scenario_output.R` reads July's release and today's gauge bundle.** It holds
-  `inst/vignette-data/monthly_values.rds` to the md5 rule 5's report names, and the refit's second pull request makes that
-  bundle again. From then on it needs `WET_HYDAT_RELEASE=20260717` and the bundle as rule 5 read it, from the commit that holds
-  it; rule 5's report is not made again. Building before the bundle moves avoids it.
+- **`scripts/scenario_output.R` reads July's release and today's gauge bundle.** It finds its reference reports by the shipped
+  release, which the refit's first pull request moves: from then on it is run with `WET_HYDAT_RELEASE=20260717`. It also holds
+  `inst/vignette-data/monthly_values.rds` to the md5 rule 5's report names, and the refit's second pull request makes that bundle
+  again. From then on it needs the bundle as rule 5 read it too, and it refuses one that is not committed: so it runs in a
+  checkout that holds that bundle, or is edited to read it from elsewhere. Rule 5's report is not made again.
 - **The Fraser's edge.** This half takes the segments whose polygon is in the Fraser's basin; batch 70's goes by the PCIC domain
   of a segment's outlet. The segments where the two disagree are counted here, from the polygons and the stored crosswalk, with
   no CMIP6 run, so no flow published here is withdrawn later.
@@ -1984,7 +1985,8 @@ Gate (the owner's):
 - Is a change published beside the flow, or left for the reader to work out? As a column of today's dataset it rewrites every
   historical part too, and every database that has loaded them drops the table and loads it again. In flow or in percent, which
   has no value where the baseline is zero.
-- Are side channels' rows published (12,248 segments, each carrying its main channel's flow)?
+- Are rows published for the 12,248 segments off their polygon's own line, side channels among them, each carrying that line's
+  flow?
 - Where part of the upstream area lies outside PCIC's cells (5,239 segments), is the flow the covered depth over the whole area,
   as built, or the mean over the whole area, as the check that cleared these runs scored it?
 - Which product takes the segments at the Fraser's edge where the two halves disagree, shown with the count?
