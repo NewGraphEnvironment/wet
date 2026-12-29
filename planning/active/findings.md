@@ -85,3 +85,9 @@ The review's findings and what each changed are in `review-plan.md`. What it est
 - `scripts/temperature_bayesian_alignment_check.R` looks up five sentences of `research/station_temperature_fill.md`'s whole-station section word for word.
 - `NEWS.md` opens at `# wet 0.17.3` with no development heading.
 - Move 45's plan decided that a recovery that fails goes to the owner as it is and no setting is tuned to reach a PASS; this plan takes that over.
+
+## Build, 2026-12-29
+
+- **Six joining segments are left out, so the subset holds 49,076 lines, not 49,082.** The planning probe counted joining segments by `downstream_id` alone; six of them reach the path by a step that is not `node` (the tree routes them across a gap between two lines), where SSNbler sees no connection. All 28,754 path edges are as probed, on 44 outlets, with 640 connected pairs, and the fork's pilot subset comes back edge for edge.
+- **One line's end is moved onto its node.** SSNbler reported one "Intersection Without Node", at the confluence of 710277111, 868144274 and 868144275 (Cowichan): 868144274's lower end is 0.125 mm off the node the other two share, and the two lines cross just short of it. The fork's README lists the same error and says its relationships and outlets are right. The build puts a lower end that is off the top of the segment it flows into by no more than SSNbler's 1 mm snap tolerance onto it, and the report says how many and how far.
+- `SSN2::ssn_write(import = TRUE)` fails in SSN2 0.4.0 on the bundled example (`object 'ssn.tmp2' not found`); writing and then importing works. Only a test meets it.

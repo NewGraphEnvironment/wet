@@ -100,3 +100,8 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Resumed 2026-12-29
+
+- Nothing had moved on main since the park; the member re-check for batch 25 read `FREE #223`; the plan held no open decision
+- Phase 1 code and tests written; the first full network build started 17:22 UTC
