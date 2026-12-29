@@ -22,7 +22,7 @@ this file, read again on 2026-12-29: the fwapg fork's issues on a segment's shar
 archive for 2019 to 2021 is unchanged (#232, its header still dated 2023-06-09) · the research check (the seven files the last
 pass found, flagged by words alone, each settled by an earlier pass: no issue) · open issues and pull requests across the
 organisation on scenarios and on air2stream: cd's exploration of future climate is open and asks to share scenario names,
-periods and models; nothing else outside this repository and the fwapg fork bears on the four · #404
+periods and models; beside it, the floodplain layers #332 waits on and the fwapg fork, nothing outside this repository bears on the four · #404
 
 """
 
@@ -125,7 +125,7 @@ It waits on that work, and on two moves here. Batch 68 says what depth of runoff
 segment measured further down its river. Batch 69 says what form a scenario row is stored in, the last period's years, and which
 product takes the segments at the Fraser's edge. The fork's own order matters too: its mend to a segment's share of local flow,
 which move 54 waits on, rebuilds the crosswalk's weights, which every run shares, so a CMIP6 run built before it is built again,
-though not fetched again. So is a last period built before batch 69 settles its years. 1981–2010 is built for every run because
+though not fetched again. So is a last period built before batch 69 settles its years, if it settles on others. 1981–2010 is built for every run because
 each change is taken within one run. If the owner's answer in the fork is not to run the job, this move goes back to a pass.
 
 Three answers are the owner's before the fork's first request, so they are asked where that work is planned and not at this
@@ -150,7 +150,8 @@ Gate (the owner's):
 
 - TaiESM1 inland, if the fork made its runs: its Columbia and Peace flows published, or left out so the coast, Columbia and
   Peace have the same models. It can be added later by another upload.
-- The upload, undone as batch 69's is.
+- The upload. By then the tree holds the Fraser's published flows, so whichever tree it is, what batch 69 published comes back
+  only from a copy kept first.
 
 """
 
