@@ -44,6 +44,7 @@ if (identical(old_release, release)) {
   stop("the published tables are on this release too, HYDAT ", release, call. = FALSE)
 }
 cat_pub <- wet_catalog(file.path(pub, "manifest.json"))
+wrc_output_run(readLines(wb_report("wb_output", release)), basename(normalizePath(key_dir)))
 wrc_published(wet_catalog_digest(cat_pub), man$fit$province_run,
               readLines(wb_report("discharge_publish", old_release)), readLines(wb_report("wb_output", old_release)))
 part <- function(dataset) {

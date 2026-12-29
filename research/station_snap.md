@@ -38,7 +38,7 @@ Two catchments that did not come back now do: 08KD006's, empty before, is 2,861.
 |---|---|---|
 | An exact tie between two segments of one stream now goes to the segment starting at the shared vertex; before, the query plan's row order decided | 76 tied streams at 64 stations, 36 of which now return the other segment. At 4 of them `fwa_locatealong()` could not place the old segment and measure. 3 ties are on the stream a station is snapped to. | 08KD006's snap moves. 08EC013 and 08LB050 are tied on their picked stream and already returned the segment the rule picks. |
 | `fwa_watershedatmeasure()` no longer runs the border-crossing test that came before hydrosheds and NHD | 08LB050, where that test raised `line_interpolate_point: 2nd arg isn't within [0,1]` | Maps only (`scripts/vignette_map_lib.R`); 08LB050 is a test station. |
-| The same change, for area outside BC | None of the 29 picked positions with an upstream border crossing changes area: this database holds the cross-border watershed polygons (2,053 of them) and has no hydrosheds or NHD table | None. A database without those polygons would lose that area. |
+| The same change, for area outside BC | None of the 30 picked positions with an upstream border crossing changes area: this database holds the cross-border watershed polygons (2,053 of them), and its hydrosheds and NHD tables are empty | None. A database without those polygons would lose that area. |
 | `fwa_named_streams` is refilled with merged lines | the same 11,681 rows by name, stream and group; 457,126 line parts become 24,797 | None: no wet code reads it. |
 
 ## What the migrations do not fix

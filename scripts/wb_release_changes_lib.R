@@ -98,9 +98,26 @@ wrc_published <- function(digest, province_run, publish_report, output_report) {
   if (!identical(digest, live)) {
     stop("the copy's parts are not the live build's: md5 ", digest, ", the publish report's ", live, call. = FALSE)
   }
+  wrc_output_run(output_report, province_run)
+}
+
+# An output report is of the run it is read beside
+wrc_output_run <- function(output_report, province_run) {
   run <- regmatches(output_report, regexpr("(?<=^province run: )[0-9a-f]+", output_report, perl = TRUE))
   if (!identical(run, province_run)) {
-    stop("the output report is of province run ", paste(run, collapse = ", "), ", the copy of ", province_run,
+    stop("the output report is of province run ", paste(run, collapse = ", "), ", not ", province_run, call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+# A run directory's fit is the published one: the run and scoring code the release's tracked publish
+# report names. The scoring code alone would not tell: a run made before the zones were blended has it too.
+wrc_published_fit <- function(publish_report, province_run, code_md5) {
+  re <- "^fit [0-9]{8} of province run ([0-9a-f]+), scoring code ([0-9a-f]{32}):.*"
+  l <- grep(re, publish_report, value = TRUE)
+  if (length(l) != 1L) stop("the publish report names ", length(l), " fits, not one", call. = FALSE)
+  if (!identical(sub(re, "\\1", l), province_run) || !identical(sub(re, "\\2", l), code_md5)) {
+    stop("province run ", province_run, " with scoring code ", code_md5, " is not the published fit: ", l,
          call. = FALSE)
   }
   invisible(TRUE)

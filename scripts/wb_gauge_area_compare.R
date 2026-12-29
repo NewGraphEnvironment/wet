@@ -4,7 +4,8 @@
 #   WET_HYDAT_RELEASE=20260717 Rscript scripts/wb_gauge_area_compare.R <the published province run> <new release>
 #
 # Three columns, each the blocked-CV annual balance at the calibration gauges of one release:
-#   published     the published fit's stored scores (its run directory, set aside)
+#   published     the published fit's stored scores (its run directory, set aside; refused unless it is
+#                 the run and scoring code the release's publish report names)
 #   polygon area  this tree's fit made again in full, under the same folds, AET and pooled variant, with every
 #                 gauge's observed depth over the area at its polygon's outlet
 #   gauge area    this tree's fit as stored: observed depths over the area above the gauge (gauge_area(),
@@ -21,6 +22,7 @@ if (length(args) != 2L || !dir.exists(args[1]) || !grepl("^[0-9]{8}$", args[2]))
   stop("usage: Rscript scripts/wb_gauge_area_compare.R <the published province run> <new release>")
 }
 source("scripts/wb_cv_lib.R")  # load_all(), cal (with `fold`), cv_annual(), long(), groups, score_code_md5
+source("scripts/wb_release_changes_lib.R")  # wrc_published_fit()
 stopifnot(release == wb_shipped_release)
 dirty <- system2("git", c("status", "--porcelain", "--", "R", "scripts"), stdout = TRUE)
 if (length(dirty)) stop("commit these first: ", paste(dirty, collapse = "; "), call. = FALSE)
@@ -35,6 +37,8 @@ pub <- fit_read(file.path(args[1], paste0("fit_", release)))
 now <- fit_read(fit_dir)
 if (!identical(now$fits$code_md5, score_code_md5)) stop("the fit is not current: complete its chain", call. = FALSE)
 if (identical(pub$fits$code_md5, score_code_md5)) stop("the published run is the fit's own", call. = FALSE)
+wrc_published_fit(readLines(wb_report("discharge_publish", release)), basename(normalizePath(args[1])),
+                  pub$fits$code_md5)
 new <- fit_read(wb_fit_dir(key_dir, args[2]))
 same <- c("aet", "pooled_variant", "keep_adjust")
 if (!identical(pub$fits[same], now$fits[same])) {

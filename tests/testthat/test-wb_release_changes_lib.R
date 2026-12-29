@@ -76,7 +76,7 @@ test_that("a copy that is not the live build, or whose output report is another 
   out <- c("# output", "", "province run: 042b51cc4a; annual AET: cfu; adjustment applied")
   expect_true(e$wrc_published(live, "042b51cc4a", pub, out))
   expect_error(e$wrc_published(strrep("72", 16), "042b51cc4a", pub, out), "not the live build's")
-  expect_error(e$wrc_published(live, "768876badf", pub, out), "the copy of 768876badf")
+  expect_error(e$wrc_published(live, "768876badf", pub, out), "not 768876badf")
   expect_error(e$wrc_published(live, "042b51cc4a", pub[1], out), "0 live builds")
   expect_error(e$wrc_published(live, "042b51cc4a", pub, out[1:2]), "output report is of province run")
 })
@@ -88,4 +88,10 @@ test_that("the tracked publish and output reports name one live build and one ru
   out <- readLines(test_path("../../data/checks/wb_output_20260717.txt"))
   live <- sub(".*live parts md5 ([0-9a-f]{32}).*", "\\1", grep("live parts md5", pub, value = TRUE))
   expect_true(e$wrc_published(live, "042b51cc4a", pub, out))
+  # the published fit, and the run before blending, which has the same scoring code
+  code <- "df3280b5c3ff52385f631bc09d3eaadd"
+  expect_true(e$wrc_published_fit(pub, "042b51cc4a", code))
+  expect_error(e$wrc_published_fit(pub, "768876badf", code), "768876badf with scoring code .* is not the published")
+  expect_error(e$wrc_published_fit(pub, "042b51cc4a", strrep("0", 32)), "is not the published")
+  expect_error(e$wrc_published_fit(pub[1:5], "042b51cc4a", code), "names 0 fits")
 })

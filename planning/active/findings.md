@@ -192,7 +192,7 @@ Three real findings, all fixed, none in the area calculation: a stale help page;
 
 ### The fork's migrations, read before the trial
 
-- The three files at the fork's 7e4327b (md5 `a048f8e2`, `8b1c6a37`, `b5605e68`). The first warns that a database without the cross-border watershed polygons loses area outside BC: this one holds 2,053 of them in 40 watershed groups, and has no hydrosheds or NHD table for the old branch to read.
+- The three files at the fork's 7e4327b (md5 `a048f8e2`, `8b1c6a37`, `b5605e68`). The first warns that a database without the cross-border watershed polygons loses area outside BC: this one holds 2,053 of them in 40 watershed groups, and its hydrosheds and NHD tables are empty, so the old branch reads nothing.
 - The merged tie-break moves 08KD006 (to 703862887, 2,861.1 km2) and 07EA001's candidate, leaves 08EC013, and leaves 07FA007's two stream-head candidates where `fwa_locatealong()` finds nothing: only the unmerged rework mended those, so that live test is removed. 08LB050's catchment comes back at 287.5 km2 through the other migration, which drops the border test that raised the error.
 - 25 planted ties (joints of the Willow River): the upper segment at 13 before, 25 under the trial. The test helper asks this of the function.
 - No wet code reads `whse_basemapping.fwa_named_streams`. Its refill locks the table until the transaction ends, so the sweep tries it apart, briefly.
@@ -244,3 +244,9 @@ Each planted alone in a copy of the tree, the two test files run on it (10 tests
 | changes: an unnamed source let through | caught |
 | changes: an earlier build let through | caught |
 | changes: another run's river report let through | caught |
+
+### The review, round 3 (2026-12-29)
+
+Three findings, all fixed, none in the area calculation. The area comparison took any run directory as "published": five others on disk pass its checks, one of them the run before blending, which has the same scoring code; it is now held to the run and scoring code in the publish report. The research file said the database has no hydrosheds or NHD table (it has both, empty) and counted 29 border positions of 487 stations where the text beside it counts 490 (30). The round's list of every guard in the diff, with what each is computed from, found one more gap of the same kind, also closed: the new release's output report is held to the run in use.
+
+The review of Phase 1 ends here, on that list and on the planted defects above. The mechanism of all three rounds: a guard that shows a thing agrees with itself, where the sentence beside it says it is the one meant; what was missing each time is a second record, made elsewhere, that says which.
