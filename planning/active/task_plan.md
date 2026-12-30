@@ -95,7 +95,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Edit the bodies `findings.md` drafts under "Member bodies to edit", the fork's issue included
 - [x] No closure comments: the report proposes none
 - [x] Step 8 on this branch, never the default branch: commit `planning/backlog.md` ("Backlog pass: 2 moves, 2 batches, 0 closures")
-- [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
+- [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
 - [ ] Step 8's re-read with `MODE=push` before each push
 
 ## Phase 3: Close out
@@ -105,7 +105,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 ## Validation
 
 - [ ] Tests: none run here, since no code changes (`planning/` only); the pull request's checks run them
-- [ ] `/code-check` clean over the branch
+- [x] `/code-check` clean over the branch
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
