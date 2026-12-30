@@ -1,0 +1,220 @@
+# Findings — Backlog move 55: The Fraser's scenario flows published (#406)
+
+## Issue context
+
+**If we do it:** anyone can read mean flow for 2011–2040, 2041–2070 and 2070–2099 on every stream segment of the Fraser, beside the 1981–2010 normals. **If we never do:** those flows stay an unpublished build that only its own report describes.
+
+Order: `planning/backlog.md`, move 55. Run `/planning-init <this issue>`: one phase per batch, one PR.
+
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue naming move 55, and places it nowhere in `planning/backlog.md`: the next `/backlog-sweep` places it in another move.
+
+**Waits on:** no other move.
+
+## Batch 69: The Fraser's scenario flows published
+
+**Why here:** the flows are built and kept, so what is left is one stored form, a crate release that names it, and one loader and reader change, which batch 70 builds on
+
+#398 publishes what move 51 built: mean flow for 1981–2010, 2011–2040, 2041–2070 and 2070–2099 on the Fraser's 1,012,101
+segments, from PCIC's twelve gridded CMIP5 runs (six models under two pathways). The accumulations are kept, one per run and
+period, on the machine that made them, so no answer at the gate needs a request to PCIC; a last period of 2071–2099 would be one
+accumulation a run made again from the files already there, a mean of 29 years where `scripts/scenario_output.R` counts a period
+built only at 30. No per-segment table was written, so the step from polygon to segment is run once the form is chosen.
+
+What the build meets, read for this pass.
+
+- **A crate release comes first.** The published schema asks for exactly one default row per segment, month and scenario. It
+  names the scenarios `historical`, `ssp245` and `ssp585`, no RCP pathway, and the sources `pcic_routed` and `wet_balance`,
+  neither of them a gridded run wet accumulates. It already lets a partition hold several periods, and names `ensemble` as a
+  forcing.
+- **The loader and the readers.** `wet_db_load()` refuses a second default row for a segment and month in one scenario, whatever
+  its period. `wet_segment_monthly()` stops on a second row for a segment, month and source, and asks for both of today's
+  sources unless told otherwise, stopping where a scenario lacks one, so a new source needs a rule per scenario or the
+  historical read breaks. Several models need the reader changed, and the loader too if each model has a default row. Its source
+  lookup, `wet_segment_sources()`, is the daily reader's too.
+- **The published tree.** `scripts/discharge_publish.R` empties its local tree at each build and writes the historical scenario
+  alone, and one manifest lists the whole tree. So new partitions, or a new dataset in that tree, need the historical parts, 33
+  GB, beside them, and they change the live build's digest, which the plan searches the tracked reports for; the two Gosnell
+  site reports are run again after any such upload. A tree of its own avoids both, and needs a variable name, a name in
+  `wet_catalog(tree = )`, a receipt declaration, and probably the bucket opened to anonymous reads of it.
+- **An upload deletes what its own build does not hold.** With a tree of its own this batch shares nothing with move 53's upload
+  of the historical flows. In the published tree, move 53's or move 54's upload would delete the scenario parts, since today's
+  build holds the historical scenario alone. Under that answer this batch builds and uploads after move 53, on that live build,
+  and every later build of the tree carries the scenario parts.
+- **`scripts/scenario_output.R` reads July's release and today's gauge bundle.** It finds its reference reports by the shipped
+  release, which the refit's first pull request moves: from then on it is run with `WET_HYDAT_RELEASE=20260717`. It also holds
+  `inst/vignette-data/monthly_values.rds` to the md5 rule 5's report names, and the refit's second pull request makes that bundle
+  again. From then on it needs the bundle as rule 5 read it too, and it refuses one that is not committed: so it runs in a
+  checkout that holds that bundle, or is edited to read it from elsewhere. Rule 5's report is not made again.
+- **The Fraser's edge.** This half takes the segments whose polygon is in the Fraser's basin; batch 70's goes by the PCIC domain
+  of a segment's outlet. The segments where the two disagree are counted here, from the polygons and the stored crosswalk, with
+  no CMIP6 run, so no flow published here is withdrawn later.
+- **What a published set says of itself:** these runs have no glacier model, so change at glacier-fed sites lacks glacier
+  retreat; and each change is within one run, against its own 1981–2010, never the other pathway's or the historical run's.
+- **Other records.** `R/wet_catalog.R` and `R/wet_db_load.R` are in the air and catchment trees' code lists, and
+  `R/wet_segment_monthly.R` in the catchment tree's, so an edit stales each tree's next upload. All three are in the code list
+  of `scripts/temp_trait_candidates_lib.R`, and `R/wet_catalog.R` and both segment readers key the inputs of
+  `scripts/temp_flow_inputs.R`; both reports then stand as records of the code before.
+
+cd's open exploration of future climate asks to share scenario names, periods and models, so the answers here are told there. If
+the owner wants the Fraser and batch 70 published at once, this batch settles the form and builds the readers, #398 stays open,
+and the next pass places its upload with batch 70. The last period's years are told to the fwapg fork before it builds a period
+of its own. Named by move 51, so it joins a move other than that one. Members: #398.
+
+**Touches:** `scripts/scenario_output.R`, `scripts/scenario_output_lib.R`, `tests/testthat/test-scenario_output_lib.R`, `tests/testthat/test-worker_exports.R`, `data/checks/scenario_output_20260717.txt`, `scripts/discharge_publish_own.R`, `R/wet_catalog.R`, `R/wet_db_load.R`, `R/wet_segment_monthly.R`, `R/wet_segment_daily.R`, `man/wet_catalog.Rd`, `man/wet_db_load.Rd`, `man/wet_segment_monthly.Rd`, `man/wet_segment_daily.Rd`, `tests/testthat/test-wet_catalog.R`, `tests/testthat/test-wet_db_load.R`, `tests/testthat/test-wet_segment_monthly.R`, `tests/testthat/test-wet_segment_daily.R`, `DESCRIPTION`, `research/pcic_scenarios.md`, `research/discharge_publish.md`, `research/README.md`, `README.md`, `CLAUDE.md`; only if the shared test tree gains a scenario, `tests/testthat/helper-discharge.R`, `inst/extdata/discharge_manifest.json`; only if the answer is new partitions or a new dataset in the published tree, `scripts/discharge_publish.R`, `scripts/discharge_publish_lib.R`, `tests/testthat/test-publish_report_live.R`, `inst/receipt/discharge_fwa_v1.yaml`, the publish report under the release then shipped, `data/checks/departure_site_gosnell_bulk_20260717.txt`, `data/checks/departure_site_gosnell_morr_20260717.txt`, `inst/vignette-data/chinook_sites_values.rds`, `vignettes/segment-discharge.Rmd`, and the records that name the live digest, which the plan lists by a search; only if it is a tree of its own, a new `scripts/scenario_publish.R`, a new `scripts/scenario_publish_lib.R`, a new `tests/testthat/test-scenario_publish_lib.R`, a new `data/checks/scenario_publish_20260717.txt` and a receipt declaration named for that tree's ID
+
+Gate (the owner's):
+
+- Where do the scenarios go: into the published tree, as new parts of today's dataset or a dataset beside it, or into a tree of
+  their own? In the published tree they share its uploads: every later upload has to carry them or it deletes them, and this
+  batch waits for move 53's. A tree of their own leaves today's flows alone, can be deleted if it is wrong, and needs a name and
+  probably the bucket opened to anonymous reads of it, both of which are asked here too.
+- What are they called? Anyone who reads them types the names of the two pathways and of the source, so a later change breaks
+  their code.
+- Is the last period 2070–2099, as built, which shares the year 2070 with the one before, or 2071–2099, which shares none and
+  averages 29 years?
+- Is each model published (631 million rows over the four periods) or the ensemble alone (105 million, one row a pathway)? The
+  ensemble alone hides how far the models disagree beyond the statistic chosen, and adding the models later is another build and
+  upload. If the ensemble is published, which statistic: the scenario report gives the median, lowest and highest of the six.
+- Which row does a reader get who asks for one: the ensemble's, or one model's? The schema allows one default per segment, month
+  and scenario.
+- Is a change published beside the flow, or left for the reader to work out? As a column of today's dataset it rewrites every
+  historical part too, and every database that has loaded them drops the table and loads it again. In flow or in percent, which
+  has no value where the baseline is zero.
+- Are rows published for the 12,248 segments off their polygon's own line, side channels among them, each carrying that line's
+  flow?
+- Where part of the upstream area lies outside PCIC's cells (5,239 segments), is the flow the covered depth over the whole area,
+  as built, or the mean over the whole area, as the check that cleared these runs scored it?
+- Which product takes the segments at the Fraser's edge where the two halves disagree, shown with the count?
+- The Fraser alone now, saying its boundary with the coast and the Columbia has not been checked, or at once with batch 70,
+  which has no date?
+- The upload. A tree of its own is undone by deleting it; the published tree comes back only from a copy kept first.
+
+| issue | title |
+|---|---|
+| #398 | Publish the Fraser's scenario flows: the stored form, then the upload |
+
+
+## Read while planning (2026-12-30, at eb215ca9)
+
+### What is kept, and where the build reads it
+
+- `scripts/scenario_output.R` keeps one accumulation per run and period under `<WET_DATA_ROOT>/scenario_output/`,
+  named `<run>_<period>_<first 12 of its key>.rds`: 49 files, 1.8 GB, on the machine that made them. Each holds a row per
+  polygon: twelve monthly depths, `coverage` and `upstream_area_m2`. The key is `so_key()`: run, period, the files' md5 of
+  md5s, the polygons' md5, the md5 of the `R/` files in `so_code_files`, and `so_version`.
+- `data/checks/scenario_output_20260717.txt` names, per run and period, the files' md5 of md5s; the polygons' md5
+  (0d752d0c…); the accumulation code's md5 (07eadf1a…, version 1); and the three md5s of the database's main-flow tree,
+  lookup and segments further down their river. So a second script can find and hold each kept accumulation without
+  `scripts/scenario_output.R` being run.
+- That report's counts, the same for every run and period: 1,011,999 segments with a value of the Fraser's 1,012,101;
+  none with an annual flow of zero; 11,806 scaled to the main-flow tree's area; 12,248 off their polygon's own line;
+  5,239 under full coverage. Rows: 13 a segment, so 13,155,987 a run and period, 631,487,376 for the twelve runs over
+  four periods, 105,247,896 for one row a pathway.
+- Without the 12,248: 999,751 segments, 12,996,763 rows a run and period, 623,844,624 for the models, 103,974,104 for
+  the ensemble, 727,818,728 together. This assumes all 12,248 have a value, as the report's column counts them.
+- `so_segment()` gives `runoff_mm`, `q_m3s`, `coverage` and `area_source` per segment in today's balance's form;
+  `so_ensemble()` gives median, lowest and highest over the models; `so_change()` the change and its percent.
+- `scripts/scenario_output.R` reads the shipped release (`wb_release()`) to find its three reference reports, and holds
+  `inst/vignette-data/monthly_values.rds` to the md5 on rule 5's bundle line (278cf650…, which the file on `main` has
+  today). The shipped release on `main` is still 20260717. Both move with the refit.
+
+### The schema, the loader and the readers as they stand
+
+- crate 0.28.0's `nge/discharge/fwa/v1/segment_monthly`: `pick` is "exactly one row per segment, month and scenario";
+  `period` "A projection partition holds several periods"; the description names scenarios `historical, ssp245, ssp585`,
+  forcings `PNWNAmet`, a GCM, `climr`, `ensemble`, and sources `pcic_routed, wet_balance`. The keys are described, not
+  declared: they are not columns, and a part is conformed before it is written.
+- crate's decision record for dataset IDs says the 2026-10-12 design expected CMIP6 projections as more partitions of the
+  same shape, and that a redefined column is a new version. A tree of its own is a departure from that expectation; it
+  changes no published column.
+- `wet_part_parse()`: the scenario and forcing values match `[A-Za-z0-9][A-Za-z0-9._-]*`, the source `[a-z]+_[a-z]+`, the
+  code `[A-Za-z0-9]+`. `wet_id_check()`: a tree's variable is `[a-z][a-z_]*`. `wet_dataset_table()` takes the variable as
+  the Postgres schema. So `discharge_scenario/fwa/v1/segment_monthly`, `rcp45`, `rcp4.5`, `pcic_gridded`, `ACCESS1-0` and
+  `ensemble` all parse, and none needs a parser change.
+- `wet_db_load()`: deletes the scenario's rows and loads its parts in one transaction; refuses more than one picked row
+  per feature and month in the scenario, whatever the period; the primary key already ends in `period`.
+- `wet_segment_read()`: stops on a second row for a source, segment and month; with no `source` asks for every source
+  `wet_segment_sources()` lists for the store, and stops where the catalogue has no part for one. `wet_segment_sources()`
+  takes the dataset, not the scenario, and is read by the daily reader and by `scripts/pcic_routed_lib.R`.
+- `wet_catalog(tree = )` knows `discharge`, `air_temperature` and `catchment`, each with an option that overrides its
+  manifest's address.
+- `wet_manifest_write()` and `wet_receipt_write()` take any tree ID; the receipt's declaration is found by the ID with
+  `/` as `_` under `inst/receipt/`, and its summary may name `parts` and `rows_<unit>_<timebase>`.
+
+### Who else names the files this move edits
+
+| file | named by | what an edit does |
+|---|---|---|
+| `R/wet_catalog.R`, `R/wet_db_load.R` | `air_code_files` (`scripts/air_publish_lib.R`) | the air tree's next upload is refused until its build is made again |
+| `R/wet_catalog.R`, `R/wet_db_load.R`, `R/wet_segment_monthly.R` | `trait_code_files` (`scripts/segment_traits_lib.R`) | the same for the catchment tree |
+| the same three | `ttc_code_files` (`scripts/temp_trait_candidates_lib.R`) | its caches are made under other code; the report stands as a record |
+| `R/wet_catalog.R`, both segment readers | `tf_inputs_code` (`scripts/temp_flow_lib.R`) | the inputs cache reads as made under other code; already so since the station reader moved |
+| the three, and `R/wet_segment_daily.R` | `publish_own` (`scripts/discharge_publish_own.R`) | none: the flow tables' guard leaves them out |
+
+A new file under `scripts/` is seen by the flow tables' guard, which compares every file under `R/` and `scripts/` with
+the commit a table was built at, unless `publish_own` lists it. So the two new scripts join that list.
+
+No test holds a tracked report to the md5 of today's code for these lists (searched the tests that name them): the tests
+derive each list from what its scripts source and call.
+
+### How a tree of its own was published before
+
+`scripts/segment_traits.R` and `scripts/air_publish.R`: BUILD by default, which removes the last manifest and receipt
+first; `WET_PUBLISH=1` uploads under a committed report naming the tree's digest, refused if a file in the code list
+changed since the build's commit; each file one PUT with its md5; keys the manifest does not name deleted; the public
+manifest read anonymously and every file verified; the report's live-build line rewritten. Anonymous reads of each prefix
+were opened in the bucket's policy outside this repository (the discharge prefix on 2026-10-13,
+`research/discharge_publish.md`, "Evidence").
+
+### The Fraser's edge
+
+The review of the last backlog pass counted, by a read-only query that no report holds: three segments where the
+polygon's basin and the routed outlet's PCIC domain disagree. Two have a polygon in the Fraser's basin and an outlet in
+another domain; one is outside the basin with an outlet in the Fraser's. The domain is by the sub-basin's number
+(`domain_of()`, `scripts/scenario_basis_lib.R`). Phase 1 counts them again into the report.
+
+### Other work this touches, read today
+
+- The fwapg fork's open issue on the CMIP6 runs builds no period after 1981–2010 until the last period's years are
+  settled here, and lists 2070/2099 as its last.
+- cd's open exploration of future climate asks that the two share scenario names, periods and models where they can. It
+  names SSP2-4.5 and SSP5-8.5; it has chosen no source.
+- crate has an open issue on renaming the source family `nge`, which wet passes to `crt_schema_conform()`. No pull
+  request is open for it.
+- No pull request is open in wet. Move 53 (the refit) is stopped before its first pull request.
+
+### Not known at the park
+
+- Whether the local database, migrated after the scenario build, still gives the three md5s the segment report names.
+- The bytes of a part. Estimated only: `research/discharge_publish.md` gives today's monthly dataset as 102,790,688 rows
+  in 1.16 GB, about 11.3 bytes a row, so a part of 51,987,052 rows is near 0.6 GB and fourteen near 8 GB.
+- Whether the province run whose upstream areas the flow check reads is on the build's machine under its data root.
+
+### Counted at the park, read-only, from the kept accumulations (2026-12-30)
+
+Not in any report; Phase 1 makes each again by the lib.
+
+- No polygon-month of zero 1981–2010 depth in any of the twelve runs: 644,656 of the 644,710 polygons have a value in
+  each, and none of their twelve months is zero. So a percent change has a value on every row.
+- Coverage is identical across the twelve runs' 1981–2010 accumulations. 5,131 polygons are partly covered.
+- Of the gauge bundle's gauges on a Fraser polygon, two are not wholly covered: 08JD006 and 08JE001, the lower at
+  0.9946. Both are among rule 5's 73. So question 8's two answers differ at two scored gauges, by under 0.6 %.
+
+### What the plan's review found in the code (2026-12-30)
+
+- `scripts/segment_flow_check_lib.R` scales a row to the segment's own area only where the source is `wet_balance`
+  (`sfc_check_depth()`, `sfc_check_mark()`), and `sfc_rule()` takes the polygons' codes and upstream areas from the
+  province run's files (`sfc_polygons()`).
+- `wet_segment_sources()` is called by the reader, by `scripts/pcic_routed_lib.R` with the dataset alone, and by the
+  reader's tests, whose mock takes one argument. Two tests expect each store's own error for an unknown scenario.
+- `wet_segment_read()` is called with eight arguments by position, by the daily reader and by both readers' tests.
+- The loader's and the reader's tests rename the dataset's variable to a throwaway schema; `attr(catalog, "id")` is not
+  renamed.
+- The Fraser at Hope (08MF005) is not one of rule 5's 73 gauges. The scenario report prints, per gauge, pathway and
+  period, the six models' median 1981–2010 annual flow and the median, lowest and highest of the six models' own changes.
+- The gauges' segments are read from `inst/vignette-data/monthly_values.rds`, which holds 13 rows a gauge.
+
+### Stale first-party installs (2026-12-30)
+
+crate 0.28.0 and cd 0.6.13 are current. Behind their releases and not used by this move: drift, flick, fresh, knowledge,
+link, ngr, peek, spacehakr, trap, xciter. The installed wet is 0.15.1; the scripts load the source tree.
