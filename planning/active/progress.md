@@ -115,3 +115,5 @@ mandate; the merge stays with me.
 - Owed before a push: the private-reference check on 7116a6f4 and later commits (GitHub's rate limit stopped it)
 - The second from-scratch build ended 2026-12-29 18:22 UTC: every field of `network.rds` is `identical()` to the first's (station table, both matrices, the md5 of each distance matrix), the report is the same bytes, and a rerun from the cache writes them again
 - Round 3's four findings fixed: `tkg_predict()` keeps the best of four starts (`tkg_starts` in the rule), a tie reads "equals", the kriging's rows and what is beside them are read on the station-years it has in both pools, and the recovery checks its code before any job
+- Round 4 (`review-round4.md`): three sentences false in rare states, no bug; all fixed
+- 2026-12-30: the pilot ended (7.8 hours on a busy machine). Line 3 is reachable, line 2 is not on any rung of the plan's ladder, so the work stops at the question under `## Open decisions` in `task_plan.md`. Not registered, nothing real scored

@@ -286,7 +286,7 @@ lines <- c(
   "## End to end under truth B: GSDD mean absolute error by station, degC-days, mean and range over the sets",
   "simulated: the run on the simulated parameters; own_fit: the benchmark",
   fmt(e2e_tab),
-  sprintf("station-years left out of a set, where a run has no GSDD: %s", paste(e2e_left, collapse = ", ")),
+  sprintf("station-years left out of a set, where a run or the simulated record has no GSDD: %s", paste(e2e_left, collapse = ", ")),
   sprintf("the kriging's fits in these sets: %d, failed %d", length(e2e_failed), sum(e2e_failed)), "",
   "## Checks", verdict$text)
 tkg_code_same(code)

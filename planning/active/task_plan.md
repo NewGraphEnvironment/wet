@@ -24,6 +24,13 @@ Nobody approved this plan in the planning pane: it was drafted and parked for th
 - **Packages:** `SSN2` joins `Suggests` (the lib's tests call it behind `skip_if_not_installed()`). SSNbler is not declared: only the build script calls it, and it stops unless the installed build is the fork build the fwapg fork's README pins (`NewGraphEnvironment/SSNbler@1c49549`, installed on the build machine), because SSNbler 1.1.2 on CRAN reports false node errors on Freshwater Atlas lines.
 - **Where it runs:** on the machine that holds the frame, the stored baseline scores and the fill's caches under the main checkout's `data/`, with a database that holds the main-flow tree and its area tables. `WET_DATA_ROOT` names that `data/`; the province run is not needed (the traits are in the frame).
 
+## Open decisions
+
+1. **How the recovery shows that its leak check can fail (PASS line 2).** The pilot ended the plan's ladder: on every rung line 2 stays short of its −4 at 400 sets (`findings.md`, "The pilot"). Asked before the rule is registered; nothing real is scored.
+   - a. (recommended) Read line 2 from the weights each fit gives. For every fit under truth A, the leak expected from its own weights and the known covariance, the weights first shown to give SSN2's own prediction. Line 2 passes when that is under −3 standard errors in each of the three planted pools, and line 1 also asks that it is 0 within 1e-8 in the leak-free pool, beside its simulated z. Lines 1 and 3 keep their simulated z. Sets: 200 of truth B, where line 3 is expected at −5.9, and 50 each of A and C; about 10 hours on 6 processes. What it does not see: a leak that acts only through the fitted covariance, which line 1's simulated z still covers.
+   - b. Keep line 2 simulated and read it in blocked CV alone: about 1,500 sets of truth A in that pool, about 30 hours in all, and a weaker check, since the two pools that remove one direction are then printed and not tested.
+   - c. Stop here: record that kriging was not scored, and why.
+
 ## Phase 1: The stations on the network, and one SSN object
 
 The review moved the network's functions into a lib of their own (so later edits to the candidate's lib do not change the network's key), added the placement count before SSNbler runs, and added the last two checkboxes (one timed fit; a lone station held out).
