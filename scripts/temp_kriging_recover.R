@@ -16,6 +16,8 @@
 #           the held-out station's network part replaced by an independent draw, in Monte Carlo
 #           standard errors. Below 0, the prediction used the station's neighbours. Under truths B and
 #           C it is read by no line: B's leak-free pool keeps sister tributaries, which B ties.
+#   expected  under truth A, that leak as the fit's own weights give it, without the noise between sets,
+#           as a share of the floor's variance; the weights must first give SSN2's own predictions
 # Then the end-to-end sets, under truth B: daily water simulated at every station, refitted, predicted
 # and scored on GSDD as the real run scores it, beside the baseline's candidates.
 #
@@ -36,7 +38,7 @@ stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 pilot <- suppressWarnings(as.integer(Sys.getenv("WET_KRIGING_PILOT", "0")))
 if (is.na(pilot) || pilot < 0L) stop("WET_KRIGING_PILOT must be a number of sets", call. = FALSE)
 seed <- if (pilot) 2390L else tkg_seed
-n_sets <- if (pilot) pilot else tkg_n_sets
+n_sets <- if (pilot) stats::setNames(rep(pilot, length(tkg_truths)), tkg_truths) else tkg_n_sets[tkg_truths]
 n_e2e <- if (pilot) 0L else tkg_n_e2e
 if (!pilot) {
   rule_md5 <- tkg_rule_held()
@@ -66,6 +68,10 @@ if (!isTRUE(abs(stats::median(nearest, na.rm = TRUE) - tkg_nearest_m) < 1)) {
 }
 known <- tkg_known(x, tb_theta(fr$fit[c("a1", "a2", "a3")]), tkg_share, tkg_seed)
 factor_b <- tkg_factor(net$total, tkg_range_b())
+wt_a <- tb_net_weights(up, area)
+known_a <- list(dist = net$total, cov = lapply(stats::setNames(tkg_theta, tkg_theta), function(k) {
+  known$sd_net[[k]]^2 * tcrossprod(wt_a)
+}))
 related_of <- list(blocked = NULL, leakfree = related, "removes upstream only" = up, "removes downstream only" = t(up))
 own <- fr$fit[c("rho", "rmse_open")]
 
@@ -101,7 +107,8 @@ one_set <- function(job) {
   set.seed(seed * 100000L + 10000L * match(job$truth, tkg_truths) + job$k)
   sim <- tkg_simulate(job$truth, x, up, area, known, factor_b)
   t0 <- Sys.time()
-  r <- tkg_set(sim, x, fold, related_of[tkg_pools_of[[job$truth]]], leaky, tkg_krige(ssn, net$total, fallback = TRUE))
+  r <- tkg_set(sim, x, fold, related_of[tkg_pools_of[[job$truth]]], leaky, tkg_krige(ssn, net$total, fallback = TRUE),
+               if (job$truth == "A") known_a)
   r$secs <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
   keep(r, set_name(job$truth, job$k))
   NULL
@@ -152,14 +159,14 @@ if (n_e2e) {
   stopifnot(!vapply(series, is.null, logical(1)))
   years <- split(fr$truth$year, factor(fr$truth$station_number, levels = ids))
 }
-jobs <- unlist(lapply(seq_len(n_sets), function(k) lapply(tkg_truths, function(t) list(truth = t, k = k))),
+jobs <- unlist(lapply(tkg_truths, function(t) lapply(seq_len(n_sets[[t]]), function(k) list(truth = t, k = k))),
                recursive = FALSE)
 done <- function(name) file.exists(file.path(dir_sets, paste0(name, ".rds")))
 todo <- jobs[!vapply(jobs, function(j) done(set_name(j$truth, j$k)), logical(1))]
 todo_e2e <- Filter(function(k) !done(sprintf("e2e_%04d", k)), seq_len(n_e2e))
 if (length(todo) || length(todo_e2e) || !done("parity")) {
   cl <- parallel::makeCluster(tkg_workers())
-  parallel::clusterExport(cl, c("x", "up", "area", "fold", "related", "related_of", "leaky", "known", "factor_b", "net",
+  parallel::clusterExport(cl, c("x", "up", "area", "fold", "related", "related_of", "leaky", "known", "known_a", "factor_b", "net",
                                 "seed", "dir_sets", "keep", "set_name", "ids", "own", "series", "years"))
   # every worker loads the same code, and says which
   sums <- parallel::clusterEvalQ(cl, {
@@ -201,6 +208,10 @@ per <- function(v, f) as.numeric(tapply(v, factor(cell, levels = cell[at]), f))
 tab <- cbind(rows[at, c("truth", "pool", "candidate", "theta")], bias = per(rows$err, mean),
              rmse = sqrt(per(rows$sq, mean)), floor = sqrt(known$sd_net^2 + known$sd_noise^2)[rows$theta[at]],
              null = known$sd_tot[rows$theta[at]], cover = per(rows$cover, mean), leak_z = per(rows$leak, tkg_z))
+of_floor <- function(v) v / tab$floor^2
+tab$expected <- of_floor(per(rows$expected, mean))
+tab$expected_z <- per(rows$expected, tkg_z)
+tab$expected_max <- of_floor(per(rows$expected_max, max))
 rownames(tab) <- NULL
 # the kriging's squared error less the regression's, set by set
 gain_of <- function(truth, pool) {
@@ -211,7 +222,7 @@ gain_of <- function(truth, pool) {
       known$sd_noise[[t]]^2), z = tkg_z(d))
   }))
 }
-leak <- tab[tab$truth == "A" & tab$candidate == "kriging", c("pool", "theta", "leak_z")]
+leak <- tab[tab$truth == "A" & tab$candidate == "kriging", c("pool", "theta", "leak_z", "expected", "expected_z", "expected_max")]
 names(leak)[3] <- "z"
 gain <- gain_of("B", "blocked")
 e2e <- lapply(seq_len(n_e2e), function(k) readRDS(file.path(dir_sets, sprintf("e2e_%04d.rds", k))))
@@ -222,7 +233,7 @@ verdict <- tkg_recover_verdict(leak, gain, failed)
 
 if (pilot) {
   at_n <- function(d) {
-    cbind(d, t(vapply(d$z, function(z) stats::setNames(z * sqrt(c(50, 100, 200, 400) / n_sets),
+    cbind(d, t(vapply(d$z, function(z) stats::setNames(z * sqrt(c(50, 100, 200, 400) / pilot),
                                                        paste0("n", c(50, 100, 200, 400))), numeric(4))))
   }
   print(at_n(leak), digits = 3)
@@ -260,8 +271,8 @@ lines <- c(
   sprintf("code: %s", code),
   sprintf("network: %s", net$key),
   in_line,
-  sprintf("stations %d, %d of them with a related station in another fold; seed %d; %d sets a truth; %d end-to-end sets",
-          length(ids), length(leaky), seed, n_sets, n_e2e),
+  sprintf("stations %d, %d of them with a related station in another fold; seed %d; sets: %s; %d end-to-end",
+          length(ids), length(leaky), seed, paste(names(n_sets), n_sets, collapse = ", "), n_e2e),
   sprintf("theta's variance: %s", paste(sprintf("%s %.0f %%", names(tkg_share), 100 * tkg_share), collapse = ", ")),
   sprintf("truth %s: %s", names(truth_text), truth_text),
   sprintf("truth B's range %.1f km: a correlation of 0.5 at the median nearest-station stream distance, %.1f km",
@@ -274,7 +285,14 @@ lines <- c(
   "## Held-out theta",
   "bias and rmse in theta's units; floor is the network part and the noise together, null theta's spread; cover is of the",
   "90 % interval; leak_z is at the stations with a related station in another fold (below 0: neighbours used)",
-  fmt(tab), "",
+  fmt(tab[setdiff(names(tab), c("expected", "expected_z", "expected_max"))]), "",
+  "## The kriging's leak under truth A, simulated and expected",
+  "z: the simulated leak in Monte Carlo standard errors. expected: its mean given each fit's own weights and the known",
+  "covariance of the network part, over the variance of the network part and the noise together; expected_z: that mean over",
+  "its standard error across the sets; expected_max: the largest at one station in one set, sign aside. The weights gave",
+  "SSN2's prediction at each of these stations within 1e-6 of theta's spread. Where no weight falls on a station that shares",
+  "the held-out one's network part the expected leak is 0 and has no expected_z",
+  fmt(leak), "",
   "## The kriging's squared error less the regression's (below 0: the kriging is better)",
   "share_of_floor is the difference over the variance of the network part and the noise together",
   fmt(rbind(gain, gain_of("B", "leakfree"), gain_of("C", "blocked"))), "",

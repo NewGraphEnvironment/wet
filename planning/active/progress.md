@@ -117,3 +117,5 @@ mandate; the merge stays with me.
 - Round 3's four findings fixed: `tkg_predict()` keeps the best of four starts (`tkg_starts` in the rule), a tie reads "equals", the kriging's rows and what is beside them are read on the station-years it has in both pools, and the recovery checks its code before any job
 - Round 4 (`review-round4.md`): three sentences false in rare states, no bug; all fixed
 - 2026-12-30: the pilot ended (7.8 hours on a busy machine). Line 3 is reachable, line 2 is not on any rung of the plan's ladder, so the work stops at the question under `## Open decisions` in `task_plan.md`. Not registered, nothing real scored
+- 2026-12-29 (Vancouver): the owner chose the exact leak check for PASS line 2. Built: `tkg_weights()`, `tkg_leak_expected()`, the rule's lines and set counts (50 / 200 / 50) and its registering header. The weights give SSN2's prediction within 1e-14 of theta's spread, on its bundled network and on the real one, once the nugget is held to SSN2's least (1e-4 of the sill)
+- Next: round 5 of the review with a two-set trial beside it, the registering commit (rule and test alone), `tkg_rule_commit`, then the recovery

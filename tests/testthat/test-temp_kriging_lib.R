@@ -261,6 +261,54 @@ test_that("a set's rows are the statistics of its held-out predictions", {
   expect_equal(w$sq, unname(colMeans((m - sim$theta)^2)))
   expect_equal(w$leak, unname(colMeans(((m - sim$theta)^2 - (m - sim$alt)^2)[leaky, ])))
   expect_null(got$fits)
+  expect_true(all(is.na(got$rows[c("expected", "expected_max")])))
+})
+
+test_that("the leak expected from a fit's weights is the simulated one's mean, 0 where the pool is leak-free", {
+  l <- local_tkg_lib()
+  m <- local_middle_fork()
+  n <- length(m$y)
+  rownames(m$x) <- names(m$y) <- sprintf("s%02d", seq_len(n))
+  fold <- rep(1:5, length.out = n)
+  # the network part is shared by pairs of stations, each beside the next, in different folds
+  pair <- (seq_len(n) + 1) %/% 2
+  up <- outer(pair, pair, "==") & row(diag(n)) > col(diag(n))
+  related <- up | t(up)
+  leaky <- which(rowSums(related) > 0)
+  share <- (related + diag(n) * 2) / 2
+  cov <- list(a = 4 * share, b = share)
+  th <- cbind(a = m$y, b = m$y^2 / 10)
+  rownames(th) <- rownames(m$x)
+  krige <- l$tkg_krige(m$ssn, m$dist)
+  b <- l$tkg_cv(krige, m$x, th, fold, related, "blocked")
+  f <- l$tkg_cv(krige, m$x, th, fold, related, "leakfree", b)
+  h <- l$tkg_cv(krige, m$x, th, fold, up, "leakfree", b)
+  ex <- function(cv, pairs, pool) l$tkg_leak_expected(cv, b, m$x, th, fold, pairs, pool, m$dist, cov, leaky)
+  expect_identical(max(abs(ex(f, related, "leakfree"))), 0)
+  # one fit here has a nugget SSN2 raises to its least, which the weights must follow
+  expect_true(any(b$fits$nugget < 1e-4 * b$fits$sill))
+  got <- ex(b, related, "blocked")
+  expect_gt(min(abs(got)), 0)
+  # one direction removed: 0 at the stations whose partner is upstream, the blocked fit's elsewhere
+  one <- ex(h, up, "leakfree")
+  has_up <- rowSums(up)[leaky] > 0
+  expect_identical(max(abs(one[has_up, ])), 0)
+  expect_identical(one[!has_up, ], got[!has_up, ])
+  # against draws: the weights held, the network parts and their replacements drawn
+  w <- t(vapply(leaky, function(i) {
+    fit <- b$fits[b$fits$first == match(fold[i], fold) & b$fits$theta == "a", ]
+    l$tkg_weights(fit, m$dist, m$x, fold != fold[i], i)
+  }, numeric(n)))
+  set.seed(9)
+  k <- 40000
+  u <- t(chol(cov$a)) %*% matrix(stats::rnorm(n * k), n)
+  p <- w %*% u
+  d <- (p - u[leaky, ])^2 - (p - 2 * matrix(stats::rnorm(length(leaky) * k), length(leaky)))^2
+  z <- (rowMeans(d) - got[, "a"]) / (apply(d, 1, stats::sd) / sqrt(k))
+  expect_lt(max(abs(z)), 4.5)
+  # weights that are not the fit's stop it
+  b$mean[leaky[1], "a"] <- b$mean[leaky[1], "a"] + 0.01
+  expect_error(ex(b, related, "blocked"), "do not give the prediction of a")
 })
 
 test_that("tkg_code_files is what the two scripts and the lib load and reach", {

@@ -7,10 +7,13 @@ local_tkg_rule <- function() {
   sys.source(f, envir = e)
   e
 }
-# a recovery that passes: the leak-free pool at 0, the three leaky pools and the gain at -5
+# a recovery that passes: the leak-free pool at 0, the three leaky pools' expected leak and the gain at -5,
+# the leaky pools' simulated leak lost in the noise
 tkg_good <- function(r) {
   leak <- expand.grid(pool = r$tkg_pools_of$A, theta = r$tkg_theta, stringsAsFactors = FALSE)
-  leak$z <- ifelse(leak$pool == "leakfree", 0, -5)
+  leak$z <- ifelse(leak$pool == "leakfree", 0, 0.5)
+  leak$expected_z <- ifelse(leak$pool == "leakfree", NaN, -5)
+  leak$expected_max <- ifelse(leak$pool == "leakfree", 0, 0.1)
   list(leak = leak, gain = data.frame(theta = r$tkg_theta, z = -5), failed = c(A = 0, B = 0, C = 0, "end to end" = 0))
 }
 
@@ -20,6 +23,8 @@ test_that("the simulation and the thresholds are the registered ones", {
   expect_identical(r$tkg_share[["traits"]], 0.5)
   expect_identical(r$tkg_seed, 239L)
   expect_identical(r$tkg_n_e2e, 3L)
+  expect_identical(r$tkg_n_sets, c(A = 50L, B = 200L, C = 50L))
+  expect_identical(r$tkg_expected_max, 1e-8)
   expect_identical(r$tkg_z_max, 3)
   expect_identical(r$tkg_failed_max, 0.01)
   # a correlation of one half at the median nearest-station distance
@@ -50,12 +55,14 @@ test_that("each of the three lines passes and fails on its own", {
     expect_identical(names(which(!w$pass)), line)
     expect_identical(utils::tail(w$text, 1), "Recovery: FAIL")
   }
-  at <- function(p, z) function(g) {
-    g$leak$z[g$leak$pool == p & g$leak$theta == "rate"] <- z
+  at <- function(p, v, col = "expected_z") function(g) {
+    g$leak[[col]][g$leak$pool == p & g$leak$theta == "rate"] <- v
     g
   }
-  fails("leakfree", at("leakfree", -3))    # exactly 3 is not under 3
-  fails("leakfree", at("leakfree", 3.1))
+  fails("leakfree", at("leakfree", -3, "z"))    # exactly 3 is not under 3
+  fails("leakfree", at("leakfree", 3.1, "z"))
+  fails("leakfree", at("leakfree", 1.1e-8, "expected_max"))
+  expect_true(do.call(r$tkg_recover_verdict, at("leakfree", 1e-8, "expected_max")(g))$ok)
   fails("can_fail", at("blocked", -3))
   fails("can_fail", at("removes upstream only", 0))
   fails("can_fail", at("removes downstream only", 4))
@@ -82,6 +89,10 @@ test_that("a verdict on incomplete results is refused", {
   bad <- g$leak
   bad$z[1] <- NaN
   expect_error(r$tkg_recover_verdict(bad, g$gain, g$failed), "not finite")
+  bad <- g$leak
+  bad$expected_z[bad$pool == "blocked"] <- NaN
+  expect_error(r$tkg_recover_verdict(bad, g$gain, g$failed), "expected value that is not finite")
+  expect_error(r$tkg_recover_verdict(g$leak[c("pool", "theta", "z")], g$gain, g$failed), "exactly once")
   expect_error(r$tkg_recover_verdict(g$leak, g$gain, g$failed[-1]), "each truth")
 })
 

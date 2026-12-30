@@ -182,6 +182,44 @@ tkg_cv <- function(predict, x, th, fold, related, pool = c("blocked", "leakfree"
   out$fits <- do.call(rbind, fits)
   out
 }
+# The weights a kriging fit gives the training stations (`train`, logical) in its prediction at station
+# `i`: the generalised least squares mean on the traits and the kriged residual, from the fit's `sill`,
+# `range` and `nugget`, which SSN2 raises to 1e-4 of the sill where it is less
+# (SSN2:::cov_matrix.nugget_nugget). A vector over the stations, 0 off the training set.
+tkg_weights <- function(fit, dist, x, train, i) {
+  v <- tkg_cov_td(dist, fit$sill, fit$range, max(fit$nugget, 1e-4 * fit$sill))
+  d <- cbind(1, scale(x))
+  vi <- chol2inv(chol(v[train, train]))
+  xv <- crossprod(d[train, , drop = FALSE], vi)
+  k <- drop(v[i, train] %*% vi)
+  w <- numeric(nrow(d))
+  w[train] <- k + drop((d[i, ] - k %*% d[train, , drop = FALSE]) %*% solve(xv %*% d[train, , drop = FALSE], xv))
+  w
+}
+# The leak statistic's expected value at each station of `leaky` (a row) and theta (a column), given the
+# fits `cv` holds for one pool (`blocked`: the blocked result it reuses fits from). The error's square
+# less the same with the station's network part drawn again has the mean -2 cov(prediction, network
+# part), so with `cov` the known covariance of the network parts it is -2 x the weights on it. Stops
+# unless the weights give the predictions `cv` holds, within 1e-6 of theta's spread.
+tkg_leak_expected <- function(cv, blocked, x, th, fold, related, pool, dist, cov, leaky) {
+  out <- matrix(NA_real_, length(leaky), ncol(th), dimnames = list(NULL, colnames(th)))
+  for (a in seq_along(leaky)) {
+    i <- leaky[a]
+    own <- pool == "leakfree" && !cv$reused[i]
+    train <- unname(fold != fold[i] & !(own & related[i, ]))
+    fits <- if (own) cv$fits[cv$fits$first == i, ] else blocked$fits[blocked$fits$first == match(fold[i], fold), ]
+    for (k in colnames(th)) {
+      f <- fits[fits$theta == k, ]
+      if (nrow(f) != 1L) stop("not one fit of ", k, " for station ", i, call. = FALSE)
+      w <- tkg_weights(f, dist, x, train, i)
+      if (!isTRUE(abs(sum(w[train] * th[train, k]) - cv$mean[i, k]) < 1e-6 * stats::sd(th[, k]))) {
+        stop("the weights at station ", i, " do not give the prediction of ", k, call. = FALSE)
+      }
+      out[a, k] <- -2 * sum(w * cov[[k]][i, ])
+    }
+  }
+  out
+}
 # The baseline's regression as a predictor, for the parity with tb_cv().
 tkg_regression <- function(x, th, train, test) {
   tb_predict("regression", x[train, , drop = FALSE], th[train, , drop = FALSE], x[test, , drop = FALSE])
@@ -238,8 +276,11 @@ tkg_simulate <- function(truth, x, up, area, known, factor) {
 # One set scored: per pool, candidate and theta, the means over the stations of the error, its
 # square, the interval's coverage, and, at the stations `leaky` (a related station in another fold),
 # of the square less the same against `alt`. `rows` is a data frame, `fits` the kriging's fits.
-# `related` is a list by pool name of the pairs a leak-free pool removes, NULL for blocked CV.
-tkg_set <- function(sim, x, fold, related, leaky, krige) {
+# `related` is a list by pool name of the pairs a leak-free pool removes, NULL for blocked CV. With
+# `known`, a list of the stations' `dist` and `cov`, the network parts' covariance per theta, `expected`
+# is the kriging's leak as its own weights give it (tkg_leak_expected()), the mean over `leaky`, and
+# `expected_max` the largest at one station, sign aside; NA without.
+tkg_set <- function(sim, x, fold, related, leaky, krige, known = NULL) {
   blocked <- list()
   got <- lapply(names(related), function(p) {
     pairs <- if (is.null(related[[p]])) matrix(FALSE, nrow(x), nrow(x)) else related[[p]]
@@ -252,10 +293,16 @@ tkg_set <- function(sim, x, fold, related, leaky, krige) {
     if (pool == "blocked") blocked <<- cv
     rows <- do.call(rbind, lapply(names(cv), function(m) {
       e <- cv[[m]]$mean - sim$theta
+      ex <- if (m == "kriging" && !is.null(known)) {
+        tkg_leak_expected(cv[[m]], blocked[[m]], x, sim$theta, fold, pairs, pool, known$dist, known$cov, leaky)
+      } else {
+        matrix(NA_real_, 1, ncol(e))
+      }
       iv <- tb_interval(cv[[m]])
       data.frame(pool = p, candidate = m, theta = colnames(e), err = colMeans(e), sq = colMeans(e^2),
                  cover = colMeans(sim$theta >= iv$lo & sim$theta <= iv$hi),
-                 leak = colMeans((e^2 - (cv[[m]]$mean - sim$alt)^2)[leaky, , drop = FALSE]))
+                 leak = colMeans((e^2 - (cv[[m]]$mean - sim$alt)^2)[leaky, , drop = FALSE]),
+                 expected = colMeans(ex), expected_max = apply(abs(ex), 2, max))
     }))
     fits <- cv$kriging$fits
     if (!is.null(fits)) fits$pool <- p
