@@ -311,6 +311,21 @@ test_that("the leak expected from a fit's weights is the simulated one's mean, 0
   expect_error(ex(b, related, "blocked"), "do not give the prediction of a")
 })
 
+test_that("a kriging is blind to theta outside its training set, and one that is not is caught", {
+  l <- local_tkg_lib()
+  m <- local_middle_fork()
+  th <- cbind(a = m$y, b = m$y^2 / 10)
+  train <- rep(1:5, length.out = 45) != 2
+  krige <- l$tkg_krige(m$ssn, m$dist)
+  expect_true(l$tkg_blind(krige, m$x, th, train, c(2, 7)))
+  # a covariance fitted with the held-out stations' theta, its weights still on the training set alone
+  peeks <- function(x, th, train, test) {
+    fit <- l$tkg_predict(m$ssn, th[, "a"], x, rep(TRUE, 45), integer(0), dist = m$dist)$fit
+    list(mean = vapply(test, function(i) sum(l$tkg_weights(fit, m$dist, x, train, i)[train] * th[train, "a"]), 0))
+  }
+  expect_false(l$tkg_blind(peeks, m$x, th, train, c(2, 7)))
+})
+
 test_that("tkg_code_files is what the two scripts and the lib load and reach", {
   testthat::skip_if_not_installed("codetools")
   l <- local_tkg_lib()

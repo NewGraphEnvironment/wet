@@ -8,7 +8,8 @@
 # On the baseline's frame (its real traits, folds and related stations) and the network
 # data/checks/temp_kriging_network.txt names. The scale comes from the stations' own fits, which the
 # frame carries; nothing here predicts a real station's theta. First, on one simulated set, the
-# kriging with no network part must be the baseline's regression in both pools. Then, for each truth:
+# kriging with no network part must be the baseline's regression in both pools, and no leak-free fit may
+# depend on a theta outside its training set. Then, for each truth:
 #   bias    mean error of the held-out prediction
 #   rmse    beside `floor`, the network part and the noise together, and `null`, theta's spread
 #   cover   how often the 90 % interval holds the simulated theta
@@ -26,7 +27,8 @@
 # rerun writes the same report. WET_WORKERS processes, 4 by default.
 #
 # WET_KRIGING_PILOT=<n> runs <n> sets a truth under seed 2390 instead, before the rule is registered,
-# prints each PASS line's z and what it would be at 50, 100, 200 and 400 sets, and writes no report.
+# prints what the PASS lines read, with the simulated z of lines 1 and 3 as it would be at 50, 100, 200 and
+# 400 sets (in the pools known to leak that z is read by no line), and writes no report.
 
 lib_md5 <- tools::md5sum("scripts/temp_kriging_lib.R")
 source("scripts/temp_kriging_lib.R")
@@ -101,6 +103,14 @@ one_parity <- function(theta) {
   f <- tkg_cv(p, x, th, fold, related, "leakfree", blocked = b)
   want <- lapply(c("blocked", "leakfree"), function(k) tb_cv(x, th, fold, related, k, "regression")$regression$mean)
   max(abs(b$mean - want[[1]]), abs(f$mean - want[[2]])) / known$sd_tot[[theta]]
+}
+# How many leak-free refits, one at each station with a related station in another fold, move when theta
+# outside their training set is changed (tkg_blind()), on the same simulated set
+one_blind <- function(theta) {
+  set.seed(seed)
+  th <- tkg_simulate("A", x, up, area, known, factor_b)$theta[, theta, drop = FALSE]
+  krige <- tkg_krige(ssn, net$total, fallback = TRUE)
+  sum(!vapply(leaky, function(i) tkg_blind(krige, x, th, unname(fold != fold[i] & !related[i, ]), i), logical(1)))
 }
 # One simulated set of a truth, kept on disk
 one_set <- function(job) {
@@ -187,6 +197,11 @@ if (length(todo) || length(todo_e2e) || !done("parity")) {
     if (!all(off < 1e-8)) {
       parallel::stopCluster(cl)
       stop("with no network part the kriging is not the baseline's regression: ", max(off), call. = FALSE)
+    }
+    moved <- unlist(parallel::clusterApplyLB(cl, tkg_theta, one_blind))
+    if (any(moved > 0)) {
+      parallel::stopCluster(cl)
+      stop("a leak-free fit depends on theta outside its training set: ", paste(tkg_theta, moved, collapse = ", "), call. = FALSE)
     }
     keep(max(off), "parity")
   }
@@ -278,6 +293,7 @@ lines <- c(
   sprintf("truth B's range %.1f km: a correlation of 0.5 at the median nearest-station stream distance, %.1f km",
           tkg_range_b() / 1000, tkg_nearest_m / 1000),
   sprintf("with no network part the kriging is the baseline's regression in both pools: within 1e-8 of theta's spread"),
+  sprintf("each of the %d leak-free refits a theta stays identical when every theta outside its training set is changed", length(leaky)),
   "",
   "## The known values: mean and spread of theta at the stations' own fits",
   fmt(data.frame(theta = tkg_theta, b0 = known$b0, sd = known$sd_tot, sd_network = known$sd_net, sd_noise = known$sd_noise)),

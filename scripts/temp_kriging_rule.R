@@ -17,7 +17,10 @@
 #     expected value and spread of the leak and of the kriging's gain worked out from the fitted
 #     covariances. They set the number of sets, and showed that the leak in the pools known to leak, 1 to 2 %
 #     of the floor's variance, is lost in the noise between sets at any number that can be run. So line 2 of
-#     the recovery reads the leak each fit's own weights give (the owner's, 2026-12-29).
+#     the recovery reads the leak each fit's own weights give (the owner's, 2026-12-29). That was seen to
+#     pass before it was registered: on covariances fitted in the pilot's sets it was over 20 standard
+#     errors below 0 in each of those pools, and 0 in the leak-free pool. Also seen: the same with the
+#     network's share under truth A at 0.35 and 0.45, and a trial of the recovery on 2 of the pilot's sets.
 #
 # Question. Whether the stations around a held-out station, by distance along the stream, predict its
 #   air2stream parameters better than its catchment traits alone.
@@ -45,8 +48,10 @@
 #   covariance of the prediction with the station's network part, which the fit's weights and the known
 #   covariance give, once the weights are shown to give SSN2's own prediction. Under truth A a station's
 #   network part is independent of every station not up- or downstream of it, so a pool that leaves those
-#   out gives 0. The expected value takes the fitted covariance as given: a leak that acts only through
-#   it would be seen by the simulated value alone, which line 1 still reads.
+#   out gives 0. The expected value takes the fitted covariance as given, and the simulated one is too
+#   noisy to see a small leak that acts only through that covariance. So the recovery also stops unless,
+#   at every one of those stations in the leak-free pool, the fit and the prediction stay identical when
+#   every theta outside the training set is changed (tkg_blind()).
 
 # ---- the model ----------------------------------------------------------------------------------------
 # The restricted likelihood has more than one peak in the range, and SSN2's search can stop on a low

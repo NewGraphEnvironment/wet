@@ -220,6 +220,13 @@ tkg_leak_expected <- function(cv, blocked, x, th, fold, related, pool, dist, cov
   }
   out
 }
+# Whether a predictor is blind to what it must not see: the same result, bit for bit, when every theta
+# outside the training set, the held-out stations' among them, is changed.
+tkg_blind <- function(predict, x, th, train, test) {
+  other <- th
+  other[!train, ] <- th[!train, , drop = FALSE] + rep(5 * apply(th, 2, stats::sd), each = sum(!train))
+  identical(predict(x, th, train, test), predict(x, other, train, test))
+}
 # The baseline's regression as a predictor, for the parity with tb_cv().
 tkg_regression <- function(x, th, train, test) {
   tb_predict("regression", x[train, , drop = FALSE], th[train, , drop = FALSE], x[test, , drop = FALSE])
