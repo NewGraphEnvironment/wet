@@ -6,7 +6,7 @@
 
 tkg_lib_file <- "scripts/temp_kriging_lib.R"
 tkg_rule_file <- "scripts/temp_kriging_rule.R"
-tkg_rule_commit <- ""   # the rule's registering commit; empty until it is registered
+tkg_rule_commit <- "c8a2739df1a565b4946d435a9649c2f2a6a6caed"   # the commit that registered the rule
 
 # The rule file's md5, or a stop unless it is the file its registering commit holds. An empty commit
 # is refused here: `git show :<file>` reads the index, so held_md5() would hold the file to itself.
