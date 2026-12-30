@@ -334,7 +334,7 @@ this file, read again on 2026-12-29: the fwapg fork's issues on a segment's shar
 archive for 2019 to 2021 is unchanged (#232, its header still dated 2023-06-09) · the research check (the seven files the last
 pass found, flagged by words alone, each settled by an earlier pass: no issue) · open issues and pull requests across the
 organisation on scenarios and on air2stream: cd's exploration of future climate is open and asks to share scenario names,
-periods and models; beside it, the floodplain layers #332 waits on and the fwapg fork, nothing outside this repository bears on the four · #404
+periods and models · #404
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
@@ -1973,13 +1973,14 @@ Gate (the owner's):
 - Where do the scenarios go: into the published tree, as new parts of today's dataset or a dataset beside it, or into a tree of
   their own? In the published tree they share its uploads: every later upload has to carry them or it deletes them, and this
   batch waits for move 53's. A tree of their own leaves today's flows alone, can be deleted if it is wrong, and needs a name and
-  the bucket opened to anonymous reads of it, both of which are asked here too.
+  probably the bucket opened to anonymous reads of it, both of which are asked here too.
 - What are they called? Anyone who reads them types the names of the two pathways and of the source, so a later change breaks
   their code.
 - Is the last period 2070–2099, as built, which shares the year 2070 with the one before, or 2071–2099, which shares none and
   averages 29 years?
-- Is each model published (631 million rows over the four periods) or the ensemble alone (105 million)? The ensemble alone hides
-  how far the models disagree beyond the statistic chosen, and adding the models later is another build and upload.
+- Is each model published (631 million rows over the four periods) or the ensemble alone (105 million, one row a pathway)? The
+  ensemble alone hides how far the models disagree beyond the statistic chosen, and adding the models later is another build and
+  upload. If the ensemble is published, which statistic: the scenario report gives the median, lowest and highest of the six.
 - Which row does a reader get who asks for one: the ensemble's, or one model's? The schema allows one default per segment, month
   and scenario.
 - Is a change published beside the flow, or left for the reader to work out? As a column of today's dataset it rewrites every
@@ -2021,8 +2022,8 @@ CMIP6 runs; PCIC's gridded portal held none on 2026-11-25.
 What wet builds: the loaded runs read by model, scenario and period, and the difference between the two generations of runs
 where the Fraser meets the coast and the Columbia, measured before the second half is published. `wet_segment_sources()` names
 one fwapg run today, and `scripts/pcic_routed_lib.R` stops unless there is exactly one. So the new runs are read by arguments of
-their own; a second row there would change that file, which both flow tables are built with. Its upload holds the Fraser's parts
-too, whichever tree they are in, or it deletes them. The limits it states: TaiESM1 has no coast, and PCIC's routed network does
+their own; a second row there would change that file, which both flow tables are built with. Where the Fraser's parts
+are already published, its upload holds them too, or it deletes them. The limits it states: TaiESM1 has no coast, and PCIC's routed network does
 not reach the Liard, the Yukon and Alsek headwaters, the Hay or, almost entirely, the Skagit. Named by move 51, so it joins a
 move other than that one. Members: #399.
 
@@ -2031,9 +2032,8 @@ move other than that one. Members: #399.
 Gate (the owner's):
 
 - TaiESM1 inland, if the fork made its runs: its Columbia and Peace flows published, or left out so the coast, Columbia and
-  Peace have the same models. It can be added later by another upload.
-- The upload. By then the tree holds the Fraser's published flows, so whichever tree it is, what batch 69 published comes back
-  only from a copy kept first.
+  Peace have the same models. Its own rows can be added by a later upload; an ensemble published without it would then change.
+- The upload, asked with what would undo it, which depends on batch 69's answers.
 
 ## Singles
 
@@ -2064,7 +2064,7 @@ Gate (the owner's):
   floodplain collection's repository. Today 40 of the baseline's 209 stations are covered in full and its rule needs 100. Then it is
   one more column of the side table `scripts/temp_trait_candidates.R` scores.
 - #401: the seasonal form at every reach, tested on seasons and logger sites not yet scored. Its rule can be written now, and is best
-  registered before the 2026 air is published, so that no 2026 score can have been seen. The scoring waits on cd's daily air cube
+  registered before the 2026 air is published, so that no 2026 score can have been seen. Scoring those seasons waits on cd's daily air cube
   for 2026, which comes about two months after the year ends, near the end of February 2027. The water is there: 154 of the baseline's 209
   stations have the whole 2026 season (read 2026-12-29).
 - #330: `{mgcv}` for the temperature model (smooth terms, hierarchical GAMs, neighbourhood cross-validation, the stream

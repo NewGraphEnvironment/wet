@@ -100,3 +100,5 @@ mandate; the merge stays with me.
 - Wrote `planning/backlog.md` from `backlog_edits.py` over origin's file (equal to the parked draft); all 30 frozen issues placed; the scan of the file and both umbrella bodies clean
 - Filed the umbrellas: move 55 is #406, move 56 is #407; the tick check, the lanes (as the report lists them) and the model check pass, and both bodies agree with the file
 - Edited the bodies of #398, #399, #401 and the fork's issue on the CMIP6 runs, as `findings.md` drafts them
+- Review rounds 1 to 3: 2, 1 and 2 findings, all fixed; round 3's first was inside round 2's fix, so the loop ends on an enumeration
+- Cut after a second finding, not reworded a third time: what would undo batch 70's upload (it depends on batch 69's answers, so the plan of move 56 works it out), and the sentence that nothing else outside this repository bears on the four issues
