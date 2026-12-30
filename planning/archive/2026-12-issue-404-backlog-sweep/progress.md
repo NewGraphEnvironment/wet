@@ -103,3 +103,4 @@ mandate; the merge stays with me.
 - Review rounds 1 to 3: 2, 1 and 2 findings, all fixed; round 3's first was inside round 2's fix, so the loop ends on an enumeration
 - Cut after a second finding, not reworded a third time: what would undo batch 70's upload (it depends on batch 69's answers, so the plan of move 56 works it out), and the sentence that nothing else outside this repository bears on the four issues
 - Round 4, the enumeration: 149 members taken by script from every line the pass adds, 0 findings; the review ends there. Counted on the way, by a read-only query of the local database: three segments disagree at the Fraser's edge, for batch 69's gate
+- Archived; the pull request is the last step, after one more re-read of the open issues, the claims and main
