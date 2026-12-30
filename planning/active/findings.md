@@ -216,5 +216,5 @@ Not in any report; Phase 1 makes each again by the lib.
 
 ### Stale first-party installs (2026-12-30)
 
-crate 0.28.0 and cd 0.6.13 are current. Behind their releases and not used by this move: drift, flick, fresh, knowledge,
-link, ngr, peek, spacehakr, trap, xciter. The installed wet is 0.15.1; the scripts load the source tree.
+crate 0.28.0 and cd 0.6.13 are current. Ten other first-party packages are behind their releases, fresh and link among
+them, and this move uses none of them. The installed wet is 0.15.1; the scripts load the source tree.
