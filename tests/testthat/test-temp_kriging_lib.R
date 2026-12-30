@@ -324,6 +324,8 @@ test_that("a kriging is blind to theta outside its training set, and one that is
     list(mean = vapply(test, function(i) sum(l$tkg_weights(fit, m$dist, x, train, i)[train] * th[train, "a"]), 0))
   }
   expect_false(l$tkg_blind(peeks, m$x, th, train, c(2, 7)))
+  apart <- function(x, th, train, test) list(mean = diff(th[!train, "a"])[1:2])
+  expect_false(l$tkg_blind(apart, m$x, th, train, c(2, 7)))
 })
 
 test_that("tkg_code_files is what the two scripts and the lib load and reach", {
