@@ -379,3 +379,26 @@ test_that("the readers take their default catalogue by the tree's name (#363)", 
 test_that("the catalogue checks are exported (#363)", {
   expect_true(all(c("wet_catalog", "wet_catalog_verify", "wet_catalog_digest") %in% getNamespaceExports("wet")))
 })
+
+test_that("the scenario tree reads by its name, from its option or its own address (#398)", {
+  local_no_tree_options()
+  withr::local_options(wet.scenario_catalog_url = NULL)
+  asked <- character()
+  local_mocked_bindings(curl_fetch_memory = function(url, ...) {
+    asked <<- c(asked, url)
+    list(status_code = 404L, content = raw())
+  }, .package = "curl")
+  # not published: the address is asked, and says so
+  expect_error(wet_catalog(tree = "discharge_scenario"), "discharge_scenario/fwa/v1/manifest.json: HTTP 404")
+  expect_identical(asked, wet_scenario_catalog_url)
+  f <- file.path(local_scenario_tree(), "manifest.json")
+  withr::local_options(wet.scenario_catalog_url = f)
+  cat <- wet_catalog(tree = "discharge_scenario")
+  expect_identical(attr(cat, "id"), wet_scenario_id)
+  expect_identical(nrow(cat), 6L)
+  expect_setequal(cat$scenario, wet_scenario_names)
+  expect_true(all(wet_catalog_verify(cat)$ok))
+  withr::local_options(wet.scenario_catalog_url = shipped_manifest())
+  expect_error(wet_catalog(tree = "discharge_scenario"), "not the discharge_scenario tree")
+  expect_length(asked, 1L)
+})

@@ -11,7 +11,9 @@ wet_segment_monthly(
   from = c("published", "fwapg"),
   scenario = "historical",
   groups = NULL,
-  catalog = NULL
+  catalog = NULL,
+  period = NULL,
+  forcing = NULL
 )
 }
 \arguments{
@@ -22,20 +24,27 @@ database \code{\link[=wet_db_load]{wet_db_load()}} wrote to for \code{from = "pu
 \item{segments}{\code{linear_feature_id}s. Repeats are read once.}
 
 \item{source}{Any of \code{"pcic_routed"} (PCIC's routed flow placed on the
-FWA) and \code{"wet_balance"} (wet's open water balance). Left out, every
-source \code{from} holds: both for \code{"published"}, \code{"pcic_routed"} for
-\code{"fwapg"}.}
+FWA) and \code{"wet_balance"} (wet's open water balance), or \code{"pcic_gridded"}
+under an emissions pathway. Left out, every source the scenario and \code{from}
+hold: both of the first two for \code{"published"}, \code{"pcic_routed"} for
+\code{"fwapg"}, \code{"pcic_gridded"} for a pathway.}
 
 \item{from}{\code{"published"} or \code{"fwapg"}, as described above.}
 
-\item{scenario}{Scenario of the published product, e.g. \code{"historical"}.
-fwapg's run is \code{"historical"} only.}
+\item{scenario}{\code{"historical"}, or an emissions pathway, \code{"rcp45"} or
+\code{"rcp85"} (below). fwapg's run is \code{"historical"} only.}
 
 \item{groups}{Optional watershed group codes that hold the segments. A
 segment outside them reads as missing.}
 
 \item{catalog}{For parts read without \code{conn}: the output of
-\code{\link[=wet_catalog]{wet_catalog()}}, which is read when \code{NULL}.}
+\code{\link[=wet_catalog]{wet_catalog()}}, which is read when \code{NULL}: for a pathway,
+\code{wet_catalog(tree = "discharge_scenario")}.}
+
+\item{period}{For a pathway, the period to read, e.g. \code{"2041-2070"}.}
+
+\item{forcing}{For a pathway, the climate model to read, or \code{NULL} for the
+default, the models' median.}
 }
 \value{
 \code{data.frame(linear_feature_id, month, q_m3s, source, pick)}, ordered by
@@ -97,6 +106,30 @@ place, unlike \code{\link[=wet_db_load]{wet_db_load()}}, which checks each one's
 a read during a publish can mix two builds, so retry once it completes.
 }
 
+\section{Flow under an emissions pathway}{
+
+\code{scenario = "rcp45"} or \code{"rcp85"} reads another tree,
+\code{discharge_scenario/fwa/v1/segment_monthly}: PCIC's gridded runoff from six
+CMIP5 climate models, added up over the Fraser's segments, with source
+\code{"pcic_gridded"}. A pathway holds four periods, \code{"1981-2010"},
+\code{"2011-2040"}, \code{"2041-2070"} and \code{"2070-2099"}, so \code{period} is needed. (The
+year 2070 is in the last two.) \code{forcing} is one of the models, as PCIC spells
+it (\code{"ACCESS1-0"}, \code{"CanESM2"}, \code{"CCSM4"}, \code{"CNRM-CM5"}, \code{"HadGEM2-ES"},
+\code{"MPI-ESM-LR"}); left out, the read is the default, \code{"ensemble"}, the six
+models' median. Each month and the year have their own median, so the
+ensemble's twelve months need not add up to its year.
+
+A change is one model's period less the same model's own 1981-2010, under the
+same pathway, and the change to quote is the median of the six (the example
+works one out). The ensemble's own two rows subtracted are not that number:
+the middle model of one period need not be the middle model of the other.
+Never take a change from the historical flows or from the other pathway. The
+models have no glaciers, so change at glacier-fed sites lacks glacier
+retreat, and six models with one run each give a range that is not a
+probability. Segments off their watershed polygon's own line (side channels
+among them) have no value, and there are no daily values.
+}
+
 \examples{
 \dontrun{
 # Buck Creek at its mouth, where gauge 08EE013 sits, from the published
@@ -109,6 +142,19 @@ reshape(q[q$month > 0, c("linear_feature_id", "month", "q_m3s", "source")],
 # the same from Postgres, after wet_db_load()
 conn <- DBI::dbConnect(RPostgres::Postgres(), dbname = "fwapg")
 wet_segment_monthly(conn, 17094080)
+
+# the change in mean annual flow by 2070-2099 under RCP 8.5 on one of the
+# Fraser's segments, on the Stuart River: within each model, then the median
+# of the six
+trees <- wet_catalog(tree = "discharge_scenario")
+models <- setdiff(unique(trees$forcing), "ensemble")
+year <- function(model, period) {
+  q <- wet_segment_monthly(NULL, 703126467, scenario = "rcp85", groups = "STUR",
+                           catalog = trees, period = period, forcing = model)
+  q$q_m3s[q$month == 0]
+}
+change <- sapply(models, function(m) year(m, "2070-2099") - year(m, "1981-2010"))
+median(change)
 }
 }
 \seealso{

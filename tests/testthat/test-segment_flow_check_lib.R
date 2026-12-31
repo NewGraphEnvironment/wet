@@ -82,6 +82,17 @@ test_that("each planted fault turns the check that names it red", {
                   c(paste0("wet_balance.", c("depth", "mark", "flow", "pick")), "pcic_routed.pick"))
 })
 
+test_that("PCIC's gridded runs are held to the balance's rule, and no other source is (#398)", {
+  e <- segment_flow_libs()
+  expect_identical(e$sfc_scaled, c("wet_balance", "pcic_gridded"))
+  rule <- e$sfc_rule(sf_apart(), sf_polygons())
+  x <- sf_build(e, sf_monthly())$wet_balance
+  differing <- function(src) c(e$sfc_check_depth(x, rule, src)[["differing"]], e$sfc_check_mark(x, rule, src)[["differing"]])
+  expect_identical(differing("pcic_gridded"), c(0, 0))
+  # the balance's rows read as routed PCIC's: segments 12 and 16 are in the case, 15 is off its line
+  expect_identical(differing("pcic_routed"), c(39, 26))
+})
+
 test_that("two builds are compared row by row, each planted difference counted once", {
   skip_if_not_installed("duckdb")
   e <- segment_flow_libs()

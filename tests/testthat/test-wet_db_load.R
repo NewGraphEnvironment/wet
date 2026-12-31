@@ -393,3 +393,46 @@ test_that("the load table records the receipt's recipe_id when the catalog has o
   x <- DBI::dbGetQuery(conn, paste0("SELECT DISTINCT recipe_id FROM ", sub("/.*", "", ds), ".wet_load"))
   expect_identical(x$recipe_id, strrep("ab", 32))
 })
+
+test_that("a pathway loads with a default a period, and by forcing only that forcing's part", {
+  conn <- local_fwapg()
+  cat <- local_scenario_load(conn)
+  ds <- unique(cat$dataset)
+  tbl <- sub("/fwa/v1/", ".fwa_v1_", ds)
+  rows <- function(...) DBI::dbGetQuery(conn, paste("SELECT count(*)::int AS n FROM", tbl, ...))$n
+  # 2 segments, 13 months, 2 periods, for 2 models and the ensemble
+  expect_identical(sum(wet_db_load(conn, cat, ds, scenario = "rcp45")$rows), 156)
+  annual <- "WHERE scenario = 'rcp45' AND month = 0 AND pick"
+  expect_identical(rows(annual), 4L)
+  expect_identical(rows(annual, "AND period = '2041-2070'"), 2L)
+  # one forcing of the other pathway: its part alone is fetched, so a broken one beside it is not read
+  bad <- cat
+  bad$md5[bad$forcing != "ensemble"] <- strrep("0", 32)
+  out <- wet_db_load(conn, bad, ds, scenario = "rcp85", forcing = "ensemble", groups = "SALR")
+  expect_identical(nrow(out), 1L)
+  expect_identical(rows("WHERE scenario = 'rcp85'"), 52L)
+  expect_identical(rows("WHERE scenario = 'rcp45'"), 156L)
+  rec <- DBI::dbGetQuery(conn, sprintf("SELECT DISTINCT scenario, subset FROM %s.wet_load ORDER BY 1", sub("/.*", "", ds)))
+  months <- paste0("month IN (", paste(0:12, collapse = ", "), ")")
+  expect_identical(rec$subset, c(NA, paste(months, "AND watershed_group_code IN ('SALR') AND forcing IN ('ensemble')")))
+  expect_error(wet_db_load(conn, cat, ds, scenario = "rcp85", forcing = c("ensemble", "CCSM4")),
+               "parts for forcing CCSM4; it has ACCESS1-0, CanESM2, ensemble")
+  expect_error(wet_db_load(conn, cat, ds, scenario = "rcp85", forcing = character()))
+  # base subset() drops the catalogue's attributes: the tree is then known by the dataset
+  local_mocked_bindings(wet_scenario_id = sub("/segment_monthly$", "", ds))
+  expect_identical(sum(wet_db_load(conn, subset(cat, forcing == "ensemble"), ds, scenario = "rcp45")$rows), 52)
+})
+
+test_that("two defaults in one period of a pathway are refused, and the historical tree's rule does not loosen", {
+  conn <- local_fwapg()
+  cat <- local_scenario_load(conn, change = function(x, key) {
+    if (grepl("rcp45/forcing=CanESM2", key)) x$pick <- x$period == "2041-2070"
+    x
+  })
+  ds <- unique(cat$dataset)
+  expect_error(wet_db_load(conn, cat, ds, scenario = "rcp45"), "of 2041-2070 has more than one picked row")
+  # the same rows under the historical tree's ID: two periods' defaults are two defaults
+  expect_silent(wet_db_load(conn, cat, ds, scenario = "rcp85"))
+  attr(cat, "id") <- "discharge/fwa/v1"
+  expect_error(wet_db_load(conn, cat, ds, scenario = "rcp85"), "month [0-9]+ has more than one picked row")
+})
