@@ -376,7 +376,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 20 | #236 | 22: the temperature reader and the fill (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/278 | G | 19 | opus |
 | - [x] 21 | #237 | 23: daily air temperature at every segment (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/259 | H | — | fable then opus |
 | - [x] 22 | #238 | 24: what we can bring, written down, and the baseline read against Bayesian practice (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/254 | I | — | opus |
-| - [ ] 23 | #239 | 25: kriging on the stream network (1 issue) | open | G | 20, 31, 37, 38, 45 | fable then opus |
+| - [x] 23 | #239 | 25: kriging on the stream network (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/414 | G | 20, 31, 37, 38, 45 | fable then opus |
 | - [x] 24 | #240 | 26: PCIC's water temperature at the stations (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/350 | J | 34 | opus |
 | - [x] 25 | #241 | 27: the registered scenario checks, and the research file re-read (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/383 | J | 24, 34, 40 | sonnet |
 | - [x] 26 | #242 | 30: a HYDAT gauge continued at its site, the live chaining test (2 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/320 | B | 17 | opus |
@@ -837,7 +837,7 @@ through the owner.
 
 ### 25. Kriging on the stream network
 
-- [ ] Carried by move 23, #239
+- [x] Carried by move 23, #239 (merged in https://github.com/NewGraphEnvironment/wet/pull/414)
 
 #223 runs kriging on the stream network on #213's holdout under #213's registered rule, which says what the network adds
 beyond catchment traits. It builds the two things nothing builds yet: stations placed on the network, and an SSN object per
