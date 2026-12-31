@@ -215,3 +215,5 @@ mandate; the merge stays with me.
 - **Phase 6:** members re-checked (#398 free); `NEWS.md`, the README, `CLAUDE.md`, `research/pcic_scenarios.md`,
   `research/discharge_publish.md` and `research/README.md` say the tree is published; #398's body rewritten; #399 already
   holds the form its build takes. Next: the closing review round over the report and these texts, the verdict, the archive, the PR.
+- **Round 7** (`review-round7.md`), the closing enumeration over the report and the published texts: 70 items, 68 right; two
+  sentences in `research/` corrected (how the upload was checked; the bucket's versioning). Round 8 reads the two corrections.

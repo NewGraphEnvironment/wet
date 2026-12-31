@@ -105,7 +105,7 @@ Rule 5 is not rule 2 verbatim, in three ways the report states: its year is the 
 
 `scripts/scenario_publish.R` writes the flows as a tree, `discharge_scenario/fwa/v1/segment_monthly` (#398, #406), from the accumulations above. It makes no accumulation and asks PCIC for nothing. The report is `data/checks/scenario_publish_20260717.txt`.
 
-**Published 2026-12-31**, from wet f758cece with crate 0.29.0: 14 parts, 5.71 GB, tree parts md5 4f88e376ab5cdfda8d2044c4e1d20103. The manifest is `https://fresh-bc.s3.us-west-2.amazonaws.com/discharge_scenario/fwa/v1/manifest.json`; the prefix allows no listing, and a missing file answers 403. Every file was checked through an anonymous read of it.
+**Published 2026-12-31**, from wet f758cece with crate 0.29.0: 14 parts, 5.71 GB, tree parts md5 4f88e376ab5cdfda8d2044c4e1d20103. The manifest is `https://fresh-bc.s3.us-west-2.amazonaws.com/discharge_scenario/fwa/v1/manifest.json`; the prefix allows no listing, and a missing file answers 403. Every file's size and md5 were checked against the manifest by anonymous requests, which download none of it.
 
 The stored form is the owner's, each point settled on 2026-12-31:
 

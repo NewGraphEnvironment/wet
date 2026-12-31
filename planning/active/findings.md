@@ -320,3 +320,6 @@ the accumulations.
   attribute, which base `subset()` drops, as the scenario reader did before round 4. Older than this branch and not changed
   here: named in the pull request.
 - **Read a build by its `rc` line and the report's FAIL count,** not by the exit of a wrapper that ends in `tail`.
+- **The bucket keeps versions now.** `research/discharge_publish.md` said versioning was suspended, as read on 2026-10-24; it is on,
+  and a replaced version goes after 30 days. The header comment of `scripts/discharge_publish.R` (line 31) still says there is no
+  versioning. That file is in the discharge build's code list, so the comment is left for that tree's next build.
