@@ -196,3 +196,7 @@ mandate; the merge stays with me.
 - **Builds 2 and 3** run one after the other at f758cece from the worktree `wet-406-build` (started 8:08 UTC on 2026-12-31),
   their reports compared byte for byte. **Next:** commit the report from there, the owner opens the prefix, PUBLISH from that
   worktree's commit or a later one with no file in `sp_code_files` changed, then the texts, the closing round, the archive, the PR.
+- **12:03 UTC on 2026-12-31:** the bucket prefix `discharge_scenario/*` is open to anonymous reads (question 12): the live
+  policy lists it, and nothing is under it yet. Listing stays closed and a missing file answers 403, so the read back goes by
+  the manifest's own paths. Build 2 finished with 0 failed checks; build 3 is running. **Next:** the two reports compared, the
+  report committed, the one load of a whole pathway, then PUBLISH.

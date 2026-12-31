@@ -306,3 +306,15 @@ the accumulations.
 - Fragile: `scripts/scenario_publish.R` reports "no published build" only on a 404, and stops or says so on any other error;
   `CLAUDE.md` says which of the three `R/` files stales which tree (`R/wet_segment_monthly.R` the catchment tree's alone).
 
+## Kept from the build, not acted on (2026-12-31)
+
+- **The ensemble's change is not the median of the models' changes.** Over the GUIC trial's 6,232 segments, 2070-2099 against
+  1981-2010, the ensemble's own difference has a median of +25.9 % under RCP 8.5 where the median of the six models' changes is
+  +28.7 %, up to 7.2 points apart; under RCP 4.5, +15.4 % against +17.4 %, with 7 segments of opposite sign. For
+  `research/pcic_scenarios.md` in Phase 6.
+- **The three segments at the Fraser's edge have no row:** 831798080 (TAKL), 832673613 (FRCN) and 868144510 (SKGT) are all off
+  their polygon's own line. For #398's body in Phase 6.
+- **Two older readers refuse a filtered catalogue:** `wet_air_daily()` and `wet_segment_traits()` test the catalogue's `id`
+  attribute, which base `subset()` drops, as the scenario reader did before round 4. Older than this branch and not changed
+  here: named in the pull request.
+- **Read a build by its `rc` line and the report's FAIL count,** not by the exit of a wrapper that ends in `tail`.
