@@ -1,6 +1,6 @@
 # Gap-filled water temperature at stations, and GSDD
 
-**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-12-15 (the Skeena parity), 2026-12-15 (stations with no record), 2026-12-17 (the logger sites), 2026-12-15 (discharge forms), 2026-12-28 (the seasonal form and groundwater traits, whose own headers say what made them) · **Issues:** #40, #213, #253 (the logger sites), #325 (discharge forms), #331 (the seasonal form), #333 (groundwater), #222 and #247 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276, which found #336) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; the Skeena parity and the whole-station holdout read the same archive and cube (`fill_files()`, `fill_load()`); gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`; the discharge forms from `scripts/temp_flow_inputs.R`, `scripts/temp_flow_recover.R` and `scripts/temp_flow.R` → `data/checks/temp_flow_*.txt`, rule registered at b71536b0, runs in `planning/archive/2026-12-issue-325-*/`
+**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-12-15 (the Skeena parity), 2026-12-15 (stations with no record), 2026-12-17 (the logger sites), 2026-12-15 (discharge forms), 2026-12-28 (the seasonal form and groundwater traits, whose own headers say what made them), 2026-12-31 (kriging on the stream network, as those) · **Issues:** #40, #213, #253 (the logger sites), #325 (discharge forms), #331 (the seasonal form), #333 (groundwater), #222 and #247 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276, which found #336) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; the Skeena parity and the whole-station holdout read the same archive and cube (`fill_files()`, `fill_load()`); gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`; the discharge forms from `scripts/temp_flow_inputs.R`, `scripts/temp_flow_recover.R` and `scripts/temp_flow.R` → `data/checks/temp_flow_*.txt`, rule registered at b71536b0, runs in `planning/archive/2026-12-issue-325-*/`
 
 ## The method
 
@@ -100,7 +100,7 @@ Of the days in the Mar–Nov windows, 36 % are filled, by the fill as it ships.
 
 ## A station with no record: a whole station held out
 
-**Verified:** 2026-12-15 · **Issues:** #213, #276 (rerun on the 2026-12-03 read: its rule's statistics and verdict unchanged) · HYDAT 2026-07-17, province run `768876badf`, frame `df0de9be8a`
+**Verified:** 2026-12-15, and 2026-12-31 (kriging, below) · **Issues:** #213, #276 (rerun on the 2026-12-03 read: its rule's statistics and verdict unchanged), #223 (kriging) · HYDAT 2026-07-17, province run `768876badf`, frame `df0de9be8a`
 
 **The answer.** Hide a station's whole record, predict its three air2stream parameters from its catchment, and run the model on its own air temperature. The best of three predictions misses a growing season's degree days by about 295 °C-days; the station's own parameters miss by 97, and the population's mean parameters by 413. Each is the mean, over 209 held-out stations, of the station's mean absolute GSDD error over its complete seasons. Catchment traits recover about a third of what a record gives, and the gap that is left, about 200 °C-days, is twice the width of the band the cutthroat thresholds turn on (800 to 900 degree days). Traits alone cannot place a reach on one side of that band.
 
@@ -130,10 +130,11 @@ That leaves 209 stations and 889 station-years: 136 natural, 67 regulated and 6 
 | population mean | 412.8 | 414.1 | 2.38 | 2.39 |
 | regression on traits | **293.9** | **298.0** | 1.94 | 1.96 |
 | nearest-stations mean | 308.2 | 319.7 | 1.94 | 2.07 |
+| regression, and kriging on the stream network (#223) | 289.8 | 296.9 | 1.92 | 1.97 |
 
 GSDD error is as above, in °C-days; daily RMSE is the mean over station-years, in °C, on the observed days of 1 March to 30 November.
 
-**The rule's outcome.** Baseline: regression. It and the nearest-stations mean both beat the population mean by more than 10 °C-days in both pools, and the regression has the lower leak-free score. Its gap to the benchmark is 196.4 °C-days blocked and 200.5 leak-free, about twice the benchmark's own error: **not close**.
+**The rule's outcome.** Baseline: regression. It and the nearest-stations mean both beat the population mean by more than 10 °C-days in both pools, and the regression has the lower leak-free score. Its gap to the benchmark is 196.4 °C-days blocked and 200.5 leak-free, about twice the benchmark's own error: **not close**. Kriging came later and is set beside the baseline, never in its place (rule 4): it is 4.1 °C-days under the regression blocked and 1.1 leak-free ("Kriging on the stream network", below).
 
 **What the scores show.**
 - **The traits carry about a third of the signal.** Held out, the regression explains 30 % of the variance in the equilibrium intercept, 33 % in the slope and 19 % in the response rate (leak-free). The population mean also runs cold, by 118 to 122 °C-days on average; the regression's mean error is within 8.
@@ -155,7 +156,39 @@ GSDD error is as above, in °C-days; daily RMSE is the mean over station-years, 
 **Limits.**
 - The stations are gauges, mostly rivers (the logger sites are below), and the 49 dropped are not a random draw: lake-level gauges, small creeks and transboundary rivers are under-represented.
 - The simulation tests the path, not the size: it draws the three parameters independently, though at the real fits the intercept and slope offset each other (correlation −0.49).
-- Kriging on the stream network is scored on this frame under this rule in #223. The scores it is set beside are in `data/temp_baseline/scores_df0de9be8a.rds`.
+
+### Kriging on the stream network: what a station's neighbours add
+
+**Verified:** 2026-12-31 · **Issues:** #223, #239 · **Produced by:** `scripts/temp_kriging_network.R` → `data/checks/temp_kriging_network.txt`, `scripts/temp_kriging_recover.R` → `data/checks/temp_kriging_recover.txt` and `scripts/temp_kriging.R` → `data/checks/temp_kriging.txt`; the rule in `scripts/temp_kriging_rule.R`, registered at c8a2739d before any station was predicted with a network part
+
+**Very little, at a gauge with no record.** The regression on traits misses a season's degree days by 293.9 °C-days blocked and 298.0 leak-free. With the stations around the held-out one weighted by their distance along the stream, it is 289.8 and 296.9. A 90 % interval on that gain, from resampling the stations, runs from 0.7 worse to 9.1 better blocked, and from 3.3 worse to 5.7 better leak-free. Kriging is the better of the two at 104 of the 209 stations in each pool. The gap to a station's own parameters stays at 192 and 199 °C-days.
+
+**What was fitted.** Each of the three transformed parameters on its own, with `SSN2::ssn_lm()`: the eight traits, plus a covariance that falls off exponentially with distance along the stream, up- or downstream (tail-down), and a nugget. Stations that share no outlet do not covary. The network is one SSN object over the 44 outlets that hold a station, each outlet's tree a network of its own: 185 stations share a network with another and 24 are alone on theirs. SSN2's search can stop on a poor fit and report that it converged, so each fit is the best of four starts.
+
+**What the neighbours are worth, by pool.** Leaving out the stations up- and downstream costs the kriging 7.1 °C-days and the regression 4.1. Traits already carry most of what neighbours on one stream share.
+
+**The parameters do vary along the stream.** Fitted on every station, the network carries 53 % of what the traits leave in the equilibrium intercept, 52 % in the slope and 20 % in the response rate, and its correlation falls to 0.37 over 31 to 54 km. That helps a held-out station only when another is that close. In blocked cross-validation the nearest training station on the same network is a median 109 km away, and 13 stations have one within 43 km.
+
+**By group** (deciding nothing), leak-free:
+
+| | stations | regression | kriging |
+|---|---|---|---|
+| another station on its network | 185 | 304.2 | 303.4 |
+| alone on its network | 24 | 249.8 | 247.1 |
+| lake outlets | 32 | 407.5 | 396.3 |
+| not a lake outlet | 177 | 278.2 | 279.0 |
+| natural | 136 | 260.3 | 260.6 |
+| regulated | 67 | 375.5 | 372.9 |
+| a glacier upstream | 96 | 267.2 | 265.9 |
+| none | 113 | 324.2 | 323.3 |
+
+**Recovery, run first.** On simulated stations, 50 to 200 sets of each of three truths, it passed its three checks and no fit failed.
+- The leak-free pool shows no leak, simulated or worked out from each fit's weights, and no leak-free fit changes when the values it leaves out do. In three pools known to leak, the leak worked out from the weights is 0.9 to 1.9 % of the variance the traits leave, 29 to 41 standard errors from 0. That is too small to see between simulated sets, which is why it is worked out.
+- Where a network part is there (half of what the traits leave, a correlation of 0.5 at 30 km), the kriging finds it: its squared error is 0.7 to 0.8 % of that variance under the regression's in blocked cross-validation. Where none is there, fitting one costs 0.4 to 0.7 %. So on these stations a network as strong as the simulated one is worth about what fitting an absent one costs, and a small gain here is what a real network would give.
+
+**What it does not say.**
+- What the network is worth where stations are close together. These gauges are not; the logger sites are a second test (#411).
+- What a joint model of the weekly or daily series would gain (#217). Kriging here moves three parameters, not the days.
 
 ### The logger sites: places outside the gauge network
 
@@ -289,6 +322,6 @@ The first two were tested (the owner's choice, 2026-12-28): they need no new dow
 - No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges, air2stream's seasonal form beats the three-parameter one by 5.3 °C-days held out, under the margin that would adopt it (#325), and with its parameters predicted from traits it is not taken where glaciers feed the stream (#331).
 - The fill's validation is at ECCC gauges only; loggers were held out of the whole-station baseline alone.
 - The interval has no parameter uncertainty.
-- At a station with no record: no network model (#223), no interval on GSDD, and on stream order 1 or 2 one creek gauge (08LE108) and no logger site.
+- At a station with no record: no joint network model of the series (#217; kriging the three parameters adds little, #223), no interval on GSDD, and on stream order 1 or 2 one creek gauge (08LE108) and no logger site.
 - No groundwater trait: neither measure tested helps the baseline (#333). No floodplain trait: the published floodplain layers cover the whole basin of 40 of the 209 stations, and the rule needs 100 (#332).
 - No discharge in the model: air2stream's flow forms do not beat it by the registered margin at the gauges (#325), so neither the fill nor the baseline takes flow.

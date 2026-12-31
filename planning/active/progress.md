@@ -126,3 +126,4 @@ mandate; the merge stays with me.
 - The rule registered at c8a2739d. Next: the recovery (`recover_1.log`), its report committed before anything real is scored
 - 2026-12-31: the recovery ended after 32.7 hours on a busy machine, PASS on its three lines, no fit failed (`recover_1.log`); a rerun from its cache writes the same bytes. Committed before any real station was scored
 - 2026-12-31: the real scores, two runs the same bytes (`score_1.log`, `score_2_cached.log`): the kriging 289.8 blocked and 296.9 leak-free against the regression's 293.9 and 298.0. Next: Phase 5
+- Phase 5: the documents, #223's body, and the three split issues #411 (the logger sites), #412 (an object per region) and #413 (the article). The alignment check finds its five sentences

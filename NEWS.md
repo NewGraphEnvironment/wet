@@ -1,3 +1,7 @@
+# wet 0.17.3.9000 (development version)
+
+* No function changed. At a stream with no temperature record, the other stations on its network add little to what its catchment says. Kriging air2stream's parameters along the stream network, with 209 gauges held out in turn, misses a season's degree days by 290 °C-days against 294 for catchment traits alone, and by 297 against 298 with the stations up- and downstream left out too (#223) (`research/station_temperature_fill.md`, `data/checks/temp_kriging.txt`).
+
 # wet 0.17.3
 
 * No function changed. Two ways to better predict a stream's temperature where there is no record were tested at up to 209 gauges held out in turn, and neither is taken. air2stream's seasonal form misses a season's degree days by about 5 °C-days less than the three-parameter form where glaciers feed the stream, under the 10 asked for (#331), and a measure of groundwater, the gauge's own baseflow index or the published low-flow share, changes the error by under 1 (#333) (`research/station_temperature_fill.md`).
