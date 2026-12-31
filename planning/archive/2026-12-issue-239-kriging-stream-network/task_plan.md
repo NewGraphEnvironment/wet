@@ -124,7 +124,7 @@ The review added the sentences another check holds, the restated outcome, the ro
 - [x] Tests pass
 - [x] `/code-check`: rounds 1 to 8 over the branch, ended by enumeration
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
