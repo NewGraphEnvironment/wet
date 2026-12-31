@@ -19,6 +19,21 @@ sp_url <- sprintf("https://%s.s3.us-west-2.amazonaws.com/%s/manifest.json", sp_b
 sp_source <- "pcic_gridded"
 sp_ensemble <- "ensemble"
 sp_basin <- "100"
+sp_drainage <- c(`100` = "Fraser River")
+sp_source_description <- paste(
+  "The Pacific Climate Impacts Consortium's gridded runoff and baseflow (VIC-GL, driven by CMIP5 climate models",
+  "downscaled by BCCAQ), accumulated down the Freshwater Atlas by wet: each fundamental watershed's upstream mean",
+  "depth over the part of the ground above it that has a value, over the whole of the upstream area. Flow on a segment on its",
+  "watershed polygon's own line and above that polygon's outlet is the polygon's depth over the segment's own area,",
+  "from the main-flow tree (area_source mainflow_tree). A segment off its polygon's own line has no row. Six models a",
+  "pathway, one run each, and `ensemble`, the median of the six in each month and in the year, each taken apart, which",
+  "is the default (pick). A change is a period less the same scenario and forcing's 1981-2010. The runs carry no",
+  "glacier model, so change at glacier-fed sites lacks glacier retreat; nothing here scores a change, and the six",
+  "models' range is not a probability. The Fraser's basin alone: how its segments meet the flow of the basins around",
+  "it has not been checked.")
+sp_source_citation <- paste(
+  "Pacific Climate Impacts Consortium, University of Victoria, (January 2020). VIC-GL BCCAQ CMIP5: Gridded Hydrologic",
+  "Model Output. Downloaded from https://services.pacificclimate.org/ on 28 December 2026.")
 # The release the reference reports carry, not the shipped one, which a refit moves
 sp_release <- "20260717"
 
@@ -385,8 +400,16 @@ sp_bundle <- function(md5, path = file.path("inst", "vignette-data", "monthly_va
 }
 
 # The files the build reads and runs: a PUBLISH is refused if one changed since the tree was built
+# (tests/testthat/test-scenario_publish_lib.R derives the list from the code)
 sp_code_files <- c(
-  "scripts/scenario_publish.R", "scripts/scenario_publish_lib.R", "scripts/scenario_output_lib.R",
-  "scripts/scenario_basis_lib.R", "scripts/segment_lut_area_lib.R", "scripts/segment_flow_lib.R",
-  "scripts/segment_flow_check_lib.R", "scripts/pcic_routed_lib.R"
+  file.path("scripts", c("scenario_publish.R", "scenario_publish_lib.R", "scenario_output_lib.R", "scenario_basis_lib.R",
+                         "channel_scale_lib.R", "pcic_routed_lib.R", "segment_lut_area_lib.R", "segment_flow_lib.R",
+                         "segment_flow_check_lib.R")),
+  file.path("R", c("wet_air_daily.R", "wet_catalog.R", "wet_climr_normals.R", "wet_db_load.R", "wet_doy_month.R",
+                   "wet_mm_to_m3s.R", "wet_pcic_fetch.R", "wet_pcic_index.R", "wet_pcic_monthly.R", "wet_pcic_url.R",
+                   "wet_pcic_years.R", "wet_routed_days.R", "wet_runoff_monthly.R", "wet_segment_monthly.R",
+                   "wet_segment_traits.R", "wet_source_pick.R", "wet_upstream_mean.R", "wet_upstream_means.R",
+                   "wet_upstream_sums.R", "wet_values_compare.R", "wet_ws_fetch.R", "wet_ws_sample.R")),
+  "inst/receipt/discharge_scenario_fwa_v1.yaml",
+  sprintf("data/checks/%s_%s.txt", c("scenario_output", "scenario_basis", "segment_output"), sp_release)
 )

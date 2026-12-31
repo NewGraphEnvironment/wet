@@ -132,3 +132,5 @@ mandate; the merge stays with me.
 - **Next here:** `scripts/scenario_publish.R` (BUILD and PUBLISH, laid out as `scripts/segment_traits.R`), the test that derives
   `sp_code_files`, `scripts/scenario_publish.R` in `scripts/discharge_publish_own.R` and in `test-worker_exports.R`; then the
   trial with its plants, two full builds at one commit, and the report.
+- **Phase 4's build script written** (`scripts/scenario_publish.R`), and a two-group trial with every plant passes; crate's round 4
+  fixed by cutting (b868394), round 5 running. The full build waits on crate's release.

@@ -293,3 +293,25 @@ test_that("the gauge bundle is the one named by its md5, now or in the history",
   expect_identical(readRDS(e$sp_bundle(first, "b.rds", d)), 1:3)
   expect_error(e$sp_bundle(strrep("0", 32), "b.rds", d), "no committed b.rds")
 })
+
+test_that("the upload guard's file list is what the build runs and reads", {
+  e <- sp_env()
+  # every script it sources and they source, and every object of the package any of them names
+  scripts <- character()
+  todo <- "scripts/scenario_publish.R"
+  named <- character()
+  while (length(todo)) {
+    scripts <- c(scripts, todo[1])
+    ex <- parse(file.path(sp_root(), todo[1]), keep.source = TRUE)
+    pd <- utils::getParseData(ex)
+    named <- c(named, pd$text[pd$token %in% c("SYMBOL", "SYMBOL_FUNCTION_CALL")])
+    todo <- setdiff(c(todo[-1], walk_scripts(ex)), scripts)
+  }
+  file_of <- walk_wet_files(sp_root())
+  got <- c(scripts, unique(file.path("R", file_of[walk_wet(intersect(named, names(file_of)), file_of)])))
+  # its declaration and the reports it holds its inputs to, whose names it makes
+  read <- c("inst/receipt/discharge_scenario_fwa_v1.yaml",
+            sprintf("data/checks/%s_%s.txt", c("scenario_output", "scenario_basis", "segment_output"), e$sp_release))
+  expect_true(all(file.exists(file.path(sp_root(), read))))
+  expect_setequal(e$sp_code_files, c(got, read))
+})

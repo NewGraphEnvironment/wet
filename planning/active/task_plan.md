@@ -157,7 +157,7 @@ stated artifact.
       sites lacks glacier retreat; a change is within one run, against its own 1981–2010, never the other pathway's or the
       historical run's; nothing scores a change, only the runs' 1981–2010 flow was scored; six models with one run each,
       whose range is not a probability; segments off their polygon's own line have no row (answer 7); the flow under
-      partial coverage (answer 8); the Fraser's boundary with the coast, the Columbia and the Peace has not been checked
+      partial coverage (answer 8); the Fraser's boundary with the basins around it has not been checked
 - [ ] In the same pull request, today's `discharge/fwa/v1/segment_monthly` notes stop promising projection partitions
       (`scenario` "historical, ssp245, ssp585", "A projection partition holds several periods"): wording only, and only
       under answer 1 (a) or (b)

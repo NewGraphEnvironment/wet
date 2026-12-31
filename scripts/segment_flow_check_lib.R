@@ -110,8 +110,8 @@ sfc_check_flow <- function(part, at_outlet, rule, time = "month") {
 }
 
 # Each row's runoff_mm against its q_m3s over the area its flow stands on: the segment's own on a
-# scaled source's rows (sfc_scaled) in the case, the one at the polygon's outlet on every other. A routed row off its
-# polygon's own line has none, and no other row lacks one.
+# scaled source's rows (sfc_scaled) in the case, the one at the polygon's outlet on every other. A
+# routed row off its polygon's own line has none, and no other row lacks one.
 sfc_check_depth <- function(part, rule, source, time = "month") {
   r <- sfc_at(rule, part$linear_feature_id)
   area <- r$poly_m2 * if (source %in% sfc_scaled) r$ratio else 1

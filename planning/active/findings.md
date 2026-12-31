@@ -270,5 +270,13 @@ them, and this move uses none of them. The installed wet is 0.15.1; the scripts 
 - A flow moved by one part in 1e9 in one month is seen by the depth check, not by the volume check, whose tolerance is 1e-9
   of the year's volume.
 - The tests that need crate's schema skip on crate 0.28.0; they were run against crate's branch.
-- The Fraser also borders the Peace (three of its watershed groups; crate#104's third review), so the unchecked boundary is
-  written as the coast, the Columbia and the Peace. The owner's answer 11 named the first two.
+- The Fraser also borders the Peace and the Skeena (crate#104's third and fourth reviews), where the owner's answer 11 named
+  the coast and the Columbia. The published text says "the basins around it" and names none.
+
+## The first trial of the build (2026-12-31): SALR and CHWK, all five plants
+
+`WET_SP_GROUPS=SALR,CHWK WET_SP_PLANT=all`: 14 parts, 10,509,408 rows, every check passes (largest depth difference 6.8e-13), one
+pathway's annual defaults load and compare equal. Every plant is seen, by the check that names it: a segment dropped by the
+rows' check, a value moved by one part in 1e9 by the depth check, two periods' labels swapped by the depths' check, a second
+default by the default check, a wrong watershed group by the group check. About 11 minutes at load near 100, most of it reading
+the accumulations.

@@ -79,7 +79,7 @@ publish_own <- c(
   # tables' own area code, and write a cache of their own and a report
   "scripts/scenario_output.R", "scripts/scenario_output_lib.R",
   # and the tree they are published as (#398), which reads that cache
-  "scripts/scenario_publish_lib.R",
+  "scripts/scenario_publish.R", "scripts/scenario_publish_lib.R",
   # the temperature baseline's seasonal form and groundwater traits (#331, #333): they read the
   # temperature caches, HYDAT, the atlas and the published flow, and write caches of their own and
   # reports
