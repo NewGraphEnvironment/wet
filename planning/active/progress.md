@@ -40,6 +40,9 @@
 - The full suite on the new pin, four parts: 1,097 tests, 0 failed, 0 skipped, live tests included.
 - The tables are built where the migrated database is; free space is checked before each long step (96 GB at 17:23 UTC, about 75 GB needed).
 
+- 17:49 UTC: the balance output of the new fit (24 drainages, 42,190,889 rows; every count equal to July's report). At the major rivers the modelled mean moves by about 0.01 % (Fraser at Hope 2,671.8 to 2,672.1 m3/s), no printed ratio changes. Made where the province run was made: a first run on the busy machine was stopped at one drainage, its time limit too short.
+- Branch review round 1: one finding, fixed (`review-round1.md`); round 2 is running. Next: the rehearsal on two drainages, then `scripts/pcic_routed_compare.R` and the tables.
+
 ### Resume into a fresh session
 
 ### Resume
