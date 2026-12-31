@@ -254,7 +254,7 @@ the error texts; the worked change in the documentation; this phase no longer wa
       `base m3/s` at three decimals; and from the six model rows, the median, lowest and highest of the six models' own
       changes in each period and pathway are the report's `d m3/s` and its three percents at the precision printed. A
       gauge whose segment answer 7 leaves out is counted in the report and held from the accumulation instead
-- [ ] The built tree read as a reader would, from its local manifest: `wet_catalog()`, `wet_catalog_verify()` over every
+- [x] The built tree read as a reader would, from its local manifest: `wet_catalog()`, `wet_catalog_verify()` over every
       file, `wet_segment_monthly(catalog = )` at the 73 gauges equal to the parts as read back, and one pathway's default
       rows loaded with `wet_db_load(forcing = )` under a throwaway schema, counted and dropped
 - [x] `WET_SP_PLANT` breaks one thing a run (a segment dropped, a value moved, a period's label swapped, a second default,
@@ -269,7 +269,7 @@ check's own; the receipt's declaration comes before the first build; the worker 
 
 ## Phase 5: Batch 69, the upload (only under answer 11 (a), with the prefix open by answer 12)
 
-- [ ] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
+- [x] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
 - [ ] PUBLISH (`WET_PUBLISH=1`) refuses unless the committed report names this tree's digest and no file in
       `sp_code_files` has changed since the build's commit. It uploads each part as one PUT whose md5 S3 checks, then the
       receipt and the manifest, removes any key under the prefix the manifest does not name, reads the public manifest

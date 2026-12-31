@@ -312,6 +312,8 @@ the accumulations.
   1981-2010, the ensemble's own difference has a median of +25.9 % under RCP 8.5 where the median of the six models' changes is
   +28.7 %, up to 7.2 points apart; under RCP 4.5, +15.4 % against +17.4 %, with 7 segments of opposite sign. For
   `research/pcic_scenarios.md` in Phase 6.
+  Measured again over the whole tree (999,751 segments, the year, log `ensemble_change.log`): the two differ by a median of 1.9
+  points under RCP 4.5 and 2.4 under RCP 8.5, at most 20.4 and 23.9, with opposite signs at 34,618 and 23,118 segments.
 - **The three segments at the Fraser's edge have no row:** 831798080 (TAKL), 832673613 (FRCN) and 868144510 (SKGT) are all off
   their polygon's own line. For #398's body in Phase 6.
 - **Two older readers refuse a filtered catalogue:** `wet_air_daily()` and `wet_segment_traits()` test the catalogue's `id`

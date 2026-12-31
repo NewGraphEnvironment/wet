@@ -203,3 +203,8 @@ mandate; the merge stays with me.
 - **Builds 2 and 3 agree** (6:05 AM Vancouver, 13:05 UTC, 2026-12-31): the two reports are byte-identical, 0 failed checks,
   tree parts md5 4f88e376ab5cdfda8d2044c4e1d20103, build 1's. The report is committed. Next, the one load of a whole pathway's
   default rows, then PUBLISH.
+- **One pathway loaded whole** (RCP 8.5's default rows, every month and period, the schema dropped after): 51,987,052 rows of
+  999,751 segments, the part's own counts, and the same total flow to the nine digits printed; 19 minutes on a busy machine,
+  10 GB with its indexes. The script then ended on a read of its own that named no `period`, which the reader refuses by
+  design; the load was not run again for it. Log `full_load_rcp85.log`.
+- Members re-check before Phase 5: #398 free. PUBLISH next.
