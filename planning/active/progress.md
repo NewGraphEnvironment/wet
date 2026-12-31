@@ -148,3 +148,9 @@ mandate; the merge stays with me.
 - The one-group trial over GUIC passes every check and shows every plant. The check of a part is about 3 s of CPU per million
   rows; a busy machine makes it 10 times that, so the full build is hours. It runs from a second worktree at one commit, so
   this one can be edited meanwhile.
+- **Code review, round 1** (`review-round1.md`): three bugs and two fragile points, all accepted. (1) the Postgres reader takes a
+  scenario's subset from the table comment, which names only the last load; (2) a load limited by `groups` turns off the "not
+  loaded" stop for a forcing; (3) the source description misstates the area rule, so the tree is built again; (4) any error
+  reading the public manifest is reported as "no published build"; (5) CLAUDE.md on which trees an edit stales.
+- **Build 1** (worktree `wet-406-build`, commit 08fd648a, log `build_1.log`) goes on as a full-size rehearsal: its parts should
+  equal the later builds', its manifest's description is wrong. The two builds that count are made after the review closes.
