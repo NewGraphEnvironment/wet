@@ -159,15 +159,25 @@ GSDD error is as above, in °C-days; daily RMSE is the mean over station-years, 
 
 ### Kriging on the stream network: what a station's neighbours add
 
-**Verified:** 2026-12-31 · **Issues:** #223, #239 · **Produced by:** `scripts/temp_kriging_network.R` → `data/checks/temp_kriging_network.txt`, `scripts/temp_kriging_recover.R` → `data/checks/temp_kriging_recover.txt` and `scripts/temp_kriging.R` → `data/checks/temp_kriging.txt`; the rule in `scripts/temp_kriging_rule.R`, registered at c8a2739d before any station was predicted with a network part
+**Verified:** 2026-12-31 · **Issues:** #223, #239 · **Produced by:** `scripts/temp_kriging_network.R` → `data/checks/temp_kriging_network.txt`, `scripts/temp_kriging_recover.R` → `data/checks/temp_kriging_recover.txt` and `scripts/temp_kriging.R` → `data/checks/temp_kriging.txt`; the rule in `scripts/temp_kriging_rule.R`, registered at c8a2739d before any station's own parameters were predicted with a network part
 
-**Very little, at a gauge with no record.** The regression on traits misses a season's degree days by 293.9 °C-days blocked and 298.0 leak-free. With the stations around the held-out one weighted by their distance along the stream, it is 289.8 and 296.9. A 90 % interval on that gain, from resampling the stations, runs from 0.7 worse to 9.1 better blocked, and from 3.3 worse to 5.7 better leak-free. Kriging is the better of the two at 104 of the 209 stations in each pool. The gap to a station's own parameters stays at 192 and 199 °C-days.
+**Very little, where the stations close by are hidden too.** The regression on traits misses a season's degree days by 293.9 °C-days blocked and 298.0 leak-free. With the stations around the held-out one weighted by their distance along the stream, it is 289.8 and 296.9. A 90 % interval on that gain, from resampling the stations, runs from 0.7 worse to 9.1 better blocked, and from 3.3 worse to 5.7 better leak-free. Kriging is the better of the two at 104 of the 209 stations in each pool. The gap to a station's own parameters stays at 192 and 199 °C-days.
 
 **What was fitted.** Each of the three transformed parameters on its own, with `SSN2::ssn_lm()`: the eight traits, plus a covariance that falls off exponentially with distance along the stream, up- or downstream (tail-down), and a nugget. Stations that share no outlet do not covary. The network is one SSN object over the 44 outlets that hold a station, each outlet's tree a network of its own: 185 stations share a network with another and 24 are alone on theirs. SSN2's search can stop on a poor fit and report that it converged, so each fit is the best of four starts.
 
-**What the neighbours are worth, by pool.** Leaving out the stations up- and downstream costs the kriging 7.1 °C-days and the regression 4.1. Traits already carry most of what neighbours on one stream share.
+**What the neighbours are worth, by pool.** Leaving out the stations up- and downstream costs the kriging 7.1 °C-days and the regression 4.1.
 
-**The parameters do vary along the stream.** Fitted on every station, the network carries 53 % of what the traits leave in the equilibrium intercept, 52 % in the slope and 20 % in the response rate, and its correlation falls to 0.37 over 31 to 54 km. That helps a held-out station only when another is that close. In blocked cross-validation the nearest training station on the same network is a median 109 km away, and 13 stations have one within 43 km.
+**The intercept and slope do vary along the stream; the response rate may not.** Fitted on every station, the network carries 53 % of what the traits leave in the equilibrium intercept and 52 % in the slope, and its correlation falls to 0.37 over 46 and 31 km. The response rate's share, 20 %, is about what a fit gives on simulated stations with no network part (a median of 24 %).
+
+**The holdout hides the near stations with the one it predicts.** On the whole frame the nearest station on the same network is a median 30 km away, and 112 stations have one within 43 km. A fold holds a sub-sub-drainage, so it takes most of those out together:
+
+| | a training station on its network | median distance to the nearest | within 43 km |
+|---|---|---|---|
+| every other station | 185 of 209 | 30 km | 112 |
+| blocked | 137 | 109 km | 13 |
+| leak-free | 134 | 125 km | 7 |
+
+These are from the network's distances and the frame's folds (`planning/archive/2026-12-issue-239-*/findings.md`). So the scores say what the network adds in a drainage with no station, and not what a station a few kilometres away would.
 
 **By group** (deciding nothing), leak-free:
 
@@ -187,7 +197,8 @@ GSDD error is as above, in °C-days; daily RMSE is the mean over station-years, 
 - Where a network part is there (half of what the traits leave, a correlation of 0.5 at 30 km), the kriging finds it: its squared error is 0.7 to 0.8 % of that variance under the regression's in blocked cross-validation. Where none is there, fitting one costs 0.4 to 0.7 %. So on these stations a network as strong as the simulated one is worth about what fitting an absent one costs, and a small gain here is what a real network would give.
 
 **What it does not say.**
-- What the network is worth where stations are close together. These gauges are not; the logger sites are a second test (#411).
+- What the network is worth beside a station: both pools hide the close ones.
+- What it adds outside the gauge network. The logger sites are a second pool (#411).
 - What a joint model of the weekly or daily series would gain (#217). Kriging here moves three parameters, not the days.
 
 ### The logger sites: places outside the gauge network
