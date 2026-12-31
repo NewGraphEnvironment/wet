@@ -113,7 +113,7 @@ From the segment table's commit on, nothing under `R/` or `scripts/` changes and
 - [x] Copy the live published tree aside (manifest, receipt, every part and the `fit/` files, each verified against the live manifest) under `data/publish/_pre393/`, unless a verified copy of the live build is already kept
 - [ ] A rehearsal of the whole table chain on two drainages in a throwaway copy, as move 50's archive describes, before any long run
 - [x] `scripts/wb_output.R`; commit its report
-- [ ] `scripts/pcic_routed_compare.R` with the fwapg commit the tracked routed report names; its routed fingerprint line equals July's committed report's; commit
+- [x] `scripts/pcic_routed_compare.R` with the fwapg commit the tracked routed report names; its routed fingerprint line equals July's committed report's; commit
 - [ ] `scripts/segment_output.R`; commit its report. Its tree and lookup md5s equal the tracked area report's
 - [ ] `scripts/wb_release_changes.R` against the set-aside tree; commit its report
 - [ ] `scripts/segment_daily_output.R` (about 2.5 h; one background job with a deadline, its end read from its report and its own log); commit its report
