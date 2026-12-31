@@ -108,7 +108,9 @@ if (publish) {
   if (!all(v$ok)) stop("the local tree no longer matches its manifest: ", paste(v$key[!v$ok], collapse = ", "))
   aws <- function(...) {
     x <- suppressWarnings(system2("aws", shQuote(c(...)), stdout = TRUE, stderr = TRUE))
-    if (!is.null(attr(x, "status"))) stop("aws ", paste(c(...)[1:2], collapse = " "), " failed: ", paste(x, collapse = " "))
+    if (!is.null(attr(x, "status"))) {
+      stop("aws ", paste(c(...)[1:2], collapse = " "), " failed: ", paste(x, collapse = " "))
+    }
     x
   }
   md5_b64 <- function(hex) jsonlite::base64_enc(as.raw(strtoi(substring(hex, seq(1, 31, 2), seq(2, 32, 2)), 16L)))
@@ -173,7 +175,8 @@ if (!length(trial)) {
   f_schema <- tempfile()
   writeBin(r$content, f_schema)
   if (!identical(unname(tools::md5sum(installed)), unname(tools::md5sum(f_schema)))) {
-    stop("the installed crate's schema for ", sp_dataset, " differs from crate v", crate_version, "'s: install that release")
+    stop("the installed crate's schema for ", sp_dataset, " differs from crate v", crate_version,
+         "'s: install that release")
   }
 }
 checks_dir <- file.path("data", "checks")
@@ -199,7 +202,8 @@ pg <- function() {
 }
 conn <- pg()
 db_schema <- sub("/.*$", "", sp_id)
-if (DBI::dbGetQuery(conn, "SELECT count(*)::int AS n FROM pg_namespace WHERE nspname = $1", params = list(db_schema))$n) {
+if (DBI::dbGetQuery(conn, "SELECT count(*)::int AS n FROM pg_namespace WHERE nspname = $1",
+                    params = list(db_schema))$n) {
   stop("the database already holds a schema ", db_schema, ", which the load check would drop: use another database, ",
        "or drop it yourself")
 }
@@ -232,7 +236,9 @@ stamp(sp_big(nrow(in_basin)), " segments with a polygon in the Fraser, ", sp_big
 
 # the rule restated, for the checks: the database read again by other SQL, and the province run's areas
 if (length(trial)) {
-  apart <- list(apart = do.call(rbind, lapply(sort(trial), function(g) DBI::dbGetQuery(conn, sfc_sql, params = list(g)))))
+  apart <- list(apart = do.call(rbind, lapply(sort(trial), function(g) {
+    DBI::dbGetQuery(conn, sfc_sql, params = list(g))
+  })))
 } else {
   apart <- sfc_fetch(pg, workers)
 }
@@ -366,8 +372,8 @@ load_check <- function(rcp) {
   suppressMessages(wet_db_load(conn, cat_local, sp_dataset, scenario = rcp, months = 0, pick_only = TRUE,
                                forcing = sp_ensemble, cache_dir = tempfile("load")))
   db <- DBI::dbGetQuery(conn, sprintf(
-    "SELECT linear_feature_id::int AS linear_feature_id, period, forcing, pick, q_m3s FROM %s.fwa_v1_%s WHERE scenario = $1",
-    db_schema, sp_unit), params = list(rcp))
+    "SELECT linear_feature_id::int AS linear_feature_id, period, forcing, pick, q_m3s
+     FROM %s.fwa_v1_%s WHERE scenario = $1", db_schema, sp_unit), params = list(rcp))
   x <- as.data.frame(arrow::read_parquet(file.path(root, sp_part_key(rcp, sp_ensemble)),
                                          col_select = c("linear_feature_id", "period", "month", "q_m3s")))
   x <- x[x$month == 0L, ]
@@ -429,9 +435,11 @@ report <- c(
   sp_check_line(chk_ensemble),
   "",
   "## Through the readers",
-  sprintf("gauge bundle md5 %s, rule 5's; %d gauges in %d watershed groups", bundle_md5, nrow(gauges), length(gauge_groups)),
+  sprintf("gauge bundle md5 %s, rule 5's; %d gauges in %d watershed groups", bundle_md5, nrow(gauges),
+          length(gauge_groups)),
   if (length(trial) && !nrow(gauges)) "a trial with no gauge in its watershed groups: none read" else c(
-    two("scenario report's gauge lines (the median 1981-2010 flow, and the six models' changes) made again", chk_gauges),
+    two("scenario report's gauge lines (the median 1981-2010 flow, and the six models' changes) made again",
+        chk_gauges),
     two("a read that names no forcing, the ensemble's", chk_default),
     two(sprintf("%s's default years at the gauges, the part's to the last digit", so_rcps[1]), chk$read)
   ),

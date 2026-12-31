@@ -23,8 +23,8 @@ sp_drainage <- c(`100` = "Fraser River")
 sp_source_description <- paste(
   "The Pacific Climate Impacts Consortium's gridded runoff and baseflow (VIC-GL, driven by CMIP5 climate models",
   "downscaled by BCCAQ), accumulated down the Freshwater Atlas by wet: each fundamental watershed's upstream mean",
-  "depth over the part of the ground above it that has a value, over the whole of the upstream area. Flow on a segment on its",
-  "watershed polygon's own line and above that polygon's outlet is the polygon's depth over the segment's own area,",
+  "depth over the part of the ground above it that has a value, over the whole of the upstream area. Flow on a segment",
+  "on its watershed polygon's own line and above that polygon's outlet is the polygon's depth over the segment's own area,",
   "from the main-flow tree (area_source mainflow_tree). A segment off its polygon's own line has no row. Six models a",
   "pathway, one run each, and `ensemble`, the median of the six in each month and in the year, each taken apart, which",
   "is the default (pick). A change is a period less the same scenario and forcing's 1981-2010. The runs carry no",
@@ -334,7 +334,8 @@ sp_check_ensemble <- function(path, models, groups, threads = 2L) {
              count(*) FILTER (WHERE m.n IS DISTINCT FROM 6 OR e.q_m3s IS DISTINCT FROM (m.q[3] + m.q[4]) / 2 OR
                               e.runoff_mm IS DISTINCT FROM (m.r[3] + m.r[4]) / 2)::DOUBLE AS value,
              count(*) FILTER (WHERE e.coverage IS DISTINCT FROM m.c0 OR e.coverage IS DISTINCT FROM m.c1 OR
-                              e.area_source IS DISTINCT FROM m.a0 OR e.area_source IS DISTINCT FROM m.a1)::DOUBLE AS area,
+                              e.area_source IS DISTINCT FROM m.a0 OR
+                              e.area_source IS DISTINCT FROM m.a1)::DOUBLE AS area,
              coalesce(max(abs(e.q_m3s - (m.q[3] + m.q[4]) / 2)), 0)::DOUBLE AS largest
       FROM m FULL JOIN e USING (linear_feature_id, period, month)", files, g, path, g))
     t$add("the six models' median, flow and depth",
@@ -383,7 +384,8 @@ sp_gauge_made <- function(q, want) {
   dq <- so_ensemble(do.call(cbind, lapply(ch, `[[`, "dq")))
   pct <- so_ensemble(do.call(cbind, lapply(ch, `[[`, "pct")))
   data.frame(want[c("station_number", "rcp", "period")], base = sprintf("%.3f", at(sp_ensemble, so_base)),
-             dq = pc(dq$median, 3), median = pc(pct$median, 1), lowest = pc(pct$lowest, 1), highest = pc(pct$highest, 1))
+             dq = pc(dq$median, 3), median = pc(pct$median, 1), lowest = pc(pct$lowest, 1),
+             highest = pc(pct$highest, 1))
 }
 
 # The gauge bundle rule 5 read, by its md5: the file as it stands, or the copy in git history once a
@@ -402,8 +404,8 @@ sp_bundle <- function(md5, path = file.path("inst", "vignette-data", "monthly_va
 # The files the build reads and runs: a PUBLISH is refused if one changed since the tree was built
 # (tests/testthat/test-scenario_publish_lib.R derives the list from the code)
 sp_code_files <- c(
-  file.path("scripts", c("scenario_publish.R", "scenario_publish_lib.R", "scenario_output_lib.R", "scenario_basis_lib.R",
-                         "channel_scale_lib.R", "pcic_routed_lib.R", "segment_lut_area_lib.R", "segment_flow_lib.R",
+  file.path("scripts", c("scenario_publish.R", "scenario_publish_lib.R", "scenario_output_lib.R",
+                         "scenario_basis_lib.R", "channel_scale_lib.R", "pcic_routed_lib.R", "segment_lut_area_lib.R", "segment_flow_lib.R",
                          "segment_flow_check_lib.R")),
   file.path("R", c("wet_air_daily.R", "wet_catalog.R", "wet_climr_normals.R", "wet_db_load.R", "wet_doy_month.R",
                    "wet_mm_to_m3s.R", "wet_pcic_fetch.R", "wet_pcic_index.R", "wet_pcic_monthly.R", "wet_pcic_url.R",
