@@ -40,7 +40,7 @@ are \code{NULL} for a build published without them.
 \description{
 Reads the \code{manifest.json} of a published tree and returns one row per
 parquet part, with where to fetch it and how to check it. wet publishes
-three trees, read anonymously over HTTPS and named here by \code{tree}:
+four trees, read anonymously over HTTPS and named here by \code{tree}:
 \describe{
 \item{\code{"discharge"}}{Flow per stream segment and per watershed,
 \verb{s3://fresh-bc/discharge/fwa/v1/}, the default (\code{\link[=wet_segment_monthly]{wet_segment_monthly()}}
@@ -49,11 +49,11 @@ and \code{\link[=wet_segment_daily]{wet_segment_daily()}} read it).}
 \verb{s3://fresh-bc/air_temperature/fwa/v1/} (\code{\link[=wet_air_daily]{wet_air_daily()}} reads it).}
 \item{\code{"catchment"}}{Catchment traits per segment,
 \verb{s3://fresh-bc/catchment/fwa/v1/} (\code{\link[=wet_segment_traits]{wet_segment_traits()}} reads it).}
+\item{\code{"discharge_scenario"}}{Flow per stream segment of the Fraser under
+two emissions pathways, \verb{s3://fresh-bc/discharge_scenario/fwa/v1/}
+(\code{\link[=wet_segment_monthly]{wet_segment_monthly()}} reads it); option \code{wet.scenario_catalog_url}
+names another manifest to read in its place.}
 }
-A fourth tree, \code{"discharge_scenario"}, is flow per stream segment of the
-Fraser under two emissions pathways (\code{\link[=wet_segment_monthly]{wet_segment_monthly()}} reads it). Its
-address is \verb{s3://fresh-bc/discharge_scenario/fwa/v1/}; option
-\code{wet.scenario_catalog_url} names another manifest to read in its place.
 }
 \details{
 The bucket allows no listing, so the manifest is how a reader finds the keys.

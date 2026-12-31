@@ -178,8 +178,14 @@ mandate; the merge stays with me.
   not change, so their md5s in that run's report are what the next builds should give: tree parts md5
   4f88e376ab5cdfda8d2044c4e1d20103.
 - **Round 4** (`review-round4.md`), an enumeration of round 3's fixes: one stale sentence in `research/pcic_scenarios.md` and
-  the reader refusing a catalogue put through `subset()`, both fixed. `wet_catalog()`'s help now gives the tree's address, so
-  it needs no change after the upload.
+  the reader refusing a catalogue put through `subset()`, both fixed. `wet_catalog()`'s help gives the tree's address.
 - **Next:** round 5 (an enumeration of these fixes), one full-size part through the repaired check, the rest of the test
   suite (run from the worktree `wet-406-test` at 01cc8fc6), then the two builds at one commit, their report committed, the
   prefix opened by the owner, PUBLISH, then Phase 6 and the PR.
+- **Round 5** (`review-round5.md`), an enumeration of round 4's fixes and the row-group repair: no bug; three fragile points,
+  fixed: a scenario catalogue filtered to no parts says so, the new test skips without the schema as its siblings do, and the
+  help counts four published trees. The help is true from the upload on, which comes before the merge: **if the merge ever comes
+  first, the fourth item says what is not so yet.** The repair is right: arrow's cap is 1,048,576 rows, 52 right parts pass and
+  every wrong value or row is seen.
+- One full-size part through the repaired check: 51,987,052 rows, none differing. Build 2 was stopped minutes in, before it
+  wrote a part, and starts again at the commit after round 5.

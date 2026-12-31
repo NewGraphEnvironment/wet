@@ -304,6 +304,7 @@ test_that("the upload guard's file list is what the build runs and reads", {
 })
 
 test_that("a watershed group past the writer's cap takes several row groups, and each is checked", {
+  skip_no_schema()
   e <- sp_build_env()
   b <- sp_made_tree(e, withr::local_tempdir())
   f <- withr::local_tempfile(fileext = ".parquet")

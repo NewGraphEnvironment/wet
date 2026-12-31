@@ -2,7 +2,7 @@
 #'
 #' Reads the `manifest.json` of a published tree and returns one row per
 #' parquet part, with where to fetch it and how to check it. wet publishes
-#' three trees, read anonymously over HTTPS and named here by `tree`:
+#' four trees, read anonymously over HTTPS and named here by `tree`:
 #' \describe{
 #'   \item{`"discharge"`}{Flow per stream segment and per watershed,
 #'     `s3://fresh-bc/discharge/fwa/v1/`, the default ([wet_segment_monthly()]
@@ -11,11 +11,11 @@
 #'     `s3://fresh-bc/air_temperature/fwa/v1/` ([wet_air_daily()] reads it).}
 #'   \item{`"catchment"`}{Catchment traits per segment,
 #'     `s3://fresh-bc/catchment/fwa/v1/` ([wet_segment_traits()] reads it).}
+#'   \item{`"discharge_scenario"`}{Flow per stream segment of the Fraser under
+#'     two emissions pathways, `s3://fresh-bc/discharge_scenario/fwa/v1/`
+#'     ([wet_segment_monthly()] reads it); option `wet.scenario_catalog_url`
+#'     names another manifest to read in its place.}
 #' }
-#' A fourth tree, `"discharge_scenario"`, is flow per stream segment of the
-#' Fraser under two emissions pathways ([wet_segment_monthly()] reads it). Its
-#' address is `s3://fresh-bc/discharge_scenario/fwa/v1/`; option
-#' `wet.scenario_catalog_url` names another manifest to read in its place.
 #'
 #' The bucket allows no listing, so the manifest is how a reader finds the keys.
 #'

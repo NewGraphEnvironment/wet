@@ -400,7 +400,7 @@ wet_segment_parts <- function(dataset, ids, source, scenario, groups, catalog, o
   }
   if (is.null(catalog)) catalog <- if (is.null(one)) wet_catalog() else wet_catalog(tree = "discharge_scenario")
   # by the dataset, not the catalogue's `id`: base subset() drops its attributes
-  if (!is.null(one) && !dataset %in% catalog$dataset) {
+  if (!is.null(one) && nrow(catalog) && !dataset %in% catalog$dataset) {
     stop("scenario ", scenario, " is in the tree ", wet_scenario_id, ", and the catalog is ",
          attr(catalog, "id") %||% paste("of", paste(unique(catalog$dataset), collapse = ", ")),
          ": give wet_catalog(tree = \"discharge_scenario\")", call. = FALSE)
