@@ -1,4 +1,4 @@
-# wet (development version)
+# wet 0.18.1
 
 * No function changed. In a drainage with no temperature station, stations elsewhere on the stream network add little to what the catchment says. Kriging air2stream's parameters along the stream network, with 209 gauges held out in turn and the ones near each hidden with it, misses a season's degree days by 290 °C-days against 294 for catchment traits alone, and by 297 against 298 with the stations up- and downstream left out too (#223) (`research/station_temperature_fill.md`, `data/checks/temp_kriging.txt`).
 
