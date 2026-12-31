@@ -8,7 +8,7 @@ Growing-season degree days for every stream reach in BC, with their uncertainty,
 
 ## What we can bring
 
-Each input as a file, with its columns. *In place* means it is built and named here by the function or file that holds it; most of these files are on our machines and not yet published, so formats are open. *Being built* names the issue that builds it. *Filed, not started* names the issue that will build it.
+Each input as a file, with its columns. *In place* means it is built and named here by the function or file that holds it; most of these files are on our machines and not yet published, so formats are open. *Filed, not started* names the issue that will build it.
 
 | input | the file and its columns | where it stands |
 |---|---|---|
@@ -67,7 +67,7 @@ From the roadmap:
 And:
 
 - **What is modelled:** daily or weekly temperature, or air2stream's three parameters; and with what structure in time and space together. A weekly result needs a way to become degree days, whose rule reads daily means.
-- **Whether the network's gain shows with few stations on one stream.** The whole-station holdout measures what neighbours are worth where they exist; most reaches are small streams with no station on them.
+- **Whether the network's gain shows with few stations on one stream.** The whole-station holdout hides a station's near neighbours with it, so it measures what the network adds in a drainage with no station (little, for kriging: #223). What a neighbour close by is worth is not measured yet (#411 holds the question); most reaches are small streams with no station on them.
 - **Prediction under a changed climate,** which a holdout on the observed record does not test.
 - **How a model that predicts temperature directly, not through air2stream's three parameters, is compared on the holdout.** A station's own fitted parameters are a reference for predictions of those parameters (and are fitted on the seasons they are scored on), not a bound on a model that predicts temperature directly.
 - **Which error measure and which time step** any model is compared on.

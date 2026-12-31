@@ -333,6 +333,6 @@ The first two were tested (the owner's choice, 2026-12-28): they need no new dow
 - No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges, air2stream's seasonal form beats the three-parameter one by 5.3 °C-days held out, under the margin that would adopt it (#325), and with its parameters predicted from traits it is not taken where glaciers feed the stream (#331).
 - The fill's validation is at ECCC gauges only; loggers were held out of the whole-station baseline alone.
 - The interval has no parameter uncertainty.
-- At a station with no record: no joint network model of the series (#217; kriging the three parameters adds little, #223), no interval on GSDD, and on stream order 1 or 2 one creek gauge (08LE108) and no logger site.
+- At a station with no record: no joint network model of the series (#217; kriging the three parameters adds little in a drainage with no station, #223), no interval on GSDD, and on stream order 1 or 2 one creek gauge (08LE108) and no logger site.
 - No groundwater trait: neither measure tested helps the baseline (#333). No floodplain trait: the published floodplain layers cover the whole basin of 40 of the 209 stations, and the rule needs 100 (#332).
 - No discharge in the model: air2stream's flow forms do not beat it by the registered margin at the gauges (#325), so neither the fill nor the baseline takes flow.

@@ -45,7 +45,7 @@ The review moved the network's functions into a lib of their own (so later edits
   - writes `data/checks/temp_kriging_network.txt`, byte-identical on a rerun from the cache: the frame, the key, the tree's md5, the SSNbler build and SSN2's version, lines by role, outlets with their station counts, stations alone on their network, the additive function values' range and largest difference, the distance parity, pairs by class (flow-connected; same network, not connected; different networks), and the nearest-neighbour stream distance of the stations that have another station on their network (quartiles). Time and peak memory go to the run log, not the report
 - [x] Build it from scratch two times (a one-time check): the second build's station table and matrices are `identical()` to the first's. Commit the report; the run log under `<root>/logs/239/`
 - [x] On the built object, with a simulated response and no real theta: time one tail-down fit and its `.missing` prediction (the seconds go in `findings.md`; Phase 2's set count rests on them); hold out a station that is alone on its network, and every station of one small network, and confirm each is predicted. If SSN2 cannot predict them, stop and write what it does in `findings.md` before Phase 2
-- [ ] `/code-check` on the phase's diff. The two network files are not edited after this phase: a later change to either rebuilds the network and stales everything that names its key
+- [x] `/code-check`: rounds 1 to 8 over the branch
 
 Expected from the planning probes, for the build to confirm, not to hard-code: 28,754 path edges and 20,328 joining segments (49,082 lines), 44 outlets, 185 stations with another station on their network and 24 alone, 640 flow-connected pairs, no two stations on one segment.
 
@@ -113,7 +113,7 @@ The review added the sentences another check holds, the restated outcome, the ro
 - [x] `CLAUDE.md`: a paragraph for the kriging after the seasonal form's (the scripts in order, the rule's commit, the two code lists and what stales each, the reports, where it runs); the sentence that the segment-temperature article is revised when #223 has run, which names the new issue; and the Database section's sentence that wet reads three of fwapg's schemas, which is already out of date (`scripts/segment_depth.R` and `scripts/segment_lut_area.R` read the fork's `fwapg` schema): correct it to four
 - [x] `NEWS.md`: a development heading above `# wet 0.17.3`, as the earlier branches added theirs (`git log -p -- NEWS.md` shows how), with one bullet; no version changed
 - [x] File the three split pieces, each as its own issue naming move 23 and left out of `planning/backlog.md`, after searching the open issues for one that already holds it: the kriging at the logger sites; an SSN object per region with a prediction site per segment; the segment-temperature article's revision with this result. Edit #223's body to say what was built (one object with a network per outlet, in those words) and what moved to which issue
-- [ ] `/code-check` on the phase's diff (or once over the branch before the PR)
+- [x] `/code-check`: rounds 1 to 8 over the branch
 
 ## Owed at the end (reported, done after merge)
 
@@ -122,8 +122,8 @@ The review added the sentences another check holds, the restated outcome, the ro
 ## Validation
 
 - [x] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check`: rounds 1 to 8 over the branch, ended by enumeration
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:

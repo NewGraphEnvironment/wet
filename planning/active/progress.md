@@ -129,3 +129,4 @@ mandate; the merge stays with me.
 - Phase 5: the documents, #223's body, and the three split issues #411 (the logger sites), #412 (an object per region) and #413 (the article). The alignment check finds its five sentences
 - Validation 2026-12-31: 114 test files, 0 failures, 5 skips (`fwa_indexpoint()` is newer than the database); `R CMD check` OK; no lint added in the package's own files. Next: round 7 over the branch, the verdict, the archive, the pull request
 - Round 7 (`review-round7.md`, an enumeration of 94 statements): no code defect, wrong number or stale report; nine findings in the prose, #411's body among them, all fixed. The one that matters: the gauges are not far apart, the holdout hides the near ones
+- Round 8 (`review-round8.md`, 51 statements): no wrong number; two copies of round 7's correction not reached. Every copy then listed by a search of the repository for kriging, #223 and what neighbours are worth, and the five that needed it changed
