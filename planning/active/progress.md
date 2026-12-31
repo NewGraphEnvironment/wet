@@ -24,6 +24,10 @@
 
 - July's fit done 20:27 UTC, cfu and `none` again. **Stopped here for open decision 1:** every later step reads HYDAT 2026-10-19. Once the file is in: wet's checks on it, the cache and the backup, its stations file twice, the copy to the run machine, then `data/logs/393/fit_chain.sh <release>` there (the same chain; no pooled variant carried).
 
+## Session 2026-12-31
+
+- The owner put the release's file in place (15:03 UTC); main merged; the release installed and its stations file made twice, equal. The live published tree (build 79ce4296) is being set aside under `data/publish/_pre393/`, every file held to the live manifest.
+
 ### Resume into a fresh session
 
 ### Resume

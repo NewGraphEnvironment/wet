@@ -280,3 +280,9 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 - `pooled_variant.txt` carried from the shipped fit, which holds no `aet_decision.txt`. Ten variants, the comparison, cfu, the pooled-zone test, then all ten, the comparison and cfu again: cfu wins both times, the test fixes `none` again (46.2 % against 76.3 % on 39 decision gauges). Scoring code `14213f5b...`; AET cfu, snow share predictors, donor shares, adjustment kept through the headwater arm.
 - Held out, against the tracked July report: all 27.4 % (27.5), headwater 30.52 % against raw 30.65 % (30.57 and 30.69), nested 17.8 % (17.8). Zone 06, with 3 gauges, moves most: 23.6 to 21.1 %. The rehearsal's figures hold after the tie-break.
 - July's rewritten reports are kept under `data/logs/393/fit_20260717/` and the tracked ones restored.
+
+### HYDAT 2026-10-19 (2026-12-31)
+
+- The owner downloaded the zip by hand (md5 `8e0ca045f2dd9d61add64ea100380527`). `Hydat.sqlite3`: 1,302,107,136 bytes, md5 `739e1d83b2246cee9e9c230dded85744`, quick_check ok, `VERSION` 2026-10-19; installed in wet's cache by its own checks.
+- `origin/main` (0.18.1: moves 55 and 23) merged before this at f84799e9; it touches no file the province run or the scores hash.
+- Its stations file, made twice: md5 `1c80d47c...`, report `45310df7...`, both times. Calibration: 352 selected, 336 accepted, the same gauges, segments, gross areas and years as July's. Test: 139 and 119, two more than July's (08NN003, 08NN026) and none lost. In the case: the same 12 and 2 gauges, the tree's area over gross 0.996 to 1.031. 08EE013 and 08EE004 are calibration gauges, 08EE003 is not. So a change in the scores comes from corrected flows, not from another set of gauges.
