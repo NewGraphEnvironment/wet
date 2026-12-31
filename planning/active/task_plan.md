@@ -13,8 +13,8 @@ PCIC is made by any phase.
 
 ## Decided at the gate
 
-Nobody approved a plan in this pane: it was parked for the coordinator's plan gate on 2026-12-30. The stored-data questions
-are the owner's and stand under "Open decisions". What follows is mechanism, decided in the plan (2026-12-30), each with its
+The plan was parked for the coordinator's plan gate on 2026-12-30. The stored-data questions were the owner's, and were
+answered on 2026-12-31 (UTC): "Answered by the owner", below. What follows is mechanism, decided in the plan (2026-12-30), each with its
 reason. The plan's review ran the same day (`review-plan.md`); each phase ends with what it changed.
 
 - **One pull request.** The form, the readers, the build and, if answered, the upload are one piece: Phase 4 reads the
@@ -64,64 +64,23 @@ reason. The plan's review ran the same day (`review-plan.md`); each phase ends w
 - **No first-party install is planned** beyond that release. crate (0.28.0) and cd (0.6.13) are current. fresh and link
   are behind their releases and nothing here uses them.
 
-## Open decisions
+### Answered by the owner, 2026-12-31 (UTC)
 
-1. **Where do the scenario flows go, and under what name?** Today's flows are one tree, `discharge/fwa/v1`, with one list of files, replaced whole at each upload.
-   - (a) Recommended: a tree of their own, `discharge_scenario/fwa/v1`. Readers find it at a second address and, in Postgres, a second table (`discharge_scenario.fwa_v1_segment_monthly`). Today's flows are not touched, this move waits on no other, and the tree can be deleted if it is wrong.
-   - (b) a tree of their own, named `discharge_projection/fwa/v1`. As (a) with the other word, which readers then type.
-   - (c) new `scenario=` parts of today's monthly dataset. One address and one table for past and future, as the keys were first sized for. Every later upload of today's flows must carry these parts or it deletes them, this move waits for move 53's upload, and the live build's identity changes in every record that names it.
-   - (d) a dataset beside today's in the same tree. A second table, and the same sharing of uploads as (c).
-   If not answered: a tree of their own named `discharge_scenario/fwa/v1`, as (a), built here and uploaded nowhere.
-2. **What are the two pathways called?** Readers type the name, so changing it later breaks their code. The routed CMIP6 half (batch 70) keeps `ssp245` and `ssp585`.
-   - (a) Recommended: `rcp45` and `rcp85`, as PCIC spells them in its run names.
-   - (b) `rcp4.5` and `rcp8.5`, as they are written in prose. A dot then sits in every address and query.
-   If not answered: `rcp45` and `rcp85`, as (a).
-3. **What is the source called?** It is PCIC's gridded runoff, added up over the Freshwater Atlas by wet. Today's two are `pcic_routed` and `wet_balance`.
-   - (a) Recommended: `pcic_gridded`. It says whose model made the water, beside `pcic_routed`.
-   - (b) `wet_gridded`. It says who added it up, and hides that the runoff is PCIC's.
-   If not answered: `pcic_gridded`, as (a).
-4. **Is the last period 2070–2099 or 2071–2099?** The fwapg fork builds no later period until this is settled, and batch 70 takes the same years.
-   - (a) Recommended: 2070–2099, as built. Every period is a 30-year mean. The year 2070 is counted in both 2041–2070 and 2070–2099, which the labels show.
-   - (b) 2071–2099. No year is shared and the last mean is over 29 years. Twelve accumulations are made again from files already kept, with no request to PCIC, and move 51's report is made again with new numbers for that period.
-   If not answered: 2070–2099, as (a).
-5. **Is each model published, what is the ensemble's number, and which row does a reader get by default?** Rows are for the four periods without the segments question 7 leaves out; sizes are estimates at the bytes a row of today's monthly table. The default row is the same kind in every month, so where it is a median its twelve months need not add up to its year: each month's median can be a different model's.
-   - (a) Recommended: each model's rows and an ensemble row, the six models' median, which is the default. About 728 million rows, 8 GB. A reader gets one number without choosing a model, and the lowest and highest are in the models' rows. Loading one pathway whole into Postgres is 364 million rows, the default rows alone 52 million.
-   - (b) as (a), with the ensemble row the six models' mean. One model far from the rest moves a mean more than a median.
-   - (c) no model's rows: the median, the lowest and the highest as three rows a pathway, the median the default. About 312 million rows, 3.5 GB. Which model is which is not published, and adding the models later is another build and upload.
-   - (d) the median alone. About 104 million rows, 1.2 GB. How far the models disagree is not published.
-   - (e) each model's rows alone, about 624 million, 7 GB, with one model named as the default. No basis is offered for which model.
-   If not answered: each model and the ensemble's median, the median the default, as (a).
-6. **Is a change from 1981–2010 published beside the flow?** A change is always within one run, against that run's own 1981–2010, which is published in the same file. No run has a month of zero 1981–2010 runoff on any polygon, so a percent would have a value on every row.
-   - (a) Recommended: no. The reader subtracts, and the documentation shows how. Nothing stored can disagree with the flows.
-   - (b) a column of change in flow (m³/s). On the ensemble's row it is the median of the six models' changes, which is not the change in the median flow, so the column and a reader's own subtraction differ there.
-   - (c) (b) and a column of change in percent.
-   - (d) rows of its own, in a second table of the tree. The flow table stays as in (a), and a reader who wants the change reads another table, which is built, checked and loaded apart.
-   If not answered: no change is stored, as (a).
-7. **Are rows published for the 12,248 segments off their polygon's own line?** These are side channels and connectors. The value they would carry is the flow of the line their polygon belongs to, a river's flow on its side channel.
-   - (a) Recommended: no row. Those segments read as missing, 1.2 % of the Fraser's.
-   - (b) rows that carry the line's flow and are never the default. A reader who asks for the default gets nothing there, and one who asks by model gets the line's flow.
-   If not answered: no row, as (a).
-8. **Where part of the upstream area lies outside PCIC's cells (5,239 segments), which flow is published?** The share covered is published on every row either way. Two of the 73 gauges the runs were scored at are among them, each more than 99.4 % covered, so the two answers differ there by under 0.6 %.
-   - (a) Recommended: the covered part's depth of runoff over the whole upstream area, as built and as today's balance does it. The uncovered part is taken to yield like the rest.
-   - (b) the mean over the whole area, the uncovered part yielding nothing, as the check that cleared these runs scored them. Flows on those segments are lower, and move 51's report is made again.
-   If not answered: the covered depth over the whole area, as (a).
-9. **Which half takes the segments at the Fraser's edge where the two halves disagree?** A review query on 2026-12-30 counted three, in no report: two with a polygon in the Fraser's basin and a routed outlet in another PCIC domain, one the other way round. The build counts them again first.
-   - (a) Recommended: the basin decides. The two are published here and batch 70 leaves them out, so nothing published here is withdrawn later. The third gets no scenario flow from either half unless batch 70 takes it.
-   - (b) the outlet's domain decides. The two are left out here and wait for batch 70, which has no date. The third is as in (a).
-   If not answered: the basin decides, as (a); a recount that is not three comes back as a question before anything is written.
-10. **Who merges and releases the schema in crate?** It is a new schema file for the new tree. No published schema's columns change; the notes of today's monthly schema stop promising scenario parts in that dataset.
-    - (a) Recommended: this build merges it and cuts the crate release once its review is clean and its checks are green, as the owner answered for the catchment tree's schema on 2026-12-25. Undone by a later release. No data changes.
-    - (b) the pull request waits for the owner. The readers are built meanwhile, and the tree is not.
-    If not answered: the pull request is opened in crate and left unmerged, and this build stops before Phase 4.
-11. **Is the Fraser uploaded now, alone?** An upload writes a new prefix in the public bucket and changes nothing already there. It is undone by deleting that prefix.
-    - (a) Recommended: yes, in this move, once the checks pass, the report naming the tree is committed and the prefix is open (question 12). The published description says that the Fraser's boundary with the coast and the Columbia has not been checked.
-    - (b) built and reported here, uploaded with batch 70. #398 stays open and the next backlog pass places the upload there. Batch 70 has no date.
-    - (c) built and reported here, uploaded on the owner's later word.
-    If not answered: the tree is built and reported, and nothing is uploaded, as (c).
-12. **Who opens the new prefix to anonymous reads?** The bucket's policy lists the prefixes anyone may read. Adding this one makes every file under it readable by anyone who has its address; listing stays closed. It is undone by taking that line out of the policy.
-    - (a) Recommended: the owner, or a session the owner names, before the upload. The policy is kept outside this repository.
-    - (b) this build changes the policy itself, with the owner's word for that one change.
-    If not answered: the policy is not changed, and nothing is uploaded.
+The owner's answers in #406's body ("Answered at the plan gate, 2026-12-31"), every one the recommended (a). The options
+not taken stand in that body under "Open at park, 2026-12-30".
+
+1. **Where do the scenario flows go, and under what name?** (a): a tree of their own, `discharge_scenario/fwa/v1`. Readers find it at a second address and, in Postgres, a second table (`discharge_scenario.fwa_v1_segment_monthly`). Today's flows are not touched, this move waits on no other, and the tree can be deleted if it is wrong.
+2. **What are the two pathways called?** (a): `rcp45` and `rcp85`, as PCIC spells them in its run names.
+3. **What is the source called?** (a): `pcic_gridded`. It says whose model made the water, beside `pcic_routed`.
+4. **Is the last period 2070–2099 or 2071–2099?** (a): 2070–2099, as built. Every period is a 30-year mean. The year 2070 is counted in both 2041–2070 and 2070–2099, which the labels show.
+5. **Is each model published, what is the ensemble's number, and which row does a reader get by default?** (a): each model's rows and an ensemble row, the six models' median, which is the default. About 728 million rows, 8 GB. A reader gets one number without choosing a model, and the lowest and highest are in the models' rows. Loading one pathway whole into Postgres is 364 million rows, the default rows alone 52 million.
+6. **Is a change from 1981–2010 published beside the flow?** (a): no. The reader subtracts, and the documentation shows how. Nothing stored can disagree with the flows.
+7. **Are rows published for the 12,248 segments off their polygon's own line?** (a): no row. Those segments read as missing, 1.2 % of the Fraser's.
+8. **Where part of the upstream area lies outside PCIC's cells (5,239 segments), which flow is published?** (a): the covered part's depth of runoff over the whole upstream area, as built and as today's balance does it. The uncovered part is taken to yield like the rest.
+9. **Which half takes the segments at the Fraser's edge where the two halves disagree?** (a): the basin decides. The two are published here and batch 70 leaves them out, so nothing published here is withdrawn later. The third gets no scenario flow from either half unless batch 70 takes it.
+10. **Who merges and releases the schema in crate?** (a): this build merges it and cuts the crate release once its review is clean and its checks are green, as the owner answered for the catchment tree's schema on 2026-12-25. Undone by a later release. No data changes.
+11. **Is the Fraser uploaded now, alone?** (a): yes, in this move, once the checks pass, the report naming the tree is committed and the prefix is open (question 12). The published description says that the Fraser's boundary with the coast and the Columbia has not been checked.
+12. **Who opens the new prefix to anonymous reads?** (a): the owner, or a session the owner names, before the upload. The policy is kept outside this repository.
 
 ## What another answer changes
 
