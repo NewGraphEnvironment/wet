@@ -111,27 +111,27 @@ not taken stand in that body under "Open at park, 2026-12-30".
 
 ## Phase 1: Batch 69, the answers recorded and what they stand on read
 
-- [ ] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
-- [ ] Read the owner's answers in #406's body (its last `### Answered at the plan gate`), write each under "Decided at the
+- [x] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
+- [x] Read the owner's answers in #406's body (its last `### Answered at the plan gate`), write each under "Decided at the
       gate" with its date, and take it out of "Open decisions". An unanswered question takes its "If not answered" line.
       Under 1 (c) or (d), stop here: the plan returns to its gate
-- [ ] Tell the two issues that wait on the answers, by editing their bodies: the fwapg fork's issue on the CMIP6 runs (the
+- [x] Tell the two issues that wait on the answers, by editing their bodies: the fwapg fork's issue on the CMIP6 runs (the
       last period's years) and cd's exploration of future climate (the pathway names, the periods, the six models)
-- [ ] A new `scripts/scenario_publish_lib.R` (`sp_*`), tests first in `tests/testthat/test-scenario_publish_lib.R`: the
+- [x] A new `scripts/scenario_publish_lib.R` (`sp_*`), tests first in `tests/testthat/test-scenario_publish_lib.R`: the
       tree's ID, bucket and address, the release its references carry, and the reads below.
       `scripts/discharge_publish_own.R` gains it in the same commit, so `tests/testthat/test-publish_own.R` does not warn
-- [ ] The database is still the one the published flow tables were built on: `sfl_segments()` and `so_hold_inputs()` against
+- [x] The database is still the one the published flow tables were built on: `sfl_segments()` and `so_hold_inputs()` against
       `data/checks/segment_output_20260717.txt`, and the Fraser's polygons and irregular pairs by `so_basin_md5()` against
       the scenario report's line. The local database was migrated after the scenario build, and whether these still hold
       has not been read. If one does not, stop and write it under "Open decisions"
-- [ ] The 48 kept accumulations of the twelve runs under `<WET_DATA_ROOT>/scenario_output/` are each the one the scenario
+- [x] The 48 kept accumulations of the twelve runs under `<WET_DATA_ROOT>/scenario_output/` are each the one the scenario
       report names: the key made again from the report's files md5, the polygons' md5 and the accumulation code's md5, with
       `so_version` equal to the version the report prints and `so_code_md5()` as the code stands equal to its md5; each
       file's `watershed_feature_id` identical to the polygons'. No file of PCIC's is read and no accumulation is made
-- [ ] The Fraser's edge counted from `pcic.segment_weights`, the lookup and the polygons, the domain by the sub-basin's
+- [x] The Fraser's edge counted from `pcic.segment_weights`, the lookup and the polygons, the domain by the sub-basin's
       number (`domain_of()`), no CMIP6 run read: segments with a polygon in the basin and an outlet in another domain, and
       the reverse. Two and one are expected. Another count goes under "Open decisions" before anything is written
-- [ ] Made again by the lib's functions, for the report: the two counts the park made by hand (2 of rule 5's 73 gauges
+- [x] Made again by the lib's functions, for the report: the two counts the park made by hand (2 of rule 5's 73 gauges
       not wholly covered; no polygon-month of zero 1981–2010 depth in any run), and that coverage is identical across the
       twelve runs. Each read's output is kept under `<WET_DATA_ROOT>/logs/406/` and its result written to `findings.md`
 
@@ -169,37 +169,37 @@ columns that are not numbers to average; where the wait falls.
 
 ## Phase 3: Batch 69, the loader and the readers
 
-- [ ] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
-- [ ] Tests first, on a made-up scenario tree written to a temporary directory by `tests/testthat/helper-scenario.R` (two
+- [x] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
+- [x] Tests first, on a made-up scenario tree written to a temporary directory by `tests/testthat/helper-scenario.R` (two
       segments, two pathways, two models and the ensemble, two periods): `tests/testthat/test-wet_catalog.R`,
       `test-wet_db_load.R`, `test-wet_segment_monthly.R`, `test-wet_segment_daily.R`. Each new stop is shown to fire by
       breaking the tree. Every test that passes today still passes unedited, the mock of `wet_segment_sources()` and the
       two tests of an unknown scenario among them
-- [ ] `R/wet_catalog.R`: the tree's ID and manifest address, `wet_catalog(tree = )` takes its name, option
+- [x] `R/wet_catalog.R`: the tree's ID and manifest address, `wet_catalog(tree = )` takes its name, option
       `wet.scenario_catalog_url` overrides it; the documentation's layout section stops saying "later `ssp245` and
       `ssp585`" of today's tree
-- [ ] `R/wet_segment_monthly.R`: `wet_segment_sources()` gains the new dataset's row (the one new source) and is otherwise
+- [x] `R/wet_segment_monthly.R`: `wet_segment_sources()` gains the new dataset's row (the one new source) and is otherwise
       as it is; a second lookup gives the dataset a scenario lives in, by timebase (`historical`: today's; the two
       pathways: the new tree's monthly dataset, and no daily one). An unknown scenario reads today's dataset and gets the
       store's own error
-- [ ] `wet_segment_monthly()` and `wet_segment_read()` gain `period` and `forcing` after `catalog`. For a scenario of the
+- [x] `wet_segment_monthly()` and `wet_segment_read()` gain `period` and `forcing` after `catalog`. For a scenario of the
       new tree `period` is needed and must be one the tree holds; `forcing` left out is the tree's default forcing, and
       named is that model's. Both stores filter on the period; the parts read opens the one part of that forcing, and the
       Postgres read filters on `forcing`. A default read stops if a row is not the default. For `historical` both are
       left out and the read is today's, value for value
-- [ ] From parts, the catalogue read is the scenario's own tree's, and a catalogue of another tree is refused; the three
+- [x] From parts, the catalogue read is the scenario's own tree's, and a catalogue of another tree is refused; the three
       errors that tell a reader to load with `wet_catalog()` name the scenario's tree
-- [ ] `R/wet_segment_daily.R`: a pathway has no days, and asking for them says so
-- [ ] `R/wet_db_load.R`: the default-row check is per period where the catalogue's tree ID is the scenario tree's, and as
+- [x] `R/wet_segment_daily.R`: a pathway has no days, and asking for them says so
+- [x] `R/wet_db_load.R`: the default-row check is per period where the catalogue's tree ID is the scenario tree's, and as
       it is elsewhere (the test that loads two default rows for a segment and month into today's table still refuses);
       `forcing` names the forcings to fetch and load, recorded as a subset; the documentation says which rule holds
       where, and that the annual default of a pathway needs a period (the recipe fresh joins by gives four rows a
       segment without one). Tests load under a throwaway schema, never `discharge_scenario` in a shared database
-- [ ] The documentation of `wet_segment_monthly()` shows a change worked out: six reads by forcing, each less its own
+- [x] The documentation of `wet_segment_monthly()` shows a change worked out: six reads by forcing, each less its own
       1981–2010, then the median; and says the default row's own difference is not that number
-- [ ] `devtools::document()`; `man/wet_catalog.Rd`, `man/wet_db_load.Rd`, `man/wet_segment_monthly.Rd`,
+- [x] `devtools::document()`; `man/wet_catalog.Rd`, `man/wet_db_load.Rd`, `man/wet_segment_monthly.Rd`,
       `man/wet_segment_daily.Rd`; lints compared per file against `origin/main`; `pkgdown::check_pkgdown()`
-- [ ] The three R files are in other code lists, and the tests that derive those lists still pass:
+- [x] The three R files are in other code lists, and the tests that derive those lists still pass:
       `scripts/air_publish_lib.R` and `scripts/segment_traits_lib.R` (each tree's next upload then needs its build made
       again first), `scripts/temp_trait_candidates_lib.R` and `scripts/temp_flow_lib.R` (their reports stand as records
       of the code before). `scripts/discharge_publish_own.R` already leaves the three out of the flow tables' guard

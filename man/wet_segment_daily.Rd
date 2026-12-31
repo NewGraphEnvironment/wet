@@ -21,12 +21,10 @@ database \code{\link[=wet_db_load]{wet_db_load()}} wrote to for \code{from = "pu
 \item{segments}{\code{linear_feature_id}s. Repeats are read once.}
 
 \item{source}{Any of \code{"pcic_routed"} (PCIC's routed flow placed on the
-FWA) and \code{"wet_balance"} (wet's open water balance). Left out, every
-source \code{from} holds: both for \code{"published"}, \code{"pcic_routed"} for
-\code{"fwapg"}.}
+FWA) and \code{"wet_balance"} (wet's open water balance); both when left out.}
 
-\item{scenario}{Scenario of the published product, e.g. \code{"historical"}.
-fwapg's run is \code{"historical"} only.}
+\item{scenario}{Scenario of the published product, \code{"historical"}. The
+emissions pathways \code{\link[=wet_segment_monthly]{wet_segment_monthly()}} reads have no daily values.}
 
 \item{groups}{Watershed group codes that hold the segments: required when
 reading the parts (no \code{conn}), optional with \code{conn}. A segment outside

@@ -90,3 +90,13 @@ test_that("the edge is the segments whose basin and outlet disagree, each way", 
   expect_error(e$sp_edge(seg, 11L, rbind(w, w[1, ])), "two routed outlets")
   expect_error(e$sp_edge(seg[-1, ], 11L, w), "not in the stream network")
 })
+
+test_that("the build and the readers name one tree", {
+  e <- sp_env()
+  expect_identical(e$sp_id, wet_scenario_id)
+  expect_identical(e$sp_url, wet_scenario_catalog_url)
+  expect_identical(e$sp_ensemble, wet_scenario_forcing)
+  expect_identical(names(e$so_periods), wet_scenario_periods)
+  expect_identical(e$so_rcps, wet_scenario_names)
+  expect_identical(e$sp_source, wet_segment_sources(e$sp_dataset)$source)
+})

@@ -194,3 +194,108 @@ test_that("a missing fwapg table names the fork's loads, and a missing run is an
   expect_error(wet_segment_monthly(conn, 17094080, source = "pcic_routed", from = "fwapg"),
                "no rows for the run PNWNAmet historical 1900-1901.*pcic_run.sql")
 })
+
+# ---- flow under an emissions pathway (#398), helper-scenario.R's tree ---------------------------------
+scenario_want <- function(rcp, forcing, period, ids) {
+  x <- scenario_fixture_part(rcp, forcing)
+  x <- x[x$period == period, ]
+  x$q_m3s[match(paste(rep(ids, each = 13), 0:12), paste(x$linear_feature_id, x$month))]
+}
+
+test_that("a pathway's read is one period of the default forcing, or of the model named", {
+  cat <- local_scenario_catalog()
+  ids <- c(701002L, 999L, 701001L)
+  q <- wet_segment_monthly(NULL, ids, scenario = "rcp85", catalog = cat, period = "2041-2070")
+  expect_named(q, c("linear_feature_id", "month", "q_m3s", "source", "pick"))
+  expect_identical(unique(q$source), "pcic_gridded")
+  expect_identical(q$linear_feature_id, rep(ids, each = 13L))
+  expect_equal(q$q_m3s, scenario_want("rcp85", "ensemble", "2041-2070", ids))
+  expect_identical(q$pick, ifelse(q$linear_feature_id == 999L, NA, TRUE))
+  m <- wet_segment_monthly(NULL, 701001, scenario = "rcp85", catalog = cat, period = "2041-2070", forcing = "CanESM2")
+  expect_equal(m$q_m3s, scenario_want("rcp85", "CanESM2", "2041-2070", 701001L))
+  expect_false(any(m$pick))
+  # the default forcing by its name is the default read
+  expect_identical(wet_segment_monthly(NULL, ids, scenario = "rcp85", catalog = cat, period = "2041-2070",
+                                       forcing = "ensemble"), q)
+  # each pathway and period is its own
+  year <- function(rcp, p) wet_segment_monthly(NULL, 701001, scenario = rcp, catalog = cat, period = p)$q_m3s[1]
+  expect_equal(c(year("rcp45", "1981-2010"), year("rcp45", "2041-2070"), year("rcp85", "1981-2010")), c(2.5, 3.05, 2.6))
+  expect_true(all(is.na(wet_segment_monthly(NULL, 701001, scenario = "rcp45", groups = "BULK", catalog = cat,
+                                            period = "1981-2010")$q_m3s)))
+  # and found by the tree's option when no catalogue is given
+  withr::local_options(wet.scenario_catalog_url = attr(cat, "manifest"), wet.catalog_url = "/nowhere/manifest.json")
+  expect_identical(wet_segment_monthly(NULL, ids, scenario = "rcp85", period = "2041-2070"), q)
+})
+
+test_that("what a pathway's read cannot take is refused by name", {
+  cat <- local_scenario_catalog()
+  read <- function(...) wet_segment_monthly(NULL, 701001, catalog = cat, ...)
+  expect_error(read(scenario = "rcp45"), "needs `period`, one of 1981-2010, 2011-2040, 2041-2070, 2070-2099$")
+  expect_error(read(scenario = "rcp45", period = "2071-2099"), "got 2071-2099")
+  expect_error(read(scenario = "rcp45", period = c("1981-2010", "2041-2070")), "needs `period`")
+  expect_error(read(scenario = "rcp45", period = NA_character_), "needs `period`")
+  expect_error(read(scenario = "rcp45", period = "1981-2010", forcing = "CCSM4"),
+               "no .* parts for forcing CCSM4; it has ACCESS1-0, CanESM2, ensemble")
+  expect_error(read(scenario = "rcp45", period = "1981-2010", forcing = scenario_models), "one climate model")
+  expect_error(read(scenario = "rcp45", period = "1981-2010", source = "wet_balance"), "some of pcic_gridded")
+  # a period the tree does not hold reads as missing, as any row that is not there
+  expect_true(all(is.na(read(scenario = "rcp45", period = "2070-2099")$q_m3s)))
+  # the historical read takes neither argument, and each tree's catalogue is its own
+  hist <- fixture_catalog()
+  expect_error(wet_segment_monthly(NULL, 701001, catalog = hist, period = "1981-2010"), "historical takes neither")
+  expect_error(wet_segment_monthly(NULL, 701001, catalog = hist, forcing = "climr"), "historical takes neither")
+  expect_error(wet_segment_monthly(NULL, 701001, scenario = "rcp45", period = "1981-2010", catalog = hist),
+               "the catalog is discharge/fwa/v1: give wet_catalog\\(tree = \"discharge_scenario\"\\)")
+  expect_error(read(), "no parts for discharge/fwa/v1/segment_monthly historical")
+  expect_error(wet_segment_monthly(structure(list(), class = "none"), 701001, scenario = "rcp45", from = "fwapg"),
+               "historical scenario only, not rcp45")
+})
+
+test_that("a default read stops on a row that is not the default", {
+  cat <- local_scenario_catalog(change = function(x, key) {
+    if (grepl("rcp45/forcing=ensemble", key)) x$pick[x$linear_feature_id == 701002L & x$month == 7L] <- FALSE
+    x
+  })
+  read <- function(...) wet_segment_monthly(NULL, 701002, scenario = "rcp45", period = "1981-2010", catalog = cat, ...)
+  expect_error(read(), "a row of ensemble is not the default")
+  # named, the rows are what they say they are
+  expect_identical(which(!read(forcing = "ensemble")$pick), 8L)
+})
+
+test_that("the lookup of today's datasets is unchanged, and a scenario finds its dataset", {
+  expect_identical(wet_segment_sources(seg_ds)$source, c("pcic_routed", "wet_balance", "pcic_routed"))
+  s <- wet_segment_sources("discharge_scenario/fwa/v1/segment_monthly")
+  expect_identical(s[c("from", "source")], data.frame(from = "published", source = "pcic_gridded"))
+  expect_identical(wet_scenario_dataset("historical"), seg_ds)
+  expect_identical(wet_scenario_dataset("ssp585"), seg_ds)
+  expect_identical(wet_scenario_dataset("rcp85"), "discharge_scenario/fwa/v1/segment_monthly")
+})
+
+test_that("a pathway in Postgres reads as its parts do, and says what is not loaded", {
+  conn <- local_fwapg()
+  cat <- local_scenario_catalog()
+  want <- wet_segment_monthly(NULL, c(701002, 999), scenario = "rcp45", catalog = cat, period = "2041-2070")
+  model <- wet_segment_monthly(NULL, 701001, scenario = "rcp45", catalog = cat, period = "1981-2010",
+                               forcing = "CanESM2")
+  digits <- as.integer(strsplit(as.character(Sys.getpid()), "")[[1]])
+  schema <- paste0("wet_test_", paste(letters[digits + 1L], collapse = ""))
+  withr::defer(DBI::dbExecute(conn, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", schema)))
+  cat$dataset <- sub("^discharge_scenario/", paste0(schema, "/"), cat$dataset)
+  ds <- paste0(schema, "/fwa/v1/segment_monthly")
+  # the throwaway schema stands for the scenario tree while it is read
+  local_mocked_bindings(wet_scenario_id = paste0(schema, "/fwa/v1"))
+  attr(cat, "id") <- wet_scenario_id
+  read <- function(...) wet_segment_monthly(conn, ...)
+  expect_error(read(701001, scenario = "rcp45", period = "1981-2010"),
+               "does not exist.*tree = \"discharge_scenario\".*scenario = \"rcp45\"")
+  wet_db_load(conn, cat, ds, scenario = "rcp45")
+  expect_equal(read(c(701002, 999), scenario = "rcp45", period = "2041-2070"), want)
+  expect_equal(read(701001, scenario = "rcp45", period = "1981-2010", forcing = "CanESM2"), model)
+  expect_error(read(701001, scenario = "rcp85", period = "1981-2010"), "no rows for scenario rcp85, forcing ensemble")
+  # one forcing loaded: the default reads with the subset's warning, and a model says it is not there
+  wet_db_load(conn, cat, ds, scenario = "rcp45", forcing = "ensemble")
+  expect_warning(out <- read(c(701002, 999), scenario = "rcp45", period = "2041-2070"), "forcing IN \\('ensemble'\\)")
+  expect_equal(out, want)
+  expect_error(suppressWarnings(read(701001, scenario = "rcp45", period = "1981-2010", forcing = "CanESM2")),
+               "no rows for scenario rcp45, forcing CanESM2.*it has forcing ensemble")
+})

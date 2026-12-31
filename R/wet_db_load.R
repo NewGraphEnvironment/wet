@@ -8,7 +8,7 @@
 #' The scenario's rows already in the table are replaced, in one transaction,
 #' so a reload never duplicates and a failed load leaves the table as it was.
 #'
-#' A load with `months`, `doys`, `groups` or `pick_only` set still replaces
+#' A load with `months`, `doys`, `groups`, `forcing` or `pick_only` set still replaces
 #' the whole scenario, so it leaves only that subset for every reader of the
 #' table; the table comment records it. A load of the catchment traits with
 #' `groups` holds only those groups. The daily dataset
@@ -19,7 +19,9 @@
 #'
 #' The table holds the files' columns plus `scenario`, `forcing` and
 #' `source`. Where the dataset has `pick`, the load is refused unless each
-#' feature and month (or day) has at most one picked row in the scenario. On
+#' feature and month (or day) has at most one picked row in the scenario, or,
+#' in the scenario tree, whose pathways hold several periods, in the scenario
+#' and period. On
 #' the first load it is created with a primary key on
 #' `(scenario, forcing, source, <id>, <month or doy>, period)`, or on
 #' `(scenario, forcing, source, linear_feature_id)` for the catchment traits,
@@ -32,6 +34,15 @@
 #' `frs_col_join(from = "(select linear_feature_id, q_m3s as mad_m3s from
 #' discharge.fwa_v1_segment_monthly where scenario = 'historical' and
 #' month = 0 and pick)")`.
+#'
+#' @section Flow under an emissions pathway:
+#' The parts of `discharge_scenario/fwa/v1/segment_monthly`
+#' (`wet_catalog(tree = "discharge_scenario")`) are one per climate model and
+#' one for their median, the default, each with four periods. A pathway loaded
+#' whole is about 364 million rows; `forcing = "ensemble"` fetches and loads the
+#' default's part alone, about 52 million. A join for the annual default needs
+#' the period too, or it gives four rows a segment:
+#' `where scenario = 'rcp85' and period = '2041-2070' and month = 0 and pick`.
 #'
 #' @section Which parts a table holds:
 #' Each load also writes one row per part it loaded to `<schema>.wet_load`
@@ -57,6 +68,8 @@
 #' @param groups `NULL`, or the watershed group codes to keep.
 #' @param pick_only Keep only the default source's rows (`pick`), about half
 #'   the segment table. Datasets without `pick` refuse it.
+#' @param forcing `NULL`, or the forcings to load, e.g. `"ensemble"`: only
+#'   their parts are fetched.
 #' @param cache_dir Where fetched parts are kept between loads. A cached part
 #'   is reused only while its md5 matches the manifest.
 #' @return Invisibly, `data.frame(key, rows)`: the rows loaded from each part.
@@ -77,7 +90,8 @@
 #' @export
 wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_monthly",
                         scenario = "historical", months = 0:12, pick_only = FALSE,
-                        cache_dir = tools::R_user_dir("wet", "cache"), doys = 1:365, groups = NULL) {
+                        cache_dir = tools::R_user_dir("wet", "cache"), doys = 1:365, groups = NULL,
+                        forcing = NULL) {
   if (!requireNamespace("duckdb", quietly = TRUE)) {
     stop("install duckdb to read the parquet parts", call. = FALSE)
   }
@@ -85,7 +99,8 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
             is.numeric(months), length(months) > 0L, all(months %in% 0:12), !anyNA(months),
             is.numeric(doys), length(doys) > 0L, all(doys %in% 1:365), !anyNA(doys),
             isTRUE(pick_only) || isFALSE(pick_only),
-            is.null(groups) || (is.character(groups) && length(groups) > 0L && !anyNA(groups)))
+            is.null(groups) || (is.character(groups) && length(groups) > 0L && !anyNA(groups)),
+            is.null(forcing) || (is.character(forcing) && length(forcing) > 0L && !anyNA(forcing)))
   tbl <- wet_dataset_table(dataset)
   # the air temperature tree is read by wet_air_daily(), not loaded (#216): its cell_daily
   # would otherwise be read as a day-of-year table and fail after the download
@@ -103,7 +118,15 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
     stop("the catalog has no parts for ", dataset, " ", scenario, "; it has: ",
          paste(have, collapse = "; "), call. = FALSE)
   }
-  # only the parts that can hold the groups are fetched
+  # only the named forcings' parts, and those that can hold the groups, are fetched
+  if (!is.null(forcing)) {
+    absent <- setdiff(forcing, parts$forcing)
+    if (length(absent)) {
+      stop("the catalog has no ", dataset, " ", scenario, " parts for forcing ", paste(absent, collapse = ", "),
+           "; it has ", paste(unique(parts$forcing), collapse = ", "), call. = FALSE)
+    }
+    parts <- parts[parts$forcing %in% forcing, , drop = FALSE]
+  }
   parts <- wet_parts_groups(parts, groups)
   if (!nrow(parts)) {
     stop("the catalog has no ", dataset, " ", scenario, " parts for groups ", paste(groups, collapse = ", "),
@@ -162,7 +185,11 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
       DBI::dbClearResult(res)
     }
     # recorded before the checks, so a refused load rolls the record back with the rows
-    subset <- if (pick_only || !setequal(keep, tb$values) || !is.null(groups)) where else NA_character_
+    # `forcing` chose parts, not rows, so it is not in `where`
+    limits <- c(if (pick_only || !setequal(keep, tb$values) || !is.null(groups)) where,
+                if (!is.null(forcing)) sprintf("forcing IN (%s)", paste0("'", gsub("'", "''", forcing), "'",
+                                                                         collapse = ", ")))
+    subset <- if (length(limits)) paste(limits, collapse = " AND ") else NA_character_
     wet_load_record(conn, tbl[["schema"]], dataset, scenario, parts, n, subset, catalog)
     got <- DBI::dbGetQuery(conn, paste("SELECT count(*)::float8 AS n FROM", qid, "WHERE scenario = $1"),
                            params = list(scenario))$n
@@ -179,12 +206,20 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
       }
     }
     if ("pick" %in% names(cols)) {
-      # the default is one source per feature and month (or day) within a scenario
-      dup <- DBI::dbGetQuery(conn, sprintf(
-        "SELECT %s AS id, %s AS t FROM %s WHERE scenario = $1 AND pick GROUP BY 1, 2 HAVING count(*) > 1 LIMIT 1",
-        DBI::dbQuoteIdentifier(conn, id_col), tb$col, qid), params = list(scenario))
+      # the default is one source per feature and month (or day) within a scenario, and within a
+      # period too in the scenario tree. By the tree and not for every load: two sources of different
+      # periods must not both be the default in the historical one
+      by_period <- identical(attr(catalog, "id"), wet_scenario_id)
+      sql_dup <- sprintf(
+        "SELECT %s AS id, %s AS t, %s AS p FROM %s WHERE scenario = $1 AND pick GROUP BY 1, 2%s
+         HAVING count(*) > 1 LIMIT 1",
+        DBI::dbQuoteIdentifier(conn, id_col), tb$col, if (by_period) "period" else "NULL::text", qid,
+        if (by_period) ", 3" else ""
+      )
+      dup <- DBI::dbGetQuery(conn, sql_dup, params = list(scenario))
       if (nrow(dup)) {
-        stop(id_col, " ", dup$id, " ", tb$col, " ", dup$t, " has more than one picked row", call. = FALSE)
+        stop(id_col, " ", dup$id, " ", tb$col, " ", dup$t, if (by_period) paste0(" of ", dup$p),
+             " has more than one picked row", call. = FALSE)
       }
     }
     if (created) {

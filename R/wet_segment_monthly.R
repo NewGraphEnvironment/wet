@@ -45,21 +45,48 @@
 #' place, unlike [wet_db_load()], which checks each one's size and md5 first:
 #' a read during a publish can mix two builds, so retry once it completes.
 #'
+#' @section Flow under an emissions pathway:
+#' `scenario = "rcp45"` or `"rcp85"` reads another tree,
+#' `discharge_scenario/fwa/v1/segment_monthly`: PCIC's gridded runoff from six
+#' CMIP5 climate models, added up over the Fraser's segments, with source
+#' `"pcic_gridded"`. A pathway holds four periods, `"1981-2010"`,
+#' `"2011-2040"`, `"2041-2070"` and `"2070-2099"`, so `period` is needed. (The
+#' year 2070 is in the last two.) `forcing` is one of the models, as PCIC spells
+#' it (`"ACCESS1-0"`, `"CanESM2"`, `"CCSM4"`, `"CNRM-CM5"`, `"HadGEM2-ES"`,
+#' `"MPI-ESM-LR"`); left out, the read is the default, `"ensemble"`, the six
+#' models' median. Each month and the year have their own median, so the
+#' ensemble's twelve months need not add up to its year.
+#'
+#' A change is one model's period less the same model's own 1981-2010, under the
+#' same pathway, and the change to quote is the median of the six (the example
+#' works one out). The ensemble's own two rows subtracted are not that number:
+#' the middle model of one period need not be the middle model of the other.
+#' Never take a change from the historical flows or from the other pathway. The
+#' models have no glaciers, so change at glacier-fed sites lacks glacier
+#' retreat, and six models with one run each give a range that is not a
+#' probability. Segments off their watershed polygon's own line (side channels
+#' among them) have no value, and there are no daily values.
+#'
 #' @param conn `NULL`, or a [DBI::DBIConnection-class] to Postgres: the
 #'   database [wet_db_load()] wrote to for `from = "published"`, fwapg for
 #'   `from = "fwapg"`.
 #' @param segments `linear_feature_id`s. Repeats are read once.
 #' @param source Any of `"pcic_routed"` (PCIC's routed flow placed on the
-#'   FWA) and `"wet_balance"` (wet's open water balance). Left out, every
-#'   source `from` holds: both for `"published"`, `"pcic_routed"` for
-#'   `"fwapg"`.
+#'   FWA) and `"wet_balance"` (wet's open water balance), or `"pcic_gridded"`
+#'   under an emissions pathway. Left out, every source the scenario and `from`
+#'   hold: both of the first two for `"published"`, `"pcic_routed"` for
+#'   `"fwapg"`, `"pcic_gridded"` for a pathway.
 #' @param from `"published"` or `"fwapg"`, as described above.
-#' @param scenario Scenario of the published product, e.g. `"historical"`.
-#'   fwapg's run is `"historical"` only.
+#' @param scenario `"historical"`, or an emissions pathway, `"rcp45"` or
+#'   `"rcp85"` (below). fwapg's run is `"historical"` only.
 #' @param groups Optional watershed group codes that hold the segments. A
 #'   segment outside them reads as missing.
 #' @param catalog For parts read without `conn`: the output of
-#'   [wet_catalog()], which is read when `NULL`.
+#'   [wet_catalog()], which is read when `NULL`: for a pathway,
+#'   `wet_catalog(tree = "discharge_scenario")`.
+#' @param period For a pathway, the period to read, e.g. `"2041-2070"`.
+#' @param forcing For a pathway, the climate model to read, or `NULL` for the
+#'   default, the models' median.
 #' @return `data.frame(linear_feature_id, month, q_m3s, source, pick)`, ordered by
 #'   source as given, segment as given and month. `pick` is logical: `TRUE`
 #'   where the source is the segment's default (`pick` in the published
@@ -84,15 +111,49 @@
 #' # the same from Postgres, after wet_db_load()
 #' conn <- DBI::dbConnect(RPostgres::Postgres(), dbname = "fwapg")
 #' wet_segment_monthly(conn, 17094080)
+#'
+#' # the change in mean annual flow by 2070-2099 under RCP 8.5 on one of the
+#' # Fraser's segments: within each model, then the median of the six
+#' trees <- wet_catalog(tree = "discharge_scenario")
+#' models <- setdiff(unique(trees$forcing), "ensemble")
+#' year <- function(model, period) {
+#'   q <- wet_segment_monthly(NULL, 701001, scenario = "rcp85", groups = "SALR",
+#'                            catalog = trees, period = period, forcing = model)
+#'   q$q_m3s[q$month == 0]
+#' }
+#' change <- sapply(models, function(m) year(m, "2070-2099") - year(m, "1981-2010"))
+#' median(change)
 #' }
 #' @export
 wet_segment_monthly <- function(conn, segments, source = c("pcic_routed", "wet_balance"),
                                 from = c("published", "fwapg"), scenario = "historical",
-                                groups = NULL, catalog = NULL) {
+                                groups = NULL, catalog = NULL, period = NULL, forcing = NULL) {
   from <- match.arg(from)
   if (missing(source)) source <- NULL
-  wet_segment_read(conn, "discharge/fwa/v1/segment_monthly", segments, source, from, scenario, groups, catalog)
+  # fwapg's table holds no pathway, and its reader says so
+  dataset <- if (from == "published") wet_scenario_dataset(scenario) else "discharge/fwa/v1/segment_monthly"
+  wet_segment_read(conn, dataset, segments, source, from, scenario, groups, catalog, period, forcing)
 }
+
+# The tree of flow under an emissions pathway (#398): its ID, address, pathways and
+# periods, and the forcing a read that names none gets, whose rows are the default.
+wet_scenario_id <- "discharge_scenario/fwa/v1"
+wet_scenario_catalog_url <- "https://fresh-bc.s3.us-west-2.amazonaws.com/discharge_scenario/fwa/v1/manifest.json"
+wet_scenario_names <- c("rcp45", "rcp85")
+wet_scenario_periods <- c("1981-2010", "2011-2040", "2041-2070", "2070-2099")
+wet_scenario_forcing <- "ensemble"
+
+# The monthly dataset a scenario lives in. One neither tree knows goes to the
+# historical tree's, where the store's own error names it.
+wet_scenario_dataset <- function(scenario) {
+  tree <- if (is.character(scenario) && length(scenario) == 1L && scenario %in% wet_scenario_names) {
+    wet_scenario_id
+  } else {
+    "discharge/fwa/v1"
+  }
+  paste(tree, "segment_monthly", sep = "/")
+}
+wet_scenario_is <- function(dataset) startsWith(dataset, paste0(wet_scenario_id, "/"))
 
 # Where each source's values are, by store: a published dataset ID or a
 # database table, what loads it (for the error when it is missing), and for a
@@ -100,12 +161,14 @@ wet_segment_monthly <- function(conn, segments, source = c("pcic_routed", "wet_b
 # where the store has no runs). The one place a source is mapped to a table
 # and a run.
 wet_segment_sources <- function(dataset) {
+  scenario_tree <- wet_scenario_is(dataset)
   out <- data.frame(
-    from = "published", source = c("pcic_routed", "wet_balance"), location = dataset,
+    from = "published", source = if (scenario_tree) "pcic_gridded" else c("pcic_routed", "wet_balance"),
+    location = dataset,
     origin = "wet's published product (wet_catalog(), loaded into Postgres by wet_db_load())",
     model = NA_character_, scenario = NA_character_, period = NA_character_
   )
-  if (wet_timebase(dataset)$col == "month") {
+  if (wet_timebase(dataset)$col == "month" && !scenario_tree) {
     out <- rbind(out, data.frame(
       from = "fwapg", source = "pcic_routed", location = "pcic.discharge_monthly",
       origin = paste("the NewGraphEnvironment fork of fwapg (its newgraph branch, NewGraphEnvironment/fwapg#25):",
@@ -129,8 +192,10 @@ wet_timebase <- function(dataset) {
 }
 
 # The reader behind wet_segment_monthly(): one dataset ID, any store. Returns
-# every source x segment x time value, NA where there is none.
-wet_segment_read <- function(conn, dataset, segments, source, from, scenario, groups, catalog) {
+# every source x segment x time value, NA where there is none. A dataset of the
+# scenario tree holds several periods and forcings, and a read takes one of each.
+wet_segment_read <- function(conn, dataset, segments, source, from, scenario, groups, catalog,
+                             period = NULL, forcing = NULL) {
   if (!is.numeric(segments) || anyNA(segments) || any(segments != round(segments))) {
     stop("`segments` must be whole-number linear_feature_ids, none NA", call. = FALSE)
   }
@@ -147,6 +212,7 @@ wet_segment_read <- function(conn, dataset, segments, source, from, scenario, gr
     stop("reading ", dataset, " from its parts needs `groups`, the watershed groups that hold the segments",
          call. = FALSE)
   }
+  one <- wet_segment_run(dataset, scenario, period, forcing)
   lk <- wet_segment_sources(dataset)
   lk <- lk[lk$from == from, , drop = FALSE]
   if (is.null(source)) source <- lk$source
@@ -167,9 +233,9 @@ wet_segment_read <- function(conn, dataset, segments, source, from, scenario, gr
   got <- if (from == "fwapg") {
     wet_segment_fwapg(conn, lk[match(source, lk$source), , drop = FALSE], ids, scenario, groups)
   } else if (is.null(conn)) {
-    wet_segment_parts(dataset, ids, source, scenario, groups, catalog)
+    wet_segment_parts(dataset, ids, source, scenario, groups, catalog, one)
   } else {
-    wet_segment_pg(conn, dataset, ids, source, scenario, groups)
+    wet_segment_pg(conn, dataset, ids, source, scenario, groups, one)
   }
   got$linear_feature_id <- as.integer(got$linear_feature_id)
   got[[tb$col]] <- as.integer(got[[tb$col]])
@@ -181,11 +247,41 @@ wet_segment_read <- function(conn, dataset, segments, source, from, scenario, gr
     stop(dataset, " has more than one row for source ", d$source, ", segment ", d$linear_feature_id, ", ",
          tb$col, " ", d[[tb$col]], " in scenario ", scenario, call. = FALSE)
   }
+  # a read that named no forcing says its rows are the default: hold them to it
+  if (!is.null(one) && is.null(forcing) && !all(got$pick %in% TRUE)) {
+    stop(dataset, " ", scenario, " ", one$period, ": a row of ", one$forcing, " is not the default", call. = FALSE)
+  }
   grid$q_m3s <- as.numeric(got$q_m3s[match(key(grid), k)])
   grid$pick <- as.logical(got$pick[match(key(grid), k)])
   out <- grid[c("linear_feature_id", tb$col, "q_m3s", "source", "pick")]
   rownames(out) <- NULL
   out
+}
+
+# The one period and forcing a read of the scenario tree takes, list(period,
+# forcing), or NULL for a dataset that has neither to choose.
+wet_segment_run <- function(dataset, scenario, period, forcing) {
+  if (!wet_scenario_is(dataset)) {
+    if (!is.null(period) || !is.null(forcing)) {
+      stop("`period` and `forcing` choose among a pathway's (", paste(wet_scenario_names, collapse = ", "),
+           "): scenario ", scenario, " takes neither", call. = FALSE)
+    }
+    return(NULL)
+  }
+  if (!is.character(period) || length(period) != 1L || !period %in% wet_scenario_periods) {
+    stop("scenario ", scenario, " needs `period`, one of ", paste(wet_scenario_periods, collapse = ", "),
+         if (!is.null(period)) paste0("; got ", paste(format(period), collapse = ", ")), call. = FALSE)
+  }
+  if (!is.null(forcing) && (!is.character(forcing) || length(forcing) != 1L || is.na(forcing))) {
+    stop("`forcing` must be NULL or one climate model", call. = FALSE)
+  }
+  list(period = period, forcing = forcing %||% wet_scenario_forcing)
+}
+
+# The call that loads what a read did not find
+wet_load_call <- function(dataset, scenario = NULL) {
+  paste0("wet_db_load(conn, wet_catalog(", if (wet_scenario_is(dataset)) "tree = \"discharge_scenario\"", "), \"",
+         dataset, "\"", if (!is.null(scenario)) paste0(", scenario = \"", scenario, "\""), ")")
 }
 
 wet_sql_in <- function(conn, x) {
@@ -202,13 +298,14 @@ wet_sql_run <- function(conn, lk) {
   sprintf("(model, scenario, period) = (%s)", wet_sql_in(conn, c(lk$model, lk$scenario, lk$period)))
 }
 
-# The published dataset from the Postgres table wet_db_load() writes.
-wet_segment_pg <- function(conn, dataset, ids, source, scenario, groups) {
+# The published dataset from the Postgres table wet_db_load() writes. `one` is
+# wet_segment_run()'s.
+wet_segment_pg <- function(conn, dataset, ids, source, scenario, groups, one = NULL) {
   tbl <- wet_dataset_table(dataset)
   name <- paste(tbl, collapse = ".")
   id <- DBI::Id(schema = tbl[["schema"]], table = tbl[["table"]])
   if (!DBI::dbExistsTable(conn, id)) {
-    stop(name, " does not exist: load it with wet_db_load(conn, wet_catalog(), \"", dataset, "\")", call. = FALSE)
+    stop(name, " does not exist: load it with ", wet_load_call(dataset, if (!is.null(one)) scenario), call. = FALSE)
   }
   qid <- DBI::dbQuoteIdentifier(conn, id)
   comment <- DBI::dbGetQuery(conn, "SELECT obj_description(to_regclass($1), 'pg_class') AS c",
@@ -229,42 +326,57 @@ wet_segment_pg <- function(conn, dataset, ids, source, scenario, groups) {
          SELECT t.forcing, t.source FROM %1$s t
          WHERE t.scenario = %2$s AND (t.forcing, t.source) > (p.forcing, p.source)
          ORDER BY t.forcing, t.source LIMIT 1) n
-     ) SELECT DISTINCT source FROM p",
+     ) SELECT forcing, source FROM p WHERE forcing IS NOT NULL",
     qid, DBI::dbQuoteString(conn, scenario)
-  ))$source
-  absent <- setdiff(source, have)
+  ))
+  absent <- setdiff(source, if (is.null(one)) have$source else have$source[have$forcing == one$forcing])
   # a table loaded for some watershed groups may hold no row of a source
   # there (no routed segment in the Liard): those read as missing, as the
   # warning above says. A subset of months, days or picks holds every source
   by_groups <- length(comment) && !is.na(comment) && grepl("; subset .*watershed_group_code IN", comment)
   if (length(absent) && !by_groups) {
-    stop(name, " has no rows for scenario ", scenario, ", source ", paste(absent, collapse = ", "),
-         ": load it with wet_db_load(conn, wet_catalog(), \"", dataset, "\", scenario = \"", scenario, "\")",
+    stop(name, " has no rows for scenario ", scenario, if (!is.null(one)) paste0(", forcing ", one$forcing),
+         ", source ", paste(absent, collapse = ", "), ": load it with ", wet_load_call(dataset, scenario),
+         if (!is.null(one)) paste0("; it has forcing ", paste(unique(have$forcing), collapse = ", ")),
          call. = FALSE)
   }
   if (!"pick" %in% DBI::dbListFields(conn, id)) {
-    stop(name, " has no `pick` column: reload it with wet_db_load(conn, wet_catalog(), \"", dataset, "\")",
+    stop(name, " has no `pick` column: reload it with ", wet_load_call(dataset, if (!is.null(one)) scenario),
          call. = FALSE)
   }
   sql <- sprintf(
     "SELECT linear_feature_id, %s, q_m3s, source, pick FROM %s
-     WHERE scenario = %s AND source IN (%s) AND linear_feature_id IN (%s)%s",
+     WHERE scenario = %s AND source IN (%s) AND linear_feature_id IN (%s)%s%s",
     wet_timebase(dataset)$col, qid, DBI::dbQuoteString(conn, scenario), wet_sql_in(conn, source),
-    wet_sql_in(conn, ids), wet_sql_groups(conn, groups)
+    wet_sql_in(conn, ids), wet_sql_groups(conn, groups),
+    if (is.null(one)) "" else sprintf(" AND forcing = %s AND period = %s", DBI::dbQuoteString(conn, one$forcing),
+                                      DBI::dbQuoteString(conn, one$period))
   )
   DBI::dbGetQuery(conn, sql)
 }
 
-# The published dataset straight from its parquet parts.
-wet_segment_parts <- function(dataset, ids, source, scenario, groups, catalog) {
+# The published dataset straight from its parquet parts. `one` is
+# wet_segment_run()'s: the parts of its forcing alone are opened.
+wet_segment_parts <- function(dataset, ids, source, scenario, groups, catalog, one = NULL) {
   if (!requireNamespace("duckdb", quietly = TRUE)) {
     stop("install duckdb to read the parquet parts, or pass `conn` after wet_db_load()", call. = FALSE)
   }
-  if (is.null(catalog)) catalog <- wet_catalog()
+  if (is.null(catalog)) catalog <- if (is.null(one)) wet_catalog() else wet_catalog(tree = "discharge_scenario")
+  if (!is.null(one) && !identical(attr(catalog, "id"), wet_scenario_id)) {
+    stop("scenario ", scenario, " is in the tree ", wet_scenario_id, ", and the catalog is ", attr(catalog, "id"),
+         ": give wet_catalog(tree = \"discharge_scenario\")", call. = FALSE)
+  }
   parts <- catalog[catalog$dataset == dataset & catalog$scenario == scenario, , drop = FALSE]
   if (!nrow(parts)) {
     stop("the catalog has no parts for ", dataset, " ", scenario, "; it has: ",
          paste(unique(paste(catalog$dataset, catalog$scenario)), collapse = "; "), call. = FALSE)
+  }
+  if (!is.null(one)) {
+    if (!one$forcing %in% parts$forcing) {
+      stop("the catalog has no ", dataset, " ", scenario, " parts for forcing ", one$forcing, "; it has ",
+           paste(unique(parts$forcing), collapse = ", "), call. = FALSE)
+    }
+    parts <- parts[parts$forcing == one$forcing, , drop = FALSE]
   }
   absent <- setdiff(source, parts$source)
   if (length(absent)) {
@@ -286,8 +398,9 @@ wet_segment_parts <- function(dataset, ids, source, scenario, groups, catalog) {
     # the keys come from the catalog, as in wet_db_load()
     sql <- sprintf(
       "SELECT linear_feature_id, %s, q_m3s, pick FROM read_parquet([%s], hive_partitioning = false)
-       WHERE linear_feature_id IN (%s)%s",
-      col, wet_sql_in(duck, href), wet_sql_in(duck, ids), wet_sql_groups(duck, groups)
+       WHERE linear_feature_id IN (%s)%s%s",
+      col, wet_sql_in(duck, href), wet_sql_in(duck, ids), wet_sql_groups(duck, groups),
+      if (is.null(one)) "" else sprintf(" AND period = %s", DBI::dbQuoteString(duck, one$period))
     )
     d <- DBI::dbGetQuery(duck, sql)
     if (nrow(d)) d$source <- s else d$source <- character()

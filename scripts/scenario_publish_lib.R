@@ -11,7 +11,7 @@
 # its tracked report gives it, and makes none.
 source("scripts/scenario_output_lib.R", local = TRUE)   # so_*, sfl_*, sla_*, domain_of()
 
-sp_id <- "discharge_scenario/fwa/v1"
+sp_id <- "discharge_scenario/fwa/v1"             # the readers' wet_scenario_id, which a test holds it to
 sp_unit <- "segment_monthly"
 sp_dataset <- paste(sp_id, sp_unit, sep = "/")
 sp_bucket <- "fresh-bc"

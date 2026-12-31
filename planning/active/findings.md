@@ -218,3 +218,19 @@ Not in any report; Phase 1 makes each again by the lib.
 
 crate 0.28.0 and cd 0.6.13 are current. Ten other first-party packages are behind their releases, fresh and link among
 them, and this move uses none of them. The installed wet is 0.15.1; the scripts load the source tree.
+
+## Phase 1, read on 2026-12-31 (UTC) by scripts/scenario_publish_lib.R (logs `phase1_*` under `<WET_DATA_ROOT>/logs/406/`)
+
+- **The database is the published flow tables'.** The main-flow tree, the lookup and the segments measured further down
+  their river have the segment report's three md5s, so the migration made after the scenario build moved none of them.
+  The Fraser's 644,710 polygons and 676,496 irregular pairs have the scenario report's md5.
+- **All 48 kept accumulations are the ones the scenario report names:** each key made again from the report's lines, the
+  accumulation code as it stands at the report's md5 and version, each file's polygons the first's, in order.
+- **The Fraser's edge is the three segments expected:** 831798080 (TAKL; outlet in the coast's domain) and 832673613 (FRCN;
+  the Columbia's) have a polygon in the basin, and 868144510 (SKGT) is outside it with an outlet in the Fraser's.
+  **All three are off their polygon's own line** (edge types 1200 and 1450, order 1). So answer 7 gives the two in the basin
+  no row, answer 9 leaves them to this half, and no segment at the edge has a scenario flow from either half.
+- **The park's counts, made again:** no polygon-month of zero depth in any of the 48; coverage and upstream area identical
+  across the 48; 5,131 polygons partly covered and 644,656 with a value; two of rule 5's 73 gauges not wholly covered,
+  08JD006 (0.9946) and 08JE001 (0.9999).
+- The fwapg fork's issue on the CMIP6 runs and cd's exploration of future climate carry the answers in their bodies.
