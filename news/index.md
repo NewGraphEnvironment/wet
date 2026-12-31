@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.18.1
 
 - No function changed. In a drainage with no temperature station,
   stations elsewhere on the stream network add little to what the
