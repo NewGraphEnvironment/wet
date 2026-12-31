@@ -1,4 +1,4 @@
-# wet (development version)
+# wet 0.18.0
 
 * Mean flow under an emissions pathway can now be read by segment: `wet_segment_monthly(NULL, segments, scenario = "rcp45", period = "2041-2070")` gives the median of six climate models for the Fraser's segments, and `forcing` names one of the six instead. The periods are 1981–2010, 2011–2040, 2041–2070 and 2070–2099; a change is a period less 1981–2010 within one model and pathway, then the median over the models (the difference of the two medians is another number), and the help page shows it. `wet_db_load()` loads a pathway, and gains `forcing` to choose the models. `wet_catalog(tree = "discharge_scenario")` is the flows' own manifest: they are kept apart from the historical flows, whose tables do not change, and whose reads change in one case: a table loaded for some watershed groups, asked for a scenario it does not hold, stops instead of giving missing values (#398, #406; `research/pcic_scenarios.md`). The flows are published at `s3://fresh-bc/discharge_scenario/fwa/v1/`.
 
