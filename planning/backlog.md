@@ -408,7 +408,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 52 | #392 | 66: a segment's own depth of runoff, measured (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/402 | D | 50 | opus |
 | - [ ] 53 | #393 | 67: the next refit: a newer HYDAT release, gauges on the area above them, and the snap and wording held for it (3 issues) | open | D | 44, 52 | fable then opus |
 | - [ ] 54 | #394 | 68: routed PCIC's flow at the segment (1 issue) | **waiting** on the fwapg fork: a segment's share of local flow taken by its own area, and the routed runs published again | D | 52 | opus |
-| - [ ] 55 | #406 | 69: the Fraser's scenario flows published (1 issue) | open | J | — | fable then opus |
+| - [x] 55 | #406 | 69: the Fraser's scenario flows published (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/415 | J | — | fable then opus |
 | - [ ] 56 | #407 | 70: scenario flows on the coast, Columbia and Peace (1 issue) | **waiting** on the fwapg fork: its crosswalk job run on PCIC's CMIP6 runs, or the owner's answer there not to run it | J | 54, 55 | fable then opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
@@ -1918,7 +1918,7 @@ Gate (the owner's):
 
 ### 69. The Fraser's scenario flows published
 
-- [ ] Carried by move 55, #406
+- [x] Carried by move 55, #406 (merged in https://github.com/NewGraphEnvironment/wet/pull/415)
 
 #398 publishes what move 51 built: mean flow for 1981–2010, 2011–2040, 2041–2070 and 2070–2099 on the Fraser's 1,012,101
 segments, from PCIC's twelve gridded CMIP5 runs (six models under two pathways). The accumulations are kept, one per run and

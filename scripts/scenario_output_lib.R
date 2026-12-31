@@ -21,7 +21,7 @@
 #   ensemble  over the six models of one pathway: the median, the lowest and the highest.
 #
 # Each run and period's accumulation is kept under <data root>/scenario_output/ (so_cache()). No
-# per-segment table is written: its columns are the stored form, which is not decided.
+# per-segment table is written here: scripts/scenario_publish.R stores the flows (#398).
 source("scripts/scenario_basis_lib.R", local = TRUE)     # the fetch and its manners, parity_lines()
 source("scripts/segment_lut_area_lib.R", local = TRUE)   # sla_*, which segment_flow_lib.R needs
 source("scripts/segment_flow_lib.R", local = TRUE)       # sfl_*
