@@ -247,6 +247,8 @@ test_that("what a pathway's read cannot take is refused by name", {
   expect_error(wet_segment_monthly(NULL, 701001, scenario = "rcp45", period = "1981-2010", catalog = hist),
                "the catalog is discharge/fwa/v1: give wet_catalog\\(tree = \"discharge_scenario\"\\)")
   expect_error(read(), "no parts for discharge/fwa/v1/segment_monthly historical")
+  expect_error(wet_segment_monthly(structure(list(), class = "none"), 701001, scenario = "rcp45", from = "fwapg",
+                                   period = "1981-2010", forcing = "CanESM2"), "historical scenario only, not rcp45")
   expect_error(wet_segment_monthly(structure(list(), class = "none"), 701001, scenario = "rcp45", from = "fwapg"),
                "historical scenario only, not rcp45")
 })
@@ -320,7 +322,11 @@ test_that("each pathway in one table answers for its own load, not for the last 
   expect_warning(out <- read(scenario = "rcp45"), "loaded as a subset \\(month IN \\(0\\)\\)")
   expect_identical(is.na(out$q_m3s), out$month != 0)
   expect_no_warning(read(scenario = "rcp85"))
-  # without the record of loads, the table's comment answers, as it did
+  # every forcing named is the whole scenario, not a subset of it
+  wet_db_load(conn, cat, ds, scenario = "rcp85", forcing = rev(unique(cat$forcing)))
+  expect_no_warning(read(scenario = "rcp85"))
+  # without the record of loads the table's comment answers, for the scenario it names and no other
   DBI::dbExecute(conn, sprintf("DROP TABLE %s.wet_load", sub("/.*", "", ds)))
   expect_no_warning(read(scenario = "rcp85"))
+  expect_warning(read(scenario = "rcp45"), "does not say what was loaded for scenario rcp45")
 })

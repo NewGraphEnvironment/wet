@@ -159,3 +159,8 @@ mandate; the merge stays with me.
   line names the HTTP status (the bucket answers 403 for a file it does not hold, so 404 alone could not be the test) and any
   other failure stops the run, and CLAUDE.md names which tree each file stales. `sp_facts()`, which only Phase 1's one-off
   check used, is gone; the scenario report counts segments, not polygons, so the build could not hold to it.
+- **Round 2** (`review-round2.md`): three bugs and five fragile points, all fixed; three sat inside round 1's fixes, so the loop
+  ends only by an enumeration. The two guards hit twice were rebuilt rather than patched: a load that names every forcing is
+  recorded as whole, so a `forcing` in the record means a real subset; and the table comment answers only for the scenario it
+  names, a read of another saying that what was loaded is not known. The live address is read before the parts are made, and
+  the load check makes the schema itself, so it cannot drop somebody else's. PUBLISH was traced, not run: a rerun recovers.

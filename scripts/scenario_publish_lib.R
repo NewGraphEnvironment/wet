@@ -28,7 +28,8 @@ sp_source_description <- paste(
   "further down the river: there it is over the segment's own area, from the main-flow tree (area_source mainflow_tree).",
   "A segment off its polygon's own line has no row. Six models a",
   "pathway, one run each, and `ensemble`, the median of the six in each month and in the year, each taken apart, which",
-  "is the default (pick). A change is a period less the same scenario and forcing's 1981-2010. The runs carry no",
+  "is the default (pick). A change is a period less the same scenario and forcing's 1981-2010, taken within a",
+  "model: the ensemble's two medians subtracted are not the median of the models' changes. The runs carry no",
   "glacier model, so change at glacier-fed sites lacks glacier retreat; nothing here scores a change, and the six",
   "models' range is not a probability. The Fraser's basin alone: how its segments meet the flow of the basins around",
   "it has not been checked.")

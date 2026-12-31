@@ -144,11 +144,12 @@ conn <- DBI::dbConnect(RPostgres::Postgres(), dbname = "fwapg")
 wet_segment_monthly(conn, 17094080)
 
 # the change in mean annual flow by 2070-2099 under RCP 8.5 on one of the
-# Fraser's segments: within each model, then the median of the six
+# Fraser's segments, on Laventie Creek: within each model, then the median of
+# the six
 trees <- wet_catalog(tree = "discharge_scenario")
 models <- setdiff(unique(trees$forcing), "ensemble")
 year <- function(model, period) {
-  q <- wet_segment_monthly(NULL, 701001, scenario = "rcp85", groups = "SALR",
+  q <- wet_segment_monthly(NULL, 703668739, scenario = "rcp85", groups = "UNRS",
                            catalog = trees, period = period, forcing = model)
   q$q_m3s[q$month == 0]
 }

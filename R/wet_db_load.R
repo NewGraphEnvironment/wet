@@ -125,7 +125,10 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
       stop("the catalog has no ", dataset, " ", scenario, " parts for forcing ", paste(absent, collapse = ", "),
            "; it has ", paste(unique(parts$forcing), collapse = ", "), call. = FALSE)
     }
+    # every forcing named is the whole scenario, so it is not recorded as a subset
+    all_named <- setequal(forcing, parts$forcing)
     parts <- parts[parts$forcing %in% forcing, , drop = FALSE]
+    if (all_named) forcing <- NULL
   }
   parts <- wet_parts_groups(parts, groups)
   if (!nrow(parts)) {

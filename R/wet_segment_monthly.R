@@ -113,11 +113,12 @@
 #' wet_segment_monthly(conn, 17094080)
 #'
 #' # the change in mean annual flow by 2070-2099 under RCP 8.5 on one of the
-#' # Fraser's segments: within each model, then the median of the six
+#' # Fraser's segments, on Laventie Creek: within each model, then the median of
+#' # the six
 #' trees <- wet_catalog(tree = "discharge_scenario")
 #' models <- setdiff(unique(trees$forcing), "ensemble")
 #' year <- function(model, period) {
-#'   q <- wet_segment_monthly(NULL, 701001, scenario = "rcp85", groups = "SALR",
+#'   q <- wet_segment_monthly(NULL, 703668739, scenario = "rcp85", groups = "UNRS",
 #'                            catalog = trees, period = period, forcing = model)
 #'   q$q_m3s[q$month == 0]
 #' }
@@ -130,8 +131,12 @@ wet_segment_monthly <- function(conn, segments, source = c("pcic_routed", "wet_b
                                 groups = NULL, catalog = NULL, period = NULL, forcing = NULL) {
   from <- match.arg(from)
   if (missing(source)) source <- NULL
-  # fwapg's table holds no pathway, and its reader says so
-  dataset <- if (from == "published") wet_scenario_dataset(scenario) else "discharge/fwa/v1/segment_monthly"
+  dataset <- wet_scenario_dataset(scenario)
+  if (from == "fwapg") {
+    # fwapg's table holds no pathway, and its reader says so, whichever of a pathway's runs was asked for
+    if (wet_scenario_is(dataset)) period <- forcing <- NULL
+    dataset <- "discharge/fwa/v1/segment_monthly"
+  }
   wet_segment_read(conn, dataset, segments, source, from, scenario, groups, catalog, period, forcing)
 }
 
@@ -301,15 +306,17 @@ wet_sql_run <- function(conn, lk) {
 # The published dataset from the Postgres table wet_db_load() writes. `one` is
 # wet_segment_run()'s.
 # The filter of the last load of this scenario, or NA for a whole one: from the
-# record of loads, which keeps every scenario's. The table's comment names the
-# last scenario loaded alone, so it answers only for a table with no record.
+# record of loads, which keeps every scenario's. Where the record is missing or
+# may not be read, the table's comment answers, for the one scenario it names:
+# of another the answer is NA with the attribute `unknown`.
 wet_load_subset <- function(conn, dataset, scenario) {
   tbl <- wet_dataset_table(dataset)
   quoted <- function(table) {
     as.character(DBI::dbQuoteIdentifier(conn, DBI::Id(schema = tbl[["schema"]], table = table)))
   }
   log <- quoted("wet_load")
-  can_read <- DBI::dbGetQuery(conn, "SELECT has_table_privilege(to_regclass($1), 'SELECT') AS ok", params = list(log))$ok
+  can_read <- DBI::dbGetQuery(conn, "SELECT has_table_privilege(to_regclass($1), 'SELECT') AS ok",
+                              params = list(log))$ok
   if (isTRUE(can_read)) {
     x <- DBI::dbGetQuery(conn, paste("SELECT DISTINCT subset FROM", log, "WHERE dataset = $1 AND scenario = $2"),
                          params = list(dataset, scenario))$subset
@@ -317,7 +324,12 @@ wet_load_subset <- function(conn, dataset, scenario) {
   }
   comment <- DBI::dbGetQuery(conn, "SELECT obj_description(to_regclass($1), 'pg_class') AS c",
                              params = list(quoted(tbl[["table"]])))$c
-  if (!length(comment) || is.na(comment) || !grepl("; subset ", comment, fixed = TRUE)) return(NA_character_)
+  if (!length(comment) || is.na(comment)) return(NA_character_)
+  if (grepl(" last loaded from ", comment, fixed = TRUE) &&
+        !grepl(paste0(", scenario ", scenario, " last loaded from "), comment, fixed = TRUE)) {
+    return(structure(NA_character_, unknown = TRUE))
+  }
+  if (!grepl("; subset ", comment, fixed = TRUE)) return(NA_character_)
   sub("^.*; subset ", "", comment)
 }
 
@@ -360,6 +372,10 @@ wet_segment_pg <- function(conn, dataset, ids, source, scenario, groups, one = N
          ", source ", paste(absent, collapse = ", "), ": load it with ", wet_load_call(dataset, scenario),
          if (!is.null(one)) paste0("; it has forcing ", paste(unique(have$forcing), collapse = ", ")),
          call. = FALSE)
+  }
+  if (isTRUE(attr(subset, "unknown"))) {
+    warning(name, " does not say what was loaded for scenario ", scenario, " (its comment names another, loaded ",
+            "after it): a row that was not loaded reads as missing", call. = FALSE)
   }
   if (!"pick" %in% DBI::dbListFields(conn, id)) {
     stop(name, " has no `pick` column: reload it with ", wet_load_call(dataset, if (!is.null(one)) scenario),

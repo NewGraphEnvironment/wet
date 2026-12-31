@@ -211,11 +211,16 @@ pg <- function() {
 }
 conn <- pg()
 db_schema <- sub("/.*$", "", sp_id)
-if (DBI::dbGetQuery(conn, "SELECT count(*)::int AS n FROM pg_namespace WHERE nspname = $1",
-                    params = list(db_schema))$n) {
-  stop("the database already holds a schema ", db_schema, ", which the load check would drop: use another database, ",
-       "or drop it yourself")
+schema_free <- function() {
+  if (DBI::dbGetQuery(conn, "SELECT count(*)::int AS n FROM pg_namespace WHERE nspname = $1",
+                      params = list(db_schema))$n) {
+    stop("the database already holds a schema ", db_schema, ", which the load check would drop: use another database, ",
+         "or drop it yourself")
+  }
 }
+schema_free()
+# Read before the parts are made: an address that does not answer stops the run now, not hours on
+live <- if (!length(trial)) live_read()
 if (length(trial)) {
   rd <- list(seg = do.call(rbind, lapply(sort(trial), function(g) sfl_group_segments(conn, g, routed_own_line_sql))))
   input_lines <- "a trial: the main-flow tree and the lookup are not held"
@@ -377,6 +382,9 @@ stamp("the gauges read through wet_segment_monthly()")
 # ---- through the loader: one pathway's annual default rows ------------------------------------------
 # With them, the same rows through wet_segment_monthly() at the gauges, held to the part to the last digit
 load_check <- function(rcp) {
+  # Made here, not by the loader, which takes one that is there: CREATE SCHEMA fails on one somebody else
+  # made since the start, so what is dropped is this run's
+  DBI::dbExecute(conn, paste("CREATE SCHEMA", db_schema))
   on.exit(DBI::dbExecute(conn, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", db_schema)), add = TRUE)
   suppressMessages(wet_db_load(conn, cat_local, sp_dataset, scenario = rcp, months = 0, pick_only = TRUE,
                                forcing = sp_ensemble, cache_dir = tempfile("load")))
@@ -458,7 +466,7 @@ report <- c(
   tree_line(cat_local),
   "",
   live_heading,
-  if (length(trial)) "a trial" else live_line(cat_local, live_read())
+  if (length(trial)) "a trial" else live_line(cat_local, live)
 )
 
 # ---- a trial's plants: one model's part and the checks that see each fault ------------------------------
