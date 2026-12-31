@@ -34,6 +34,8 @@
 - 15:09 UTC: the set-aside copy of the live tree started (`data/logs/393/set_aside.log` ends with `SET-ASIDE COMPLETE`); 16 of 35 GB at 15:50.
 - Next, once the chain ends: the checks on `fits.rds`, `scripts/wb_fit_accept.R 20260717 20261019`, `scripts/wb_gauge_area_compare.R`, the pin's three edits, then the two-drainage rehearsal (`data/logs/393/rehearse.sh <dir> 20261019`) before the tables.
 
+- 16:28 UTC: the set-aside copy of the live tree is complete (`_pre393/`: 760 files and the manifest, md5 `7f7b2e00...`, every file at the manifest's md5; the live manifest is still that one). The scoring's first pass is done, winner cfu.
+
 ### Resume into a fresh session
 
 ### Resume

@@ -110,7 +110,7 @@ From the segment table's commit on, nothing under `R/` or `scripts/` changes and
 
 - [ ] Before building: the backlog's members re-check for batch 67, as `/planning-init` step 4 gives it
 - [ ] `git fetch`; if `origin/main` holds commits touching `R/` or `scripts/` outside `publish_own`, merge now, before any table, and apply Phase 1's rerun rule to what it brings. This is the last merge before the upload
-- [ ] Copy the live published tree aside (manifest, receipt, every part and the `fit/` files, each verified against the live manifest) under `data/publish/_pre393/`, unless a verified copy of the live build is already kept
+- [x] Copy the live published tree aside (manifest, receipt, every part and the `fit/` files, each verified against the live manifest) under `data/publish/_pre393/`, unless a verified copy of the live build is already kept
 - [ ] A rehearsal of the whole table chain on two drainages in a throwaway copy, as move 50's archive describes, before any long run
 - [ ] `scripts/wb_output.R`; commit its report
 - [ ] `scripts/pcic_routed_compare.R` with the fwapg commit the tracked routed report names; its routed fingerprint line equals July's committed report's; commit
