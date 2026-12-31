@@ -1,0 +1,27 @@
+# The receipt declaration for a published build of the Fraser's scenario flows,
+# s3://fresh-bc/discharge_scenario/fwa/v1/ (#398, #406): what only wet knows about the build's
+# receipt. crate::crt_receipt_keys() reads it; R/wet_catalog.R's wet_receipt_write() hands
+# crate::crt_receipt_write() the values (scripts/scenario_publish.R).
+#
+# Inputs, each one version_id string: accumulations, an md5 over the 48 kept accumulations' keys, each
+# of which names a run, a period, its PCIC files' md5s, the polygons and the accumulation code
+# (scripts/scenario_output_lib.R's so_key()); polygons, the md5 of the Fraser's polygons and irregular
+# pairs; fwapg, the fwapg commit whose Freshwater Atlas they and the segments came from
+# (WET_FWAPG_COMMIT); lookup, an md5 over every segment and the polygon the lookup gives it, and one
+# over the segments measured further down their river; mainflow_tree, an md5 over the main-flow tree's
+# sources, areas and polygons, whose area some segments' flow stands on (#374; both by
+# scripts/segment_lut_area_lib.R); province_run, the water balance's province run whose upstream
+# areas the checks read. Settings: the crate release whose schema the parts were conformed to, the
+# ensemble's statistic, and the rule for segments off their polygon's own line. The parts' bytes are
+# hashed as files; no table is fingerprinted, and so no tolerance is declared: a rerun on the same
+# inputs and software writes identical parts.
+receipt_keys: 1
+output: discharge_scenario/fwa/v1
+recipe:
+  settings: [crate_version, ensemble, off_line]
+  inputs: [accumulations, polygons, fwapg, lookup, mainflow_tree, province_run]
+  seed: false
+result:
+  summary:
+    parts: {}
+    rows_segment_monthly: {}

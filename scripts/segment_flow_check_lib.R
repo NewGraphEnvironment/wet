@@ -1,6 +1,7 @@
 # The checks on the published segment tables' area rule (#374): the rule restated apart from
 # scripts/segment_flow_lib.R, each value remade from it, and the comparison of two builds. Used by
-# scripts/discharge_publish.R, scripts/segment_flow_compare.R and scripts/segment_lut_area.R; tested by
+# scripts/discharge_publish.R, scripts/segment_flow_compare.R, scripts/segment_lut_area.R and
+# scripts/scenario_publish.R; tested by
 # tests/testthat/test-segment_flow_check_lib.R. No segment table is built from it
 # (scripts/discharge_publish_own.R), so a fix here does not stale one.
 #
@@ -8,6 +9,10 @@
 # wet_values_compare() does. Copied values are held exactly; a scaled flow or a depth remade by
 # another expression than the build's, to sfc_tol relative.
 sfc_tol <- 1e-12
+
+# The sources whose flow is over the segment's own area in the case: wet accumulates both, the
+# balance and PCIC's gridded runs (#398). Routed PCIC's is not adjusted.
+sfc_scaled <- c("wet_balance", "pcic_gridded")
 
 # ---- the rule, restated ---------------------------------------------------------------------------
 # One group's segments ($1): the lookup's polygon, what says whether the segment is on that polygon's
@@ -104,12 +109,12 @@ sfc_check_flow <- function(part, at_outlet, rule, time = "month") {
           wet_values_compare(part[k[[1]], ], want[k[[2]], ], tol = sfc_tol, time = time))
 }
 
-# Each row's runoff_mm against its q_m3s over the area its flow stands on: the segment's own on the
-# balance's rows in the case, the one at the polygon's outlet on every other. A routed row off its
+# Each row's runoff_mm against its q_m3s over the area its flow stands on: the segment's own on a
+# scaled source's rows (sfc_scaled) in the case, the one at the polygon's outlet on every other. A routed row off its
 # polygon's own line has none, and no other row lacks one.
 sfc_check_depth <- function(part, rule, source, time = "month") {
   r <- sfc_at(rule, part$linear_feature_id)
-  area <- r$poly_m2 * if (source == "wet_balance") r$ratio else 1
+  area <- r$poly_m2 * if (source %in% sfc_scaled) r$ratio else 1
   secs <- 86400 * if (time == "month") unname(c(365.25, wet_month_days()))[part$month + 1L] else 1
   want <- part[c("linear_feature_id", time)]
   want$runoff_mm <- 1000 * (part$q_m3s * secs) / area
@@ -117,10 +122,10 @@ sfc_check_depth <- function(part, rule, source, time = "month") {
   wet_values_compare(part, want, value = "runoff_mm", tol = sfc_tol, time = time)
 }
 
-# area_source on every row: mainflow_tree on the balance's rows in the case, polygon on the rest
+# area_source on every row: mainflow_tree on a scaled source's rows in the case, polygon on the rest
 sfc_check_mark <- function(part, rule, source) {
   r <- sfc_at(rule, part$linear_feature_id)
-  want <- ifelse(r$case & source == "wet_balance", "mainflow_tree", "polygon")
+  want <- ifelse(r$case & source %in% sfc_scaled, "mainflow_tree", "polygon")
   bad <- !(part$area_source == want) %in% TRUE
   c(compared = nrow(part), differing = sum(bad), max_abs_diff = as.numeric(any(bad)))
 }

@@ -121,3 +121,272 @@ sp_edge <- function(seg, polygons, weights) {
   rownames(x) <- NULL
   x
 }
+
+# ---- an accumulation to its rows -------------------------------------------------------------------
+# The segments published: a lookup polygon in the basin that has a value, on that polygon's own line
+# (the owner's answers 7 and 9), in the order the parts are written. `seg` is sfl_segments()'s.
+sp_segments <- function(seg, d) {
+  i <- match(seg$watershed_feature_id, d$watershed_feature_id)
+  s <- seg[seg$own_line & !is.na(d$m01[i]), ]
+  s <- s[order(s$watershed_group_code, s$linear_feature_id, method = "radix"), ]
+  rownames(s) <- NULL
+  s
+}
+
+# The six models' values at one period, each so_segment()'s, to the ensemble's: the median of each
+# month and of the year, each apart. Coverage and the area are the segment's, one in every model.
+sp_ensemble_values <- function(x) {
+  one <- x[[1]]
+  same <- vapply(x, function(m) identical(m[c("linear_feature_id", "coverage", "area_source")],
+                                          one[c("linear_feature_id", "coverage", "area_source")]), NA)
+  if (!all(same)) stop("the models differ in a segment, its coverage or its area", call. = FALSE)
+  for (k in c("runoff_mm", "q_m3s")) {
+    one[[k]] <- do.call(cbind, lapply(seq_len(13L), function(m) {
+      so_ensemble(do.call(cbind, lapply(x, function(v) v[[k]][, m])))$median
+    }))
+  }
+  one
+}
+
+# The rows of segments `i`: by segment, period and month. `values` is a list by period of so_segment()'s.
+sp_rows <- function(values, seg, i, pick) {
+  np <- length(values)
+  n <- 13L * np
+  stack <- function(k) {
+    a <- array(NA_real_, c(13L, np, length(i)))
+    for (p in seq_len(np)) a[, p, ] <- t(values[[p]][[k]][i, , drop = FALSE])
+    as.vector(a)
+  }
+  by_seg <- function(k) as.vector(vapply(values, function(v) v[[k]][i], values[[1]][[k]][i]))
+  per <- rep(rep(seq_len(np), each = 13L), length(i))                    # the period of each row
+  at <- rep(seq_along(i), each = n) + (per - 1L) * length(i)             # and its place in by_seg()
+  data.frame(linear_feature_id = rep(seg$linear_feature_id[i], each = n),
+             watershed_group_code = rep(seg$watershed_group_code[i], each = n), month = rep(0:12, np * length(i)),
+             runoff_mm = stack("runoff_mm"), q_m3s = stack("q_m3s"), coverage = by_seg("coverage")[at],
+             area_source = by_seg("area_source")[at], period = names(values)[per], pick = pick)
+}
+
+sp_cols <- c("linear_feature_id", "watershed_group_code", "month", "runoff_mm", "q_m3s", "coverage", "area_source",
+             "period", "pick")
+# Held to crate's schema: nothing it would change is let through
+sp_conform <- function(x) {
+  y <- as.data.frame(crate::crt_schema_conform(x, "nge", sp_dataset))
+  what <- function(d) list(names(d), vapply(d, function(v) class(v)[1], ""), vapply(d, anyNA, NA))
+  if (!identical(what(y), what(x)) || !identical(names(x), sp_cols) || anyNA(x)) {
+    stop(sp_dataset, ": the rows are not the schema's as they stand; fix the frame, not the schema", call. = FALSE)
+  }
+  y
+}
+
+sp_part_key <- function(rcp, forcing) {
+  sprintf("%s/scenario=%s/forcing=%s/source=%s/part-%s.parquet", sp_unit, rcp, forcing, sp_source, sp_basin)
+}
+
+# The faults the checks must see, each put into the first watershed group of a part (WET_SP_PLANT)
+sp_plants <- c("segment", "value", "period", "default", "group")
+sp_plant <- function(x, plant) {
+  if (is.null(plant)) return(x)
+  id <- x$linear_feature_id == x$linear_feature_id[1]
+  p <- unique(x$period)[2:3]
+  switch(plant,
+    segment = x[!id, ],
+    value = transform(x, q_m3s = ifelse(id & month == 7L & period == p[1], q_m3s * (1 + 1e-9), q_m3s)),
+    period = transform(x, period = ifelse(period == p[1], p[2], ifelse(period == p[2], p[1], period))),
+    default = transform(x, pick = ifelse(id & month == 0L & period == p[1], !pick, pick)),
+    group = transform(x, watershed_group_code = ifelse(id, "ZZZZ", watershed_group_code)),
+    stop("no plant called ", plant, call. = FALSE)
+  )
+}
+
+# One part, a row group a watershed group, so a read of one group opens one. No time, host or path is
+# written into the file. `values` is a list by period of so_segment()'s over `seg`.
+sp_part_write <- function(values, seg, path, pick, plant = NULL) {
+  stopifnot(identical(names(values), names(so_periods)),
+            all(vapply(values, function(v) identical(v$linear_feature_id, seg$linear_feature_id), NA)))
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  tmp <- paste0(path, ".tmp")
+  sink <- arrow::FileOutputStream$create(tmp)
+  w <- NULL
+  n <- 0
+  for (g in unique(seg$watershed_group_code)) {
+    x <- sp_conform(sp_rows(values, seg, which(seg$watershed_group_code == g), pick))
+    if (n == 0) x <- sp_plant(x, plant)
+    tab <- arrow::Table$create(x)
+    if (is.null(w)) {
+      props <- arrow::ParquetWriterProperties$create(names(x), compression = "zstd", write_statistics = TRUE)
+      w <- arrow::ParquetFileWriter$create(tab$schema, sink, properties = props)
+    }
+    w$WriteTable(tab, chunk_size = nrow(x))
+    n <- n + nrow(x)
+  }
+  w$Close()
+  sink$close()
+  if (!file.rename(tmp, path)) stop("could not move ", tmp, call. = FALSE)
+  n
+}
+
+# ---- the checks, on the parts as written -----------------------------------------------------------
+# Each returns rows of data.frame(check, compared, differing, largest). `rule` is sfc_rule()'s
+# (scripts/segment_flow_check_lib.R), from the check's own read of the database and the province run's
+# polygons, and `acc` one run's accumulations by period.
+sp_tally <- function() {
+  t <- list()
+  list(add = function(name, r) t[[name]] <<- if (is.null(t[[name]])) r else sfc_sum(t[[name]], r),
+       get = function() {
+         data.frame(check = names(t), compared = vapply(t, `[[`, 0, "compared"),
+                    differing = vapply(t, `[[`, 0, "differing"), largest = vapply(t, `[[`, 0, "max_abs_diff"),
+                    row.names = NULL)
+       })
+}
+sp_count <- function(bad) c(compared = length(bad), differing = sum(bad %in% c(TRUE, NA)), max_abs_diff = 0)
+
+# The segments a part must hold, by the rule restated and one accumulation's values
+sp_expected <- function(rule, d) {
+  e <- rule[rule$own & !is.na(d$m01[match(rule$watershed_feature_id, d$watershed_feature_id)]), ]
+  e[order(e$watershed_group_code, e$linear_feature_id, method = "radix"), ]
+}
+
+# A part against the accumulations it was made from (`acc` NULL for the ensemble's, whose values are held to
+# the models' rows by sp_check_ensemble()): the segments, periods and months it must hold and no
+# other, its watershed groups, depths, coverage, flows, areas and default.
+sp_check_part <- function(path, expected, rule, acc, default) {
+  t <- sp_tally()
+  f <- arrow::ParquetFileReader$create(path)
+  groups <- unique(expected$watershed_group_code)
+  t$add("a row group a watershed group", sp_count(f$num_row_groups != length(groups)))
+  for (i in seq_len(min(f$num_row_groups, length(groups)))) {
+    x <- as.data.frame(f$ReadRowGroup(i - 1L))
+    e <- expected[expected$watershed_group_code == groups[i], ]
+    t$add("the segment's watershed group",
+          sp_count(x$watershed_group_code != e$watershed_group_code[match(x$linear_feature_id, e$linear_feature_id)]))
+    t$add("a period of the four", sp_count(!x$period %in% names(so_periods)))
+    t$add(if (default) "the default, on every row" else "not the default, on any row", sp_count(x$pick != default))
+    r <- rule[rule$watershed_group_code == groups[i], ]
+    for (p in names(so_periods)) {
+      xp <- x[x$period == p, ]
+      ids <- rep(e$linear_feature_id, each = 13L)
+      want <- data.frame(linear_feature_id = ids, month = rep(0:12, nrow(e)), v = 0)
+      t$add("each segment's 13 rows a period, and no other",
+            wet_values_compare(cbind(xp, v = numeric(nrow(xp))), want, value = "v", tol = 0))
+      if (!is.null(acc)) {
+        d <- acc[[p]][match(e$watershed_feature_id, acc[[p]]$watershed_feature_id), ]
+        m <- rbind(Reduce(`+`, d[so_months]), t(as.matrix(d[so_months])))
+        want$runoff_mm <- as.vector(m)
+        want$coverage <- rep(d$coverage, each = 13L)
+        y <- want$month == 0L
+        t$add("a month's depth, the accumulation's", wet_values_compare(xp[xp$month != 0L, ], want[!y, ],
+                                                                        value = "runoff_mm", tol = 0))
+        t$add("the year's depth, the months' sum", wet_values_compare(xp[xp$month == 0L, ], want[y, ],
+                                                                      value = "runoff_mm", tol = sfc_tol))
+        t$add("coverage, the accumulation's", wet_values_compare(xp, want, value = "coverage", tol = 0))
+        t$add("the months' volumes, the year's", sp_check_volumes(xp))
+      }
+      # a segment the rule does not know is counted above, and has no area to be held to
+      k <- xp$linear_feature_id %in% r$linear_feature_id
+      t$add("depth = flow over the rule's area", sfc_check_depth(xp[k, ], r, sp_source))
+      t$add("area_source, the rule's", sfc_check_mark(xp[k, ], r, sp_source))
+    }
+  }
+  t$get()
+}
+
+sp_check_volumes <- function(x) {
+  x <- x[order(x$linear_feature_id, x$month), ]
+  if (nrow(x) %% 13L || !identical(x$month, rep(0:12, nrow(x) / 13L))) return(sp_count(rep(TRUE, nrow(x))))
+  q <- matrix(x$q_m3s, 13L)
+  d <- abs(colSums(q[-1, , drop = FALSE] * wet_month_days()) / 365.25 - q[1, ])
+  c(compared = ncol(q), differing = sum(!(d <= 1e-9 * q[1, ]) %in% TRUE), max_abs_diff = max(0, d))
+}
+
+# The ensemble's part against the models' parts as written: each value the mean of the third and fourth
+# smallest of the six, and the segment's coverage and area. Written out in SQL, not so_ensemble().
+sp_check_ensemble <- function(path, models, groups, threads = 2L) {
+  stopifnot(length(models) == 6L)
+  con <- DBI::dbConnect(duckdb::duckdb())
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  DBI::dbExecute(con, sprintf("SET threads = %d", threads))
+  files <- paste(sprintf("'%s'", models), collapse = ", ")
+  t <- sp_tally()
+  for (g in groups) {
+    r <- DBI::dbGetQuery(con, sprintf("
+      WITH m AS (
+        SELECT linear_feature_id, period, month, count(*) AS n, list_sort(list(q_m3s)) AS q,
+               list_sort(list(runoff_mm)) AS r, min(coverage) AS c0, max(coverage) AS c1,
+               min(area_source) AS a0, max(area_source) AS a1
+        FROM read_parquet([%s], hive_partitioning = false) WHERE watershed_group_code = '%s' GROUP BY 1, 2, 3),
+      e AS (SELECT * FROM read_parquet('%s', hive_partitioning = false) WHERE watershed_group_code = '%s')
+      SELECT count(*)::DOUBLE AS compared,
+             count(*) FILTER (WHERE m.n IS DISTINCT FROM 6 OR e.q_m3s IS DISTINCT FROM (m.q[3] + m.q[4]) / 2 OR
+                              e.runoff_mm IS DISTINCT FROM (m.r[3] + m.r[4]) / 2)::DOUBLE AS value,
+             count(*) FILTER (WHERE e.coverage IS DISTINCT FROM m.c0 OR e.coverage IS DISTINCT FROM m.c1 OR
+                              e.area_source IS DISTINCT FROM m.a0 OR e.area_source IS DISTINCT FROM m.a1)::DOUBLE AS area,
+             coalesce(max(abs(e.q_m3s - (m.q[3] + m.q[4]) / 2)), 0)::DOUBLE AS largest
+      FROM m FULL JOIN e USING (linear_feature_id, period, month)", files, g, path, g))
+    t$add("the six models' median, flow and depth",
+          c(compared = r$compared, differing = r$value, max_abs_diff = r$largest))
+    t$add("coverage and area, the models'", c(compared = r$compared, differing = r$area, max_abs_diff = 0))
+  }
+  t$get()
+}
+
+# Checks of many parts, added up by name
+sp_add_checks <- function(x) {
+  x <- do.call(rbind, x)
+  k <- factor(x$check, unique(x$check))
+  data.frame(check = levels(k), compared = as.vector(tapply(x$compared, k, sum)),
+             differing = as.vector(tapply(x$differing, k, sum)), largest = as.vector(tapply(x$largest, k, max)))
+}
+sp_check_line <- function(x) {
+  sprintf("%s: compared %s, differing %s, largest difference %s -> %s", x$check, sp_big(x$compared),
+          sp_big(x$differing), ifelse(x$largest == 0, "0", sprintf("%.1e", x$largest)),
+          ifelse(x$differing == 0 & x$compared > 0, "pass", "FAIL"))
+}
+sp_big <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+
+# ---- the gauges, against the scenario report -------------------------------------------------------
+# The report's line for each gauge, pathway and period: the six models' median 1981-2010 annual flow and
+# their changes, as printed
+sp_gauge_rows <- function(lines) {
+  re <- paste0("^([0-9]{2}[A-Z]{2}[0-9]{3})  RCP ([48])[.]5  ([0-9]{4}-[0-9]{4}) +[0-9.]+[* ] +([0-9.]+) +",
+               "([-+][0-9.]+|-) +([-+][0-9.]+|-) +([-+][0-9.]+|-) +([-+][0-9.]+|-)  (all up|all down|-)$")
+  m <- regmatches(lines, regexec(re, lines))
+  m <- do.call(rbind, m[lengths(m) > 0L])
+  x <- stats::setNames(as.data.frame(m[, 2:9]), c("station_number", "rcp", "period", "base", "dq", "median", "lowest",
+                                                  "highest"))
+  x$rcp <- paste0("rcp", x$rcp, "5")
+  x
+}
+
+# The same line from the tree's rows: `q` the year's flow, data.frame(station_number, rcp, forcing, period, q_m3s)
+sp_gauge_made <- function(q, want) {
+  pc <- function(v, d) ifelse(is.na(v), "-", sprintf("%+.*f", d, v + 0))
+  key <- function(...) paste(..., sep = "|")
+  at <- function(forcing, period) q$q_m3s[match(key(want$station_number, want$rcp, forcing, period),
+                                                key(q$station_number, q$rcp, q$forcing, q$period))]
+  models <- names(so_cmip5)
+  ch <- lapply(models, function(m) so_change(at(m, so_base), at(m, want$period)))
+  dq <- so_ensemble(do.call(cbind, lapply(ch, `[[`, "dq")))
+  pct <- so_ensemble(do.call(cbind, lapply(ch, `[[`, "pct")))
+  data.frame(want[c("station_number", "rcp", "period")], base = sprintf("%.3f", at(sp_ensemble, so_base)),
+             dq = pc(dq$median, 3), median = pc(pct$median, 1), lowest = pc(pct$lowest, 1), highest = pc(pct$highest, 1))
+}
+
+# The gauge bundle rule 5 read, by its md5: the file as it stands, or the copy in git history once a
+# refit has made it again. Returns a path.
+sp_bundle <- function(md5, path = file.path("inst", "vignette-data", "monthly_values.rds"), repo = ".") {
+  if (identical(unname(tools::md5sum(file.path(repo, path))), md5)) return(file.path(repo, path))
+  git <- function(...) system2("git", c("-C", shQuote(repo), ...), stdout = TRUE)
+  tmp <- tempfile(fileext = ".rds")
+  for (h in git("log", "--format=%H", "--", shQuote(path))) {
+    system2("git", c("-C", shQuote(repo), "show", shQuote(paste0(h, ":", path))), stdout = tmp)
+    if (identical(unname(tools::md5sum(tmp)), md5)) return(tmp)
+  }
+  stop("no committed ", path, " has md5 ", md5, call. = FALSE)
+}
+
+# The files the build reads and runs: a PUBLISH is refused if one changed since the tree was built
+sp_code_files <- c(
+  "scripts/scenario_publish.R", "scripts/scenario_publish_lib.R", "scripts/scenario_output_lib.R",
+  "scripts/scenario_basis_lib.R", "scripts/segment_lut_area_lib.R", "scripts/segment_flow_lib.R",
+  "scripts/segment_flow_check_lib.R", "scripts/pcic_routed_lib.R"
+)
