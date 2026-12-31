@@ -235,22 +235,22 @@ the error texts; the worked change in the documentation; this phase no longer wa
       PCIC's) and `data/checks/scenario_publish_20260717.txt`, which holds no time, host or path.
       `scripts/discharge_publish_own.R` gains it, and `tests/testthat/test-worker_exports.R` its count of worker calls
       (the segment readers it calls each start workers)
-- [ ] The checks read the written parts back, a period at a time, and do not pass through the code that wrote them. Every
+- [x] The checks read the written parts back, a period at a time, and do not pass through the code that wrote them. Every
       model row: the flow is the depth over the area the area rule gives, restated by
       `scripts/segment_flow_check_lib.R` with the polygons' codes and upstream areas from the shipped province run's
       files (`sfc_polygons()`), within `sfc_tol`; `area_source` by the same rule; the depth and the coverage are the
       accumulation's at the lookup's polygon; the accumulation's upstream area is that run's within `sfc_tol`; the twelve
       months' volumes are the year's
-- [ ] The ensemble's rows are the statistic of the six model rows as read back, by a formula written out in duckdb (for
+- [x] The ensemble's rows are the statistic of the six model rows as read back, by a formula written out in duckdb (for
       the median, half the sum of the third and fourth smallest), not by `so_ensemble()`: identical, or within a
       tolerance the report states
-- [ ] Exactly one default per segment, month, scenario and period, and it is the row answer 5 names
-- [ ] Complete and no more: the expected segments are taken by the check's own query of the database (a polygon in the
+- [x] Exactly one default per segment, month, scenario and period, and it is the row answer 5 names
+- [x] Complete and no more: the expected segments are taken by the check's own query of the database (a polygon in the
       Fraser, on its own line, less answer 9's), and their count is held to the scenario report's: 1,011,999 with a value
       less 12,248 off their line, 999,751, less answer 9's. Each has 13 rows a period in every part and no other segment
       has any. Each row's `watershed_group_code` is the segment's group in the database. The rows and bytes of each part
       are printed, each under S3's 5 GB single PUT
-- [ ] At rule 5's 73 gauges, read from the parts by the bundle's segments: the default row's 1981–2010 year is the report's
+- [x] At rule 5's 73 gauges, read from the parts by the bundle's segments: the default row's 1981–2010 year is the report's
       `base m3/s` at three decimals; and from the six model rows, the median, lowest and highest of the six models' own
       changes in each period and pathway are the report's `d m3/s` and its three percents at the precision printed. A
       gauge whose segment answer 7 leaves out is counted in the report and held from the accumulation instead
@@ -259,7 +259,7 @@ the error texts; the worked change in the documentation; this phase no longer wa
       rows loaded with `wet_db_load(forcing = )` under a throwaway schema, counted and dropped
 - [x] `WET_SP_PLANT` breaks one thing a run (a segment dropped, a value moved, a period's label swapped, a second default,
       a wrong watershed group) and each stop fires, reported under `<WET_DATA_ROOT>/logs/406/`
-- [ ] BUILD run twice at one commit: the report byte-identical and the parts' digest the same. The report committed. Run
+- [x] BUILD run twice at one commit: the report byte-identical and the parts' digest the same. The report committed. Run
       logs under `<WET_DATA_ROOT>/logs/406/`
 
 Changed by the plan's review: the flow check's lib is edited, since its scaled branch is named for one source; the

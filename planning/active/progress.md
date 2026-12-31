@@ -200,3 +200,6 @@ mandate; the merge stays with me.
   policy lists it, and nothing is under it yet. Listing stays closed and a missing file answers 403, so the read back goes by
   the manifest's own paths. Build 2 finished with 0 failed checks; build 3 is running. **Next:** the two reports compared, the
   report committed, the one load of a whole pathway, then PUBLISH.
+- **Builds 2 and 3 agree** (6:05 AM Vancouver, 13:05 UTC, 2026-12-31): the two reports are byte-identical, 0 failed checks,
+  tree parts md5 4f88e376ab5cdfda8d2044c4e1d20103, build 1's. The report is committed. Next, the one load of a whole pathway's
+  default rows, then PUBLISH.

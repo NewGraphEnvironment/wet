@@ -1,0 +1,72 @@
+# The Fraser's scenario flows (discharge_scenario/fwa/v1), built by scripts/scenario_publish.R
+
+wet commit f758cece (f758cece32bf77ef7bf6afdd861424e8f696ceb6); crate 0.29.0; fwapg 5d50cc1
+main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9
+lookup: md5 1b725daa5a92306c20615d4275861e60
+segments further down their river: md5 bc22406403b6d03ae4088b4e21768146
+polygons and irregular pairs: md5 0d752d0c8fda93ebd5dac88d59ddae50
+accumulations: 48 kept by scripts/scenario_output.R, each its report's; md5 41a3db0b7614e0cf983960bf0fbf60d8 over their keys
+province run 042b51cc4a, for the checks' areas
+
+## Segments
+with a polygon in the Fraser: 1,012,101
+off their polygon's own line, no row: 12,248
+on it with no value: 102
+published: 999,751 in 69 watershed groups, 11,806 of them over the main-flow tree's area
+published, by the rule restated: 999,751, 999,751 expected -> pass
+published, by the scenario report's counts: 999,751, 999,751 expected -> pass
+
+## Parts
+rows written: 727,818,728, 727,818,728 expected -> pass
+rows in the manifest: 727,818,728, 727,818,728 expected -> pass
+segment_monthly/scenario=rcp45/forcing=ACCESS1-0/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,639,259 bytes  md5 8b8c77d1cca346effb08c5cbacf73593
+segment_monthly/scenario=rcp45/forcing=CanESM2/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,632,866 bytes  md5 bd26a3f58e676e5d4f7576e229b4667e
+segment_monthly/scenario=rcp45/forcing=CCSM4/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,502,613 bytes  md5 f9c256cb00826ff77e8190c5dd08384f
+segment_monthly/scenario=rcp45/forcing=CNRM-CM5/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,573,833 bytes  md5 63b0116f5f25838dbbffc20da694ef17
+segment_monthly/scenario=rcp45/forcing=ensemble/source=pcic_gridded/part-100.parquet  51,987,052 rows  405,467,405 bytes  md5 f08d6c7dc062d6379fe2d7c0f98d97c1
+segment_monthly/scenario=rcp45/forcing=HadGEM2-ES/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,687,828 bytes  md5 c0da2e783d89244575b57d61ccd8f866
+segment_monthly/scenario=rcp45/forcing=MPI-ESM-LR/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,590,296 bytes  md5 e31137ee773796e0134ed45ecce39425
+segment_monthly/scenario=rcp85/forcing=ACCESS1-0/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,641,011 bytes  md5 13072e3fa6e99464ee4cbfd11ba6d2ac
+segment_monthly/scenario=rcp85/forcing=CanESM2/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,633,644 bytes  md5 425d10620bc758e186db35e5486ed560
+segment_monthly/scenario=rcp85/forcing=CCSM4/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,448,370 bytes  md5 b1d889a322de82c2e3ad5598cbe6ce6f
+segment_monthly/scenario=rcp85/forcing=CNRM-CM5/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,560,114 bytes  md5 8a254f842d439d225d0fa716563ae88c
+segment_monthly/scenario=rcp85/forcing=ensemble/source=pcic_gridded/part-100.parquet  51,987,052 rows  405,508,840 bytes  md5 db859610538965968878230dcd2ed63d
+segment_monthly/scenario=rcp85/forcing=HadGEM2-ES/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,648,744 bytes  md5 6dd76fd4a251c571b58d352d69dd6cac
+segment_monthly/scenario=rcp85/forcing=MPI-ESM-LR/source=pcic_gridded/part-100.parquet  51,987,052 rows  408,661,982 bytes  md5 1e3541dec3be2b0c1f1974998e6283b6
+
+## The 12 models' parts, read back
+row groups, each one watershed group's: compared 12, differing 0, largest difference 0 -> pass
+the segment's watershed group: compared 623,844,624, differing 0, largest difference 0 -> pass
+a period of the four: compared 623,844,624, differing 0, largest difference 0 -> pass
+not the default, on any row: compared 623,844,624, differing 0, largest difference 0 -> pass
+each segment's 13 rows a period, and no other: compared 623,844,624, differing 0, largest difference 0 -> pass
+a month's depth, the accumulation's: compared 575,856,576, differing 0, largest difference 0 -> pass
+the year's depth, the months' sum: compared 47,988,048, differing 0, largest difference 0 -> pass
+coverage, the accumulation's: compared 623,844,624, differing 0, largest difference 0 -> pass
+the months' volumes, the year's: compared 47,988,048, differing 0, largest difference 1.8e-12 -> pass
+depth = flow over the rule's area: compared 623,844,624, differing 0, largest difference 1.8e-12 -> pass
+area_source, the rule's: compared 623,844,624, differing 0, largest difference 0 -> pass
+
+## The ensemble's parts, read back
+row groups, each one watershed group's: compared 2, differing 0, largest difference 0 -> pass
+the segment's watershed group: compared 103,974,104, differing 0, largest difference 0 -> pass
+a period of the four: compared 103,974,104, differing 0, largest difference 0 -> pass
+the default, on every row: compared 103,974,104, differing 0, largest difference 0 -> pass
+each segment's 13 rows a period, and no other: compared 103,974,104, differing 0, largest difference 0 -> pass
+depth = flow over the rule's area: compared 103,974,104, differing 0, largest difference 1.8e-12 -> pass
+area_source, the rule's: compared 103,974,104, differing 0, largest difference 0 -> pass
+the six models' median, flow and depth: compared 103,974,104, differing 0, largest difference 0 -> pass
+coverage and area, the models': compared 103,974,104, differing 0, largest difference 0 -> pass
+
+## Through the readers
+gauge bundle md5 278cf650bbdf3e8b626b80c2744275c3, rule 5's; 73 gauges in 43 watershed groups
+scenario report's gauge lines (the median 1981-2010 flow, and the six models' changes) made again: compared 438, differing 0 -> pass
+a read that names no forcing, the ensemble's: compared 584, differing 0 -> pass
+rcp45's default years at the gauges, the part's to the last digit: compared 292, differing 0 -> pass
+rcp45's annual default rows loaded by wet_db_load(): compared 3,999,004, differing 0 -> pass
+
+## The tree
+tree parts md5 4f88e376ab5cdfda8d2044c4e1d20103
+
+## The live build
+no published build can be read at https://fresh-bc.s3.us-west-2.amazonaws.com/discharge_scenario/fwa/v1/manifest.json (HTTP 403)
