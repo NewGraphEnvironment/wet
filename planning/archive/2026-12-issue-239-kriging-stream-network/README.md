@@ -18,7 +18,7 @@ air2stream's three parameters were kriged along the stream network at the whole-
 
 ## Evidence
 
-Run logs under `data/logs/239/` in the main checkout: `network_build_*`, `pilot_*`, `recover_*`, `score_*`, and the probes `exact*.R`, `starts*.R` and `nearest_training.R`. Eight review rounds, `review-round*.md` here.
+Run logs under `data/logs/239/` in the main checkout: `network_build_*`, `pilot_*`, `recover_*`, `score_*`, and the probes `exact*.R`, `starts*.R` and `nearest_training.R`. Nine review rounds, `review-round*.md` here; the ninth read the merge of v0.18.0.
 
 ## Owed
 
