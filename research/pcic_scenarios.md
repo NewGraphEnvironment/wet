@@ -71,7 +71,7 @@ The Fraser passes if the median over the 73 gauges of |median over the six GCMs'
 
 Rule 5 is not rule 2 verbatim, in three ways the report states: its year is the twelve months' total, where the pilot took the plain mean of twelve monthly mean flows; its PNWNAmet side is the gridded run accumulated unrouted, where the pilot's was the routed outlet series; and its two sides are different models (VICGL against VICGL-RGM), so a fail could have been model structure, not forcing. The CMIP6 row above is therefore a reference, not a like-for-like comparison.
 
-## The Fraser's flows on CMIP5 gridded: built, not published
+## The Fraser's flows on CMIP5 gridded
 
 `scripts/scenario_output.R` accumulates PCIC's twelve gridded CMIP5 runs (six models under RCP 4.5 and RCP 8.5) over the Fraser's 644,710 polygons for 1981–2010, 2011–2040, 2041–2070 and 2070–2099, and takes each to the basin's 1,012,101 segments as the water balance's flow is taken: the depth over the covered area, the flow over the whole upstream area, and the main-flow tree's area on the segments measured further down their river (11,806 with a value). Every change is within one run, against its own 1981–2010, and "the six models" below is their median. The accumulations are kept; no per-segment table is written.
 
@@ -99,9 +99,37 @@ Rule 5 is not rule 2 verbatim, in three ways the report states: its year is the 
 - Rule 5 scored these runs' 1981–2010 flow. Nothing scores a change.
 - Six models with one run each: their range is not a probability.
 - The year 2070 is in both of the last two periods.
-- 5,239 segments have part of their upstream area outside PCIC's cells, 12,248 are off their polygon's own line and carry that line's flow, and 102 have no value.
+- 5,239 segments have part of their upstream area outside PCIC's cells, 12,248 are off their polygon's own line and carry that line's flow, and 102 have no value. The published tree leaves the last two out (below).
 
-**What is left** is the owner's choice of stored form and the publish (#398), and the coast, Columbia and Peace from the routed CMIP6 runs, with the check of how the two generations differ where they meet (#399). Stored as 13 rows a segment, each model's values would be 631 million rows over the four periods, and the ensemble alone 105 million.
+## The Fraser's tree: what is stored
+
+`scripts/scenario_publish.R` writes the flows as a tree, `discharge_scenario/fwa/v1/segment_monthly` (#398, #406), from the accumulations above. It makes no accumulation and asks PCIC for nothing. The report is `data/checks/scenario_publish_20260717.txt`.
+
+**Status, 2026-12-31:** the build is written and tried on four watershed groups; the whole tree is not built or uploaded yet.
+
+The stored form is the owner's, each point settled on 2026-12-31:
+
+| question | answer |
+|---|---|
+| Where it lives | A tree of its own, beside the historical one (`discharge_publish.md`, "Scenarios: a tree of their own") |
+| `scenario` | `rcp45` and `rcp85` |
+| `source` | `pcic_gridded` |
+| `period` | `1981-2010`, `2011-2040`, `2041-2070`, `2070-2099`; the year 2070 is in both of the last two |
+| `forcing` and the default | Each of the six models, and `ensemble`, their median, which is the default. The median is taken of each month and of the year apart, so an ensemble row's twelve months need not add up to its year |
+| Change | Not stored. A reader subtracts the same scenario and forcing's 1981–2010. The ensemble's medians subtracted are not the median of the models' changes |
+| A segment off its polygon's own line | No row (12,248 segments) |
+| Part of the upstream area outside PCIC's cells | The covered part's depth over the whole upstream area, with `coverage` saying how much was covered |
+| The Fraser's edge | A segment belongs where its polygon does |
+
+**Counts.** Of the 1,012,101 segments with a polygon in the Fraser, 999,751 have rows: 12,248 are off their polygon's own line and 102 have no value. They lie in 69 watershed groups. Each has 13 rows a period, so a part holds 51,987,052 rows and the 14 parts 727,818,728.
+
+**The edge.** Three routed segments have a polygon on one side of the Fraser's divide and a PCIC outlet on the other: 831798080 (watershed group TAKL, a coast outlet), 832673613 (FRCN, a Columbia outlet) and 868144510 (SKGT, a Fraser outlet). All three are off their polygon's own line, so none has a scenario flow, here or in a routed half that keeps the same rule.
+
+**How it is read.** `wet_segment_monthly(scenario = "rcp45", period = "2041-2070")` returns the default; `forcing = "CanESM2"` a model; `wet_db_load()` loads one pathway, with `forcing` to choose the models. The historical tree's reads are unchanged.
+
+**How it is checked.** Each part is read back from disk and held to the accumulation it came from and to the area rule restated by other SQL, with the polygons' areas read from the water balance's province run. The ensemble is worked out again from the model parts in duckdb. The 73 gauges of rule 5, read through `wet_segment_monthly()`, must give the scenario report's flows and changes as printed. Five faults put in on purpose (a segment dropped, a value moved by one part in a billion, two periods' labels swapped, a second default, a wrong watershed group) are each seen by the check that names it.
+
+**What is left** is the coast, Columbia and Peace from the routed CMIP6 runs, with the check of how the two generations differ where they meet (#399). Until it has run, how the Fraser's flows meet those of the basins around it is unchecked, and the tree's description says so.
 
 ## The readers this needed
 

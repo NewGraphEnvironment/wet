@@ -1,3 +1,7 @@
+# wet (development version)
+
+* Mean flow under an emissions pathway can now be read by segment: `wet_segment_monthly(scenario = "rcp45", period = "2041-2070")` gives the median of six climate models for the Fraser's segments, and `forcing` names one of the six instead. The periods are 1981–2010, 2011–2040, 2041–2070 and 2070–2099; a change is a period less the same scenario and forcing's 1981–2010, and the help page shows the subtraction. `wet_db_load()` loads a pathway, and gains `forcing` to choose the models. `wet_catalog(tree = "discharge_scenario")` is the flows' own manifest: they are kept apart from the historical flows, whose reads and tables do not change (#398, #406; `research/pcic_scenarios.md`). The flows themselves are not uploaded yet.
+
 # wet 0.17.3
 
 * No function changed. Two ways to better predict a stream's temperature where there is no record were tested at up to 209 gauges held out in turn, and neither is taken. air2stream's seasonal form misses a season's degree days by about 5 °C-days less than the three-parameter form where glaciers feed the stream, under the 10 asked for (#331), and a measure of groundwater, the gauge's own baseflow index or the published low-flow share, changes the error by under 1 (#333) (`research/station_temperature_fill.md`).

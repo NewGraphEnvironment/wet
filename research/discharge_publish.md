@@ -58,25 +58,36 @@ Each level means one thing:
 ```
 discharge/fwa/v1/segment_monthly/scenario=historical/forcing=PNWNAmet/source=pcic_routed/part-100.parquet
 discharge/fwa/v1/segment_monthly/scenario=historical/forcing=climr/source=wet_balance/part-100.parquet
-discharge/fwa/v1/segment_monthly/scenario=ssp245/forcing=MPI-ESM1-2-HR/source=pcic_routed/part-100.parquet   (later)
 ```
+
+Flow under an emissions pathway is a tree of its own, `discharge_scenario/fwa/v1`, laid out the same way (below).
 
 | key | meaning | values |
 |---|---|---|
-| `scenario` | the emissions pathway | `historical`, `ssp245`, `ssp585` |
-| `forcing` | the climate data that drove the estimate | `PNWNAmet` (PCIC's historical run); a GCM spelled as PCIC spells it (`MPI-ESM1-2-HR`); `climr` (the balance's 1981–2010 normals); `ensemble` (an ensemble mean) |
-| `source` | who produced the estimate, and by what method: `<group>_<method>` | `pcic_routed` (PCIC's Raven routing over VIC-GL, placed on the FWA by fwapg#6), `wet_balance` (wet's open water balance), later `poisson_<method>` (Poisson Consulting) |
+| `scenario` | the emissions pathway | `historical` here; `rcp45` and `rcp85`, later `ssp245` and `ssp585`, in `discharge_scenario/fwa/v1` |
+| `forcing` | the climate data that drove the estimate | `PNWNAmet` (PCIC's historical run); a GCM spelled as PCIC spells it (`MPI-ESM1-2-HR`); `climr` (the balance's 1981–2010 normals); `ensemble` (the median of a pathway's models, in `discharge_scenario/fwa/v1`) |
+| `source` | who produced the estimate, and by what method: `<group>_<method>` | `pcic_routed` (PCIC's Raven routing over VIC-GL, placed on the FWA by fwapg#6), `wet_balance` (wet's open water balance), `pcic_gridded` (PCIC's gridded runoff and baseflow accumulated down the FWA by wet, in `discharge_scenario/fwa/v1`), later `poisson_<method>` (Poisson Consulting) |
 
 - **Why two keys, `scenario` and `forcing`.** PCIC's projections are 9 GCMs × 2 SSPs. With one key the GCM would have to be parsed out of a string, and GCM names contain hyphens. As two keys they match hydromosaic's own `(scenario, model)`.
 - **Why `forcing` and not `model`.** "Model" would be confused with the hydrology model, which `source` already names.
 - **`climr` names the balance's climate input**, not every input: its actual evapotranspiration is `cfu` (CGIAR floored by Fu-Budyko), chosen by #15 and re-decided on the shipped release by #81. The manifest's source description gives the whole recipe.
-- **`period` is a column, not a key.** In `historical`, routed and balance rows are both 1981–2010. A projection partition will hold several periods.
+- **`period` is a column, not a key.** In `historical`, routed and balance rows are both 1981–2010. A part of the scenario tree holds four periods.
 - **Sources share one dataset**, so one read returns them side by side for the same segment, and reading one directory returns one source. The partition keys live in the path and are dropped from the file columns.
-- **In v1, `pick` is unique per (scenario, feature, month).** `wet_db_load()` refuses a load that breaks this. A projection scenario holding several periods will need the rule restated (per period); that is undecided (#398; the Fraser's periods are built, unpublished).
+- **In v1, `pick` is unique per (scenario, feature, month).** `wet_db_load()` refuses a load that breaks this. In the scenario tree it is unique per (scenario, period, feature, month), and `wet_db_load()` holds a load from that tree to that.
 - **`pick` is a relation across sources.** It is TRUE on the default source for a segment (`wet_source_pick()`). It is computed across every source of a scenario, so it spans `forcing` in `historical`. A rebuild of a scenario therefore rewrites every source's part files, and a new source (Poisson) means a rebuild.
 - **`part-<code>.parquet`** holds one FWA top-level drainage in a monthly dataset: the first field of `fwa_watershed_code`. For example 100 is the Fraser, 200 the Mackenzie (Peace and Liard), 300 the Columbia, 900–960 coastal, and 999 spans 246 watershed groups. The manifest labels each code. Readers go through the manifest, not file names.
 - **`watershed_group_code` is a column, and rows are sorted by it**, with row groups of about a watershed group's size. A read filtered to one group then skips the other row groups on their statistics, without a join to the FWA.
 - **A daily part holds one watershed group** (`part-<GROUP>.parquet`, decided at #99's plan gate, 2026-10-20). At about 28 times the monthly rows a part per drainage would reach about 6 GB (the balance's part-200), past S3's 5 GB single PUT, which is what lets each part's ETag be its md5. A part's rows are sorted by segment and day, in row groups of 2,048 segments' days, so a read of a few segments skips most of its group's part. `wet_segment_daily()` needs `groups` to read the parts and opens only those groups'; the manifest labels each daily code with its group's name.
+
+## Scenarios: a tree of their own
+
+Mean flow under an emissions pathway is `discharge_scenario/fwa/v1/segment_monthly`, with its own manifest and receipt (the owner, 2026-12-31, #398; crate's `decisions/nge/20261231_discharge_scenario_fwa.md`). Until then this file planned projections as more partitions of `discharge/fwa/v1/segment_monthly`; none was ever published. The reasons:
+
+- **A tree is published whole.** One manifest lists every part, and a PUBLISH deletes what it does not list. In one tree, every later build of the past would have to carry the scenario parts, which it does not make, or remove them.
+- **The default row's rule differs.** A scenario holds several periods, so its default is one per period.
+- **It can be withdrawn** without touching the flows people already read.
+
+`forcing=ensemble` is the median of the pathway's models, each month and the year taken apart, and is the default. The tree's contents, limits and checks are in [`pcic_scenarios.md`](pcic_scenarios.md).
 
 ## Where: `s3://fresh-bc/`, not a new bucket
 
