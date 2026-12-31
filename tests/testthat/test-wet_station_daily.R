@@ -432,7 +432,7 @@ test_that("live: Buck Creek runs from HYDAT through provisional to real-time", {
   skip_if_not_installed("tidyhydat")
   # needs a HYDAT that reaches the provisional archive's start (2024-10);
   # tidyhydat's default copy may be older, so the release is pinned
-  h <- local_hydat_pinned("20260717")
+  h <- local_hydat_pinned("20261019")
   w <- character()
   d <- withCallingHandlers(wet_station_daily("08EE013", h, from = "2024-01-01"), warning = function(cnd) {
     w <<- c(w, conditionMessage(cnd))
