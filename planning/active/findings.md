@@ -299,3 +299,9 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 
 - One finding, fragile, fixed: `scripts/wb_release_changes.R` took any files under the new fit's `output/` and `segment/`, so a segment table with a drainage missing gave a report with exit 0 and no default moved. It now holds the table to its segment report (run, scoring code, the files' times, every drainage of the balance output) and the defaults it reads to the report's count by source, and names the commit the table was built at.
 - The reviewer ran the script to its end against the set-aside tree with stand-in new tables: 4,532,843 published defaults, about 5 minutes, 4.2 GB at the peak.
+
+### Branch review, rounds 2 and 3, and what moved routed PCIC's score (2026-12-31)
+
+- Rounds 2 and 3 clean at 431d89dd and 16b25b2c; no round found a defect inside a fix.
+- Routed PCIC's own error at the gauges, 23.1 to 22.3 % over 290 and 11.8 to 7.0 % over the 19 largest, is **the snaps, not the gauges' area**: the error is flow over flow, so the area cancels. 08KH006, 08KG003 and 08MH141 moved off side channels onto the river (#361) and 08KD006 by the tie-break (#393); 08KH006 alone is the change over the 19 largest. Say so in the research text.
+- The rehearsal's first run stopped at `scripts/segment_output.R`'s province-wide count of the segments in the case (38 in two drainages, 53,833 in the province): the clone's copy of that number is changed, nothing here.
