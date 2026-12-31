@@ -52,6 +52,7 @@ if (!publish) {
   stopifnot(!file.exists(file.path(root, c("manifest.json", "receipt.json"))))
 }
 devtools::load_all(quiet = TRUE)
+options(wet.pcic_base = "http://127.0.0.1:9")   # no request to PCIC: an address that refuses
 source("scripts/scenario_publish_lib.R")
 source("scripts/segment_flow_check_lib.R")
 source("scripts/pcic_routed_lib.R")      # routed_own_line_sql
@@ -273,6 +274,7 @@ parallel::clusterExport(cl, "wd")
 invisible(parallel::clusterEvalQ(cl, {
   setwd(wd)
   suppressMessages(devtools::load_all(quiet = TRUE))
+  options(wet.pcic_base = "http://127.0.0.1:9")   # a worker makes no request either
   source("scripts/scenario_publish_lib.R")
   source("scripts/segment_flow_check_lib.R")
 }))
@@ -330,7 +332,7 @@ stopifnot(setequal(want$station_number, gauges$station_number), nrow(want) == 6L
 gauges <- gauges[gauges$id %in% expected$linear_feature_id, ]
 gauge_groups <- unique(expected$watershed_group_code[match(gauges$id, expected$linear_feature_id)])
 read_gauges <- function(rcp, period, forcing = NULL) {
-  x <- wet_segment_monthly(segments = gauges$id, scenario = rcp, period = period, forcing = forcing, groups = gauge_groups,
+  x <- wet_segment_monthly(NULL, gauges$id, scenario = rcp, period = period, forcing = forcing, groups = gauge_groups,
                            catalog = cat_local)
   x <- x[x$month == 0L, ]
   x$q_m3s[match(gauges$id, x$linear_feature_id)]
