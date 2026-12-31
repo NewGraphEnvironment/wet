@@ -43,6 +43,10 @@
 - 17:49 UTC: the balance output of the new fit (24 drainages, 42,190,889 rows; every count equal to July's report). At the major rivers the modelled mean moves by about 0.01 % (Fraser at Hope 2,671.8 to 2,672.1 m3/s), no printed ratio changes. Made where the province run was made: a first run on the busy machine was stopped at one drainage, its time limit too short.
 - Branch review round 1: one finding, fixed (`review-round1.md`); round 2 is running. Next: the rehearsal on two drainages, then `scripts/pcic_routed_compare.R` and the tables.
 
+- Branch review: rounds 1 to 3, one finding, fixed, rounds 2 and 3 clean. Members re-checked, free; `origin/main` unmoved since f84799e9. **The code is frozen at 84e71f1b's `R/` and `scripts/` until the upload.**
+- The rehearsal on drainages 950 and 970: both tables and the BUILD run to their ends; every check of the drainages passes (9,587,090 daily rows, 0 differing) and only the two against the whole routed table fail, as they must. Three province-wide stops had to be set to two drainages in the clone (the count in the case, the balance report's basins, the restated rule's polygons).
+- 20:07 UTC: the monthly table (95 minutes on the busy machine). Its tree, lookup and segments' md5s equal the tracked area report's; picks: routed 3,219,910, balance 1,312,933 (July 3,219,925 and 1,312,918).
+
 ### Resume into a fresh session
 
 ### Resume
