@@ -154,3 +154,8 @@ mandate; the merge stays with me.
   reading the public manifest is reported as "no published build"; (5) CLAUDE.md on which trees an edit stales.
 - **Build 1** (worktree `wet-406-build`, commit 08fd648a, log `build_1.log`) goes on as a full-size rehearsal: its parts should
   equal the later builds', its manifest's description is wrong. The two builds that count are made after the review closes.
+- **Round 1 fixed:** the reader takes each scenario's subset from the record of loads, a forcing with no rows stops whatever the
+  load's groups were (four expectations failed before, pass after), the source description uses the rule's own words, the live
+  line names the HTTP status (the bucket answers 403 for a file it does not hold, so 404 alone could not be the test) and any
+  other failure stops the run, and CLAUDE.md names which tree each file stales. `sp_facts()`, which only Phase 1's one-off
+  check used, is gone; the scenario report counts segments, not polygons, so the build could not hold to it.

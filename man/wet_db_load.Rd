@@ -59,7 +59,7 @@ so a reload never duplicates and a failed load leaves the table as it was.
 \details{
 A load with \code{months}, \code{doys}, \code{groups}, \code{forcing} or \code{pick_only} set still replaces
 the whole scenario, so it leaves only that subset for every reader of the
-table; the table comment records it. A load of the catchment traits with
+table; \verb{<schema>.wet_load} records it. A load of the catchment traits with
 \code{groups} holds only those groups. The daily dataset
 (\code{discharge/fwa/v1/segment_daily}, about 2.9 billion rows) is meant to be
 loaded for the groups a job needs: its parts hold one watershed group each,

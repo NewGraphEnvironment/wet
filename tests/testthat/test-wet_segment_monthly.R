@@ -299,3 +299,28 @@ test_that("a pathway in Postgres reads as its parts do, and says what is not loa
   expect_error(suppressWarnings(read(701001, scenario = "rcp45", period = "1981-2010", forcing = "CanESM2")),
                "no rows for scenario rcp45, forcing CanESM2.*it has forcing ensemble")
 })
+
+test_that("each pathway in one table answers for its own load, not for the last one", {
+  conn <- local_fwapg()
+  cat <- local_scenario_load(conn)
+  ds <- unique(cat$dataset)
+  local_mocked_bindings(wet_scenario_id = sub("/segment_monthly$", "", ds))
+  attr(cat, "id") <- wet_scenario_id
+  read <- function(...) wet_segment_monthly(conn, 701001, period = "1981-2010", ...)
+  wet_db_load(conn, cat, ds, scenario = "rcp45")
+  wet_db_load(conn, cat, ds, scenario = "rcp85", forcing = "ensemble", groups = "SALR")
+  expect_no_warning(whole <- read(scenario = "rcp45"))
+  expect_warning(read(scenario = "rcp85"), "watershed_group_code IN \\('SALR'\\)")
+  # a load limited to groups does not hide a model that was not loaded, or does not exist
+  expect_error(suppressWarnings(read(scenario = "rcp85", forcing = "CanESM2")), "no rows for scenario rcp85, forcing CanESM2")
+  expect_error(suppressWarnings(read(scenario = "rcp85", forcing = "NOSUCH")), "no rows for scenario rcp85, forcing NOSUCH")
+  # the subset is the first pathway's, and the whole load of the other comes after it
+  wet_db_load(conn, cat, ds, scenario = "rcp45", months = 0)
+  wet_db_load(conn, cat, ds, scenario = "rcp85")
+  expect_warning(out <- read(scenario = "rcp45"), "loaded as a subset \\(month IN \\(0\\)\\)")
+  expect_identical(is.na(out$q_m3s), out$month != 0)
+  expect_no_warning(read(scenario = "rcp85"))
+  # without the record of loads, the table's comment answers, as it did
+  DBI::dbExecute(conn, sprintf("DROP TABLE %s.wet_load", sub("/.*", "", ds)))
+  expect_no_warning(read(scenario = "rcp85"))
+})

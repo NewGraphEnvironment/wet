@@ -57,3 +57,13 @@ local_scenario_tree <- function(change = function(x, key) x, env = parent.frame(
 local_scenario_catalog <- function(..., env = parent.frame()) {
   wet_catalog(file.path(local_scenario_tree(..., env = env), "manifest.json"))
 }
+
+# The scenario tree (#398), its variable renamed to a throwaway schema; its ID stays the scenario tree's
+local_scenario_load <- function(conn, ..., env = parent.frame()) {
+  cat <- local_scenario_catalog(..., env = env)
+  digits <- as.integer(strsplit(as.character(Sys.getpid()), "")[[1]])
+  schema <- paste0("wet_test_", paste(letters[digits + 1L], collapse = ""))
+  cat$dataset <- sub("^discharge_scenario/", paste0(schema, "/"), cat$dataset)
+  withr::defer(DBI::dbExecute(conn, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", schema)), envir = env)
+  cat
+}

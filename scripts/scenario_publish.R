@@ -76,8 +76,17 @@ f_report <- if (length(trial)) {
 }
 live_heading <- "## The live build"
 
+# The live build's catalogue, or the status its address answers where there is none. A bucket that
+# allows no listing answers 403 for a file it does not hold, so 403 and 404 both say none can be
+# read; any other failure stops the run rather than be reported as no build.
+live_read <- function() {
+  s <- curl::curl_fetch_memory(sp_url)$status_code
+  if (s %in% c(403L, 404L)) return(as.integer(s))
+  wet_catalog(sp_url)
+}
+
 live_line <- function(cat_local, cat_pub) {
-  if (is.null(cat_pub)) return(sprintf("no published build at %s", sp_url))
+  if (is.integer(cat_pub)) return(sprintf("no published build can be read at %s (HTTP %d)", sp_url, cat_pub))
   same <- sum(cat_local$md5 == cat_pub$md5[match(cat_local$key, cat_pub$key)], na.rm = TRUE)
   sprintf("parts identical to the published build %s: %d of %d here, %d published (%s); live parts md5 %s",
           attr(cat_pub, "provenance")$wet_commit, same, nrow(cat_local), nrow(cat_pub), sp_url,
@@ -449,7 +458,7 @@ report <- c(
   tree_line(cat_local),
   "",
   live_heading,
-  if (length(trial)) "a trial" else live_line(cat_local, tryCatch(wet_catalog(sp_url), error = function(e) NULL))
+  if (length(trial)) "a trial" else live_line(cat_local, live_read())
 )
 
 # ---- a trial's plants: one model's part and the checks that see each fault ------------------------------

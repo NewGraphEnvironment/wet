@@ -300,6 +300,27 @@ wet_sql_run <- function(conn, lk) {
 
 # The published dataset from the Postgres table wet_db_load() writes. `one` is
 # wet_segment_run()'s.
+# The filter of the last load of this scenario, or NA for a whole one: from the
+# record of loads, which keeps every scenario's. The table's comment names the
+# last scenario loaded alone, so it answers only for a table with no record.
+wet_load_subset <- function(conn, dataset, scenario) {
+  tbl <- wet_dataset_table(dataset)
+  quoted <- function(table) {
+    as.character(DBI::dbQuoteIdentifier(conn, DBI::Id(schema = tbl[["schema"]], table = table)))
+  }
+  log <- quoted("wet_load")
+  can_read <- DBI::dbGetQuery(conn, "SELECT has_table_privilege(to_regclass($1), 'SELECT') AS ok", params = list(log))$ok
+  if (isTRUE(can_read)) {
+    x <- DBI::dbGetQuery(conn, paste("SELECT DISTINCT subset FROM", log, "WHERE dataset = $1 AND scenario = $2"),
+                         params = list(dataset, scenario))$subset
+    if (length(x)) return(x[1])
+  }
+  comment <- DBI::dbGetQuery(conn, "SELECT obj_description(to_regclass($1), 'pg_class') AS c",
+                             params = list(quoted(tbl[["table"]])))$c
+  if (!length(comment) || is.na(comment) || !grepl("; subset ", comment, fixed = TRUE)) return(NA_character_)
+  sub("^.*; subset ", "", comment)
+}
+
 wet_segment_pg <- function(conn, dataset, ids, source, scenario, groups, one = NULL) {
   tbl <- wet_dataset_table(dataset)
   name <- paste(tbl, collapse = ".")
@@ -308,11 +329,9 @@ wet_segment_pg <- function(conn, dataset, ids, source, scenario, groups, one = N
     stop(name, " does not exist: load it with ", wet_load_call(dataset, if (!is.null(one)) scenario), call. = FALSE)
   }
   qid <- DBI::dbQuoteIdentifier(conn, id)
-  comment <- DBI::dbGetQuery(conn, "SELECT obj_description(to_regclass($1), 'pg_class') AS c",
-                             params = list(as.character(qid)))$c
-  if (length(comment) && !is.na(comment) && grepl("; subset ", comment, fixed = TRUE)) {
-    warning(name, " was loaded as a subset (", sub("^.*; subset ", "", comment),
-            "): a row outside it reads as missing", call. = FALSE)
+  subset <- wet_load_subset(conn, dataset, scenario)
+  if (!is.na(subset)) {
+    warning(name, " was loaded as a subset (", subset, "): a row outside it reads as missing", call. = FALSE)
   }
   # an unloaded scenario or source would read as every segment missing. The
   # loaded sources come from a walk of the key's distinct (forcing, source)
@@ -332,8 +351,10 @@ wet_segment_pg <- function(conn, dataset, ids, source, scenario, groups, one = N
   absent <- setdiff(source, if (is.null(one)) have$source else have$source[have$forcing == one$forcing])
   # a table loaded for some watershed groups may hold no row of a source
   # there (no routed segment in the Liard): those read as missing, as the
-  # warning above says. A subset of months, days or picks holds every source
-  by_groups <- length(comment) && !is.na(comment) && grepl("; subset .*watershed_group_code IN", comment)
+  # warning above says. A subset of months, days or picks holds every source.
+  # One of forcings does not, and in the scenario tree every model has the same
+  # segments, so there a forcing with no rows is one that was not loaded
+  by_groups <- is.null(one) && grepl("watershed_group_code IN", subset) && !grepl("forcing IN", subset)
   if (length(absent) && !by_groups) {
     stop(name, " has no rows for scenario ", scenario, if (!is.null(one)) paste0(", forcing ", one$forcing),
          ", source ", paste(absent, collapse = ", "), ": load it with ", wet_load_call(dataset, scenario),

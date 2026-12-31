@@ -64,19 +64,6 @@ test_that("the code, the polygons and the kept files are held to the report", {
   expect_error(e$sp_read(k$file, k$key, 1:3), "made from other inputs")
 })
 
-test_that("what the report states of an accumulation is counted from it", {
-  e <- sp_env()
-  m <- matrix(1, 4, 12, dimnames = list(NULL, e$so_months))
-  m[4, ] <- NA
-  m[2, 3] <- 0
-  d <- data.frame(watershed_feature_id = 1:4, m, coverage = c(1, 0.5, 1, 0), upstream_area_m2 = 1:4)
-  f <- e$sp_facts(d)
-  expect_identical(c(f$value, f$zero, f$part), c(3L, 1L, 1L))
-  expect_false(identical(e$sp_facts(transform(d, coverage = c(1, 0.6, 1, 0)))$coverage_md5, f$coverage_md5))
-  d$m05[1] <- NA
-  expect_error(e$sp_facts(d), "some months and not others")
-})
-
 test_that("the edge is the segments whose basin and outlet disagree, each way", {
   e <- sp_env()
   seg <- data.frame(linear_feature_id = 1:6, watershed_feature_id = c(11L, 12L, 13L, 14L, 15L, NA))

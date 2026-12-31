@@ -10,7 +10,7 @@
 #'
 #' A load with `months`, `doys`, `groups`, `forcing` or `pick_only` set still replaces
 #' the whole scenario, so it leaves only that subset for every reader of the
-#' table; the table comment records it. A load of the catchment traits with
+#' table; `<schema>.wet_load` records it. A load of the catchment traits with
 #' `groups` holds only those groups. The daily dataset
 #' (`discharge/fwa/v1/segment_daily`, about 2.9 billion rows) is meant to be
 #' loaded for the groups a job needs: its parts hold one watershed group each,

@@ -394,16 +394,6 @@ test_that("the load table records the receipt's recipe_id when the catalog has o
   expect_identical(x$recipe_id, strrep("ab", 32))
 })
 
-# The scenario tree (#398), its variable renamed to a throwaway schema; its ID stays the scenario tree's
-local_scenario_load <- function(conn, ..., env = parent.frame()) {
-  cat <- local_scenario_catalog(..., env = env)
-  digits <- as.integer(strsplit(as.character(Sys.getpid()), "")[[1]])
-  schema <- paste0("wet_test_", paste(letters[digits + 1L], collapse = ""))
-  cat$dataset <- sub("^discharge_scenario/", paste0(schema, "/"), cat$dataset)
-  withr::defer(DBI::dbExecute(conn, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", schema)), envir = env)
-  cat
-}
-
 test_that("a pathway loads with a default a period, and by forcing only that forcing's part", {
   conn <- local_fwapg()
   cat <- local_scenario_load(conn)

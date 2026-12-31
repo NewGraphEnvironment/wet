@@ -23,9 +23,10 @@ sp_drainage <- c(`100` = "Fraser River")
 sp_source_description <- paste(
   "The Pacific Climate Impacts Consortium's gridded runoff and baseflow (VIC-GL, driven by CMIP5 climate models",
   "downscaled by BCCAQ), accumulated down the Freshwater Atlas by wet: each fundamental watershed's upstream mean",
-  "depth over the part of the ground above it that has a value, over the whole of the upstream area. Flow on a segment",
-  "on its watershed polygon's own line and above that polygon's outlet is the polygon's depth over the segment's own area,",
-  "from the main-flow tree (area_source mainflow_tree). A segment off its polygon's own line has no row. Six models a",
+  "depth over the part of the ground above it that has a value, over the whole of the upstream area. Flow is that depth",
+  "over the polygon's upstream area, except on a segment whose watershed polygon, on the segment's own line, is coded",
+  "further down the river: there it is over the segment's own area, from the main-flow tree (area_source mainflow_tree).",
+  "A segment off its polygon's own line has no row. Six models a",
   "pathway, one run each, and `ensemble`, the median of the six in each month and in the year, each taken apart, which",
   "is the default (pick). A change is a period less the same scenario and forcing's 1981-2010. The runs carry no",
   "glacier model, so change at glacier-fed sites lacks glacier retreat; nothing here scores a change, and the six",
@@ -107,17 +108,6 @@ sp_read <- function(file, key, polygons) {
   if (!identical(x$key, key)) stop(file, " was made from other inputs than the scenario report names", call. = FALSE)
   if (!identical(x$d$watershed_feature_id, polygons)) stop(file, " does not hold the Fraser's polygons", call. = FALSE)
   x$d
-}
-
-# What the report states of the kept accumulations, from one: polygons with a value, those partly
-# covered, polygon-months of zero depth, and md5s of the coverage and of the areas
-sp_facts <- function(d) {
-  m <- as.matrix(d[so_months])
-  v <- !is.na(m[, 1])
-  if (!identical(rowSums(is.na(m)), 12 * !v)) stop("a polygon has some months and not others", call. = FALSE)
-  num <- function(x) md5_text(sprintf("%.17g", x))
-  data.frame(value = sum(v), zero = sum(m[v, ] == 0), part = sum(d$coverage[v] < 1), coverage_md5 = num(d$coverage),
-             area_md5 = num(d$upstream_area_m2))
 }
 
 # ---- the Fraser's edge -----------------------------------------------------------------------------
