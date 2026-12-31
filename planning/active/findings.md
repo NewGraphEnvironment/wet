@@ -280,3 +280,29 @@ pathway's annual defaults load and compare equal. Every plant is seen, by the ch
 rows' check, a value moved by one part in 1e9 by the depth check, two periods' labels swapped by the depths' check, a second
 default by the default check, a wrong watershed group by the group check. About 11 minutes at load near 100, most of it reading
 the accumulations.
+
+## Testing and running the build (2026-12-31)
+
+- `walk_reach()`, the tests' tracer, cannot follow `scripts/segment_flow_check_lib.R`: its functions have an argument named
+  `source`. A code-list test for a script that sources it uses `walk_scripts()` and `walk_wet()`.
+- `wet_segment_monthly()` has no default for `conn`: a read from the parts passes `NULL` first.
+- testthat 3.3.2's `local_mocked_bindings()` replaces a package constant (`wet_scenario_id`) as well as a function, so a
+  Postgres test can stand a throwaway schema in for the tree's.
+- `tests/testthat/test-publish_own.R` can outlast 170 s on a busy machine: run its blocks apart with `test_file(desc = )`.
+- On a busy machine `sfl_segments()` over the province takes about 4.5 minutes on 3 workers and one accumulation about 5 s to
+  read; a two-group trial of `scripts/scenario_publish.R` took about 11 minutes.
+
+## Round 1's three bugs: where each fix goes
+
+- **The subset, per scenario** (`wet_segment_pg()`, `R/wet_segment_monthly.R`): read `subset` for this dataset and scenario from
+  `<schema>.wet_load`, not from the table comment, which names the last load alone. A table loaded before `wet_load` existed has
+  no such record: there the comment still answers. Test: `rcp45` with `months = 0`, then `rcp85` whole, and the read of `rcp45`
+  warns; and the other order, where a whole `rcp45` must not warn. The help's sentence on the comment changes with it.
+- **The stop for a forcing** (same function, `by_groups`): the exemption is for a source with no segment in the loaded groups.
+  In this tree every model has the same segments, so a forcing with no rows stops whatever `groups` was. Test: a load with
+  `groups` and `forcing = "ensemble"`, then a read of another model.
+- **The source description** (`sp_source_description`, `scripts/scenario_publish_lib.R`): the segment's own area is used only
+  where the polygon is coded further down the river than the segment, the words of crate's schema.
+- Fragile: `scripts/scenario_publish.R` reports "no published build" only on a 404, and stops or says so on any other error;
+  `CLAUDE.md` says which of the three `R/` files stales which tree (`R/wet_segment_monthly.R` the catchment tree's alone).
+
