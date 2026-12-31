@@ -153,6 +153,7 @@ test_that("the best of the four starts is kept, and a fit with none stops the ru
   ll <- c("3000" = 2, "10000" = 7, "1e+05" = 3)
   stops_short <- character()
   seen <- list()
+  # nolint next: object_name_linter. SSN2's own argument name
   testthat::local_mocked_bindings(.package = "SSN2", ssn_lm = function(formula, ssn.object, taildown_type,
                                                                        taildown_initial = NULL, ...) {
     net <- taildown_type == "exponential"

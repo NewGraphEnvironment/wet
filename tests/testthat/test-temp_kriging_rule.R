@@ -55,9 +55,11 @@ test_that("each of the three lines passes and fails on its own", {
     expect_identical(names(which(!w$pass)), line)
     expect_identical(utils::tail(w$text, 1), "Recovery: FAIL")
   }
-  at <- function(p, v, col = "expected_z") function(g) {
-    g$leak[[col]][g$leak$pool == p & g$leak$theta == "rate"] <- v
-    g
+  at <- function(p, v, col = "expected_z") {
+    function(g) {
+      g$leak[[col]][g$leak$pool == p & g$leak$theta == "rate"] <- v
+      g
+    }
   }
   fails("leakfree", at("leakfree", -3, "z"))    # exactly 3 is not under 3
   fails("leakfree", at("leakfree", 3.1, "z"))
