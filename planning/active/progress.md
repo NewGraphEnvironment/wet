@@ -28,6 +28,12 @@
 
 - The owner put the release's file in place (15:03 UTC); main merged; the release installed and its stations file made twice, equal. The live published tree (build 79ce4296) is being set aside under `data/publish/_pre393/`, every file held to the live manifest.
 
+- The release is backed up beside the other two (read back with the same md5, no anonymous read). The full suite on the merged tree passes (four parts, 0 failed, 0 skipped with the live snap tests); the six kriging scripts are on the publish list (70993e3a).
+- The run `47d09f623f` is also laid out here from the shipped run's copy, all 277 files' md5s equal to the new run's.
+- 15:12 UTC: the new release's scoring chain started where the run is (`data/logs/393/fit_20261019/chain.log` ends with `CHAIN-END` or `STOP:`). At 15:50 it was in its first pass, 8 of 10 variants scored, about 4.6 minutes a variant. Nothing of the new fit is read or accepted until it ends.
+- 15:09 UTC: the set-aside copy of the live tree started (`data/logs/393/set_aside.log` ends with `SET-ASIDE COMPLETE`); 16 of 35 GB at 15:50.
+- Next, once the chain ends: the checks on `fits.rds`, `scripts/wb_fit_accept.R 20260717 20261019`, `scripts/wb_gauge_area_compare.R`, the pin's three edits, then the two-drainage rehearsal (`data/logs/393/rehearse.sh <dir> 20261019`) before the tables.
+
 ### Resume into a fresh session
 
 ### Resume
