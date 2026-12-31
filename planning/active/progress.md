@@ -208,3 +208,10 @@ mandate; the merge stays with me.
   10 GB with its indexes. The script then ended on a read of its own that named no `period`, which the reader refuses by
   design; the load was not run again for it. Log `full_load_rcp85.log`.
 - Members re-check before Phase 5: #398 free. PUBLISH next.
+- **Published 2026-12-31, 13:40 UTC** (6:40 AM Vancouver): 14 parts, the receipt and the manifest uploaded from f758cece's build,
+  every file verified through an anonymous read. Read back with no credentials: the 14 parts and their digest, and at 08JE001
+  under RCP 8.5 the default's 1981-2010 year (109.960 m3/s) and the six models' median change to 2070-2099 (+25.439), as the
+  scenario report prints them. Logs `publish.log`, `readback.log`.
+- **Phase 6:** members re-checked (#398 free); `NEWS.md`, the README, `CLAUDE.md`, `research/pcic_scenarios.md`,
+  `research/discharge_publish.md` and `research/README.md` say the tree is published; #398's body rewritten; #399 already
+  holds the form its build takes. Next: the closing review round over the report and these texts, the verdict, the archive, the PR.

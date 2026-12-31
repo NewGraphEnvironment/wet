@@ -270,46 +270,45 @@ check's own; the receipt's declaration comes before the first build; the worker 
 ## Phase 5: Batch 69, the upload (only under answer 11 (a), with the prefix open by answer 12)
 
 - [x] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
-- [ ] PUBLISH (`WET_PUBLISH=1`) refuses unless the committed report names this tree's digest and no file in
+- [x] PUBLISH (`WET_PUBLISH=1`) refuses unless the committed report names this tree's digest and no file in
       `sp_code_files` has changed since the build's commit. It uploads each part as one PUT whose md5 S3 checks, then the
       receipt and the manifest, removes any key under the prefix the manifest does not name, reads the public manifest
       anonymously, verifies every file, and rewrites the report's live-build line
-- [ ] If the session's permissions refuse the upload, the owner is handed the one command, and the phase waits for it
-- [ ] The report it leaves modified is committed
-- [ ] Read back from the live tree: `wet_catalog(tree = )`, `wet_catalog_verify()`, and `wet_segment_monthly()` at one of
+- [x] If the session's permissions refuse the upload, the owner is handed the one command, and the phase waits for it
+- [x] The report it leaves modified is committed
+- [x] Read back from the live tree: `wet_catalog(tree = )`, `wet_catalog_verify()`, and `wet_segment_monthly()` at one of
       the 73 gauges, 1981–2010, the year, the default forcing, equal to the report's `base m3/s` for that gauge at three
       decimals; and its six model reads for one later period, whose changes' median is the report's `d m3/s`
-- [ ] `wet_catalog()`'s help and the README now say the tree is published
+- [x] `wet_catalog()`'s help and the README now say the tree is published
 
 Changed by the plan's review: the read-back named a gauge the scenario report does not hold and a number it does not
 print; it now names numbers the report prints.
 
 ## Phase 6: Batch 69, the records
 
-- [ ] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
-- [ ] `research/pcic_scenarios.md`: the stored form and each answer with its date, what is built or published and where,
+- [x] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
+- [x] `research/pcic_scenarios.md`: the stored form and each answer with its date, what is built or published and where,
       the limits, the counts Phase 1 made; its status line and "What is left"
-- [ ] `research/discharge_publish.md`: scenarios live in a tree of their own and why, the default row's rule per tree, the
+- [x] `research/discharge_publish.md`: scenarios live in a tree of their own and why, the default row's rule per tree, the
       `ensemble` forcing as the statistic answer 5 chose (it reads "an ensemble mean" today), and its naming and layout
       sections no longer promise projection partitions in today's dataset; `research/README.md`
-- [ ] `CLAUDE.md`: the new script and lib, the tree, the readers' two new arguments, the loader's rule and its `forcing`,
+- [x] `CLAUDE.md`: the new script and lib, the tree, the readers' two new arguments, the loader's rule and its `forcing`,
       "Published by wet" only if live, and that an edit to the three R files stales the air and catchment trees' next
       uploads
-- [ ] `NEWS.md`: a bullet under the development heading, which says the tree is published only if it is; the pull request
+- [x] `NEWS.md`: a bullet under the development heading, which says the tree is published only if it is; the pull request
       body carries `Bump: minor`
-- [ ] #398's body rewritten to what was decided and built; #399's told the form batch 70 takes
+- [x] #398's body rewritten to what was decided and built; #399's told the form batch 70 takes
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] If the tree was built and not uploaded: the upload, on the owner's word, with the prefix opened first; then the
-      help's and the README's sentences, and #398 marked done by hand once the tree is live
+- [x] The upload was made on 2026-12-31, before the merge, so nothing of it is owed
 - [ ] Anything this build wrote under the worktree's own `data/` is in the main checkout's `data/` before the worktree is
       removed
 - [ ] The air and catchment trees' next uploads each need their build made again first, because code they list changed here
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
