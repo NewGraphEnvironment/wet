@@ -95,8 +95,8 @@ The review moved both scripts here, ahead of the recovery's long run (the code l
 
 The review left this phase a run alone, and replaced "a failed design is amended" with move 45's decision.
 
-- [ ] Run `scripts/temp_kriging_recover.R` (log under `<root>/logs/239/`) and commit `data/checks/temp_kriging_recover.txt` saying PASS on its three lines, before any real score
-- [ ] If it says FAIL: commit the report as it reads, score nothing, and take it to the owner. No setting is tuned to reach a PASS
+- [x] Run `scripts/temp_kriging_recover.R` (log under `<root>/logs/239/`) and commit `data/checks/temp_kriging_recover.txt` saying PASS on its three lines, before any real score
+- [x] (it says PASS, so not needed) If it says FAIL: commit the report as it reads, score nothing, and take it to the owner. No setting is tuned to reach a PASS
 
 ## Phase 4: The real scores
 

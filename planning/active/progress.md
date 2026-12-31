@@ -124,3 +124,4 @@ mandate; the merge stays with me.
 - Round 6 (`review-round6.md`, 38 items): no bug; two sentences of the rule made exact. `tkg_blind()` now moves each left-out theta by an amount of its own, so a predictor that reads only their differences is caught too
 - The blindness check on the real network, under the pilot's seed: all 291 leak-free refits (97 stations, three theta) identical. That run was stopped after it, its sets not needed
 - The rule registered at c8a2739d. Next: the recovery (`recover_1.log`), its report committed before anything real is scored
+- 2026-12-31: the recovery ended after 32.7 hours on a busy machine, PASS on its three lines, no fit failed (`recover_1.log`); a rerun from its cache writes the same bytes. Committed before any real station was scored

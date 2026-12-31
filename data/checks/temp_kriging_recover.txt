@@ -1,0 +1,150 @@
+Recovery of the kriging of air2stream's parameters on the stream network, on simulated stations (#223, #239)
+rule scripts/temp_kriging_rule.R as registered at c8a2739d
+rule: 3ad651e33c92477dfaff52186b25b8d8
+frame: df0de9be8a
+code: afe540c544029df99406197373efe2d5
+network: 8ea7af67e2
+inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
+stations 209, 97 of them with a related station in another fold; seed 239; sets: A 50, B 200, C 50; 3 end-to-end
+theta's variance: traits 50 %, network 25 %, noise 25 %
+truth A: the baseline's network part, shared by flow-connected stations only
+truth B: a tail-down exponential part along the stream
+truth C: no network part, its share given to the noise
+truth B's range 43.4 km: a correlation of 0.5 at the median nearest-station stream distance, 30.1 km
+with no network part the kriging is the baseline's regression in both pools: within 1e-8 of theta's spread
+on one simulated set, each of the 97 leak-free refits a theta is identical when every theta outside its training set is changed
+
+## The known values: mean and spread of theta at the stations' own fits
+ theta     b0    sd sd_network sd_noise
+   eq0  3.337 1.763     0.8813   0.8813
+   eq1  0.701 0.195     0.0974   0.0974
+  rate -2.081 0.752     0.3761   0.3761
+
+## Held-out theta
+bias and rmse in theta's units; floor is the network part and the noise together, null theta's spread; cover is of the
+90 % interval; leak_z is at the stations with a related station in another fold (below 0: neighbours used)
+ truth                    pool  candidate theta      bias  rmse floor  null cover  leak_z
+     A                 blocked regression   eq0 -7.59e-04 1.281 1.246 1.763 0.896 -0.1069
+     A                 blocked regression   eq1  4.27e-05 0.142 0.138 0.195 0.899 -0.3661
+     A                 blocked regression  rate -5.62e-04 0.551 0.532 0.752 0.901 -0.5214
+     A                 blocked    kriging   eq0 -1.41e-03 1.282 1.246 1.763 0.894 -0.5185
+     A                 blocked    kriging   eq1 -1.99e-04 0.142 0.138 0.195 0.898 -0.5299
+     A                 blocked    kriging  rate -1.13e-04 0.552 0.532 0.752 0.899 -0.9245
+     A                leakfree regression   eq0  2.11e-04 1.285 1.246 1.763 0.895  0.2846
+     A                leakfree regression   eq1 -4.69e-05 0.142 0.138 0.195 0.898  0.1852
+     A                leakfree regression  rate -1.55e-03 0.552 0.532 0.752 0.901 -0.3094
+     A                leakfree    kriging   eq0 -1.66e-03 1.289 1.246 1.763 0.894  0.1549
+     A                leakfree    kriging   eq1 -3.62e-04 0.142 0.138 0.195 0.898  0.2750
+     A                leakfree    kriging  rate -1.46e-03 0.552 0.532 0.752 0.900 -0.5202
+     A   removes upstream only regression   eq0  4.31e-04 1.284 1.246 1.763 0.896  0.0494
+     A   removes upstream only regression   eq1 -4.49e-06 0.142 0.138 0.195 0.899 -0.1175
+     A   removes upstream only regression  rate -1.17e-03 0.551 0.532 0.752 0.900 -0.4132
+     A   removes upstream only    kriging   eq0  2.04e-04 1.286 1.246 1.763 0.894 -0.2388
+     A   removes upstream only    kriging   eq1 -3.21e-04 0.142 0.138 0.195 0.898 -0.1865
+     A   removes upstream only    kriging  rate -3.53e-04 0.552 0.532 0.752 0.898 -0.7256
+     A removes downstream only regression   eq0 -1.05e-03 1.283 1.246 1.763 0.896  0.1147
+     A removes downstream only regression   eq1  2.24e-06 0.142 0.138 0.195 0.898 -0.1158
+     A removes downstream only regression  rate -9.08e-04 0.551 0.532 0.752 0.901 -0.4304
+     A removes downstream only    kriging   eq0 -2.86e-03 1.285 1.246 1.763 0.894 -0.1467
+     A removes downstream only    kriging   eq1 -2.08e-04 0.142 0.138 0.195 0.898 -0.1426
+     A removes downstream only    kriging  rate -1.15e-03 0.551 0.532 0.752 0.900 -0.7502
+     B                 blocked regression   eq0 -7.42e-04 1.277 1.246 1.763 0.896 -0.8047
+     B                 blocked regression   eq1  3.50e-05 0.142 0.138 0.195 0.896  0.7200
+     B                 blocked regression  rate  1.20e-04 0.549 0.532 0.752 0.898 -0.9838
+     B                 blocked    kriging   eq0 -4.20e-03 1.272 1.246 1.763 0.896 -3.4256
+     B                 blocked    kriging   eq1  2.87e-04 0.142 0.138 0.195 0.897 -1.3621
+     B                 blocked    kriging  rate -5.16e-04 0.548 0.532 0.752 0.897 -3.4151
+     B                leakfree regression   eq0  1.53e-04 1.280 1.246 1.763 0.895 -0.2336
+     B                leakfree regression   eq1  6.78e-05 0.142 0.138 0.195 0.896  0.9050
+     B                leakfree regression  rate  1.50e-04 0.551 0.532 0.752 0.897 -0.3577
+     B                leakfree    kriging   eq0 -3.73e-03 1.278 1.246 1.763 0.896 -1.2755
+     B                leakfree    kriging   eq1  1.61e-04 0.142 0.138 0.195 0.897  0.1403
+     B                leakfree    kriging  rate -9.93e-05 0.550 0.532 0.752 0.897 -1.3275
+     C                 blocked regression   eq0 -1.76e-03 1.296 1.246 1.763 0.901     NaN
+     C                 blocked regression   eq1 -4.81e-04 0.142 0.138 0.195 0.901     NaN
+     C                 blocked regression  rate  3.65e-05 0.546 0.532 0.752 0.899     NaN
+     C                 blocked    kriging   eq0 -3.09e-03 1.298 1.246 1.763 0.898     NaN
+     C                 blocked    kriging   eq1 -6.85e-04 0.142 0.138 0.195 0.898     NaN
+     C                 blocked    kriging  rate  1.12e-04 0.547 0.532 0.752 0.897     NaN
+
+## The kriging's leak under truth A, simulated and expected
+z: the simulated leak in Monte Carlo standard errors. expected: its mean given each fit's own weights and the known
+covariance of the network part, over the variance of the network part and the noise together; expected_z: that mean over
+its standard error across the sets; expected_max: the largest at one station in one set, sign aside. The weights gave
+SSN2's prediction at each of these stations within 1e-6 of theta's spread. Where no weight falls on a station that shares
+the held-out one's network part the expected leak is 0 and has no expected_z
+                    pool theta      z expected expected_z expected_max
+                 blocked   eq0 -0.518 -0.01924      -33.4        0.416
+                 blocked   eq1 -0.530 -0.01846      -31.8        0.315
+                 blocked  rate -0.924 -0.01873      -40.4        0.350
+                leakfree   eq0  0.155  0.00000        NaN        0.000
+                leakfree   eq1  0.275  0.00000        NaN        0.000
+                leakfree  rate -0.520  0.00000        NaN        0.000
+   removes upstream only   eq0 -0.239 -0.00981      -29.2        0.433
+   removes upstream only   eq1 -0.186 -0.00946      -29.0        0.330
+   removes upstream only  rate -0.726 -0.00945      -36.5        0.357
+ removes downstream only   eq0 -0.147 -0.01083      -35.5        0.399
+ removes downstream only   eq1 -0.143 -0.01036      -32.4        0.267
+ removes downstream only  rate -0.750 -0.01043      -41.0        0.317
+
+## The kriging's squared error less the regression's (below 0: the kriging is better)
+share_of_floor is the difference over the variance of the network part and the noise together
+ truth     pool theta difference share_of_floor     z
+     B  blocked   eq0  -1.30e-02       -0.00837 -4.17
+     B  blocked   eq1  -1.24e-04       -0.00653 -3.15
+     B  blocked  rate  -1.96e-03       -0.00694 -3.79
+     B leakfree   eq0  -4.97e-03       -0.00320 -1.70
+     B leakfree   eq1  -7.03e-05       -0.00370 -1.97
+     B leakfree  rate  -8.32e-04       -0.00294 -1.68
+     C  blocked   eq0   5.72e-03        0.00368  1.95
+     C  blocked   eq1   1.09e-04        0.00577  2.66
+     C  blocked  rate   1.94e-03        0.00687  3.95
+
+## The covariances fitted: quartiles over the fits that did not fail
+own_start_short: fits where the best of the four starts has a log-likelihood over SSN2's own by more than 0.5
+known: network share 0.50 under A and B, 0 under C; range 43.4 km under B
+ truth                    pool theta  fits own_start_short failed boundary               range_km           network_share
+     A                 blocked   eq0  3550            1215      0      424      9.1 /   24 / 75.5    0.189 / 0.355 / 0.55
+     A                 blocked   eq1  3550             923      0      296     7.31 /   34 /  148   0.135 / 0.305 / 0.618
+     A                 blocked  rate  3550             887      0      481     11.4 / 42.1 /  167     0.1 / 0.247 / 0.544
+     A                leakfree   eq0  4850            1457      0      659     11.7 / 27.7 /  135   0.171 / 0.319 / 0.558
+     A                leakfree   eq1  4850            1229      0      426     5.41 / 26.7 /  134    0.142 / 0.32 / 0.634
+     A                leakfree  rate  4850            1228      0      734     8.87 / 36.9 /  181   0.109 / 0.258 / 0.584
+     A   removes upstream only   eq0  1350             408      0      175     10.2 / 26.7 / 99.5    0.172 / 0.35 / 0.568
+     A   removes upstream only   eq1  1350             312      0      129     6.22 / 30.2 /  139   0.143 / 0.324 / 0.644
+     A   removes upstream only  rate  1350             309      0      183     8.62 / 36.5 /  155     0.107 / 0.28 /  0.6
+     A removes downstream only   eq0  4100            1242      0      539     12.4 / 27.7 /  146   0.171 / 0.311 / 0.554
+     A removes downstream only   eq1  4100            1085      0      359     5.39 / 26.5 /  136   0.141 / 0.315 / 0.629
+     A removes downstream only  rate  4100            1040      0      626     9.22 / 37.9 /  206   0.108 / 0.254 / 0.573
+     B                 blocked   eq0 14200            2221      0      266     30.3 / 45.5 / 72.4   0.404 / 0.535 / 0.649
+     B                 blocked   eq1 14200            1880      0      355       28 / 45.6 / 77.6   0.409 / 0.529 / 0.677
+     B                 blocked  rate 14200            2277      0      454     24.7 / 41.9 / 72.1      0.4 / 0.52 / 0.686
+     B                leakfree   eq0 19400            3271      0      389     28.8 / 45.6 / 74.3   0.396 / 0.536 / 0.657
+     B                leakfree   eq1 19400            2599      0      479     27.3 / 44.5 / 76.5   0.404 / 0.536 / 0.694
+     B                leakfree  rate 19400            3048      0      767     24.8 / 42.6 /   75   0.385 / 0.546 / 0.702
+     C                 blocked   eq0  3550             580      0      867 4.59 / 48.2 / 1.23e+03 0.0253 / 0.0889 / 0.354
+     C                 blocked   eq1  3550             390      0      878     2.47 / 24.3 /  919  0.0302 / 0.106 / 0.346
+     C                 blocked  rate  3550             841      0      510     2.76 / 10.3 /  103    0.068 / 0.24 / 0.572
+
+## End to end under truth B: GSDD mean absolute error by station, degC-days, mean and range over the sets
+simulated: the run on the simulated parameters; own_fit: the benchmark
+                 run gsdd_mae          range
+           simulated    119.4 115.8 to 124.1
+             own_fit     96.8  94.6 to 100.6
+        blocked mean    554.4 507.9 to 578.7
+  blocked regression    425.5 396.2 to 444.6
+       blocked donor    472.4 467.6 to 478.7
+     blocked kriging    423.5 396.2 to 439.2
+       leakfree mean    559.0 511.7 to 584.8
+ leakfree regression    425.0 393.8 to 446.0
+      leakfree donor    468.3 454.4 to 478.3
+    leakfree kriging    423.2 393.5 to 443.1
+station-years left out of a set, where a run or the simulated record has no GSDD: 0, 0, 0
+the kriging's fits in these sets: 1512, failed 0
+
+## Checks
+1. Leak-free check (truth A, leak-free pool: |z| under 3 and no expected leak over 1e-08 on every theta): PASS
+2. The check can fail (truth A, three pools known to leak: the expected leak's z below -3 on every theta): PASS
+3. The network is found (truth B, blocked CV: the kriging's squared error less the regression's, z below -3 on every theta): PASS
+Fits that failed (at most 1 % under each truth, and in the end-to-end sets): PASS
+Recovery: PASS
