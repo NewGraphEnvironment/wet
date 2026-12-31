@@ -234,3 +234,30 @@ them, and this move uses none of them. The installed wet is 0.15.1; the scripts 
   across the 48; 5,131 polygons partly covered and 644,656 with a value; two of rule 5's 73 gauges not wholly covered,
   08JD006 (0.9946) and 08JE001 (0.9999).
 - The fwapg fork's issue on the CMIP6 runs and cd's exploration of future climate carry the answers in their bodies.
+
+## Phase 4's design, settled while reading (2026-12-31), before the build script is written
+
+- **Segments published:** those with a lookup polygon in the Fraser, on its own line, whose polygon has a value: 999,751
+  (the scenario report's 1,011,999 less 12,248), in 69 watershed groups. NATR has 2.
+- **Order in a part:** watershed group, segment, period, month, one row group a watershed group, written group by group
+  with the four periods' values held as matrices (`so_segment()` over the kept segments). Fourteen tasks, one a part.
+- **The ensemble** is `so_ensemble()`'s median, `(third + fourth smallest) / 2` of six, over `runoff_mm` and `q_m3s` in each
+  of the 13 months and each period. The check's duckdb formula is the same expression over `list_sort()`, so it can be held
+  to identical. Read the six model parts a watershed group at a time.
+- **The flow check's lib:** `sfc_scaled <- c("wet_balance", "pcic_gridded")`, used in `sfc_check_depth()` and
+  `sfc_check_mark()` only. `sfc_compare()` keeps its one name.
+- **What the check stands on:** `sfc_sql` run for every watershed group and `sfc_rule()` with the province run's
+  `upstream/100.rds` (`watershed_feature_id`, `wscode`, `upstream_area_m2`). It gives the expected segments, their polygon,
+  the case and the ratio, apart from `sfl_segments()`. The run is named by a setting, and its key is held to the segment
+  report's (042b51cc4a).
+- **Months are held exactly** to the accumulation's depths, the year to `sfc_tol` (it is summed by another path).
+- **A trial** (`WET_SP_GROUPS`) builds some watershed groups under the logs, and `WET_SP_PLANT` runs there on one part a
+  plant, so the five breaks are shown in one session without five province reads of the lookup.
+- **The loader's check in the build** loads one pathway's default rows for month 0. The whole of one pathway's default (52
+  million rows) is loaded once, apart from the build, and dropped.
+- **The 73 gauges** are all on their polygon's own line and none is in the case, so every one is read from the parts. They
+  lie in 43 watershed groups.
+- **PCIC's citation form** for these runs: "Pacific Climate Impacts Consortium, University of Victoria, (January 2020).
+  VIC-GL BCCAQ CMIP5: Gridded Hydrologic Model Output. Downloaded from <Permalink> on <Date>."
+- **The code list** is derived in its test by `walk_reach()` from the build script, with the receipt declaration and the
+  three reference reports added.

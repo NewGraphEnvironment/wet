@@ -103,3 +103,19 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-31 (UTC): resumed, and the owner's answers recorded
+
+- Resumed from the park: only `CLAUDE.md`'s generated conventions had moved on main; merged at ad4026a7. The twelve answers
+  are in the plan (8935c9c5), every one (a).
+- **Phase 1 done** (d7064e04, and its record at 2364452e): `scripts/scenario_publish_lib.R` and its tests; every hold passed;
+  the edge is the three segments expected. The two issues that waited on the answers carry them.
+- **Phase 3 done** (2364452e), before Phase 2's release, as the plan allows: readers, loader, catalogue, help pages and tests.
+  Every earlier test of the four files passes unedited. The code-list tests of the air tree, the catchment tree, the trait
+  candidates and the flow forms pass.
+- **Phase 2 open:** crate's issue is NewGraphEnvironment/crate#104, on branch `104-discharge-scenario-schema`, not pushed.
+  Reviews 1 and 2 are fixed there (f7ab318, 45e5cd6). Round 2's finding was inside round 1's fix, so round 3 is an
+  enumeration of every sentence the branch wrote, and it is running. After it: the round's fixes, the pull request with
+  `Bump: minor`, the merge and the release (answer 10), the install, then wet's `DESCRIPTION`.
+- **Next here:** Phase 4, by the design at the end of `findings.md`: `scripts/segment_flow_check_lib.R`'s named set, the
+  receipt declaration, the lib's rows, ensemble, writer and checks with tests, then `scripts/scenario_publish.R`.
