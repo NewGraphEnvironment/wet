@@ -84,7 +84,8 @@ test_that("each script's workers have what they read, when they read it", {
   # the calls at the top level, in verify() each time it is called, and in the libraries' readers
   calls <- c(segment_output.R = 1L, segment_daily_output.R = 3L, discharge_publish.R = 3L,
              segment_flow_compare.R = 4L, segment_lut_area.R = 3L, scenario_output.R = 4L,
-             segment_depth.R = 3L, scenario_publish.R = 4L)
+             segment_depth.R = 3L, scenario_publish.R = 4L, temp_kriging_recover.R = 4L,
+             temp_kriging.R = 3L)
   for (f in names(calls)) {
     r <- look(src(f))
     expect_identical(r$calls, calls[[f]], info = f)
