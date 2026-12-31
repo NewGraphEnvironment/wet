@@ -305,3 +305,9 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 - Rounds 2 and 3 clean at 431d89dd and 16b25b2c; no round found a defect inside a fix.
 - Routed PCIC's own error at the gauges, 23.1 to 22.3 % over 290 and 11.8 to 7.0 % over the 19 largest, is **the snaps, not the gauges' area**: the error is flow over flow, so the area cancels. 08KH006, 08KG003 and 08MH141 moved off side channels onto the river (#361) and 08KD006 by the tie-break (#393); 08KH006 alone is the change over the 19 largest. Say so in the research text.
 - The rehearsal's first run stopped at `scripts/segment_output.R`'s province-wide count of the segments in the case (38 in two drainages, 53,833 in the province): the clone's copy of that number is changed, nothing here.
+
+### What the refit moves against the live tables (2026-12-31, `wb_release_changes_20261019.txt`)
+
+- 3,223,412 watersheds with a value in both, none lost or gained. The annual depth changes by a median absolute 0.01 mm; the 5th to 95th percentiles are -0.02 to +0.11 %. Past 1 %: 14,808 watersheds (0.46 %); past 10 %: 1,390 (0.04 %); the largest is 17.7 mm.
+- No printed ratio of the seven major rivers moves. The default source moves at 27 of 4,532,843 segments (21 to the balance, 6 to routed PCIC), in 7 watershed groups; routed PCIC's flows are the live ones.
+- So an upload replaces nearly every balance row with a value a reader would not tell from the one there: it is worth making for the record the tables name (the release, the fit, the gauges' area), not for a change in flow. That belongs in the upload question.
