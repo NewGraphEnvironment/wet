@@ -9,7 +9,7 @@
 # BUILD makes no accumulation and no request to PCIC. It reads the 48 accumulations
 # scripts/scenario_output.R kept, each held to its line in data/checks/scenario_output_20260717.txt, gives
 # each segment on its polygon's own line that polygon's depths (scripts/scenario_publish_lib.R), and
-# writes one part a pathway and model, with a row group a watershed group:
+# writes one part a pathway and model, each row group one watershed group's:
 #   <WET_DATA_ROOT>/publish/discharge_scenario/fwa/v1/segment_monthly/scenario=/forcing=/source=/part-100.parquet
 #   <WET_DATA_ROOT>/publish/discharge_scenario/fwa/v1/receipt.json, manifest.json
 # plus the tracked report data/checks/scenario_publish_20260717.txt, which holds no time, host or path, so a

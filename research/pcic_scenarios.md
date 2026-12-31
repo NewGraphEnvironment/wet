@@ -125,7 +125,7 @@ The stored form is the owner's, each point settled on 2026-12-31:
 
 **The edge.** Three routed segments have a polygon on one side of the Fraser's divide and a PCIC outlet on the other: 831798080 (watershed group TAKL, a coast outlet), 832673613 (FRCN, a Columbia outlet) and 868144510 (SKGT, a Fraser outlet). All three are off their polygon's own line, so none has a scenario flow, here or in a routed half that keeps the same rule.
 
-**How it is read.** `wet_segment_monthly(NULL, segments, scenario = "rcp45", period = "2041-2070")` returns the default; `forcing = "CanESM2"` a model; `wet_db_load()` loads one pathway, with `forcing` to choose the models. The historical tree's reads are unchanged.
+**How it is read.** `wet_segment_monthly(NULL, segments, scenario = "rcp45", period = "2041-2070")` returns the default; `forcing = "CanESM2"` a model; `wet_db_load()` loads one pathway, with `forcing` to choose the models. The historical tree reads as it did, but for one case: a table loaded for some watershed groups, asked for a scenario it does not hold, stops instead of giving missing values.
 
 **How it is checked.** Each part is read back from disk and held to the accumulation it came from and to the area rule restated by other SQL, with the polygons' areas read from the water balance's province run. The ensemble is worked out again from the model parts in duckdb. The 73 gauges of rule 5, read through `wet_segment_monthly()`, must give the scenario report's flows and changes as printed. Five faults put in on purpose (a segment dropped, a value moved by one part in a billion, two periods' labels swapped, a second default, a wrong watershed group) are each seen by the check that names it.
 

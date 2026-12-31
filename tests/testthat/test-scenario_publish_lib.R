@@ -219,7 +219,7 @@ test_that("each plant is seen by the check that names it", {
   expect_true("a month's depth, the accumulation's" %in%
                 faults(e$sp_check_part(b$files[2], b$expected, b$rule, b$acc[[3]], FALSE)))
   more <- rbind(b$expected, transform(b$expected[5, ], watershed_group_code = "ZZZZ", linear_feature_id = 99L))
-  expect_true("a row group a watershed group" %in% faults(e$sp_check_part(b$files[2], more, b$rule, b$acc[[2]], FALSE)))
+  expect_true("row groups, each one watershed group's" %in% faults(e$sp_check_part(b$files[2], more, b$rule, b$acc[[2]], FALSE)))
 })
 
 test_that("rows the schema would change are refused", {
@@ -301,4 +301,23 @@ test_that("the upload guard's file list is what the build runs and reads", {
             sprintf("data/checks/%s_%s.txt", c("scenario_output", "scenario_basis", "segment_output"), e$sp_release))
   expect_true(all(file.exists(file.path(sp_root(), read))))
   expect_setequal(e$sp_code_files, c(got, read))
+})
+
+test_that("a watershed group past the writer's cap takes several row groups, and each is checked", {
+  e <- sp_build_env()
+  b <- sp_made_tree(e, withr::local_tempdir())
+  f <- withr::local_tempfile(fileext = ".parquet")
+  # 52 rows a segment, so no group of two segments fits one
+  e$sp_part_write(b$values[[1]], b$seg, f, FALSE, cap = 60L)
+  r <- arrow::ParquetFileReader$create(f)
+  expect_gt(r$num_row_groups, length(unique(b$expected$watershed_group_code)))
+  for (i in seq_len(r$num_row_groups)) {
+    expect_length(unique(as.data.frame(r$ReadRowGroup(i - 1L))$watershed_group_code), 1L)
+  }
+  x <- e$sp_check_part(f, b$expected, b$rule, b$acc[[1]], FALSE, cap = 60L)
+  expect_true(all(x$differing == 0))
+  expect_identical(x$compared[-1], e$sp_check_part(b$files[1], b$expected, b$rule, b$acc[[1]], FALSE)$compared[-1])
+  # read as if each group fitted one, the rows are not where the check looks
+  x <- e$sp_check_part(f, b$expected, b$rule, b$acc[[1]], FALSE)
+  expect_true("row groups, each one watershed group's" %in% x$check[x$differing > 0])
 })

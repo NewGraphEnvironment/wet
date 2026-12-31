@@ -246,6 +246,10 @@ test_that("what a pathway's read cannot take is refused by name", {
   expect_error(wet_segment_monthly(NULL, 701001, catalog = hist, forcing = "climr"), "historical takes neither")
   expect_error(wet_segment_monthly(NULL, 701001, scenario = "rcp45", period = "1981-2010", catalog = hist),
                "the catalog is discharge/fwa/v1: give wet_catalog\\(tree = \"discharge_scenario\"\\)")
+  # base subset() drops the catalogue's attributes, and the parts it keeps still read
+  q <- wet_segment_monthly(NULL, 701001, scenario = "rcp45", catalog = subset(cat, forcing == "ensemble"),
+                           period = "1981-2010")
+  expect_identical(sum(!is.na(q$q_m3s)), 13L)
   expect_error(read(), "no parts for discharge/fwa/v1/segment_monthly historical")
   expect_error(wet_segment_monthly(structure(list(), class = "none"), 701001, scenario = "rcp45", from = "fwapg",
                                    period = "1981-2010", forcing = "CanESM2"), "historical scenario only, not rcp45")

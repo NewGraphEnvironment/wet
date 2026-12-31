@@ -205,9 +205,13 @@ sp_plant <- function(x, plant) {
   )
 }
 
-# One part, a row group a watershed group, so a read of one group opens one. No time, host or path is
+# The rows Arrow's writer puts in one row group at most, whatever it is asked for: 11 of the Fraser's 69
+# watershed groups have more, and take two or, one of them, four
+sp_row_group_max <- 1048576L
+
+# One part, each row group one watershed group's, so a read of one group opens its own alone. No time, host or path is
 # written into the file. `values` is a list by period of so_segment()'s over `seg`.
-sp_part_write <- function(values, seg, path, pick, plant = NULL) {
+sp_part_write <- function(values, seg, path, pick, plant = NULL, cap = sp_row_group_max) {
   stopifnot(identical(names(values), names(so_periods)),
             all(vapply(values, function(v) identical(v$linear_feature_id, seg$linear_feature_id), NA)))
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
@@ -223,7 +227,7 @@ sp_part_write <- function(values, seg, path, pick, plant = NULL) {
       props <- arrow::ParquetWriterProperties$create(names(x), compression = "zstd", write_statistics = TRUE)
       w <- arrow::ParquetFileWriter$create(tab$schema, sink, properties = props)
     }
-    w$WriteTable(tab, chunk_size = nrow(x))
+    w$WriteTable(tab, chunk_size = min(nrow(x), cap))
     n <- n + nrow(x)
   }
   w$Close()
@@ -256,13 +260,19 @@ sp_expected <- function(rule, d) {
 # A part against the accumulations it was made from (`acc` NULL for the ensemble's, whose values are held to
 # the models' rows by sp_check_ensemble()): the segments, periods and months it must hold and no
 # other, its watershed groups, depths, coverage, flows, areas and default.
-sp_check_part <- function(path, expected, rule, acc, default) {
+sp_check_part <- function(path, expected, rule, acc, default, cap = sp_row_group_max) {
   t <- sp_tally()
   f <- arrow::ParquetFileReader$create(path)
   groups <- unique(expected$watershed_group_code)
-  t$add("a row group a watershed group", sp_count(f$num_row_groups != length(groups)))
-  for (i in seq_len(min(f$num_row_groups, length(groups)))) {
-    x <- as.data.frame(f$ReadRowGroup(i - 1L))
+  # which watershed group each row group is to hold: as many as its rows fill, in the groups' order
+  rows <- as.vector(table(factor(expected$watershed_group_code, groups))) * 13 * length(so_periods)
+  holds <- rep(seq_along(groups), ceiling(rows / cap))
+  t$add("row groups, each one watershed group's", sp_count(f$num_row_groups != length(holds)))
+  for (i in seq_along(groups)) {
+    at <- which(holds == i)
+    at <- at[at <= f$num_row_groups]
+    if (!length(at)) next
+    x <- as.data.frame(f$ReadRowGroups(at - 1L))
     e <- expected[expected$watershed_group_code == groups[i], ]
     t$add("the segment's watershed group",
           sp_count(x$watershed_group_code != e$watershed_group_code[match(x$linear_feature_id, e$linear_feature_id)]))

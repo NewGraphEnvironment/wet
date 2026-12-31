@@ -51,9 +51,9 @@ and \code{\link[=wet_segment_daily]{wet_segment_daily()}} read it).}
 \verb{s3://fresh-bc/catchment/fwa/v1/} (\code{\link[=wet_segment_traits]{wet_segment_traits()}} reads it).}
 }
 A fourth tree, \code{"discharge_scenario"}, is flow per stream segment of the
-Fraser under two emissions pathways (\code{\link[=wet_segment_monthly]{wet_segment_monthly()}} reads it). It is
-not published yet: read it from a manifest named by path, or by option
-\code{wet.scenario_catalog_url}.
+Fraser under two emissions pathways (\code{\link[=wet_segment_monthly]{wet_segment_monthly()}} reads it). Its
+address is \verb{s3://fresh-bc/discharge_scenario/fwa/v1/}; option
+\code{wet.scenario_catalog_url} names another manifest to read in its place.
 }
 \details{
 The bucket allows no listing, so the manifest is how a reader finds the keys.

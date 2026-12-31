@@ -399,8 +399,10 @@ wet_segment_parts <- function(dataset, ids, source, scenario, groups, catalog, o
     stop("install duckdb to read the parquet parts, or pass `conn` after wet_db_load()", call. = FALSE)
   }
   if (is.null(catalog)) catalog <- if (is.null(one)) wet_catalog() else wet_catalog(tree = "discharge_scenario")
-  if (!is.null(one) && !identical(attr(catalog, "id"), wet_scenario_id)) {
-    stop("scenario ", scenario, " is in the tree ", wet_scenario_id, ", and the catalog is ", attr(catalog, "id"),
+  # by the dataset, not the catalogue's `id`: base subset() drops its attributes
+  if (!is.null(one) && !dataset %in% catalog$dataset) {
+    stop("scenario ", scenario, " is in the tree ", wet_scenario_id, ", and the catalog is ",
+         attr(catalog, "id") %||% paste("of", paste(unique(catalog$dataset), collapse = ", ")),
          ": give wet_catalog(tree = \"discharge_scenario\")", call. = FALSE)
   }
   parts <- catalog[catalog$dataset == dataset & catalog$scenario == scenario, , drop = FALSE]

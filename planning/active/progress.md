@@ -170,3 +170,16 @@ mandate; the merge stays with me.
   sentences on the stored form, the sentence and NEWS on a scenario a table does not hold, the workers' memory. The help's
   example moves to a gauge with no glacier above it, 08JE001 on the Stuart River.
 - **Build 1**: the twelve model parts are written and checked at 6:18 UTC on 2026-12-31, 101 minutes on 3 workers.
+- **Build 1 finished at 7:13 UTC on 2026-12-31 and stopped on its own checks**, the manifest held back: seven checks of the
+  models' parts and three of the ensemble's failed. The parts are right (the gauges, the readers and the load agree with the
+  scenario report); the check was wrong. Arrow's writer caps a row group at 1,048,576 rows, so 11 of the 69 watershed groups
+  take more than one (82 row groups in all), and the check took one a group and read the wrong ones from the first split on.
+  No small trial reaches the cap. Writer and check now share `sp_row_group_max`, with a test at a small cap; the parts' bytes do
+  not change, so their md5s in that run's report are what the next builds should give: tree parts md5
+  4f88e376ab5cdfda8d2044c4e1d20103.
+- **Round 4** (`review-round4.md`), an enumeration of round 3's fixes: one stale sentence in `research/pcic_scenarios.md` and
+  the reader refusing a catalogue put through `subset()`, both fixed. `wet_catalog()`'s help now gives the tree's address, so
+  it needs no change after the upload.
+- **Next:** round 5 (an enumeration of these fixes), one full-size part through the repaired check, the rest of the test
+  suite (run from the worktree `wet-406-test` at 01cc8fc6), then the two builds at one commit, their report committed, the
+  prefix opened by the owner, PUBLISH, then Phase 6 and the PR.
