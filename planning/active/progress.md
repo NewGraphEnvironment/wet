@@ -189,3 +189,10 @@ mandate; the merge stays with me.
   every wrong value or row is seen.
 - One full-size part through the repaired check: 51,987,052 rows, none differing. Build 2 was stopped minutes in, before it
   wrote a part, and starts again at the commit after round 5.
+- **Round 6** (`review-round6.md`), an enumeration of round 5's fixes: clean, so the review of the code ends there. **The verdict
+  is not written yet:** the build's report, and the sentences that change with the upload (`NEWS.md`, `CLAUDE.md`'s "Published by
+  wet", the README), are outside `planning/` and `research/`, so they need a closing round of their own, and then step 4b's block
+  records `enumeration`, the rounds run, and that fixes had defects inside them.
+- **Builds 2 and 3** run one after the other at f758cece from the worktree `wet-406-build` (started 8:08 UTC on 2026-12-31),
+  their reports compared byte for byte. **Next:** commit the report from there, the owner opens the prefix, PUBLISH from that
+  worktree's commit or a later one with no file in `sp_code_files` changed, then the texts, the closing round, the archive, the PR.
