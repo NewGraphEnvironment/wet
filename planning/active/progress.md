@@ -217,3 +217,5 @@ mandate; the merge stays with me.
   holds the form its build takes. Next: the closing review round over the report and these texts, the verdict, the archive, the PR.
 - **Round 7** (`review-round7.md`), the closing enumeration over the report and the published texts: 70 items, 68 right; two
   sentences in `research/` corrected (how the upload was checked; the bucket's versioning). Round 8 reads the two corrections.
+- **Round 8** (`review-round8.md`), an enumeration of round 7's two corrections and what depends on them: 36 items, one sentence
+  not right (a storage charge that can no longer apply), cut rather than reworded. The loop ends there.

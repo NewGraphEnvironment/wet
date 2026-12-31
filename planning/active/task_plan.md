@@ -302,16 +302,16 @@ print; it now names numbers the report prints.
 ## Owed at the end (reported, done after merge)
 
 - [x] The upload was made on 2026-12-31, before the merge, so nothing of it is owed
-- [ ] Anything this build wrote under the worktree's own `data/` is in the main checkout's `data/` before the worktree is
-      removed
+- [x] Nothing to move: the worktrees hold no untracked data but a copy of the committed report; every log is already in the
+      main checkout's `data/logs/406/`
 - [ ] The air and catchment trees' next uploads each need their build made again first, because code they list changed here
 
 ## Validation
 
 - [x] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
