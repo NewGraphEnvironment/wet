@@ -134,3 +134,12 @@ mandate; the merge stays with me.
   trial with its plants, two full builds at one commit, and the report.
 - **Phase 4's build script written** (`scripts/scenario_publish.R`), and a two-group trial with every plant passes; crate's round 4
   fixed by cutting (b868394), round 5 running. The full build waits on crate's release.
+- **Phase 2:** crate's review closed at round 5, an enumeration of 38 sentences, clean. crate PR #105 is open, its checks green and its
+  state clean; the merge and release run under the owner's answer 10. After them: install that release, `DESCRIPTION`'s
+  `crate (>= 0.28.0)` to the new version, tick Phase 2.
+- **Phase 4:** the batch's members were free when re-checked (2026-12-31, FREE #398). A trial over GUIC and MUSK stopped where the
+  script read the gauges with no `conn` (fixed at 84a79243); the 12 gauge lines read from that trial's tree are the scenario
+  report's as printed. A one-group trial over GUIC with every plant is running. **Next:** the full build twice at one commit
+  (`WET_PROVINCE_RUN`, `WET_FWAPG_COMMIT=5d50cc1`, `WET_WORKERS=3`), the report committed, then the owner opens the prefix.
+- **Phase 6 begun early:** `research/pcic_scenarios.md`, `research/discharge_publish.md`, `CLAUDE.md` and `NEWS.md` written (745dc480); two
+  sentences say the tree is not built or uploaded and change when it is. `research/README.md` and issues #398 and #399 are left.
