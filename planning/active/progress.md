@@ -143,3 +143,8 @@ mandate; the merge stays with me.
   (`WET_PROVINCE_RUN`, `WET_FWAPG_COMMIT=5d50cc1`, `WET_WORKERS=3`), the report committed, then the owner opens the prefix.
 - **Phase 6 begun early:** `research/pcic_scenarios.md`, `research/discharge_publish.md`, `CLAUDE.md` and `NEWS.md` written (745dc480); two
   sentences say the tree is not built or uploaded and change when it is. `research/README.md` and issues #398 and #399 are left.
+- **Phase 2 done:** crate PR #105 merged (802522f), v0.29.0 released (55d411a) with its checks green, and installed; wet asks for
+  `crate (>= 0.29.0)`. "Only under answer 4 (b) or 8 (b)" in Phase 4 does not apply: both answers were (a).
+- The one-group trial over GUIC passes every check and shows every plant. The check of a part is about 3 s of CPU per million
+  rows; a busy machine makes it 10 times that, so the full build is hours. It runs from a second worktree at one commit, so
+  this one can be edited meanwhile.

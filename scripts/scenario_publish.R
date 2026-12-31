@@ -360,10 +360,11 @@ if (nrow(gauges)) {
 stamp("the gauges read through wet_segment_monthly()")
 
 # ---- through the loader: one pathway's annual default rows ------------------------------------------
+# With them, the same rows through wet_segment_monthly() at the gauges, held to the part to the last digit
 load_check <- function(rcp) {
   on.exit(DBI::dbExecute(conn, sprintf("DROP SCHEMA IF EXISTS %s CASCADE", db_schema)), add = TRUE)
   suppressMessages(wet_db_load(conn, cat_local, sp_dataset, scenario = rcp, months = 0, pick_only = TRUE,
-                               cache_dir = tempfile("load")))
+                               forcing = sp_ensemble, cache_dir = tempfile("load")))
   db <- DBI::dbGetQuery(conn, sprintf(
     "SELECT linear_feature_id::int AS linear_feature_id, period, forcing, pick, q_m3s FROM %s.fwa_v1_%s WHERE scenario = $1",
     db_schema, sp_unit), params = list(rcp))
@@ -373,9 +374,13 @@ load_check <- function(rcp) {
   key <- function(d) d$linear_feature_id * 10 + match(d$period, names(so_periods))
   i <- match(key(x), key(db))
   bad <- !(db$q_m3s[i] == x$q_m3s & db$pick[i] & db$forcing[i] == sp_ensemble) %in% TRUE
-  c(compared = nrow(x), differing = sum(bad) + abs(nrow(db) - nrow(x)))
+  read <- unlist(lapply(names(so_periods), function(p) if (nrow(gauges)) read_gauges(rcp, p)))
+  part <- x$q_m3s[match(as.vector(outer(gauges$id * 10, seq_along(so_periods), `+`)), key(x))]
+  list(load = c(compared = nrow(x), differing = sum(bad) + abs(nrow(db) - nrow(x))),
+       read = c(compared = length(part), differing = sum(!(read == part) %in% TRUE)))
 }
-chk_load <- load_check(so_rcps[1])
+chk <- load_check(so_rcps[1])
+chk_load <- chk$load
 DBI::dbDisconnect(conn)
 stamp("one pathway's annual defaults loaded, compared and dropped")
 
@@ -386,6 +391,8 @@ two <- function(label, k) {
           pf(k[["compared"]] > 0 && k[["differing"]] == 0))
 }
 rows_want <- nrow(expected) * 13 * length(so_periods) * length(part_keys)
+# the scenario report's segments with a value, less those off their polygon's own line
+counted <- unique(rep_out$runs$value - rep_out$runs$off)
 line_rows <- function(label, a, b) sprintf("%s: %s, %s expected -> %s", label, sp_big(a), sp_big(b), pf(a == b))
 off <- sum(!in_basin$own_line)
 no_value <- sum(in_basin$own_line) - nrow(seg)
@@ -407,11 +414,13 @@ report <- c(
   sprintf("published: %s in %d watershed groups, %s of them over the main-flow tree's area", sp_big(nrow(seg)),
           length(unique(seg$watershed_group_code)), sp_big(sum(seg$case))),
   line_rows("published, by the rule restated", nrow(seg), nrow(expected)),
+  if (!length(trial)) line_rows("published, by the scenario report's counts", nrow(seg), counted),
   "",
   "## Parts",
   line_rows("rows written", n_rows, rows_want),
   line_rows("rows in the manifest", sum(cat_local$rows), rows_want),
-  sprintf("%s  %s rows  md5 %s", cat_local$key, sp_big(cat_local$rows), cat_local$md5),
+  sprintf("%s  %s rows  %s bytes  md5 %s", cat_local$key, sp_big(cat_local$rows),
+          sp_big(file.size(file.path(root, cat_local$key))), cat_local$md5),
   "",
   sprintf("## The %d models' parts, read back", nrow(so_runs)),
   sp_check_line(chk_models),
@@ -423,7 +432,8 @@ report <- c(
   sprintf("gauge bundle md5 %s, rule 5's; %d gauges in %d watershed groups", bundle_md5, nrow(gauges), length(gauge_groups)),
   if (length(trial) && !nrow(gauges)) "a trial with no gauge in its watershed groups: none read" else c(
     two("scenario report's gauge lines (the median 1981-2010 flow, and the six models' changes) made again", chk_gauges),
-    two("a read that names no forcing, the ensemble's", chk_default)
+    two("a read that names no forcing, the ensemble's", chk_default),
+    two(sprintf("%s's default years at the gauges, the part's to the last digit", so_rcps[1]), chk$read)
   ),
   two(sprintf("%s's annual default rows loaded by wet_db_load()", so_rcps[1]), chk_load),
   "",

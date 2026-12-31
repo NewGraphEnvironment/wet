@@ -141,27 +141,27 @@ stated artifact.
 
 ## Phase 2: Batch 69, the schema in crate
 
-- [ ] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
-- [ ] Read how crate took the catchment tree's schema (its registry row, YAML, decision record, tests and news), and its
+- [x] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
+- [x] Read how crate took the catchment tree's schema (its registry row, YAML, decision record, tests and news), and its
       open issue on renaming the source family `nge`: if that has landed, the new schema sits under the new family
-- [ ] In crate, an issue and a pull request for the new tree's `segment_monthly`: the columns of today's monthly dataset
+- [x] In crate, an issue and a pull request for the new tree's `segment_monthly`: the columns of today's monthly dataset
       (`linear_feature_id`, `watershed_group_code`, `month`, `runoff_mm`, `q_m3s`, `coverage`, `area_source`, `period`,
       `pick`), with notes that say what each is here. The description names the keys (`scenario` by answer 2, later
       `ssp245` and `ssp585`; `forcing` a model as PCIC spells it or `ensemble`; `source` by answer 3), that a part holds
       several periods, and the periods by answer 4 with the shared year if there is one
-- [ ] `pick` there: exactly one row is the default per segment, month, scenario and period, by answer 5. The ensemble row
+- [x] `pick` there: exactly one row is the default per segment, month, scenario and period, by answer 5. The ensemble row
       takes the statistic over the six models for `runoff_mm` and `q_m3s`, each month and the year apart, so its twelve
       months need not add up to its year, though each model's do; its `coverage` and `area_source` are the segment's,
       the same in every model
-- [ ] The limits a published set states, in the description: these runs have no glacier model, so change at glacier-fed
+- [x] The limits a published set states, in the description: these runs have no glacier model, so change at glacier-fed
       sites lacks glacier retreat; a change is within one run, against its own 1981–2010, never the other pathway's or the
       historical run's; nothing scores a change, only the runs' 1981–2010 flow was scored; six models with one run each,
       whose range is not a probability; segments off their polygon's own line have no row (answer 7); the flow under
       partial coverage (answer 8); the Fraser's boundary with the basins around it has not been checked
-- [ ] In the same pull request, today's `discharge/fwa/v1/segment_monthly` notes stop promising projection partitions
+- [x] In the same pull request, today's `discharge/fwa/v1/segment_monthly` notes stop promising projection partitions
       (`scenario` "historical, ssp245, ssp585", "A projection partition holds several periods"): wording only, and only
       under answer 1 (a) or (b)
-- [ ] crate's review clean and its checks green; merged and released by answer 10; the release installed; wet's
+- [x] crate's review clean and its checks green; merged and released by answer 10; the release installed; wet's
       `DESCRIPTION` asks for it (`crate (>= <release>)`). Under 10 (b) or no answer, Phase 3 goes on and Phase 4 waits
 
 Changed by the plan's review: two limits added from `research/pcic_scenarios.md`; what the ensemble row carries in its two
@@ -210,23 +210,23 @@ the error texts; the worked change in the documentation; this phase no longer wa
 
 ## Phase 4: Batch 69, the tree built and checked
 
-- [ ] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
-- [ ] Only under answer 4 (b) or 8 (b): the edits and the rebuilt scenario report that "What another answer changes" lists,
+- [x] Before building: the backlog's members re-check for batch 69, as /planning-init step 4 gives it
+- [x] Only under answer 4 (b) or 8 (b): the edits and the rebuilt scenario report that "What another answer changes" lists,
       committed before anything below
-- [ ] `scripts/segment_flow_check_lib.R` and `tests/testthat/test-segment_flow_check_lib.R`: `sfc_check_depth()` and
+- [x] `scripts/segment_flow_check_lib.R` and `tests/testthat/test-segment_flow_check_lib.R`: `sfc_check_depth()` and
       `sfc_check_mark()` scale a row to the segment's own area only where the source is `wet_balance`. The sources whose
       flow is scaled become a named set that the new source joins; today's two sources check exactly as they do. The file
       is left out of the flow tables' guard already; read what else sources it (`scripts/discharge_publish.R`,
       `scripts/segment_lut_area.R`) and say in the commit that neither result moves
-- [ ] A receipt declaration named for the tree's ID under `inst/receipt/`: the inputs (the accumulations by the scenario
+- [x] A receipt declaration named for the tree's ID under `inst/receipt/`: the inputs (the accumulations by the scenario
       report's files and code md5s, the polygons' md5, the fwapg commit from `WET_FWAPG_COMMIT`, the lookup's and the
       main-flow tree's md5s, the province run whose areas the check read), the settings (crate's release, the ensemble's
       statistic, the rule for segments off their own line) and the summary (`parts`, `rows_segment_monthly`)
-- [ ] `scripts/scenario_publish_lib.R`, tests first: one accumulation to its rows (`so_segment()`, then long, the segments
+- [x] `scripts/scenario_publish_lib.R`, tests first: one accumulation to its rows (`so_segment()`, then long, the segments
       answer 7 and answer 9 leave out dropped, `period` set, the default by answer 5); the ensemble rows; the conform to
       crate's schema; the part writer (a period at a time, sorted by watershed group, segment, period, month); the code
       list `sp_code_files`, which a test derives from what the script sources and calls
-- [ ] A new `scripts/scenario_publish.R`, laid out as `scripts/segment_traits.R`: BUILD by default, which first removes the
+- [x] A new `scripts/scenario_publish.R`, laid out as `scripts/segment_traits.R`: BUILD by default, which first removes the
       last manifest and receipt so a build that refuses leaves nothing publishable. It refuses an uncommitted tree, a
       database that is not the segment report's, an accumulation that is not the scenario report's (Phase 1's reads) and
       a gauge bundle that is not rule 5's. It writes
@@ -257,7 +257,7 @@ the error texts; the worked change in the documentation; this phase no longer wa
 - [ ] The built tree read as a reader would, from its local manifest: `wet_catalog()`, `wet_catalog_verify()` over every
       file, `wet_segment_monthly(catalog = )` at the 73 gauges equal to the parts as read back, and one pathway's default
       rows loaded with `wet_db_load(forcing = )` under a throwaway schema, counted and dropped
-- [ ] `WET_SP_PLANT` breaks one thing a run (a segment dropped, a value moved, a period's label swapped, a second default,
+- [x] `WET_SP_PLANT` breaks one thing a run (a segment dropped, a value moved, a period's label swapped, a second default,
       a wrong watershed group) and each stop fires, reported under `<WET_DATA_ROOT>/logs/406/`
 - [ ] BUILD run twice at one commit: the report byte-identical and the parts' digest the same. The report committed. Run
       logs under `<WET_DATA_ROOT>/logs/406/`
