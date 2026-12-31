@@ -69,4 +69,4 @@ rcp45's annual default rows loaded by wet_db_load(): compared 3,999,004, differi
 tree parts md5 4f88e376ab5cdfda8d2044c4e1d20103
 
 ## The live build
-no published build can be read at https://fresh-bc.s3.us-west-2.amazonaws.com/discharge_scenario/fwa/v1/manifest.json (HTTP 403)
+parts identical to the published build f758cece: 14 of 14 here, 14 published (https://fresh-bc.s3.us-west-2.amazonaws.com/discharge_scenario/fwa/v1/manifest.json); live parts md5 4f88e376ab5cdfda8d2044c4e1d20103
