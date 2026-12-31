@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wet</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.18.0" id="wet-0180">wet 0.18.0<a class="anchor" aria-label="anchor" href="#wet-0180"></a></h2>
 <ul><li>Mean flow under an emissions pathway can now be read by segment: <code>wet_segment_monthly(NULL, segments, scenario = "rcp45", period = "2041-2070")</code> gives the median of six climate models for the Fraser’s segments, and <code>forcing</code> names one of the six instead. The periods are 1981–2010, 2011–2040, 2041–2070 and 2070–2099; a change is a period less 1981–2010 within one model and pathway, then the median over the models (the difference of the two medians is another number), and the help page shows it. <code><a href="../reference/wet_db_load.html">wet_db_load()</a></code> loads a pathway, and gains <code>forcing</code> to choose the models. <code>wet_catalog(tree = "discharge_scenario")</code> is the flows’ own manifest: they are kept apart from the historical flows, whose tables do not change, and whose reads change in one case: a table loaded for some watershed groups, asked for a scenario it does not hold, stops instead of giving missing values (<a href="https://github.com/NewGraphEnvironment/wet/issues/398" class="external-link">#398</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/406" class="external-link">#406</a>; <code>research/pcic_scenarios.md</code>). The flows are published at <code>s3://fresh-bc/discharge_scenario/fwa/v1/</code>.</li>
 </ul></div>
     <div class="section level2">

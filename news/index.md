@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.18.0
 
 - Mean flow under an emissions pathway can now be read by segment:
   `wet_segment_monthly(NULL, segments, scenario = "rcp45", period = "2041-2070")`
