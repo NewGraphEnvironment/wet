@@ -74,7 +74,8 @@ so a reload never duplicates and a failed load leaves the table as it was.</p>
 <span>  pick_only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  cache_dir <span class="op">=</span> <span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">R_user_dir</a></span><span class="op">(</span><span class="st">"wet"</span>, <span class="st">"cache"</span><span class="op">)</span>,</span>
 <span>  doys <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">365</span>,</span>
-<span>  groups <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  groups <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  forcing <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -122,6 +123,11 @@ dataset. Ignored for a dataset with no time column.</p></dd>
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
 <dd><p><code>NULL</code>, or the watershed group codes to keep.</p></dd>
 
+
+<dt id="arg-forcing">forcing<a class="anchor" aria-label="anchor" href="#arg-forcing"></a></dt>
+<dd><p><code>NULL</code>, or the forcings to load, e.g. <code>"ensemble"</code>: only
+their parts are fetched.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -129,9 +135,9 @@ dataset. Ignored for a dataset with no time column.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>A load with <code>months</code>, <code>doys</code>, <code>groups</code> or <code>pick_only</code> set still replaces
+    <p>A load with <code>months</code>, <code>doys</code>, <code>groups</code>, <code>forcing</code> or <code>pick_only</code> set still replaces
 the whole scenario, so it leaves only that subset for every reader of the
-table; the table comment records it. A load of the catchment traits with
+table; <code>&lt;schema&gt;.wet_load</code> records it. A load of the catchment traits with
 <code>groups</code> holds only those groups. The daily dataset
 (<code>discharge/fwa/v1/segment_daily</code>, about 2.9 billion rows) is meant to be
 loaded for the groups a job needs: its parts hold one watershed group each,
@@ -139,7 +145,9 @@ and only the named groups' parts are fetched; the catchment traits' parts
 do too.</p>
 <p>The table holds the files' columns plus <code>scenario</code>, <code>forcing</code> and
 <code>source</code>. Where the dataset has <code>pick</code>, the load is refused unless each
-feature and month (or day) has at most one picked row in the scenario. On
+feature and month (or day) has at most one picked row in the scenario, or,
+in the scenario tree, whose pathways hold several periods, in the scenario
+and period. On
 the first load it is created with a primary key on
 <code>(scenario, forcing, source, &lt;id&gt;, &lt;month or doy&gt;, period)</code>, or on
 <code>(scenario, forcing, source, linear_feature_id)</code> for the catchment traits,
@@ -150,6 +158,18 @@ index on the feature ID and, where a monthly dataset has <code>pick</code>, a pa
 index on <code>(scenario, &lt;id&gt;)</code> for the annual default, which fresh's join
 reads. fresh then joins the default annual flow per segment with
 <code>frs_col_join(from = "(select linear_feature_id, q_m3s as mad_m3s from discharge.fwa_v1_segment_monthly where scenario = 'historical' and month = 0 and pick)")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="flow-under-an-emissions-pathway">Flow under an emissions pathway<a class="anchor" aria-label="anchor" href="#flow-under-an-emissions-pathway"></a></h2>
+
+
+<p>The parts of <code>discharge_scenario/fwa/v1/segment_monthly</code>
+(<code>wet_catalog(tree = "discharge_scenario")</code>) are one per climate model and
+one for their median, the default, each with four periods. A pathway loaded
+whole is about 364 million rows; <code>forcing = "ensemble"</code> fetches and loads the
+default's part alone, about 52 million. A join for the annual default needs
+the period too, or it gives four rows a segment:
+<code>where scenario = 'rcp85' and period = '2041-2070' and month = 0 and pick</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="which-parts-a-table-holds">Which parts a table holds<a class="anchor" aria-label="anchor" href="#which-parts-a-table-holds"></a></h2>

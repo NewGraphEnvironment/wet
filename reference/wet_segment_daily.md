@@ -39,13 +39,14 @@ wet_segment_daily(
 - source:
 
   Any of `"pcic_routed"` (PCIC's routed flow placed on the FWA) and
-  `"wet_balance"` (wet's open water balance). Left out, every source
-  `from` holds: both for `"published"`, `"pcic_routed"` for `"fwapg"`.
+  `"wet_balance"` (wet's open water balance); both when left out.
 
 - scenario:
 
-  Scenario of the published product, e.g. `"historical"`. fwapg's run is
-  `"historical"` only.
+  Scenario of the published product, `"historical"`. The emissions
+  pathways
+  [`wet_segment_monthly()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_monthly.md)
+  reads have no daily values.
 
 - groups:
 

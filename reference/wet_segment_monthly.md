@@ -17,7 +17,9 @@ wet_segment_monthly(
   from = c("published", "fwapg"),
   scenario = "historical",
   groups = NULL,
-  catalog = NULL
+  catalog = NULL,
+  period = NULL,
+  forcing = NULL
 )
 ```
 
@@ -38,8 +40,10 @@ wet_segment_monthly(
 - source:
 
   Any of `"pcic_routed"` (PCIC's routed flow placed on the FWA) and
-  `"wet_balance"` (wet's open water balance). Left out, every source
-  `from` holds: both for `"published"`, `"pcic_routed"` for `"fwapg"`.
+  `"wet_balance"` (wet's open water balance), or `"pcic_gridded"` under
+  an emissions pathway. Left out, every source the scenario and `from`
+  hold: both of the first two for `"published"`, `"pcic_routed"` for
+  `"fwapg"`, `"pcic_gridded"` for a pathway.
 
 - from:
 
@@ -47,8 +51,8 @@ wet_segment_monthly(
 
 - scenario:
 
-  Scenario of the published product, e.g. `"historical"`. fwapg's run is
-  `"historical"` only.
+  `"historical"`, or an emissions pathway, `"rcp45"` or `"rcp85"`
+  (below). fwapg's run is `"historical"` only.
 
 - groups:
 
@@ -59,7 +63,17 @@ wet_segment_monthly(
 
   For parts read without `conn`: the output of
   [`wet_catalog()`](https://newgraphenvironment.github.io/wet/reference/wet_catalog.md),
-  which is read when `NULL`.
+  which is read when `NULL`: for a pathway,
+  `wet_catalog(tree = "discharge_scenario")`.
+
+- period:
+
+  For a pathway, the period to read, e.g. `"2041-2070"`.
+
+- forcing:
+
+  For a pathway, the climate model to read, or `NULL` for the default,
+  the models' median.
 
 ## Value
 
@@ -122,6 +136,30 @@ place, unlike
 which checks each one's size and md5 first: a read during a publish can
 mix two builds, so retry once it completes.
 
+## Flow under an emissions pathway
+
+`scenario = "rcp45"` or `"rcp85"` reads another tree,
+`discharge_scenario/fwa/v1/segment_monthly`: PCIC's gridded runoff from
+six CMIP5 climate models, added up over the Fraser's segments, with
+source `"pcic_gridded"`. A pathway holds four periods, `"1981-2010"`,
+`"2011-2040"`, `"2041-2070"` and `"2070-2099"`, so `period` is needed.
+(The year 2070 is in the last two.) `forcing` is one of the models, as
+PCIC spells it (`"ACCESS1-0"`, `"CanESM2"`, `"CCSM4"`, `"CNRM-CM5"`,
+`"HadGEM2-ES"`, `"MPI-ESM-LR"`); left out, the read is the default,
+`"ensemble"`, the six models' median. Each month and the year have their
+own median, so the ensemble's twelve months need not add up to its year.
+
+A change is one model's period less the same model's own 1981-2010,
+under the same pathway, and the change to quote is the median of the six
+(the example works one out). The ensemble's own two rows subtracted are
+not that number: the middle model of one period need not be the middle
+model of the other. Never take a change from the historical flows or
+from the other pathway. The models have no glaciers, so change at
+glacier-fed sites lacks glacier retreat, and six models with one run
+each give a range that is not a probability. Segments off their
+watershed polygon's own line (side channels among them) have no value,
+and there are no daily values.
+
 ## See also
 
 [`wet_flow_window()`](https://newgraphenvironment.github.io/wet/reference/wet_flow_window.md)
@@ -143,5 +181,18 @@ reshape(q[q$month > 0, c("linear_feature_id", "month", "q_m3s", "source")],
 # the same from Postgres, after wet_db_load()
 conn <- DBI::dbConnect(RPostgres::Postgres(), dbname = "fwapg")
 wet_segment_monthly(conn, 17094080)
+
+# the change in mean annual flow by 2070-2099 under RCP 8.5 on one of the
+# Fraser's segments, on the Stuart River: within each model, then the median
+# of the six
+trees <- wet_catalog(tree = "discharge_scenario")
+models <- setdiff(unique(trees$forcing), "ensemble")
+year <- function(model, period) {
+  q <- wet_segment_monthly(NULL, 703126467, scenario = "rcp85", groups = "STUR",
+                           catalog = trees, period = period, forcing = model)
+  q$q_m3s[q$month == 0]
+}
+change <- sapply(models, function(m) year(m, "2070-2099") - year(m, "1981-2010"))
+median(change)
 } # }
 ```

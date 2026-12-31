@@ -2,7 +2,7 @@
 
 Reads the `manifest.json` of a published tree and returns one row per
 parquet part, with where to fetch it and how to check it. wet publishes
-three trees, read anonymously over HTTPS and named here by `tree`:
+four trees, read anonymously over HTTPS and named here by `tree`:
 
 - `"discharge"`:
 
@@ -26,8 +26,13 @@ three trees, read anonymously over HTTPS and named here by `tree`:
   ([`wet_segment_traits()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_traits.md)
   reads it).
 
-The bucket allows no listing, so the manifest is how a reader finds the
-keys.
+- `"discharge_scenario"`:
+
+  Flow per stream segment of the Fraser under two emissions pathways,
+  `s3://fresh-bc/discharge_scenario/fwa/v1/`
+  ([`wet_segment_monthly()`](https://newgraphenvironment.github.io/wet/reference/wet_segment_monthly.md)
+  reads it); option `wet.scenario_catalog_url` names another manifest to
+  read in its place.
 
 ## Usage
 
@@ -49,10 +54,11 @@ wet_catalog(
 - tree:
 
   `NULL`, or the published tree to read, `"discharge"`,
-  `"air_temperature"` or `"catchment"`, in place of `manifest`: its
-  manifest is option `wet.catalog_url`, `wet.air_catalog_url` or
-  `wet.traits_catalog_url`, or else the published one, and a manifest
-  there that is another tree's is refused.
+  `"air_temperature"`, `"catchment"` or `"discharge_scenario"`, in place
+  of `manifest`: its manifest is option `wet.catalog_url`,
+  `wet.air_catalog_url`, `wet.traits_catalog_url` or
+  `wet.scenario_catalog_url`, or else the one at its published address,
+  and a manifest there that is another tree's is refused.
 
 ## Value
 
@@ -71,6 +77,11 @@ by crate: its `key`, `href`, `bytes`, `md5` and `recipe_id`) and `fit`
 a data frame of `key`, `role`, `bytes`, `md5` and `href`). `receipt` and
 `fit` are `NULL` for a build published without them.
 
+## Details
+
+The bucket allows no listing, so the manifest is how a reader finds the
+keys.
+
 ## Layout
 
 A dataset ID is `<variable>/<network>/<version>/<unit>_<timebase>`, e.g.
@@ -84,19 +95,22 @@ sit at `scenario=<s>/forcing=<f>/source=<src>/part-<code>.parquet`:
 
 - scenario:
 
-  The emissions pathway: `historical`, later `ssp245` and `ssp585`.
+  `historical`, or in the scenario tree the emissions pathway, `rcp45`
+  or `rcp85`.
 
 - forcing:
 
   The climate data that drove the estimate: `PNWNAmet` (PCIC's
-  historical run), a GCM as PCIC spells it, `climr` (the open water
-  balance's 1981-2010 normals), or `ensemble`.
+  historical run) or `climr` (the open water balance's 1981-2010
+  normals); in the scenario tree a climate model as PCIC spells it, or
+  `ensemble`, the median of the pathway's models.
 
 - source:
 
   Who made the estimate and how, `<group>_<method>`: `pcic_routed`
-  (PCIC's routed flow placed on the FWA) or `wet_balance` (wet's open
-  water balance).
+  (PCIC's routed flow placed on the FWA), `wet_balance` (wet's open
+  water balance) or, in the scenario tree, `pcic_gridded` (PCIC's
+  gridded runoff, added up down the FWA by wet).
 
 - code:
 

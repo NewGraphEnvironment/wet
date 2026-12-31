@@ -63,7 +63,9 @@ annual flow), so a gauge comparison is a join on <code>month</code> after
 <span>  from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"published"</span>, <span class="st">"fwapg"</span><span class="op">)</span>,</span>
 <span>  scenario <span class="op">=</span> <span class="st">"historical"</span>,</span>
 <span>  groups <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  catalog <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  catalog <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  period <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  forcing <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -83,9 +85,10 @@ database <code><a href="wet_db_load.html">wet_db_load()</a></code> wrote to for 
 
 <dt id="arg-source">source<a class="anchor" aria-label="anchor" href="#arg-source"></a></dt>
 <dd><p>Any of <code>"pcic_routed"</code> (PCIC's routed flow placed on the
-FWA) and <code>"wet_balance"</code> (wet's open water balance). Left out, every
-source <code>from</code> holds: both for <code>"published"</code>, <code>"pcic_routed"</code> for
-<code>"fwapg"</code>.</p></dd>
+FWA) and <code>"wet_balance"</code> (wet's open water balance), or <code>"pcic_gridded"</code>
+under an emissions pathway. Left out, every source the scenario and <code>from</code>
+hold: both of the first two for <code>"published"</code>, <code>"pcic_routed"</code> for
+<code>"fwapg"</code>, <code>"pcic_gridded"</code> for a pathway.</p></dd>
 
 
 <dt id="arg-from">from<a class="anchor" aria-label="anchor" href="#arg-from"></a></dt>
@@ -93,8 +96,8 @@ source <code>from</code> holds: both for <code>"published"</code>, <code>"pcic_r
 
 
 <dt id="arg-scenario">scenario<a class="anchor" aria-label="anchor" href="#arg-scenario"></a></dt>
-<dd><p>Scenario of the published product, e.g. <code>"historical"</code>.
-fwapg's run is <code>"historical"</code> only.</p></dd>
+<dd><p><code>"historical"</code>, or an emissions pathway, <code>"rcp45"</code> or
+<code>"rcp85"</code> (below). fwapg's run is <code>"historical"</code> only.</p></dd>
 
 
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
@@ -104,7 +107,17 @@ segment outside them reads as missing.</p></dd>
 
 <dt id="arg-catalog">catalog<a class="anchor" aria-label="anchor" href="#arg-catalog"></a></dt>
 <dd><p>For parts read without <code>conn</code>: the output of
-<code><a href="wet_catalog.html">wet_catalog()</a></code>, which is read when <code>NULL</code>.</p></dd>
+<code><a href="wet_catalog.html">wet_catalog()</a></code>, which is read when <code>NULL</code>: for a pathway,
+<code>wet_catalog(tree = "discharge_scenario")</code>.</p></dd>
+
+
+<dt id="arg-period">period<a class="anchor" aria-label="anchor" href="#arg-period"></a></dt>
+<dd><p>For a pathway, the period to read, e.g. <code>"2041-2070"</code>.</p></dd>
+
+
+<dt id="arg-forcing">forcing<a class="anchor" aria-label="anchor" href="#arg-forcing"></a></dt>
+<dd><p>For a pathway, the climate model to read, or <code>NULL</code> for the
+default, the models' median.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -161,6 +174,30 @@ place, unlike <code><a href="wet_db_load.html">wet_db_load()</a></code>, which c
 a read during a publish can mix two builds, so retry once it completes.</p>
     </div>
     <div class="section level2">
+    <h2 id="flow-under-an-emissions-pathway">Flow under an emissions pathway<a class="anchor" aria-label="anchor" href="#flow-under-an-emissions-pathway"></a></h2>
+
+
+<p><code>scenario = "rcp45"</code> or <code>"rcp85"</code> reads another tree,
+<code>discharge_scenario/fwa/v1/segment_monthly</code>: PCIC's gridded runoff from six
+CMIP5 climate models, added up over the Fraser's segments, with source
+<code>"pcic_gridded"</code>. A pathway holds four periods, <code>"1981-2010"</code>,
+<code>"2011-2040"</code>, <code>"2041-2070"</code> and <code>"2070-2099"</code>, so <code>period</code> is needed. (The
+year 2070 is in the last two.) <code>forcing</code> is one of the models, as PCIC spells
+it (<code>"ACCESS1-0"</code>, <code>"CanESM2"</code>, <code>"CCSM4"</code>, <code>"CNRM-CM5"</code>, <code>"HadGEM2-ES"</code>,
+<code>"MPI-ESM-LR"</code>); left out, the read is the default, <code>"ensemble"</code>, the six
+models' median. Each month and the year have their own median, so the
+ensemble's twelve months need not add up to its year.</p>
+<p>A change is one model's period less the same model's own 1981-2010, under the
+same pathway, and the change to quote is the median of the six (the example
+works one out). The ensemble's own two rows subtracted are not that number:
+the middle model of one period need not be the middle model of the other.
+Never take a change from the historical flows or from the other pathway. The
+models have no glaciers, so change at glacier-fed sites lacks glacier
+retreat, and six models with one run each give a range that is not a
+probability. Segments off their watershed polygon's own line (side channels
+among them) have no value, and there are no daily values.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="wet_flow_window.html">wet_flow_window()</a></code> for flow over a date window;
 <code><a href="wet_station_monthly.html">wet_station_monthly()</a></code> for the gauge's side of a comparison.</p></div>
@@ -179,6 +216,19 @@ a read during a publish can mix two builds, so retry once it completes.</p>
 <span class="r-in"><span><span class="co"># the same from Postgres, after wet_db_load()</span></span></span>
 <span class="r-in"><span><span class="va">conn</span> <span class="op">&lt;-</span> <span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbConnect.html" class="external-link">dbConnect</a></span><span class="op">(</span><span class="fu">RPostgres</span><span class="fu">::</span><span class="fu"><a href="https://rpostgres.r-dbi.org/reference/Postgres.html" class="external-link">Postgres</a></span><span class="op">(</span><span class="op">)</span>, dbname <span class="op">=</span> <span class="st">"fwapg"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">wet_segment_monthly</span><span class="op">(</span><span class="va">conn</span>, <span class="fl">17094080</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the change in mean annual flow by 2070-2099 under RCP 8.5 on one of the</span></span></span>
+<span class="r-in"><span><span class="co"># Fraser's segments, on the Stuart River: within each model, then the median</span></span></span>
+<span class="r-in"><span><span class="co"># of the six</span></span></span>
+<span class="r-in"><span><span class="va">trees</span> <span class="op">&lt;-</span> <span class="fu"><a href="wet_catalog.html">wet_catalog</a></span><span class="op">(</span>tree <span class="op">=</span> <span class="st">"discharge_scenario"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">trees</span><span class="op">$</span><span class="va">forcing</span><span class="op">)</span>, <span class="st">"ensemble"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">year</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">period</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="fu">wet_segment_monthly</span><span class="op">(</span><span class="cn">NULL</span>, <span class="fl">703126467</span>, scenario <span class="op">=</span> <span class="st">"rcp85"</span>, groups <span class="op">=</span> <span class="st">"STUR"</span>,</span></span>
+<span class="r-in"><span>                           catalog <span class="op">=</span> <span class="va">trees</span>, period <span class="op">=</span> <span class="va">period</span>, forcing <span class="op">=</span> <span class="va">model</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">q</span><span class="op">$</span><span class="va">q_m3s</span><span class="op">[</span><span class="va">q</span><span class="op">$</span><span class="va">month</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu">year</span><span class="op">(</span><span class="va">m</span>, <span class="st">"2070-2099"</span><span class="op">)</span> <span class="op">-</span> <span class="fu">year</span><span class="op">(</span><span class="va">m</span>, <span class="st">"1981-2010"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

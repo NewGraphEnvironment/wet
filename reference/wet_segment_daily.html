@@ -88,14 +88,12 @@ database <code><a href="wet_db_load.html">wet_db_load()</a></code> wrote to for 
 
 <dt id="arg-source">source<a class="anchor" aria-label="anchor" href="#arg-source"></a></dt>
 <dd><p>Any of <code>"pcic_routed"</code> (PCIC's routed flow placed on the
-FWA) and <code>"wet_balance"</code> (wet's open water balance). Left out, every
-source <code>from</code> holds: both for <code>"published"</code>, <code>"pcic_routed"</code> for
-<code>"fwapg"</code>.</p></dd>
+FWA) and <code>"wet_balance"</code> (wet's open water balance); both when left out.</p></dd>
 
 
 <dt id="arg-scenario">scenario<a class="anchor" aria-label="anchor" href="#arg-scenario"></a></dt>
-<dd><p>Scenario of the published product, e.g. <code>"historical"</code>.
-fwapg's run is <code>"historical"</code> only.</p></dd>
+<dd><p>Scenario of the published product, <code>"historical"</code>. The
+emissions pathways <code><a href="wet_segment_monthly.html">wet_segment_monthly()</a></code> reads have no daily values.</p></dd>
 
 
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
