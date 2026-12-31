@@ -36,6 +36,10 @@
 
 - 16:28 UTC: the set-aside copy of the live tree is complete (`_pre393/`: 760 files and the manifest, md5 `7f7b2e00...`, every file at the manifest's md5; the live manifest is still that one). The scoring's first pass is done, winner cfu.
 
+- 16:42 UTC: the scoring chain ended, cfu both passes, `none` again; SHIPS at +0.00 points, and the two releases hold the same flows at every gauge the balance uses (`findings.md`). The pin moved (36e39e02, 683a7433). The daily shape ships donor (+0.0830 over flat) and the shares donor (+0.0654 / +0.0618).
+- The full suite on the new pin, four parts: 1,097 tests, 0 failed, 0 skipped, live tests included.
+- The tables are built where the migrated database is; free space is checked before each long step (96 GB at 17:23 UTC, about 75 GB needed).
+
 ### Resume into a fresh session
 
 ### Resume
