@@ -212,7 +212,7 @@ wet_db_load <- function(conn, catalog, dataset = "discharge/fwa/v1/segment_month
       # the default is one source per feature and month (or day) within a scenario, and within a
       # period too in the scenario tree. By the tree and not for every load: two sources of different
       # periods must not both be the default in the historical one
-      by_period <- identical(attr(catalog, "id"), wet_scenario_id)
+      by_period <- identical(attr(catalog, "id"), wet_scenario_id) || wet_scenario_is(dataset)
       sql_dup <- sprintf(
         "SELECT %s AS id, %s AS t, %s AS p FROM %s WHERE scenario = $1 AND pick GROUP BY 1, 2%s
          HAVING count(*) > 1 LIMIT 1",

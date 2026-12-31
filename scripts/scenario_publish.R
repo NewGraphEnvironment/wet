@@ -31,8 +31,8 @@
 #
 # Needs arrow, duckdb, crate (the release carrying the schema), fwapg from WET_PG* (with the main-flow
 # tree) and WET_FWAPG_COMMIT naming its build, WET_PROVINCE_RUN naming the directory of the province run
-# the segment report names (its upstream/100.rds is read), WET_WORKERS processes (3; each holds about
-# 3 GB), and for PUBLISH the aws CLI with write access to the bucket. BUILD loads one pathway's annual
+# the segment report names (its upstream/100.rds is read), WET_WORKERS processes (3; each holds up to
+# about 5 GB), and for PUBLISH the aws CLI with write access to the bucket. BUILD loads one pathway's annual
 # default rows into the database under discharge_scenario, compares them and drops the schema; it
 # refuses to start where that schema exists.
 
@@ -329,7 +329,7 @@ receipt <- wet_receipt_write(
 wet_manifest_write(
   root, sp_id, drainage = sp_drainage,
   sources = list(list(source = sp_source, description = sp_source_description, citation = sp_source_citation,
-                      provenance = list(accumulations_md5 = keys_md5, polygons_md5 = rep_out$basin_md5,
+                      provenance = list(runs = so_runs$run, accumulations_md5 = keys_md5, polygons_md5 = rep_out$basin_md5,
                                         mainflow_tree_md5 = rd$tree_md5 %||% "trial",
                                         lookup_md5 = rd$lut_md5 %||% "trial"))),
   provenance = list(wet_version = wet_version, wet_commit = wet_commit, fwapg_commit = fwapg_commit,

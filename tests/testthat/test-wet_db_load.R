@@ -418,6 +418,9 @@ test_that("a pathway loads with a default a period, and by forcing only that for
   expect_error(wet_db_load(conn, cat, ds, scenario = "rcp85", forcing = c("ensemble", "CCSM4")),
                "parts for forcing CCSM4; it has ACCESS1-0, CanESM2, ensemble")
   expect_error(wet_db_load(conn, cat, ds, scenario = "rcp85", forcing = character()))
+  # base subset() drops the catalogue's attributes: the tree is then known by the dataset
+  local_mocked_bindings(wet_scenario_id = sub("/segment_monthly$", "", ds))
+  expect_identical(sum(wet_db_load(conn, subset(cat, forcing == "ensemble"), ds, scenario = "rcp45")$rows), 52)
 })
 
 test_that("two defaults in one period of a pathway are refused, and the historical tree's rule does not loosen", {

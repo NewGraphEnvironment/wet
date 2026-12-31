@@ -164,3 +164,9 @@ mandate; the merge stays with me.
   recorded as whole, so a `forcing` in the record means a real subset; and the table comment answers only for the scenario it
   names, a read of another saying that what was loaded is not known. The live address is read before the parts are made, and
   the load check makes the schema itself, so it cannot drop somebody else's. PUBLISH was traced, not run: a rerun recovers.
+- **Round 3** (`review-round3.md`), an enumeration of 1,080 table states and 344 sentences: two bugs and four fragile points, all
+  fixed: the citation gives both download dates (1981-2010 on 19 December, 2011-2099 on 28 December), the manifest names the
+  twelve runs with their members, the loader knows the tree by the dataset as well as by the catalogue's attribute, two stale
+  sentences on the stored form, the sentence and NEWS on a scenario a table does not hold, the workers' memory. The help's
+  example moves to a gauge with no glacier above it, 08JE001 on the Stuart River.
+- **Build 1**: the twelve model parts are written and checked at 6:18 UTC on 2026-12-31, 101 minutes on 3 workers.

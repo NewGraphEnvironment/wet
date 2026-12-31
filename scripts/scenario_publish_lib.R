@@ -35,7 +35,8 @@ sp_source_description <- paste(
   "it has not been checked.")
 sp_source_citation <- paste(
   "Pacific Climate Impacts Consortium, University of Victoria, (January 2020). VIC-GL BCCAQ CMIP5: Gridded Hydrologic",
-  "Model Output. Downloaded from https://services.pacificclimate.org/ on 28 December 2026.")
+  "Model Output. Downloaded from https://services.pacificclimate.org/ on 19 December 2026 (1981-2010) and",
+  "28 December 2026 (2011-2099).")
 # The release the reference reports carry, not the shipped one, which a refit moves
 sp_release <- "20260717"
 
