@@ -100,8 +100,8 @@ The review left this phase a run alone, and replaced "a failed design is amended
 
 ## Phase 4: The real scores
 
-- [ ] Run `scripts/temp_kriging.R` two times and `cmp` the two reports; commit `data/checks/temp_kriging.txt`; log under `<root>/logs/239/`
-- [ ] `/code-check` on whatever Phases 3 and 4 changed (or once over the branch before the PR)
+- [x] Run `scripts/temp_kriging.R` two times and `cmp` the two reports; commit `data/checks/temp_kriging.txt`; log under `<root>/logs/239/`
+- [x] `/code-check` on whatever Phases 3 and 4 changed (or once over the branch before the PR)
 
 ## Phase 5: Findings, documents and the pieces split off
 
