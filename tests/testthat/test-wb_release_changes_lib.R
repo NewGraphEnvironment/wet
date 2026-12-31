@@ -95,3 +95,53 @@ test_that("the tracked publish and output reports name one live build and one ru
   expect_error(e$wrc_published_fit(pub, "042b51cc4a", strrep("0", 32)), "is not the published")
   expect_error(e$wrc_published_fit(pub[1:5], "042b51cc4a", code), "names 0 fits")
 })
+
+test_that("a segment table half written, or not the one its report describes, is refused", {
+  e <- wrc()
+  d <- withr::local_tempdir()
+  code <- strrep("a", 32)
+  sr <- c("# title", "", paste0("wet commit abc12345; fit 20261019, province run 47d09f, scoring code ", code),
+          "picked routed: 3 (60.0 % of segments with a value); picked balance: 2, 1 of them under the cut")
+  files <- function(dir, basins, time) {
+    dir.create(file.path(d, dir), showWarnings = FALSE)
+    f <- file.path(d, dir, paste0(basins, ".parquet"))
+    file.create(f)
+    Sys.setFileTime(f, time)
+    f
+  }
+  t0 <- as.POSIXct("2026-12-31 12:00:00", tz = "UTC")
+  out <- files("output", c("100", "950", "999"), t0)
+  seg <- files("segment", c("100", "950"), t0 + 60)
+  held <- function(report = sr, time = t0 + 120, run = "47d09f", md5 = code, output = out, segment = seg,
+                   codes = c("100", "950", "999")) {
+    e$wrc_new_tables(report, time, run, md5, output, segment, codes)
+  }
+  expect_identical(held(), "abc12345")
+  expect_error(held(run = "042b51"), "another run or scoring code")
+  expect_error(held(md5 = strrep("b", 32)), "another run or scoring code")
+  expect_error(held(report = sr[-3]), "names 0 builds")
+  expect_error(held(output = out[-1]), "does not hold the province run's drainages")
+  expect_error(held(codes = character()), "does not hold the province run's drainages")
+  expect_error(held(segment = character()), "holds no drainage")
+  expect_error(held(codes = c("950", "999"), output = out[-1]), "one the province run lacks")
+  # files written after the report: a later run cut off before its own
+  expect_error(held(time = t0 + 30), "postdates its report")
+  expect_error(held(output = files("output", c("100", "950", "999"), t0 + 90)), "predates the balance output")
+
+  src <- c("pcic_routed", "pcic_routed", "pcic_routed", "wet_balance", "wet_balance")
+  expect_true(e$wrc_new_picks(sr, src))
+  # a drainage's file missing, a source swapped, a row of neither source
+  expect_error(e$wrc_new_picks(sr, src[-(1:2)]), "1 and 2 against 3 and 2", fixed = TRUE)
+  expect_error(e$wrc_new_picks(sr, rev(src)[c(1, 2, 2, 4, 5)]), "are not its report's")
+  expect_error(e$wrc_new_picks(sr, c(src, "other")), "are not its report's")
+  expect_error(e$wrc_new_picks(sr[-4], src), "0 times, not once")
+})
+
+test_that("the tracked segment report is read as the script writes it", {
+  e <- wrc()
+  f <- test_path("../../data/checks/segment_output_20260717.txt")
+  skip_if_not(file.exists(f))
+  sr <- readLines(f)
+  expect_true(e$wrc_new_picks(sr, rep(c("pcic_routed", "wet_balance"), c(3219925, 1312918))))
+  expect_error(e$wrc_new_picks(sr, rep(c("pcic_routed", "wet_balance"), c(3219925, 1312917))), "are not its report's")
+})

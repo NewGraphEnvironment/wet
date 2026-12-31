@@ -122,3 +122,41 @@ wrc_published_fit <- function(publish_report, province_run, code_md5) {
   }
   invisible(TRUE)
 }
+
+# The new tables are finished ones of this fit: the segment report is the last thing scripts/segment_output.R
+# writes, so it must name the run and scoring code, be no older than the tables' files, and follow a balance
+# output of every drainage of the run. Gives the commit the segment table was built at.
+wrc_new_tables <- function(segment_report, report_time, province_run, code_md5, output, segment, codes) {
+  re <- "^wet commit ([0-9a-f]+); fit [0-9]{8}, province run ([0-9a-f]+), scoring code ([0-9a-f]{32})$"
+  l <- grep(re, segment_report, value = TRUE)
+  if (length(l) != 1L) stop("the segment report names ", length(l), " builds, not one", call. = FALSE)
+  if (!identical(sub(re, "\\2", l), province_run) || !identical(sub(re, "\\3", l), code_md5)) {
+    stop("the segment report is of another run or scoring code: ", l, call. = FALSE)
+  }
+  basin <- function(f) sub("[.]parquet$", "", basename(f))
+  if (!length(codes) || !setequal(basin(output), codes)) {
+    stop("the balance output does not hold the province run's drainages", call. = FALSE)
+  }
+  if (!length(segment) || !all(basin(segment) %in% codes)) {
+    stop("the segment table holds no drainage, or one the province run lacks", call. = FALSE)
+  }
+  if (max(file.mtime(segment)) > report_time || min(file.mtime(segment)) < max(file.mtime(output))) {
+    stop("the segment table postdates its report or predates the balance output", call. = FALSE)
+  }
+  sub(re, "\\1", l)
+}
+
+# The default rows read are all of the segment table's: as many of each source as its report counts, so a
+# drainage's file missing or replaced since does not read as segments with no default
+wrc_new_picks <- function(segment_report, source) {
+  re <- "^picked routed: ([0-9]+) .*; picked balance: ([0-9]+),.*"
+  l <- grep(re, segment_report, value = TRUE)
+  if (length(l) != 1L) stop("the segment report counts the defaults ", length(l), " times, not once", call. = FALSE)
+  want <- as.numeric(c(sub(re, "\\1", l), sub(re, "\\2", l)))
+  got <- c(sum(source == "pcic_routed"), sum(source == "wet_balance"))
+  if (!identical(as.numeric(got), want) || length(source) != sum(want)) {
+    stop("the segment table's defaults are not its report's: ", paste(got, collapse = " and "), " against ",
+         paste(want, collapse = " and "), call. = FALSE)
+  }
+  invisible(TRUE)
+}

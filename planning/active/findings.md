@@ -294,3 +294,8 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 - The new release's fit equals July's remade fit: every element of `fits.rds` but the release and two md5s, and every element of the cfu scores but the release and the code md5, is `identical()`. cfu in both passes, pooled test `none`, snow shares, donor, gate PASS at 30.52 % against raw 30.65 %. Scoring code `7dd01a127ea7e09de4b6a9da82e26de9`.
 - `scripts/wb_fit_accept.R 20260717 20261019`: SHIPS, +0.00 points, 30.52 % both, 238 headwater gauges in both.
 - What moves the published fit is the gauges' area alone (`wb_gauge_area_compare_20260717.txt`): headwater 30.573 % as published, 30.519 % with it; all gauges 27.451 to 27.410; the 12 gauges 22.865 to 21.880; nested 17.800 to 17.802.
+
+### Branch review, round 1 (2026-12-31)
+
+- One finding, fragile, fixed: `scripts/wb_release_changes.R` took any files under the new fit's `output/` and `segment/`, so a segment table with a drainage missing gave a report with exit 0 and no default moved. It now holds the table to its segment report (run, scoring code, the files' times, every drainage of the balance output) and the defaults it reads to the report's count by source, and names the commit the table was built at.
+- The reviewer ran the script to its end against the set-aside tree with stand-in new tables: 4,532,843 published defaults, about 5 minutes, 4.2 GB at the peak.

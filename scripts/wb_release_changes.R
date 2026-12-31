@@ -5,6 +5,8 @@
 # Run after scripts/wb_output.R and scripts/segment_output.R on a refit, before its upload. It refuses a
 # copy that is not the live build the published release's publish report names. It reads the copy's
 # month-0 parts (every part it reads held to the manifest's md5) and the new fit's output/ and segment/,
+# held to the new release's segment report (its run and scoring code, the files' times, the count of
+# defaults by source), so a table half written or replaced since stops it,
 # and reports the watersheds whose annual depth of runoff moved, the major rivers' modelled over observed
 # flow beside the published release's output report, and the segments whose default source moved, by
 # watershed group. It decides nothing. scripts/wb_refit_accept.R --changes did the same for #263's refit
@@ -71,8 +73,15 @@ new_files <- function(d) {
   f
 }
 
+f_sr <- wb_report("segment_output", release)
+sr <- readLines(f_sr)
+new_ws <- new_files("output")
+new_sg <- new_files("segment")
+built_at <- wrc_new_tables(sr, file.mtime(f_sr), basename(normalizePath(key_dir)), code_md5, new_ws, new_sg,
+                           sub("[.]rds$", "", list.files(file.path(key_dir, "upstream"), "[.]rds$")))
+
 ann <- wrc_annual(month0(ws$file, c("watershed_feature_id", "runoff_mm")),
-                  month0(new_files("output"), c("watershed_feature_id", "runoff_mm")))
+                  month0(new_ws, c("watershed_feature_id", "runoff_mm")))
 stamp("annual runoff compared at ", ann$both, " watersheds")
 default_of <- function(files, source, cols) {
   x <- do.call(rbind, Map(function(f, s) {
@@ -84,15 +93,17 @@ default_of <- function(files, source, cols) {
   rownames(x) <- NULL
   x
 }
+new_default <- default_of(new_sg, NA_character_, c("linear_feature_id", "source", "pick"))
+wrc_new_picks(sr, new_default$source)
 picks <- wrc_picks(default_of(sg$file, sg$source, c("linear_feature_id", "watershed_group_code", "source", "pick")),
-                   default_of(new_files("segment"), NA_character_, c("linear_feature_id", "source", "pick")))
+                   new_default)
 
 writeLines(c(
   sprintf("# What the refit on HYDAT %s moves against the published flow tables (#393)", release), "",
   sprintf("published: HYDAT %s, province run %s, scoring code %s, built %s; parts md5 %s", old_release,
           man$fit$province_run, man$fit$score_code_md5, man$built, wet_catalog_digest(cat_pub)),
-  sprintf("new: HYDAT %s, province run %s, scoring code %s; code commit %s", release, basename(key_dir), code_md5,
-          substr(git("rev-parse", "HEAD"), 1, 8)),
+  sprintf("new: HYDAT %s, province run %s, scoring code %s; segment table built at %s", release, basename(key_dir),
+          code_md5, built_at),
   "",
   "## Annual depth of runoff per watershed (month 0)", wrc_annual_lines(ann), "",
   "## Major rivers: modelled over observed mean annual discharge (the output reports)",
