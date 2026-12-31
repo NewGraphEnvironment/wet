@@ -46,13 +46,7 @@ No plan gate in this pane: parked for the coordinator's plan gate. These are the
 - **Open decision 2, the database the stations are snapped on: (b).** All three of the fork's pending changes, through its update script: the tie-break in `fwa_indexpoint()`, two watershed functions replaced, the named-streams table refilled and a version table added. The trial is widened to all three first. A copy of each function and of the table is kept; the undo restores those copies and drops the version table.
 - **Open decision 3, now or wait for routed PCIC's mend: (a).** Go now; the tables are built and uploaded for this refit, and again when the mend lands.
 - **Open decision 4, the climate at the 13 gauges whose area changes: (a).** The polygon's, as now.
-
-## Open decisions
-
-1. **How does HYDAT 2026-10-19 get onto this machine?** The host ECCC serves it from disallows automated readers in the folder it sits in (its `robots.txt`, read 2026-12-29), and answered 403 to the reader's download twice that day. The release goes when the next one replaces it, due around mid-January. What wet's reader should do about it from now on is #405.
-   - (a) Recommended: a person downloads `Hydat_sqlite3_20261019.zip` once in a browser and says where it is; the build unzips it, runs wet's own checks on it (whole, `VERSION` 2026-10-19), backs it up, and goes on.
-   - (b) the build tries the reader again, paced, with the owner's word that this download may go past `robots.txt`.
-   If not answered: everything that needs no new release goes on (the rest of Phase 1, the snap's trial, the database change, July's stations file and the province run); no stations file or fit is made for the new release.
+- **How HYDAT 2026-10-19 gets onto this machine (met on 2026-12-29; the owner put the file in place 2026-12-31): (a).** Downloaded once by hand in a browser, then wet's own checks, the cache and the backup. What wet's reader does from now on is #405.
 
 ## Phase 1: The rules and the code, before any run
 

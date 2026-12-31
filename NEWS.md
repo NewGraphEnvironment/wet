@@ -1,3 +1,11 @@
+# wet 0.18.1
+
+* No function changed. In a drainage with no temperature station, stations elsewhere on the stream network add little to what the catchment says. Kriging air2stream's parameters along the stream network, with 209 gauges held out in turn and the ones near each hidden with it, misses a season's degree days by 290 °C-days against 294 for catchment traits alone, and by 297 against 298 with the stations up- and downstream left out too (#223) (`research/station_temperature_fill.md`, `data/checks/temp_kriging.txt`).
+
+# wet 0.18.0
+
+* Mean flow under an emissions pathway can now be read by segment: `wet_segment_monthly(NULL, segments, scenario = "rcp45", period = "2041-2070")` gives the median of six climate models for the Fraser's segments, and `forcing` names one of the six instead. The periods are 1981–2010, 2011–2040, 2041–2070 and 2070–2099; a change is a period less 1981–2010 within one model and pathway, then the median over the models (the difference of the two medians is another number), and the help page shows it. `wet_db_load()` loads a pathway, and gains `forcing` to choose the models. `wet_catalog(tree = "discharge_scenario")` is the flows' own manifest: they are kept apart from the historical flows, whose tables do not change, and whose reads change in one case: a table loaded for some watershed groups, asked for a scenario it does not hold, stops instead of giving missing values (#398, #406; `research/pcic_scenarios.md`). The flows are published at `s3://fresh-bc/discharge_scenario/fwa/v1/`.
+
 # wet 0.17.3
 
 * No function changed. Two ways to better predict a stream's temperature where there is no record were tested at up to 209 gauges held out in turn, and neither is taken. air2stream's seasonal form misses a season's degree days by about 5 °C-days less than the three-parameter form where glaciers feed the stream, under the 10 asked for (#331), and a measure of groundwater, the gauge's own baseflow index or the published low-flow share, changes the error by under 1 (#333) (`research/station_temperature_fill.md`).

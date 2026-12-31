@@ -124,3 +124,8 @@ test_that("the daily dataset loads into Postgres keyed by doy, for named groups,
                                       NULL, NULL),
                "no rows for scenario historical, source pcic_routed")
 })
+
+test_that("a pathway has no days, and says so (#398)", {
+  expect_error(wet_segment_daily(NULL, 701001, scenario = "rcp85", groups = "SALR"),
+               "rcp85 has monthly and annual flow only, no days")
+})

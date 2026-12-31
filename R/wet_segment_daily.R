@@ -32,6 +32,12 @@
 #' parts.
 #'
 #' @inheritParams wet_segment_monthly
+#' @param source Any of `"pcic_routed"` (PCIC's routed flow placed on the
+#'   FWA) and `"wet_balance"` (wet's open water balance); both when left out.
+#' @param scenario Scenario of the published product, `"historical"`. The
+#'   emissions pathways [wet_segment_monthly()] reads have no daily values.
+#' @param catalog For parts read without `conn`: the output of
+#'   [wet_catalog()], which is read when `NULL`.
 #' @param groups Watershed group codes that hold the segments: required when
 #'   reading the parts (no `conn`), optional with `conn`. A segment outside
 #'   them reads as missing.
@@ -53,6 +59,10 @@
 wet_segment_daily <- function(conn, segments, source = c("pcic_routed", "wet_balance"), scenario = "historical",
                               groups = NULL, catalog = NULL) {
   if (missing(source)) source <- NULL
+  if (is.character(scenario) && length(scenario) == 1L && scenario %in% wet_scenario_names) {
+    stop("scenario ", scenario, " has monthly and annual flow only, no days: read it with wet_segment_monthly()",
+         call. = FALSE)
+  }
   wet_segment_read(conn, "discharge/fwa/v1/segment_daily", segments, source, "published", scenario, groups,
                    catalog)
 }

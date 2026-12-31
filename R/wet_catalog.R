@@ -2,7 +2,7 @@
 #'
 #' Reads the `manifest.json` of a published tree and returns one row per
 #' parquet part, with where to fetch it and how to check it. wet publishes
-#' three trees, read anonymously over HTTPS and named here by `tree`:
+#' four trees, read anonymously over HTTPS and named here by `tree`:
 #' \describe{
 #'   \item{`"discharge"`}{Flow per stream segment and per watershed,
 #'     `s3://fresh-bc/discharge/fwa/v1/`, the default ([wet_segment_monthly()]
@@ -11,7 +11,12 @@
 #'     `s3://fresh-bc/air_temperature/fwa/v1/` ([wet_air_daily()] reads it).}
 #'   \item{`"catchment"`}{Catchment traits per segment,
 #'     `s3://fresh-bc/catchment/fwa/v1/` ([wet_segment_traits()] reads it).}
+#'   \item{`"discharge_scenario"`}{Flow per stream segment of the Fraser under
+#'     two emissions pathways, `s3://fresh-bc/discharge_scenario/fwa/v1/`
+#'     ([wet_segment_monthly()] reads it); option `wet.scenario_catalog_url`
+#'     names another manifest to read in its place.}
 #' }
+#'
 #' The bucket allows no listing, so the manifest is how a reader finds the keys.
 #'
 #' @section Layout:
@@ -23,14 +28,16 @@
 #' dataset, parts sit at
 #' `scenario=<s>/forcing=<f>/source=<src>/part-<code>.parquet`:
 #' \describe{
-#'   \item{scenario}{The emissions pathway: `historical`, later `ssp245` and
-#'     `ssp585`.}
+#'   \item{scenario}{`historical`, or in the scenario tree the emissions
+#'     pathway, `rcp45` or `rcp85`.}
 #'   \item{forcing}{The climate data that drove the estimate: `PNWNAmet`
-#'     (PCIC's historical run), a GCM as PCIC spells it, `climr` (the open
-#'     water balance's 1981-2010 normals), or `ensemble`.}
+#'     (PCIC's historical run) or `climr` (the open water balance's 1981-2010
+#'     normals); in the scenario tree a climate model as PCIC spells it, or
+#'     `ensemble`, the median of the pathway's models.}
 #'   \item{source}{Who made the estimate and how, `<group>_<method>`:
-#'     `pcic_routed` (PCIC's routed flow placed on the FWA) or `wet_balance`
-#'     (wet's open water balance).}
+#'     `pcic_routed` (PCIC's routed flow placed on the FWA), `wet_balance`
+#'     (wet's open water balance) or, in the scenario tree, `pcic_gridded`
+#'     (PCIC's gridded runoff, added up down the FWA by wet).}
 #'   \item{code}{What the part holds. A monthly dataset's part holds one FWA
 #'     top-level drainage, the first field of `fwa_watershed_code` (`100` for
 #'     the Fraser); a daily dataset's holds one watershed group (`BULK`).
@@ -47,10 +54,11 @@
 #'   `wet.catalog_url`, or else the published discharge manifest. A manifest
 #'   of any of the trees is read.
 #' @param tree `NULL`, or the published tree to read, `"discharge"`,
-#'   `"air_temperature"` or `"catchment"`, in place of `manifest`: its manifest
-#'   is option `wet.catalog_url`, `wet.air_catalog_url` or
-#'   `wet.traits_catalog_url`, or else the published one, and a manifest there
-#'   that is another tree's is refused.
+#'   `"air_temperature"`, `"catchment"` or `"discharge_scenario"`, in place of
+#'   `manifest`: its manifest is option `wet.catalog_url`,
+#'   `wet.air_catalog_url`, `wet.traits_catalog_url` or
+#'   `wet.scenario_catalog_url`, or else the one at its published address, and
+#'   a manifest there that is another tree's is refused.
 #' @return `data.frame(dataset, scenario, forcing, source, code, drainage,
 #'   key, href, rows, bytes, md5)`, one row per part. `key` is the part's
 #'   path below the manifest, and `href` is where to fetch it. Attributes:
@@ -230,16 +238,18 @@ wet_catalog_url <- "https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1
 
 # A published tree by the name readers use (#363): its ID, and its manifest, the
 # option that overrides it or else the published URL. A function, not a list at
-# top level, because the air and catchment constants are in files R loads later.
+# top level, because the other trees' constants are in files R loads later.
 wet_catalog_tree <- function(tree) {
-  trees <- c("discharge", "air_temperature", "catchment")
+  trees <- c("discharge", "air_temperature", "catchment", "discharge_scenario")
   if (!is.character(tree) || length(tree) != 1L || !tree %in% trees) {
     stop("`tree` must be one of ", paste0('"', trees, '"', collapse = ", "), call. = FALSE)
   }
   switch(tree,
     discharge = list(id = "discharge/fwa/v1", manifest = getOption("wet.catalog_url", wet_catalog_url)),
     air_temperature = list(id = wet_air_id, manifest = getOption("wet.air_catalog_url", wet_air_catalog_url)),
-    catchment = list(id = wet_traits_id, manifest = getOption("wet.traits_catalog_url", wet_traits_catalog_url))
+    catchment = list(id = wet_traits_id, manifest = getOption("wet.traits_catalog_url", wet_traits_catalog_url)),
+    discharge_scenario = list(id = wet_scenario_id,
+                              manifest = getOption("wet.scenario_catalog_url", wet_scenario_catalog_url))
   )
 }
 
@@ -462,7 +472,7 @@ wet_catalog_digest <- function(catalog) {
 # (#161, crate#43), for a published build: `commit` the full 40-character wet
 # commit the tree was built at, `inputs` a named list of version ids and
 # `settings` the run settings the declaration names (inst/receipt/<id with / as _>.yaml,
-# discharge_fwa_v1.yaml or air_temperature_fwa_v1.yaml), `files` every part and fit file below
+# e.g. discharge_fwa_v1.yaml), `files` every part and fit file below
 # `root`, each hashed by crate. `built` is the receipt's time, the manifest's.
 # Returns list(key, recipe_id) for wet_manifest_write(receipt =).
 wet_receipt_write <- function(root, id, commit, version, inputs, settings, files, built = Sys.time(),

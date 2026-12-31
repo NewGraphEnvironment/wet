@@ -103,7 +103,7 @@ The pin (`data-raw/temp_loggers_ubr.R`) settles each of the 95 current raw expor
 
 ## Not yet done
 
-- Degree days for every reach: the roadmap #214; the network model, `temperature_network_model.md` (#217), with kriging at #223.
+- Degree days for every reach: the roadmap #214; the network model, `temperature_network_model.md` (#217). Kriging air2stream's parameters on the network is scored, and adds little where the near stations are hidden too (#223, `station_temperature_fill.md`).
 - PCIC's channel-scale temperature at the gauges (`pcic_channel_scale.md`): #219. PCIC's coast-only VIC-GL-dynWat hazard indices (`pcic_hydrology.md`) have no issue. The baseline on the logger pool: #253.
 - No highest seven-day mean (MWAT-style): `wet_window_stats()` has `min7`, the lowest, and `max`, the highest daily value; a window's highest daily maximum is a second call on `t_max_c`.
 

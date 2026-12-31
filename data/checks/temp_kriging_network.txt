@@ -1,0 +1,33 @@
+The whole-station temperature baseline's stations on the stream network, one SSN object (#223, #239)
+network: 8ea7af67e2
+content: 022b6ea4d98b7bb3254d99ac29f43b3f
+frame: df0de9be8a
+tree: fwapg.mainflow_tree_area, 49076 segments on or joining the stations' paths; md5 of the tree as read c3b9e78b63819d22525dd29af69174b2
+lines md5 a98e2554b3eef2c48b59322bec52f752; placement md5 e2df7fa81b4eb9a453a7b6f268e3c04b; network code 859c7e515ff4f4a5bb75c9424e395793
+SSNbler 1.1.2.9000 (NewGraphEnvironment/SSNbler@1c49549), SSN2 0.4.0
+
+## The network
+lines 49076: 28754 on a station's path, 20322 joining
+line ends moved onto the node they flow into, off it by 1 mm or less: 1 (largest 0.125 mm)
+steps across a gap between two lines: 0 on a station's path, where the network ends; 6 into a path, left out
+  223008036 into 234019960 (junction), into a path
+  223033455 into 234019960 (junction), into a path
+  706526103 into 863099270 (junction), into a path
+  707122263 into 707122500 (junction), into a path
+  710036242 into 710282884 (junction), into a path
+  868144608 into 707605226 (junction), into a path
+outlets 44; stations 209, no two on one segment; alone on their network 24, with another on it 185
+  networks by stations: 24 with 1, 5 with 2, 6 with 3, 4 with 4, 1 with 16, 2 with 17, 1 with 21, 1 with 70
+  stations moved to the river's own segment: 08KH006 on 702643531, 08MH141 on 701621626, 08NM050 on 707355445
+
+## Checks (each stops the build)
+SSNbler's topology check: no node error; its outlets and edge relationships are the tree's
+additive function values 1.83e-08 to 1; largest relative difference from the whole tree's 1e-14
+stream distances: largest relative difference between SSN2's and the walk by hand 2e-12
+flow connection on the tree and on the object: the frame's related stations, pair for pair
+the subset rule on the fwapg fork's Nechako pilot: the same 5455 edges, roles and steps; largest relative difference in value under 1e-09
+
+## Pairs of stations
+flow-connected 640; one network, not connected 2424; different networks 18672
+nearest other station along the stream, the 185 stations that have one, km:
+  min 1.191, quartiles 14.525 / 30.104 / 58.559, max 984.542
