@@ -261,3 +261,14 @@ them, and this move uses none of them. The installed wet is 0.15.1; the scripts 
   VIC-GL BCCAQ CMIP5: Gridded Hydrologic Model Output. Downloaded from <Permalink> on <Date>."
 - **The code list** is derived in its test by `walk_reach()` from the build script, with the receipt declaration and the
   three reference reports added.
+
+## Phase 4's library, tested on a made-up basin (2026-12-31)
+
+- `scripts/scenario_publish_lib.R` holds the rows, the ensemble, the part writer, the checks on written parts, the gauge
+  comparison and the five plants; `scripts/segment_flow_check_lib.R` names its scaled sources (`sfc_scaled`). No result of
+  `scripts/discharge_publish.R` or `scripts/segment_lut_area.R` moves: neither reads a `pcic_gridded` row.
+- A flow moved by one part in 1e9 in one month is seen by the depth check, not by the volume check, whose tolerance is 1e-9
+  of the year's volume.
+- The tests that need crate's schema skip on crate 0.28.0; they were run against crate's branch.
+- The Fraser also borders the Peace (three of its watershed groups; crate#104's third review), so the unchecked boundary is
+  written as the coast, the Columbia and the Peace. The owner's answer 11 named the first two.

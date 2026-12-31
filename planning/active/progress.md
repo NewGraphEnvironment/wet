@@ -119,3 +119,16 @@ mandate; the merge stays with me.
   `Bump: minor`, the merge and the release (answer 10), the install, then wet's `DESCRIPTION`.
 - **Next here:** Phase 4, by the design at the end of `findings.md`: `scripts/segment_flow_check_lib.R`'s named set, the
   receipt declaration, the lib's rows, ensemble, writer and checks with tests, then `scripts/scenario_publish.R`.
+
+## Session 2026-12-31 (UTC), later: Phase 4's library, crate's rounds 3 and 4
+
+- **Phase 4, library half done** (0eb0a45d): `scripts/scenario_publish_lib.R` (rows, ensemble, part writer, the checks on written
+  parts, the gauge lines, the five plants, `sp_code_files`), `scripts/segment_flow_check_lib.R`'s `sfc_scaled`, and
+  `inst/receipt/discharge_scenario_fwa_v1.yaml`. Tests: `test-scenario_publish_lib.R` 88 pass with crate's branch installed,
+  `test-segment_flow_check_lib.R` 59 pass.
+- **Phase 2:** crate#104's round 3 enumerated 95 sentences: six true only of part, fixed at 2a65ad7; one was inside round 1's
+  fix, so round 4 enumerates again and is running. crate's whole suite passes on 2a65ad7 (31 files, 3,307 expectations). Then:
+  the pull request (`Bump: minor`), the merge and the release, the install, wet's `DESCRIPTION`.
+- **Next here:** `scripts/scenario_publish.R` (BUILD and PUBLISH, laid out as `scripts/segment_traits.R`), the test that derives
+  `sp_code_files`, `scripts/scenario_publish.R` in `scripts/discharge_publish_own.R` and in `test-worker_exports.R`; then the
+  trial with its plants, two full builds at one commit, and the report.
