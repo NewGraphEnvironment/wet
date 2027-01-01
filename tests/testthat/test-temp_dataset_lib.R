@@ -328,7 +328,12 @@ test_that("the zip and the manifest are the same bytes whenever they are made", 
     writeBin(as.raw(1:50), file.path(d, "t.parquet"))
     Sys.setFileTime(file.path(d, "t.parquet"), Sys.time() - 1e5 * i)
     l$tds_manifest(d, c("README.md", "t.parquet"), c(NA, 2))
-    z <- l$tds_zip(d, c("README.md", "manifest.json", "t.parquet"), file.path(d, "all.zip"))
+    # nor does the session's umask, or options left for the zip program, change them
+    old <- Sys.umask(c("022", "077")[i])
+    on.exit(Sys.umask(old))
+    z <- withr::with_envvar(c(ZIP = c(NA, "-9")[i], ZIPOPT = c(NA, "-j")[i]), {
+      l$tds_zip(d, c("README.md", "manifest.json", "t.parquet"), file.path(d, "all.zip"))
+    })
     list(dir = d, md5 = unname(tools::md5sum(c(z, file.path(d, "manifest.json")))))
   })
   expect_identical(made[[1]]$md5, made[[2]]$md5)
@@ -361,7 +366,15 @@ test_that("the README names every table, no address of the files, and leaves no 
   l <- local_tds()
   f <- testthat::test_path("..", "..", "inst", "extdata", "temp_dataset", "README.md")
   out <- withr::local_tempfile()
-  fields <- c(version = "1", gsdd = "0.3.0", gsdd_sha = "abc")
+  tables <- list(
+    station = data.frame(kind = rep(c("gauge", "logger"), c(1100, 2)), linear_feature_id = c(NA, NA, seq_len(1100))),
+    test_season = data.frame(id = c("a", "a", "b", "c"), pool = c("gauge", "gauge", "gauge", "logger")),
+    network = data.frame(downstream_id = c(2, 3, 4, NA), downstream_method = c("node", "line", "junction", NA))
+  )
+  n <- l$tds_counts(tables)
+  expect_identical(n, c(n_sites = "1,102", n_gauges = "1,100", n_loggers = "2", n_test = "2", n_scored_loggers = "1",
+                        n_no_reach = "2", n_gaps = "2"))
+  fields <- c(n, version = "1", gsdd = "0.3.0", gsdd_sha = "abc")
   l$tds_readme(out, fields, f)
   x <- readLines(out)
   d <- l$tds_dictionary(testthat::test_path("..", "..", "inst", "extdata", "temp_dataset", "column.csv"))
@@ -369,9 +382,9 @@ test_that("the README names every table, no address of the files, and leaves no 
   expect_false(any(grepl("fresh-bc|amazonaws|s3:", x)))
   # every `name` of a column the README uses is one
   used <- c("linear_feature_id", "same_group", "connected", "km", "pool", "candidate", "flag", "edge_screened",
-            "lake_outlet", "downstream_method")
+            "lake_outlet", "downstream_method", "not_placed")
   for (u in used) expect_true(any(grepl(paste0("`", u, "`"), x)) && u %in% d$column, info = u)
-  expect_error(l$tds_readme(out, fields[-3], f), "a field nothing fills")
+  for (k in names(fields)) expect_error(l$tds_readme(out, fields[names(fields) != k], f), "a field nothing fills")
 })
 
 # ---- publishing ---------------------------------------------------------------------------------------
@@ -421,6 +434,53 @@ test_that("an upload that stopped partway goes on, and a damaged file keeps the 
   # and run again once it is whole
   expect_identical(l$tds_upload_plan(local, b$live())$name, c("b.parquet", "manifest.json"))
   expect_error(l$tds_upload_plan(local, data.frame(name = "old.parquet", md5 = "x")), "does not: old.parquet")
+})
+
+test_that("a receipt of another build is told from this one's", {
+  l <- local_tds()
+  m <- list(files = list(list(name = "README.md", sha256 = "s1"), list(name = "a.parquet", sha256 = "s2")))
+  r <- function(commit = "c1", a = "s2", ...) {
+    list(recipe = list(code = list(wet = list(commit = commit))),
+         result = list(parts = list(a.parquet = list(sha256 = a), README.md = list(sha256 = "s1"), ...)))
+  }
+  expect_true(l$tds_receipt_is(r(), m, "c1"))
+  expect_false(l$tds_receipt_is(r("c2"), m, "c1"))
+  expect_false(l$tds_receipt_is(r(a = "other"), m, "c1"))
+  expect_false(l$tds_receipt_is(r(b.parquet = list(sha256 = "s3")), m, "c1"))
+  expect_false(l$tds_receipt_is(list(), m, "c1"))
+})
+
+# ---- the checks -------------------------------------------------------------------------------------------
+local_tdc <- function() {
+  f <- testthat::test_path("..", "..", "scripts", "temp_dataset_check_lib.R")
+  testthat::skip_if_not(file.exists(f), "scripts/ is not in the installed package")
+  e <- new.env()
+  sys.source(f, envir = e)
+  e
+}
+
+test_that("a comparison that came out missing, or compared nothing, has not passed", {
+  k <- local_tdc()
+  expect_match(k$tdc_line("x", 5, 0), "pass$")
+  for (bad in list(c(5, 1), c(0, 0), c(5, NA), c(NA, 0))) expect_match(k$tdc_line("x", bad[1], bad[2]), "FAIL$")
+  expect_match(k$tdc_count("x", NA, 1), "FAIL$")
+})
+
+test_that("the check's own walk tells every pair: below, one reach, by the codes alone, and no reach", {
+  k <- local_tdc()
+  # 1 -> 2 -> 3, 4 -> 3, and 9 apart
+  net <- data.frame(linear_feature_id = c(1, 2, 3, 4, 9), downstream_id = c(2, 3, NA, 3, NA))
+  s <- data.frame(id = letters[1:6], linear_feature_id = c(1, 3, 4, 3, 9, NA))
+  lo <- expand.grid(other_id = s$id, id = s$id, stringsAsFactors = FALSE)
+  lo <- lo[lo$id != lo$other_id, ]
+  up <- data.frame(a = c(1, 3), b = c(1, 9))  # the codes alone join 3 and 9
+  lo$got <- k$tdc_related(lo, s, net, up)
+  at <- function(a, b) lo$got[lo$id == a & lo$other_id == b]
+  expect_identical(c(at("a", "b"), at("b", "a"), at("a", "c"), at("b", "d"), at("b", "e"), at("e", "b"), at("a", "e")),
+                   c("yes", "yes", "no", "yes", "yes", "yes", "no"))
+  expect_identical(unique(lo$got[lo$id == "f" | lo$other_id == "f"]), "unknown")
+  net$downstream_id[3] <- 1
+  expect_true(all(is.na(k$tdc_related(lo, s, net, up))))
 })
 
 # ---- what a build rests on ------------------------------------------------------------------------------

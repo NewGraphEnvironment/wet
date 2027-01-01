@@ -271,11 +271,11 @@ tds_manifest <- function(dir, files, rows) {
 # compressed already and is stored as it is.
 tds_zip <- function(dir, files, zip) {
   f <- file.path(dir, files)
-  Sys.chmod(f, "0644")
+  Sys.chmod(f, "0644", use_umask = FALSE)
   Sys.setFileTime(f, as.POSIXct("2027-01-01 00:00:00", tz = "UTC"))
   zip <- file.path(normalizePath(dirname(zip)), basename(zip))
   unlink(zip)
-  st <- withr::with_dir(dir, withr::with_envvar(c(TZ = "UTC", ZIPOPT = NA), {
+  st <- withr::with_dir(dir, withr::with_envvar(c(TZ = "UTC", ZIPOPT = NA, ZIP = NA), {
     system2("zip", c("-X", "-D", "-q", "-n", ".parquet", shQuote(zip), shQuote(files)))
   }))
   if (!identical(st, 0L)) stop("zip failed with status ", st, call. = FALSE)
@@ -314,7 +314,7 @@ tds_sources <- function(read) {
     series("ubr", "Water temperature at the 18 Upper Bulkley loggers", "2026-12-04"),
     one("hydat", "The gauges' names, locations, drainage areas and regulation flag", federal,
         "Environment and Climate Change Canada, Water Survey of Canada. HYDAT, release of 2026-07-17",
-        "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/", "2026-07-17"),
+        "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/", "2026-09-28"),
     one("era5_land", "Daily mean air temperature, from hourly ERA5-Land", "CC BY 4.0",
         paste("Munoz-Sabater, J., Dutra, E., Agusti-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art global",
               "reanalysis dataset for land applications. Earth System Science Data, 13, 4349-4383,",
@@ -328,7 +328,7 @@ tds_sources <- function(read) {
         "2027-01-01"),
     one("glo90", "The elevation behind the trait elev", "Copernicus DEM licence, free with attribution",
         "European Space Agency (2021). Copernicus Global Digital Elevation Model GLO-90",
-        "https://doi.org/10.5270/ESA-c5d3d65", "2026-12-03"),
+        "https://doi.org/10.5270/ESA-c5d3d65", "2026-09-26"),
     one("new_graph", "The sites' reaches, the traits, the scoring test and the baseline's scores", "CC BY 4.0",
         "New Graph Environment Ltd. (2027). Stream temperature in British Columbia, version 1",
         "https://github.com/NewGraphEnvironment/wet", "2027-01-01")
@@ -353,6 +353,18 @@ tds_md5 <- function(x) {
   }
   close(con)
   unname(tools::md5sum(f))
+}
+
+# The counts the README gives, from the tables themselves.
+tds_counts <- function(tables) {
+  s <- tables$station
+  season <- tables$test_season
+  per <- function(pool) length(unique(season$id[season$pool == pool]))
+  vapply(list(
+    n_sites = nrow(s), n_gauges = sum(s$kind == "gauge"), n_loggers = sum(s$kind == "logger"), n_test = per("gauge"),
+    n_scored_loggers = per("logger"), n_no_reach = sum(is.na(s$linear_feature_id)),
+    n_gaps = sum(!is.na(tables$network$downstream_id) & !tables$network$downstream_method %in% "node")
+  ), function(x) format(x, big.mark = ","), "")
 }
 
 # The download's README: the source under inst/extdata/temp_dataset/, its {fields} filled in.
@@ -397,6 +409,14 @@ tds_upload <- function(local, live, put, get_md5) {
   back("manifest.json")
   invisible(send$name)
 }
+# Whether a receipt is the one of the build the report names, which cannot name it by md5, since it
+# holds the time: made at the report's commit, of the manifest's files.
+tds_receipt_is <- function(receipt, manifest, commit) {
+  name <- vapply(manifest$files, `[[`, "", "name")
+  parts <- receipt$result$parts
+  identical(receipt$recipe$code$wet$commit, commit) && setequal(names(parts), name) &&
+    identical(unname(vapply(parts[name], `[[`, "", "sha256")), vapply(manifest$files, `[[`, "", "sha256"))
+}
 tds_publish_run <- function(root, f_report, git) {
   report <- tryCatch(git("show", paste0("HEAD:", f_report)), error = function(e) character())
   if (!length(report) || any(grepl("FAIL", report)) || sum(report == tds_files_line(root)) != 1L) {
@@ -410,6 +430,9 @@ tds_publish_run <- function(root, f_report, git) {
   local <- data.frame(name = name, md5 = unname(tools::md5sum(file.path(root, name))))
   i <- seq_along(m$files)
   if (!identical(local$md5[i], vapply(m$files, `[[`, "", "md5"))) stop("the files are not the manifest's", call. = FALSE)
+  if (!tds_receipt_is(jsonlite::read_json(file.path(root, "receipt.json")), m, commit)) {
+    stop("receipt.json is not the receipt of the build the report names", call. = FALSE)
+  }
   aws <- function(...) {
     x <- suppressWarnings(system2("aws", shQuote(c("s3api", ...)), stdout = TRUE, stderr = TRUE))
     if (!is.null(attr(x, "status"))) stop("aws ", ..1, " failed: ", paste(x, collapse = " "), call. = FALSE)

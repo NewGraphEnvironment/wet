@@ -1,8 +1,8 @@
 # Stream temperature in British Columbia: stations, the stream network and a scoring test, version {version}
 
-Daily water temperature and air temperature at 353 sites, the stream network they sit on, and a test for comparing models of stream temperature. 303 sites are federal hydrometric gauges. 50 are temperature loggers on smaller streams in the Nechako and the Upper Bulkley.
+Daily water temperature and air temperature at {n_sites} sites, the stream network they sit on, and a test for comparing models of stream temperature. {n_gauges} sites are federal hydrometric gauges. {n_loggers} are temperature loggers on smaller streams in the Nechako and the Upper Bulkley.
 
-The test asks one question: how well does a model predict a stream it has never seen? At 209 of the gauges, each gauge is left out in turn with the sites near it, its growing season degree days are predicted, and the miss is measured.
+The test asks one question: how well does a model predict a stream it has never seen? At {n_test} of the gauges, each gauge is left out in turn with the sites near it, its growing season degree days are predicted, and the miss is measured.
 
 This version never changes, so a score can always say which data it used. New stations come out as a new version, with the same test.
 
@@ -12,7 +12,7 @@ Each table is one parquet file. `column.parquet` says what every column holds, w
 
 | file | one row for each | what it holds |
 |---|---|---|
-| `station` | site | name, location, reach, eight catchment traits, test group, and whether it is one of the 209 test gauges |
+| `station` | site | name, location, reach, eight catchment traits, test group, and whether it is one of the {n_test} test gauges |
 | `water_daily` | site and day | daily mean, lowest and highest water temperature, 2002 to 2025 |
 | `air_daily` | site and day | daily mean air temperature, every day from 2002 to 2025 |
 | `network` | reach | the reach it flows into, length, upstream area, stream order and stream |
@@ -35,7 +35,7 @@ For each scored site in `test_season`:
 3. Predict the left-out site's daily water temperature, and from it the growing season degree days of each scored year.
 4. Take the size of the miss in each year, and average over the site's years.
 
-The score is the mean of those averages over the sites, in degree days. Lower is better. Score the 209 gauges (`pool` is `gauge`) and the 28 loggers (`pool` is `logger`) apart. The 209 gauges are the test. The loggers are a second look, at streams outside the gauge network.
+The score is the mean of those averages over the sites, in degree days. Lower is better. Score the {n_test} gauges (`pool` is `gauge`) and the {n_scored_loggers} loggers (`pool` is `logger`) apart. The gauges are the test. The loggers are a second look, at streams outside the gauge network.
 
 `km` is for information. It decides nothing.
 
@@ -54,10 +54,10 @@ gsdd::gsdd(data.frame(date, temperature), start_date = as.Date("1972-03-01"), en
 - **What was cleaned.** Readings below -1 or above 35 degrees are left out, and a day needs readings in 20 of its hours. Loggers have three more rules, for a stuck sensor, the ends of a deployment, and a sensor in the air.
 - **What was flagged and kept.** `flag` in `water_daily` marks days that look like a sensor out of the water, and one season where a sensor reads a single value. They stay as they were read, because the test reads them that way. Leave them out of training if you like. Gauges with under 365 days, and the loggers, were not tested for such days (`edge_screened`).
 - **Gaps are left as gaps.** No day is filled in.
-- **30 sites have no reach**, most of them because no stream nearby has the gauge's drainage area. They have no traits, and `connected` is `unknown` for them. One gauge, 08NHX18, has no location in our sources, so it has no air temperature either.
+- **{n_no_reach} sites have no reach.** `not_placed` says why for each. They have no traits, and `connected` is `unknown` for them. One gauge, 08NHX18, has no location in our sources, so it has no air temperature either.
 - **Three test gauges moved.** 08KH006, 08MH141 and 08NM050 are given the river's own reach. Their traits are those the baseline was scored on.
 - **Some sites are on lakes or below them.** `lake_outlet` marks gauges just below a large lake.
-- **The network is main flow.** Side channels are not in it. 97 steps cross a small gap between two lines, which `downstream_method` marks.
+- **The network is main flow.** Side channels are not in it. {n_gaps} steps cross a small gap between two lines, which `downstream_method` marks.
 
 ## Terms and credit
 

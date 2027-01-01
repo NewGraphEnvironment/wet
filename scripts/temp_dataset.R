@@ -7,10 +7,10 @@
 #   WET_PUBLISH=1 ... Rscript scripts/temp_dataset.R       # PUBLISH: upload the built files
 #
 # BUILD writes one parquet file a table, README.md, manifest.json, receipt.json and a zip of all but
-# the receipt into <WET_DATA_ROOT>/publish/water_temperature/fwa/v1/, checks the files as written
-# (scripts/temp_dataset_check_lib.R) and writes data/checks/temp_dataset_v1.txt. Two builds on the same
-# inputs write the same bytes, receipt.json aside, which holds the time. A failed check stops the run
-# with no manifest in place.
+# the receipt into <WET_DATA_ROOT>/publish/water_temperature/fwa/v1_unchecked/, checks the files as
+# written (scripts/temp_dataset_check_lib.R), writes data/checks/temp_dataset_v1.txt, and moves them to
+# .../fwa/v1/ only when every check has passed: whatever stops the run, v1/ then holds no build. Two
+# builds on the same inputs write the same bytes, receipt.json aside, which holds the time.
 #
 # Version 1 rests on the numbers the baseline was scored on: the gauges' water and air as read on
 # fill_read_date (scripts/temp_fill_validate.R), the holdout frame data/checks/temp_baseline_frame.txt
@@ -42,6 +42,7 @@ stamp <- function(...) message(sprintf("%5.0f s  ", as.numeric(difftime(Sys.time
 data_root <- Sys.getenv("WET_DATA_ROOT", "data")
 workers <- as.integer(Sys.getenv("WET_WORKERS", "4"))
 root <- file.path(data_root, "publish", tds_id)
+unchecked <- paste0(root, "_unchecked")
 f_report <- file.path("data", "checks", sprintf("temp_dataset_%s.txt", tds_version))
 git <- function(...) {
   x <- suppressWarnings(system2("git", shQuote(c(...)), stdout = TRUE, stderr = TRUE))
@@ -52,14 +53,17 @@ if (publish) {
   tds_publish_run(root, f_report, git)
   quit(save = "no")
 }
-dirty <- git("status", "--porcelain", "--", "R", "scripts", "inst", "DESCRIPTION")
+# the code, and the tracked reports the inputs and the checks' references are read from
+dirty <- git("status", "--porcelain", "--", "R", "scripts", "inst", "DESCRIPTION", "data/checks", paste0(":(exclude)", f_report))
 if (length(dirty)) stop("commit these first, so the report's commit can rebuild the files:\n", paste(dirty, collapse = "\n"))
 wet_commit <- git("rev-parse", "HEAD")
 if (!nzchar(plant)) {
-  # a build that goes on to refuse must not leave the last one publishable
-  dir.create(root, recursive = TRUE, showWarnings = FALSE)
-  unlink(file.path(root, c("manifest.json", "receipt.json", tds_zip_name)))
-  stopifnot(!file.exists(file.path(root, "manifest.json")))
+  # a build that goes on to stop must not leave the last one looking like its own
+  for (d in c(root, unchecked)) {
+    dir.create(d, recursive = TRUE, showWarnings = FALSE)
+    unlink(list.files(d, "[.](parquet|json|md|zip)$", full.names = TRUE))
+    stopifnot(!length(list.files(d)))
+  }
 }
 
 # A list's results from forked workers, one job at a time, a job's error stopping the run. Not for
@@ -198,15 +202,17 @@ stamp("network read: ", nrow(network), " reaches, ", length(unique(network$end_i
 
 placed <- sites[!is.na(sites$linear_feature_id), c("id", "lon", "lat", "linear_feature_id")]
 ids_sql <- paste(sprintf("%.0f", sort(unique(placed$linear_feature_id))), collapse = ", ")
-# this and the snap's are temporary tables, the only ones written: past them the connection only reads
+# this and the snap's are temporary tables, the only ones written: past them the connection only
+# reads. The datum step is the catchment tree's, taken the other way, not PROJ's own choice.
 DBI::dbWriteTable(conn, "wet_tds_sites", placed, temporary = TRUE)
 invisible(DBI::dbExecute(conn, "SET default_transaction_read_only = on"))
-at <- DBI::dbGetQuery(conn, "
+at <- DBI::dbGetQuery(conn, sprintf("
   SELECT p.id, ST_Distance(s.geom, p.pt) AS reach_distance_m,
          ST_LineLocatePoint(ST_LineMerge(s.geom), p.pt) * s.length_metre AS reach_up_m
-  FROM (SELECT id, linear_feature_id, ST_Transform(ST_SetSRID(ST_MakePoint(lon, lat), 4326), 3005) AS pt
+  FROM (SELECT id, linear_feature_id, ST_InverseTransformPipeline(ST_SetSRID(ST_MakePoint(lon, lat), 4326), %s, 3005) AS pt
         FROM wet_tds_sites) p
-  JOIN whse_basemapping.fwa_stream_networks_sp s ON s.linear_feature_id = p.linear_feature_id::bigint")
+  JOIN whse_basemapping.fwa_stream_networks_sp s ON s.linear_feature_id = p.linear_feature_id::bigint",
+                                   DBI::dbQuoteString(conn, trait_point_pipeline)))
 codes <- DBI::dbGetQuery(conn, tbl_segments_sql(placed$linear_feature_id, wet:::wet_own_line_sql))
 if (nrow(at) != nrow(placed) || anyDuplicated(codes$linear_feature_id)) stop("a site has no reach, or a reach two polygons")
 i <- match(sites$id, at$id)
@@ -225,6 +231,10 @@ if (length(f_traits) != 1L || !any(grepl(paste0("live parts md5 ", traits_digest
   stop("the local catchment build is not the live one its report names")
 }
 groups <- sort(unique(stats::na.omit(sites$watershed_group_code)))
+part <- traits_cat[traits_cat$code %in% groups, ]
+if (!setequal(part$code, groups) || any(unname(tools::md5sum(part$href)) != part$md5)) {
+  stop("a part of the local catchment build is not the one its manifest lists")
+}
 reach <- wet_segment_traits(unique(placed$linear_feature_id), groups, catalog = traits_cat)
 i <- match(sites$id, fr$stations$station_number)
 j <- match(sites$linear_feature_id, reach$linear_feature_id)
@@ -273,12 +283,13 @@ tables <- list(
 )
 files <- c("README.md", paste0(names(tables), ".parquet"))
 if (!nzchar(plant)) {
-  for (t in names(tables)) tds_write(tables[[t]], t, dictionary, root)
-  gsdd_sha <- utils::packageDescription("gsdd")$RemoteSha
-  tds_readme(file.path(root, "README.md"), c(version = sub("^v", "", tds_version), gsdd = tbl_gsdd, gsdd_sha = gsdd_sha))
-  tds_manifest(root, files, c(NA, vapply(tables, nrow, 1L)))
-  # under another name until every check passes
-  tds_zip(root, c("README.md", "manifest.json", files[-1]), file.path(root, tds_zip_name))
+  for (t in names(tables)) tds_write(tables[[t]], t, dictionary, unchecked)
+  tds_readme(file.path(unchecked, "README.md"), c(
+    version = sub("^v", "", tds_version), gsdd = tbl_gsdd, gsdd_sha = utils::packageDescription("gsdd")$RemoteSha,
+    tds_counts(tables)
+  ))
+  tds_manifest(unchecked, files, c(NA, vapply(tables, nrow, 1L)))
+  tds_zip(unchecked, c("README.md", "manifest.json", files[-1]), file.path(unchecked, tds_zip_name))
   stamp("files written")
 }
 
@@ -302,6 +313,32 @@ cells <- rbind(pinned_air, logger_air)
 cells <- cells[!duplicated(cells$id), ]
 k <- fr$stations$station_number
 lg <- ls_$frame$sites
+# where each site is, read again by other readers than the build's: tidyhydat's for the gauges, its own
+# list for the gauges HYDAT lacks, and the loggers' tracked tables as they are
+logger_csv <- function(what) {
+  do.call(rbind, lapply(names(tbl_series), function(s) {
+    x <- utils::read.csv(file.path("inst", "extdata", "temp_loggers", sprintf("%s_%s_%s.csv", s, tbl_series[[s]], what)),
+                         encoding = "UTF-8", na.strings = "")
+    x[c("station_number", if (what == "sites") c("lon", "lat") else c("placed", "linear_feature_id"))]
+  }))
+}
+where <- local({
+  gauge_ids <- unique(pinned$station_number)
+  f <- wet:::wet_hydat(tds_release)
+  h <- suppressMessages(as.data.frame(tidyhydat::hy_stations(station_number = hydat$station_number, hydat_path = f)))
+  r <- suppressMessages(as.data.frame(tidyhydat::hy_stn_regulation(station_number = hydat$station_number, hydat_path = f)))
+  reg <- r$REGULATED[match(h$STATION_NUMBER, r$STATION_NUMBER)]
+  a <- as.data.frame(tidyhydat::allstations)
+  a <- a[a$STATION_NUMBER %in% setdiff(gauge_ids, h$STATION_NUMBER), ]
+  l <- merge(logger_csv("sites"), logger_csv("placement"))
+  rbind(
+    data.frame(id = h$STATION_NUMBER, lon = h$LONGITUDE, lat = h$LATITUDE,
+               regulated = ifelse(is.na(reg), "unflagged", ifelse(reg, "regulated", "natural")), reach = NA_real_),
+    data.frame(id = a$STATION_NUMBER, lon = a$LONGITUDE, lat = a$LATITUDE, regulated = NA_character_, reach = NA_real_),
+    data.frame(id = l$station_number, lon = l$lon, lat = l$lat, regulated = NA_character_,
+               reach = ifelse(l$placed, as.numeric(l$linear_feature_id), NA))
+  )
+})
 ref <- list(
   gauge = rename(pinned), logger = rename(stored$water),
   fresh = rename(logger_water[logger_water$station_number %in% off$station_number, ]),
@@ -324,10 +361,16 @@ ref <- list(
   lines = sf::st_read(conn, quiet = TRUE, query = sprintf(
     "SELECT linear_feature_id, (ST_Dump(ST_LineMerge(ST_Force2D(geom)))).geom AS geom
      FROM whse_basemapping.fwa_stream_networks_sp WHERE linear_feature_id IN (%s)", ids_sql)),
-  hydat = data.frame(id = hydat$station_number, lon = hydat$lon, lat = hydat$lat,
-                     regulated = ifelse(is.na(hydat$regulated), "unflagged", ifelse(hydat$regulated == 1, "regulated", "natural"))),
+  where = where,
+  # the sites' reaches whose polygons the database's own function calls upstream of one another
+  upstream = DBI::dbGetQuery(conn, sprintf("
+    WITH p AS (
+      SELECT l.linear_feature_id::double precision AS id, w.wscode_ltree AS ws, w.localcode_ltree AS lc
+      FROM whse_basemapping.fwa_streams_watersheds_lut l JOIN whse_basemapping.fwa_watersheds_poly w USING (watershed_feature_id)
+      WHERE l.linear_feature_id IN (%s))
+    SELECT a.id AS a, b.id AS b FROM p a JOIN p b ON whse_basemapping.fwa_upstream(a.ws, a.lc, b.ws, b.lc)", ids_sql)),
   frame = fr$stations, related = fr$related, traits = tb_traits, area = trait_area_gauges,
-  reach = do.call(rbind, lapply(traits_cat$href[traits_cat$code %in% groups], function(f) {
+  reach = do.call(rbind, lapply(part$href, function(f) {
     x <- as.data.frame(arrow::read_parquet(f))
     x[x$linear_feature_id %in% c(placed$linear_feature_id, fr$stations$linear_feature_id), ]
   })),
@@ -369,13 +412,13 @@ if (nzchar(plant)) {
 
 # ---- the checks, the receipt and the report --------------------------------------------------------------------
 checks <- lapply(names(tdc_checks), function(k) {
-  x <- tdc_checks[[k]](root, ref)
+  x <- tdc_checks[[k]](unchecked, ref)
   stamp("checked: ", k, if (any(grepl("FAIL", x))) "  FAIL")
   c(paste("###", tdc_titles[[k]]), x, "")
 })
 failed <- any(grepl("FAIL", unlist(checks)))
 receipt <- crate::crt_receipt_write(
-  root, output = list(name = tds_id),
+  unchecked, output = list(name = tds_id),
   recipe = list(
     code = list(wet = list(commit = wet_commit, version = as.character(utils::packageVersion("wet")), dirty = FALSE)),
     config = list(settings = list(version = tds_version, gsdd = tbl_gsdd)),
@@ -396,7 +439,7 @@ why <- function(s) {
   t <- sort(table(s), decreasing = TRUE)
   sprintf("  %s: %d", names(t), t)
 }
-f_all <- file.path(root, c(files, "manifest.json", tds_zip_name))
+f_all <- file.path(unchecked, c(files, "manifest.json", tds_zip_name))
 pairs <- function(x) if (length(x)) paste(x, collapse = ", ") else "none"
 report <- c(
   sprintf("Station temperatures, the stream network and the scoring test in one download: %s (#425)", tds_id),
@@ -415,7 +458,7 @@ report <- c(
   sprintf("%-24s %10s rows %12s bytes  md5 %s", basename(f_all),
           c("-", format(vapply(tables, nrow, 1L), big.mark = ",", trim = TRUE), "-", "-"),
           format(file.size(f_all), big.mark = ",", trim = TRUE), unname(tools::md5sum(f_all))),
-  tds_files_line(root),
+  tds_files_line(unchecked),
   "",
   "## Sites",
   sprintf("gauges %d, %d of them on a reach; loggers %d, %d on a reach", sum(sites$kind == "gauge"),
@@ -439,9 +482,8 @@ report <- c(
   unlist(checks)
 )
 writeLines(utils::head(report, -1), f_report)
-if (failed) {
-  file.rename(file.path(root, "manifest.json"), file.path(root, "manifest_failed.json"))
-  stop("a check failed: see ", f_report, "; no manifest is in place")
-}
-unlink(file.path(root, "manifest_failed.json"))
+if (failed) stop("a check failed: see ", f_report, "; the files are left in ", basename(unchecked))
+made <- list.files(unchecked)
+stopifnot(setequal(made, c(files, "manifest.json", tds_zip_name, "receipt.json")),
+          all(file.rename(file.path(unchecked, made), file.path(root, made))))
 stamp("wrote ", f_report, "; zip ", format(file.size(file.path(root, tds_zip_name)) / 1e6, digits = 4), " MB")

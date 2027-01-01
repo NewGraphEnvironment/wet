@@ -10,7 +10,7 @@ tdc_read <- function(dir, table, cols = NULL) {
 }
 
 tdc_line <- function(what, compared, differing, largest = NULL) {
-  ok <- compared > 0 && differing == 0
+  ok <- isTRUE(compared > 0 && differing == 0)  # a comparison that came out NA has not passed
   sprintf("%s: compared %s, differing %s%s -> %s", what, format(compared, big.mark = ",", scientific = FALSE),
           format(differing, big.mark = ",", scientific = FALSE),
           if (is.null(largest)) "" else sprintf(", largest difference %.3g", largest), if (ok) "pass" else "FAIL")
@@ -146,16 +146,17 @@ tdc_places <- function(dir, ref) {
   up <- as.numeric(mapply(function(a, b) {
     sf::st_line_project(sf::st_sfc(a, crs = 3005), sf::st_sfc(b, crs = 3005))
   }, lapply(ln, function(g) sf::st_zm(g)), sf::st_geometry(pt)))
-  g <- s[s$kind == "gauge", ]
   c(
     tdc_set("sites with no location", s$id[is.na(s$lon) | is.na(s$lat)], "08NHX18"),
     tdc_line("every site's reach is in the network", nrow(p), sum(!p$linear_feature_id %in% ids)),
     tdc_line("every site has a reach or a reason", nrow(s), sum(is.na(s$linear_feature_id) == is.na(s$not_placed))),
     tdc_line("distance from site to reach against sf, each within the snap's 1,000 m", nrow(p),
-             sum(!(abs(far - p$reach_distance_m) <= 1 & p$reach_distance_m <= 1000)), max(abs(far - p$reach_distance_m))),
-    tdc_line("metres up the reach against sf", nrow(p), sum(!(abs(up - p$reach_up_m) <= 1)), max(abs(up - p$reach_up_m))),
-    tdc_line("the locations of the gauges in the HYDAT release", nrow(ref$hydat),
-             tdc_rows(g[g$id %in% ref$hydat$id, ], ref$hydat, "id", c("lon", "lat", "regulated"))),
+             sum(!(abs(far - p$reach_distance_m) <= 0.051 & p$reach_distance_m <= 1000)), max(abs(far - p$reach_distance_m))),
+    tdc_line("metres up the reach against sf", nrow(p), sum(!(abs(up - p$reach_up_m) <= 0.051)), max(abs(up - p$reach_up_m))),
+    tdc_line("each site's location and regulation flag, read again from HYDAT and the loggers' own tables", nrow(ref$where),
+             tdc_rows(s[!is.na(s$lon), ], ref$where, "id", c("lon", "lat", "regulated"))),
+    tdc_line("each logger's reach, read again from the loggers' own tables", sum(s$kind == "logger"),
+             sum(!tdc_same(s$linear_feature_id, ref$where$reach[match(s$id, ref$where$id)])[s$kind == "logger"])),
     tdc_set("test gauges on another reach than the frame's",
             ref$frame$station_number[!tdc_same(s$linear_feature_id[match(ref$frame$station_number, s$id)],
                                                ref$frame$linear_feature_id)],
@@ -197,6 +198,31 @@ tdc_traits <- function(dir, ref) {
   )
 }
 
+# Whether each row of the leave-out table `lo` should read yes, no or unknown, told without the code
+# that made it: `s` and `t` are the station and network tables as written, `up` the pairs of reaches
+# (a, b) the database's own function calls one upstream of the other. Each site's reach is followed
+# down `t` a step at a time, every site at once.
+tdc_related <- function(lo, s, t, up) {
+  reach <- unique(s$linear_feature_id[!is.na(s$linear_feature_id)])
+  n <- length(reach)
+  m <- diag(TRUE, n)  # two sites on one reach
+  below <- match(t$downstream_id, t$linear_feature_id)
+  is_site <- match(seq_len(nrow(t)), match(reach, t$linear_feature_id))
+  now <- match(reach, t$linear_feature_id)
+  for (k in seq_len(50000)) {
+    now <- below[now]
+    if (all(is.na(now))) break
+    hit <- which(!is.na(is_site[now]))
+    m[cbind(hit, is_site[now[hit]])] <- TRUE
+  }
+  if (!all(is.na(now))) return(rep(NA_character_, nrow(lo)))  # a loop
+  m[cbind(match(up$a, reach), match(up$b, reach))] <- TRUE
+  m <- m | t(m)
+  a <- match(s$linear_feature_id[match(lo$id, s$id)], reach)
+  b <- match(s$linear_feature_id[match(lo$other_id, s$id)], reach)
+  ifelse(is.na(a) | is.na(b), "unknown", ifelse(m[cbind(a, b)], "yes", "no"))
+}
+
 # 6. The test: the frame's gauges, groups and connected pairs, and the stored logger frame's.
 tdc_test <- function(dir, ref) {
   s <- tdc_read(dir, "station", c("id", "kind", "test", "test_group", "linear_feature_id"))
@@ -214,6 +240,7 @@ tdc_test <- function(dir, ref) {
   j <- at(lg$station_number[ml$a], g[ml$b])
   none <- s$id[is.na(s$linear_feature_id)]
   grp <- function(x) s$test_group[match(x, s$id)]
+  related <- tdc_related(lo, s, tdc_read(dir, "network", c("linear_feature_id", "downstream_id")), ref$upstream)
   c(
     tdc_set("the sites marked as the test are the frame's: differing", setdiff(union(s$id[s$test], g), intersect(s$id[s$test], g)),
             character()),
@@ -237,6 +264,8 @@ tdc_test <- function(dir, ref) {
              sum(!tdc_same(lo$same_group, grp(lo$id) == grp(lo$other_id)))),
     tdc_line("unknown exactly where a site has no reach", nrow(lo),
              sum((lo$connected == "unknown") != (lo$other_id %in% none | lo$id %in% none))),
+    tdc_line("every pair against the network table walked down and the database's own upstream function", nrow(lo),
+             sum(!tdc_same(lo$connected, related) | is.na(related))),
     tdc_line("connected one way is connected the other, where both are scored", sum(lo$other_id %in% lo$id),
              sum(!tdc_same(lo$connected, lo$connected[match(paste(lo$other_id, lo$id), pair)])[lo$other_id %in% lo$id]))
   )
@@ -317,14 +346,19 @@ tdc_files <- function(dir, ref) {
   d <- tdc_read(out, "column")
   tables <- sub("[.]parquet$", "", grep("[.]parquet$", name, value = TRUE))
   as_type <- c(string = "string", int32 = "int32", double = "double", float = "float", date = "date32[day]", bool = "bool")
+  # never arrow::open_dataset(): it stops in a session that has loaded terra
+  whole <- lapply(stats::setNames(nm = tables), function(t) {
+    x <- arrow::read_parquet(file.path(out, paste0(t, ".parquet")), as_data_frame = FALSE)
+    list(schema = x$schema, rows = x$num_rows)
+  })
   off <- vapply(tables, function(t) {
-    s <- arrow::open_dataset(file.path(out, paste0(t, ".parquet")))$schema
+    s <- whole[[t]]$schema
     w <- d[d$table == t, ]
     as.integer(!identical(s$names, w$column) ||
                  !identical(unname(vapply(s$fields, function(x) x$type$ToString(), "")), unname(as_type[w$type])))
   }, 1L)
   rows <- vapply(m$files, function(o) if (is.null(o$rows)) NA_real_ else as.numeric(o$rows), 0)
-  have <- vapply(f, function(x) if (endsWith(x, ".parquet")) nrow(arrow::open_dataset(x)) else NA_real_, 0)
+  have <- vapply(name, function(x) if (endsWith(x, ".parquet")) as.numeric(whole[[sub("[.]parquet$", "", x)]]$rows) else NA_real_, 0)
   c(
     tdc_set("files in the zip", list.files(out), c(name, "manifest.json")),
     tdc_line("each file unpacked has the manifest's md5, sha256, size and rows", length(f),
@@ -397,10 +431,11 @@ tdc_plant <- function(check, dir) {
     },
     test = {
       edit("test_leave_out", function(x) {
-        x$connected[which(x$connected == "yes")[1]] <- "no"
+        # a site that is never scored: only the walk and the database can tell
+        x$connected[which(x$connected == "yes" & !x$other_id %in% x$id)[1]] <- "no"
         x
       })
-      "one connected pair called not connected"
+      "a connected site that is never scored called not connected"
     },
     degree_days = {
       edit("test_season", function(x) {
