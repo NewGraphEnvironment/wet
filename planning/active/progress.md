@@ -52,6 +52,7 @@
 - 2027-01-01, 03:07 UTC: the daily table started again with two workers, the kept pieces and a limit of 36 hours (15:07 UTC on 2027-01-02); it had read all it needs from the database by 03:20 UTC.
 - 04:44 UTC: each worker has had 8 minutes of processor time in 83. The first run's four had 80 minutes each for 47.6 %, so the whole needs about 335 minutes a worker, and a kept piece is worked out again before it is used, so it saves the writing and not the work. At this rate the table takes about 57 hours, past the limit. The machine is short of memory; measure again before deciding on the limit.
 - 04:36 UTC: another project's change to the database started, the two functions `fwa_slicewatershedatpoint()` and `fwa_locatealong()` (both copies). Nothing left to run here loads either; the live snap tests call the second. After it: read `fwapg.db_version`, run `tests/testthat/test-wet_station_snap.R` under `WET_FWAPG_CURRENT=true`, and only then start the BUILD.
+- 04:36:24 UTC: that change is in, `fwapg.db_version` 202612291625 (and 202611191911); no table changed. The live snap tests after it, under `WET_FWAPG_CURRENT=true`: 14 tests, 68 expectations, 0 failed, 0 skipped. So the BUILD no longer waits on it, and the sweep need not run again for Phase 6: date its statements 2026-12-29.
 - Next, in order: the daily table's report; the BUILD with `WET_WORKERS` set by free memory; the upload question; Phase 6. The full suite was last run before 4270ff77, so run it again before the pull request.
 
 ### Resume into a fresh session
