@@ -512,7 +512,7 @@ Tracks are separate efforts, not moves: the cross-repo provenance track, whose w
 | 69 | #406 | the Fraser's scenario flows published: #398 | 1 | the owner's, all stored data: where the flows go; the names and the last period's years; each model's rows or the ensemble's alone, and which a reader gets by default; how a change is stored; segments off their polygon's own line, and partial coverage; the segments at the Fraser's edge; the Fraser alone or with batch 70; and the upload | — | the flows are built and kept, so what is left is one stored form, a crate release that names it, and one loader and reader change, which batch 70 builds on |
 | 70 | #407 | scenario flows on the coast, Columbia and Peace: #399 | 1 | the owner's: TaiESM1's inland flows published or left out; and the upload | — | waits on the fwapg fork's runs, whose own questions are asked there first; it takes batch 68's rule for routed rows and batch 69's stored form |
 | 71 | #417 | the published files read at their new address: #409 | 1 | the owner's, only if an uploaded part is still answered from an old copy: the default moves with a remedy, or stays | — | five defaults and what is held to them; a publish must go on checking the bucket itself |
-| 72 | #417 | where a new HYDAT release comes from: #405 | 1 | the owner's: wet stops downloading HYDAT, or keeps one request a release | — | one file and its test; with batch 71 it edits files the same two temperature reports name, so one change dates both |
+| 72 | #417 | where a new HYDAT release comes from: #405 | 1 | the owner's: wet stops downloading HYDAT, or keeps one request a release | — | like batch 71 it changes where wet fetches a published file from, and it is too small for a move of its own |
 | 73 | #418 | the seasonal form's rule, registered before the 2026 air: #401 | 1 | the owner's: the margin; how an extreme fit in the training is handled; what the reach model does if the season improves and the days do not | — | dated: cd's 2026 air is due near the end of February 2027, and the rule must come first; built first in the move, since it waits on nothing in it |
 | 74 | #418 | the kriging at the logger sites: #411 | 1 | the owner's: whether to add a test that keeps a hidden station's neighbours, which needs a rule of its own | — | it needs a second network with the sites on it, and a rule before any score |
 | 75 | #418 | the temperature article revised with what the network adds: #413 | 1 | — | likely | last in the move, so the page is revised once, with batch 74's answer |
@@ -2126,8 +2126,9 @@ first fetch of a new one is affected.
   refuses. The list's test refuses the file as it stands, because `scripts/wb_output.R` and `scripts/wb_stations.R` open HYDAT through it. Either
   `own_reached` and `fit_reached` in `tests/testthat/test-publish_own.R` both gain it, one with the reason an edit moves no table and the
   other with the reason it changes neither the run nor the fit, or the tables are made again before the next build. Move 53 does not meet this while its branch takes no merge between its tables and its upload.
-- **Two reports become records.** The file is in the code lists of `scripts/temp_flow_lib.R` and
-  `scripts/temp_trait_candidates_lib.R`, as batch 71's are, and neither report is made again.
+- **No report goes out of date by this.** The file is in the code lists of `scripts/temp_flow_lib.R` and
+  `scripts/temp_trait_candidates_lib.R`, as files of batch 71 are. The reports made under those lists, `data/checks/temp_holdout_sensitivity.txt`
+  among them, already name earlier code than main's (read 2027-01-01), and none is made again for this.
 
 Found by move 53, so it joins a move other than that one. Members: #405.
 

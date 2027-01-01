@@ -31,7 +31,7 @@ Start it with `/planning-init <this issue> park review`.
 | routed PCIC off a polygon's own line is the line's own water, and the balance is the default only where routed has none | `research/water_balance_method.md:266`; `research/discharge_publish.md:154`; `data/checks/station_snap_compare_20260717.txt:32` (0.28 on the side channel, 221 on the river) | held: the first draft had both sources wrong |
 | four scripts compare the address with the default, and no other script does (every use of the defaults, read 2027-01-01) | `scripts/segment_group.R:79`, `:545`, `scripts/segment_lut_area.R:57`, `scripts/wb_run_published.R:60`, `scripts/vignette_data_lib.R:69` | held; not in #409 |
 | move 53 moves the default release | its branch, `scripts/wb_fit_lib.R:22`; `data-raw/temperature_vignette_data.R:129`, `data-raw/temperature_vignette_map.R:59-60` | held |
-| `R/wet_hydat.R` is on no publish list, and is in two reports' code lists | `scripts/discharge_publish_own.R` (absent); `scripts/temp_flow_lib.R:183`, `scripts/temp_trait_candidates_lib.R:155` | held |
+| `R/wet_hydat.R` is on no publish list, and is in two code lists, whose reports already name earlier code | `scripts/discharge_publish_own.R` (absent); `scripts/temp_flow_lib.R:183`, `scripts/temp_trait_candidates_lib.R:155` | held |
 | the kriging predicts at rows of the network's own stations | `scripts/temp_kriging_lib.R:58-64`, `:100-106` | held |
 | the scoring guard refuses another network | `scripts/temp_kriging_lib.R:379-391` | held |
 | the 28 scored sites share no segment | `data/checks/temp_baseline_loggers.txt`, "kept sites sharing a segment: none"; the placement files against the frame: two sites on a gauge's segment, both dropped as within 0.5 km | held |
@@ -116,7 +116,7 @@ Gate (the owner's), only if the measurement shows that parts are kept:
 
 #### Batch 72: Where a new HYDAT release comes from
 
-**Why here:** one file and its test; with batch 71 it edits files the same two temperature reports name, so one change dates both
+**Why here:** like batch 71 it changes where wet fetches a published file from, and it is too small for a move of its own
 
 #405: `wet_hydat()` fetches a missing release by script from a folder the host's `robots.txt` asks every agent to leave alone, in about six requests, and on
 2026-12-29 that was refused twice. One plain request on 2026-12-31 was served. Every release wet pins has a backup, so only the
@@ -132,8 +132,9 @@ first fetch of a new one is affected.
   refuses. The list's test refuses the file as it stands, because `scripts/wb_output.R` and `scripts/wb_stations.R` open HYDAT through it. Either
   `own_reached` and `fit_reached` in `tests/testthat/test-publish_own.R` both gain it, one with the reason an edit moves no table and the
   other with the reason it changes neither the run nor the fit, or the tables are made again before the next build. Move 53 does not meet this while its branch takes no merge between its tables and its upload.
-- **Two reports become records.** The file is in the code lists of `scripts/temp_flow_lib.R` and
-  `scripts/temp_trait_candidates_lib.R`, as batch 71's are, and neither report is made again.
+- **No report goes out of date by this.** The file is in the code lists of `scripts/temp_flow_lib.R` and
+  `scripts/temp_trait_candidates_lib.R`, as files of batch 71 are. The reports made under those lists, `data/checks/temp_holdout_sensitivity.txt`
+  among them, already name earlier code than main's (read 2027-01-01), and none is made again for this.
 
 Found by move 53, so it joins a move other than that one. Members: #405.
 
