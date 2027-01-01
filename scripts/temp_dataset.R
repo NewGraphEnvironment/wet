@@ -101,14 +101,12 @@ stopifnot(identical(tbl_series_md5_of(), tbl_series_md5), identical(ls_$gauge_fr
 stamp("inputs read: ", nrow(pinned), " gauge days, ", nrow(stored$water), " scored logger days")
 
 pg <- function() {
-  conn <- DBI::dbConnect(
+  DBI::dbConnect(
     RPostgres::Postgres(), host = Sys.getenv("WET_PGHOST", "localhost"),
     port = as.integer(Sys.getenv("WET_PGPORT", "5432")), dbname = Sys.getenv("WET_PGDATABASE", "fwapg"),
     user = Sys.getenv("WET_PGUSER", "postgres"), password = Sys.getenv("WET_PGPASSWORD", "postgres"),
     connect_timeout = 10, bigint = "numeric"
   )
-  invisible(DBI::dbExecute(conn, "SET default_transaction_read_only = on"))
-  conn
 }
 conn <- pg()
 n_tree <- DBI::dbGetQuery(conn, "SELECT count(*) AS n FROM fwapg.mainflow_tree_area")$n
@@ -200,8 +198,9 @@ stamp("network read: ", nrow(network), " reaches, ", length(unique(network$end_i
 
 placed <- sites[!is.na(sites$linear_feature_id), c("id", "lon", "lat", "linear_feature_id")]
 ids_sql <- paste(sprintf("%.0f", sort(unique(placed$linear_feature_id))), collapse = ", ")
-DBI::dbExecute(conn, "SET default_transaction_read_only = off")  # for one temporary table
+# this and the snap's are temporary tables, the only ones written: past them the connection only reads
 DBI::dbWriteTable(conn, "wet_tds_sites", placed, temporary = TRUE)
+invisible(DBI::dbExecute(conn, "SET default_transaction_read_only = on"))
 at <- DBI::dbGetQuery(conn, "
   SELECT p.id, ST_Distance(s.geom, p.pt) AS reach_distance_m,
          ST_LineLocatePoint(ST_LineMerge(s.geom), p.pt) * s.length_metre AS reach_up_m

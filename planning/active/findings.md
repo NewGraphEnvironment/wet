@@ -28,3 +28,10 @@ Relates to #214, #330
 - **Federal water data terms** (the water office's disclaimer page): may be distributed or copied with an acknowledgement; the raw information may not be bundled and resold.
 - **Not measured:** how long a `mgcv::bam()` fit takes on the 209 gauges' days. One trial did not finish in a minute on a machine at load 79.
 - **Beside this work:** move 57 (#417) moves the published files' default address, so the page and README take whichever is the default when they are written; move 58 (#418) revises the segment-temperature article; move 59 (#419) builds an SSN object for a region, which is another product; #330 is the `mgcv` model itself, which this feeds.
+
+## Found while building (2027-01-01)
+
+- `tkg_outlet()` in `scripts/temp_kriging_network_lib.R` never returns on a network that holds a loop. The main-flow tree holds none, so no result rests on it; the file is in a record's code list, so it is not edited here. `tds_ends()` stops on a loop, tested at lengths 1 to 8
+- `tests/testthat/test-publish_own.R` warns of 20 scripts that `scripts/discharge_publish.R` would stop on and that are in neither of its lists (the departure donors, station and temperature-flow scripts among them). The warning was there before this branch, and none of the 20 is this branch's
+- The federal water office's disclaimer (https://wateroffice.ec.gc.ca/disclaimer_info_e.html, read 2027-01-01) says its official products are water level and discharge, other parameters are outputs without a standard level of quality assurance, and a byline acknowledging Environment Canada is required. The download's README says so
+- The six logger sites with no reach have days too: NHG_01FW003 1,198, NHG_01FW009 667, NHG_01FW010 998, NHG_01FW014 301, NHG_02FW002 1,963, UBR_GROUNDWATERSIDECHANNEL 482
