@@ -6,6 +6,14 @@
 - Created branch `416-backlog-sweep-2027-01-01` off origin/main
 - Scaffolded PWF baseline from issue #416 with the drafted phases
 
+## Session 2027-01-01, the build
+
+- The owner's resume message was the go. No plan file had moved on main since the park. The go's re-read (06:06 UTC) found one change, an edit to #334, which is move 53's own; the draft made from the script was the parked one, byte for byte
+- Umbrellas filed: move 57 is #417, move 58 #418, move 59 #419, move 60 #420. Each body agrees with the file
+- The six member bodies edited as `findings.md` drafts them, with one change of place: routed PCIC as a candidate stands in #410's first question, beside the other candidates, and not in its third
+- Checks on the numbered file: 34 of 34 placed, every open move ticks on a copy, the lanes are the plan's, the models are in the rubric, the scan is clean
+- Corrected in the plan: #401 goes to batch 73, where the review had moved the seasonal rule; the report still said 74
+
 ### Resume
 
 ```

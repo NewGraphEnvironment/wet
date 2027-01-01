@@ -32,7 +32,7 @@ None. Every ask of the six unplaced issues was read and is open, and no older is
 
 ### Singles that change
 
-- **#401** leaves the singles for batch 74.
+- **#401** leaves the singles for batch 73.
 - **#330:** its line waited on move 23, which has now scored the network, so the line says a second network model can be scored when the owner picks it up.
 - **#214:** its line names moves 58 and 59.
 
@@ -91,16 +91,16 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty, or holds under 34 `#N` lines. The record stays in `findings.md`
-- [ ] Read #416 and the coordinator's gate line for the go, then `/backlog-sweep` step 5 with `SWEEP_ISSUE=416`: the go's re-read, each line it prints applied; the draft is `planning/active/backlog_edits.py` over origin's file; then the coverage check
-- [ ] Step 6: draft the four umbrella bodies (`findings.md`'s opening lines, then the part printed from the file) after the go stamp, `UMBRELLAS=4`, then the scan over `planning/backlog.md` and the drafts
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty, or holds under 34 `#N` lines. The record stays in `findings.md`
+- [x] Read #416 and the coordinator's gate line for the go, then `/backlog-sweep` step 5 with `SWEEP_ISSUE=416`: the go's re-read, each line it prints applied; the draft is `planning/active/backlog_edits.py` over origin's file; then the coverage check
+- [x] Step 6: draft the four umbrella bodies (`findings.md`'s opening lines, then the part printed from the file) after the go stamp, `UMBRELLAS=4`, then the scan over `planning/backlog.md` and the drafts
 
 ## Phase 2: File and record
 
-- [ ] Step 7: file the four umbrellas (`--body-file`); write their numbers in place of `#90001` to `#90004` in the Moves rows, the `## Order` rows and the carry lines; then the tick check on a copy (every path passed explicitly), `lanes`, the model check, and the umbrella bodies against the file
-- [ ] Edit the bodies `findings.md` drafts under "Member bodies to edit"
-- [ ] No closure comments: the report proposes none
-- [ ] Step 8 on this branch, never the default branch: commit `planning/backlog.md` ("Backlog pass: 4 moves, 7 batches, 0 closures")
+- [x] Step 7: file the four umbrellas (`--body-file`); write their numbers in place of `#90001` to `#90004` in the Moves rows, the `## Order` rows and the carry lines; then the tick check on a copy (every path passed explicitly), `lanes`, the model check, and the umbrella bodies against the file
+- [x] Edit the bodies `findings.md` drafts under "Member bodies to edit"
+- [x] No closure comments: the report proposes none
+- [x] Step 8 on this branch, never the default branch: commit `planning/backlog.md` ("Backlog pass: 4 moves, 7 batches, 0 closures")
 - [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
 - [ ] Step 8's re-read with `MODE=push` before each push
 
