@@ -132,24 +132,24 @@ Documents, reports and issues only: no file under `R/` or `scripts/` (decision 6
 - [x] File the split issue, "Diagnostics and article bundles on the refit (from move 53)", placed nowhere in `planning/backlog.md`, with its phases in its body: the bundles' guard moved to the three-decimal routed line and `scripts/gauge_monthly_compare.R`; dated amendments to `scripts/wb_small_basin.R` (in the catchment tree's code list, so that tree's report then stands as a record) and `scripts/wb_gauge_diversion.R` for the new run; a second dated amendment to `scripts/runoff_products_rule.R`, then `scripts/geoglows_crosswalk.R` and the comparison; `scripts/wally_compare.R`, `scripts/wb_term_diagnose.R`, the share reports; `scripts/pcic_coverage.R` and its lookup of July's channel-scale and scenario reports; the gauge counts written as numbers (`findings.md` lists them); `scripts/segment_output.R:241-252`'s constants, which stay July's as a record; `scripts/segment_lut_area.R`, the group rebuild reports, the network join, the station regulation run and the station join on the new build; the two Gosnell reports on July's release; the four article bundles, the article's sentences, the README figure; any code finding made after the segment table's commit
 - [x] File an issue for rebuilding the temperature baseline's gauge frame on the new stations file, with the question about its three gauges, naming move 53 and placed nowhere in `planning/backlog.md`
 - [x] Edit the bodies of #389, #76 and #334 to say what was built and what waits on the upload or the split issue; the pull request body's closing line names #334 only
-- [ ] `/code-check branch` over the documents and reports committed since Phase 4, ending on a claim-by-evidence list for every number the documents state
-- [ ] `/planning-archive` (Measurement and Evidence: the run parity, both chains, the acceptance lines, the area comparison, the stations' differences, the tables' and the BUILD's times and counts, the wrong turns), then `/gh-pr-push`; the pull request's body says it is held for the upload
+- [x] `/code-check branch` over the documents and reports committed since Phase 4, ending on a claim-by-evidence list for every number the documents state
+- [x] `/planning-archive` (Measurement and Evidence: the run parity, both chains, the acceptance lines, the area comparison, the stations' differences, the tables' and the BUILD's times and counts, the wrong turns), then `/gh-pr-push`; the pull request's body says it is held for the upload
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] The upload, the owner's, before the merge and not after it, once the question written in Phase 5 is answered: from the branch's worktree at a commit whose `R/` and `scripts/` are the BUILD's, with the BUILD's environment and `WET_PUBLISH=1` (the first output line must read `PUBLISH run`); the report it rewrites is committed to the branch; then `wet_catalog_verify()` over the live manifest. If the owner refuses the upload, the pull request stays unmerged
-- [ ] Once the upload has run: mark #76 done by hand, start the split issue, and drop and load the monthly table again wherever it is loaded into Postgres
-- [ ] #389 is marked done by hand when the split issue's bundles and gauge comparison have landed
-- [ ] Before the worktree is removed: move the new run with both fits, both remade stations files, the built tree, the set-aside tree and `data/logs/393/` into the main checkout's `data/`, the shipped run and the shipped stations file going together under `data/wb/_pre393/`; unlink the worktree's data links first
-- [ ] The set-aside published tree stays until the owner says it can go
+- [ ] The upload of the built flow tables, the owner's, before the merge and not after it, once the question in the issue is answered: from this branch's worktree, at a commit whose code is the build's, with the build's settings; the report it rewrites is committed to the branch, and every live file is then checked against the live manifest. If the owner refuses the upload, the pull request stays unmerged
+- [ ] Once the upload has run: mark #76 done by hand, start #423, and drop and load the monthly table again wherever it is loaded into Postgres
+- [ ] #389 is marked done by hand when #423's bundles and gauge comparison have landed
+- [ ] Before this branch's worktrees are removed: move the new run with both fits, both remade stations files, the built tree and the run logs into the main checkout's `data/`, and the run and stations file the published tables were built from together under `data/wb/_pre393/`; then drop the sentence in `CLAUDE.md` that says they are still in the worktrees
+- [ ] The set-aside copy of the published tree stays until the owner says it can go
 - [ ] Refresh the reduced bundle of the shipped fit where one is kept
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (the staged diff of Phase 1 before any run; `/code-check branch` after Phases 4 and 6)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (the staged diff of Phase 1 before any run; `/code-check branch` after Phases 4 and 6)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
