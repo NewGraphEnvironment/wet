@@ -96,3 +96,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2027-01-01, the build
+
+- Resumed: nothing named in the plan moved on main since the park; the owner's three answers recorded in the plan
+- Phase 1: the table functions and the column dictionary, 108 expectations. `tkg_down()` cuts the network at a gap between two lines and `tkg_outlet()` never returns on a loop, so the download's ends are found by `tds_ends()`, which crosses gaps and stops on a loop
+- Measured: 279 of the 300 gauges in HYDAT 20260717 snap to a reach today, every one on the main-flow tree; all 44 placed loggers are on it too. The air cache's values are 4-byte floats exactly, so the file stores them as such

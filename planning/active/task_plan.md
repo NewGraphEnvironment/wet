@@ -6,7 +6,7 @@ What the issue asks for: daily water temperature at the stations, cleaned, with 
 
 ## Decided at the gate
 
-Nobody approved a plan in this pane: the phases were drafted on 2027-01-01, reviewed the same day (`review-plan.md`; each phase says what the review changed) and parked for the coordinator's plan gate. The owner's questions are under "Open decisions". What follows is mechanism, decided in the plan, each with its reason; the builder corrects any the code disproves and says so in the final report.
+Nobody approved a plan in this pane: the phases were drafted on 2027-01-01, reviewed the same day (`review-plan.md`; each phase says what the review changed) and parked for the coordinator's plan gate. The owner's questions were answered the same day (below). What follows is mechanism, decided in the plan, each with its reason; the builder corrects any the code disproves and says so in the final report.
 
 - **Version 1 is the read the baseline was scored on.** The water is the archive as read on 2026-12-03 (`fill_read_date`, days to 2025-12-31: 541,664 station-days at 303 gauges) and the air the read beside it. A later archive read holds more gauges; it is a later version. So a score on version 1 and the tracked baseline rest on the same numbers. Locations, drainage areas and the regulation flag are HYDAT 20260717's, the frame's release, named in the script and not taken from `wb_shipped_release`, which another branch moves.
 - **A published version never changes.** The other trees are overwritten in place inside `v1`; this one is not, because a score has to name the data it used. A correction or a new source is the next version. The publish step refuses a version whose manifest is already live.
@@ -25,28 +25,19 @@ Nobody approved a plan in this pane: the phases were drafted on 2027-01-01, revi
 - **Terms read on 2027-01-01:** the federal water office lets its information be distributed or copied with an acknowledgement, and not resold raw in a bundle; the README says it is not for resale in raw form; the Nechako loggers are CC BY 4.0, the Upper Bulkley loggers PDDL. Both logger series are read from our cached copies, with no request to their hosts.
 - **The upload is the owner's,** one command, before the merge. The build never uploads.
 
-## Open decisions
+### Answered by the owner, 2027-01-01 (#425's body)
 
-1. **Where does the download live, and what does its version number mean?** It becomes the address people cite, so it is hard to change afterwards.
-   - (a) Recommended: a new folder for water temperature on our public bucket, beside the flow, air and catchment files. Version 1 never changes; new stations come out as version 2, and version 1 stays. It needs the folder opened to the public once, a one-line change made outside this repository. A public file can be deleted later, but not taken back from those who have it.
-   - (b) the same folder, and a copy of each version on Zenodo, which gives it a DOI to cite. Each new version is one more upload there. A Zenodo record cannot be deleted by us once it is published.
-   If not answered: everything is built for (a) and nothing is uploaded.
-2. **Do you read the page before anyone else can see it?** The page shows how to read the files, fit a simple model and score it. This repository is public, so anything sent to it can be read, even before it is merged.
-   - (a) Recommended: yes. The build sends you the finished page and waits for your yes. The page, its scores and any new wording about the network model stay private until then; the code and the data checks go up as they are finished. You can change any of it before it is seen.
-   - (b) no. The page goes up with the rest and you read it before merging. It is not on the website yet, but anyone can find it, and the first wording stays in the history after a change.
-   If not answered: you read it first, as (a).
-3. **Under what terms is the collection shared, and who is named as its author?** It mixes records under three sets of terms: the federal gauges (credit needed, no resale of the raw records), the Nechako loggers (credit needed) and the Upper Bulkley loggers (public domain).
-   - (a) Recommended: each record keeps its source's terms and credit, listed in the download. What we add (the reaches, the test, the scores) may be used by anyone who credits New Graph Environment Ltd. (CC BY 4.0). Terms given on a public version cannot be withdrawn from copies already taken.
-   - (b) the same, but what we add is public domain (CC0), with credit asked for and not required. This cannot be withdrawn either.
-   If not answered: the files are built and nothing is uploaded.
+1. **Where the download lives, and what its version number means:** (a) a new folder for water temperature on the public bucket, beside the flow, air and catchment files. Version 1 never changes; new stations come out as version 2, and version 1 stays. The folder is opened to the public once, by a one-line change made outside this repository.
+2. **Whether the owner reads the page before anyone else:** (a) yes, "and keep the page low key: short and plain, with no announcement". The page, its scores and any new wording about the network model stay on this machine until the owner's yes.
+3. **Terms and author:** (a) each record keeps its source's terms and credit, listed in the download. What we add (the reaches, the test, the scores) may be used by anyone who credits New Graph Environment Ltd. (CC BY 4.0).
 
 ## Phase 1: The tables, as functions tested on small made-up data
 
 What the review changed here: the leave-out table covers the scored loggers and has a rule for unknown; how a flag is made is named; the pinned files are read directly, since `fill_load()` drops the gauge with no air; the files a build rests on are a tested list.
 
-- [ ] Read "Answered at the plan gate" in #425's body, if it is there, and move what it answers from "Open decisions" into "Decided at the gate"
-- [ ] `git fetch` and merge `origin/main` if it moved
-- [ ] Tests first, `tests/testthat/test-temp_dataset_lib.R` (skipped where `scripts/` is not shipped), on made-up stations and a toy network with answers worked out by hand:
+- [x] Read "Answered at the plan gate" in #425's body, if it is there, and move what it answers from "Open decisions" into "Decided at the gate"
+- [x] `git fetch` and merge `origin/main` if it moved (it had not)
+- [x] Tests first, `tests/testthat/test-temp_dataset_lib.R` (skipped where `scripts/` is not shipped), on made-up stations and a toy network with answers worked out by hand:
   - sources: two made-up sources and then a third give one site table and one day table; a source that lacks a column, repeats a site another holds, or has no licence or credit stops the build naming it
   - network: each reach's step down and its end; a reach listed two times, a step to a reach not in the table, and a loop each stop it
   - leave-out table: a shared test group; upstream, downstream, sister tributaries and the same reach; a site with no reach gives unknown; the sites each holdout leaves out, by the rule, for a gauge and for a logger
@@ -55,7 +46,7 @@ What the review changed here: the leave-out table covers the scored loggers and 
   - scores: the station mean of absolute degree-day errors by hand, and that it is not the mean over seasons
 - [ ] `scripts/temp_dataset_lib.R` (`tds_*`), which only defines. It takes, and does not copy, what exists: `fill_read_date`, `fill_files()`, `truth_years()` and `gsdd_year()` from `scripts/temp_fill_validate.R` and `stuck_sd` and `truth_split()` from `scripts/temp_baseline_traits.R`, by `tb_take()`; `tb_frame_read(dir = )` with the folder under `WET_DATA_ROOT`; `tbl_sites()`, `tbl_related()`, `tbl_distance_km()`; `tkg_down()`, `tkg_outlet()`, `tkg_connected()`. No file in `tb_code_files`, `tbl_code_files`, `tkg_code_files`, `trait_code_files` or `air_code_files` is edited
 - [ ] `tds_code_files`: what a build rests on, the two scripts, the files they take from, the dictionary, the README's source and the receipt's declaration among them; derived by a test, as the air and catchment trees' lists are
-- [ ] The tables and their columns, in `inst/extdata/temp_dataset/column.csv`, the dictionary's source:
+- [x] The tables and their columns, in `inst/extdata/temp_dataset/column.csv`, the dictionary's source:
   - `station`: id, name, kind (gauge or logger), source, lon, lat, first and last day, days; reach (`linear_feature_id`), metres up it, watershed group, how placed or why not; the eight traits, `traits_from`, `trait_status`; test group; `test` (the 209); `edge_screened`; HYDAT's regulation flag; lake outlet
   - `water_daily`: id, date, mean, minimum, maximum, hours read, status, flag
   - `air_daily`: id, date, mean air temperature (ERA5-Land), 2002 to 2025
