@@ -14,6 +14,18 @@
 - Checks on the numbered file: 34 of 34 placed, every open move ticks on a copy, the lanes are the plan's, the models are in the rubric, the scan is clean
 - Corrected in the plan: #401 goes to batch 73, where the review had moved the seasonal rule; the report still said 74
 
+### Review, 4 rounds over the branch
+
+| round | findings | fixed | inside an earlier fix |
+|---|---|---|---|
+| 1 | 1: batch 72 named one of the two test exemptions `R/wet_hydat.R` needs | 211fb0f5 | no |
+| 2 | 1: batch 71 named three of the four scripts that compare the address with the default | 8893b764 | no |
+| 3 | 1: batch 72 said its edit dates two reports; three rest on those lists, all naming earlier code already | 96afecd4 | no |
+| 4 | none | | |
+
+- The shared cause of the three: a list of affected places taken from the first ones found. Round 3 made 22 such lists again from the repository, round 4 checked 29 sentences on states and consequences
+- The bodies of #417 and #409 follow each fix
+
 ### Resume
 
 ```
