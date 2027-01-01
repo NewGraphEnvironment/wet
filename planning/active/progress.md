@@ -56,6 +56,7 @@
 - 2027-01-01, 12:50 UTC: the daily table is done, 9 h 42 min: 246 groups, 2,886,046,240 rows, every row and segment count July's; the balance's days average to its months within 1.18e-15; routed months rebuilt from the days 0 differing; tree, lookup and segments' md5s the monthly table's. All 114 kept pieces held. The machine was free overnight, so the estimate of 10:30 UTC the next day was far too long.
 - The merge writes a second copy of every piece before the script removes the pieces, about 41 GB, with 33 GB free. Each merged group's pieces were removed as the merge went on, once the merged file held exactly their rows, by a script outside the repository. The next run wants about 85 GB free for this step, or pieces removed group by group in the script itself (for the split issue: the script is frozen here).
 - The BUILD writes about 35 GB and 40 GB is free: it waits for space.
+- 13:00 UTC: the full suite on 4270ff77's code: 1,100 tests, 0 failed, 0 skipped. The BUILD started at 12:55 UTC with two workers, 52 GB free. Phase 6 begun beside it: the map (136 of 943,950 pixels differ from July's), the research files, `CLAUDE.md`, `NEWS.md`; the split issue is #423, the baseline frame's #424; the bodies of #389, #76 and #334 say what is built.
 - Next, in order: the BUILD with `WET_WORKERS` set by free memory; the upload question; Phase 6. The full suite was last run before 4270ff77, so run it again before the pull request.
 
 ### Resume into a fresh session
