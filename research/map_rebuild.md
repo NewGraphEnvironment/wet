@@ -11,7 +11,7 @@ A map script rerun on the same FWA, the same database and the same software writ
 
 ## PostGIS polygon simplification does not repeat exactly under GEOS 3.9.0
 
-PostGIS 3.5.2 on GEOS 3.9.0-CAPI-1.16.2 (m1's and m4's fwapg, 2026-11-16):
+PostGIS 3.5.2 on GEOS 3.9.0-CAPI-1.16.2 (the fwapg on each of two machines, 2026-11-16):
 
 - `ST_NPoints(ST_SimplifyPreserveTopology(geom, 100))` on Tahtsa Reach (`waterbody_poly_id` 700228651), 20 calls in one session: 19 × 557, 1 × 556. Inside `frs_lake_fetch()`'s AOI query, 13 × 557 and 7 × 556.
 - With a new session per call it was 557 in 12 of 12. That is why a test of separate runs can find lakes stable on repeat.
@@ -22,4 +22,4 @@ So lakes, catchments and the BC outline are fetched unsimplified (catchments and
 
 ## Across databases
 
-The four `vm_*` maps rebuilt against m4's fwapg were identical in every layer to m1's; only the provenance's PostGIS string differs (m4's lists GDAL and raster). Each bundle's provenance carries `postgis_full_version()` and sf's GEOS, so a rebuild elsewhere names its own software.
+The four `vm_*` maps rebuilt against the second machine's fwapg were identical in every layer to the first's; only the provenance's PostGIS string differs (the second's lists GDAL and raster). Each bundle's provenance carries `postgis_full_version()` and sf's GEOS, so a rebuild elsewhere names its own software.
