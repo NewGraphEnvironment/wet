@@ -11,7 +11,7 @@ VERIFIED = """**Verified:** 2027-01-01 against 34 open issues · **Produced by:*
 (#405, filed by move 53; #409; #410, filed beside move 55; #411, #412 and #413, filed by move 23 and split from it, so each joins
 another move; none has a comment) and of the singles · each premise read against `origin/main` at 34949689 (only the conventions in `CLAUDE.md` have changed since): #409 names five
 defaults, and things it does not name compare with them (three of the four publish libraries, two checks in `vignettes/segment-discharge.Rmd`, one
-test, and three scripts that ask whether the live build is being read); both addresses answered a range request for each of the four manifests with the
+test, and four scripts that ask whether the live build is being read); both addresses answered a range request for each of the four manifests with the
 same ETag and size; #405's two calls are in `R/wet_hydat.R`; #410's third question is largely answered already, since
 `research/catchment_traits_segments.md` counts 65,634 main-flow tree segments on another line's polygon (counted again in the
 database, the same), and the three gauges it offers as evidence were snapped to a side channel and measure the river
@@ -65,8 +65,8 @@ What the change meets, read for this pass.
   cache header or the copies are cleared after each upload.
 - **Stored addresses.** `segment_values.rds`, `segment_map.rds` and `monthly_values.rds` hold the bucket's address, and
   `tests/testthat/test-vignette_data.R` and two checks in `vignettes/segment-discharge.Rmd` compare it with the default. `scripts/segment_group.R`,
-  `scripts/segment_lut_area.R` and `scripts/wb_run_published.R` ask whether the live build is being read by the same comparison, so they would
-  refuse, or file their report as a local tree's, for someone who sets the option to the bucket. One internal comparison that
+  `scripts/segment_lut_area.R`, `scripts/wb_run_published.R` and `scripts/vignette_data_lib.R` ask whether the live build is being read by the
+  same comparison, so they would refuse, or file their report as a local tree's, for someone who sets the option to the bucket. One internal comparison that
   takes either address as the same source serves all of them, and no bundle is rebuilt for this.
 - **Tracked reports stay as they are.** They name the bucket's address, and the guard that reads the publish report's line takes any
   address in it. `tests/testthat/test-publish_report_live.R` expects wet's default there, so its expected line takes the publish one.
@@ -79,7 +79,7 @@ What the change meets, read for this pass.
 A table loaded by `wet_db_load()` after this names the new address in its comment. The one program known to compare that comment
 has taken both since 2026-12-31 (#409). The release note says the default is new and the old address still works. Members: #409.
 
-**Touches:** `R/wet_catalog.R`, `R/wet_segment_monthly.R`, `R/wet_air_daily.R`, `R/wet_segment_traits.R`, `R/wet_pcic_years.R`, `man/wet_catalog.Rd`, `scripts/discharge_publish_lib.R`, `scripts/air_publish_lib.R`, `scripts/segment_group.R`, `scripts/segment_lut_area.R`, `scripts/wb_run_published.R`, `tests/testthat/test-wet_pcic_years.R`, `tests/testthat/test-wet_segment_traits.R`, `tests/testthat/test-scenario_publish_lib.R`, `tests/testthat/test-wet_catalog.R`, `tests/testthat/test-vignette_data.R`, `tests/testthat/test-publish_report_live.R`, `vignettes/segment-discharge.Rmd`, `research/discharge_publish.md`, `research/pcic_scenarios.md`, `research/README.md`, `CLAUDE.md`; only if parts are kept and take a cache header, `scripts/discharge_publish.R`, `scripts/air_publish.R`, `scripts/segment_traits.R`, `scripts/scenario_publish.R`
+**Touches:** `R/wet_catalog.R`, `R/wet_segment_monthly.R`, `R/wet_air_daily.R`, `R/wet_segment_traits.R`, `R/wet_pcic_years.R`, `man/wet_catalog.Rd`, `scripts/discharge_publish_lib.R`, `scripts/air_publish_lib.R`, `scripts/segment_group.R`, `scripts/segment_lut_area.R`, `scripts/wb_run_published.R`, `scripts/vignette_data_lib.R`, `tests/testthat/test-wet_pcic_years.R`, `tests/testthat/test-wet_segment_traits.R`, `tests/testthat/test-scenario_publish_lib.R`, `tests/testthat/test-wet_catalog.R`, `tests/testthat/test-vignette_data.R`, `tests/testthat/test-publish_report_live.R`, `vignettes/segment-discharge.Rmd`, `research/discharge_publish.md`, `research/pcic_scenarios.md`, `research/README.md`, `CLAUDE.md`; only if parts are kept and take a cache header, `scripts/discharge_publish.R`, `scripts/air_publish.R`, `scripts/segment_traits.R`, `scripts/scenario_publish.R`
 
 Gate (the owner's), only if the measurement shows that parts are kept:
 

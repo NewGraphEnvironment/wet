@@ -10,7 +10,7 @@ One reviewer, read-only, before the park: each batch's Touches, each sentence on
 3. **Ordering: the dated batch was second.** Folded: the seasonal rule is batch 73 and built first; the logger sites are batch 74.
 4. **Ordering: the new address can meet move 53's upload.** Folded: the default waits for that upload, or for a measurement showing that no old copy is kept.
 5. **Acceptance: batch 71 had no outcome if an old copy is kept.** Folded: two remedies, the publish scripts conditionally in Touches, and a gate question asked only in that case.
-6. **Gap: the list of what compares with the default was wrong.** Folded: three scripts added. The fourth the review named, `scripts/vignette_data_lib.R`, is declined: it compares the default with itself unless an option is set, and refuses then on purpose.
+6. **Gap: the list of what compares with the default was wrong.** Folded: three scripts added. The fourth the review named, `scripts/vignette_data_lib.R`, was declined at the park and added in the build's review (round 2), since the three others refuse in the same way: it compares the default with itself unless an option is set, and refuses then on purpose.
 7. **Gap: batch 76 dropped #412's checks, its two identical builds and the several outlets.** Folded.
 8. **Assumption: the article's other values stay the same only under July's release.** Folded.
 9. **Gap: the worker test's fixed list.** Folded in batches 74 and 76.
