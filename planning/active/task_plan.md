@@ -99,9 +99,9 @@ What the review changed here: everything about the example model is fixed in one
 
 ## Phase 4: Documents and the pull request
 
-- [ ] `research/temperature_test_data.md`: what the download holds, the version rule, how a source is added, why the leave-out table covers every site; its row in `research/README.md`. In `research/temperature_network_model.md` only the rows that now have a file, and "most of these files are on our machines"; in the wording the owner has seen
-- [ ] `CLAUDE.md`, above the conventions marker: the two scripts, what stales a build, the version rule; the prefix in "Published by wet"
-- [ ] `NEWS.md`, one bullet under a development heading; the pull request body carries `Bump: minor`
+- [x] `research/temperature_test_data.md`: what the download holds, the version rule, how a source is added, why the leave-out table covers every site; its row in `research/README.md`. In `research/temperature_network_model.md` only the rows that now have a file, and "most of these files are on our machines"; in the wording the owner has seen
+- [x] `CLAUDE.md`, above the conventions marker: the two scripts, what stales a build, the version rule; the prefix in "Published by wet"
+- [x] `NEWS.md`, one bullet under a development heading; the pull request body carries `Bump: minor`
 - [ ] Tests, lintr per file against `origin/main`, `pkgdown::check_pkgdown()`, `devtools::check()`; `/code-check branch`
 - [ ] `/planning-archive`, `/gh-pr-push`. The pull request says: open the folder to the public, upload with the command it gives, then merge, in that order
 
