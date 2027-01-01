@@ -316,3 +316,11 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 
 - A daily worker needs up to about 8 GB. With four on a machine short of memory each got 80 minutes of processor time in 6.6 hours; set `WET_WORKERS` by free memory, and say so in `research/discharge_publish.md` beside the run times. The costly step of the script is its `paste()`-based check for repeated keys; comparing a kept piece of 5.6 million rows costs 1.3 s of processor time in Arrow against 2.2 s in R.
 - `data/checks/station_snap_sweep_20260717.txt` and `research/station_snap.md` describe the database as it was on 2026-12-29, the 110 candidates with no point among them. `fwa_locatealong()` changed on 2027-01-01, so Phase 6 dates those statements, or runs the sweep again if the live snap tests move.
+
+### The documents' claims by evidence (2027-01-01)
+
+The list the plan asks for is the table in `review-round5.md`: every sentence the documents gained or changed since fdfb318d, 79 rows, each with its source.
+
+- `scripts/departure_pcic.R` runs under no release setting since the pin moved (it stops on any release but July's, and `shipped_heldout()` in `scripts/pcic_routed_lib.R` on any but the shipped one). Its report stands as July's record; the mend is in the split issue, since the scripts are frozen here.
+- The full suite, run again on 2027-01-01 at 17:49 UTC in four parts: 1,100 tests, one error, in the live Buck Creek test alone. The provisional archive was refreshed that day and holds 2027-01-01, so no day is left for the real-time feed and the test's own probe asked for a range that ends before it starts. The reader was right (it returns nothing there); the test now says so and skips.
+- Seen beside it: `wet_station_daily()` leaves today out of the real-time feed, its mean "still accumulating", but takes it from the provisional archive when the archive was refreshed the same day. A record read on the day of a refresh can end on a part day. One occurrence, nothing here reads it.

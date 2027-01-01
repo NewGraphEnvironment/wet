@@ -84,7 +84,7 @@ Flow under an emissions pathway is a tree of its own, `discharge_scenario/fwa/v1
 
 - **Why two keys, `scenario` and `forcing`.** PCIC's projections are 9 GCMs × 2 SSPs. With one key the GCM would have to be parsed out of a string, and GCM names contain hyphens. As two keys they match hydromosaic's own `(scenario, model)`.
 - **Why `forcing` and not `model`.** "Model" would be confused with the hydrology model, which `source` already names.
-- **`climr` names the balance's climate input**, not every input: its actual evapotranspiration is `cfu` (CGIAR floored by Fu-Budyko), chosen by #15 and re-decided on the shipped release by #81. The manifest's source description gives the whole recipe.
+- **`climr` names the balance's climate input**, not every input: its actual evapotranspiration is `cfu` (CGIAR floored by Fu-Budyko), chosen by #15 and decided again on HYDAT 2026-07-17 (#81) and on HYDAT 2026-10-19 (#393). The manifest's source description gives the whole recipe.
 - **`period` is a column, not a key.** In `historical`, routed and balance rows are both 1981–2010. A part of the scenario tree holds four periods.
 - **Sources share one dataset**, so one read returns them side by side for the same segment, and reading one directory returns one source. The partition keys live in the path and are dropped from the file columns.
 - **In v1, `pick` is unique per (scenario, feature, month).** `wet_db_load()` refuses a load that breaks this. In the scenario tree it is unique per (scenario, period, feature, month), and `wet_db_load()` holds a load from that tree to that.

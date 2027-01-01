@@ -56,11 +56,13 @@
 - 2027-01-01, 12:50 UTC: the daily table is done, 9 h 42 min: 246 groups, 2,886,046,240 rows, every row and segment count July's; the balance's days average to its months within 1.18e-15; routed months rebuilt from the days 0 differing; tree, lookup and segments' md5s the monthly table's. All 114 kept pieces held. The machine was free overnight, so the estimate of 10:30 UTC the next day was far too long.
 - The merge writes a second copy of every piece before the script removes the pieces, about 41 GB, with 33 GB free. Each merged group's pieces were removed as the merge went on, once the merged file held exactly their rows, by a script outside the repository. The next run wants about 85 GB free for this step, or pieces removed group by group in the script itself (for the split issue: the script is frozen here).
 - The BUILD writes about 35 GB and 40 GB is free: it waits for space.
-- 13:00 UTC: the full suite on 4270ff77's code: 1,100 tests, 0 failed, 0 skipped. The BUILD started at 12:55 UTC with two workers, 52 GB free. Phase 6 begun beside it: the map (136 of 943,950 pixels differ from July's), the research files, `CLAUDE.md`, `NEWS.md`; the split issue is #423, the baseline frame's #424; the bodies of #389, #76 and #334 say what is built.
-- Next, in order: the BUILD with `WET_WORKERS` set by free memory; the upload question; Phase 6. The full suite was last run before 4270ff77, so run it again before the pull request.
+- 13:00 UTC: the full suite on 4270ff77's code: 1,100 tests, 0 failed, 0 skipped. The BUILD started at 12:55 UTC with two workers, 52 GB free. Phase 6 begun beside it: the map (138 of 943,950 pixels differ from July's), the research files, `CLAUDE.md`, `NEWS.md`; the split issue is #423, the baseline frame's #424; the bodies of #389, #76 and #334 say what is built.
+- Next, when that was written: the BUILD to end, then the upload question, the review and the pull request.
 
 - 17:42 UTC: the BUILD is done, 4 h 47 min on two workers, nothing uploaded; at the lowest 16 GB was free. 25 value checks, 27,113,574,390 values, 0 differing. 209 of 512 parts byte-identical to the live build's; the 303 others (24.4 GB) are every balance part and the ten routed parts that hold one of the 27 segments whose default moved; of the fit files only `fits.rds` changed. Parts md5 `fad07524...`. The upload question is in the issue's body.
 - Ticked after a check: the release and its backup (`Hydat.sqlite3` and its `.md5` listed), the two stations files (the same md5s on both machines), the new release's reports (40b1bb12) with their review rounds.
+
+- 18:00 UTC: branch review round 5, over the documents and reports since fdfb318d: 79 claims listed by evidence, 73 hold; the six that did not are fixed (`review-round5.md`), none in a number of section 0, `NEWS.md` or the new section on the build, and none inside an earlier round's fix.
 
 ### Resume into a fresh session
 

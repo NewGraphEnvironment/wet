@@ -451,6 +451,12 @@ test_that("live: Buck Creek runs from HYDAT through provisional to real-time", {
   # the archive holds (and within the feed's reach) to yesterday
   last <- max(d$date[d$source != "realtime"])
   start <- max(Sys.Date() - 540, last + 1)
+  # just after the archive's refresh it can hold yesterday already: then the feed has no day to add,
+  # and none may have come back
+  if (start > Sys.Date() - 1) {
+    expect_false("realtime" %in% d$source)
+    skip(paste0("the provisional archive already holds ", last, ", so the real-time feed has no day to add"))
+  }
   probe <- tryCatch({
     p <- tidyhydat::realtime_ws(station_number = "08EE013", parameters = 6, start_date = start,
                                 end_date = Sys.Date() - 1)
