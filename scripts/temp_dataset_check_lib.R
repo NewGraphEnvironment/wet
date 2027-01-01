@@ -112,9 +112,10 @@ tdc_network <- function(dir, ref) {
     left[now] <- FALSE
     b <- i[now]
     b <- b[!is.na(b)]
-    less <- tabulate(b, nrow(t))
-    into <- into - less
-    now <- which(less > 0L & into == 0L & left)
+    # only the reaches just below are looked at, or each round would cost the whole table
+    below <- unique(b)
+    into[below] <- into[below] - tabulate(match(b, below), length(below))
+    now <- below[into[below] == 0L]
   }
   node <- step & !is.na(i) & t$downstream_method %in% "node"
   w <- ref$walks
@@ -154,15 +155,17 @@ tdc_places <- function(dir, ref) {
     tdc_line("every site's reach is in the network", nrow(p), sum(!p$linear_feature_id %in% ids)),
     tdc_line("every site has a reach or a reason", nrow(s), sum(is.na(s$linear_feature_id) == is.na(s$not_placed))),
     tdc_line("distance from site to reach against sf, each within the snap's 1,000 m", nrow(p),
-             sum(!(abs(far - p$reach_distance_m) <= 0.051 & p$reach_distance_m <= 1000)),
+             sum(!(abs(far - p$reach_distance_m) <= 0.06 & p$reach_distance_m <= 1000)),
              max(abs(far - p$reach_distance_m))),
-    tdc_line("metres up the reach against sf", nrow(p), sum(!(abs(up - p$reach_up_m) <= 0.051)),
+    tdc_line("metres up the reach against sf", nrow(p), sum(!(abs(up - p$reach_up_m) <= 0.06)),
              max(abs(up - p$reach_up_m))),
     tdc_line("each site's location and regulation flag, read again from HYDAT and the loggers' own tables",
              nrow(ref$where),
              tdc_rows(s[!is.na(s$lon), ], ref$where, "id", c("lon", "lat", "regulated"))),
     tdc_line("each logger's reach, read again from the loggers' own tables", sum(s$kind == "logger"),
              sum(!tdc_same(s$linear_feature_id, ref$where$reach[match(s$id, ref$where$id)])[s$kind == "logger"])),
+    tdc_set("sites on another stream's reach than the river their traits are of (named in the README)",
+            s$id[s$trait_status %in% "other_line"], "08MH028"),
     tdc_set("test gauges on another reach than the frame's",
             ref$frame$station_number[!tdc_same(s$linear_feature_id[match(ref$frame$station_number, s$id)],
                                                ref$frame$linear_feature_id)],

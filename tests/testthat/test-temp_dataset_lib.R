@@ -383,7 +383,7 @@ test_that("the README names every table, no address of the files, and leaves no 
   expect_false(any(grepl("fresh-bc|amazonaws|s3:", x)))
   # every `name` of a column the README uses is one
   used <- c("linear_feature_id", "same_group", "connected", "km", "pool", "candidate", "flag", "edge_screened",
-            "lake_outlet", "downstream_method", "not_placed")
+            "lake_outlet", "downstream_method", "not_placed", "trait_status")
   for (u in used) expect_true(any(grepl(paste0("`", u, "`"), x)) && u %in% d$column, info = u)
   for (k in names(fields)) expect_error(l$tds_readme(out, fields[names(fields) != k], f), "a field nothing fills")
 })

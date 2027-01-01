@@ -56,6 +56,7 @@ gsdd::gsdd(data.frame(date, temperature), start_date = as.Date("1972-03-01"), en
 - **Gaps are left as gaps.** No day is filled in.
 - **{n_no_reach} sites have no reach.** `not_placed` says why for each. They have no traits, and `connected` is `unknown` for them. One gauge, 08NHX18, has no location in our sources, so it has no air temperature either.
 - **Three test gauges moved.** 08KH006, 08MH141 and 08NM050 are given the river's own reach. Their traits are those the baseline was scored on.
+- **One gauge is not on its river's reach.** 08MH028, the Fraser River at Steveston, is on the reach of a small stream that joins the Fraser there. Its traits are the Fraser's, and `trait_status` reads `other_line`.
 - **Some sites are on lakes or below them.** `lake_outlet` marks gauges just below a large lake.
 - **The network is main flow.** Side channels are not in it. {n_gaps} steps cross a small gap between two lines, which `downstream_method` marks.
 
