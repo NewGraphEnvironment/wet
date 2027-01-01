@@ -1,0 +1,73 @@
+# Stream temperature in British Columbia: stations, the stream network and a scoring test, version {version}
+
+Daily water temperature and air temperature at 353 sites, the stream network they sit on, and a test for comparing models of stream temperature. 303 sites are federal hydrometric gauges. 50 are temperature loggers on smaller streams in the Nechako and the Upper Bulkley.
+
+The test asks one question: how well does a model predict a stream it has never seen? At 209 of the gauges, each gauge is left out in turn with the sites near it, its growing season degree days are predicted, and the miss is measured.
+
+This version never changes, so a score can always say which data it used. New stations come out as a new version, with the same test.
+
+## The files
+
+Each table is one parquet file. `column.parquet` says what every column holds, with its unit.
+
+| file | one row for each | what it holds |
+|---|---|---|
+| `station` | site | name, location, reach, eight catchment traits, test group, and whether it is one of the 209 test gauges |
+| `water_daily` | site and day | daily mean, lowest and highest water temperature, 2002 to 2025 |
+| `air_daily` | site and day | daily mean air temperature, every day from 2002 to 2025 |
+| `network` | reach | the reach it flows into, length, upstream area, stream order and stream |
+| `test_season` | scored site and year | observed growing season degree days |
+| `test_leave_out` | scored site and other site | whether the two share a test group, and whether they are connected by the stream |
+| `test_score` | scored site, year and prediction | what `wet`'s baseline predicted, and its daily error |
+| `source` | source | its terms, credit, link and the day it was read |
+| `column` | column | its table, type, unit and meaning |
+
+`linear_feature_id` is the BC Freshwater Atlas's number for a reach. It joins `station` to `network`. The same eight traits, and daily air temperature, are published for every reach in the province. The R package `wet` reads them with `wet_segment_traits()` and `wet_air_daily()`.
+
+## How a model is scored
+
+For each scored site in `test_season`:
+
+1. Leave out the site itself, and the sites `test_leave_out` names for it. There are two ways, and a model is scored both ways:
+   - **blocked**: leave out every site with `same_group` true.
+   - **leak-free**: leave out those, and every site with `connected` equal to `yes` or `unknown`.
+2. Fit the model to the sites that are left. Every site may be used, the short records and the loggers included.
+3. Predict the left-out site's daily water temperature, and from it the growing season degree days of each scored year.
+4. Take the size of the miss in each year, and average over the site's years.
+
+The score is the mean of those averages over the sites, in degree days. Lower is better. Score the 209 gauges (`pool` is `gauge`) and the 28 loggers (`pool` is `logger`) apart. The 209 gauges are the test. The loggers are a second look, at streams outside the gauge network.
+
+`km` is for information. It decides nothing.
+
+Growing season degree days come from the R package `gsdd`, version {gsdd}, on the daily means of 1 March to 30 November, with gaps of one or two days filled by a straight line:
+
+```r
+pak::pak("poissonconsulting/gsdd@{gsdd_sha}")
+gsdd::gsdd(data.frame(date, temperature), start_date = as.Date("1972-03-01"), end_date = as.Date("1972-11-30"))
+```
+
+`test_score` holds the baseline's own predictions, so its scores can be worked out from these files alone. Its `candidate` named `own` is fitted to the site's own record: it shows what that kind of model can reach where there is a record, and is not a prediction of an unseen stream.
+
+## Good to know
+
+- **The federal water temperatures are provisional.** Environment and Climate Change Canada does not check them to the standard of its water levels and flows.
+- **What was cleaned.** Readings below -1 or above 35 degrees are left out, and a day needs readings in 20 of its hours. Loggers have three more rules, for a stuck sensor, the ends of a deployment, and a sensor in the air.
+- **What was flagged and kept.** `flag` in `water_daily` marks days that look like a sensor out of the water, and one season where a sensor reads a single value. They stay as they were read, because the test reads them that way. Leave them out of training if you like. Gauges with under 365 days, and the loggers, were not tested for such days (`edge_screened`).
+- **Gaps are left as gaps.** No day is filled in.
+- **30 sites have no reach**, most of them because no stream nearby has the gauge's drainage area. They have no traits, and `connected` is `unknown` for them. One gauge, 08NHX18, has no location in our sources, so it has no air temperature either.
+- **Three test gauges moved.** 08KH006, 08MH141 and 08NM050 are given the river's own reach. Their traits are those the baseline was scored on.
+- **Some sites are on lakes or below them.** `lake_outlet` marks gauges just below a large lake.
+- **The network is main flow.** Side channels are not in it. 97 steps cross a small gap between two lines, which `downstream_method` marks.
+
+## Terms and credit
+
+Each record keeps the terms of its source. `source.parquet` lists them all, with the credit each asks for.
+
+- **Gauges:** Environment and Climate Change Canada. May be copied and passed on with an acknowledgement. The raw records may not be bundled and resold, so this collection is not for resale in raw form.
+- **Nechako loggers:** University of Northern British Columbia's Northern Hydrometeorology Group, CC BY 4.0.
+- **Upper Bulkley loggers:** Fisheries and Oceans Canada, through the Skeena Salmon Data Catalogue, public domain (ODC PDDL).
+- **Air temperature:** ERA5-Land, Copernicus Climate Change Service, CC BY 4.0. Contains modified Copernicus Climate Change Service information.
+- **Stream network:** the BC Freshwater Atlas, Open Government Licence - British Columbia, through Simon Norris's `fwapg`.
+- **What is added here** (the reaches, the traits, the test and the scores): New Graph Environment Ltd., CC BY 4.0.
+
+To cite the collection: New Graph Environment Ltd. (2027). Stream temperature in British Columbia: stations, the stream network and a scoring test, version {version}. Please credit the sources of the records you use as well.

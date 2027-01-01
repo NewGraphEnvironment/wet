@@ -1,0 +1,25 @@
+# The receipt declaration for the temperature download's version 1,
+# s3://fresh-bc/water_temperature/fwa/v1/ (#425): what only wet knows about the build's receipt.
+# crate::crt_receipt_keys() reads it; scripts/temp_dataset.R hands crate::crt_receipt_write() the
+# values. The tree has no scenario, forcing or source folders, so R/wet_catalog.R's
+# wet_receipt_write(), which parses them, is not used.
+#
+# Inputs, each one version_id string: water and air, the md5s of the pinned gauge reads; frame, the
+# holdout frame's key; gauge_scores and logger_scores, the md5s of the stored scores; loggers, one
+# md5 over the series' tracked files; hydat, the release; network, one md5 over the main-flow tree
+# and the reaches' attributes as read; traits, the digest of the published catchment build.
+# Settings: the version, and the gsdd version the scores were made with. The files' bytes are hashed
+# as files; no table is fingerprinted and no tolerance is declared, because a rerun on the same
+# inputs and software writes identical files.
+receipt_keys: 1
+output: water_temperature/fwa/v1
+recipe:
+  settings: [version, gsdd]
+  inputs: [water, air, frame, gauge_scores, logger_scores, loggers, hydat, network, traits]
+  seed: false
+result:
+  summary:
+    files: {}
+    rows_water_daily: {}
+    rows_air_daily: {}
+    rows_network: {}

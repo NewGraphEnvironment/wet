@@ -281,3 +281,173 @@ tds_zip <- function(dir, files, zip) {
   if (!identical(st, 0L)) stop("zip failed with status ", st, call. = FALSE)
   invisible(zip)
 }
+
+# ---- version 1's own facts --------------------------------------------------------------------------
+tds_zip_name <- paste0("water_temperature_fwa_", tds_version, ".zip")
+tds_reaches <- 4510368
+tds_bucket <- "fresh-bc"
+tds_url <- paste0("https://fresh-bc.s3.us-west-2.amazonaws.com/", tds_id)
+
+# The sources of version 1, in the order the table lists them. `read` names the sources that give
+# sites and the function each is read by. A logger series' terms and credit are its registry's.
+tds_sources <- function(read) {
+  day <- as.Date
+  one <- function(source_id, what, licence, credit, url, read_date) {
+    list(source_id = source_id, what = what, licence = licence, credit = credit, url = url, read_date = day(read_date),
+         read = read[[source_id]])
+  }
+  series <- function(k, what, read_date) {
+    s <- wet:::wet_logger_sites(k, tbl_series[[k]])
+    m <- wet:::wet_logger_manifest(k, tbl_series[[k]])
+    own <- unique(s[c("licence", "credit")])
+    if (nrow(own) != 1L) stop("the series ", k, " has more than one licence or credit", call. = FALSE)
+    one(k, what, own$licence, own$credit, sub("^.*(https?://[^ ,]+)$", "\\1", own$credit), read_date)
+  }
+  federal <- paste("May be distributed or copied with an acknowledgement; the raw information may not be bundled and resold",
+                   "(https://wateroffice.ec.gc.ca/disclaimer_info_e.html, read 2027-01-01)")
+  list(
+    one("eccc", "Water temperature at the 303 gauges: near real-time, provisional", federal,
+        paste("Environment and Climate Change Canada, Water Survey of Canada. Near real-time water temperature, as archived",
+              "by water-temp-bc (https://www.newgraphenvironment.com/water-temp-bc/)"),
+        "https://wateroffice.ec.gc.ca/", "2026-12-03"),
+    series("nhg", "Water temperature at the 32 Nechako loggers", "2026-11-27"),
+    series("ubr", "Water temperature at the 18 Upper Bulkley loggers", "2026-12-04"),
+    one("hydat", "The gauges' names, locations, drainage areas and regulation flag", federal,
+        "Environment and Climate Change Canada, Water Survey of Canada. HYDAT, release of 2026-07-17",
+        "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/", "2026-07-17"),
+    one("era5_land", "Daily mean air temperature, from hourly ERA5-Land", "CC BY 4.0",
+        paste("Munoz-Sabater, J., Dutra, E., Agusti-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art global",
+              "reanalysis dataset for land applications. Earth System Science Data, 13, 4349-4383,",
+              "https://doi.org/10.5194/essd-13-4349-2021. Contains modified Copernicus Climate Change Service information"),
+        "https://doi.org/10.24381/cds.e2161bac", "2026-12-03"),
+    one("fwa", "The stream network: BC Freshwater Atlas", "Open Government Licence - British Columbia",
+        "Contains information licensed under the Open Government Licence - British Columbia",
+        "https://www2.gov.bc.ca/gov/content/data/geographic-data-services/topographic-data/freshwater", "2027-01-01"),
+    one("fwapg", "The software the network's steps down and upstream areas are worked out with", "MIT",
+        "Norris, S. fwapg: PostgreSQL tools for working with the BC Freshwater Atlas", "https://github.com/smnorris/fwapg",
+        "2027-01-01"),
+    one("glo90", "The elevation behind the trait elev", "Copernicus DEM licence, free with attribution",
+        "European Space Agency (2021). Copernicus Global Digital Elevation Model GLO-90",
+        "https://doi.org/10.5270/ESA-c5d3d65", "2026-12-03"),
+    one("new_graph", "The sites' reaches, the traits, the scoring test and the baseline's scores", "CC BY 4.0",
+        "New Graph Environment Ltd. (2027). Stream temperature in British Columbia, version 1",
+        "https://github.com/NewGraphEnvironment/wet", "2027-01-01")
+  )
+}
+
+# One md5 over a data frame: its column names, and each column's values as bytes.
+tds_md5 <- function(x) {
+  f <- tempfile()
+  on.exit(unlink(f))
+  con <- file(f, open = "wb")
+  writeBin(names(x), con)
+  for (v in x) {
+    if (is.character(v)) {
+      k <- sort(unique(v), method = "radix")
+      writeBin(k, con)
+      v <- match(v, k)
+    }
+    v <- as.numeric(v)
+    v[is.na(v)] <- -1
+    writeBin(v, con, endian = "little")
+  }
+  close(con)
+  unname(tools::md5sum(f))
+}
+
+# The download's README: the source under inst/extdata/temp_dataset/, its {fields} filled in.
+tds_readme <- function(out, fields, f = file.path("inst", "extdata", "temp_dataset", "README.md")) {
+  x <- readLines(f, encoding = "UTF-8")
+  for (k in names(fields)) x <- gsub(paste0("{", k, "}"), fields[[k]], x, fixed = TRUE)
+  if (any(grepl("[{][a-z_]+[}]", x))) stop("the README has a field nothing fills", call. = FALSE)
+  writeLines(x, out)
+}
+
+# The report's line that names a build's files: its manifest, which lists every table, and its zip.
+tds_files_line <- function(root) {
+  sprintf("files: manifest md5 %s, zip md5 %s", unname(tools::md5sum(file.path(root, "manifest.json"))),
+          unname(tools::md5sum(file.path(root, tds_zip_name))))
+}
+
+# ---- publishing ---------------------------------------------------------------------------------------
+# What an upload has to send: the rows of `local` (name, md5) whose live copy is absent or another
+# file's. `live` (name, md5) is the signed-in listing of the version's folder. A live manifest means
+# the version is published, and a published version never changes.
+tds_upload_plan <- function(local, live) {
+  if ("manifest.json" %in% live$name) {
+    stop("version ", tds_version, " is live, and a published version never changes: a correction is the next version",
+         call. = FALSE)
+  }
+  stray <- setdiff(live$name, local$name)
+  if (length(stray)) stop("the version's folder holds a file this build does not: ", paste(stray, collapse = ", "), call. = FALSE)
+  local[!(local$md5 == live$md5[match(local$name, live$name)]) %in% TRUE, ]
+}
+# Send what is missing, read every file back with no login, and only then the manifest, read back
+# too. `put(name)` uploads one file and `get_md5(name)` is the md5 of what a stranger downloads.
+tds_upload <- function(local, live, put, get_md5) {
+  send <- tds_upload_plan(local, live)
+  for (f in setdiff(send$name, "manifest.json")) put(f)
+  back <- function(names) {
+    for (f in names) {
+      if (!identical(get_md5(f), local$md5[local$name == f])) stop("read back with no login, ", f, " is not the file sent", call. = FALSE)
+    }
+  }
+  back(setdiff(local$name, "manifest.json"))
+  put("manifest.json")
+  back("manifest.json")
+  invisible(send$name)
+}
+tds_publish_run <- function(root, f_report, git) {
+  report <- tryCatch(git("show", paste0("HEAD:", f_report)), error = function(e) character())
+  if (!length(report) || any(grepl("FAIL", report)) || sum(report == tds_files_line(root)) != 1L) {
+    stop("the report at HEAD, ", f_report, ", does not name these files with every check passed: ", tds_files_line(root), call. = FALSE)
+  }
+  commit <- sub("^wet commit ", "", grep("^wet commit [0-9a-f]{40}$", report, value = TRUE))
+  changed <- c(git("diff", "--name-only", commit, "HEAD", "--", tds_code_files), git("diff", "--name-only", "HEAD", "--", tds_code_files))
+  if (length(changed)) stop("changed since the files were built: ", paste(unique(changed), collapse = ", "), ": build again", call. = FALSE)
+  m <- jsonlite::read_json(file.path(root, "manifest.json"))
+  name <- c(vapply(m$files, `[[`, "", "name"), tds_zip_name, "receipt.json", "manifest.json")
+  local <- data.frame(name = name, md5 = unname(tools::md5sum(file.path(root, name))))
+  i <- seq_along(m$files)
+  if (!identical(local$md5[i], vapply(m$files, `[[`, "", "md5"))) stop("the files are not the manifest's", call. = FALSE)
+  aws <- function(...) {
+    x <- suppressWarnings(system2("aws", shQuote(c("s3api", ...)), stdout = TRUE, stderr = TRUE))
+    if (!is.null(attr(x, "status"))) stop("aws ", ..1, " failed: ", paste(x, collapse = " "), call. = FALSE)
+    paste(x, collapse = "\n")
+  }
+  listed <- jsonlite::fromJSON(aws("list-objects-v2", "--bucket", tds_bucket, "--prefix", paste0(tds_id, "/"),
+                                   "--query", "{k: Contents[].Key, e: Contents[].ETag}", "--output", "json"))
+  live <- data.frame(name = sub(paste0("^", tds_id, "/"), "", as.character(listed$k)),
+                     md5 = gsub("\"", "", as.character(listed$e)))
+  sent <- tds_upload(local, live, put = function(f) {
+    message("put ", f)
+    hex <- local$md5[local$name == f]
+    aws("put-object", "--bucket", tds_bucket, "--key", paste(tds_id, f, sep = "/"), "--body", file.path(root, f),
+        "--content-md5", jsonlite::base64_enc(as.raw(strtoi(substring(hex, seq(1, 31, 2), seq(2, 32, 2)), 16L))),
+        "--content-type", switch(tools::file_ext(f), json = "application/json", md = "text/markdown; charset=utf-8",
+                                 zip = "application/zip", "application/vnd.apache.parquet"))
+  }, get_md5 = function(f) {
+    to <- tempfile()
+    on.exit(unlink(to))
+    r <- curl::curl_fetch_disk(paste(tds_url, f, sep = "/"), to, handle = curl::new_handle(useragent = "wet"))
+    if (r$status_code != 200L) {
+      stop("reading ", f, " with no login gave HTTP ", r$status_code, ": is the folder water_temperature/ open to the public?", call. = FALSE)
+    }
+    unname(tools::md5sum(to))
+  })
+  message("published ", tds_id, ": ", length(sent), " files sent, ", nrow(local), " read back with no login")
+}
+
+# What a build rests on, derived from the code by test: the download's scripts, what they source or
+# take from, its dictionary, README and receipt declaration, and the package's files they reach.
+tds_code_files <- c(
+  "R/wet_air_daily.R", "R/wet_bcenv.R", "R/wet_catalog.R", "R/wet_climr_normals.R", "R/wet_cv_folds.R",
+  "R/wet_hydat.R", "R/wet_logger_daily.R", "R/wet_segment_monthly.R", "R/wet_segment_traits.R",
+  "R/wet_station_daily.R", "R/wet_station_select.R", "R/wet_station_snap.R", "R/wet_temp_daily.R",
+  "R/wet_temp_fill.R", "R/wet_temp_gsdd.R", "inst/extdata/temp_dataset/README.md",
+  "inst/extdata/temp_dataset/column.csv", "inst/receipt/water_temperature_fwa_v1.yaml",
+  "scripts/segment_traits_lib.R", "scripts/temp_baseline_lib.R", "scripts/temp_baseline_loggers_lib.R",
+  "scripts/temp_baseline_loggers_rule.R", "scripts/temp_baseline_traits.R", "scripts/temp_dataset.R",
+  "scripts/temp_dataset_check_lib.R", "scripts/temp_dataset_lib.R", "scripts/temp_fill_validate.R",
+  "scripts/temp_kriging_network_lib.R"
+)

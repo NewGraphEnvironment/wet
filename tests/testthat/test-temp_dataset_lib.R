@@ -340,3 +340,139 @@ test_that("the zip and the manifest are the same bytes whenever they are made", 
   expect_identical(utils::unzip(file.path(made[[1]]$dir, "all.zip"), list = TRUE)$Name,
                    c("README.md", "manifest.json", "t.parquet"))
 })
+
+# ---- version 1's sources and README -----------------------------------------------------------------
+test_that("version 1's sources each have terms and a credit, and the loggers' are their registry's", {
+  l <- local_tds()
+  sys.source(testthat::test_path("..", "..", "scripts", "temp_baseline_loggers_rule.R"), envir = l)
+  s <- l$tds_sources(list(eccc = made_source("eccc", "G")$read, nhg = made_source("nhg", "N")$read,
+                          ubr = made_source("ubr", "U")$read))
+  g <- l$tds_gather(s)
+  expect_identical(g$sites$source, c("eccc", "nhg", "ubr"))
+  k <- g$source
+  expect_match(k$licence[k$source_id == "eccc"], "may not be bundled and resold")
+  expect_identical(k$licence[k$source_id == "nhg"], "CC BY 4.0")
+  expect_match(k$licence[k$source_id == "ubr"], "PDDL")
+  expect_true(all(grepl("^https://[^ ]+$", k$url)))
+  expect_identical(k$url[k$source_id == "nhg"], "https://doi.org/10.5281/zenodo.15053907")
+})
+
+test_that("the README names every table, no address of the files, and leaves no field unfilled", {
+  l <- local_tds()
+  f <- testthat::test_path("..", "..", "inst", "extdata", "temp_dataset", "README.md")
+  out <- withr::local_tempfile()
+  fields <- c(version = "1", gsdd = "0.3.0", gsdd_sha = "abc")
+  l$tds_readme(out, fields, f)
+  x <- readLines(out)
+  d <- l$tds_dictionary(testthat::test_path("..", "..", "inst", "extdata", "temp_dataset", "column.csv"))
+  for (t in unique(d$table)) expect_true(any(startsWith(x, paste0("| `", t, "` |"))), info = t)
+  expect_false(any(grepl("fresh-bc|amazonaws|s3:", x)))
+  # every `name` of a column the README uses is one
+  used <- c("linear_feature_id", "same_group", "connected", "km", "pool", "candidate", "flag", "edge_screened",
+            "lake_outlet", "downstream_method")
+  for (u in used) expect_true(any(grepl(paste0("`", u, "`"), x)) && u %in% d$column, info = u)
+  expect_error(l$tds_readme(out, fields[-3], f), "a field nothing fills")
+})
+
+# ---- publishing ---------------------------------------------------------------------------------------
+# a made-up bucket: what it holds, and the order things were asked of it
+toy_bucket <- function(holds = character(), lose = character()) {
+  b <- new.env()
+  b$holds <- holds
+  b$log <- character()
+  b$put <- function(f) {
+    b$log <- c(b$log, paste("put", f))
+    b$holds[f] <- if (f %in% lose) "damaged" else paste0("md5-", f)
+  }
+  b$get <- function(f) {
+    b$log <- c(b$log, paste("get", f))
+    unname(b$holds[f])
+  }
+  b$live <- function() data.frame(name = names(b$holds), md5 = unname(b$holds))
+  b
+}
+
+test_that("a version goes up once: files, read back, then the manifest; a live one is refused", {
+  l <- local_tds()
+  name <- c("a.parquet", "b.parquet", "manifest.json")
+  local <- data.frame(name = name, md5 = paste0("md5-", name))
+  b <- toy_bucket()
+  l$tds_upload(local, b$live(), b$put, b$get)
+  expect_identical(b$log, c("put a.parquet", "put b.parquet", "get a.parquet", "get b.parquet", "put manifest.json",
+                            "get manifest.json"))
+  b$log <- character()
+  expect_error(l$tds_upload(local, b$live(), b$put, b$get), "never changes")
+  expect_identical(b$log, character())
+  # refused whatever the live manifest holds
+  expect_error(l$tds_upload(local, data.frame(name = "manifest.json", md5 = "other"), b$put, b$get), "never changes")
+})
+
+test_that("an upload that stopped partway goes on, and a damaged file keeps the manifest back", {
+  l <- local_tds()
+  name <- c("a.parquet", "b.parquet", "manifest.json")
+  local <- data.frame(name = name, md5 = paste0("md5-", name))
+  b <- toy_bucket(c(a.parquet = "md5-a.parquet", b.parquet = "half"))
+  l$tds_upload(local, b$live(), b$put, b$get)
+  expect_identical(b$log[1:3], c("put b.parquet", "get a.parquet", "get b.parquet"))
+  expect_true("manifest.json" %in% names(b$holds))
+  b <- toy_bucket(lose = "b.parquet")
+  expect_error(l$tds_upload(local, b$live(), b$put, b$get), "b.parquet is not the file sent")
+  expect_false("manifest.json" %in% names(b$holds))
+  # and run again once it is whole
+  expect_identical(l$tds_upload_plan(local, b$live())$name, c("b.parquet", "manifest.json"))
+  expect_error(l$tds_upload_plan(local, data.frame(name = "old.parquet", md5 = "x")), "does not: old.parquet")
+})
+
+# ---- what a build rests on ------------------------------------------------------------------------------
+test_that("tds_code_files is the scripts, files and package code the build reaches", {
+  testthat::skip_if_not_installed("codetools")
+  l <- local_tds()
+  root <- testthat::test_path("..", "..")
+  own <- c("scripts/temp_dataset.R", "scripts/temp_dataset_lib.R", "scripts/temp_dataset_check_lib.R")
+  parsed <- function(f) parse(file.path(root, f), keep.source = FALSE)
+  ex <- stats::setNames(lapply(own, parsed), own)
+  reached <- function(ex) {
+    scripts <- unique(c(own, unlist(lapply(ex, walk_scripts))))
+    # the top-level objects of the scripts it sources or takes from, and the names each uses
+    defs <- list()
+    for (f in setdiff(scripts, own)) {
+      for (e in as.list(parsed(f))) {
+        if (is.call(e) && as.character(e[[1]])[1] %in% c("<-", "=") && is.name(e[[2]])) {
+          defs[[as.character(e[[2]])]] <- all.names(e[[3]])
+        }
+      }
+    }
+    todo <- unique(unlist(lapply(ex, all.names)))
+    # what tb_take() takes is named in quotes
+    strings <- unlist(lapply(ex, function(e) Filter(is.character, as.list(unlist(lapply(as.list(e), function(x) {
+      if (is.call(x) && identical(x[[1]], as.name("tb_take"))) eval(x[[3]])
+    }))))))
+    todo <- c(todo, strings)
+    seen <- character()
+    while (length(todo)) {
+      n <- todo[1]
+      todo <- todo[-1]
+      if (n %in% seen) next
+      seen <- c(seen, n)
+      todo <- c(todo, defs[[n]])
+    }
+    file_of <- walk_wet_files(root)
+    at <- file_of[walk_wet(intersect(seen, names(file_of)), file_of)]
+    data <- c("inst/extdata/temp_dataset/column.csv", "inst/extdata/temp_dataset/README.md",
+              "inst/receipt/water_temperature_fwa_v1.yaml")
+    sort(unique(c(scripts, data, paste0("R/", at))), method = "radix")
+  }
+  expect_true(all(file.exists(file.path(root, l$tds_code_files))))
+  expect_identical(reached(ex), sort(l$tds_code_files, method = "radix"))
+  planted <- ex
+  planted[[1]] <- c(planted[[1]], parse(text = 'source("scripts/temp_edge_rule.R")'))
+  planted[[2]] <- c(planted[[2]], parse(text = "f <- function() wet:::wet_zone_soft()"))
+  expect_setequal(setdiff(reached(planted), l$tds_code_files), c("scripts/temp_edge_rule.R", "R/wet_zone_soft.R"))
+})
+
+test_that("no file a record's code list names is changed by the download's scripts", {
+  l <- local_tds()
+  # each list is held by its own test; here, that the download adds nothing to them
+  own <- c("scripts/temp_dataset.R", "scripts/temp_dataset_lib.R", "scripts/temp_dataset_check_lib.R")
+  expect_false(any(own %in% c(l$tb_code_files, l$tbl_code_files, l$tkg_network_files)))
+})
