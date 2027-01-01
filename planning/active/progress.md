@@ -49,6 +49,9 @@
 
 - 2027-01-01, 03:00 UTC: the daily table's first run stopped by decision of the owner at 47.6 % of its rows (2 of 23 drainages whole, 114 pieces): the machine was out of memory (38 GB of swap in use), each worker had 80 minutes of processor time in 6.6 hours, and drainage 200 would have ended about 06:17 Vancouver time against a limit at 01:08. `scripts/segment_daily_output.R` now takes up a cut-off run under `WET_DAILY_REUSE=1`: every check is still made, and a kept piece is used only where each value equals the one worked out again. That script is no input of the monthly table, so the table stands; it is the one code change since the freeze and gets its own review round. A clone of the pieces is in `data/wb/47d09f623f/daily_pieces_kept/` until the table is done.
 - The older set-aside tree (`_pre379`) deleted by the owner's word; `_pre393` is the way back.
+- 2027-01-01, 04:07 UTC: the daily table started again with two workers, the kept pieces and a limit of 36 hours; it had read all it needs from the database by 04:20 UTC.
+- 04:36 UTC: another project's change to the database started, the two functions `fwa_slicewatershedatpoint()` and `fwa_locatealong()` (both copies). Nothing left to run here loads either; the live snap tests call the second. After it: read `fwapg.db_version`, run `tests/testthat/test-wet_station_snap.R` under `WET_FWAPG_CURRENT=true`, and only then start the BUILD.
+- Next, in order: the daily table's report; the BUILD with `WET_WORKERS` set by free memory; the upload question; Phase 6. The full suite was last run before 4270ff77, so run it again before the pull request.
 
 ### Resume into a fresh session
 

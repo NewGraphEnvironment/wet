@@ -311,3 +311,8 @@ The review of Phase 1 ends here, on that list and on the planted defects above. 
 - 3,223,412 watersheds with a value in both, none lost or gained. The annual depth changes by a median absolute 0.01 mm; the 5th to 95th percentiles are -0.02 to +0.11 %. Past 1 %: 14,808 watersheds (0.46 %); past 10 %: 1,390 (0.04 %); the largest is 17.7 mm.
 - No printed ratio of the seven major rivers moves. The default source moves at 27 of 4,532,843 segments (21 to the balance, 6 to routed PCIC), in 7 watershed groups; routed PCIC's flows are the live ones.
 - So an upload replaces nearly every balance row with a value a reader would not tell from the one there: it is worth making for the record the tables name (the release, the fit, the gauges' area), not for a change in flow. That belongs in the upload question.
+
+### The daily table's run, and two notes for Phase 6 (2026-12-31)
+
+- A daily worker needs up to about 8 GB. With four on a machine short of memory each got 80 minutes of processor time in 6.6 hours; set `WET_WORKERS` by free memory, and say so in `research/discharge_publish.md` beside the run times. The costly step of the script is its `paste()`-based check for repeated keys; comparing a kept piece of 5.6 million rows costs 1.3 s of processor time in Arrow against 2.2 s in R.
+- `data/checks/station_snap_sweep_20260717.txt` and `research/station_snap.md` describe the database as it was on 2026-12-29, the 110 candidates with no point among them. `fwa_locatealong()` changed on 2027-01-01, so Phase 6 dates those statements, or runs the sweep again if the live snap tests move.
