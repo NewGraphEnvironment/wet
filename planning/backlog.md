@@ -2123,9 +2123,9 @@ first fetch of a new one is affected.
   ECCC no longer serves then shows as a missing file.
 - **Tests skip on one class of error** (`tests/testthat/helper-hydat.R`), which either answer keeps; its comment says a release still served is downloaded.
 - **`R/wet_hydat.R` is not on the discharge build's list of files that no flow table reads,** so a publish build over tables made before the edit
-  refuses. The list's test refuses the file as it stands, because `scripts/wb_output.R` opens HYDAT through it. Either
-  `own_reached` in `tests/testthat/test-publish_own.R` gains it, with the reason an edit moves no table, or the tables are made again
-  before the next build. Move 53 does not meet this while its branch takes no merge between its tables and its upload.
+  refuses. The list's test refuses the file as it stands, because `scripts/wb_output.R` and `scripts/wb_stations.R` open HYDAT through it. Either
+  `own_reached` and `fit_reached` in `tests/testthat/test-publish_own.R` both gain it, one with the reason an edit moves no table and the
+  other with the reason it changes neither the run nor the fit, or the tables are made again before the next build. Move 53 does not meet this while its branch takes no merge between its tables and its upload.
 - **Two reports become records.** The file is in the code lists of `scripts/temp_flow_lib.R` and
   `scripts/temp_trait_candidates_lib.R`, as batch 71's are, and neither report is made again.
 
