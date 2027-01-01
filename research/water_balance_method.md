@@ -348,7 +348,7 @@ On the blended refit (`data/checks/wb_refit_accept_20260717.txt`, verdict ships)
 
 ### Reproducing #15 and #18 (tag `aet-15-record`, #81)
 
-**Verified:** 2026-10-24 (the run set aside by #76 and the worktree links; the recipe not rerun since); 2026-10-15 · **Issues:** #81 · **Produced by:** the recipe below, run on m4 (its run logs were not kept; the reports are tracked).
+**Verified:** 2026-10-24 (the run set aside by #76 and the worktree links; the recipe not rerun since); 2026-10-15 · **Issues:** #81 · **Produced by:** the recipe below (its run logs were not kept; the reports are tracked).
 
 #15 was decided at 946da43, under a layout and a province run that no longer exist. Since #81, current code refuses release 20251014 (`scripts/wb_cv_lib.R`), so the unsuffixed reports #15 and #18 cite are never overwritten. The record is tag `aet-15-record` (353721a, v0.4.7), where the whole recipe reproduces byte for byte. All twelve unsuffixed reports (`data/checks/wb_validation.txt`, the ten `wb_validation_aet-*.txt` and `wb_aet_compare.txt`) came back unchanged, and every `fit_20251014` file was identical. Before that, #43 had reproduced the 2025-10-14 fit exactly under the per-release layout (stations, monthly, the held-out predictions of all ten AETs and 24 of 24 output basins identical).
 
@@ -364,8 +364,8 @@ git diff --exit-code -- data/checks
 
 It reads, besides the code at the tag:
 - `data/wb/stations_20251014.rds`, which is hashed into the scores, so a rebuilt copy whose bytes differ stales them;
-- province run `e675918817` (`upstream/`, `ex_filled_cells.txt`), set aside since #76 at `data/wb/_pre76/e675918817` on m4; the tag's `wb_key_dir()` wants exactly one complete run under `data/wb`, so the worktree links only that run and the stations file, not the whole directory;
-- `fit_20251014/`, which stays on m4.
+- province run `e675918817` (`upstream/`, `ex_filled_cells.txt`), set aside since #76 at `data/wb/_pre76/e675918817` on the machine that ran it; the tag's `wb_key_dir()` wants exactly one complete run under `data/wb`, so the worktree links only that run and the stations file, not the whole directory;
+- `fit_20251014/`, which stays on that machine.
 
 HYDAT 2025-10-14 (`s3://fresh-bc/hydat/20251014/`, md5 `da00052022aa1533b80f9fab7cb8b4d0`) is needed only to rebuild the stations file with `scripts/wb_stations.R`. Copy it by hand to `tools::R_user_dir("wet", "cache")/hydat/20251014/Hydat.sqlite3`, which `wet:::wet_hydat()` reads. That rebuild also snaps against the live fwapg, whose segments may have changed since, so it is not guaranteed to reproduce the stations file's bytes (since #76 an exact tie between two candidates goes to the lower `linear_feature_id`, but fwapg's `fwa_indexpoint()` returns one segment per stream and breaks a tie within a stream by row order: 08EC013 and 08KD006 each sit exactly as far from two segments of one stream in different watersheds, NewGraphEnvironment/fwapg#39). fwapg#41's migration sends such a tie to the segment starting at the shared vertex; on it 08KD006's snap moves and 08EC013's does not (#127, [station_snap.md](station_snap.md)). When the province run is re-keyed again, keep `e675918817` (never delete it), or the recipe has nothing to read.
 

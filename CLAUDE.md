@@ -8,7 +8,6 @@ R package for per-segment stream discharge on BC's Freshwater Atlas (FWA): mean 
 **Primary Language:** R
 **Framework:** R package (devtools, roxygen2, testthat 3e)
 **Spatial:** `terra` (NetCDF subsets), fwapg (PostGIS) for FWA topology
-**SRED:** `NewGraphEnvironment/sred#40`
 **Scope issue:** #1 (archive: `planning/archive/2026-09-issue-1-scope-discharge/`)
 **Research:** [`research/README.md`](research/README.md) — PCIC products and hosts, fwapg MAD method and parity
 
@@ -151,7 +150,7 @@ All functions use the `wet_*` prefix with `noun_verb` naming (`wet_pcic_fetch`, 
 
 ## Hydrology home
 
-wet owns hydrology data, observed and modelled (decided 2026-09-28, sred#26), water temperature included (2026-10-03, a `wet_temp_*` family from #36). `ngr_hyd_q_daily()` ports here (#25), and the ngr copy is deprecated once wet is public. Departure statistics (baseline, anomaly, trend, window comparison) are cd's: wet produces per-year values in cd's long format (`variable`, `period`, `year`, `value`) and does not reimplement them (cd#92).
+wet owns hydrology data, observed and modelled (decided 2026-09-28), water temperature included (2026-10-03, a `wet_temp_*` family from #36). `ngr_hyd_q_daily()` ports here (#25), and the ngr copy is deprecated once wet is public. Departure statistics (baseline, anomaly, trend, window comparison) are cd's: wet produces per-year values in cd's long format (`variable`, `period`, `year`, `value`) and does not reimplement them (cd#92).
 
 ## Database
 
