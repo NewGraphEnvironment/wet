@@ -1,3 +1,7 @@
+# wet (development version)
+
+* The water balance is fitted again on HYDAT 2026-10-19, the newest federal flow record, and no function changed. The record's daily flows in 1981–2010 are the same as the release before at every gauge the balance uses, so the fit stays as good: held out, it misses annual runoff by 27.4 % at 315 gauges. Twelve gauges that sit partway up their watershed polygon now have their runoff taken over the area above the gauge, and their error falls from 22.9 % to 21.9 % (#389). Seven gauges that sat on a side channel or connector are on their river, the Quesnel near Quesnel among them, and routed PCIC's error at the gauges reads 22.3 % in place of 23.1 %, from its flows being read at the right segments (#361, #393). Across the province the annual depth of runoff changes by a median 0.01 mm, and the default source at 27 of 4,532,843 segments (`research/water_balance_method.md`, "Accepting the next refit").
+
 # wet 0.18.1
 
 * No function changed. In a drainage with no temperature station, stations elsewhere on the stream network add little to what the catchment says. Kriging air2stream's parameters along the stream network, with 209 gauges held out in turn and the ones near each hidden with it, misses a season's degree days by 290 °C-days against 294 for catchment traits alone, and by 297 against 298 with the stations up- and downstream left out too (#223) (`research/station_temperature_fill.md`, `data/checks/temp_kriging.txt`).
