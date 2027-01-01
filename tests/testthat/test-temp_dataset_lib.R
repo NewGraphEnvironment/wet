@@ -6,7 +6,8 @@ local_tds <- function() {
   d <- testthat::test_path("..", "..", "scripts")
   testthat::skip_if_not(dir.exists(d), "scripts/ is not in the installed package")
   e <- new.env()
-  for (f in c("temp_baseline_lib.R", "temp_baseline_loggers_lib.R", "temp_kriging_network_lib.R", "temp_dataset_lib.R")) {
+  for (f in c("temp_baseline_lib.R", "temp_baseline_loggers_lib.R", "temp_kriging_network_lib.R",
+              "temp_dataset_lib.R")) {
     sys.source(file.path(d, f), envir = e)
   }
   e

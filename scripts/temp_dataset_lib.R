@@ -34,14 +34,16 @@ tds_gather <- function(sources) {
   for (s in sources) {
     for (k in tds_source_cols) {
       v <- s[[k]]
-      if (length(v) != 1L || is.na(v) || !nzchar(format(v))) stop("the source ", s$source_id, " has no ", k, call. = FALSE)
+      if (length(v) != 1L || is.na(v) || !nzchar(format(v))) stop("the source ", s$source_id, " has no ", k,
+                                                                  call. = FALSE)
     }
   }
   got <- lapply(Filter(function(s) is.function(s$read), sources), function(s) {
     r <- s$read()
     for (part in names(tds_read_cols)) {
       miss <- setdiff(tds_read_cols[[part]], names(r[[part]]))
-      if (length(miss)) stop("the source ", s$source_id, " gives no ", part, " ", paste(miss, collapse = ", "), call. = FALSE)
+      if (length(miss)) stop("the source ", s$source_id, " gives no ", part, " ", paste(miss, collapse = ", "),
+                             call. = FALSE)
       r[[part]] <- as.data.frame(r[[part]])[tds_read_cols[[part]]]
     }
     if (anyDuplicated(r$sites$id)) {
@@ -49,8 +51,10 @@ tds_gather <- function(sources) {
     }
     for (part in c("water", "air")) {
       lost <- setdiff(r[[part]]$id, r$sites$id)
-      if (length(lost)) stop("the source ", s$source_id, " has ", part, " for ", lost[1], ", not one of its sites", call. = FALSE)
-      if (anyDuplicated(r[[part]][c("id", "date")])) stop("the source ", s$source_id, " repeats a day of ", part, call. = FALSE)
+      if (length(lost)) stop("the source ", s$source_id, " has ", part, " for ", lost[1], ", not one of its sites",
+                             call. = FALSE)
+      if (anyDuplicated(r[[part]][c("id", "date")])) stop("the source ", s$source_id, " repeats a day of ", part,
+                                                          call. = FALSE)
     }
     r$sites$source <- rep(s$source_id, nrow(r$sites))
     r
@@ -87,7 +91,8 @@ tds_ends <- function(tree) {
   for (i in seq_len(ceiling(log2(length(to) + 1)))) to <- to[to]
   loop <- !is.na(below[to])
   if (any(loop)) {
-    stop("the network holds a loop, above ", format(tree$linear_feature_id[to[loop][1]], scientific = FALSE), call. = FALSE)
+    stop("the network holds a loop, above ", format(tree$linear_feature_id[to[loop][1]], scientific = FALSE),
+         call. = FALSE)
   }
   tree$linear_feature_id[to]
 }
@@ -214,11 +219,14 @@ tds_types <- c(string = "character", int32 = "numeric", double = "numeric", floa
                bool = "logical")
 tds_dictionary <- function(f = file.path("inst", "extdata", "temp_dataset", "column.csv")) {
   d <- utils::read.csv(f, colClasses = "character", na.strings = "", encoding = "UTF-8")
-  if (!identical(names(d), c("table", "column", "type", "unit", "meaning"))) stop(f, " has other columns", call. = FALSE)
+  if (!identical(names(d), c("table", "column", "type", "unit", "meaning"))) {
+    stop(f, " has other columns", call. = FALSE)
+  }
   bad <- is.na(d$table) | is.na(d$column) | is.na(d$meaning) | !d$type %in% names(tds_types) |
     duplicated(d[c("table", "column")])
   if (any(bad)) {
-    stop(f, " does not describe ", d$table[bad][1], ".", d$column[bad][1], " once, with a type and a meaning", call. = FALSE)
+    stop(f, " does not describe ", d$table[bad][1], ".", d$column[bad][1], " once, with a type and a meaning",
+         call. = FALSE)
   }
   d
 }
@@ -229,8 +237,10 @@ tds_described <- function(x, table, dictionary) {
   miss <- setdiff(d$column, names(x))
   if (length(miss)) stop(table, " lacks the column ", paste(miss, collapse = ", "), call. = FALSE)
   extra <- setdiff(names(x), d$column)
-  if (length(extra)) stop(table, " has a column the dictionary does not describe: ", paste(extra, collapse = ", "), call. = FALSE)
-  if (!identical(names(x), d$column)) stop(table, " has its columns in another order than the dictionary", call. = FALSE)
+  if (length(extra)) stop(table, " has a column the dictionary does not describe: ", paste(extra, collapse = ", "),
+                          call. = FALSE)
+  if (!identical(names(x), d$column)) stop(table, " has its columns in another order than the dictionary",
+                                           call. = FALSE)
   for (i in seq_len(nrow(d))) {
     v <- x[[d$column[i]]]
     want <- tds_types[[d$type[i]]]
@@ -303,12 +313,12 @@ tds_sources <- function(read) {
     if (nrow(own) != 1L) stop("the series ", k, " has more than one licence or credit", call. = FALSE)
     one(k, what, own$licence, own$credit, sub("^.*(https?://[^ ,]+)$", "\\1", own$credit), read_date)
   }
-  federal <- paste("May be distributed or copied with an acknowledgement; the raw information may not be bundled and resold",
-                   "(https://wateroffice.ec.gc.ca/disclaimer_info_e.html, read 2027-01-01)")
+  federal <- paste("May be distributed or copied with an acknowledgement; the raw information may not be bundled and",
+                   "resold (https://wateroffice.ec.gc.ca/disclaimer_info_e.html, read 2027-01-01)")
   list(
     one("eccc", "Water temperature at the 303 gauges: near real-time, provisional", federal,
-        paste("Environment and Climate Change Canada, Water Survey of Canada. Near real-time water temperature, as archived",
-              "by water-temp-bc (https://www.newgraphenvironment.com/water-temp-bc/)"),
+        paste("Environment and Climate Change Canada, Water Survey of Canada. Near real-time water temperature,",
+              "as archived by water-temp-bc (https://www.newgraphenvironment.com/water-temp-bc/)"),
         "https://wateroffice.ec.gc.ca/", "2026-12-03"),
     series("nhg", "Water temperature at the 32 Nechako loggers", "2026-11-27"),
     series("ubr", "Water temperature at the 18 Upper Bulkley loggers", "2026-12-04"),
@@ -318,14 +328,15 @@ tds_sources <- function(read) {
     one("era5_land", "Daily mean air temperature, from hourly ERA5-Land", "CC BY 4.0",
         paste("Munoz-Sabater, J., Dutra, E., Agusti-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art global",
               "reanalysis dataset for land applications. Earth System Science Data, 13, 4349-4383,",
-              "https://doi.org/10.5194/essd-13-4349-2021. Contains modified Copernicus Climate Change Service information"),
+              "https://doi.org/10.5194/essd-13-4349-2021. Contains modified Copernicus Climate Change Service",
+              "information"),
         "https://doi.org/10.24381/cds.e2161bac", "2026-12-03"),
     one("fwa", "The stream network: BC Freshwater Atlas", "Open Government Licence - British Columbia",
         "Contains information licensed under the Open Government Licence - British Columbia",
         "https://www2.gov.bc.ca/gov/content/data/geographic-data-services/topographic-data/freshwater", "2027-01-01"),
     one("fwapg", "The software the network's steps down and upstream areas are worked out with", "MIT",
-        "Norris, S. fwapg: PostgreSQL tools for working with the BC Freshwater Atlas", "https://github.com/smnorris/fwapg",
-        "2027-01-01"),
+        "Norris, S. fwapg: PostgreSQL tools for working with the BC Freshwater Atlas",
+        "https://github.com/smnorris/fwapg", "2027-01-01"),
     one("glo90", "The elevation behind the trait elev", "Copernicus DEM licence, free with attribution",
         "European Space Agency (2021). Copernicus Global Digital Elevation Model GLO-90",
         "https://doi.org/10.5270/ESA-c5d3d65", "2026-09-26"),
@@ -391,7 +402,8 @@ tds_upload_plan <- function(local, live) {
          call. = FALSE)
   }
   stray <- setdiff(live$name, local$name)
-  if (length(stray)) stop("the version's folder holds a file this build does not: ", paste(stray, collapse = ", "), call. = FALSE)
+  if (length(stray)) stop("the version's folder holds a file this build does not: ", paste(stray, collapse = ", "),
+                          call. = FALSE)
   local[!(local$md5 == live$md5[match(local$name, live$name)]) %in% TRUE, ]
 }
 # Send what is missing, read every file back with no login, and only then the manifest, read back
@@ -401,7 +413,9 @@ tds_upload <- function(local, live, put, get_md5) {
   for (f in setdiff(send$name, "manifest.json")) put(f)
   back <- function(names) {
     for (f in names) {
-      if (!identical(get_md5(f), local$md5[local$name == f])) stop("read back with no login, ", f, " is not the file sent", call. = FALSE)
+      if (!identical(get_md5(f), local$md5[local$name == f])) {
+        stop("read back with no login, ", f, " is not the file sent", call. = FALSE)
+      }
     }
   }
   back(setdiff(local$name, "manifest.json"))
@@ -420,16 +434,21 @@ tds_receipt_is <- function(receipt, manifest, commit) {
 tds_publish_run <- function(root, f_report, git) {
   report <- tryCatch(git("show", paste0("HEAD:", f_report)), error = function(e) character())
   if (!length(report) || any(grepl("FAIL", report)) || sum(report == tds_files_line(root)) != 1L) {
-    stop("the report at HEAD, ", f_report, ", does not name these files with every check passed: ", tds_files_line(root), call. = FALSE)
+    stop("the report at HEAD, ", f_report, ", does not name these files with every check passed: ",
+         tds_files_line(root), call. = FALSE)
   }
   commit <- sub("^wet commit ", "", grep("^wet commit [0-9a-f]{40}$", report, value = TRUE))
-  changed <- c(git("diff", "--name-only", commit, "HEAD", "--", tds_code_files), git("diff", "--name-only", "HEAD", "--", tds_code_files))
-  if (length(changed)) stop("changed since the files were built: ", paste(unique(changed), collapse = ", "), ": build again", call. = FALSE)
+  changed <- c(git("diff", "--name-only", commit, "HEAD", "--", tds_code_files),
+               git("diff", "--name-only", "HEAD", "--", tds_code_files))
+  if (length(changed)) stop("changed since the files were built: ", paste(unique(changed), collapse = ", "),
+                            ": build again", call. = FALSE)
   m <- jsonlite::read_json(file.path(root, "manifest.json"))
   name <- c(vapply(m$files, `[[`, "", "name"), tds_zip_name, "receipt.json", "manifest.json")
   local <- data.frame(name = name, md5 = unname(tools::md5sum(file.path(root, name))))
   i <- seq_along(m$files)
-  if (!identical(local$md5[i], vapply(m$files, `[[`, "", "md5"))) stop("the files are not the manifest's", call. = FALSE)
+  if (!identical(local$md5[i], vapply(m$files, `[[`, "", "md5"))) {
+    stop("the files are not the manifest's", call. = FALSE)
+  }
   if (!tds_receipt_is(jsonlite::read_json(file.path(root, "receipt.json")), m, commit)) {
     stop("receipt.json is not the receipt of the build the report names", call. = FALSE)
   }
@@ -454,7 +473,8 @@ tds_publish_run <- function(root, f_report, git) {
     on.exit(unlink(to))
     r <- curl::curl_fetch_disk(paste(tds_url, f, sep = "/"), to, handle = curl::new_handle(useragent = "wet"))
     if (r$status_code != 200L) {
-      stop("reading ", f, " with no login gave HTTP ", r$status_code, ": is the folder water_temperature/ open to the public?", call. = FALSE)
+      stop("reading ", f, " with no login gave HTTP ", r$status_code,
+           ": is the folder water_temperature/ open to the public?", call. = FALSE)
     }
     unname(tools::md5sum(to))
   })

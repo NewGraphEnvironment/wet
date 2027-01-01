@@ -6,7 +6,8 @@
 
 tdc_read <- function(dir, table, cols = NULL) {
   f <- file.path(dir, paste0(table, ".parquet"))
-  as.data.frame(if (is.null(cols)) arrow::read_parquet(f) else arrow::read_parquet(f, col_select = tidyselect::all_of(cols)))
+  if (is.null(cols)) return(as.data.frame(arrow::read_parquet(f)))
+  as.data.frame(arrow::read_parquet(f, col_select = tidyselect::all_of(cols)))
 }
 
 tdc_line <- function(what, compared, differing, largest = NULL) {
@@ -18,7 +19,8 @@ tdc_line <- function(what, compared, differing, largest = NULL) {
 # a count that must be one number
 tdc_count <- function(what, got, want) {
   sprintf("%s: %s, expected %s -> %s", what, format(got, big.mark = ",", scientific = FALSE),
-          format(want, big.mark = ",", scientific = FALSE), if (identical(as.numeric(got), as.numeric(want))) "pass" else "FAIL")
+          format(want, big.mark = ",", scientific = FALSE),
+          if (identical(as.numeric(got), as.numeric(want))) "pass" else "FAIL")
 }
 # a set of names that must be one set
 tdc_set <- function(what, got, want) {
@@ -88,7 +90,7 @@ tdc_air <- function(dir, ref) {
     }
   }
   c(
-    tdc_line(sprintf("air on %d seeded days read from the cube with terra, every site with air (%d in a neighbouring cell)",
+    tdc_line(sprintf("air on %d seeded days read from the cube with terra, at every site with air (%d moved a cell)",
                      length(pick), sum(x$moved)), length(pick) * nrow(x), off, worst),
     tdc_line("every site with air has every day of the window once", length(n),
              sum(n != length(days)) + anyDuplicated(a[c("id", "date")])),
@@ -130,7 +132,8 @@ tdc_network <- function(dir, ref) {
     tdc_line("the end of seeded reaches against a recursive query's walk", nrow(w),
              sum(!tdc_same(t$end_id[match(w$linear_feature_id, t$linear_feature_id)], w$end_id))),
     tdc_line("an end is its own end, and every reach shares the end of the one below it", nrow(t),
-             sum(t$end_id[!step] != t$linear_feature_id[!step]) + sum(t$end_id[step] != t$end_id[i[step]], na.rm = TRUE))
+             sum(t$end_id[!step] != t$linear_feature_id[!step]) +
+               sum(t$end_id[step] != t$end_id[i[step]], na.rm = TRUE))
   )
 }
 
@@ -151,9 +154,12 @@ tdc_places <- function(dir, ref) {
     tdc_line("every site's reach is in the network", nrow(p), sum(!p$linear_feature_id %in% ids)),
     tdc_line("every site has a reach or a reason", nrow(s), sum(is.na(s$linear_feature_id) == is.na(s$not_placed))),
     tdc_line("distance from site to reach against sf, each within the snap's 1,000 m", nrow(p),
-             sum(!(abs(far - p$reach_distance_m) <= 0.051 & p$reach_distance_m <= 1000)), max(abs(far - p$reach_distance_m))),
-    tdc_line("metres up the reach against sf", nrow(p), sum(!(abs(up - p$reach_up_m) <= 0.051)), max(abs(up - p$reach_up_m))),
-    tdc_line("each site's location and regulation flag, read again from HYDAT and the loggers' own tables", nrow(ref$where),
+             sum(!(abs(far - p$reach_distance_m) <= 0.051 & p$reach_distance_m <= 1000)),
+             max(abs(far - p$reach_distance_m))),
+    tdc_line("metres up the reach against sf", nrow(p), sum(!(abs(up - p$reach_up_m) <= 0.051)),
+             max(abs(up - p$reach_up_m))),
+    tdc_line("each site's location and regulation flag, read again from HYDAT and the loggers' own tables",
+             nrow(ref$where),
              tdc_rows(s[!is.na(s$lon), ], ref$where, "id", c("lon", "lat", "regulated"))),
     tdc_line("each logger's reach, read again from the loggers' own tables", sum(s$kind == "logger"),
              sum(!tdc_same(s$linear_feature_id, ref$where$reach[match(s$id, ref$where$id)])[s$kind == "logger"])),
@@ -191,8 +197,9 @@ tdc_traits <- function(dir, ref) {
     tdc_line("every other placed site's traits are its reach's published row", (length(tr) + 1) * nrow(other),
              sum(vapply(c(tr, "trait_status"), function(v) sum(!tdc_same(other[[v]], r[[v]][j])), 0)) +
                sum(other$traits_from != "reach")),
-    tdc_line(sprintf("the published rows give the frame's traits at the %d test gauges on the frame's reach, the area at %s aside",
-                     sum(same), paste(ref$area, collapse = ", ")), sum(same) * length(tr) - length(ref$area), off, worst),
+    tdc_line(sprintf("the published rows give the frame's traits at the %d test gauges on its reach, area at %s aside",
+                     sum(same), paste(ref$area, collapse = ", ")),
+             sum(same) * length(tr) - length(ref$area), off, worst),
     tdc_line("a site with no reach has no trait", sum(!placed),
              sum(!is.na(s[!placed, c(tr, "traits_from", "trait_status")])))
   )
@@ -242,7 +249,8 @@ tdc_test <- function(dir, ref) {
   grp <- function(x) s$test_group[match(x, s$id)]
   related <- tdc_related(lo, s, tdc_read(dir, "network", c("linear_feature_id", "downstream_id")), ref$upstream)
   c(
-    tdc_set("the sites marked as the test are the frame's: differing", setdiff(union(s$id[s$test], g), intersect(s$id[s$test], g)),
+    tdc_set("the sites marked as the test are the frame's: differing",
+            setdiff(union(s$id[s$test], g), intersect(s$id[s$test], g)),
             character()),
     tdc_count("test gauges", sum(s$test), 209),
     tdc_count("gauge seasons", sum(season$pool == "gauge"), 889),
@@ -255,7 +263,8 @@ tdc_test <- function(dir, ref) {
     tdc_line("test groups against the logger frame's", nrow(ref$logger_all),
              sum(!tdc_same(grp(ref$logger_all$station_number), ref$logger_all$fold))),
     tdc_count("rows of the leave-out table: 237 scored sites, 352 others each", nrow(lo), 237 * 352),
-    tdc_line("no pair is held twice, nor a site with itself", nrow(lo), sum(duplicated(pair)) + sum(lo$id == lo$other_id)),
+    tdc_line("no pair is held twice, nor a site with itself", nrow(lo),
+             sum(duplicated(pair)) + sum(lo$id == lo$other_id)),
     tdc_line("connected pairs of the test gauges against the frame's", length(i),
              sum(!tdc_same(lo$connected[i], ifelse(ref$related[cbind(m$a, m$b)], "yes", "no")))),
     tdc_line("loggers and test gauges connected against the logger frame's", length(j),
@@ -304,7 +313,8 @@ tdc_baseline <- function(dir, ref) {
   say <- vapply(seq_len(nrow(r)), function(k) {
     digits <- nchar(sub("^[^.]*[.]?", "", r$value[k]))
     v <- formatC(got$mae[i[k]], format = "f", digits = digits)
-    sprintf("%s, %s: %s degree days at %d sites, the report's %s -> %s", r$pool[k], r$run[k], v, got$sites[i[k]], r$value[k],
+    sprintf("%s, %s: %s degree days at %d sites, the report's %s -> %s", r$pool[k], r$run[k], v, got$sites[i[k]],
+            r$value[k],
             if (identical(v, r$value[k])) "pass" else "FAIL")
   }, "")
   c(say, tdc_count("sets of predictions", nrow(got), nrow(r)))
@@ -323,7 +333,8 @@ tdc_flags <- function(dir, ref) {
   c(
     tdc_count("flagged days beside a gap", sum(e), sum(ref$edge$days)),
     tdc_line("flagged days at each gauge against the fill's report", nrow(ref$edge),
-             sum(!tdc_same(as.vector(e[ref$edge$station_number]), ref$edge$days)) + sum(!names(e) %in% ref$edge$station_number)),
+             sum(!tdc_same(as.vector(e[ref$edge$station_number]), ref$edge$days)) +
+               sum(!names(e) %in% ref$edge$station_number)),
     tdc_set("seasons of one value", unique(y), ref$stuck),
     tdc_line("those seasons are flagged on every day from 1 March to 30 November, and on no other", sum(season),
              sum(season != (w$flag %in% "one_value_season"))),
@@ -345,7 +356,8 @@ tdc_files <- function(dir, ref) {
   f <- file.path(out, name)
   d <- tdc_read(out, "column")
   tables <- sub("[.]parquet$", "", grep("[.]parquet$", name, value = TRUE))
-  as_type <- c(string = "string", int32 = "int32", double = "double", float = "float", date = "date32[day]", bool = "bool")
+  as_type <- c(string = "string", int32 = "int32", double = "double", float = "float", date = "date32[day]",
+               bool = "bool")
   # never arrow::open_dataset(): it stops in a session that has loaded terra
   whole <- lapply(stats::setNames(nm = tables), function(t) {
     x <- arrow::read_parquet(file.path(out, paste0(t, ".parquet")), as_data_frame = FALSE)
@@ -358,7 +370,9 @@ tdc_files <- function(dir, ref) {
                  !identical(unname(vapply(s$fields, function(x) x$type$ToString(), "")), unname(as_type[w$type])))
   }, 1L)
   rows <- vapply(m$files, function(o) if (is.null(o$rows)) NA_real_ else as.numeric(o$rows), 0)
-  have <- vapply(name, function(x) if (endsWith(x, ".parquet")) as.numeric(whole[[sub("[.]parquet$", "", x)]]$rows) else NA_real_, 0)
+  have <- vapply(name, function(x) {
+    if (endsWith(x, ".parquet")) as.numeric(whole[[sub("[.]parquet$", "", x)]]$rows) else NA_real_
+  }, 0)
   c(
     tdc_set("files in the zip", list.files(out), c(name, "manifest.json")),
     tdc_line("each file unpacked has the manifest's md5, sha256, size and rows", length(f),
@@ -366,17 +380,20 @@ tdc_files <- function(dir, ref) {
                sum(unname(tools::sha256sum(f)) != vapply(m$files, `[[`, "", "sha256")) +
                sum(file.size(f) != vapply(m$files, function(o) as.numeric(o$bytes), 0)) + sum(!tdc_same(rows, have))),
     tdc_line("the manifest in the zip is the one beside it", 1L,
-             as.integer(tools::md5sum(file.path(out, "manifest.json")) != tools::md5sum(file.path(dir, "manifest.json")))),
+             as.integer(!identical(unname(tools::md5sum(file.path(out, "manifest.json"))),
+                                   unname(tools::md5sum(file.path(dir, "manifest.json")))))),
     tdc_line("the files beside the zip are the ones in it", length(f),
              sum(unname(tools::md5sum(f)) != unname(tools::md5sum(file.path(dir, name))))),
-    tdc_line("each table's columns and types are the dictionary's", length(tables), sum(off) + sum(!unique(d$table) %in% tables))
+    tdc_line("each table's columns and types are the dictionary's", length(tables),
+             sum(off) + sum(!unique(d$table) %in% tables))
   )
 }
 
 tdc_checks <- list(water = tdc_water, air = tdc_air, network = tdc_network, places = tdc_places, traits = tdc_traits,
                    test = tdc_test, degree_days = tdc_degree_days, baseline = tdc_baseline, flags = tdc_flags,
                    files = tdc_files)
-tdc_titles <- c(water = "Water", air = "Air", network = "Network", places = "Places", traits = "Traits", test = "The test",
+tdc_titles <- c(water = "Water", air = "Air", network = "Network", places = "Places", traits = "Traits",
+                test = "The test",
                 degree_days = "Observed degree days", baseline = "The baseline from the files alone", flags = "Flags",
                 files = "The zip and the dictionary")
 

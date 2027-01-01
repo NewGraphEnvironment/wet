@@ -27,7 +27,8 @@
 
 publish <- identical(Sys.getenv("WET_PUBLISH"), "1")
 plant <- Sys.getenv("WET_TDS_PLANT")
-message(if (publish) "PUBLISH run" else if (nzchar(plant)) "PLANT run (no build, no upload)" else "BUILD run (no upload)")
+message(if (publish) "PUBLISH run" else if (nzchar(plant)) "PLANT run (no build, no upload)" else
+  "BUILD run (no upload)")
 suppressMessages(devtools::load_all(quiet = TRUE))
 source("scripts/temp_baseline_lib.R")
 source("scripts/temp_baseline_loggers_lib.R")
@@ -54,8 +55,10 @@ if (publish) {
   quit(save = "no")
 }
 # the code, and the tracked reports the inputs and the checks' references are read from
-dirty <- git("status", "--porcelain", "--", "R", "scripts", "inst", "DESCRIPTION", "data/checks", paste0(":(exclude)", f_report))
-if (length(dirty)) stop("commit these first, so the report's commit can rebuild the files:\n", paste(dirty, collapse = "\n"))
+dirty <- git("status", "--porcelain", "--", "R", "scripts", "inst", "DESCRIPTION", "data/checks",
+             paste0(":(exclude)", f_report))
+if (length(dirty)) stop("commit these first, so the report's commit can rebuild the files:\n",
+                        paste(dirty, collapse = "\n"))
 wet_commit <- git("rev-parse", "HEAD")
 if (!nzchar(plant)) {
   # a build that goes on to stop must not leave the last one looking like its own
@@ -86,7 +89,9 @@ f_in <- tk$fill_files(file.path(data_root, "temp_fill"))
 if (!all(file.exists(f_in))) {
   stop("absent, or cd is not the version the air was read with: ", paste(f_in[!file.exists(f_in)], collapse = ", "))
 }
-if (!tb_inputs_line(unname(f_in)) %in% readLines(tb_frame_report)) stop("the water and air are not the ones the frame's report names")
+if (!tb_inputs_line(unname(f_in)) %in% readLines(tb_frame_report)) {
+  stop("the water and air are not the ones the frame's report names")
+}
 pinned <- readRDS(f_in[["water"]])
 pinned_air <- as.data.frame(readRDS(f_in[["air"]]))
 f_gauge <- file.path(data_root, "temp_baseline", sprintf("scores_%s.rds", fr$key))
@@ -100,7 +105,8 @@ if (!sprintf("logger inputs: %s md5 %s", basename(f_stored), unname(tools::md5su
 }
 ls_ <- readRDS(f_logger)
 stored <- readRDS(f_stored)
-stopifnot(identical(tbl_series_md5_of(), tbl_series_md5), identical(ls_$gauge_frame, fr$key), identical(ls_$key, logger_key),
+stopifnot(identical(tbl_series_md5_of(), tbl_series_md5), identical(ls_$gauge_frame, fr$key),
+          identical(ls_$key, logger_key),
           identical(as.character(utils::packageVersion("gsdd")), tbl_gsdd))
 stamp("inputs read: ", nrow(pinned), " gauge days, ", nrow(stored$water), " scored logger days")
 
@@ -114,7 +120,8 @@ pg <- function() {
 }
 conn <- pg()
 n_tree <- DBI::dbGetQuery(conn, "SELECT count(*) AS n FROM fwapg.mainflow_tree_area")$n
-if (n_tree != tds_reaches) stop("the database's main-flow tree holds ", n_tree, " reaches, not version 1's ", tds_reaches)
+if (n_tree != tds_reaches) stop("the database's main-flow tree holds ", n_tree, " reaches, not version 1's ",
+                                tds_reaches)
 
 # ---- the sources ------------------------------------------------------------------------------------
 con <- wet:::wet_hydat_connect(wet:::wet_hydat(tds_release))
@@ -136,8 +143,8 @@ gauges_read <- function() {
   ok <- sn$accepted[j] %in% TRUE
   list(
     sites = data.frame(
-      id = ids, name = from(hydat$station_name, other$STATION_NAME), kind = "gauge", lon = from(hydat$lon, other$LONGITUDE),
-      lat = from(hydat$lat, other$LATITUDE), test_group = substr(ids, 1, 4),
+      id = ids, name = from(hydat$station_name, other$STATION_NAME), kind = "gauge",
+      lon = from(hydat$lon, other$LONGITUDE), lat = from(hydat$lat, other$LATITUDE), test_group = substr(ids, 1, 4),
       linear_feature_id = ifelse(ok, sn$linear_feature_id[j], NA), placed_by = ifelse(ok, "area", NA),
       not_placed = ifelse(ok, NA, ifelse(is.na(i), paste("not in HYDAT", tds_release), sn$reason[j])),
       regulated = c("natural", "regulated", "unflagged")[ifelse(is.na(i), NA, ifelse(is.na(hydat$regulated[i]), 3L,
@@ -167,7 +174,8 @@ off_air <- as.data.frame(tbl_strict(cd::cd_extract_daily(
 )))
 tbl_same_build(off_air, pinned_air)
 logger_air <- rbind(stored$air[names(off_air)], off_air)
-stamp("loggers read: ", nrow(logger_water), " days at ", length(unique(logger_water$station_number)), " of ", nrow(logger_sites))
+stamp("loggers read: ", nrow(logger_water), " days at ", length(unique(logger_water$station_number)), " of ",
+      nrow(logger_sites))
 loggers_read <- function(k) {
   force(k)
   function() {
@@ -209,12 +217,15 @@ invisible(DBI::dbExecute(conn, "SET default_transaction_read_only = on"))
 at <- DBI::dbGetQuery(conn, sprintf("
   SELECT p.id, ST_Distance(s.geom, p.pt) AS reach_distance_m,
          ST_LineLocatePoint(ST_LineMerge(s.geom), p.pt) * s.length_metre AS reach_up_m
-  FROM (SELECT id, linear_feature_id, ST_InverseTransformPipeline(ST_SetSRID(ST_MakePoint(lon, lat), 4326), %s, 3005) AS pt
+  FROM (SELECT id, linear_feature_id,
+               ST_InverseTransformPipeline(ST_SetSRID(ST_MakePoint(lon, lat), 4326), %s, 3005) AS pt
         FROM wet_tds_sites) p
   JOIN whse_basemapping.fwa_stream_networks_sp s ON s.linear_feature_id = p.linear_feature_id::bigint",
                                    DBI::dbQuoteString(conn, trait_point_pipeline)))
 codes <- DBI::dbGetQuery(conn, tbl_segments_sql(placed$linear_feature_id, wet:::wet_own_line_sql))
-if (nrow(at) != nrow(placed) || anyDuplicated(codes$linear_feature_id)) stop("a site has no reach, or a reach two polygons")
+if (nrow(at) != nrow(placed) || anyDuplicated(codes$linear_feature_id)) {
+  stop("a site has no reach, or a reach two polygons")
+}
 i <- match(sites$id, at$id)
 sites$reach_up_m <- round(at$reach_up_m[i], 1)
 sites$reach_distance_m <- round(at$reach_distance_m[i], 1)
@@ -251,7 +262,8 @@ screen <- on_workers(split(names(pool_of), pool_of), function(ids) {
   x <- wet:::wet_fill_clean(airy[airy$station_number %in% ids, ])
   a <- pinned_air[pinned_air$id %in% ids, ]
   prep <- wet:::wet_fill_prepare(x, a, pool_of[ids], NULL, NULL, 365, 0.1^2)
-  list(fitted = prep$fit_st, screened = wet:::wet_fill_screen(prep, x, a, pool_of[ids], NULL, NULL, 365, 0.1^2)$screened)
+  list(fitted = prep$fit_st,
+       screened = wet:::wet_fill_screen(prep, x, a, pool_of[ids], NULL, NULL, 365, 0.1^2)$screened)
 })
 edge <- do.call(rbind, lapply(screen, `[[`, "screened"))
 all_water <- rbind(pinned, logger_water)
@@ -298,7 +310,8 @@ report_rows <- function(f, pool) {
   x <- readLines(f)
   h <- grep("^ +run +gsdd_mae ", x)
   x <- strsplit(sub("^ *((blocked|leakfree) )?", "\\2.", x[h + 1:7]), " +")
-  data.frame(pool = pool, run = sub("[.]", " ", sub("^[.]", "", vapply(x, `[`, "", 1L))), value = vapply(x, `[`, "", 2L))
+  data.frame(pool = pool, run = sub("[.]", " ", sub("^[.]", "", vapply(x, `[`, "", 1L))),
+             value = vapply(x, `[`, "", 2L))
 }
 fill_report <- readLines(file.path("data", "checks", "temp_fill_validate.txt"))
 h <- grep("^## Days the screen drops from the stations' whole records", fill_report)
@@ -317,7 +330,8 @@ lg <- ls_$frame$sites
 # list for the gauges HYDAT lacks, and the loggers' tracked tables as they are
 logger_csv <- function(what) {
   do.call(rbind, lapply(names(tbl_series), function(s) {
-    x <- utils::read.csv(file.path("inst", "extdata", "temp_loggers", sprintf("%s_%s_%s.csv", s, tbl_series[[s]], what)),
+    x <- utils::read.csv(file.path("inst", "extdata", "temp_loggers",
+                                   sprintf("%s_%s_%s.csv", s, tbl_series[[s]], what)),
                          encoding = "UTF-8", na.strings = "")
     x[c("station_number", if (what == "sites") c("lon", "lat") else c("placed", "linear_feature_id"))]
   }))
@@ -326,7 +340,8 @@ where <- local({
   gauge_ids <- unique(pinned$station_number)
   f <- wet:::wet_hydat(tds_release)
   h <- suppressMessages(as.data.frame(tidyhydat::hy_stations(station_number = hydat$station_number, hydat_path = f)))
-  r <- suppressMessages(as.data.frame(tidyhydat::hy_stn_regulation(station_number = hydat$station_number, hydat_path = f)))
+  r <- suppressMessages(as.data.frame(tidyhydat::hy_stn_regulation(station_number = hydat$station_number,
+                                                                   hydat_path = f)))
   reg <- r$REGULATED[match(h$STATION_NUMBER, r$STATION_NUMBER)]
   a <- as.data.frame(tidyhydat::allstations)
   a <- a[a$STATION_NUMBER %in% setdiff(gauge_ids, h$STATION_NUMBER), ]
@@ -366,7 +381,8 @@ ref <- list(
   upstream = DBI::dbGetQuery(conn, sprintf("
     WITH p AS (
       SELECT l.linear_feature_id::double precision AS id, w.wscode_ltree AS ws, w.localcode_ltree AS lc
-      FROM whse_basemapping.fwa_streams_watersheds_lut l JOIN whse_basemapping.fwa_watersheds_poly w USING (watershed_feature_id)
+      FROM whse_basemapping.fwa_streams_watersheds_lut l
+      JOIN whse_basemapping.fwa_watersheds_poly w USING (watershed_feature_id)
       WHERE l.linear_feature_id IN (%s))
     SELECT a.id AS a, b.id AS b FROM p a JOIN p b ON whse_basemapping.fwa_upstream(a.ws, a.lc, b.ws, b.lc)", ids_sql)),
   frame = fr$stations, related = fr$related, traits = tb_traits, area = trait_area_gauges,
@@ -432,7 +448,8 @@ receipt <- crate::crt_receipt_write(
     files = length(files), rows_water_daily = nrow(water), rows_air_daily = nrow(got$air), rows_network = nrow(network)
   )),
   context = list(time = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")),
-  keys = crate::crt_receipt_keys(file.path("inst", "receipt", "water_temperature_fwa_v1.yaml")), lockfile = NULL, publish = TRUE
+  keys = crate::crt_receipt_keys(file.path("inst", "receipt", "water_temperature_fwa_v1.yaml")), lockfile = NULL,
+  publish = TRUE
 )
 why <- function(s) {
   s <- sub("^area ratio .*$", "no nearby stream with the gauge's drainage area", s)
@@ -451,7 +468,8 @@ report <- c(
   sprintf("logger scores %s (md5 %s); logger inputs %s (md5 %s)", basename(f_logger), unname(tools::md5sum(f_logger)),
           basename(f_stored), unname(tools::md5sum(f_stored))),
   sprintf("logger series %s (md5 %s)", paste(names(tbl_series), tbl_series, collapse = ", "), tbl_series_md5),
-  sprintf("HYDAT %s; network md5 %s; catchment traits parts md5 %s; gsdd %s; cd %s", tds_release, network_md5, traits_digest,
+  sprintf("HYDAT %s; network md5 %s; catchment traits parts md5 %s; gsdd %s; cd %s", tds_release, network_md5,
+          traits_digest,
           tbl_gsdd, as.character(utils::packageVersion("cd"))),
   "",
   "## Files",
@@ -473,7 +491,7 @@ report <- c(
           nrow(logger_water), sum(water$flag %in% "edge_day"), sum(water$flag %in% "one_value_season")),
   "",
   "## Connected pairs of sites",
-  sprintf("connected %d; told by the watershed codes alone, and by the walk down the network alone, each marked connected:",
+  sprintf("connected %d; told by the watershed codes alone, and by the walk down the network alone, each marked so:",
           sum(link$connected == "yes") / 2L),
   sprintf("  codes alone (%d): %s", length(link$codes_only), pairs(link$codes_only)),
   sprintf("  walk alone (%d): %s", length(link$walk_only), pairs(link$walk_only)),
