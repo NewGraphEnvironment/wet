@@ -59,6 +59,9 @@
 - 13:00 UTC: the full suite on 4270ff77's code: 1,100 tests, 0 failed, 0 skipped. The BUILD started at 12:55 UTC with two workers, 52 GB free. Phase 6 begun beside it: the map (136 of 943,950 pixels differ from July's), the research files, `CLAUDE.md`, `NEWS.md`; the split issue is #423, the baseline frame's #424; the bodies of #389, #76 and #334 say what is built.
 - Next, in order: the BUILD with `WET_WORKERS` set by free memory; the upload question; Phase 6. The full suite was last run before 4270ff77, so run it again before the pull request.
 
+- 17:42 UTC: the BUILD is done, 4 h 47 min on two workers, nothing uploaded; at the lowest 16 GB was free. 25 value checks, 27,113,574,390 values, 0 differing. 209 of 512 parts byte-identical to the live build's; the 303 others (24.4 GB) are every balance part and the ten routed parts that hold one of the 27 segments whose default moved; of the fit files only `fits.rds` changed. Parts md5 `fad07524...`. The upload question is in the issue's body.
+- Ticked after a check: the release and its backup (`Hydat.sqlite3` and its `.md5` listed), the two stations files (the same md5s on both machines), the new release's reports (40b1bb12) with their review rounds.
+
 ### Resume into a fresh session
 
 ### Resume
