@@ -47,6 +47,9 @@
 - The rehearsal on drainages 950 and 970: both tables and the BUILD run to their ends; every check of the drainages passes (9,587,090 daily rows, 0 differing) and only the two against the whole routed table fail, as they must. Three province-wide stops had to be set to two drainages in the clone (the count in the case, the balance report's basins, the restated rule's polygons).
 - 20:07 UTC: the monthly table (95 minutes on the busy machine). Its tree, lookup and segments' md5s equal the tracked area report's; picks: routed 3,219,910, balance 1,312,933 (July 3,219,925 and 1,312,918).
 
+- 2027-01-01, 03:00 UTC: the daily table's first run stopped by decision of the owner at 47.6 % of its rows (2 of 23 drainages whole, 114 pieces): the machine was out of memory (38 GB of swap in use), each worker had 80 minutes of processor time in 6.6 hours, and drainage 200 would have ended about 06:17 Vancouver time against a limit at 01:08. `scripts/segment_daily_output.R` now takes up a cut-off run under `WET_DAILY_REUSE=1`: every check is still made, and a kept piece is used only where each value equals the one worked out again. That script is no input of the monthly table, so the table stands; it is the one code change since the freeze and gets its own review round. A clone of the pieces is in `data/wb/47d09f623f/daily_pieces_kept/` until the table is done.
+- The older set-aside tree (`_pre379`) deleted by the owner's word; `_pre393` is the way back.
+
 ### Resume into a fresh session
 
 ### Resume

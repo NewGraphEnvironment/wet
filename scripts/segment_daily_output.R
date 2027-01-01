@@ -39,6 +39,12 @@
 # set; each holds one drainage's days, up to about 8 GB); each writes files of
 # its own.
 #
+# A run cut off part way is taken up again under WET_DAILY_REUSE=1: the pieces
+# it finished (one per drainage and group, in segment_daily/_pieces) are kept.
+# Every check above is still made on every group, and a kept piece is used only
+# if each of its values is the one worked out again; any other is written anew.
+# Without it the old table and its pieces go first.
+#
 # Run where the full province run is (m4 holds it). Connection from WET_PG*.
 
 devtools::load_all(quiet = TRUE)
@@ -48,6 +54,7 @@ source("scripts/segment_lut_area_lib.R")
 source("scripts/segment_flow_lib.R")
 workers <- as.integer(Sys.getenv("WET_WORKERS", "4"))
 stopifnot(!is.na(workers), workers >= 1L)
+reuse <- identical(Sys.getenv("WET_DAILY_REUSE"), "1")
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 t_start <- Sys.time()
 
@@ -67,8 +74,16 @@ if (!identical(release, wb_shipped_release)) stop("the daily table is built from
 fit_dir <- wb_fit_dir(key_dir, release)
 out_dir <- file.path(fit_dir, "segment_daily")
 # the old table goes first, so a refused run never leaves one to be read
-unlink(out_dir, recursive = TRUE)
-stopifnot(!dir.exists(out_dir))
+pieces_dir <- file.path(out_dir, "_pieces")
+if (reuse) {
+  if (!length(list.files(pieces_dir, "\\.parquet$"))) stop("WET_DAILY_REUSE=1, and ", pieces_dir, " holds no piece")
+  old <- list.files(out_dir, all.files = TRUE, no.. = TRUE, full.names = TRUE)
+  unlink(c(old[basename(old) != "_pieces"], list.files(pieces_dir, "\\.tmp$", full.names = TRUE)), recursive = TRUE)
+  stopifnot(identical(list.files(out_dir, all.files = TRUE, no.. = TRUE), "_pieces"))
+} else {
+  unlink(out_dir, recursive = TRUE)
+  stopifnot(!dir.exists(out_dir))
+}
 source("scripts/wb_score_md5.R")  # score_code_md5
 
 # ---- the inputs, each the one the monthly table was built from ---------------------------------
@@ -153,10 +168,30 @@ stamp(nrow(weights), " weighted segments, ", length(fold$subid), " sub-basins; "
 # ---- per drainage, then per group within it --------------------------------------------------------
 m <- wet_doy_month()
 n_m <- wet_doy_days()
-dir.create(file.path(out_dir, "_pieces"), recursive = TRUE)
+dir.create(pieces_dir, recursive = TRUE, showWarnings = FALSE)
 cols_out <- c("linear_feature_id", "doy", "runoff_mm", "q_m3s", "coverage", "area_source", "source", "period", "pick")
+# does the piece file `f` hold exactly `out`? A file cut off part way, which
+# cannot be read, does not. A column at a time, to hold one of its columns at once
+piece_holds <- function(f, out) {
+  if (!file.exists(f)) return(FALSE)
+  tryCatch({
+    held <- arrow::ParquetFileReader$create(f)
+    identical(held$GetSchema()$names, names(out)) && held$num_rows == nrow(out) &&
+      all(vapply(names(out), function(v) {
+        col <- arrow::read_parquet(f, col_select = tidyselect::all_of(v), as_data_frame = FALSE)$column(0)
+        isTRUE(col$Equals(arrow::chunked_array(out[[v]])))
+      }, logical(1)))
+  }, error = function(e) FALSE)
+}
+# `out` to its piece file, whole or not at all
+piece_write <- function(f, out) {
+  tmp <- paste0(f, ".tmp")
+  arrow::write_parquet(out, tmp)
+  if (!file.rename(tmp, f)) stop("could not move ", tmp)
+}
 build_code <- function(code) {
   tally <- list()
+  kept <- 0L
   routed_seen <- integer()
   clamp <- matrix(0, 365, 4, dimnames = list(NULL, c("rows", "clamped", "mid_rows", "mid_clamped")))
   vs_month <- c(compared = 0, differing = 0, tie_steps = 0)
@@ -295,10 +330,18 @@ build_code <- function(code) {
     }
     out <- do.call(rbind, rows)[cols_out]
     out <- out[order(out$linear_feature_id, out$source, out$doy), ]
-    key <- paste(out$linear_feature_id, out$doy)
-    stopifnot(!anyDuplicated(paste(key, out$source)), !anyNA(out$pick), !anyNA(out$q_m3s),
-              all(tabulate(match(key[out$pick], unique(key)), nbins = length(unique(key))) == 1L))
-    arrow::write_parquet(out, file.path(out_dir, "_pieces", sprintf("%s_%s.parquet", g, code)))
+    f_piece <- file.path(pieces_dir, sprintf("%s_%s.parquet", g, code))
+    # a kept piece passed the next check before it was written
+    if (piece_holds(f_piece, out)) {
+      kept <- kept + 1L
+    } else {
+      if (file.exists(f_piece)) message(code, " ", g, ": the piece kept is not what is worked out again; written anew")
+      key <- paste(out$linear_feature_id, out$doy)
+      stopifnot(!anyDuplicated(paste(key, out$source)), !anyNA(out$pick), !anyNA(out$q_m3s),
+                all(tabulate(match(key[out$pick], unique(key)), nbins = length(unique(key))) == 1L))
+      rm(key)
+      piece_write(f_piece, out)
+    }
     tally[[paste(code, g)]] <- data.frame(code = code, group = g, routed = nrow(r0), balance = nrow(b0),
                                           rows = nrow(out))
     rm(out, rows, sg)
@@ -309,7 +352,8 @@ build_code <- function(code) {
   list(tally = do.call(rbind, tally), routed_seen = routed_seen, clamp = clamp, vs_month = vs_month,
        consist = consist, bal_identity = bal_identity,
        line = paste0(code, ": ", length(valued), " watersheds with days, ", sum(st0$source == "pcic_routed"),
-                     " routed and ", sum(st0$source == "wet_balance"), " balance segments"))
+                     " routed and ", sum(st0$source == "wet_balance"), " balance segments",
+                     if (reuse) paste0("; pieces kept ", kept, " of ", length(tally))))
 }
 # one group's file, from its drainages' pieces
 build_group <- function(g) {
@@ -326,7 +370,7 @@ codes_run <- codes_seg[order(-file.size(file.path(fit_dir, "segment", paste0(cod
 cl <- parallel::makeCluster(min(workers, length(codes_run)), outfile = "")
 wd <- getwd()
 parallel::clusterExport(cl, c("build_code", "wd", "fit_dir", "key_dir", "out_dir", "seg", "shape", "weights", "fold",
-                              "mid", "m", "n_m", "cols_out"))
+                              "mid", "m", "n_m", "cols_out", "pieces_dir", "piece_holds", "piece_write", "reuse"))
 invisible(parallel::clusterEvalQ(cl, {
   setwd(wd)
   suppressMessages(devtools::load_all(quiet = TRUE))
@@ -362,12 +406,16 @@ if (n_weights_unpublished != n_unplaced) {
 }
 
 # ---- one file per group, from its pieces ------------------------------------------------------------
-pieces <- list.files(file.path(out_dir, "_pieces"), "\\.parquet$", full.names = TRUE)
+pieces <- list.files(pieces_dir, "\\.parquet$", full.names = TRUE)
+# this run's drainages and groups, and no other: a kept piece of neither would be merged unseen
+if (!setequal(sub("\\.parquet$", "", basename(pieces)), paste(tally$group, tally$code, sep = "_"))) {
+  stop("the pieces in ", pieces_dir, " are not this run's drainages and groups")
+}
 p_group <- sub("_.*$", "", basename(pieces))
 parallel::clusterExport(cl, c("pieces", "p_group"))
 invisible(parallel::clusterApplyLB(cl, sort(unique(p_group)), build_group))
 parallel::stopCluster(cl)
-unlink(file.path(out_dir, "_pieces"), recursive = TRUE)
+unlink(pieces_dir, recursive = TRUE)
 by_group <- stats::aggregate(cbind(routed, balance, rows) ~ group, tally, sum)
 stopifnot(setequal(sub("\\.parquet$", "", list.files(out_dir, "\\.parquet$")), by_group$group),
           all(by_group$rows == 365 * (by_group$routed + by_group$balance)))
