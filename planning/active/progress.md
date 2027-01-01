@@ -63,6 +63,7 @@
 - Ticked after a check: the release and its backup (`Hydat.sqlite3` and its `.md5` listed), the two stations files (the same md5s on both machines), the new release's reports (40b1bb12) with their review rounds.
 
 - 18:00 UTC: branch review round 5, over the documents and reports since fdfb318d: 79 claims listed by evidence, 73 hold; the six that did not are fixed (`review-round5.md`), none in a number of section 0, `NEWS.md` or the new section on the build, and none inside an earlier round's fix.
+- 18:40 UTC: round 6, over those fixes: one finding, inside one of them. The list of reports on an earlier fit was still short, since round 5's fix added the two it named and no more. A closed list cannot hold: 126 of the 162 reports were not written since the refit began and several name no fit. The sentence is now the rule that tells them apart, with examples. So the loop ends on an enumeration, of every report under `data/checks/` against that rule.
 
 ### Resume into a fresh session
 
