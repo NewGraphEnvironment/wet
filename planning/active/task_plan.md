@@ -116,7 +116,7 @@ From the segment table's commit on, nothing under `R/` or `scripts/` changes and
 - [x] `scripts/pcic_routed_compare.R` with the fwapg commit the tracked routed report names; its routed fingerprint line equals July's committed report's; commit
 - [x] `scripts/segment_output.R`; commit its report. Its tree and lookup md5s equal the tracked area report's
 - [x] `scripts/wb_release_changes.R` against the set-aside tree; commit its report
-- [ ] `scripts/segment_daily_output.R` (about 2.5 h; one background job with a deadline, its end read from its report and its own log); commit its report
+- [x] `scripts/segment_daily_output.R` (about 2.5 h; one background job with a deadline, its end read from its report and its own log); commit its report
 - [ ] `scripts/discharge_publish.R` BUILD (about 4 h, the same way); every check passes with 0 values differing; record how many parts are byte-identical to the live manifest's; commit `data/checks/discharge_publish_<new>.txt`. Upload nothing
 - [ ] Write the upload question into the issue body under `### Open, with the numbers`, in the shape "Open decisions" uses: what the changes report and the acceptance report read, what an upload replaces, that the copy set aside is the way back, and that the pull request does not merge without it
 
