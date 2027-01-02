@@ -34,6 +34,23 @@ Read again on 2027-01-02 at 13:40 UTC, before the default moved: the same policy
 
 A first probe asked for a part without its tree's prefix and got 403: manifest keys are relative to the tree.
 
+## After the defaults moved (2027-01-02, 13:59 to 14:03 UTC, from the branch installed in a scratch library, no option set)
+
+Every file of the four trees verified at the new address (size and ETag against the manifest), the digests those of the table above. Times are on a busy machine.
+
+| tree | files verified | time | read, and compared with the same read at the bucket's address |
+|---|---|---|---|
+| `discharge` | 760 of 760 | 101 s | `wet_segment_monthly()` 26 rows, `wet_segment_daily()` 730 rows: identical |
+| `air_temperature` | 323 of 323 | 58 s | `wet_air_daily()` 31 days: identical |
+| `catchment` | 247 of 247 | 44 s | `wet_segment_traits()` 1 segment, 17 values: identical |
+| `discharge_scenario` | 15 of 15 | 3 s | `wet_segment_monthly(scenario = "rcp45")` 13 rows: identical |
+
+One PCIC year (1960) answers a HEAD at both addresses with the same size, 147,013,079 bytes, and the same ETag.
+
+The article's three anonymous recipes (`read`, `read-daily`, `read-group`) ran as written, in 11, 3 and 6 s. Its render before and after differs in one piece of text of 721 and one link of 181, both the manifest's address.
+
+**A live test fails on main too, for another reason.** `test-wet_station_daily.R`'s Buck Creek test asks the real-time feed for the days from the archive's last day to yesterday; the archive's January update already reaches yesterday, so the range is empty and the request stops ("start_date is after end_date"). It is skipped in the hosted checks.
+
 ## Where the defaults are compared (read at 8f31e28b)
 
 - Publish side, held to the default: `scripts/discharge_publish_lib.R:9`, `scripts/air_publish_lib.R:12`; by test, `test-scenario_publish_lib.R:84` and `test-wet_segment_traits.R:72`.

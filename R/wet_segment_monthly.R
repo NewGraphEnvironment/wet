@@ -143,7 +143,7 @@ wet_segment_monthly <- function(conn, segments, source = c("pcic_routed", "wet_b
 # The tree of flow under an emissions pathway (#398): its ID, address, pathways and
 # periods, and the forcing a read that names none gets, whose rows are the default.
 wet_scenario_id <- "discharge_scenario/fwa/v1"
-wet_scenario_catalog_url <- "https://fresh-bc.s3.us-west-2.amazonaws.com/discharge_scenario/fwa/v1/manifest.json"
+wet_scenario_catalog_url <- "https://fresh-bc.data.a11s.one/discharge_scenario/fwa/v1/manifest.json"
 wet_scenario_names <- c("rcp45", "rcp85")
 wet_scenario_periods <- c("1981-2010", "2011-2040", "2041-2070", "2070-2099")
 wet_scenario_forcing <- "ensemble"

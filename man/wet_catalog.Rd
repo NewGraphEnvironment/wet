@@ -57,6 +57,11 @@ names another manifest to read in its place.}
 }
 \details{
 The bucket allows no listing, so the manifest is how a reader finds the keys.
+Each tree is read at \verb{https://fresh-bc.data.a11s.one/<tree>/manifest.json},
+which serves the bucket's own files. The bucket answers too, and the options
+below take its address:
+\verb{https://fresh-bc.s3.us-west-2.amazonaws.com/<tree>/manifest.json}, with
+\verb{<tree>} the prefix above, such as \code{discharge/fwa/v1}.
 }
 \section{Layout}{
 

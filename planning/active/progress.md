@@ -3,7 +3,8 @@
 ## Session 2027-01-02
 
 - Resumed: main had not moved; the owner's answer to open decision 1 is (a); both members free
-- Phase 1, first half: `wet_catalog_same()`, and every comparison with a default goes through it, the defaults still on the bucket
+- Phase 1, first half: `wet_catalog_same()`, and every comparison with a default goes through it, the defaults still on the bucket (8bcf59de)
+- Phase 1, second half: the five defaults moved, every tree verified and read at both addresses, the article's render differs in the address alone. No lint added
 
 ## Session 2027-01-01
 
