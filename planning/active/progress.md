@@ -110,10 +110,14 @@ mandate; the merge stays with me.
 - Phase 3, started: the page, its model and the script that runs its code are written, on a branch of their own; the model was committed before any prediction was scored. One fit on every day takes about 1 CPU second, so no day is left out
 - Phase 4, started: `research/temperature_test_data.md`
 
+- The third trial build passed every check. Round 4 enumerated 98 items and found 4, all fixed (0e56fa41): 08NM240 was on the neighbouring creek, so the check for a misplaced gauge now covers every gauge, not the known ones
+- Two real builds from scratch at 0e56fa41: every file and the zip byte for byte the same, `receipt.json` aside, and the same report (85 checks, no FAIL). Each took 53 and 140 minutes on a busy machine
+- Round 5 enumerated 137 items and found one: `glacier` and `lake_cover` count only what the atlas draws, which stops at the BC border. Settled by measure: 142 lakes and 330 glaciers touch the border and none has any area past it beyond rounding. Words only
+- The review ends by enumeration: the 11 columns that describe the ground upstream, each given a verdict against the built files and the polygons' areas
+
 ### Next
 
-1. Read the third trial build; every check should pass, with `gauges placed by hand` and the lengths among them
-2. Round 4 of the review: the 13 changed descriptions against the third trial's files, and the code since 2788fe89. Findings were inside earlier fixes in rounds 2 and 3, so the loop ends as an enumeration (the 236 items of round 3 and what changed since)
-3. The two builds from scratch at one commit, compared byte for byte; `WET_TDS_PLANT=all` on the built files; commit `data/checks/temp_dataset_v1.txt`; the review's verdict
-4. The page's scores from the built zip, its map, a render, and a fresh reader; the owner reads the page before it is pushed
-5. Tests, lintr, `pkgdown::check_pkgdown()`, `devtools::check()`, `/planning-archive`, `/gh-pr-push`
+1. Build once more at the commit holding round 5's words: only the README, the dictionary, the manifest and the zip may differ from the two builds above
+2. `WET_TDS_PLANT=all` on those files, each fault stopped by its own check; commit `data/checks/temp_dataset_v1.txt`
+3. The page, which the owner reads before it goes up
+4. Tests, lintr, `pkgdown::check_pkgdown()`, `devtools::check()`, `/planning-archive`, `/gh-pr-push`
