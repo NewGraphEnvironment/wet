@@ -3,7 +3,7 @@
 # which holds whatever release the machine last downloaded. Absent from the
 # cache, a release ECCC still serves is downloaded (about 1 GB). A cached file
 # holding another release is an error, not a skip.
-local_hydat_pinned <- function(release = "20260717") {
+local_hydat_pinned <- function(release = "20261019") {
   skip_if_not_installed("tidyhydat")
   tryCatch(wet:::wet_hydat(release), wet_hydat_unavailable = function(e) skip(conditionMessage(e)))
 }

@@ -11,10 +11,17 @@
 # snaps the natural stations with 1 to min_years - 1 complete years as `test`:
 # gauges no fit uses, on which scripts/wb_pooled_test.R settles the pooled-zone
 # adjustment (#43).
+#
+# A gauge on a segment partway up its polygon carries the area above it, the
+# main-flow tree's at the segment (gauge_area_m2, area_source;
+# scripts/wb_station_area_lib.R, #389), so this needs an fwapg that holds the
+# tree. The report names the tree's rows and the snap function by md5.
 # Connection from WET_PG* env vars.
 
 devtools::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")
+source("scripts/segment_lut_area_lib.R")
+source("scripts/wb_station_area_lib.R")
 release <- wb_release()
 hydat <- wb_hydat(release)
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
@@ -30,6 +37,11 @@ conn <- DBI::dbConnect(
   user = Sys.getenv("WET_PGUSER", "postgres"),
   password = Sys.getenv("WET_PGPASSWORD", "postgres")
 )
+
+if (!sta_has_tree(conn)) {
+  stop("this fwapg holds no whse_basemapping.fwa_stream_networks_mainflow_tree, which gives the area above a gauge ",
+       "whose polygon is measured further down its river (#389)", call. = FALSE)
+}
 
 # ---- selection, and what it leaves out -----------------------------------------------
 st <- wet_station_select(hydat, years = years, min_years = min_years)
@@ -65,7 +77,11 @@ mon <- wet_station_monthly(st, hydat)
 sn <- wet_station_snap(conn, st)
 test_mon <- wet_station_monthly(test, hydat)
 test_sn <- wet_station_snap(conn, test)
+seg <- sta_segments(conn, c(sn$linear_feature_id, test_sn$linear_feature_id))
+snap_md5 <- sta_snap_md5(conn)
 DBI::dbDisconnect(conn)
+sn <- sta_area(sn, seg)
+test_sn <- sta_area(test_sn, seg)
 st <- merge(st, sn, by = "station_number", sort = TRUE)
 st$subsubdrainage <- substr(st$station_number, 1, 4)  # WSC sub-sub-drainage, e.g. 08MF
 test <- merge(test, test_sn, by = "station_number", sort = TRUE)
@@ -102,6 +118,16 @@ writeLines(c(
   "", sprintf("## Accepted by WSC sub-sub-drainage (%d; in %d sub-drainages)",
               length(unique(acc$subsubdrainage)), length(unique(substr(acc$station_number, 1, 3)))),
   tab(table(acc$subsubdrainage)),
+  "", "## Accepted gauges on a segment partway up its polygon: the area above the gauge (#389)",
+  "The polygon the lookup gives the segment is measured further down the river. Observed depths there are over the",
+  "main-flow tree's area at the segment; everywhere else, over the province run's area at the polygon. gross is",
+  "HYDAT's, polygon the stored area the snap was accepted on.",
+  sprintf("main-flow tree: md5 %s over its area at the %d segments snapped to", sta_tree_md5(seg), nrow(seg)),
+  sprintf("fwa_indexpoint(geometry, double precision, integer): definition md5 %s", snap_md5),
+  sprintf("calibration: %d of %d", sum(acc$area_source == "mainflow_tree"), nrow(acc)),
+  sta_lines(st),
+  sprintf("short-record test: %d of %d", sum(test$area_source[test$accepted] == "mainflow_tree"), sum(test$accepted)),
+  sta_lines(test),
   "", "## Rejected snaps (station, gross km2, reason)",
   sprintf("%s  %9.1f  %s", st$station_number[!st$accepted],
           st$drainage_area_gross_km2[!st$accepted], st$reason[!st$accepted]),

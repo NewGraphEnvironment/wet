@@ -1,12 +1,12 @@
 # Blended hydrologic zone shares for the water balance's zone adjustment (#263, #44). Internal.
 #
 # The balance's zone adjustment was a per-zone indicator, so the published runoff stepped where
-# two zones met. Each zone's share now falls off linearly across a band at its edges. The two
-# functions were scripts/wb_zone_candidates_lib.R's zc_zone_dist() and zc_zone_soft(), scored as
-# zone-line blending by scripts/wb_zone_candidates.R under its registered rule (move 16); their
-# bodies are unchanged, so the shares scripts/wb_province.R, scripts/segment_group.R and
-# scripts/wb_output.R build are the ones that were scored. Move 16's record reproduces at tag
-# zone-candidates-record.
+# two zones met. Each zone's weight now falls linearly from 1 at its edge to 0 at half the band
+# beyond it, and its share is its weight over the sum of the zones' weights. The two functions
+# were scripts/wb_zone_candidates_lib.R's zc_zone_dist() and zc_zone_soft(), scored as zone-line
+# blending by scripts/wb_zone_candidates.R under its registered rule (move 16); their bodies are
+# unchanged, so the shares scripts/wb_province.R, scripts/segment_group.R and scripts/wb_output.R
+# build are the ones that were scored. Move 16's record reproduces at tag zone-candidates-record.
 
 # The band's full width across a zone line, in km: the width move 16's rule named (20 km passed
 # with the lowest headwater error; 5 and 10 km also passed).
