@@ -151,7 +151,7 @@ The balance reaches a segment through `fwa_streams_watersheds_lut`, as the flow 
 
 - 53,800 of them have a balance row. The balance is the `pick` on 20,497, where its mean annual flow moves by a median of -14.3 %, by more than 5 % on 14,503, and is at least halved on 2,946.
 - 33,314 publish routed PCIC and 22 have neither source.
-- Side channels and connectors off their polygon's line are not adjusted, whatever their codes: the balance is another line's flow there and is the default only where routed PCIC has none.
+- Side channels and connectors off their polygon's line are not adjusted, whatever their codes: the balance is another line's flow there and is the default only where routed PCIC has none. That is 24,184 of the 96,431. Where routed PCIC is the default (72,242) the row is not the segment's own flow either: on side channels it is mostly above the water that enters and below the river's, and on connectors it is mostly more than twice the stream they carry (#420, `data/checks/side_channel_flow.txt`; `research/water_balance_method.md` §0). `runoff_mm` is `NA` on routed rows there, and `trait_status` reads `other_line` in the catchment tree, which is how a reader can tell them. The scenario tree has no row for any of them.
 
 **Routed PCIC is not adjusted, and its flow does use this area.** fwapg shares the flow generated above each of PCIC's outlets among segments by the upstream area of their polygons (NewGraphEnvironment/fwapg#68), so on these segments routed flow is the one at the polygon's outlet too, except on the 715 of them that hold one of PCIC's outlets. The owner decided on 2026-12-26 to mend the balance now and leave routed rows as they were until fwapg's shares are mended and its runs republished (#387).
 

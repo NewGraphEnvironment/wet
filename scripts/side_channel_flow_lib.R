@@ -195,6 +195,7 @@ scf_gauge_share <- function(side, main) {
   rownames(p) <- NULL
   p$share <- p$q_side / (p$q_side + p$q_main)
   sums <- function(by) {
+    if (!nrow(p)) return(data.frame(p[by], n = integer(), q_side = numeric(), q_main = numeric(), share = numeric()))
     s <- stats::aggregate(cbind(n = 1L, p[c("q_side", "q_main")]), p[by], sum)
     data.frame(s[by], n = as.integer(s$n), q_side = s$q_side / s$n, q_main = s$q_main / s$n,
                share = s$q_side / (s$q_side + s$q_main))
@@ -221,17 +222,22 @@ scf_off_sql <- function(own_line) {
   WHERE s.watershed_group_code = $1 AND NOT coalesce(%s, false)
   ORDER BY 1", own_line)
 }
-# The tree's segments, with the one below each
+# What the walk reads of the whole tree, whichever groups are measured, since a stream can enter from
+# another group: every segment not on its own line, and every one that drains straight into one
 scf_tree_sql <- function(own_line) {
   sprintf("
-  SELECT s.linear_feature_id::float8 AS id, a.downstream_id::float8 AS dn,
-         CASE WHEN l.watershed_feature_id IS NULL THEN 'none' WHEN coalesce(%s, false) THEN 'own' ELSE 'off' END AS line,
+  WITH o AS MATERIALIZED (
+    SELECT a.linear_feature_id AS id, CASE WHEN l.watershed_feature_id IS NULL THEN 'none' ELSE 'off' END AS line
+    FROM fwapg.mainflow_tree_area a JOIN whse_basemapping.fwa_stream_networks_sp s USING (linear_feature_id)
+    LEFT JOIN whse_basemapping.fwa_streams_watersheds_lut l USING (linear_feature_id)
+    LEFT JOIN whse_basemapping.fwa_watersheds_poly w ON w.watershed_feature_id = l.watershed_feature_id
+    WHERE NOT coalesce(%s, false)
+  )
+  SELECT a.linear_feature_id::float8 AS id, a.downstream_id::float8 AS dn, coalesce(o.line, 'own') AS line,
          coalesce(a.local_area_ha, 0) AS local, a.upstream_area_ha AS up
-  FROM whse_basemapping.fwa_stream_networks_sp s
-  JOIN fwapg.mainflow_tree_area a USING (linear_feature_id)
-  LEFT JOIN whse_basemapping.fwa_streams_watersheds_lut l USING (linear_feature_id)
-  LEFT JOIN whse_basemapping.fwa_watersheds_poly w ON w.watershed_feature_id = l.watershed_feature_id
-  WHERE s.watershed_group_code = $1 ORDER BY 1", own_line)
+  FROM fwapg.mainflow_tree_area a
+  LEFT JOIN o ON o.id = a.linear_feature_id LEFT JOIN o d ON d.id = a.downstream_id
+  WHERE o.id IS NOT NULL OR d.id IS NOT NULL ORDER BY 1", own_line)
 }
 # An md5 of which segment each drains into, which scripts/segment_lut_area_lib.R's of the tree leaves out
 scf_down_sql <- "
@@ -239,6 +245,15 @@ scf_down_sql <- "
                                  ORDER BY a.linear_feature_id), '')) AS md5
   FROM whse_basemapping.fwa_stream_networks_sp s JOIN fwapg.mainflow_tree_area a USING (linear_feature_id)
   WHERE s.watershed_group_code = $1"
+# An md5 of the lines the pairs and widths are measured on: each stream's and bank's length and ends
+scf_line_sql <- "
+  SELECT md5(string_agg(concat_ws(':', k, id, edge_type, waterbody_key, len, ST_XMin(g), ST_YMin(g), ST_XMax(g), ST_YMax(g)), ','
+                        ORDER BY k, id)) AS md5
+  FROM (SELECT 's' AS k, linear_feature_id AS id, edge_type, waterbody_key, length_metre AS len, geom AS g
+        FROM whse_basemapping.fwa_stream_networks_sp WHERE watershed_group_code = $1
+        UNION ALL
+        SELECT 'b', linear_feature_id, edge_type, waterbody_key, length_metre, geom
+        FROM whse_basemapping.fwa_linear_boundaries_sp WHERE watershed_group_code = $1) x"
 # Segments with no lookup row, by edge type and whether on the tree
 scf_none_sql <- "
   SELECT s.edge_type::float8 AS edge_type, a.linear_feature_id IS NOT NULL AS on_tree, count(*) AS n

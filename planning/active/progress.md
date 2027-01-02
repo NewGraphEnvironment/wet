@@ -100,3 +100,6 @@ mandate; the merge stays with me.
 
 - Resumed: nothing in the plan's files moved on main since the park, no open decisions, member #410 free
 - Phase 1: `scripts/side_channel_flow_lib.R` and its tests. Every count the plan names reproduced from one table by edge type, code and tree
+- Phases 2 and 3: `scripts/side_channel_flow.R`, every check passed on the province. Two runs from scratch gave the same tables and a third, from the cache, the same bytes. Each planted fault (kind, stream, width, pair) stopped at its own check. About 7 minutes from scratch and 2.5 from the cache, on a busy machine
+- The annual rows and each group's pairs and widths are kept in a cache, which the plan did not have: reruns and faults need them, and the widths take most of the time. Each group's lines, tree and lookup are read and named by md5 on every run
+- Phase 4: research files, README, `CLAUDE.md` and NEWS written; the issues are filed after the review

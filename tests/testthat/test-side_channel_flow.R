@@ -162,6 +162,9 @@ test_that("a pair of gauges shares only the months complete at both", {
   # a year needs every month at both
   expect_identical(p$by_year$year, 1980L)
   expect_equal(p$by_year$share, 0.25)
+  # and two records that never meet share none
+  p <- l$scf_gauge_share(side, m(rep(1990, 12), 3))
+  expect_identical(c(nrow(p$months), nrow(p$by_month), nrow(p$by_year)), c(0L, 0L, 0L))
 })
 
 test_that("a gauge's name is matched on whole words, a place's name apart", {

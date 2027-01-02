@@ -1,3 +1,7 @@
+# wet (development version)
+
+* No function changed. The published flow on side channels and connectors is measured against what is known there, and on most it is not the segment's own. The Freshwater Atlas gives 96,431 segments (2.1 % of those with a watershed polygon) another line's polygon. On side channels PCIC's routed flow is mostly below the river's and above the water of the streams that enter, and on connectors the default is over twice the stream they carry at four in five. At the one gauge in British Columbia found to measure a side channel, the Klinaklini River's West Channel, the channel took 4.7 % of the flow, and the estimates give 1.2 % to 25 %. No published table changes (#420, #410; `scripts/side_channel_flow.R`, `data/checks/side_channel_flow.txt`; `research/water_balance_method.md`).
+
 # wet 0.18.1
 
 * No function changed. In a drainage with no temperature station, stations elsewhere on the stream network add little to what the catchment says. Kriging air2stream's parameters along the stream network, with 209 gauges held out in turn and the ones near each hidden with it, misses a season's degree days by 290 °C-days against 294 for catchment traits alone, and by 297 against 298 with the stations up- and downstream left out too (#223) (`research/station_temperature_fill.md`, `data/checks/temp_kriging.txt`).

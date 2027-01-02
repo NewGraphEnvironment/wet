@@ -91,5 +91,5 @@ publish_own <- c(
   "scripts/segment_depth.R", "scripts/segment_depth_lib.R", "scripts/segment_depth_rule.R",
   # what the segments off their polygon's own line carry (#420): it reads the published build, the
   # main-flow tree and the atlas, and writes a report
-  "scripts/side_channel_flow_lib.R"
+  "scripts/side_channel_flow.R", "scripts/side_channel_flow_lib.R"
 )

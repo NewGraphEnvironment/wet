@@ -44,6 +44,8 @@ The point is the midpoint along the segment's line, at half its length in BC Alb
 
 Every segment off the main-flow tree is `no_watershed` or `other_line`. On the tree, the `no_watershed` and `other_line` counts equal the ones measured on the database before the build (2,941 and 65,634). Of the frame's 209 kept stations, 206 are `own` and 3 `other_line`, whose traits are the river's (`station_temperature_fill.md`).
 
+**Which `other_line` segments a model on the tree needs a flow at** (#420, 2027-01-02, `data/checks/side_channel_flow.txt`). Of the 65,634 on the tree, 34,545 have a stream on its own line draining straight into them: 28,774 side channels, 5,677 connectors, 93 waterbody connections and 1 other. Those are the ones where new water joins. Another 30,346 have only the segment above, whose flow they pass on, and 743 have nothing entering. The 30,797 off the tree are on no temperature network. What the flow is on a side channel is not settled by anything held here (`water_balance_method.md` §0, "What a segment off its own line carries"); on a connector it is the water that enters.
+
 `own` says the polygon is on the segment's own line. It does not say the polygon's outlet is at the segment.
 
 ## Segments measured further down their river
