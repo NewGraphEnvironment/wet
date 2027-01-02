@@ -80,7 +80,12 @@ live <- function(tree, report) {
   list(k = k, md5 = md5)
 }
 flow <- live("discharge", wb_report("discharge_publish", wb_shipped_release))
-scen <- live("discharge_scenario", wb_report("scenario_publish", wb_shipped_release))
+# The scenario tree has no part in a refit of the balance, so its report can be of an earlier release:
+# the newest tracked one, held to the live digest as the discharge tree's is.
+scen_report <- sort(system2("git", c("ls-files", shQuote("data/checks/scenario_publish_*.txt")), stdout = TRUE),
+                    decreasing = TRUE, method = "radix")
+if (!length(scen_report)) stop("no scenario publish report is tracked")
+scen <- live("discharge_scenario", scen_report[1])
 prov <- attr(flow$k, "source_provenance")
 if (!identical(sub("^.*fwapg at ([0-9a-f]+)$", "\\1", prov$pcic_routed$routed), fwapg_commit)) {
   stop("WET_FWAPG_COMMIT is ", fwapg_commit, "; the live build names ", prov$pcic_routed$routed)
