@@ -1,0 +1,25 @@
+# Pooled-zone adjustment settled on gauges no fit uses (#43)
+
+fit: province run 47d09f623f, HYDAT release 2026-10-19 07:27:03.999, annual AET cfu
+pooled zones (all calibration gauges): 16 17 12 05 09 04 02 06 11
+
+test gauges at each filter:
+  short_record      139
+  snapped           119
+  with_predictors   119
+  in_bc_on_grid     117
+  not_channel       112
+  obs_ge_10mm       112
+each predicted from fits leaving out the calibration gauges in its sub-sub-drainage (55 of them)
+decision gauges (dominant zone pooled in the fit that predicts them): 41
+
+MAE (%) on annual runoff:
+  other  decision   76.7   all test gauges   53.2
+  none   decision   45.8   all test gauges   42.4
+  raw                       all test gauges   41.6
+other - none on the decision gauges: +30.90 points; paired bootstrap 95 % interval +10.83 to +54.35 (context)
+
+rule: fewer than 10 decision gauges is uninformative; within 1.0 point fixes the nested choice over all calibration gauges (none); otherwise the lower
+OUTCOME: fixed 'none'
+  (the lower MAE on 41 decision gauges)
+test-gauge MAE of the fixed variant, decision gauges: 45.8 %

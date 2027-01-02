@@ -10,7 +10,8 @@
 #   data/wb/<key>/upstream/<CODE>.rds upstream means for every watershed
 #   data/wb/<key>/zone_dist.tif        each hydrologic zone's distance, km (#263)
 # Zone shares are blended across a band at zone lines (#263, #44): each zone's
-# share falls off linearly over wet_zone_band_km at its edges, from the
+# weight falls linearly from 1 at its edge to 0 at half of wet_zone_band_km
+# beyond it, and its share is its weight over the sum of weights, from the
 # distances in zone_dist.tif (wet_zone_dist() on the unmasked zone raster,
 # capped at wet_zone_cap_km, 8-byte floats), computed per group's crop by
 # wet_zone_soft() and masked to the analysis mask, as move 16 scored them

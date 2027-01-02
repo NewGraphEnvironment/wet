@@ -1,0 +1,35 @@
+# The area the gauges' depths are over, and the balance's held-out error (#389). It decides nothing.
+
+HYDAT 20260717; AET cfu, pooled variant none; blocked CV, annual runoff
+published: province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd
+made again: province run 47d09f623f, scoring code 14213f5b37ac9748c8add1da237f3c3c, stations file md5 313a76ddaeccb7af4dff38ed8362b9a9
+polygon area: the fit made again with every observed depth over the area at the polygon's outlet;
+gauge area: the fit as it stands, over the area above the gauge
+
+## Mean absolute error, % of observed (gauges, error)
+                                       published   polygon area     gauge area
+all                                 315   27.451   315   27.448   315   27.410
+headwater                           238   30.573   238   30.569   238   30.519
+nested                               77   17.800    77   17.802    77   17.802
+headwater, also in HYDAT 20261019   238   30.573   238   30.569   238   30.519
+the gauges whose area changes        12   22.865    12   22.865    12   21.880
+
+## The 12 calibration gauges on a segment partway up its polygon
+station             polygon km2  gauge km2   obs mm   obs mm   error %: published, polygon area, gauge area
+07FD004  headwater       338.86     318.80     53.1     56.4     +28.01   +28.01   +20.43
+08NP004  headwater        96.08      93.58    627.5    644.3     +35.02   +35.02   +31.51
+08KF001  headwater      3163.46    3140.13     44.0     44.3     +48.70   +48.76   +47.64
+08KH006  nested        11620.87   11558.37    652.5    656.0     -25.40   -25.36   -25.76
+08NK016  nested         1848.35    1841.01    416.2    417.8     -19.71   -19.71   -20.01
+10AC004  headwater      1662.84    1657.06    346.7    347.9     +13.18   +13.18   +12.80
+08NE039  headwater       348.13     347.47    489.9    490.8     -15.65   -15.65   -15.81
+08NL050  headwater       395.14     394.49    185.5    185.8     +26.52   +26.52   +26.31
+10BE012  headwater      3720.41    3716.54    340.1    340.5      +4.50    +4.48    +4.44
+08JB002  headwater      4000.76    4003.10    144.8    144.7     +36.17   +36.17   +36.24
+07EA007  headwater      1683.12    1682.32    583.6    583.8     -16.37   -16.37   -16.40
+07FB001  nested        12146.63   12141.54    474.6    474.8      -5.16    -5.16    -5.20
+
+## Why the first two columns part
+gauges only in the published fit: none
+gauges only in the fit made again: none
+gauges whose observed depth moved, the snap being on another polygon: 08KD006 08KH006 08MH141 10BB002

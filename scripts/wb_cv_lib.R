@@ -23,6 +23,26 @@ min_frac <- 0.95  # basin share inside BC and on the grid, to calibrate on
 # ---- stations with their upstream predictors --------------------------------------------
 s <- readRDS(wb_stations_path(release))
 stopifnot(identical(s$release, release))
+# The area above each gauge (#389). The run's is the one at its polygon's outlet;
+# on a segment partway up its polygon the stations file carries the main-flow
+# tree's at the segment (scripts/wb_stations.R), which then stands in
+# upstream_area_m2, the polygon's kept in polygon_area_m2. Only the area moves:
+# the predictors stay the polygon's, as the published depth there is.
+gauge_area <- function(st) {
+  if (!all(c("gauge_area_m2", "area_source") %in% names(st))) {
+    stop("the stations file has no gauge area (#389): make it again with scripts/wb_stations.R", call. = FALSE)
+  }
+  tree <- st$area_source %in% "mainflow_tree"
+  ok <- ifelse(tree, is.finite(st$gauge_area_m2) & st$gauge_area_m2 > 0,
+               st$area_source %in% "polygon" & is.na(st$gauge_area_m2))
+  if (!all(ok)) {
+    stop("the stations file's gauge area and its source do not agree at ",
+         paste(st$station_number[!ok], collapse = ", "), call. = FALSE)
+  }
+  st$polygon_area_m2 <- st$upstream_area_m2
+  st$upstream_area_m2[tree] <- st$gauge_area_m2[tree]
+  st
+}
 # Upstream predictors and observed runoff for a set of accepted stations; run
 # separately for the calibration and the test stations, so neither changes the
 # other's columns.
@@ -40,11 +60,12 @@ with_predictors <- function(st, mon) {
     x[all_cols]
   }))
   cols_up <- setdiff(names(up), c("wscode", "localcode", "area_m2"))
-  st <- merge(st, up[cols_up], by = "watershed_feature_id")
+  st <- gauge_area(merge(st, up[cols_up], by = "watershed_feature_id"))
   st$area_km2 <- st$upstream_area_m2 / 1e6
   st$area_ratio_fwa <- st$area_km2 / st$drainage_area_gross_km2
 
-  # observed runoff in mm over the accumulated FWA area (decision 9)
+  # observed runoff in mm over the area above the gauge: the accumulated FWA
+  # area, or the main-flow tree's where gauge_area() took it (#389)
   days <- c(365.25, wet_month_days())
   mon$area_m2 <- st$upstream_area_m2[match(mon$station_number, st$station_number)]
   mon <- mon[!is.na(mon$area_m2), ]

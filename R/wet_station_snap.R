@@ -26,7 +26,8 @@
 #'
 #' Upstream area here is fwapg's stored `fwa_watersheds_upstream_area`, which
 #' is good enough to choose between candidates. The area the water balance
-#' compares against is accumulated later from the live polygons.
+#' compares against is accumulated later from the live polygons, or is the
+#' main-flow tree's at a gauge whose polygon is measured further down the river.
 #'
 #' @param conn A DBI connection to an fwapg database.
 #' @param stations `data.frame(station_number, lon, lat,

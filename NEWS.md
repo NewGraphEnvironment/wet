@@ -1,6 +1,9 @@
 # wet (development version)
 
 * The published files are read at a new address by default, `https://fresh-bc.data.a11s.one/`, where a download costs their publisher nothing up to 1 TB a month. The files are the same, and the old address still works: to stay on it, set `options(wet.catalog_url = "https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json")`, and likewise `wet.scenario_catalog_url`, `wet.air_catalog_url` and `wet.traits_catalog_url` (`?wet_catalog`). A table `wet_db_load()` writes from now on names the new address in its comment, so a program that compares that comment should take both (#409). HYDAT, the federal flow record, is no longer downloaded by wet's scripts and live tests, because its publisher asks scripts to leave the folder alone: for a release a machine lacks, they say which file a person downloads, from where, and how to check it (#405).
+# wet 0.19.0
+
+* The water balance is fitted again on HYDAT 2026-10-19, the newest federal flow record, and no function changed. The record's daily flows in 1981–2010 are the same as the release before at every gauge the balance uses, so the fit stays as good: held out, it misses annual runoff by 27.4 % at 315 gauges. Twelve gauges that sit partway up their watershed polygon now have their runoff taken over the area above the gauge, and their error falls from 22.9 % to 21.9 % (#389). Seven gauges that sat on a side channel or connector are on their river, the Quesnel near Quesnel among them, and routed PCIC's error at the gauges reads 22.3 % in place of 23.1 %, from its flows being read at the right segments (#361, #393). Across the province the annual depth of runoff changes by a median 0.01 mm, and the default source at 27 of 4,532,843 segments (`research/water_balance_method.md`, "Accepting the next refit").
 
 # wet 0.18.1
 

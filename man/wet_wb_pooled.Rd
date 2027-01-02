@@ -8,8 +8,8 @@ wet_wb_pooled(d, min_gauges = 8)
 }
 \arguments{
 \item{d}{\code{data.frame} with \code{obs} and \code{raw} (mm) and, per zone \code{k}, columns
-\verb{z<k>} (upstream zone share) and \verb{zp<k>} (upstream mean of zone-masked
-annual P), e.g. \code{z08}, \code{zp08}.}
+\verb{z<k>} (upstream mean of the zone's blended share) and \verb{zp<k>} (upstream
+mean of that share times annual P), e.g. \code{z08}, \code{zp08}.}
 
 \item{min_gauges}{Minimum stations per zone before it is fitted on its own.}
 }

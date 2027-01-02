@@ -1,0 +1,61 @@
+# Review of the branch's diff since 137987c4, round 2
+
+## Checklist read
+
+- `code-check-python.md`: not read. The diff has no Python.
+- `code-check.md`: the prose of all 14 headings under Mechanisms (table rows skipped), and four more: "Documentation Staleness", "An assertion that matches an interpolated value cannot see the claim around it", "Do not edit files a long test run is reading", "An ordered dispatch makes severity ordering load-bearing, and nothing enforces it". 21 headings not read.
+- `code-check-r.md`: 26 headings: "Tests that silently do not run", "A testthat helper file cannot call a function defined in `setup.R` under `devtools::test()`", "`$` on a list partial-matches, so a longer sibling key answers for a missing one", "A database driver's value is not a base R type — and it fails twice", "A value compared as `::text` in SQL has PostgreSQL's spelling, not R's", "`sort()` and `order()` collate by `LC_COLLATE`, so a canonical form is locale-dependent", "`match()` treats NA as a matchable VALUE, so two unknowns join to each other", "`tempfile()` lives in the session tempdir, so a path printed in an error names a file R is about to delete", "Postgres row order is never fixed unless the query fixes it, so a pick, a float sum and a presence check can each depend on it", "`system2(stdout = TRUE)` warns on a non-zero exit instead of raising, so a `tryCatch(error =)` around it never fires", "`ifelse()` with an all-NA test returns a logical vector, whatever `yes` and `no` are", "`data.frame()` recycles a scalar against a zero-length column", "Rscript reads a script as it runs, so never edit a script while a run of it is in flight", "testthat counts an uncaught error under `error`, not `failed`", "`paste()` with a zero-length argument returns length ONE, not zero", "`identical(-0, 0)` is TRUE in R, and the two still digest differently", "`tolerance` in testthat is RELATIVE, so it pins a published figure far more loosely than it looks", "Read-back shape must match write-back shape", "A CTE used once can re-run for every outer row", "`tryCatch(warning = )` DISCARDS the value the expression produced", "`c(name = x)` keeps `x`'s own name, so a value from a named vector becomes `name.X`", "`on.exit()` at a script's top level never fires", "`sprintf("%g", x)` writes `Inf` and `NA` into SQL as bare words, which Postgres reads as column names", "arrow in R: grouped slice needs the duckdb bridge, and `col_select` is tidy-evaluated", "Regenerated binaries churn git even when nothing changed", "`expect_false(identical(x, y))` cannot fail when the two are different types". 116 not read.
+- `code-check-spatial.md`: 4 headings: "FWA lookup area follows watershed codes, so side channels get the river's" (its longest lines cut when printed), "FWA main flow is not edge type 1000 alone", "A relation between FWA watershed codes is not a place", "Canonicalize geometry before hashing it — ring order and orientation are not fixed by topology". 99 not read.
+- `code-check-shell.md`: none of 79. The diff has no shell script.
+- Limits: of the index, every heading of the four files above was read, not every first sentence. The diff was read in full. `scripts/wb_province.R` and `scripts/wb_validate.R` were read around their hunks only.
+
+With those limits: index, diff and changed files read from file.
+
+## Tokens, and what each does not cover
+
+| token | computed from | what the guarded code reads | not covered |
+|---|---|---|---|
+| `back_rows` against `rows_back` (scripts/station_snap_sweep.R:306-308) | the row count of the refilled table | the whole table: name, stream, group, order, geometry | everything but the count. **Finding 1** |
+| `fun_defs()` (scripts/station_snap_sweep.R:95) | md5 of the definition of every function of the two names, any schema | the two functions, before, under the trial and after | functions they call and any other function a migration replaces. The three present files replace only these |
+| `breaks_ties()` (scripts/station_snap_sweep.R:107) | the text of one function's `ORDER BY` | whether a tie goes to the upper segment | a tie-break worded otherwise; the run then stops under the trial, before the second sweep |
+| `fwapg_indexpoint_current()` (tests/testthat/helper-fwapg.R:114) | what the function returns at 25 planted ties | whether the tie-break is there | nothing the tests need |
+| `fwapg_reads_exbc()`, `reads_exbc()` | the word in the text of the `whse_basemapping` copy | the `whse_basemapping` copy | the `postgisftw` copy, which wet does not call |
+| `migration_md5` | the copied files, which are also what the trials run | the same copies | that they came from the commit named in the environment (stated, not checked) |
+| the copy's part md5s, `score_code_md5` and release (scripts/wb_release_changes.R:36-48) | the copy's own manifest | "the published tables" | whether the copy is the published build. **Finding 2** |
+| `code_md5` (scripts/wb_release_changes.R:33) | `fits.rds` | the new fit's `output/` and `segment/` | those tables' own origin. Held by the chain: `scripts/wb_validate.R` deletes `output/`, and `scripts/wb_output.R` deletes both and refuses a fit of other code |
+| the two output reports (scripts/wb_release_changes.R:93-94) | their release, by file name | the major rivers' ratios | the province run each report names. **Finding 2** |
+| `code_md5` in `fit_read()` (scripts/wb_gauge_area_compare.R:28) | the fit and its scores, against each other | the published fit, this fit, the new release's fit | for the published fit, that the directory given is the published run (the report prints its key); for the new release's, that it is current (`scripts/wb_fit_accept.R`, run just before, checks that). This release's own fit is held to the current code |
+| the columns `gauge_area_m2`, `area_source` (scripts/wb_cv_lib.R, `gauge_area()`) | presence, and agreement with each other | the area above each gauge | which tree, lookup and codes gave them. Any change in the values moves the stations file, which the scores hash |
+| `sta_tree_md5()` (scripts/wb_station_area_lib.R) | the segments snapped to and their tree areas | the areas, and the class that says which gauge takes one | the lookup's polygon, both local codes and the own-line test. The report lists the accepted gauges in the case, so a move there shows |
+| `sta_snap_md5()` (scripts/wb_station_area_lib.R) | the definition of `fwa_indexpoint(geometry, double precision, integer)` | all of `wet_station_snap()` | `fwa_upstream()`, the lookup, polygons, stored areas and lakes, and wet's own code. Recorded in the report only; no script refuses on it |
+
+## Findings
+
+- **[severity: fragile]** scripts/station_snap_sweep.R:306-311 (with 302) — the check that the refilled table is back after the rollback compares row counts, and the refill does not change the row count, so it cannot fail for the event it is there to catch.
+  - The run says the table was checked ("after the rollback the functions or the refilled table are not what they were: check the database"). `rows_back` is `nrow(b)`, and `back_rows` is `nrow()` of the same table read again.
+  - Measured: the sweep's own report gives 11,681 rows before and 11,681 under the trial, with 11,666 geometries different and 457,126 line parts against 24,797. A committed refill would read `identical()` here. Fed the two row counts, the script's comparison returns TRUE.
+  - Why it matters: this is the only check, after the fact, on a table other work shares. `wet_pg_trial()`'s transaction check still stands before it, and the rollback did hold in this run (457,126 parts read afterwards). Nothing in this script would have said otherwise. Comparing the rows already fetched, `identical(table_rows(r$table), b)` or an md5 of them kept in `refills`, closes it.
+  - Not in the earlier round: this file had not been reviewed.
+  - **Rule:** code-check.md "A proxy is not the property"
+
+- **[severity: fragile]** scripts/wb_release_changes.R:36-48 and 93-94 — "published" is whatever tree the argument names. The copy is checked against its own manifest only, so any earlier build passes, and the report then calls it the published one.
+  - Measured: the one set-aside discharge tree on disk is the build before the live one. Its manifest has the same release, province run and scoring md5 as the live build, so every check in the script passes. `wet_catalog_digest()` gives `7282f2f3…` for it, where `data/checks/discharge_publish_20260717.txt` records the live parts as `1ae9e657…`. The script prints the digest and compares it with nothing. `planning/active/findings.md` already warns that this older copy is the only one found.
+  - The major rivers have the same gap: the "published" column comes from the tracked output report of the published release, picked by release alone. That report states its province run on line 3 and the manifest states one too, and they are not compared. On one release with two runs, which has happened (#263), the column would be another run's.
+  - Why it matters: the report is the record of what the refit moves against what readers have now. The plan has the live tree copied first, so the planned run is safe if that step is done; nothing here notices if it is not. Stopping unless the copy's digest is the live one in the published release's tracked publish report, and unless the old output report names `man$fit$province_run`, would cover both.
+  - The rivers' half is in the place round 1's third finding was fixed: that fix compares releases, which does not cover the run. Found by reading, apart from the digests.
+  - **Rule:** code-check.md "Verification that reads its own output"
+
+## Checked and holding
+
+- The live snap tests under a rolled-back trial of the two function migrations: 14 blocks, 0 failed, 0 errors, 1 skipped (the gate test, whose variable was not set). 08KD006, 07EA001 and 08LB050 give the pinned values. On the database as it stands their definitions are the old ones, before and after.
+- The sweep takes the three files as meant: the two function files are joined with both `BEGIN;` and `COMMIT;` pairs blanked, the refill is told by its `TRUNCATE`, and neither function file holds that word. The trial inside `local()` rolls back at the end of the block (probed with `withr` 3.0.3). The run finished during this review: one snap moves (08KD006), four function definitions back.
+- The refilled table's name, stream and group are unique and never missing, so the pairing of rows is sound. No file under `R/`, `scripts/`, `data-raw/` or `tests/` reads the table but the sweep, as its report says.
+- The function lookup by name and schema: the four functions listed are all there are, and the two the migrations replace in `whse_basemapping` are the ones wet calls.
+- `sta_segments()` and `sta_area()` against `sfl_seg_sql` and `sfl_group_segments()`: the same joins, own-line test, code order and class. A snapped segment always has a polygon, so the polygon check does not stop on a correct snap.
+- `gauge_area()`: the observed depth, `area_km2`, the area classes and the folds follow the gauge's area, and the predictors do not move. `scripts/wb_gauge_area_compare.R` turns the depth to the polygon's area the right way round (depth times gauge area over polygon area).
+- `scripts/pcic_routed_compare.R`: errors over the gauge's area on both sides; the pick over the polygon's, which is the comparison `scripts/segment_output.R` makes before it scales.
+- Round 1's fixes: all 65 help pages equal what `roxygen2` writes from this tree; the `zp<k>` wording is the code's (share times P, then the upstream mean); the changes script stops on one release.
+- `R/wet_zone_soft.R` and `scripts/wb_province.R` parse to the same code before and after, so only comments moved.
+- `tests/testthat/test-wb_gauge_area.R` and `tests/testthat/test-wb_release_changes_lib.R` pass (0 failed, 0 skipped). `tests/testthat/test-publish_own.R` did not finish within the probe's limit and is not claimed.
+- `related_pairs` at scripts/wb_cv_lib.R:248 is the line the alignment table names.
+- Private text: the added lines were searched for home-directory paths, private network addresses, remote-login commands, bucket paths and password variables. None found.

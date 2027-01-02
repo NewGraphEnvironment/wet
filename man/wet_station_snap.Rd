@@ -77,5 +77,6 @@ segment may have no watershed polygon and so not be one of them.
 
 Upstream area here is fwapg's stored \code{fwa_watersheds_upstream_area}, which
 is good enough to choose between candidates. The area the water balance
-compares against is accumulated later from the live polygons.
+compares against is accumulated later from the live polygons, or is the
+main-flow tree's at a gauge whose polygon is measured further down the river.
 }

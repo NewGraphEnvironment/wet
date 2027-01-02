@@ -1,0 +1,74 @@
+# How the monthly shares are made (#102): regression, donor gauges and their blend, held out under blocked CV
+
+province run: 47d09f623f; HYDAT release: 20261019; annual AET: cfu; scores 7dd01a127ea7e09de4b6a9da82e26de9
+calibration gauges: 315; held-out months read from fit_20261019/cv_aet-cfu.rds, nothing refitted; static predictors: elev, e_km, n_km, snowmelt_doy_50, swe_max
+
+RULE (fixed in scripts/wb_validate.R's header before any candidate was coded or scored): donor or blend ships if its median share NSE beats the regression's by >= 0.01 under blocked CV and in the leak-free pool (each held-out gauge's upstream and downstream training gauges removed, every method refitted); if both pass, the higher blocked-CV median. Over 315 gauges:
+  blocked CV regression 0.8735, donor 0.9389, blend 0.9187
+  leak-free  regression 0.8735, donor 0.9353, blend 0.9209
+  gain over the regression (blocked CV / leak-free): donor +0.0654 / +0.0618 (passes), blend +0.0451 / +0.0474 (passes) -> donor SHIPS
+
+## Median share NSE and monthly-flow NSE (regression / donor / blend) per gauge, by group
+   (wet_flow_validate(); n excludes gauges with observed runoff under 10 mm)
+all                   315   share NSE regression 0.874  donor 0.939  blend 0.919   monthly NSE 0.744 / 0.821 / 0.816
+headwater             238   share NSE regression 0.864  donor 0.931  blend 0.914   monthly NSE 0.692 / 0.771 / 0.764
+nested                 77   share NSE regression 0.896  donor 0.956  blend 0.943   monthly NSE 0.814 / 0.888 / 0.884
+peak May-June         241   share NSE regression 0.901  donor 0.950  blend 0.940   monthly NSE 0.799 / 0.832 / 0.837
+peak other months      74   share NSE regression 0.725  donor 0.892  blend 0.860   monthly NSE 0.501 / 0.767 / 0.710
+lake outlet            19   share NSE regression 0.760  donor 0.867  blend 0.857   monthly NSE 0.608 / 0.641 / 0.640
+not lake outlet       296   share NSE regression 0.876  donor 0.943  blend 0.922   monthly NSE 0.750 / 0.826 / 0.819
+WSC area 10            19   share NSE regression 0.785  donor 0.911  blend 0.860   monthly NSE 0.674 / 0.794 / 0.731
+other areas           296   share NSE regression 0.875  donor 0.942  blend 0.921   monthly NSE 0.744 / 0.825 / 0.821
+zone 04                 5   share NSE regression 0.761  donor 0.911  blend 0.855   monthly NSE 0.638 / 0.686 / 0.731
+zone 11                 2   share NSE regression 0.649  donor 0.936  blend 0.866   monthly NSE 0.398 / 0.741 / 0.651
+zone 17                 4   share NSE regression 0.887  donor 0.824  blend 0.894   monthly NSE 0.841 / 0.578 / 0.775
+other zones           304   share NSE regression 0.876  donor 0.942  blend 0.922   monthly NSE 0.744 / 0.825 / 0.821
+# every zone
+zone 01                12   share NSE regression 0.914  donor 0.915  blend 0.924   monthly NSE 0.752 / 0.737 / 0.746
+zone 02                 5   share NSE regression 0.961  donor 0.965  blend 0.966   monthly NSE 0.764 / 0.714 / 0.742
+zone 03                21   share NSE regression 0.909  donor 0.949  blend 0.943   monthly NSE 0.872 / 0.875 / 0.882
+zone 04                 5   share NSE regression 0.761  donor 0.911  blend 0.855   monthly NSE 0.638 / 0.686 / 0.731
+zone 05                 7   share NSE regression 0.975  donor 0.991  blend 0.987   monthly NSE 0.948 / 0.937 / 0.933
+zone 06                 3   share NSE regression 0.937  donor 0.879  blend 0.940   monthly NSE 0.848 / 0.832 / 0.874
+zone 07                 9   share NSE regression 0.916  donor 0.929  blend 0.914   monthly NSE 0.865 / 0.855 / 0.890
+zone 08                23   share NSE regression 0.780  donor 0.903  blend 0.873   monthly NSE 0.641 / 0.699 / 0.687
+zone 09                 7   share NSE regression 0.901  donor 0.916  blend 0.939   monthly NSE 0.724 / 0.771 / 0.751
+zone 10                 9   share NSE regression 0.670  donor 0.783  blend 0.813   monthly NSE 0.503 / 0.654 / 0.671
+zone 11                 2   share NSE regression 0.649  donor 0.936  blend 0.866   monthly NSE 0.398 / 0.741 / 0.651
+zone 12                 3   share NSE regression 0.824  donor 0.937  blend 0.889   monthly NSE 0.627 / 0.797 / 0.722
+zone 13                10   share NSE regression 0.945  donor 0.956  blend 0.955   monthly NSE 0.878 / 0.882 / 0.891
+zone 14                22   share NSE regression 0.885  donor 0.959  blend 0.947   monthly NSE 0.821 / 0.828 / 0.848
+zone 15                19   share NSE regression 0.829  donor 0.876  blend 0.904   monthly NSE 0.591 / 0.591 / 0.560
+zone 16                 6   share NSE regression 0.933  donor 0.917  blend 0.923   monthly NSE 0.863 / 0.789 / 0.852
+zone 17                 4   share NSE regression 0.887  donor 0.824  blend 0.894   monthly NSE 0.841 / 0.578 / 0.775
+zone 18                12   share NSE regression 0.821  donor 0.963  blend 0.919   monthly NSE 0.821 / 0.926 / 0.891
+zone 19                11   share NSE regression 0.941  donor 0.969  blend 0.968   monthly NSE 0.908 / 0.924 / 0.936
+zone 20                10   share NSE regression 0.920  donor 0.961  blend 0.971   monthly NSE 0.768 / 0.853 / 0.811
+zone 21                13   share NSE regression 0.946  donor 0.964  blend 0.965   monthly NSE 0.902 / 0.939 / 0.923
+zone 22                15   share NSE regression 0.918  donor 0.978  blend 0.962   monthly NSE 0.863 / 0.857 / 0.856
+zone 23                 8   share NSE regression 0.918  donor 0.974  blend 0.962   monthly NSE 0.888 / 0.889 / 0.920
+zone 24                 9   share NSE regression 0.928  donor 0.972  blend 0.960   monthly NSE 0.720 / 0.717 / 0.822
+zone 25                16   share NSE regression 0.796  donor 0.931  blend 0.907   monthly NSE 0.458 / 0.607 / 0.604
+zone 26                13   share NSE regression 0.884  donor 0.882  blend 0.867   monthly NSE 0.604 / 0.588 / 0.632
+zone 27                12   share NSE regression 0.514  donor 0.942  blend 0.892   monthly NSE 0.395 / 0.804 / 0.743
+zone 28                16   share NSE regression 0.700  donor 0.881  blend 0.846   monthly NSE 0.363 / 0.716 / 0.732
+zone 29                13   share NSE regression 0.743  donor 0.881  blend 0.867   monthly NSE 0.509 / 0.671 / 0.678
+
+## Median error of the monthly flow, percent, by month (gauges with flow that month)
+month                 Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+regression            0.3   2.2   3.1  10.3   7.3  -1.4  -5.1   4.1  -1.0  -2.5  -2.1   1.8
+donor                 1.6   2.5   0.0   7.4   6.1  -2.8  -0.5   1.8  -4.1  -1.6  -0.1   0.5
+blend                 1.2   1.5   0.2   6.9   6.7   0.5  -2.2   5.1  -1.4  -2.4   0.4   0.8
+area 10 regression  -17.5 -73.5 -80.3  38.9  26.5  12.8  -6.8 -19.5 -19.5  -5.1 -43.3  -6.6
+area 10 donor        -1.9  -0.7  -2.2  -5.7   6.1  14.5  -4.2 -16.0  -4.3   1.4   1.1   2.1
+area 10 blend        -4.3 -45.4 -50.3  14.5  13.9  13.7  -2.9 -17.7 -11.9  -2.6 -13.8  -5.8
+
+## Gauges whose observed flow peaks in May or June, in their peak month
+                   n  share below the gauge     median error %        same peak month
+regression       241                   66.4              -14.0                   75.9
+donor            241                   57.3               -6.2                   85.9
+blend            241                   61.8              -10.9                   85.5
+
+## Short-record test gauges (1-9 complete years; no fit uses them), reported only
+112 gauges with twelve observed months and observed runoff >= 10 mm, each predicted from the calibration gauges outside its sub-sub-drainage (55 of them); median share NSE over the 112 every method scores (their observed shares rest on 1-9 years):
+  regression 0.7783, donor 0.8423, blend 0.8236

@@ -93,7 +93,29 @@ publish_own <- c(
   "scripts/temp_seasonal.R", "scripts/temp_seasonal_lib.R", "scripts/temp_seasonal_recover.R",
   "scripts/temp_seasonal_rule.R", "scripts/temp_holdout_sensitivity.R", "scripts/temp_trait_candidates.R",
   "scripts/temp_trait_candidates_lib.R", "scripts/temp_trait_candidates_rule.R",
+  # kriging the temperature model's parameters over the stream network (#223): they read the baseline's
+  # frame and scores and the main-flow tree, and nothing but each other reads them
+  "scripts/temp_kriging.R", "scripts/temp_kriging_lib.R", "scripts/temp_kriging_network.R",
+  "scripts/temp_kriging_network_lib.R", "scripts/temp_kriging_recover.R", "scripts/temp_kriging_rule.R",
   # a segment's own depth of runoff against the published one (#388): it reads the published build and
   # the main-flow tree, and writes a cache of its own and a report
-  "scripts/segment_depth.R", "scripts/segment_depth_lib.R", "scripts/segment_depth_rule.R"
+  "scripts/segment_depth.R", "scripts/segment_depth_lib.R", "scripts/segment_depth_rule.R",
+  # departures carried from stations outside HYDAT, and those stations' own checks: the day stamps and
+  # the all-zero records, the joined gauges' years, regulation, the plausibility bound and the harvest
+  # (#142, #196, #211, #319, #321, #361): they read HYDAT, the archives and the atlas, and write
+  # caches of their own and reports
+  "scripts/departure_donors.R", "scripts/departure_donors_rule.R", "scripts/station_day_stamps.R",
+  "scripts/station_hydat_join_years.R", "scripts/station_regulation_lib.R", "scripts/station_snap_compare.R",
+  "scripts/station_sources_bound.R", "scripts/station_sources_harvest.R",
+  # air2stream with discharge (#325): it reads the published flow and the fit's held-out files, and
+  # writes caches of its own and reports
+  "scripts/temp_flow.R", "scripts/temp_flow_forms.R", "scripts/temp_flow_inputs.R", "scripts/temp_flow_lib.R",
+  "scripts/temp_flow_recover.R", "scripts/temp_flow_rule.R",
+  # routed PCIC and the balance at the gauges (#58): it writes a report, whose `routed:` and `table:`
+  # lines scripts/segment_output.R holds its own read of the routed table to
+  "scripts/pcic_routed_compare.R",
+  # what a pending fwapg migration moves on the snap path (#127): it writes a report
+  "scripts/station_snap_sweep.R",
+  # what a refit moves (#393): the fit's scores and the finished tables against the published ones
+  "scripts/wb_gauge_area_compare.R", "scripts/wb_release_changes.R", "scripts/wb_release_changes_lib.R"
 )
