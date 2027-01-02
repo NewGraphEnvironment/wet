@@ -52,6 +52,12 @@
 # 4. Otherwise air2stream stays. So one model always comes out.
 # A run that lacks a score for any test site stops; there is no verdict on part of the sites.
 #
+# Amendment 1 (2027-01-02, before either model was fitted to or predicted any station of the new
+#   set). A logger within tbl_near_km (0.5 km) of one of the 209 gauges trains and is not a test
+#   site: it stands at a place the gauge already tests, and "every other training site" above would
+#   have scored that place twice. There are two. The loggers' own rule leaves the same two out
+#   (scripts/temp_baseline_loggers_rule.R), so the loggers tested are its 28.
+#
 # trn_margin is the 10 degC-days the owner set for the baseline (2026-11-25), which every
 # temperature rule since has used.
 #
