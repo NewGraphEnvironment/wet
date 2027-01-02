@@ -74,6 +74,10 @@ The article's three anonymous recipes (`read`, `read-daily`, `read-group`) ran a
 - On the 2026-07-17 file in the cache (1.3 GB), the full check took 40 s and the check on every call 0.2 s; both pass.
 - **The old code reached ECCC while this was built.** One of the new tests of the message was run against it first, to see it fail, without standing in for the download: it asked for ECCC's index, and the call ended in HTTP 403. No file was downloaded, and the code that did it is gone.
 
+## After the flow tables' upload (2027-01-02, 16:34 UTC)
+
+Move 53's upload ended at 15:52 UTC, the manifest's own time. 42 minutes later the two addresses gave one manifest (build e482b727, parts digest `fad0752471d0bd5c933b0f5a55744492`), and the 303 of 512 parts that differ from the build read at 13:59 all matched the new manifest at the new address by size and ETag. The smallest of them, downloaded there, has the new md5, not the earlier one, and the same ETag at both addresses. So an overwritten part is not answered from an old copy.
+
 ## Checks on the branch (2027-01-02)
 
 - **Whole suite**, on a frozen copy at 35673927: 7,238 expectations pass, and one test errors, the live Buck Creek one that errors on main too (#430).

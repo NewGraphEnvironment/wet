@@ -63,7 +63,7 @@ Written for (a), the owner's answer (decision 9); the box for (b) is taken out.
 ## Owed at the end (reported, done after merge)
 
 - [ ] The air, catchment and scenario trees are each built again before their next upload, since files in their code lists changed
-- [ ] After move 53's upload, one part it overwrote is read at both addresses and the two ETags are equal: the policy says so, and this is the first overwrite that can show it
+- [x] After move 53's upload, one part it overwrote is read at both addresses and the two ETags are equal: the policy says so, and this is the first overwrite that can show it
 
 ## Validation
 

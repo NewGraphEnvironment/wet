@@ -6,7 +6,7 @@ wet's defaults now read the four published trees, and PCIC's per-year files, at 
 
 ## Measurement
 
-- **The new address keeps no copy between requests:** its cache setting's shortest, default and longest times are all 0, and three reads in a row of one part of each tree were each passed to the bucket (2027-01-01 and 2027-01-02). So the default did not wait for an upload, and no part needs a cache header. No part was overwritten to try it.
+- **The new address keeps no copy between requests:** its cache setting's shortest, default and longest times are all 0, and three reads in a row of one part of each tree were each passed to the bucket (2027-01-01 and 2027-01-02). So the default did not wait for an upload, and no part needs a cache header. The flow tables' upload of 2027-01-02 then overwrote 303 parts: within an hour, all 303 matched the new manifest at the new address, and all had been asked for there earlier that day.
 - **The same files at both addresses:** 760, 323, 247 and 15 files matched their size and md5, and one read per reader returned identical values at both.
 - **The article** differs, before and after, in one piece of text of 721 and one link of 181: the manifest's address.
 - **The full check of a HYDAT file** takes 40 s on 1.3 GB, and the check on every call 0.2 s. The full check finds a broken page, not one changed value.
@@ -16,6 +16,5 @@ wet's defaults now read the four published trees, and PCIC's per-year files, at 
 ## Owed
 
 - The air, catchment and scenario trees are each built again before their next upload, since files in their code lists changed
-- After move 53's upload, one part it overwrote is read at both addresses and the two ETags are equal: the policy says so, and this is the first overwrite that can show it
 
 Closed by: the pull request for branch 417-backlog-move-57-the-published-files-at-t
