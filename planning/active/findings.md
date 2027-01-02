@@ -60,3 +60,11 @@ Upstream area of the 345: 0.11 to 146,000 km², median 40; 88 are under 5.35 km�
 **PSF stations close together.** 72 pairs of the 345 are within 0.5 km, 51 share a reach with another. Repeats by readings are already out, so these differ.
 
 **Time.** `bam()` (mgcv 1.9.3) with a term per station, 627 made-up station labels and 1,373 coefficients: 7 processor seconds on 213,417 rows (every fifth day). Without the station terms: 5 seconds on 1,067,085 rows. Nothing was scored.
+
+## Found while writing Phase 2 (2027-01-02)
+
+- **Gauges with no reach, read against the atlas.** 18 have 365 days or more in 2002 to 2025. Nine are on a stream of their name and are used: 07FA008, 08HA016, 08HA068, 08MA003, 08ME030, 08NM242, 08NM249, 08NM250, 08NN029. Two are on one and stay out: 08NK031 (a dam's forebay) and 08ME003 (the atlas's reach is below Cayoosh Creek, 1,888 km² against HYDAT's 1,002). Seven are on no stream of their name. 08EC014, 08HD024, 08HD026 and 08MH029, in the earlier fourteen, have under 365 days in the window.
+  - Areas that differ from HYDAT's at the nine: 08MA003's atlas basin (1,752 km²) takes in Beece Creek (225) where HYDAT has 1,528; 08NM242's 4.06 km² is about the sum of the atlas's Dennis Creek (1.7) and an unnamed neighbour (2.3); 08NN029's 1,300 km² looks wrong beside the atlas's 506.
+- **Small creeks we hold.** Of the 11 the issue counts, several are large rivers or reservoirs that a nearest-line placement put on a side trickle (the Stellako and Quesnel rivers, Buttle Lake, Revelstoke Reservoir). The count made here, on the station table's reaches, replaces it in the issue.
+- **`mgcv::bam()` labels.** With `discrete = TRUE` a random slope is named `s(a7,site)`, without it `s(site,a7)`, and `predict(exclude = )` ignores a label that matches nothing, so a typed label keeps one station's slope with no error. The rule takes the labels from the fit, and predicts with `discrete = FALSE`, since a discretised prediction can depend on the other rows asked for.
+- **wet_fill_prepare()** also makes each station's smoothing fit, which this work does not use and which takes most of the time over 853 stations; the inputs script makes the calendar with it and air2stream's fit alone.
