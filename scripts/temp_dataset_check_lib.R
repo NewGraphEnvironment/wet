@@ -69,13 +69,16 @@ tdc_water <- function(dir, ref) {
 # own cell has no data takes the cell cd moved it to, named in `ref$cells` (id, x, y).
 tdc_air <- function(dir, ref) {
   a <- tdc_read(dir, "air_daily")
-  s <- tdc_read(dir, "station", c("id", "lon", "lat"))
+  s <- tdc_read(dir, "station", c("id", "lon", "lat", "air_cell"))
   days <- seq(ref$window[1], ref$window[2], by = "day")
   n <- table(a$id)
+  again <- anyDuplicated(match(a$id, names(n)) * 1e6 + as.numeric(a$date))
   pick <- withr::with_seed(425, sort(sample(days, 60)))
   x <- merge(s[s$id %in% a$id, ], ref$cells, by = "id")
   cells <- cbind(ifelse(x$moved, x$x, x$lon), ifelse(x$moved, x$y, x$lat))
   a <- a[a$date %in% pick, ]
+  # whether the cell under each site holds data, asked of the cube and not of cd
+  under <- is.na(terra::extract(terra::rast(ref$cube(2010L))[[1]], as.matrix(x[c("lon", "lat")]))[[1]])
   off <- 0
   worst <- 0
   for (y in unique(format(pick, "%Y"))) {
@@ -93,7 +96,9 @@ tdc_air <- function(dir, ref) {
     tdc_line(sprintf("air on %d seeded days read from the cube with terra, at every site with air (%d moved a cell)",
                      length(pick), sum(x$moved)), length(pick) * nrow(x), off, worst),
     tdc_line("every site with air has every day of the window once", length(n),
-             sum(n != length(days)) + anyDuplicated(a[c("id", "date")])),
+             sum(n != length(days)) + again),
+    tdc_line("air_cell is neighbour exactly where the cell under the site holds no data", nrow(x),
+             sum(!tdc_same(x$air_cell, ifelse(under, "neighbour", "own"))) + sum(!is.na(s$air_cell) & !s$id %in% x$id)),
     tdc_set("sites with no air", setdiff(s$id, names(n)), "08NHX18")
   )
 }
@@ -118,6 +123,9 @@ tdc_network <- function(dir, ref) {
     now <- below[into[below] == 0L]
   }
   node <- step & !is.na(i) & t$downstream_method %in% "node"
+  gap <- which(step & !t$downstream_method %in% "node")
+  line <- function(id) sf::st_geometry(ref$gap_lines)[match(id, ref$gap_lines$linear_feature_id)]
+  apart <- as.numeric(sf::st_distance(line(t$linear_feature_id[gap]), line(t$downstream_id[gap]), by_element = TRUE))
   w <- ref$walks
   cols <- setdiff(names(ref$rows), "linear_feature_id")
   c(
@@ -125,6 +133,9 @@ tdc_network <- function(dir, ref) {
     tdc_line("no reach is held twice", nrow(t), sum(duplicated(t$linear_feature_id))),
     tdc_line("every step lands on a reach in the table, and has a way of joining", sum(step),
              sum(is.na(i[step])) + sum(is.na(t$downstream_method) == step)),
+    tdc_line("the gap at every step that is not at a shared point, against sf", length(gap),
+             sum(!(abs(apart - t$downstream_gap_m[gap]) <= 0.06)) + sum(!is.na(t$downstream_gap_m[-gap])),
+             max(abs(apart - t$downstream_gap_m[gap]))),
     tdc_line("no reach is in a loop", nrow(t), sum(left)),
     tdc_line("the upstream area never falls at a shared point", sum(node),
              sum(!(t$upstream_area_ha[node] <= t$upstream_area_ha[i[node]] * (1 + 1e-9)))),
@@ -324,24 +335,25 @@ tdc_baseline <- function(dir, ref) {
 }
 
 # 9. Flags, against the tracked reports: days per gauge (`ref$edge`: station_number, days) and the
-# one-value seasons (`ref$stuck`: "<id> <year>").
+# one-value seasons (`ref$stuck`: "<id> <year>"), whose gauges read one value throughout.
 tdc_flags <- function(dir, ref) {
-  w <- tdc_read(dir, "water_daily", c("id", "date", "flag"))
+  w <- tdc_read(dir, "water_daily", c("id", "date", "t_mean_c", "flag"))
   s <- tdc_read(dir, "station", c("id", "kind", "n_days", "edge_screened"))
   e <- table(w$id[w$flag %in% "edge_day"])
-  one <- w[w$flag %in% "one_value_season", ]
-  y <- paste(one$id, format(one$date, "%Y"))
-  md <- format(w$date, "%m-%d")
-  season <- paste(w$id, format(w$date, "%Y")) %in% ref$stuck & md >= "03-01" & md <= "11-30"
+  values <- tapply(round(w$t_mean_c, 6), w$id, function(v) length(unique(v)))
+  one <- names(values)[values == 1]
   c(
     tdc_count("flagged days beside a gap", sum(e), sum(ref$edge$days)),
     tdc_line("flagged days at each gauge against the fill's report", nrow(ref$edge),
              sum(!tdc_same(as.vector(e[ref$edge$station_number]), ref$edge$days)) +
                sum(!names(e) %in% ref$edge$station_number)),
-    tdc_set("seasons of one value", unique(y), ref$stuck),
-    tdc_line("those seasons are flagged on every day from 1 March to 30 November, and on no other", sum(season),
-             sum(season != (w$flag %in% "one_value_season"))),
-    tdc_set("flags in use", stats::na.omit(unique(w$flag)), c("edge_day", "one_value_season")),
+    tdc_set("gauges that read one value on every day (named in the README)", one, unique(sub(" .*$", "", ref$stuck))),
+    tdc_line("those gauges are flagged on every day, and no other site's day is", sum(w$id %in% one),
+             sum(w$id %in% one != (w$flag %in% "one_value"))),
+    tdc_count("days of 08LG048 (the README's number)", sum(w$id == "08LG048" & w$t_mean_c == 4), 586),
+    tdc_count("days of 08NG065 in 2013 with a mean above 28 degrees (the README's number)",
+              sum(w$id == "08NG065" & format(w$date, "%Y") == "2013" & w$t_mean_c > 28), 55),
+    tdc_set("flags in use", stats::na.omit(unique(w$flag)), c("edge_day", "one_value")),
     tdc_count("gauges screened", sum(s$edge_screened), ref$screened),
     tdc_line("no gauge under 365 days and no logger is screened", nrow(s),
              sum(s$edge_screened & (s$n_days < 365 | s$kind != "gauge")))

@@ -198,9 +198,13 @@ stamp(nrow(sites), " sites, ", sum(!is.na(sites$linear_feature_id)), " on a reac
 
 # ---- the network, and each site on it -----------------------------------------------------------------
 network <- DBI::dbGetQuery(conn, "
-  SELECT a.linear_feature_id, a.downstream_id, a.downstream_method, s.length_metre AS length_m, a.upstream_area_ha,
-         s.stream_order, s.watershed_group_code, s.blue_line_key, s.downstream_route_measure
-  FROM fwapg.mainflow_tree_area a JOIN whse_basemapping.fwa_stream_networks_sp s USING (linear_feature_id)")
+  SELECT a.linear_feature_id, a.downstream_id, a.downstream_method,
+         round(ST_Distance(s.geom, t.geom)::numeric, 1)::double precision AS downstream_gap_m,
+         s.length_metre AS length_m, a.upstream_area_ha, NULLIF(s.stream_order, 0) AS stream_order, s.edge_type,
+         s.watershed_group_code, s.blue_line_key, s.downstream_route_measure
+  FROM fwapg.mainflow_tree_area a JOIN whse_basemapping.fwa_stream_networks_sp s USING (linear_feature_id)
+  LEFT JOIN whse_basemapping.fwa_stream_networks_sp t
+    ON t.linear_feature_id = a.downstream_id AND a.downstream_method <> 'node'")
 network <- network[order(network$linear_feature_id), ]
 rownames(network) <- NULL
 if (nrow(network) != n_tree) stop("the tree holds reaches the stream table does not")
@@ -254,6 +258,11 @@ for (v in tb_traits) sites[[v]] <- ifelse(sites$test, fr$stations[[v]][i], reach
 sites$traits_from <- ifelse(sites$test, "test", ifelse(is.na(j), NA, "reach"))
 sites$trait_status <- reach$trait_status[j]
 
+# a site whose own air cell holds no data takes the nearest that does
+cells <- rbind(pinned_air, logger_air)
+cells <- cells[!duplicated(cells$id), ]
+sites$air_cell <- ifelse(cells$cell_moved[match(sites$id, cells$id)], "neighbour", "own")
+
 # ---- days, flags and the test -----------------------------------------------------------------------------
 # the days wet_temp_fill() screens, a pool at a time: a day's peers are its own pool's
 airy <- pinned[pinned$station_number %in% pinned_air$id, ]
@@ -269,9 +278,13 @@ edge <- do.call(rbind, lapply(screen, `[[`, "screened"))
 all_water <- rbind(pinned, logger_water)
 stuck <- tk$truth_split(all_water, tk$truth_years(all_water))$stuck
 water <- got$water
-water$flag <- tds_flags(water, edge, stuck)
+one_value <- tds_one_value(water)
+if (!setequal(one_value, stuck$station_number)) {
+  stop("the sites that read one value are not those the baseline found: ", paste(one_value, collapse = ", "))
+}
+water$flag <- tds_flags(water, edge, one_value)
 sites$edge_screened <- tds_edge_screened(sites, unlist(lapply(screen, `[[`, "fitted")))
-stamp("flags: ", sum(water$flag %in% "edge_day"), " days beside a gap, ", nrow(stuck), " season(s) of one value")
+stamp("flags: ", sum(water$flag %in% "edge_day"), " days beside a gap, ", length(one_value), " site(s) of one value")
 n <- factor(water$id, levels = sites$id)
 sites$n_days <- as.integer(table(n))
 day <- function(f) as.Date(vapply(split(as.numeric(water$date), n), function(d) if (length(d)) f(d) else NA_real_, 0))
@@ -322,8 +335,8 @@ stuck_line <- grep("^truth years dropped as a sensor reading one value", frame_r
 seeded <- withr::with_seed(425, sort(sample(network$linear_feature_id, 1000)))
 seeded_sql <- paste(sprintf("%.0f", seeded), collapse = ", ")
 rename <- function(x) stats::setNames(x[c("station_number", tds_read_cols$water[-1])], tds_read_cols$water)
-cells <- rbind(pinned_air, logger_air)
-cells <- cells[!duplicated(cells$id), ]
+gaps <- network$linear_feature_id[!is.na(network$downstream_id) & !network$downstream_method %in% "node"]
+looked_sql <- paste(sprintf("%.0f", sort(union(seeded, gaps))), collapse = ", ")
 k <- fr$stations$station_number
 lg <- ls_$frame$sites
 # where each site is, read again by other readers than the build's: tidyhydat's for the gauges, its own
@@ -370,9 +383,15 @@ ref <- list(
     SELECT start AS linear_feature_id, linear_feature_id AS end_id FROM w WHERE downstream_id IS NULL", seeded_sql)),
   rows = DBI::dbGetQuery(conn, sprintf("
     SELECT s.linear_feature_id, a.downstream_id, a.downstream_method, s.length_metre AS length_m, a.upstream_area_ha,
-           s.stream_order, s.watershed_group_code, s.blue_line_key, s.downstream_route_measure
+           CASE WHEN s.stream_order > 0 THEN s.stream_order END AS stream_order, s.edge_type, s.watershed_group_code,
+           s.blue_line_key, s.downstream_route_measure
     FROM whse_basemapping.fwa_stream_networks_sp s JOIN fwapg.mainflow_tree_area a USING (linear_feature_id)
-    WHERE s.linear_feature_id IN (%s)", seeded_sql)),
+    WHERE s.linear_feature_id IN (%s)", looked_sql)),
+  gap_lines = sf::st_read(conn, quiet = TRUE, query = sprintf(
+    "SELECT linear_feature_id, ST_Force2D(geom) AS geom FROM whse_basemapping.fwa_stream_networks_sp
+     WHERE linear_feature_id IN (%s)", paste(sprintf("%.0f", sort(unique(stats::na.omit(
+       unlist(network[network$linear_feature_id %in% gaps, c("linear_feature_id", "downstream_id")])
+     )))), collapse = ", "))),
   lines = sf::st_read(conn, quiet = TRUE, query = sprintf(
     "SELECT linear_feature_id, (ST_Dump(ST_LineMerge(ST_Force2D(geom)))).geom AS geom
      FROM whse_basemapping.fwa_stream_networks_sp WHERE linear_feature_id IN (%s)", ids_sql)),
@@ -487,8 +506,9 @@ report <- c(
   sprintf("sites on a reach with a trait missing: %s",
           pairs(sites$id[!is.na(sites$linear_feature_id) & !stats::complete.cases(sites[tb_traits])])),
   sprintf("lake outlets %d; regulated %d", sum(sites$lake_outlet %in% TRUE), sum(sites$regulated %in% "regulated")),
-  sprintf("days: %d at gauges, %d at loggers; flagged beside a gap %d, in a season of one value %d", nrow(pinned),
-          nrow(logger_water), sum(water$flag %in% "edge_day"), sum(water$flag %in% "one_value_season")),
+  sprintf("days: %d at gauges, %d at loggers; flagged beside a gap %d, at a gauge that reads one value %d",
+          nrow(pinned),
+          nrow(logger_water), sum(water$flag %in% "edge_day"), sum(water$flag %in% "one_value")),
   "",
   "## Connected pairs of sites",
   sprintf("connected %d; told by the watershed codes alone, and by the walk down the network alone, each marked so:",

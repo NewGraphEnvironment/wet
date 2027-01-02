@@ -167,18 +167,21 @@ tds_left_out <- function(leave_out, id, holdout = c("blocked", "leakfree")) {
 }
 
 # ---- flags ------------------------------------------------------------------------------------------
+# The sites whose sensor reads one value from their first day to their last, in `water` (id, t_min_c,
+# t_max_c).
+tds_one_value <- function(water) {
+  id <- factor(water$id)
+  names(which(tapply(water$t_min_c, id, min) == tapply(water$t_max_c, id, max)))
+}
 # A flag per row of `water` (id, date); no value moves. `edge`: station_number and date, the days
-# wet_temp_fill() screened. `seasons`: station_number and year, the complete seasons (1 March to 30
-# November) whose sensor reads one value. Where both apply the flag names the season.
-tds_flags <- function(water, edge, seasons) {
+# wet_temp_fill() screened. `one_value`: the sites above, flagged on every day; where both apply the
+# flag is theirs.
+tds_flags <- function(water, edge, one_value) {
   key <- paste(water$id, water$date)
   want <- paste(edge$station_number, edge$date)
   if (!all(want %in% key)) stop("a screened day is not in the record: ", want[!want %in% key][1], call. = FALSE)
   out <- ifelse(key %in% want, "edge_day", NA_character_)
-  md <- format(water$date, "%m-%d")
-  hit <- paste(water$id, format(water$date, "%Y")) %in% paste(seasons$station_number, seasons$year) &
-    md >= "03-01" & md <= "11-30"
-  out[hit] <- "one_value_season"
+  out[water$id %in% one_value] <- "one_value"
   out
 }
 # Whether each site was screened at all: a gauge with a fit, which takes 365 days.
@@ -374,7 +377,10 @@ tds_counts <- function(tables) {
   vapply(list(
     n_sites = nrow(s), n_gauges = sum(s$kind == "gauge"), n_loggers = sum(s$kind == "logger"), n_test = per("gauge"),
     n_scored_loggers = per("logger"), n_no_reach = sum(is.na(s$linear_feature_id)),
-    n_gaps = sum(!is.na(tables$network$downstream_id) & !tables$network$downstream_method %in% "node")
+    n_gaps = sum(!is.na(tables$network$downstream_gap_m)),
+    gap_km = round(max(tables$network$downstream_gap_m, na.rm = TRUE) / 1000),
+    n_connectors = sum(tables$network$edge_type == 6010), n_no_order = sum(is.na(tables$network$stream_order)),
+    n_neighbour = sum(s$air_cell %in% "neighbour")
   ), function(x) format(x, big.mark = ","), "")
 }
 

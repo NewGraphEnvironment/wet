@@ -25,7 +25,7 @@ The test moves to later versions unchanged: the same gauges, groups and seasons.
 
 ## What is not in it
 
-- Side channels: the network is the main-flow tree.
+- Side channels, but for the stretches that keep a tributary joined to main flow: the network is the main-flow tree (`edge_type` tells the two apart).
 - Filled gaps. `wet_temp_fill()` fills them, and a model that wants them can.
 - A dataset ID keyed by scenario, forcing and source. The files are opened by name, so `wet_catalog()` does not read this tree.
 - Traits and air for the other reaches, which are published already (`wet_segment_traits()`, `wet_air_daily()`).

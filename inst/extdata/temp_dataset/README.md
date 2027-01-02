@@ -1,6 +1,6 @@
 # Stream temperature in British Columbia: stations, the stream network and a scoring test, version {version}
 
-Daily water temperature and air temperature at {n_sites} sites, the stream network they sit on, and a test for comparing models of stream temperature. {n_gauges} sites are federal hydrometric gauges. {n_loggers} are temperature loggers on smaller streams in the Nechako and the Upper Bulkley.
+Daily water temperature and air temperature at {n_sites} sites, the stream network they sit on, and a test for comparing models of stream temperature. {n_gauges} sites are federal hydrometric gauges. {n_loggers} are temperature loggers in the Nechako and the Upper Bulkley, on creeks, rivers and lakes.
 
 The test asks one question: how well does a model predict a stream it has never seen? At {n_test} of the gauges, each gauge is left out in turn with the sites near it, its growing season degree days are predicted, and the miss is measured.
 
@@ -15,7 +15,7 @@ Each table is one parquet file. `column.parquet` says what every column holds, w
 | `station` | site | name, location, reach, eight catchment traits, test group, and whether it is one of the {n_test} test gauges |
 | `water_daily` | site and day | daily mean, lowest and highest water temperature, 2002 to 2025 |
 | `air_daily` | site and day | daily mean air temperature, every day from 2002 to 2025 |
-| `network` | reach | the reach it flows into, length, upstream area, stream order and stream |
+| `network` | reach | the reach it flows into, length, upstream area, stream order, stream and type of line |
 | `test_season` | scored site and year | observed growing season degree days |
 | `test_leave_out` | scored site and other site | whether the two share a test group, and whether they are connected by the stream |
 | `test_score` | scored site, year and prediction | what `wet`'s baseline predicted, and its daily error |
@@ -52,13 +52,18 @@ gsdd::gsdd(data.frame(date, temperature), start_date = as.Date("1972-03-01"), en
 
 - **The federal water temperatures are provisional.** Environment and Climate Change Canada does not check them to the standard of its water levels and flows.
 - **What was cleaned.** Readings below -1 or above 35 degrees are left out, and a day needs readings in 20 of its hours. Loggers have three more rules, for a stuck sensor, the ends of a deployment, and a sensor in the air.
-- **What was flagged and kept.** `flag` in `water_daily` marks days that look like a sensor out of the water, and one season where a sensor reads a single value. They stay as they were read, because the test reads them that way. Leave them out of training if you like. Gauges with under 365 days, and the loggers, were not tested for such days (`edge_screened`).
+- **What was flagged and kept.** `flag` in `water_daily` marks two things: days beside a gap that look like a sensor out of the water, and every day of 08LG048, whose sensor reads 4.00 on all 586 of its days. They stay as they were read, because the test reads them that way. Leave them out of training if you like.
+- **What was not tested.** Only the days beside a gap were tested for a sensor out of the water, and not at gauges with under 365 days or at loggers (`edge_screened`). Longer spells in the air are still in the gauges' records: 08NG065 has 55 days in the summer of 2013 with a mean above 28 degrees.
 - **Gaps are left as gaps.** No day is filled in.
 - **{n_no_reach} sites have no reach.** `not_placed` says why for each. They have no traits, and `connected` is `unknown` for them. One gauge, 08NHX18, has no location in our sources, so it has no air temperature either.
 - **Three test gauges moved.** 08KH006, 08MH141 and 08NM050 are given the river's own reach. Their traits are those the baseline was scored on.
 - **One gauge is not on its river's reach.** 08MH028, the Fraser River at Steveston, is on the reach of a small stream that joins the Fraser there. Its traits are the Fraser's, and `trait_status` reads `other_line`.
 - **Some sites are on lakes or below them.** `lake_outlet` marks gauges just below a large lake.
-- **The network is main flow.** Side channels are not in it. {n_gaps} steps cross a small gap between two lines, which `downstream_method` marks.
+- **The network is main flow**, and the stretches of side channel that keep a tributary joined to it. Other side channels are not in it. `edge_type` tells them apart.
+- **{n_gaps} steps cross a gap between two lines**, the longest {gap_km} km. `downstream_gap_m` gives each.
+- **{n_connectors} reaches are connectors** (`edge_type` 6010), for a stream that leaves a watershed group and comes back. The land it crosses is added at the next reach, so `upstream_area_ha` can be far too low on the connector itself.
+- **{n_no_order} reaches have no stream order** in the Freshwater Atlas, and `stream_order` is empty for them.
+- **Air comes from the nearest grid cell with data** at {n_neighbour} sites whose own cell has none (`air_cell`).
 
 ## Terms and credit
 

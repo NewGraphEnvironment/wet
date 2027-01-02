@@ -200,20 +200,20 @@ test_that("the leave-out table holds every other site, and each holdout's rule r
 })
 
 # ---- flags ------------------------------------------------------------------------------------------
-test_that("an edge day and a one-value season are flagged, and no value moves", {
+test_that("an edge day is flagged, and every day of a site that reads one value, and no value moves", {
   l <- local_tds()
   date <- seq(as.Date("2020-01-01"), as.Date("2021-12-31"), by = "day")
-  w <- rbind(data.frame(id = "A", date = date), data.frame(id = "B", date = date))
+  w <- rbind(data.frame(id = "A", date = date, t_min_c = 4, t_max_c = 4),
+             data.frame(id = "B", date = date, t_min_c = 4, t_max_c = 4))
+  w$t_max_c[1] <- 4.1  # one reading apart is not one value
+  expect_identical(l$tds_one_value(w), "B")
   edge <- data.frame(station_number = c("A", "B"), date = as.Date(c("2020-06-10", "2020-06-10")))
-  f <- l$tds_flags(w, edge, data.frame(station_number = "B", year = 2020L))
+  f <- l$tds_flags(w, edge, "B")
   expect_identical(which(f == "edge_day"), which(w$id == "A" & w$date == as.Date("2020-06-10")))
-  one <- w$id == "B" & w$date >= as.Date("2020-03-01") & w$date <= as.Date("2020-11-30")
-  expect_identical(which(f == "one_value_season"), which(one))  # its edge day among them
-  expect_identical(sum(is.na(f)), nrow(w) - 1L - 275L)
-  none <- data.frame(station_number = character(), year = integer())
-  expect_true(all(is.na(l$tds_flags(w, edge[0, ], none))))
+  expect_identical(which(f == "one_value"), which(w$id == "B"))  # its edge day among them
+  expect_true(all(is.na(l$tds_flags(w, edge[0, ], character()))))
   edge$date[1] <- as.Date("2022-01-01")
-  expect_error(l$tds_flags(w, edge, none), "not in the record: A 2022-01-01")
+  expect_error(l$tds_flags(w, edge, character()), "not in the record: A 2022-01-01")
 })
 
 test_that("a gauge too short to screen, and a logger, say so", {
@@ -368,13 +368,16 @@ test_that("the README names every table, no address of the files, and leaves no 
   f <- testthat::test_path("..", "..", "inst", "extdata", "temp_dataset", "README.md")
   out <- withr::local_tempfile()
   tables <- list(
-    station = data.frame(kind = rep(c("gauge", "logger"), c(1100, 2)), linear_feature_id = c(NA, NA, seq_len(1100))),
+    station = data.frame(kind = rep(c("gauge", "logger"), c(1100, 2)), linear_feature_id = c(NA, NA, seq_len(1100)),
+                         air_cell = c(NA, "neighbour", rep("own", 1100))),
     test_season = data.frame(id = c("a", "a", "b", "c"), pool = c("gauge", "gauge", "gauge", "logger")),
-    network = data.frame(downstream_id = c(2, 3, 4, NA), downstream_method = c("node", "line", "junction", NA))
+    network = data.frame(downstream_gap_m = c(NA, 12400, 300, NA), edge_type = c(1000, 6010, 1100, 1000),
+                         stream_order = c(1, NA, NA, 2))
   )
   n <- l$tds_counts(tables)
   expect_identical(n, c(n_sites = "1,102", n_gauges = "1,100", n_loggers = "2", n_test = "2", n_scored_loggers = "1",
-                        n_no_reach = "2", n_gaps = "2"))
+                        n_no_reach = "2", n_gaps = "2", gap_km = "12", n_connectors = "1", n_no_order = "2",
+                        n_neighbour = "1"))
   fields <- c(n, version = "1", gsdd = "0.3.0", gsdd_sha = "abc")
   l$tds_readme(out, fields, f)
   x <- readLines(out)
@@ -383,7 +386,8 @@ test_that("the README names every table, no address of the files, and leaves no 
   expect_false(any(grepl("fresh-bc|amazonaws|s3:", x)))
   # every `name` of a column the README uses is one
   used <- c("linear_feature_id", "same_group", "connected", "km", "pool", "candidate", "flag", "edge_screened",
-            "lake_outlet", "downstream_method", "not_placed", "trait_status")
+            "lake_outlet", "not_placed", "trait_status",
+            "downstream_gap_m", "edge_type", "stream_order", "air_cell", "upstream_area_ha")
   for (u in used) expect_true(any(grepl(paste0("`", u, "`"), x)) && u %in% d$column, info = u)
   for (k in names(fields)) expect_error(l$tds_readme(out, fields[names(fields) != k], f), "a field nothing fills")
 })
