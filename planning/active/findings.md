@@ -61,6 +61,6 @@ Gate (the owner's):
 
 ## Measured in the build (2027-01-02)
 
-- `data/checks/side_channel_flow.txt` is the record. Connectors: the default is over twice the entering water at 5,284 of 6,514. Side channels: routed PCIC cannot be the channel's own flow on 8,691 of 45,881, and nothing here can tell on the rest. (A first count had 2,830 within 1 % of the entering water; 2,108 of those are zero on both sides.)
+- `data/checks/side_channel_flow.txt` is the record. Connectors: the default is over twice the entering water at 5,284 of 6,514. Side channels: routed PCIC is below the nearest river segment's flow at 36,265 of 44,315 and above the entering water at 28,013 of 31,697, which says nothing on whether it is right. Two claims were cut in review: a first count had 2,830 within 1 % of the entering water, and 2,108 of those are zero on both sides; a second said 8,691 cannot be the channel's own, and the nearest river segment is no ceiling where a stream joins through the side channel.
 - 08GE001: 4.7 % measured, against 1.2 % routed, 1.4 % entering, 25 % and 10 % by width.
 - `wet_station_snap()` needs a connection that is not read-only: it keeps its candidates in a temporary table.

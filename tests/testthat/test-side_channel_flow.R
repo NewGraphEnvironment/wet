@@ -109,7 +109,7 @@ test_that("what enters a segment is named, off the tree apart", {
   l <- local_scf()
   w <- l$scf_walk(net[c("id", "dn", "line", "local")], cbind(q = net$q))
   expect_identical(as.character(l$scf_enters(c(10, 13, 14, 17, 99), w)),
-                   c("a stream", "nothing", "only the segment above", "only the segment above", "not on the tree"))
+                   c("a stream", "nothing", "only passed on", "only passed on", "not on the tree"))
   expect_identical(levels(l$scf_enters(10, w)), l$scf_enter_levels)
 })
 

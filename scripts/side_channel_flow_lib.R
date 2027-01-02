@@ -129,11 +129,12 @@ scf_area_gap <- function(walk, tree) {
   walk$up + walk$passed + tree$local[i] - tree$up[i]
 }
 
-scf_enter_levels <- c("a stream", "only the segment above", "nothing", "not on the tree")
+# only passed on: what drains into it is off its own line too, or has no lookup row
+scf_enter_levels <- c("a stream", "only passed on", "nothing", "not on the tree")
 scf_enters <- function(id, walk) {
   i <- match(id, walk$id)
   factor(ifelse(is.na(i), "not on the tree",
-                ifelse(walk$direct[i] > 0, "a stream", ifelse(walk$above[i] > 0, "only the segment above", "nothing"))),
+                ifelse(walk$direct[i] > 0, "a stream", ifelse(walk$above[i] > 0, "only passed on", "nothing"))),
          scf_enter_levels)
 }
 

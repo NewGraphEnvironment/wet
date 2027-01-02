@@ -403,14 +403,9 @@ km_by <- function(by, f) {
 }
 size <- cut(x$in_km2, c(-Inf, 1, 10, Inf), c("under 1 km2", "1 to 10", "over 10"), right = TRUE)
 fed <- x$enters == "a stream"
+passed <- x$enters == "only passed on"
 through <- ratio(x$q_default, x$in_default)[x$kind == "connector"]  # NA where nothing enters
 default <- factor(ifelse(is.na(x$source), "no value", x$source), c("pcic_routed", "wet_balance", "no value"))
-# where routed PCIC cannot be a side channel's own flow, by PCIC's own figures: as much as the river's whole
-# flow or more, or less than the streams that enter it bring
-to_river <- scf_against(side$q_routed, side$q_river_routed)
-to_enters <- scf_against(side$q_routed, side$in_routed, side$streams > 0)
-whole <- to_river %in% c("within 1 %", "above")
-short <- to_enters == "below"
 edge_side <- factor(e_row(side$edge_type), e_row(sort(unique(side$edge_type))))
 paired <- !is.na(side$river)
 both_w <- !is.na(side$share1)
@@ -424,6 +419,17 @@ combos[combos == ""] <- "none"
 # the gauge's segment
 s1 <- side[match(at_snap, side$id), ]
 val <- function(v, f = "%.3g") if (length(v) != 1 || is.na(v)) "none" else sprintf(f, v)
+at_gauge <- if (is.na(s1$id)) {
+  "Its segment is in none of the groups measured."
+} else {
+  c(
+    "The estimates there, over the river's flow at segment",
+    sprintf("  %s, %s m3/s by default and %s routed:", val(s1$river, "%.0f"), val(s1$q_river), val(s1$q_river_routed)),
+    sprintf("  routed PCIC %s m3/s, %s of the river's; entering by the tree: %s", val(s1$q_routed), val(ratio(s1$q_routed, s1$q_river_routed)),
+            if (!s1$on_tree) "not on the tree" else if (s1$streams == 0) "nothing" else paste(val(s1$in_default), "m3/s")),
+    sprintf("  by width: %s m beside %s m, a share of %s, or %s with width squared", val(s1$w), val(s1$w_river), val(s1$share1), val(s1$share2))
+  )
+}
 clim <- function(v) sprintf("%6.1f", v)
 none_side <- none[none$edge_type %in% scf_secondary, ]
 none_all <- stats::aggregate(none["n"], none["on_tree"], sum)
@@ -458,10 +464,11 @@ lines <- c(
   tab(km_by(x$kind, x$enters)),
   "",
   "A stream: a stream on its own line drains straight into it. A temperature model on this network has the segment, and some",
-  "of its water is known. Only the segment above, or nothing: on the network it only carries on what is above it, or starts.",
+  "of its water is known. Only passed on: what drains into it is off its own line too, or has no lookup row, so no stream's",
+  "water is new there. Nothing: it starts.",
   "Not on the tree: no model on this network has it, and a flow there serves a reader or a habitat model only.",
-  sprintf("Of the %s with only the segment above, %s carry streams that enter further up.", n_(sum(x$enters == "only the segment above")),
-          n_(sum(x$enters == "only the segment above" & x$streams > 0))),
+  sprintf("Of the %s only passed on, %s carry streams that enter further up, and at %s two or more such segments join.",
+          n_(sum(passed)), n_(sum(passed & x$streams > 0)), n_(sum(passed & walk$above[match(x$id, walk$id)] > 1))),
   sprintf("Waterbody connections get no estimate of their own: a stream enters %s of %s. The other %s on the tree pass on the flow",
           n_(sum(fed & x$kind == "waterbody connection")), n_(sum(x$kind == "waterbody connection")),
           n_(sum(!fed & x$on_tree & x$kind == "waterbody connection"))),
@@ -481,15 +488,14 @@ lines <- c(
   "",
   "## Routed PCIC as published",
   "on side channels, against routed PCIC at the river's segment:",
-  tab(count(to_river, edge_side)),
+  tab(count(scf_against(side$q_routed, side$q_river_routed), edge_side)),
   "and against the routed flow that enters by the tree:",
-  tab(count(to_enters, edge_side)),
+  tab(count(scf_against(side$q_routed, side$in_routed, side$streams > 0), edge_side)),
   "both at once (not comparable: no river's value, a stream with none, or nothing entering):",
   tab(count(side$class, edge_side)),
   sprintf("routed PCIC over the river's: %s", quart(est[, "routed"])),
-  sprintf("It cannot be the channel's own flow on %s of the %s side channels with a routed value: %s read the river's whole flow",
-          n_(sum(whole | short)), n_(sum(!is.na(side$q_routed))), n_(sum(whole))),
-  sprintf("or more, and %s less than the streams that enter bring. On the rest nothing here can tell.", n_(sum(short))),
+  "None of this says whether the value is right: a side channel's own flow could be any of them, and the nearest river segment",
+  "can lie above a stream that joins through the side channel.",
   "on the other kinds, against the routed flow that enters by the tree:",
   tab(count(scf_against(x$q_routed, x$in_routed, x$streams > 0)[x$kind != "side channel"], droplevels(x$kind[x$kind != "side channel"]))),
   "",
@@ -553,12 +559,9 @@ lines <- c(
   sprintf("  mean of the twelve months: %.1f m3/s West, %.1f East, a share of %.1f %%", mean(g$by_month$q_side), mean(g$by_month$q_main),
           100 * mean(g$by_month$q_side) / mean(g$by_month$q_side + g$by_month$q_main)),
   sprintf("The snap puts it on segment %.0f (edge type %.0f), %.0f m away. The line nearest the gauge, %.0f (%.0f m, edge type %.0f), has",
-          at_snap, s1$edge_type, near$dist[match(at_snap, near$id)], near$id[1], near$dist[1], near$edge_type[1]),
-  "no lookup row and no value of any kind. The estimates there, over the river's flow at segment",
-  sprintf("  %s, %s m3/s by default and %s routed:", val(s1$river, "%.0f"), val(s1$q_river), val(s1$q_river_routed)),
-  sprintf("  routed PCIC %s m3/s, %s of the river's; entering by the tree: %s", val(s1$q_routed), val(ratio(s1$q_routed, s1$q_river_routed)),
-          if (!s1$on_tree) "not on the tree" else if (s1$streams == 0) "nothing" else paste(val(s1$in_default), "m3/s")),
-  sprintf("  by width: %s m beside %s m, a share of %s, or %s with width squared", val(s1$w), val(s1$w_river), val(s1$share1), val(s1$share2)),
+          at_snap, near$edge_type[match(at_snap, near$id)], near$dist[match(at_snap, near$id)], near$id[1], near$dist[1], near$edge_type[1]),
+  "no lookup row and no value of any kind.",
+  at_gauge,
   "One case. The gauge ran while its share was falling, and the estimates are for 1981 to 2010.",
   "",
   "## Checks",
