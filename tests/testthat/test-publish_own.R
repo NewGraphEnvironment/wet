@@ -61,7 +61,10 @@ own_reached <- c(
   # routed run and table: both guards hold the reports' `routed:` line to the run they name
   "R/wet_segment_monthly.R",
   # wet_dataset_table(), which wet_timebase() calls to split a dataset ID
-  "R/wet_db_load.R"
+  "R/wet_db_load.R",
+  # wet_hydat(), through which scripts/wb_output.R opens HYDAT for the river mouths in its report: it
+  # returns a path, and the file there is the release named whichever way it arrived
+  "R/wet_hydat.R"
 )
 # The scripts that make what the table scripts read, the run and the fit. Nothing recomputes the
 # run's key or the daily shape's code md5 after they are made, so for a file only these reach the
@@ -69,8 +72,9 @@ own_reached <- c(
 fit_scripts <- c("scripts/wb_inputs.R", "scripts/wb_stations.R", "scripts/wb_province.R", "scripts/wb_validate.R",
                  "scripts/wb_aet_compare.R", "scripts/wb_pooled_test.R", "scripts/wb_shape_daily.R")
 # Listed files those reach: scripts/wb_shape_daily.R reads daily flow for its Chinook comparison,
-# which goes to its report and cv_shape_daily.rds and not to shape_daily.rds
-fit_reached <- c("R/wet_station_daily.R", "R/wet_station_list.R", "R/wet_bcenv_daily.R")
+# which goes to its report and cv_shape_daily.rds and not to shape_daily.rds. R/wet_hydat.R gives it
+# and scripts/wb_stations.R the path of the release they name, and refuses a file of another
+fit_reached <- c("R/wet_station_daily.R", "R/wet_station_list.R", "R/wet_bcenv_daily.R", "R/wet_hydat.R")
 # A file changed since the tables were built that the list does not name and that neither the table
 # scripts nor those behind the run and the fit reach: it stops a BUILD until it is listed
 own_reach <- function(entry, root) walk_reach(entry, root, lists = "scripts/discharge_publish_own.R")

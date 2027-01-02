@@ -5,37 +5,41 @@
 # must give the same numbers on every machine names its release instead and
 # reads it from this per-user cache, one copy shared by every checkout.
 #
-# A release missing from the cache is downloaded only while ECCC still serves
-# it: ECCC keeps only its current release. A superseded one has to be copied in
-# by hand, from the private backup at s3://fresh-bc/hydat/<release>/ or any
-# other copy; the checks below are what make such a copy safe to use.
+# wet downloads no release (#405). ECCC serves HYDAT from a folder its robots.txt
+# asks every script to leave alone, so a person fetches a new release in a
+# browser, and the error for a missing one says how. ECCC keeps only its newest
+# release: an older one is copied in from the private backup at
+# s3://fresh-bc/hydat/<release>/ or any other copy. The checks below are what make
+# a file put here by hand safe to use. Every call checks that the file is whole by
+# its size and holds the release named; `integrity = TRUE` also has SQLite read
+# every page, about half a minute, for the first use of a new file.
 # Internal, because that backup is not reachable outside NGE.
-wet_hydat <- function(release, cache_dir = tools::R_user_dir("wet", "cache")) {
+wet_hydat <- function(release, cache_dir = tools::R_user_dir("wet", "cache"), integrity = FALSE) {
   if (!is.character(release) || length(release) != 1L || is.na(release) || !grepl("^[0-9]{8}$", release)) {
     stop("`release` must be one HYDAT release as YYYYMMDD", call. = FALSE)
   }
-  root <- file.path(cache_dir, "hydat")
-  f <- file.path(root, release, "Hydat.sqlite3")
-  if (!file.exists(f)) {
-    backup <- sprintf("copy Hydat.sqlite3 from the backup at s3://fresh-bc/hydat/%s/ (check its md5) to %s",
-                      release, f)
-    current <- tryCatch(wet_hydat_remote(), error = function(e) {
-      wet_hydat_unavailable("HYDAT ", release, " is not in the cache and wet could not ask ECCC for its ",
-                            "current release (", conditionMessage(e), "); ", backup)
-    })
-    # an answer that is not a release means ECCC's page changed: an error to
-    # fix, not a release that cannot be had
-    if (!is.character(current) || length(current) != 1L || !grepl("^[0-9]{8}$", current)) {
-      stop("ECCC's current HYDAT release read as ", deparse(current), ", not YYYYMMDD", call. = FALSE)
-    }
-    if (!identical(current, release)) {
-      wet_hydat_unavailable("HYDAT ", release, " is not in the cache and ECCC serves only HYDAT ", current,
-                            "; ", backup)
-    }
-    wet_hydat_fetch(release, root)
-  }
-  wet_hydat_check(f, release)
+  f <- file.path(cache_dir, "hydat", release, "Hydat.sqlite3")
+  if (!file.exists(f)) wet_hydat_missing(release, f, cache_dir)
+  wet_hydat_check(f, release, integrity)
   f
+}
+
+# What a person does about a release that is not in the cache. The page is the one
+# tidyhydat's own message names; a person opens it, no script does.
+wet_hydat_missing <- function(release, f, cache_dir) {
+  own <- identical(cache_dir, tools::R_user_dir("wet", "cache"))
+  wet_hydat_unavailable(
+    "HYDAT ", release, " is not in the cache, and wet does not download it: ECCC asks scripts to leave its ",
+    "folder alone.\n",
+    "If it is ECCC's newest release, download Hydat_sqlite3_", release, ".zip in a browser from\n",
+    "  https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/\n",
+    "make the folder\n  ", dirname(f), "\nunzip the download, and put its .sqlite3 file there as\n  ", f, "\n",
+    "Then check the new file once, in R (about half a minute):\n",
+    "  wet:::wet_hydat(\"", release, "\"", if (!own) paste0(", cache_dir = ", deparse(cache_dir)),
+    ", integrity = TRUE)\n",
+    "ECCC keeps only its newest release: copy an older one from the backup at s3://fresh-bc/hydat/", release,
+    "/ (check its md5), or from any other copy."
+  )
 }
 
 # A cached file must be whole and hold `release`. SQLite refuses most
@@ -60,43 +64,9 @@ wet_hydat_check <- function(f, release, integrity = FALSE) {
   invisible(f)
 }
 
-# Download ECCC's current release into a partial directory of this call's own
-# beside the cache entry, and move it into place only once it is whole and its
-# VERSION says it is `release`, so an interrupted download or a release ECCC
-# replaced in the meantime never lands under a release's name. Two callers
-# fetching at once each download; the first rename wins and the second uses it.
-wet_hydat_fetch <- function(release, root) {
-  dir.create(root, recursive = TRUE, showWarnings = FALSE)
-  stale <- list.files(root, pattern = paste0("^[.]", release, "[.]partial-"), all.files = TRUE, full.names = TRUE)
-  unlink(stale[difftime(Sys.time(), file.mtime(stale), units = "days") > 1], recursive = TRUE)
-  partial <- tempfile(paste0(".", release, ".partial-"), tmpdir = root)
-  dir.create(partial)
-  on.exit(unlink(partial, recursive = TRUE), add = TRUE)
-  wet_hydat_download(partial)
-  tryCatch(wet_hydat_check(file.path(partial, "Hydat.sqlite3"), release, integrity = TRUE),
-           error = function(e) stop("the download failed its check: ", conditionMessage(e), call. = FALSE))
-  target <- file.path(root, release)
-  # a rename onto a directory another run has just filled fails, and that run's copy is used
-  if (!suppressWarnings(file.rename(partial, target)) && !file.exists(file.path(target, "Hydat.sqlite3"))) {
-    stop("could not move the download into ", target, call. = FALSE)
-  }
-  invisible(file.path(target, "Hydat.sqlite3"))
-}
-
 # The release cannot be had here, as opposed to a cache holding the wrong file:
 # a classed error, so a live test can skip on this and on nothing else.
 wet_hydat_unavailable <- function(...) {
   stop(structure(class = c("wet_hydat_unavailable", "error", "condition"),
                  list(message = paste0(...), call = NULL)))
-}
-
-# The two calls that reach ECCC, kept apart so tests can stand them in.
-wet_hydat_remote <- function() {
-  if (!requireNamespace("tidyhydat", quietly = TRUE)) stop("install tidyhydat to download HYDAT", call. = FALSE)
-  tidyhydat::hy_remote()
-}
-
-wet_hydat_download <- function(dir) {
-  if (!requireNamespace("tidyhydat", quietly = TRUE)) stop("install tidyhydat to download HYDAT", call. = FALSE)
-  tidyhydat::download_hydat(dl_hydat_here = dir, ask = FALSE)
 }

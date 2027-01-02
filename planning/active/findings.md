@@ -69,6 +69,11 @@ The article's three anonymous recipes (`read`, `read-daily`, `read-group`) ran a
 - The 2026-10-19 release was downloaded by hand for move 53, and is backed up.
 - The publisher's former page on canada.ca for the national archive answers with its 404 page (2027-01-01), so the message names the download page.
 
+## wet_hydat() after the change (2027-01-02)
+
+- On the 2026-07-17 file in the cache (1.3 GB), the full check took 40 s and the check on every call 0.2 s; both pass.
+- **One request reached ECCC while this was built.** The new test of the message was run against the old code first, to see it fail, without standing in for the download in one of its two cases: the old code read ECCC's index once and its next request was answered HTTP 403. No file was downloaded, and the code that did it is gone.
+
 ## Move 53, building beside this (read at a400bbd7)
 
 It edits `scripts/discharge_publish_own.R`, `tests/testthat/helper-hydat.R`, `CLAUDE.md`, `NEWS.md` and `research/README.md`, which this move edits too, and none of the five files with a default. Its tables are built and its BUILD and upload are still to come, from its own branch, with no merge of `main` in between. So either may merge first, as long as it has uploaded before it takes this in.
