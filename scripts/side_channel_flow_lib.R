@@ -152,6 +152,15 @@ scf_width_share <- function(w_side, w_main, n) {
 # The same flow: within 1 % of `to`, or within 0.00001 m3/s, the decimals the tables are rounded to
 scf_same <- function(q, to) abs(q - to) <= pmax(0.01 * to, 1e-5 * (1 + 1e-6))
 
+# One flow against another, where both are known. Two zeros agree on nothing, so they are apart.
+scf_against_levels <- c("within 1 %", "above", "below", "both zero", "not comparable")
+scf_against <- function(q, to, ok = TRUE) {
+  out <- ifelse(scf_same(q, to), "within 1 %", ifelse(q > to, "above", "below"))
+  out[q %in% 0 & to %in% 0] <- "both zero"
+  out[is.na(q) | is.na(to) | !(ok %in% TRUE)] <- "not comparable"
+  factor(out, scf_against_levels)
+}
+
 # What a routed value is: `river` and `enters` are the same source's flow at the river's segment and
 # entering by the tree, `streams` how many enter. First match, set last to first.
 scf_classes <- c("the river's", "the entering water's", "both", "neither", "zero", "not comparable", "no routed value")
@@ -168,15 +177,19 @@ scf_class <- function(q, river, enters, streams) {
   factor(out, scf_classes)
 }
 
-# Each row's estimates: how many there are, and the largest over the smallest where there are two
-scf_spread <- function(m) {
-  n <- rowSums(!is.na(m))
+# Each row's estimates: how many there are, and the largest over the smallest where there are two. `of`
+# names the estimate each column belongs to: one width gives a share at each exponent, and is one
+scf_spread <- function(m, of = seq_len(ncol(m))) {
+  stopifnot(length(of) == ncol(m))
+  has <- vapply(unique(of), function(k) rowSums(!is.na(m[, of == k, drop = FALSE])) > 0, logical(nrow(m)))
+  n <- as.integer(rowSums(matrix(has, nrow(m))))
   two <- n >= 2
   ratio <- rep(NA_real_, nrow(m))
-  hi <- do.call(pmax, c(lapply(seq_len(ncol(m)), function(j) m[, j]), na.rm = TRUE))
-  lo <- do.call(pmin, c(lapply(seq_len(ncol(m)), function(j) m[, j]), na.rm = TRUE))
+  cols <- lapply(seq_len(ncol(m)), function(j) m[, j])
+  hi <- do.call(pmax, c(cols, na.rm = TRUE))
+  lo <- do.call(pmin, c(cols, na.rm = TRUE))
   ratio[two] <- hi[two] / lo[two]
-  data.frame(n = as.integer(n), ratio = ratio)
+  data.frame(n = n, ratio = ratio)
 }
 
 # ---- the gauges -------------------------------------------------------------------------------------
@@ -245,15 +258,20 @@ scf_down_sql <- "
                                  ORDER BY a.linear_feature_id), '')) AS md5
   FROM whse_basemapping.fwa_stream_networks_sp s JOIN fwapg.mainflow_tree_area a USING (linear_feature_id)
   WHERE s.watershed_group_code = $1"
-# An md5 of the lines the pairs and widths are measured on: each stream's and bank's length and ends
+# An md5 of the lines a group's widths are measured on: its streams in a river polygon, and that
+# polygon's banks in whichever group they are
 scf_line_sql <- "
-  SELECT md5(string_agg(concat_ws(':', k, id, edge_type, waterbody_key, len, ST_XMin(g), ST_YMin(g), ST_XMax(g), ST_YMax(g)), ','
-                        ORDER BY k, id)) AS md5
-  FROM (SELECT 's' AS k, linear_feature_id AS id, edge_type, waterbody_key, length_metre AS len, geom AS g
-        FROM whse_basemapping.fwa_stream_networks_sp WHERE watershed_group_code = $1
-        UNION ALL
-        SELECT 'b', linear_feature_id, edge_type, waterbody_key, length_metre, geom
-        FROM whse_basemapping.fwa_linear_boundaries_sp WHERE watershed_group_code = $1) x"
+  WITH s AS (
+    SELECT linear_feature_id AS id, edge_type, waterbody_key, geom FROM whse_basemapping.fwa_stream_networks_sp
+    WHERE watershed_group_code = $1 AND waterbody_key IN (SELECT waterbody_key FROM whse_basemapping.fwa_rivers_poly)
+  ), x AS (
+    SELECT 's' AS k, id, edge_type, waterbody_key, geom FROM s
+    UNION ALL
+    SELECT 'b', b.linear_feature_id, b.edge_type, b.waterbody_key, b.geom FROM whse_basemapping.fwa_linear_boundaries_sp b
+    WHERE b.waterbody_key IN (SELECT waterbody_key FROM s) AND b.edge_type IN (1800, 1825, 1900, 1850, 1875, 1950)
+  )
+  SELECT md5(coalesce(string_agg(concat_ws(':', k, id, edge_type, waterbody_key, md5(ST_AsBinary(geom))), ',' ORDER BY k, id), '')) AS md5
+  FROM x"
 # Segments with no lookup row, by edge type and whether on the tree
 scf_none_sql <- "
   SELECT s.edge_type::float8 AS edge_type, a.linear_feature_id IS NOT NULL AS on_tree, count(*) AS n
@@ -280,26 +298,28 @@ scf_pair_sql <- function(own_line) {
 }
 # Bank to bank at 5 points a segment, the mean: from each to the nearest right bank and the nearest left
 # one of its own river polygon, an island's banks among them, as the atlas database measures its mapped
-# widths at 30. Every main-flow segment of a double-line river, and the side channels in $2. `atlas` is
-# the mapped width there, NULL where the atlas width is not mapped.
-scf_width_sql <- "
+# widths at 30. Every main-flow segment of a double-line river in the group, and the side channels in
+# $2; or, by scf_width_of_sql, the segments in $1 and no others.
+scf_width_from <- function(which) sprintf("
   WITH pt AS (
     SELECT s.linear_feature_id AS id, s.waterbody_key, ST_LineInterpolatePoint(ST_Force2D(s.geom), f) AS geom
     FROM whse_basemapping.fwa_stream_networks_sp s CROSS JOIN unnest(ARRAY[0.1, 0.3, 0.5, 0.7, 0.9]::float8[]) f
-    WHERE s.watershed_group_code = $1 AND (s.edge_type = 1250 OR s.linear_feature_id = ANY($2::bigint[]))
-  ), w AS (
-    SELECT pt.id, avg(r.d + l.d) AS width
-    FROM pt
-    CROSS JOIN LATERAL (
-      SELECT ST_Distance(b.geom, pt.geom) AS d FROM whse_basemapping.fwa_linear_boundaries_sp b
-      WHERE b.waterbody_key = pt.waterbody_key AND b.edge_type IN (1800, 1825, 1900) ORDER BY b.geom <-> pt.geom LIMIT 1) r
-    CROSS JOIN LATERAL (
-      SELECT ST_Distance(b.geom, pt.geom) AS d FROM whse_basemapping.fwa_linear_boundaries_sp b
-      WHERE b.waterbody_key = pt.waterbody_key AND b.edge_type IN (1850, 1875, 1950) ORDER BY b.geom <-> pt.geom LIMIT 1) l
-    WHERE r.d < 4000 AND l.d < 4000
-    GROUP BY 1
+    WHERE %s
   )
-  SELECT w.id::float8 AS id, w.width, c.channel_width::float8 AS atlas
-  FROM w LEFT JOIN whse_basemapping.fwa_stream_networks_channel_width c
-    ON c.linear_feature_id = w.id AND c.channel_width_source = 'FWA_RIVERS_POLY'
-  ORDER BY 1"
+  SELECT pt.id::float8 AS id, avg(r.d + l.d) AS width
+  FROM pt
+  CROSS JOIN LATERAL (
+    SELECT ST_Distance(b.geom, pt.geom) AS d FROM whse_basemapping.fwa_linear_boundaries_sp b
+    WHERE b.waterbody_key = pt.waterbody_key AND b.edge_type IN (1800, 1825, 1900) ORDER BY b.geom <-> pt.geom LIMIT 1) r
+  CROSS JOIN LATERAL (
+    SELECT ST_Distance(b.geom, pt.geom) AS d FROM whse_basemapping.fwa_linear_boundaries_sp b
+    WHERE b.waterbody_key = pt.waterbody_key AND b.edge_type IN (1850, 1875, 1950) ORDER BY b.geom <-> pt.geom LIMIT 1) l
+  WHERE r.d < 4000 AND l.d < 4000
+  GROUP BY 1 ORDER BY 1", which)
+scf_width_sql <- scf_width_from("s.watershed_group_code = $1 AND (s.edge_type = 1250 OR s.linear_feature_id = ANY($2::bigint[]))")
+scf_width_of_sql <- scf_width_from("s.linear_feature_id = ANY($1::bigint[])")
+# The atlas database's mapped width of a group's main-flow segments
+scf_atlas_sql <- "
+  SELECT s.linear_feature_id::float8 AS id, c.channel_width::float8 AS atlas
+  FROM whse_basemapping.fwa_stream_networks_sp s JOIN whse_basemapping.fwa_stream_networks_channel_width c USING (linear_feature_id)
+  WHERE s.watershed_group_code = $1 AND s.edge_type = 1250 AND c.channel_width_source = 'FWA_RIVERS_POLY' ORDER BY 1"

@@ -20,8 +20,8 @@
 # at HEAD, and the live scenario build's list of segments the same way. The annual rows are kept under
 # <WET_DATA_ROOT>/side_channel_flow/, named by that digest and the query, so only the first run on a
 # build reads its parts (1.2 GB); WET_SCF_PARTS may name a directory holding a copy of them, each held
-# to the manifest's md5. Each group's pairs and widths are kept there too, and measured again when its
-# lines, tree or lookup change. The database must be the one the build names, by WET_FWAPG_COMMIT and by
+# to the manifest's md5. Each group's widths are kept there too, and measured again when the streams and
+# banks they are measured on change; a sample is measured again on every run. The database must be the one the build names, by WET_FWAPG_COMMIT and by
 # the md5s of the main-flow tree and the lookup. WET_WORKERS (4) processes, each with one connection.
 #
 # WET_SCF_GROUPS=KLIN,QUES is a trial: the province's counts and md5s are not checked. WET_SCF_PLANT
@@ -93,11 +93,11 @@ annual_sql <- "SELECT linear_feature_id AS id, q_m3s AS q, pick, '%s' AS source
 f_annual <- file.path(root, "side_channel_flow", sprintf("annual_%s.parquet", substr(wet:::wet_md5_text(c(flow$md5, annual_sql)), 1, 10)))
 dir.create(dirname(f_annual), recursive = TRUE, showWarnings = FALSE)
 cached <- file.exists(f_annual)
-verified <- function() {
+verified <- function(parts) {
   v <- wet_catalog_verify(parts)
   if (!all(v$ok)) stop("published parts do not match their manifest: ", paste(v$key[!v$ok], collapse = ", "))
 }
-if (!cached) verified()
+if (!cached) verified(parts)
 
 # ---- the reads, side by side --------------------------------------------------------------------------
 pg <- function(read_only = TRUE) {
@@ -117,32 +117,34 @@ duck <- function(threads) {
 }
 scratch <- tempfile("scf_")
 dir.create(scratch)
-# the pairs and widths of a group are kept too, named by md5s of its lines, tree and lookup, read on every run
+# the widths of a group are kept too, named by an md5 of the lines they are measured on, read on every run
 measured <- file.path(normalizePath(root), "side_channel_flow", "measured")
 dir.create(measured, showWarnings = FALSE)
-measure_sql <- list(pair = scf_pair_sql(routed_own_line_sql), width = scf_width_sql)
 digest_of <- function(x) {
   f <- tempfile()
   on.exit(unlink(f))
   writeLines(x, f)
   unname(tools::md5sum(f))
 }
+ids <- function(x) paste0("{", paste(sprintf("%.0f", x), collapse = ","), "}")
 counts_only <- plant == "kind"  # its check comes before anything else is used
 read_group <- function(wsg) {
   conn <- .GlobalEnv$worker_conn
   get <- function(sql, ...) DBI::dbGetQuery(conn, sql, params = list(wsg, ...))
-  ids <- function(x) paste0("{", paste(sprintf("%.0f", x), collapse = ","), "}")
   off <- get(scf_off_sql(routed_own_line_sql))
   if (counts_only) return(list(off = off))
   side <- off[scf_kind(off$edge_type) == "side channel", ]
   md5 <- c(tree = get(sla_tree_sql)$md5, lut = get(sla_lut_sql)$md5, down = get(scf_down_sql)$md5)
-  f <- file.path(measured, sprintf("%s_%s.rds", wsg, substr(digest_of(c(md5, get(scf_line_sql)$md5, unlist(measure_sql))), 1, 10)))
+  in_river <- ids(side$id[side$waterbody == "river"])
+  f <- file.path(measured, sprintf("%s_%s.rds", wsg, substr(digest_of(c(get(scf_line_sql)$md5, scf_width_sql, in_river)), 1, 10)))
   if (!file.exists(f)) {
-    m <- list(pair = get(measure_sql$pair, ids(side$id)), width = get(measure_sql$width, ids(side$id[side$waterbody == "river"])))
-    saveRDS(m, paste0(f, ".", Sys.getpid()))
+    saveRDS(get(scf_width_sql, in_river), paste0(f, ".", Sys.getpid()))
     file.rename(paste0(f, ".", Sys.getpid()), f)
   }
-  c(list(off = off, none = get(scf_none_sql), md5 = md5), readRDS(f))
+  width <- readRDS(f)
+  atlas <- get(scf_atlas_sql)
+  width$atlas <- atlas$atlas[match(width$id, atlas$id)]
+  list(off = off, none = get(scf_none_sql), md5 = md5, pair = get(scf_pair_sql(routed_own_line_sql), ids(side$id)), width = width)
 }
 # one published part's annual rows, kept as a file here
 read_part <- function(p) {
@@ -168,8 +170,8 @@ if (length(trial)) {
 copied <- nzchar(copy)
 cl <- parallel::makeCluster(workers)
 wd <- getwd()
-parallel::clusterExport(cl, c("wd", "pg", "duck", "scratch", "counts_only", "copied", "annual_sql", "read_group", "read_part",
-                              "routed_own_line_sql", "measured", "measure_sql", "digest_of"))
+parallel::clusterExport(cl, c("wd", "pg", "duck", "scratch", "counts_only", "copied", "annual_sql", "ids", "read_group", "read_part",
+                              "routed_own_line_sql", "measured", "digest_of"))
 invisible(parallel::clusterEvalQ(cl, {
   setwd(wd)
   source("scripts/segment_lut_area_lib.R")
@@ -198,8 +200,7 @@ x$kind <- scf_kind(x$edge_type)
 cells <- scf_cells(x)
 research <- scf_split_research(cells)
 backlog <- scf_split_backlog(cells)
-hold("each kind's segments are those of the table's rows",
-     identical(unname(scf_kind_totals(cells)), as.integer(table(x$kind))) && sum(cells$n) == nrow(x))
+stopifnot(identical(unname(scf_kind_totals(cells)), as.integer(table(x$kind))), sum(cells$n) == nrow(x))
 if (!length(trial)) {
   hold("96,431 segments are off their line, 65,634 of them on the main-flow tree",
        nrow(x) == 96431L && sum(x$on_tree) == 65634L)
@@ -223,7 +224,7 @@ width <- bind("width")
 none <- bind("none")
 d <- duck(workers)
 if (!cached) {
-  verified()
+  verified(parts)
   f_new <- paste0(f_annual, ".", Sys.getpid())
   DBI::dbExecute(d, sprintf("COPY (SELECT * FROM read_parquet([%s]) ORDER BY source, id) TO '%s' (FORMAT parquet)",
                             wet:::wet_sql_in(d, unlist(r[what == "part"])), f_new))
@@ -237,11 +238,14 @@ q <- DBI::dbGetQuery(d, sprintf("SELECT id::DOUBLE AS id, q, pick, source FROM r
 sp <- scen$k[scen$k$forcing == "ensemble", ]
 hold("the scenario build has an ensemble part a pathway", setequal(sp$scenario, c("rcp45", "rcp85")) && nrow(sp) == 2L)
 duckdb::duckdb_register(d, "off_line", data.frame(id = as.integer(x$id)))
-f_scen <- file.path(root, "side_channel_flow", sprintf("scenario_segments_%s.parquet", substr(scen$md5, 1, 10)))
+scen_sql <- "SELECT DISTINCT linear_feature_id AS id FROM read_parquet([%s], hive_partitioning = false) ORDER BY 1"
+f_scen <- file.path(root, "side_channel_flow", sprintf("scenario_segments_%s.parquet",
+                                                       substr(wet:::wet_md5_text(c(scen$md5, scen_sql, sp$key)), 1, 10)))
 if (!file.exists(f_scen)) {
+  verified(sp)
   f_new <- paste0(f_scen, ".", Sys.getpid())
-  DBI::dbExecute(d, sprintf("COPY (SELECT DISTINCT linear_feature_id AS id FROM read_parquet([%s], hive_partitioning = false)
-    ORDER BY 1) TO '%s' (FORMAT parquet)", wet:::wet_sql_in(d, sp$href), f_new))
+  DBI::dbExecute(d, sprintf("COPY (%s) TO '%s' (FORMAT parquet)", sprintf(scen_sql, wet:::wet_sql_in(d, sp$href)), f_new))
+  verified(sp)
   invisible(file.rename(f_new, f_scen))
 }
 n_scen <- DBI::dbGetQuery(d, sprintf("SELECT count(*) AS n, count(*) FILTER (id IN (SELECT id FROM off_line)) AS off
@@ -294,13 +298,15 @@ side$dist <- pair$dist[j]
 at_width <- function(id) width$width[match(id, width$id)]
 side$w <- at_width(side$id)
 side$w_river <- at_width(side$river)
-if (plant == "pair") {
-  k <- which(!is.na(side$w) & !is.na(side$w_river) & side$w != side$w_river)[1]
-  side$w_river[k] <- side$w[k]
-}
-has <- merge(side[!is.na(side$w_river), c("id", "river", "w_river")], width[c("id", "width")], by.x = "river", by.y = "id")
-hold("each river's width is the one measured on its own segment",
-     nrow(has) == sum(!is.na(side$w_river)) && identical(has$w_river, has$width))
+if (plant == "pair") side$w_river <- at_width(side$id)
+# both widths of a pair, measured again from the database with no cache and no group, at 200 pairs spread over the ids
+both <- which(!is.na(side$w) & !is.na(side$w_river))
+again_at <- unique(both[round(seq(1, length(both), length.out = 200))])
+again <- DBI::dbGetQuery(conn, scf_width_of_sql, params = list(ids(unique(c(side$id[again_at], side$river[again_at])))))
+off_by <- abs(c(again$width[match(side$id[again_at], again$id)] - side$w[again_at],
+                again$width[match(side$river[again_at], again$id)] - side$w_river[again_at]))
+hold(sprintf("both widths of %d pairs, measured again segment by segment, are the ones used", length(again_at)),
+     length(again_at) > 0 && !anyNA(off_by) && all(off_by <= 1e-6))
 side$q_river <- q_default(side$river)
 side$q_river_routed <- q_routed(side$river)
 side$share1 <- scf_width_share(side$w, side$w_river, 1)
@@ -399,17 +405,17 @@ size <- cut(x$in_km2, c(-Inf, 1, 10, Inf), c("under 1 km2", "1 to 10", "over 10"
 fed <- x$enters == "a stream"
 through <- ratio(x$q_default, x$in_default)[x$kind == "connector"]  # NA where nothing enters
 default <- factor(ifelse(is.na(x$source), "no value", x$source), c("pcic_routed", "wet_balance", "no value"))
-single <- function(q, to, ok) {
-  ok <- ok %in% TRUE & !is.na(q) & !is.na(to)
-  k <- factor(ifelse(!ok, "not comparable", ifelse(scf_same(q, to), "within 1 %", ifelse(q > to, "above", "below"))),
-              c("within 1 %", "above", "below", "not comparable"))
-  k
-}
+# where routed PCIC cannot be a side channel's own flow, by PCIC's own figures: as much as the river's whole
+# flow or more, or less than the streams that enter it bring
+to_river <- scf_against(side$q_routed, side$q_river_routed)
+to_enters <- scf_against(side$q_routed, side$in_routed, side$streams > 0)
+whole <- to_river %in% c("within 1 %", "above")
+short <- to_enters == "below"
 edge_side <- factor(e_row(side$edge_type), e_row(sort(unique(side$edge_type))))
 paired <- !is.na(side$river)
 both_w <- !is.na(side$share1)
 abreast <- table(side$river[both_w])
-spread <- scf_spread(est)
+spread <- scf_spread(est, c("routed", "entering", "width", "width"))
 two <- spread$n >= 2
 finite <- two & is.finite(spread$ratio)
 big <- cut(spread$ratio[finite], c(0, 2, 5, 10, 100, Inf), c("under 2", "2 to 5", "5 to 10", "10 to 100", "100 and over"), right = FALSE)
@@ -475,14 +481,17 @@ lines <- c(
   "",
   "## Routed PCIC as published",
   "on side channels, against routed PCIC at the river's segment:",
-  tab(count(single(side$q_routed, side$q_river_routed, TRUE), edge_side)),
+  tab(count(to_river, edge_side)),
   "and against the routed flow that enters by the tree:",
-  tab(count(single(side$q_routed, side$in_routed, side$streams > 0), edge_side)),
+  tab(count(to_enters, edge_side)),
   "both at once (not comparable: no river's value, a stream with none, or nothing entering):",
   tab(count(side$class, edge_side)),
   sprintf("routed PCIC over the river's: %s", quart(est[, "routed"])),
+  sprintf("It cannot be the channel's own flow on %s of the %s side channels with a routed value: %s read the river's whole flow",
+          n_(sum(whole | short)), n_(sum(!is.na(side$q_routed))), n_(sum(whole))),
+  sprintf("or more, and %s less than the streams that enter bring. On the rest nothing here can tell.", n_(sum(short))),
   "on the other kinds, against the routed flow that enters by the tree:",
-  tab(count(single(x$q_routed, x$in_routed, x$streams > 0)[x$kind != "side channel"], droplevels(x$kind[x$kind != "side channel"]))),
+  tab(count(scf_against(x$q_routed, x$in_routed, x$streams > 0)[x$kind != "side channel"], droplevels(x$kind[x$kind != "side channel"]))),
   "",
   "## The water that enters by the tree",
   "the published default over the default flow of the streams that enter:",
@@ -515,7 +524,7 @@ lines <- c(
   "## The spread: each estimate over the river's flow",
   "side channels by the estimates they have:",
   tab(count(factor(combos, names(sort(table(combos), decreasing = TRUE))), edge_side)),
-  sprintf("with two or more: %s; the smallest is zero at %s. Elsewhere the largest over the smallest:", n_(sum(two)), n_(sum(two & !finite))),
+  sprintf("with two or more (a width is one, at either exponent): %s; the smallest is zero at %s. Elsewhere the largest over the smallest:", n_(sum(two)), n_(sum(two & !finite))),
   tab(count(big, rep("side channels", sum(finite)))[1, , drop = FALSE]),
   sprintf("  %s", quart(spread$ratio[finite])),
   "",

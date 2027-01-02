@@ -142,11 +142,21 @@ test_that("a routed value is classed by what it is within 1 % of", {
   expect_error(l$scf_class(1, 1:2, 1, 1), "length")
 })
 
+test_that("two zeros are not an agreement", {
+  l <- local_scf()
+  expect_identical(as.character(l$scf_against(c(0, 1, 2, 1, 0, 1, NA, 1), c(0, 1.005, 1, 2, 1, 0, 1, 1), c(rep(TRUE, 7), FALSE))),
+                   c("both zero", "within 1 %", "above", "below", "below", "above", "not comparable", "not comparable"))
+})
+
 test_that("the spread is the largest estimate over the smallest, where there are two", {
   l <- local_scf()
   s <- l$scf_spread(cbind(a = c(0.1, 0.2, NA, 0), b = c(0.4, NA, NA, 0.5), c = c(0.2, NA, NA, 0.1)))
   expect_identical(s$n, c(3L, 1L, 0L, 3L))
   expect_equal(s$ratio, c(4, NA, NA, Inf))
+  # one width at two exponents is one estimate, and both shares are in the spread once there is another
+  s <- l$scf_spread(cbind(a = c(NA, 0.1, NA), w1 = c(0.4, 0.4, NA), w2 = c(0.2, 0.2, NA)), c("a", "w", "w"))
+  expect_identical(s$n, c(1L, 2L, 0L))
+  expect_equal(s$ratio, c(NA, 4, NA))
 })
 
 test_that("a pair of gauges shares only the months complete at both", {
