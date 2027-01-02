@@ -84,6 +84,8 @@ test_that("no default is given directly to a comparison: wet_catalog_same() is a
   files <- unlist(lapply(c("R", "scripts", "data-raw", "vignettes", "tests"), function(d) {
     list.files(file.path(root, d), "[.](R|Rmd)$", recursive = TRUE, full.names = TRUE)
   }))
+  # testthat copies a failed test into _problems/, the allowed lines below among them
+  files <- files[basename(dirname(files)) != "_problems"]
   rel <- substring(files, nchar(root) + 2L)
   # what the comparison replaced is among what is read
   expect_true(all(c("scripts/segment_group.R", "scripts/segment_lut_area.R", "scripts/wb_run_published.R",
