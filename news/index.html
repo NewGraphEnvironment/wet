@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wet</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,11 +37,11 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/NewGraphEnvironment/wet/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/NewGraphEnvironment/wet/blob/v0.19.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="wet-development-version">wet (development version)<a class="anchor" aria-label="anchor" href="#wet-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.19.0" id="wet-0190">wet 0.19.0<a class="anchor" aria-label="anchor" href="#wet-0190"></a></h2>
 <ul><li>The water balance is fitted again on HYDAT 2026-10-19, the newest federal flow record, and no function changed. The record’s daily flows in 1981–2010 are the same as the release before at every gauge the balance uses, so the fit stays as good: held out, it misses annual runoff by 27.4 % at 315 gauges. Twelve gauges that sit partway up their watershed polygon now have their runoff taken over the area above the gauge, and their error falls from 22.9 % to 21.9 % (<a href="https://github.com/NewGraphEnvironment/wet/issues/389" class="external-link">#389</a>). Seven gauges that sat on a side channel or connector are on their river, the Quesnel near Quesnel among them, and routed PCIC’s error at the gauges reads 22.3 % in place of 23.1 %, from its flows being read at the right segments (<a href="https://github.com/NewGraphEnvironment/wet/issues/361" class="external-link">#361</a>, <a href="https://github.com/NewGraphEnvironment/wet/issues/393" class="external-link">#393</a>). Across the province the annual depth of runoff changes by a median 0.01 mm, and the default source at 27 of 4,532,843 segments (<code>research/water_balance_method.md</code>, “Accepting the next refit”).</li>
 </ul></div>
     <div class="section level2">

@@ -391,10 +391,10 @@ balance
 method](https://github.com/NewGraphEnvironment/wet/blob/main/research/water_balance_method.md).
 To cite this package:
 
-Irvine A (2026). *wet: Stream Flow and Water Temperature for the BC
+Irvine A (2027). *wet: Stream Flow and Water Temperature for the BC
 Freshwater Atlas*. New Graph Environment Ltd.
 <doi:10.5281/zenodo.23305781> <https://doi.org/10.5281/zenodo.23305781>.
-Version 0.18.1, <https://github.com/NewGraphEnvironment/wet>.
+Version 0.19.0, <https://github.com/NewGraphEnvironment/wet>.
 
 ### Data
 

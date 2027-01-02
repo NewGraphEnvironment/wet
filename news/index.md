@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.19.0
 
 - The water balance is fitted again on HYDAT 2026-10-19, the newest
   federal flow record, and no function changed. The record’s daily flows
