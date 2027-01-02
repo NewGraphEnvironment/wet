@@ -425,7 +425,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 50 | #379 | 64: the flow tables on the same segments (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/390 | D | 25, 49 | fable then opus |
 | - [x] 51 | #385 | 65: scenario flows per segment, from PCIC's gridded runs in the Fraser and its routed runs elsewhere (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/400 | J | 50 | fable then opus |
 | - [x] 52 | #392 | 66: a segment's own depth of runoff, measured (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/402 | D | 50 | opus |
-| - [ ] 53 | #393 | 67: the next refit: a newer HYDAT release, gauges on the area above them, and the snap and wording held for it (3 issues) | open | D | 44, 52 | fable then opus |
+| - [x] 53 | #393 | 67: the next refit: a newer HYDAT release, gauges on the area above them, and the snap and wording held for it (3 issues) | done: https://github.com/NewGraphEnvironment/wet/pull/426 | D | 44, 52 | fable then opus |
 | - [ ] 54 | #394 | 68: routed PCIC's flow at the segment (1 issue) | **waiting** on the fwapg fork: a segment's share of local flow taken by its own area, and the routed runs published again | D | 52 | opus |
 | - [x] 55 | #406 | 69: the Fraser's scenario flows published (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/415 | J | — | fable then opus |
 | - [ ] 56 | #407 | 70: scenario flows on the coast, Columbia and Peace (1 issue) | **waiting** on the fwapg fork: its crosswalk job run on PCIC's CMIP6 runs, or the owner's answer there not to run it | J | 54, 55 | fable then opus |
@@ -1844,7 +1844,7 @@ in the published columns.
 
 ### 67. The next refit: a newer HYDAT release, gauges on the area above them, and the snap and wording held for it
 
-- [ ] Carried by move 53, #393
+- [x] Carried by move 53, #393 (merged in https://github.com/NewGraphEnvironment/wet/pull/426)
 
 One refit of the water balance takes three things that each need it. #389: today 11 of the 336 accepted calibration gauges, and
 2 of the 117 accepted short-record test gauges, stand on a segment measured further down its river, so their depths are over a larger or smaller area than the one above the gauge, 6.3 % at
