@@ -40,6 +40,7 @@ Suggests:
     kableExtra,
     Kendall,
     knitr,
+    mgcv,
     ncdf4,
     rmarkdown,
     RPostgres,

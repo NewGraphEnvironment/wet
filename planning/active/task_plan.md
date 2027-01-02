@@ -46,11 +46,11 @@ Nobody approved a plan in this pane: the phases were drafted on 2027-01-02, revi
 
 ## Phase 1: The rule, alone
 
-- [ ] Read "Answered at the plan gate" in #428's body, if it is there, and record what it answers
-- [ ] `git fetch` and merge `origin/main` if it moved
-- [ ] Copy `station.parquet` and `manifest.json` of #425's built table to `<WET_DATA_ROOT>/temp_retrain/`, held to the md5 in `findings.md`; every script reads the copy, since that build can be made again
-- [ ] `scripts/temp_retrain_rule.R` and `tests/testthat/test-temp_retrain_rule.R`: the margin, the two ways of hiding, the two ways of counting, the groups, the simpler model's call and days as written above, and a verdict function from scores to a choice and its text. Tests, on made-up scores: each condition failing alone keeps air2stream; exactly 10 counts; a training set 10 worse is dropped for that model alone; a split between rivers and creeks; a missing or repeated score stops
-- [ ] The header holds the rule in words, the inputs by md5, and what was seen before it. Committed by itself, before any other script of this issue; the scoring script names that commit and refuses another version
+- [x] Read "Answered at the plan gate" in #428's body, if it is there, and record what it answers
+- [x] `git fetch` and merge `origin/main` if it moved
+- [x] Copy `station.parquet` and `manifest.json` of #425's built table to `<WET_DATA_ROOT>/temp_retrain/`, held to the md5 in `findings.md`; every script reads the copy, since that build can be made again
+- [x] `scripts/temp_retrain_rule.R` and `tests/testthat/test-temp_retrain_rule.R`: the margin, the two ways of hiding, the two ways of counting, the groups, the simpler model's call and days as written above, and a verdict function from scores to a choice and its text. Tests, on made-up scores: each condition failing alone keeps air2stream; exactly 10 counts; a training set 10 worse is dropped for that model alone; a split between rivers and creeks; a missing or repeated score stops
+- [x] The header holds the rule in words, the inputs by md5, and what was seen before it. Committed by itself, before any other script of this issue; the scoring script names that commit and refuses another version
 
 ## Phase 2: The stations
 

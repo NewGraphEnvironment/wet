@@ -100,3 +100,8 @@ mandate; the merge stays with me.
 ```
 
 built on 2027-01-02 by the plan session: PLAN-GATE pass 428-retrain-the-stream-temperature-models-on base=main sha=8f31e28bc37adec57f2b7c3cdf7272dcd02d7aaa n=428
+
+## Session 2027-01-02, the build
+
+- The plan gate passed and the build went on in the same session; origin/main had not moved
+- Phase 1: the rule and the whole of the simpler model, 44 expectations, registered before any fit on the new stations
