@@ -46,7 +46,7 @@ pak::pak("poissonconsulting/gsdd@{gsdd_sha}")
 gsdd::gsdd(data.frame(date, temperature), start_date = as.Date("1972-03-01"), end_date = as.Date("1972-11-30"))
 ```
 
-`test_score` holds the baseline's own predictions, made with a model of water temperature from air temperature called air2stream. So its scores can be worked out from these files alone. Its `candidate` named `own` is fitted to the site's own record: it shows what that kind of model can reach where there is a record, and is not a prediction of an unseen stream.
+`test_score` holds the baseline's own predictions, so its scores can be worked out from these files alone. They were made with air2stream, a model of water temperature from air temperature. Its `candidate` named `own` is fitted to the site's own record: it shows what that kind of model can reach where there is a record, and is not a prediction of an unseen stream.
 
 ## Good to know
 
