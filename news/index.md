@@ -1,6 +1,6 @@
 # Changelog
 
-## wet (development version)
+## wet 0.19.1
 
 - No function changed. The published flow on side channels and
   connectors was checked against what is known there. The Freshwater
