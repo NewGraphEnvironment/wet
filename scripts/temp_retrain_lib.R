@@ -8,10 +8,11 @@
 # WET_PSF_DIR, and what is printed is counts and scores of at least trn_least sites.
 
 trn_rule_file <- "scripts/temp_retrain_rule.R"
-trn_rule_commit <- "04f087fbabd2a379259644e504bc547ccf4124b7"   # the commit that registered the rule
+trn_rule_commit <- "ad58f0501846a2353778994bd7f841818bb86689"   # the rule with its Amendment 1
 trn_least <- 5L            # the fewest sites a printed class holds
 trn_min_days <- 365L       # observed days with air an air2stream fit needs, as wet_temp_fill() asks
-trn_catchment_md5 <- "9e1dbd86c6d8a9e4d032401185249c1e"  # the catchment tree's parts, as its tracked report names them
+# the catchment tree's parts, as its tracked report names them
+trn_catchment_md5 <- "9e1dbd86c6d8a9e4d032401185249c1e"
 
 # The data root, the main checkout's data/ when this runs from a worktree, and PSF's files.
 trn_root <- function() Sys.getenv("WET_DATA_ROOT", "data")
@@ -56,7 +57,7 @@ trn_held <- function(path, inputs = trn_inputs) {
 trn_named <- c("07FA008", "08HA016", "08HA068", "08MA003", "08ME030", "08NM242", "08NM249", "08NM250", "08NN029")
 # ... and those on a stream of their name that stay out, each with its reason
 trn_named_out <- c(
-  "08ME003" = "the atlas's reach there is below Cayoosh Creek, so its basin is nearly twice the gauge's",
+  "08ME003" = "its reach takes in Cayoosh Creek, which the gauge does not",
   "08NK031" = "a dam's forebay, not a stream"
 )
 
@@ -97,9 +98,19 @@ trn_psf_usable <- function(records, placement, choice) {
   structure(id[why == ""], dropped = table(factor(why[why != ""], levels)))
 }
 
+# Our stations with a year of days in the window.
+trn_long <- function(water) {
+  n <- table(water$station_number[water$date >= trn_window[1] & water$date <= trn_window[2]])
+  names(n)[n >= trn_min_days]
+}
+
+# A number for each station-day, `who` the stations: as text, millions of days take minutes.
+trn_day_key <- function(id, date, who) match(id, who) * 1e6 + as.integer(date)
+
 # The days PSF adds at our stations: only days `own` lacks, or it stops.
 trn_fill <- function(own, fill) {
-  k <- function(x) paste(x$station_number, x$date)
+  who <- unique(c(own$station_number, fill$station_number))
+  k <- function(x) trn_day_key(x$station_number, x$date, who)
   if (anyDuplicated(k(own)) || anyDuplicated(k(fill))) stop("a station-day is given twice", call. = FALSE)
   if (any(k(fill) %in% k(own))) stop("a filled day is one our own record holds", call. = FALSE)
   rbind(own, fill)
@@ -152,19 +163,20 @@ trn_sets <- function(test, group, related) {
 #   theta[[train]]      each site's own theta, NA where it does not train
 #   rows[[train]]       the simpler model's training rows, with `at`, the site's index
 #   series, air, years  per site: its own calendar, its air means (date, a7, a30), its truth seasons
+#   observed            per site: the degree days of its truth seasons, on its own record
 # `hidden` names the sites left out: a test passes one short of a set to plant a leak. Returns a
 # list per case of the predicted daily series by model; air2stream's other predictors, `mean` and
 # `donor`, ride along.
-trn_predict <- function(z, hidden, cases, train, models = trn_models) {
+trn_predict <- function(z, hidden, cases, train, models = trn_models, methods = tb_methods) {
   th <- z$theta[[train]]
   tr <- setdiff(which(!is.na(th[, 1])), hidden)
   i <- unique(cases$i)
   out <- stats::setNames(rep(list(list()), length(i)), i)
   if ("air2stream" %in% models) {
-    p <- lapply(stats::setNames(nm = tb_methods), function(m) {
+    p <- lapply(stats::setNames(nm = methods), function(m) {
       tb_predict(m, z$x[tr, , drop = FALSE], th[tr, , drop = FALSE], z$x[i, , drop = FALSE])$mean
     })
-    for (k in seq_along(i)) for (m in tb_methods) {
+    for (k in seq_along(i)) for (m in methods) {
       run <- if (m == "regression") "air2stream" else m
       out[[k]][[run]] <- tb_run(z$series[[i[k]]], tb_theta_inv(p[[m]][k, , drop = FALSE])[1, ])
     }
@@ -210,6 +222,40 @@ trn_rows <- function(days, air, x) {
   d[!is.na(d$a7) & !is.na(d$a30), ]
 }
 
+# ---- scores ------------------------------------------------------------------------------------
+trn_runs <- c("air2stream", "simple", "mean", "donor")
+# The scores of a set's cases, both models and air2stream's other predictors, for one training set: a
+# row per test site, way of hiding, run and truth season. Missing where a season has no degree days.
+trn_job <- function(z, set, train, models = trn_models, methods = tb_methods) {
+  p <- trn_predict(z, set$hidden, set$cases, train, models, methods)
+  one <- do.call(rbind, lapply(names(p), function(i) {
+    at <- as.integer(i)
+    s <- z$series[[at]]
+    do.call(rbind, lapply(names(p[[i]]), function(r) {
+      cbind(at = at, run = r, tb_score(s, p[[i]][[r]], z$years[[at]], z$gsdd_year), gsdd_obs = z$observed[[at]])
+    }))
+  }))
+  do.call(rbind, lapply(seq_len(nrow(set$cases)), function(k) {
+    cbind(one[one$at == set$cases$i[k], ], pool = set$cases$pool[k])
+  }))
+}
+# Each site's mean absolute degree day error over its seasons, with the means printed beside it.
+trn_site_mae <- function(sc) {
+  by <- intersect(c("at", "run", "train", "pool"), names(sc))
+  e <- data.frame(mae = abs(sc$gsdd - sc$gsdd_obs), gsdd_bias = sc$gsdd - sc$gsdd_obs, rmse = sc$rmse, bias = sc$bias)
+  stats::aggregate(e, sc[by], mean, na.action = stats::na.pass)
+}
+# The baseline's two tracked scores, from its report.
+trn_tracked <- function(f) {
+  l <- readLines(f)
+  v <- vapply(trn_pools, function(p) {
+    i <- grep(sprintf("^ *%s regression ", p), l)
+    as.numeric(strsplit(trimws(l[i[1]]), " +")[[1]][3])
+  }, 0)
+  if (anyNA(v)) stop("the baseline's report does not hold its two scores", call. = FALSE)
+  v
+}
+
 # ---- the leak check -----------------------------------------------------------------------------
 # A copy of the run's data with the days of the sites `move` (indices) changed, as if their sensors
 # had read a stream 5 degC warmer: the simpler model's rows, and air2stream's fits made again from
@@ -226,13 +272,42 @@ trn_moved <- function(z, move, train, add = 5) {
   z
 }
 # For each of a set's cases and each model, whether the prediction moves when the days of `move` do.
-trn_moves <- function(z, hidden, cases, train, move) {
-  a <- trn_predict(z, hidden, cases, train)
+# `a`: the predictions from the days as they are.
+trn_moves <- function(z, hidden, cases, train, move, a = trn_predict(z, hidden, cases, train)) {
   b <- trn_predict(trn_moved(z, move, train), hidden, cases, train)
   do.call(rbind, lapply(names(a), function(i) {
     data.frame(i = as.integer(i), model = trn_models,
                moved = vapply(trn_models, function(m) !identical(a[[i]][[m]], b[[i]][[m]]), NA), row.names = NULL)
   }))
+}
+
+# The cases the leak check looks at: two small creeks and two rivers, drawn by the rule's seed from
+# the test sites hidden with a neighbour that trains without PSF, each hidden both ways, for both
+# training sets. `neighbour` is that site, which a planted leak leaves in; `trainer` a site that trains.
+trn_leak_cases <- function(s, z, sets, each = 2L) {
+  near <- function(i) setdiff(intersect(trn_hidden(i, z$group, z$related, "blocked"), which(s$trains_without)), i)
+  ok <- which(s$test)
+  ok <- ok[vapply(ok, function(i) length(near(i)) > 0, NA)]
+  pick <- withr::with_seed(trn_boot_seed, unlist(lapply(trn_classes, function(k) {
+    i <- ok[s$class[ok] == k]
+    if (length(i) < each) stop("the leak check has too few sites of a class", call. = FALSE)
+    i[sample.int(length(i), each)]
+  })))
+  cases <- expand.grid(i = pick, pool = trn_pools, train = trn_trains, stringsAsFactors = FALSE)
+  lapply(seq_len(nrow(cases)), function(k) {
+    i <- cases$i[k]
+    hidden <- trn_hidden(i, z$group, z$related, cases$pool[k])
+    free <- setdiff(which(s$trains_without), hidden)
+    list(hidden = hidden, move = hidden, cases = cases[k, c("i", "pool")], train = cases$train[k],
+         neighbour = near(i)[1], trainer = free[1 + (k * 37L) %% length(free)])
+  })
+}
+trn_leak_job <- function(z, k) {
+  as_is <- trn_predict(z, k$hidden, k$cases, k$train)
+  a <- trn_moves(z, k$hidden, k$cases, k$train, k$move, as_is)
+  b <- trn_moves(z, k$hidden, k$cases, k$train, k$trainer, as_is)
+  data.frame(at = a$i, pool = k$cases$pool, train = k$train, model = a$model, hidden_moved = a$moved,
+             trainer_moved = b$moved)
 }
 
 # ---- intervals and classes ----------------------------------------------------------------------
@@ -247,12 +322,9 @@ trn_boot <- function(v, group, n = trn_boot_n, seed = trn_boot_seed) {
   })
   stats::quantile(m, c(0.05, 0.95), names = FALSE)
 }
-# Counts by class for a report, a class under trn_least sites joined to "fewer than 5 sites each".
-trn_counts <- function(class, levels = sort(unique(class))) {
-  n <- table(factor(class, levels))
-  small <- n > 0 & n < trn_least
-  c(stats::setNames(as.integer(n[n >= trn_least]), names(n)[n >= trn_least]),
-    if (any(small)) stats::setNames(sum(n[small]), sprintf("fewer than %d sites each (%d)", trn_least, sum(small))))
+# Counts for a report, one of fewer than trn_least sites shown as that.
+trn_few <- function(n) {
+  ifelse(n > 0 & n < trn_least, paste0("<", trn_least), format(as.integer(n), big.mark = ",", trim = TRUE))
 }
 trn_area_bins <- function(km2) {
   cut(km2, c(0, 5, 20, 100, 1000, Inf), c("under 5 km2", "5 to 20", "20 to 100", "100 to 1,000", "1,000 and over"),
@@ -260,22 +332,11 @@ trn_area_bins <- function(km2) {
 }
 
 # ---- workers ---------------------------------------------------------------------------------------
-# WET_WORKERS processes (4 by default), each loading the code again from disk and refused unless it
-# loaded what the caller hashed. A result does not depend on how many there are.
-trn_cluster <- function(pre) {
+# WET_WORKERS processes, 4 by default. A result does not depend on how many there are.
+trn_workers <- function() {
   n <- suppressWarnings(as.integer(Sys.getenv("WET_WORKERS", "4")))
   if (is.na(n) || n < 1L) stop("WET_WORKERS must be a whole number, 1 or more", call. = FALSE)
-  cl <- parallel::makeCluster(n)
-  sums <- parallel::clusterCall(cl, function() {
-    source("scripts/temp_retrain_lib.R")
-    trn_load()
-    trn_code_sums()
-  })
-  if (!all(vapply(sums, identical, NA, pre))) {
-    parallel::stopCluster(cl)
-    stop("a worker loaded code other than this run hashed: run it again", call. = FALSE)
-  }
-  cl
+  n
 }
 
 # ---- the code a score depends on ------------------------------------------------------------------

@@ -70,7 +70,8 @@ test_that("a PSF station is used only where its own files leave no doubt, an ass
                     clock_doubt = c(FALSE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE), clock = "UTC-7, assumed")
   pl <- data.frame(station_number = rev(id), placed = rev(c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE)),
                    doubt = rev(c(NA, NA, NA, NA, "a far larger stream as near", NA, NA)))
-  ch <- data.frame(station_number = id[c(1, 3, 4, 5)], choice = c("new place", "repeat of ours", "new place", "new place"))
+  ch <- data.frame(station_number = id[c(1, 3, 4, 5)],
+                   choice = c("new place", "repeat of ours", "new place", "new place"))
   u <- l$trn_psf_usable(rec, pl, ch)
   expect_identical(as.character(u), "P1")
   expect_identical(as.integer(attr(u, "dropped")), c(2L, 1L, 1L, 1L, 1L))
@@ -122,7 +123,8 @@ test_that("the fit and the calendar are wet_fill_prepare()'s", {
   expect_identical(f[1:3], p$open$q$par)
   expect_identical(f[["rmse"]], p$open$q$rmse)
   expect_identical(l$trn_calendar(w[0, ], a, "q")$n, 0L)
-  expect_false(identical(l$trn_fit_key(k$series, "c"), l$trn_fit_key(utils::modifyList(k$series, list(y = k$series$y + 1)), "c")))
+  other <- utils::modifyList(k$series, list(y = k$series$y + 1))
+  expect_false(identical(l$trn_fit_key(k$series, "c"), l$trn_fit_key(other, "c")))
 })
 
 test_that("both models predict a hidden site, and the leak check sees a neighbour left in", {
@@ -152,6 +154,38 @@ test_that("both models predict a hidden site, and the leak check sees a neighbou
   expect_identical(moves(setdiff(k$hidden, 12L), k$hidden), c(air2stream = TRUE, simple = TRUE))
 })
 
+test_that("a set is scored for each case, run and season, and a site's score is over its seasons", {
+  testthat::skip_if_not_installed("gsdd")
+  l <- local_trn_lib()
+  l$tb_traits <- c("elev", "log_area", "glacier")
+  z <- trn_world(l)
+  z$gsdd_year <- function(date, value, year) sum(value[format(date, "%Y") == year])
+  z$years[[2]] <- 2019:2020
+  z$observed <- lapply(1:12, function(i) l$tb_gsdd_observed(z$series[[i]], z$years[[i]], z$gsdd_year))
+  k <- l$trn_sets(1:2, z$group, z$related)
+  k <- k[[which(vapply(k, function(s) nrow(s$cases), 1L) == 3L)]]
+  environment(l$trn_job) <- l
+  sc <- l$trn_job(z, k, "without", "air2stream")
+  expect_identical(nrow(sc), (1L + 2L + 2L) * 3L)
+  expect_setequal(sc$run, c("air2stream", "mean", "donor"))
+  m <- l$trn_site_mae(sc)
+  one <- sc[sc$at == 2 & sc$run == "mean" & sc$pool == "blocked", ]
+  expect_equal(m$mae[m$at == 2 & m$run == "mean" & m$pool == "blocked"], mean(abs(one$gsdd - one$gsdd_obs)))
+})
+
+test_that("the leak check draws creeks and rivers hidden with a neighbour, and a planted one", {
+  l <- local_trn_lib()
+  z <- trn_world(l)
+  s <- data.frame(test = TRUE, trains_without = TRUE, class = rep(c("creek", "river"), 6))
+  k <- l$trn_leak_cases(s, z, NULL)
+  expect_length(k, 4 * 2 * 2)
+  for (j in k) {
+    expect_true(j$cases$i %in% j$hidden && j$neighbour %in% j$hidden && j$neighbour != j$cases$i)
+    expect_false(j$trainer %in% j$hidden)
+  }
+  expect_identical(as.integer(table(s$class[unique(vapply(k, function(j) j$cases$i, 1L))])), c(2L, 2L))
+})
+
 test_that("the simpler model's rows are the rule's days with their air and traits", {
   l <- local_trn_lib()
   z <- trn_world(l, 3)
@@ -175,8 +209,7 @@ test_that("an interval resamples whole drainage groups, and small classes are no
   b <- l$trn_boot(c(0, 0, 10, 10), c("a", "a", "b", "b"), n = 400)
   expect_equal(b, c(0, 10))
   expect_error(l$trn_boot(1:3, rep("a", 3)), "2 drainage groups")
-  n <- l$trn_counts(c(rep("x", 9), rep("y", 2), "z"))
-  expect_identical(n, c(x = 9L, "fewer than 5 sites each (2)" = 3L))
+  expect_identical(l$trn_few(c(0, 4, 5, 1234)), c("0", "<5", "5", "1,234"))
 })
 
 test_that("trn_code_files is what the scripts and the lib load and reach", {
@@ -184,6 +217,8 @@ test_that("trn_code_files is what the scripts and the lib load and reach", {
   l <- local_trn_lib()
   root <- testthat::test_path("..", "..")
   own <- c("scripts/temp_retrain_lib.R", "scripts/temp_retrain_inputs.R", "scripts/temp_retrain_rule.R")
+  expect_setequal(setdiff(walk_scripts(parse(file.path(root, "scripts/temp_retrain.R"), keep.source = FALSE)),
+                          l$trn_code_files), character())
   ex <- stats::setNames(lapply(file.path(root, own), parse, keep.source = FALSE), own)
   # trn_load()'s takes are spelled envir$tb_take(), which the walk does not follow: read from its body
   body <- paste(deparse(body(l$trn_load)), collapse = "")

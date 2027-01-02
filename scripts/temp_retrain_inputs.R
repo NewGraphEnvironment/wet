@@ -35,6 +35,7 @@ trn_held(file.path(root, "temp_baseline", sprintf("frame_%s.rds", fr$key)))
 f_fill <- tk$fill_files(file.path(root, "temp_fill"))
 water <- readRDS(trn_held(f_fill[["water"]]))
 air <- as.data.frame(readRDS(trn_held(f_fill[["air"]])))
+air <- air[air$variable == "tmean", ]
 loggers <- readRDS(trn_held(file.path(root, "temp_baseline", "loggers", "inputs_30d764041e.rds")))
 table <- as.data.frame(arrow::read_parquet(trn_held(file.path(out_dir, "station.parquet"))))
 records <- csv("records.csv")
@@ -47,14 +48,17 @@ usable <- trn_psf_usable(records, placement, csv("choice.csv"))
 stamp(nrow(table), " sites we hold; ", length(usable), " PSF stations its files call usable")
 
 conn <- DBI::dbConnect(
-  RPostgres::Postgres(), host = Sys.getenv("WET_PGHOST", "localhost"), port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
+  RPostgres::Postgres(), host = Sys.getenv("WET_PGHOST", "localhost"),
+  port = as.integer(Sys.getenv("WET_PGPORT", "5432")),
   dbname = Sys.getenv("WET_PGDATABASE", "fwapg"), user = Sys.getenv("WET_PGUSER", "postgres"),
   password = Sys.getenv("WET_PGPASSWORD", "postgres"), connect_timeout = 10
 )
 
 # ---- the gauges with no reach, placed on the stream of their name -----------------------------
-blank <- table[table$kind == "gauge" & is.na(table$linear_feature_id) & table$n_days >= trn_min_days & !is.na(table$lon), ]
-DBI::dbWriteTable(conn, "rg_st", data.frame(station_number = blank$id, lon = blank$lon, lat = blank$lat), temporary = TRUE)
+blank <- table[table$kind == "gauge" & is.na(table$linear_feature_id) & !is.na(table$lon), ]
+blank <- blank[blank$id %in% trn_long(water), ]
+DBI::dbWriteTable(conn, "rg_st", data.frame(station_number = blank$id, lon = blank$lon, lat = blank$lat),
+                  temporary = TRUE)
 cand <- DBI::dbGetQuery(conn, sprintf(rg_sql_snap, rg_snap_tolerance_m, rg_snap_candidates))
 named <- do.call(rbind, lapply(seq_len(nrow(blank)), function(i) {
   c_i <- cand[cand$station_number == blank$id[i], ]
@@ -66,7 +70,8 @@ named <- do.call(rbind, lapply(seq_len(nrow(blank)), function(i) {
 # the reading of 2027-01-02 covers every gauge a name places, and no other
 stopifnot(setequal(named$id[named$on_name], c(trn_named, names(trn_named_out))))
 named$why <- ifelse(named$id %in% trn_named, NA,
-                    ifelse(named$on_name, trn_named_out[named$id], "on no stream of its name: a lake, a reservoir or the sea"))
+                    ifelse(named$on_name, trn_named_out[named$id],
+                           "on no stream of its name: a lake, a river arm or the sea"))
 
 # ---- one table of sites -----------------------------------------------------------------------
 j <- match(usable, placement$station_number)
@@ -124,26 +129,34 @@ f_air <- file.path(out_dir, sprintf("air_%s.rds", substr(wet:::wet_md5_text(c(
 stopifnot(identical(as.character(utils::packageVersion("cd")), tbl_cd))
 if (!file.exists(f_air)) {
   stamp("reading the air of ", nrow(ask), " PSF stations")
-  trn_save(as.data.frame(tbl_strict(cd::cd_extract_daily(ask, trn_window[1], trn_window[2], variables = "tmean"))), f_air)
+  read <- tbl_strict(cd::cd_extract_daily(ask, trn_window[1], trn_window[2], variables = "tmean"))
+  trn_save(as.data.frame(read), f_air)
 }
 psf_air <- readRDS(f_air)
-tbl_same_build(psf_air, air)
-tbl_same_build(loggers$air, air)
-air <- rbind(air, loggers$air[names(air)], psf_air[names(air)])
-air <- air[air$id %in% d$station_number & air$variable == "tmean" & !is.na(air$value), ]
-stopifnot(!anyDuplicated(air[c("id", "date")]))
+logger_air <- loggers$air[loggers$air$variable == "tmean", names(air)]
+tbl_same_build(rbind(psf_air[names(air)], logger_air), air)
+air <- rbind(air, logger_air, psf_air[names(air)])
+air <- air[air$id %in% d$station_number & !is.na(air$value), ]
+stopifnot(!anyDuplicated(trn_day_key(air$id, air$date, d$station_number)))
 
 # ---- seasons and own fits ----------------------------------------------------------------------
 ids <- d$station_number
 split_by <- function(x, id) split(x, factor(id, ids))
-seasons <- tk$truth_split(own, tk$truth_years(own))
-d$one_value <- ids %in% setdiff(seasons$stuck$station_number, seasons$kept$station_number)
 own_by <- split_by(own, own$station_number)
+# a station at a time, which reads the same and does not search every day for each season
+seasons <- lapply(own_by, function(w) {
+  y <- tk$truth_years(w)
+  if (is.null(y)) list(kept = NULL, stuck = NULL) else tk$truth_split(w, y)
+})
+seasons <- lapply(c(kept = "kept", stuck = "stuck"), function(k) do.call(rbind, lapply(seasons, `[[`, k)))
+d$one_value <- ids %in% setdiff(seasons$stuck$station_number, seasons$kept$station_number)
+stamp("days, air and seasons read")
 both_by <- split_by(both, both$station_number)
 air_by <- split_by(air, air$id)
 cal <- lapply(stats::setNames(nm = ids), function(s) {
   a <- trn_calendar(own_by[[s]], air_by[[s]], s)
-  list(without = a, with = if (nrow(both_by[[s]]) > nrow(own_by[[s]])) trn_calendar(both_by[[s]], air_by[[s]], s) else a)
+  more <- nrow(both_by[[s]]) > nrow(own_by[[s]])
+  list(without = a, with = if (more) trn_calendar(both_by[[s]], air_by[[s]], s) else a)
 })
 of <- function(train, what) unname(vapply(cal, function(f) f[[train]][[what]], cal[[1]]$without[[what]]))
 d$n_days <- of("without", "n")
@@ -156,15 +169,26 @@ d$trains_with <- why_with == ""
 d$why <- why_with
 
 # each calendar that trains is fitted once and kept by its content, so a rerun fits only what is new
-want <- c(lapply(cal[d$trains_without], function(f) f$without$series), lapply(cal[d$trains_with], function(f) f$with$series))
+want <- c(lapply(cal[d$trains_without], function(f) f$without$series),
+          lapply(cal[d$trains_with], function(f) f$with$series))
 fit_key <- vapply(want, trn_fit_key, "")
 f_fits <- file.path(out_dir, "fits.rds")
 kept <- if (file.exists(f_fits)) readRDS(f_fits) else list()
 todo <- which(!fit_key %in% names(kept) & !duplicated(fit_key))
 if (length(todo)) {
-  cl <- trn_cluster(code_pre)
+  cl <- parallel::makeCluster(trn_workers())
+  sums <- parallel::clusterEvalQ(cl, {
+    suppressMessages(devtools::load_all(quiet = TRUE))
+    source("scripts/temp_retrain_lib.R")
+    trn_load()
+    trn_code_sums()
+  })
+  if (!all(vapply(sums, identical, NA, code_pre))) {
+    parallel::stopCluster(cl)
+    stop("a worker loaded code other than this run hashed: run it again", call. = FALSE)
+  }
   stamp("fitting ", length(todo), " records on ", length(cl), " workers")
-  kept[fit_key[todo]] <- parallel::parLapplyLB(cl, unname(want[todo]), function(s) trn_fit(s), chunk.size = 1)
+  kept[fit_key[todo]] <- parallel::clusterApplyLB(cl, unname(want[todo]), function(s) trn_fit(s))
   parallel::stopCluster(cl)
   trn_save(kept, f_fits)
 }
@@ -187,7 +211,7 @@ km <- tbl_distance_km(d[has, ], gauges)
 d$beside <- FALSE
 d$beside[has] <- d$source[has] == "logger" & rowSums(tbl_near(km)) > 0
 truth <- seasons$kept
-truth <- truth[truth$station_number %in% ids[why_own == "" & !d$beside], ]
+truth <- truth[truth$station_number %in% ids[d$trains_with & !d$beside], ]
 # the 209 keep their tracked seasons
 t209 <- truth[truth$station_number %in% gauges$station_number, ]
 key2 <- function(x) sort(paste(x$station_number, x$year), method = "radix")
@@ -205,7 +229,9 @@ related <- related | t(related)
 diag(related) <- FALSE
 p <- fr$stations$station_number
 if (!identical(related[p, p], fr$related)) stop("the 209's connected pairs are not the frame's", call. = FALSE)
-if (!all(s$station_number[s$source == "psf"] %in% usable)) stop("a PSF station its files do not call usable", call. = FALSE)
+if (!all(s$station_number[s$source == "psf"] %in% usable)) {
+  stop("a PSF station its files do not call usable", call. = FALSE)
+}
 stamp(sum(s$trains_without), " sites train without PSF, ", sum(s$trains_with), " with; ", sum(s$test), " are tested")
 
 key <- substr(wet:::wet_md5_text(c(code, paste(names(trn_inputs), trn_inputs), trn_catchment_md5)), 1, 10)
@@ -220,9 +246,9 @@ trn_save(list(key = key, code = code, sites = s, related = related, truth = trut
 # ---- the report -----------------------------------------------------------------------------------
 n <- function(x) format(as.integer(x), big.mark = ",", trim = TRUE)
 line <- function(label, x) sprintf("  %-66s %9s", label, n(x))
-lines_of <- function(x) if (length(x)) line(names(x), x) else "  none"
+lines_of <- function(x) if (length(x)) sprintf("  %-66s %9s", names(x), trn_few(x)) else "  none"
 tab <- function(rows, class, levels) {
-  f <- function(k) as.integer(table(factor(class[rows & s$source %in% k], levels)))
+  f <- function(k) trn_few(table(factor(class[rows & s$source %in% k], levels)))
   data.frame(class = levels, ours = f(c("gauge", "logger")), psf = f("psf"))
 }
 show <- function(x) paste0("  ", utils::capture.output(print(x, row.names = FALSE)))
@@ -237,8 +263,11 @@ org <- psf_list$organization[match(sub("^PSF_", "", s$station_number[s$source ==
 stopifnot(!anyNA(org))
 org <- sort(table(org), decreasing = TRUE)
 org <- org[order(-as.integer(org), names(org), method = "radix")]
+# every collector is named, and counted where that is at least trn_least stations
+some <- org >= trn_least
 creek <- s$test & s$class %in% "creek"
 in_group <- sort(as.integer(table(s$group[creek])), decreasing = TRUE)
+full <- in_group >= trn_least
 nm <- named[order(named$id), ]
 lines <- c(
   "The stations two stream temperature models train on and are tested at (#428). Counts only.",
@@ -267,14 +296,16 @@ lines <- c(
   line("PSF's stations", sum(s$test & s$source == "psf")), line("  seasons", sum(s$n_years[s$source == "psf"])),
   line("on small creeks (stream order 1 or 2)", sum(creek)), line("  seasons", sum(s$n_years[creek])),
   line("  of these, sites we hold", sum(creek & s$source != "psf")),
-  sprintf("  small creeks by drainage group, most first: %s", paste(in_group, collapse = ", ")),
+  sprintf("  in %d drainage groups, the fullest with %s; fewer than %d in each other", length(in_group),
+          paste(in_group[full], collapse = ", "), trn_least),
   line("drainage groups with a test site", length(unique(s$group[s$test]))), "",
   "## By stream order", show(train), "", "## By upstream area", show(train_a), "",
   "## Gauges with no reach in the station table and a year of days",
   sprintf("  %s %-46s %s", nm$id, nm$name,
           ifelse(is.na(nm$why), sprintf("placed on the stream of its name, %.0f m off, %.1f km2", nm$m, nm$km2),
                  paste("left out:", nm$why))), "",
-  "## Who collected the records of PSF's stations that train", line(names(org), org))
+  "## Who collected the records of PSF's stations that train", line(names(org)[some], org[some]),
+  sprintf("  and, with fewer than %d each: %s", trn_least, paste(names(org)[!some], collapse = "; ")))
 trn_code_same(code_pre)
 writeLines(lines, file.path("data", "checks", "temp_retrain_inputs.txt"))
 cat(lines, sep = "\n")

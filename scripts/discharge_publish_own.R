@@ -60,6 +60,9 @@ publish_own <- c(
   "scripts/temp_baseline_own_line.R", "scripts/temp_baseline_recover.R", "scripts/temp_baseline_traits.R",
   "scripts/temp_edge_screen.R", "scripts/temp_fill_parity.R", "scripts/temp_fill_validate.R",
   "scripts/temp_loggers.R", "scripts/temperature_bayesian_alignment_check.R",
+  # the two models retrained on every station we can use (#428): they read stations, traits and air
+  "scripts/temp_retrain.R", "scripts/temp_retrain_inputs.R", "scripts/temp_retrain_lib.R",
+  "scripts/temp_retrain_rule.R",
   # PCIC's routed water temperature and the hydromosaic reader it shares (#240)
   "scripts/channel_scale_lib.R", "scripts/channel_temp_compare.R", "scripts/channel_temp_rule.R",
   # the catchment tree, its reader, and the checks across it and the air tree (#249, #296, #308, #364, #373)
