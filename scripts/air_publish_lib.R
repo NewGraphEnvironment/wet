@@ -8,8 +8,10 @@
 
 air_bucket <- "fresh-bc"
 air_id <- "air_temperature/fwa/v1"
+# the bucket's own address, not the one readers start from (#409): what is live and whether an
+# upload arrived are read from where it was written
 air_url <- sprintf("https://%s.s3.us-west-2.amazonaws.com/%s/manifest.json", air_bucket, air_id)
-stopifnot(identical(air_id, wet:::wet_air_id), identical(air_url, wet:::wet_air_catalog_url))
+stopifnot(identical(air_id, wet:::wet_air_id), wet:::wet_catalog_same(air_url, wet:::wet_air_catalog_url))
 air_scenario <- "historical"
 air_forcing <- "ERA5-Land"
 air_source <- "cd_daily"

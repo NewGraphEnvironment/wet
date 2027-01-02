@@ -54,7 +54,7 @@ fwapg_commit <- Sys.getenv("WET_FWAPG_COMMIT")
 if (!grepl("^[0-9a-f]{7,40}$", fwapg_commit)) stop("set WET_FWAPG_COMMIT to the fwapg commit the database was built at")
 plant <- identical(Sys.getenv("WET_SLA_PLANT"), "1")
 if (nzchar(Sys.getenv("WET_CATALOG_URL"))) options(wet.catalog_url = Sys.getenv("WET_CATALOG_URL"))
-local_tree <- !identical(getOption("wet.catalog_url", wet:::wet_catalog_url), wet:::wet_catalog_url)
+local_tree <- !wet:::wet_catalog_same(getOption("wet.catalog_url", wet:::wet_catalog_url), wet:::wet_catalog_url)
 f_report <- if (plant) {
   file.path(root, "logs", "366", "segment_lut_area_plant.txt")
 } else if (local_tree) {

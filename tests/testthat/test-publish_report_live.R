@@ -105,7 +105,7 @@ test_that("a verified upload rewrites only the live-build line, and vd_published
   expect_identical(i, which(before == "## Against the published tree") + 1L)
   expect_identical(after[i], line)
   want <- sprintf("parts identical to the published build abc1234: 5 of 5 here, 5 published (%s); live parts md5 %s",
-                  wet_catalog_url, wet_catalog_digest(cat))
+                  e$publish_url, wet_catalog_digest(cat))
   expect_identical(line, want)
   e$wet_catalog <- function(...) cat
   e$wb_report <- function(stem, release) f
@@ -113,6 +113,24 @@ test_that("a verified upload rewrites only the live-build line, and vd_published
   expect_identical(pb$build_commit, "abc1234")
   expect_identical(pb$segment_commit, "def5678")
   expect_setequal(pb$reader$source, c("pcic_routed", "wet_balance"))
+})
+
+test_that("vd_published() takes the live manifest read at either address, and no other (#409)", {
+  e <- publish_libs()
+  cat <- live_catalog()
+  f <- local_report(e$publish_live_line(cat, cat))
+  e$wb_report <- function(stem, release) f
+  read_at <- function(manifest) {
+    attr(cat, "manifest") <- manifest
+    e$wet_catalog <- function(...) cat
+    e$vd_published("20260717")
+  }
+  key <- "discharge/fwa/v1/manifest.json"
+  for (host in c("https://fresh-bc.s3.us-west-2.amazonaws.com/", "https://fresh-bc.data.a11s.one/")) {
+    expect_identical(read_at(paste0(host, key))$build_commit, "abc1234")
+  }
+  expect_error(read_at(paste0("/tmp/", key)), "wet_catalog_same")
+  expect_error(read_at("https://fresh-bc.data.a11s.one/air_temperature/fwa/v1/manifest.json"), "wet_catalog_same")
 })
 
 test_that("vd_published() refuses a line naming the live commit and count over other parts (#94)", {

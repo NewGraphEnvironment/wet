@@ -57,7 +57,7 @@ run <- basename(key_dir)
 fit_dir <- wb_fit_dir(key_dir, release)
 wb_zone_check(key_dir)
 source("scripts/wb_score_md5.R")  # score_code_md5
-if (!identical(getOption("wet.catalog_url", wet:::wet_catalog_url), wet:::wet_catalog_url)) {
+if (!wet:::wet_catalog_same(getOption("wet.catalog_url", wet:::wet_catalog_url), wet:::wet_catalog_url)) {
   stop("the option wet.catalog_url names a manifest other than the live one")
 }
 cat_pub <- wet_catalog()

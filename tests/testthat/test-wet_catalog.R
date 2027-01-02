@@ -402,3 +402,36 @@ test_that("the scenario tree reads by its name, from its option or its own addre
   expect_error(wet_catalog(tree = "discharge_scenario"), "not the discharge_scenario tree")
   expect_length(asked, 1L)
 })
+
+test_that("one tree at either of its addresses is one source, and nothing else is (#409)", {
+  s3 <- "https://fresh-bc.s3.us-west-2.amazonaws.com/"
+  cdn <- "https://fresh-bc.data.a11s.one/"
+  ids <- c("discharge/fwa/v1", wet_air_id, wet_traits_id, wet_scenario_id)
+  for (id in ids) {
+    m <- paste0(id, "/manifest.json")
+    at <- paste0(c(s3, cdn), m)
+    for (x in at) for (y in at) expect_true(wet_catalog_same(x, y), info = paste(x, y))
+    other <- paste0(setdiff(ids, id)[1], "/manifest.json")
+    not <- list(paste0(s3, other), paste0(cdn, other), file.path("data/publish", m), m,
+                paste0("https://other.s3.us-west-2.amazonaws.com/", m),
+                paste0("https://fresh-bc.s3.us-west-2.amazonaws.com.example.org/", m),
+                paste0("https://fresh-bc.data.a11s.one.example.org/", m),
+                # the dots of the host are dots
+                paste0("https://fresh-bcxs3.us-west-2.amazonaws.com/", m),
+                paste0("http://fresh-bc.s3.us-west-2.amazonaws.com/", m),
+                # the bucket's address inside another
+                paste0("https://example.org/?u=", s3, m),
+                NULL, NA_character_, NA, 1, character(), at, list(at[1]))
+    for (x in at) {
+      for (y in not) {
+        expect_false(wet_catalog_same(x, y), info = paste(x, deparse(y)))
+        expect_false(wet_catalog_same(y, x), info = paste(deparse(y), x))
+      }
+    }
+  }
+  # no address is not the same source as no address
+  expect_false(wet_catalog_same(NULL, NULL))
+  expect_false(wet_catalog_same(NA_character_, NA_character_))
+  # a local manifest is itself
+  expect_true(wet_catalog_same("data/manifest.json", "data/manifest.json"))
+})

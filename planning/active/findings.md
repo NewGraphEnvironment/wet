@@ -19,6 +19,8 @@ curl -A wet -s -r 0-99 -D - -o /dev/null https://fresh-bc.data.a11s.one/<tree>/<
 
 No part was overwritten to try it: this rests on the setting. Requests that arrive together can share one answer, and an error answer can be kept for some seconds, so the claim is that no copy is kept between requests.
 
+Read again on 2027-01-02 at 13:40 UTC, before the default moved: the same policy, "Managed-CachingDisabled", its three times to live 0, and three range reads in a row of the first part of each of the four trees, all twelve `x-cache: Miss` with the manifest's md5 as their ETag.
+
 **wet's readers work there**, with the four options set to the new address:
 
 | tree | parts | files verified | parts digest | time |

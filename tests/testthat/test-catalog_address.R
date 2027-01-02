@@ -1,0 +1,118 @@
+# The two addresses of the published files (#409): readers start at one, the publish scripts
+# write and check at the other, and whatever asks whether a manifest is the live one goes through
+# wet_catalog_same(), which takes either. scripts/ is not shipped to R CMD check, so these run
+# under devtools::test() only.
+
+source_root <- function() {
+  root <- testthat::test_path("..", "..")
+  testthat::skip_if_not(dir.exists(file.path(root, "scripts")), "scripts/ is not in the installed package")
+  root
+}
+
+test_that("every publish script uploads to and checks the bucket itself, at wet's own tree", {
+  root <- source_root()
+  libs <- list(
+    publish = list(file = "discharge_publish_lib.R", default = wet_catalog_url),
+    air = list(file = "air_publish_lib.R", default = wet_air_catalog_url),
+    trait = list(file = "segment_traits_lib.R", default = wet_traits_catalog_url),
+    sp = list(file = "scenario_publish_lib.R", default = wet_scenario_catalog_url)
+  )
+  for (k in names(libs)) {
+    # the lines that make the address, run on their own
+    e <- new.env()
+    for (x in as.list(parse(file.path(root, "scripts", libs[[k]]$file), keep.source = FALSE))) {
+      if (is.call(x) && identical(x[[1]], as.name("<-")) &&
+            as.character(x[[2]])[1] %in% paste0(k, c("_bucket", "_id", "_url"))) eval(x, e)
+    }
+    url <- e[[paste0(k, "_url")]]
+    expect_true(startsWith(url, "https://fresh-bc.s3.us-west-2.amazonaws.com/"), info = k)
+    expect_true(wet_catalog_same(url, libs[[k]]$default), info = k)
+  }
+})
+
+# Every comparison with one of the four defaults as a direct argument, as text. An argument of an
+# argument is not looked at, so identical(wet_catalog_same(x, wet_catalog_url), live) passes.
+address_compared <- function(ex) {
+  defaults <- c("wet_catalog_url", "wet_air_catalog_url", "wet_traits_catalog_url", "wet_scenario_catalog_url")
+  compare <- c("identical", "expect_identical", "expect_equal", "setequal", "expect_setequal", "all.equal",
+               "==", "!=", "%in%")
+  bare <- function(e) {
+    if (is.call(e) && is.name(e[[1]]) && as.character(e[[1]]) %in% c("::", ":::")) e <- e[[3]]
+    if (is.name(e)) as.character(e) else ""
+  }
+  out <- character()
+  walk <- function(e) {
+    if (is.call(e) && bare(e[[1]]) %in% compare) {
+      args <- as.list(e)[-1]
+      if (any(vapply(args, function(a) bare(a) %in% defaults, NA))) {
+        out <<- c(out, paste(trimws(deparse(e)), collapse = " "))
+      }
+    }
+    if (is.call(e) || is.expression(e) || is.pairlist(e)) {
+      for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
+    }
+  }
+  walk(ex)
+  out
+}
+
+# the code of a script, or of the R chunks of an article
+address_code <- function(f) {
+  lines <- readLines(f, warn = FALSE)
+  if (grepl("[.]Rmd$", f)) {
+    open <- grepl("^\\s*```+\\s*\\{r\\b", lines)
+    fence <- grepl("^\\s*```", lines)
+    inside <- FALSE
+    keep <- logical(length(lines))
+    for (i in seq_along(lines)) {
+      if (!inside && open[i]) {
+        inside <- TRUE
+      } else if (inside && fence[i]) {
+        inside <- FALSE
+      } else {
+        keep[i] <- inside
+      }
+    }
+    lines <- lines[keep]
+  }
+  parse(text = lines, keep.source = FALSE, encoding = "UTF-8")
+}
+
+test_that("nothing compares a manifest's address with a default but through wet_catalog_same()", {
+  root <- source_root()
+  files <- unlist(lapply(c("scripts", "data-raw", "vignettes", "tests"), function(d) {
+    list.files(file.path(root, d), "[.](R|Rmd)$", recursive = TRUE, full.names = TRUE)
+  }))
+  rel <- substring(files, nchar(root) + 2L)
+  # what the comparison replaced is among what is read
+  expect_true(all(c("scripts/segment_group.R", "scripts/segment_lut_area.R", "scripts/wb_run_published.R",
+                    "scripts/vignette_data_lib.R", "vignettes/segment-discharge.Rmd",
+                    "tests/testthat/test-wet_catalog.R") %in% rel))
+  found <- lapply(stats::setNames(files, rel), function(f) address_compared(address_code(f)))
+  found <- found[lengths(found) > 0]
+  # the tests of what the default itself is
+  expect_identical(found, list("tests/testthat/test-wet_catalog.R" = c(
+    'expect_identical(attr(wet_catalog(), "manifest"), wet_catalog_url)',
+    "expect_identical(asked, wet_catalog_url)",
+    "expect_identical(asked, wet_scenario_catalog_url)"
+  )))
+})
+
+test_that("the search finds a comparison planted in a script or an article", {
+  planted <- c("if (!identical(x, wet:::wet_catalog_url)) stop()",
+               'f <- function(a = attr(x, "manifest") == wet_air_catalog_url) a',
+               "stopifnot(wet_traits_catalog_url != x)", "testthat::expect_equal(x, wet_scenario_catalog_url)",
+               "x %in% wet:::wet_catalog_url")
+  for (line in planted) {
+    f <- withr::local_tempfile(fileext = ".R")
+    writeLines(c("y <- 1", line), f)
+    expect_length(address_compared(address_code(f)), 1L)
+    f <- withr::local_tempfile(fileext = ".Rmd")
+    writeLines(c("Prose, with a `quote", "```{r a, echo = FALSE}", "y <- 1", line, "```", "more (prose", "```bash",
+                 "x == (", "```"), f)
+    expect_length(address_compared(address_code(f)), 1L)
+  }
+  f <- withr::local_tempfile(fileext = ".R")
+  writeLines("identical(wet:::wet_catalog_same(x, wet:::wet_catalog_url), live)", f)
+  expect_length(address_compared(address_code(f)), 0L)
+})

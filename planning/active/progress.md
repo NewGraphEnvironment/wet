@@ -1,5 +1,10 @@
 # Progress — Backlog move 57: The published files at their new address, and where a new HYDAT release comes from (#417)
 
+## Session 2027-01-02
+
+- Resumed: main had not moved; the owner's answer to open decision 1 is (a); both members free
+- Phase 1, first half: `wet_catalog_same()`, and every comparison with a default goes through it, the defaults still on the bucket
+
 ## Session 2027-01-01
 
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate

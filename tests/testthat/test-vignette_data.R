@@ -72,7 +72,7 @@ test_that("the segment values carry plain ids, the calibration gauges and their 
   # the routed values at the gauges are the published product's (#64): read
   # from the live manifest, checked against their source, none differing
   pub <- v$provenance$published
-  expect_identical(pub$manifest, wet:::wet_catalog_url)
+  expect_true(wet:::wet_catalog_same(pub$manifest, wet:::wet_catalog_url))
   expect_match(pub$wet_commit, "^[0-9a-f]{7,40}$")
   expect_true(all(c("key", "rows", "bytes", "md5") %in% names(pub$parts)))
   chk <- v$provenance$published_check
@@ -179,7 +179,7 @@ test_that("the monthly values hold both sources' months and days, checked agains
   expect_equal(sum(grepl("^balance (days|months from the days)", chk$check)), 2L)
   expect_match(v$provenance$shape_code_md5, "^[0-9a-f]{32}$")
   expect_true("shape_daily.rds" %in% names(v$provenance$md5))
-  expect_identical(v$provenance$published$manifest, wet:::wet_catalog_url)
+  expect_true(wet:::wet_catalog_same(v$provenance$published$manifest, wet:::wet_catalog_url))
   # the calibration gauges: 13 months each, observed and held-out balance at
   # all of them, routed where its segment has flow, its months all or none
   g <- v$gauges
