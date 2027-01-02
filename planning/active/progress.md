@@ -9,7 +9,8 @@
 - Phase 3: the documents (c6f19a21, 35673927); the suite, the check and 25 planted defects; both member issues' bodies edited; #430 filed for the live test
 - /code-check over the branch: round 1 found three sentences claiming more than the code ensures (2f020cb1); round 2, failure copies the address scan would read (4255177f); round 3, four sentences, one a copy round 1's fix had missed, and the publish-script test now reads the scripts. So the loop ends on an enumeration of the sentences (0050fcbf, 6f807fde)
 - Round 4, that enumeration: 243 claims, 204 true, 10 false (five findings), 29 not checkable here. The publish-script test is rebuilt from every name, string and `wet_catalog()` call those scripts hold (48fec572)
-- Round 5, over round 4's fixes: each of the 28 places an address of a live tree is used or defined was moved in turn and noticed; argument names were not read, and now are
+- Round 5, over round 4's fixes: 30 places use or define an address of a live tree, each moved in turn: the address test notices 28, `test-publish_report_live.R` one more, and the last is a line of a message, held by no test; argument names were not read, and now are (755541a7)
+- Round 6, over that last fix: the test's walk misses none of 24 kinds of parser node; two sentences of these notes corrected. The loop ended there
 
 ## Session 2027-01-01
 

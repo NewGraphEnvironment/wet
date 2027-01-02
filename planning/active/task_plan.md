@@ -57,7 +57,7 @@ Written for (a), the owner's answer (decision 9); the box for (b) is taken out.
 - [x] `NEWS.md`, one bullet under the development heading: the new default, that the old address still works and how to set it, that a table loaded after this names the new address in its comment, and where a missing HYDAT release comes from (if Phase 2 was built). No version change; the pull request body carries `Bump: minor`
 - [x] The bodies of #409 and #405 edited to what was measured and built
 - [x] `devtools::document()`, `devtools::test()`, `pkgdown::check_pkgdown()`, `devtools::check()`
-- [ ] `/code-check branch`, three rounds at least, ending on planted defects: each comparison put back to `identical()`, one default left on the bucket, one publish address moved off it, the message without its page, each shown to fail a test
+- [x] `/code-check branch`, three rounds at least, ending on planted defects: each comparison put back to `identical()`, one default left on the bucket, one publish address moved off it, the message without its page, each shown to fail a test
 - [ ] `/planning-archive`, then `/gh-pr-push`; the pull request closes #417 and #409, and #405 if Phase 2 was built, and says that a branch with a finished BUILD (move 53) uploads before it merges this
 
 ## Owed at the end (reported, done after merge)
@@ -67,9 +67,9 @@ Written for (a), the owner's answer (decision 9); the box for (b) is taken out.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the comparison by its table of addresses and by the planted defects; the moved defaults by the same files and the same values read at both addresses; the article by its text before and after; the HYDAT stop by its message and by a cache left empty; the publish list by its own test failing without each entry.
