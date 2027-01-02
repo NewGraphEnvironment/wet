@@ -162,7 +162,8 @@ tdc_places <- function(dir, ref) {
   ln <- sf::st_geometry(ref$lines)[match(p$linear_feature_id, ref$lines$linear_feature_id)]
   far <- as.numeric(sf::st_distance(pt, ln, by_element = TRUE))
   stream <- ref$lines$gnis_name[match(s$linear_feature_id, ref$lines$linear_feature_id)]
-  by_hand <- s$kind == "gauge" & s$placed_by %in% "checked"
+  plain <- function(x) gsub("[^A-Z ]", "", chartr("\u00c9\u00c8", "EE", toupper(x)))
+  other <- s$kind == "gauge" & !is.na(stream) & !mapply(grepl, plain(stream), plain(s$name), fixed = TRUE)
   # metres up the line, which the atlas draws from its lower end
   up <- as.numeric(mapply(function(a, b) {
     sf::st_line_project(sf::st_sfc(a, crs = 3005), sf::st_sfc(b, crs = 3005))
@@ -182,9 +183,15 @@ tdc_places <- function(dir, ref) {
     tdc_line("each logger's reach, read again from the loggers' own tables", sum(s$kind == "logger"),
              sum(!tdc_same(s$linear_feature_id, ref$where$reach[match(s$id, ref$where$id)])[s$kind == "logger"])),
     tdc_set("sites on a reach whose traits are another stream's", s$id[s$trait_status %in% "other_line"], character()),
-    tdc_set("gauges placed by hand", s$id[by_hand], c("08MH028", "08OA003")),
-    tdc_line("the stream those reaches are on is the one in the gauge's name", sum(by_hand),
-             sum(!mapply(grepl, toupper(stream[by_hand]), toupper(s$name[by_hand])))),
+    tdc_set("gauges placed by hand", s$id[s$kind == "gauge" & s$placed_by %in% "checked"],
+            c("08MH028", "08NM240", "08OA003")),
+    tdc_set("gauges with another stream's line nearer, by 30 m or more, that drains half to twice as much", ref$nearer,
+            "08EE012"),  # at the mouth of its own creek, so the creek it joins is the nearer line
+    # each held against the gauge's distance and area: nine on or beside a lake or reservoir they are named for,
+    # the Chilliwack, which the atlas calls the Vedder there, and Cedar Creek, whose nearest line is Blakeny Creek
+    tdc_set("gauges on a stream the atlas gives a name that is not in theirs", s$id[other],
+            c("08HC006", "08HD025", "08HD031", "08HD033", "08JB007", "08MH001", "08MH149", "08MH166", "08ND026",
+              "08NH127", "08NM143")),
     tdc_set("test gauges on another reach than the frame's",
             ref$frame$station_number[!tdc_same(s$linear_feature_id[match(ref$frame$station_number, s$id)],
                                                ref$frame$linear_feature_id)],

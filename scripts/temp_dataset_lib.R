@@ -302,10 +302,11 @@ tds_zip <- function(dir, files, zip) {
 # ---- version 1's own facts --------------------------------------------------------------------------
 tds_zip_name <- paste0("water_temperature_fwa_", tds_version, ".zip")
 tds_reaches <- 4510368
-# Two gauges whose reach was read off the atlas by hand. The snap chooses by area alone, and took the
-# next creek over for Premier Creek (Sybil Creek, 363 m off, where Premier Creek's own line is 3 m off)
-# and a side channel for the Fraser at Steveston, whose watershed polygon is the river's.
-tds_by_hand <- c("08MH028" = 701650957, "08OA003" = 59137319)
+# Three gauges whose reach was read off the atlas by hand. The snap chooses by area alone, and took the
+# next creek over for Premier Creek (Sybil Creek, 366 m off, where Premier Creek's own line is under a
+# metre off) and for Two Forty Creek (Two Forty-One Creek, 455 m off, its own 3 m off), and a side
+# channel for the Fraser at Steveston, whose watershed polygon is the river's.
+tds_by_hand <- c("08MH028" = 701650957, "08NM240" = 707348289, "08OA003" = 59137319)
 tds_bucket <- "fresh-bc"
 tds_url <- paste0("https://fresh-bc.s3.us-west-2.amazonaws.com/", tds_id)
 
@@ -326,6 +327,14 @@ tds_sources <- function(read) {
   }
   federal <- paste("May be distributed or copied with an acknowledgement; the raw information may not be bundled and",
                    "resold (https://wateroffice.ec.gc.ca/disclaimer_info_e.html, read 2027-01-01)")
+  era5_land <- function(id, what, read_date) {
+    one(id, what, "CC BY 4.0",
+        paste("Munoz-Sabater, J., Dutra, E., Agusti-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art global",
+              "reanalysis dataset for land applications. Earth System Science Data, 13, 4349-4383,",
+              "https://doi.org/10.5194/essd-13-4349-2021. Contains modified Copernicus Climate Change Service",
+              "information"),
+        "https://doi.org/10.24381/cds.e2161bac", read_date)
+  }
   list(
     one("eccc", "Water temperature at the 303 gauges: near real-time, provisional", federal,
         paste("Environment and Climate Change Canada, Water Survey of Canada. Near real-time water temperature,",
@@ -338,12 +347,8 @@ tds_sources <- function(read) {
               "and theirs are from the station list of the R package tidyhydat"), federal,
         "Environment and Climate Change Canada, Water Survey of Canada. HYDAT, release of 2026-07-17",
         "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/", "2026-09-28"),
-    one("era5_land", "Daily mean air temperature, and the traits snowmelt_doy_50 and swe_max", "CC BY 4.0",
-        paste("Munoz-Sabater, J., Dutra, E., Agusti-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art global",
-              "reanalysis dataset for land applications. Earth System Science Data, 13, 4349-4383,",
-              "https://doi.org/10.5194/essd-13-4349-2021. Contains modified Copernicus Climate Change Service",
-              "information"),
-        "https://doi.org/10.24381/cds.e2161bac", "2026-12-03"),
+    era5_land("era5_land", "Daily mean air temperature", "2026-12-03"),
+    era5_land("era5_land_snow", "The snow behind the traits snowmelt_doy_50 and swe_max", "2026-10-14"),
     one("fwa", "The stream network, and the traits log_area, glacier, lake_cover, e_km and n_km",
         "Open Government Licence - British Columbia",
         "Contains information licensed under the Open Government Licence - British Columbia",
@@ -393,7 +398,7 @@ tds_counts <- function(tables) {
     n_gaps = sum(!is.na(tables$network$downstream_gap_m)),
     gap_km = round(max(tables$network$downstream_gap_m, na.rm = TRUE) / 1000),
     n_connectors = sum(tables$network$edge_type == 6010), n_no_order = sum(is.na(tables$network$stream_order)),
-    n_neighbour = sum(s$air_cell %in% "neighbour")
+    n_partial = sum(s$trait_status %in% "partial"), n_neighbour = sum(s$air_cell %in% "neighbour")
   ), function(x) format(x, big.mark = ","), "")
 }
 

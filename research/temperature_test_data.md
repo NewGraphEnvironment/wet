@@ -38,6 +38,7 @@ The pinned reads, the frame, the stored scores, the loggers' cached files, the l
 
 Every sentence of the README and every `meaning` of the dictionary was checked against the built files, because a published version is never corrected. What it turned up that outlives this download:
 
-- **The gauge snap chooses by drainage area alone**, and put two gauges on a neighbouring stream: 08OA003 (Premier Creek) on Sybil Creek, 363 m off, though Premier Creek's own line is 3 m off, and 08MH028 (the Fraser at Steveston) on Cannery Channel, whose watershed polygon is the river's. `tds_by_hand` places both. Neither is a test gauge.
+- **The gauge snap chooses by drainage area alone**, and put three gauges on a neighbouring stream: 08OA003 (Premier Creek) on Sybil Creek, 366 m off, though Premier Creek's own line is under a metre off; 08NM240 (Two Forty Creek) on Two Forty-One Creek, 455 m off, its own 3 m off; and 08MH028 (the Fraser at Steveston) on Cannery Channel, whose watershed polygon is the river's. `tds_by_hand` places all three. None is a test gauge, and the build now looks for the same thing at every gauge.
+- **The five averaged traits leave out what is off the water balance's grid**, which stops near the BC border and the coast. At the 11 `partial` sites under 95 % of the basin is inside BC or on the grid, as little as 46 % on it (07FD007).
 - **The atlas's `length_metre` is wrong at two reaches:** 868144444 reads 261,255 m for a line of 410 m, and 831802657 reads 137 m for 219 m. The download gives the line's own length. Every other reach of the network agrees within 1 m.
 - **`upstream_area_ha` is far too low on some connectors** (`edge_type` 6010): the land crossed is added at the next reach.

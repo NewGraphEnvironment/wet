@@ -1,6 +1,6 @@
 # wet (development version)
 
-* A model of stream temperature can now be fitted and tested from one download: daily water and air temperature at 303 gauges and 50 loggers, the stream network between them, and a test that hides 209 gauges in turn, with what to leave out for each and the baseline's predictions. It is published at `s3://fresh-bc/water_temperature/fwa/v1/`, as one zip and as its tables, and a published version never changes. No function changed (#425; `research/temperature_test_data.md`).
+* A model of stream temperature can now be fitted and tested from one download: daily water temperature at 303 gauges and 50 loggers, with the air temperature at all but one, the stream network between them, and a test that hides 209 gauges in turn, with what to leave out for each and the baseline's predictions. It is published at `s3://fresh-bc/water_temperature/fwa/v1/`, as one zip and as its tables, and a published version never changes. No function changed (#425; `research/temperature_test_data.md`).
 
 # wet 0.18.1
 

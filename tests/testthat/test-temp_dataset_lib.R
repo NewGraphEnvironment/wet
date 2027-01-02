@@ -371,7 +371,8 @@ test_that("the README names every table, no address of the files, and leaves no 
   out <- withr::local_tempfile()
   tables <- list(
     station = data.frame(kind = rep(c("gauge", "logger"), c(1100, 2)), linear_feature_id = c(NA, NA, seq_len(1100)),
-                         air_cell = c(NA, "neighbour", rep("own", 1100))),
+                         air_cell = c(NA, "neighbour", rep("own", 1100)),
+                         trait_status = c(NA, NA, "partial", rep("own", 1099))),
     test_season = data.frame(id = c("a", "a", "b", "c"), pool = c("gauge", "gauge", "gauge", "logger")),
     network = data.frame(downstream_gap_m = c(NA, 12400, 300, NA), edge_type = c(1000, 6010, 1100, 1000),
                          stream_order = c(1, NA, NA, 2))
@@ -379,7 +380,7 @@ test_that("the README names every table, no address of the files, and leaves no 
   n <- l$tds_counts(tables)
   expect_identical(n, c(n_sites = "1,102", n_gauges = "1,100", n_loggers = "2", n_test = "2", n_scored_loggers = "1",
                         n_no_reach = "2", n_gaps = "2", gap_km = "12", n_connectors = "1", n_no_order = "2",
-                        n_neighbour = "1"))
+                        n_partial = "1", n_neighbour = "1"))
   fields <- c(n, version = "1", gsdd = "0.3.0", gsdd_sha = "abc")
   l$tds_readme(out, fields, f)
   x <- readLines(out)

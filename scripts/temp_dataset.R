@@ -339,6 +339,7 @@ stuck_line <- grep("^truth years dropped as a sensor reading one value", frame_r
 seeded <- withr::with_seed(425, sort(sample(network$linear_feature_id, 1000)))
 seeded_sql <- paste(sprintf("%.0f", seeded), collapse = ", ")
 rename <- function(x) stats::setNames(x[c("station_number", tds_read_cols$water[-1])], tds_read_cols$water)
+on <- sites[sites$kind == "gauge" & !is.na(sites$linear_feature_id), ]
 gaps <- network$linear_feature_id[!is.na(network$downstream_id) & !network$downstream_method %in% "node"]
 # the two reaches whose length the atlas's own column gets wrong, by 261 km and 82 m, are among those looked at
 looked_sql <- paste(sprintf("%.0f", sort(unique(c(seeded, gaps, 868144444, 831802657)))), collapse = ", ")
@@ -400,6 +401,21 @@ ref <- list(
   lines = sf::st_read(conn, quiet = TRUE, query = sprintf(
     "SELECT linear_feature_id, gnis_name, (ST_Dump(ST_LineMerge(ST_Force2D(geom)))).geom AS geom
      FROM whse_basemapping.fwa_stream_networks_sp WHERE linear_feature_id IN (%s)", ids_sql)),
+  # lines of another stream at least 30 m nearer a gauge than its reach, draining half to twice as much
+  nearer = DBI::dbGetQuery(conn, sprintf("
+    WITH p AS (SELECT * FROM unnest(ARRAY[%s], ARRAY[%s]::integer[], ARRAY[%s]::float8[], ARRAY[%s]::float8[])
+                 AS u(id, linear_feature_id, lon, lat)),
+    q AS (SELECT p.id, ST_Transform(ST_SetSRID(ST_MakePoint(p.lon, p.lat), 4326), 3005) AS pt, s.geom,
+                 s.blue_line_key, a.upstream_area_ha AS area
+          FROM p JOIN whse_basemapping.fwa_stream_networks_sp s USING (linear_feature_id)
+          JOIN fwapg.mainflow_tree_area a USING (linear_feature_id))
+    SELECT DISTINCT q.id FROM q JOIN whse_basemapping.fwa_stream_networks_sp n
+      ON ST_DWithin(n.geom, q.pt, 1000) AND n.blue_line_key <> q.blue_line_key
+    JOIN fwapg.mainflow_tree_area b ON b.linear_feature_id = n.linear_feature_id
+    WHERE ST_Distance(n.geom, q.pt) < ST_Distance(q.geom, q.pt) - 30
+      AND b.upstream_area_ha BETWEEN q.area / 2 AND q.area * 2",
+    paste0("'", on$id, "'", collapse = ", "), paste(sprintf("%.0f", on$linear_feature_id), collapse = ", "),
+    paste(sprintf("%.7f", on$lon), collapse = ", "), paste(sprintf("%.7f", on$lat), collapse = ", ")))$id,
   where = where,
   # the sites' reaches whose polygons the database's own function calls upstream of one another
   upstream = DBI::dbGetQuery(conn, sprintf("
