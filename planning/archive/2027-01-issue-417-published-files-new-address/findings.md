@@ -34,7 +34,7 @@ Read again on 2027-01-02 at 13:40 UTC, before the default moved: the same policy
 
 A first probe asked for a part without its tree's prefix and got 403: manifest keys are relative to the tree.
 
-## After the defaults moved (2027-01-02, 13:59 to 14:03 UTC, from the branch installed in a scratch library, no option set)
+## After the defaults moved (2027-01-02, 14:02 to 14:05 UTC, from the branch installed in a scratch library, no option set)
 
 Every file of the four trees verified at the new address (size and ETag against the manifest), the digests those of the table above. Times are on a busy machine.
 
@@ -76,7 +76,7 @@ The article's three anonymous recipes (`read`, `read-daily`, `read-group`) ran a
 
 ## After the flow tables' upload (2027-01-02, 16:34 UTC)
 
-Move 53's upload ended at 15:52 UTC, the manifest's own time. 42 minutes later the two addresses gave one manifest (build e482b727, parts digest `fad0752471d0bd5c933b0f5a55744492`), and the 303 of 512 parts that differ from the build read at 13:59 all matched the new manifest at the new address by size and ETag. The smallest of them, downloaded there, has the new md5, not the earlier one, and the same ETag at both addresses. So an overwritten part is not answered from an old copy.
+Move 53's upload ended at 15:52 UTC, the manifest's own time. 42 minutes later the two addresses gave one manifest (build e482b727, parts digest `fad0752471d0bd5c933b0f5a55744492`), and the 303 of 512 parts that differ from the build read from 14:02 to 14:05 all matched the new manifest at the new address by size and ETag. The smallest of them, downloaded there, has the new md5, not the earlier one, and the same ETag at both addresses. So an overwritten part is not answered from an old copy.
 
 ## Checks on the branch (2027-01-02)
 
