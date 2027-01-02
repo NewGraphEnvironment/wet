@@ -34,7 +34,7 @@ test_that("a missing year is downloaded into the cache, through a partial file",
   f <- file.path(d, "pcic.subbasin_days.PNWNAmet_historical.1960.parquet")
   expect_equal(file.size(f), 7)
   expect_length(calls, 1)
-  expect_equal(calls[[1]][["url"]], paste0("https://fresh-bc.s3.us-west-2.amazonaws.com/fwapg/extras/",
+  expect_equal(calls[[1]][["url"]], paste0("https://fresh-bc.data.a11s.one/fwapg/extras/",
                                            "pcic.subbasin_days.PNWNAmet_historical.1960.parquet"))
   # the download went to another name, and no partial is left behind
   expect_false(calls[[1]][["dest"]] == f)
@@ -42,6 +42,19 @@ test_that("a missing year is downloaded into the cache, through a partial file",
   # a second call reads the cache
   local_no_download()
   expect_equal(wet:::wet_pcic_years(1960, 7, cache_dir = cache), d)
+})
+
+test_that("option wet.pcic_years_url still takes the bucket's own address (#409)", {
+  local_no_download()
+  withr::local_options(wet.pcic_years_url = "https://fresh-bc.s3.us-west-2.amazonaws.com/fwapg/extras/")
+  asked <- character()
+  local_mocked_bindings(wet_pcic_years_download = function(url, dest) {
+    asked <<- c(asked, url)
+    writeBin(as.raw(rep(1L, 7)), dest)
+  })
+  wet:::wet_pcic_years(1960, 7, cache_dir = withr::local_tempdir())
+  expect_identical(asked, paste0("https://fresh-bc.s3.us-west-2.amazonaws.com/fwapg/extras/",
+                                 "pcic.subbasin_days.PNWNAmet_historical.1960.parquet"))
 })
 
 test_that("a cut-off download never lands under the year's name", {

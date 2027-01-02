@@ -143,7 +143,7 @@ wet_air_daily <- function(segments, from, to, variables = "tmean", groups, catal
 }
 
 wet_air_id <- "air_temperature/fwa/v1"
-wet_air_catalog_url <- "https://fresh-bc.s3.us-west-2.amazonaws.com/air_temperature/fwa/v1/manifest.json"
+wet_air_catalog_url <- "https://fresh-bc.data.a11s.one/air_temperature/fwa/v1/manifest.json"
 
 # The day whose cube band decides which cells hold data: 1 January of the
 # cube's last year (cd reads "has data" from band 1 of the first variable's

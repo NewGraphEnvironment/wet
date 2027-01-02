@@ -1,8 +1,9 @@
 # PCIC's per-year sub-basin days (fwapg#42), one cache per machine (#135).
 #
 # fwapg publishes one parquet file per year and series,
-# pcic.subbasin_days.<model>_<scenario>.<year>.parquet, on the public fresh-bc
-# bucket under fwapg/extras/. A run that needs them reads the directory
+# pcic.subbasin_days.<model>_<scenario>.<year>.parquet, in the public fresh-bc
+# bucket under fwapg/extras/, read at https://fresh-bc.data.a11s.one/ (#409), or
+# at the address option wet.pcic_years_url names, the bucket's own among them. A run that needs them reads the directory
 # WET_PCIC_YEARS names; unset, it reads wet's cache,
 # <cache_dir>/pcic_years/<model>_<scenario>/, one copy shared by every
 # checkout, and any year the cache lacks is downloaded first. A file lands
@@ -66,7 +67,7 @@ wet_pcic_years_fetch <- function(year, bytes, series, dir) {
   name <- wet_pcic_years_file(series, year)
   partial <- tempfile(paste0(".", name, ".partial-"), tmpdir = dir)
   on.exit(unlink(partial), add = TRUE)
-  root <- getOption("wet.pcic_years_url", "https://fresh-bc.s3.us-west-2.amazonaws.com/fwapg/extras")
+  root <- getOption("wet.pcic_years_url", "https://fresh-bc.data.a11s.one/fwapg/extras")
   url <- paste(sub("/+$", "", root), name, sep = "/")
   message("downloading ", name, " (", round(bytes / 2^20), " MB) into ", dir)
   wet_pcic_years_download(url, partial)
@@ -76,7 +77,7 @@ wet_pcic_years_fetch <- function(year, bytes, series, dir) {
   invisible(file.path(dir, name))
 }
 
-# The one call that reaches the bucket, kept apart so tests can stand it in.
+# The one call that reaches the published files, kept apart so tests can stand it in.
 # curl_download() fails on an HTTP error status.
 wet_pcic_years_download <- function(url, dest) {
   curl::curl_download(url, dest, quiet = TRUE)

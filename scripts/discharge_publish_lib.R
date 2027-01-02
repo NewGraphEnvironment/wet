@@ -2,11 +2,13 @@
 # be run on a small frame before the province run. Sourced after
 # devtools::load_all(); not run on its own. Needs arrow, duckdb and crate.
 
-# the published tree: S3 location and the manifest URL wet_catalog() reads
+# the published tree: its S3 location, and its manifest at the bucket's own address. Readers
+# start from another address of the same files (wet:::wet_catalog_url, #409); this side stays on
+# the bucket, so what is live and whether an upload arrived are read from where it was written
 publish_bucket <- "fresh-bc"
 publish_id <- "discharge/fwa/v1"
 publish_url <- sprintf("https://%s.s3.us-west-2.amazonaws.com/%s/manifest.json", publish_bucket, publish_id)
-stopifnot(identical(publish_url, wet:::wet_catalog_url))
+stopifnot(wet:::wet_catalog_same(publish_url, wet:::wet_catalog_url))
 
 # what drove each source, the `forcing` key (research/discharge_publish.md)
 publish_forcing <- c(pcic_routed = "PNWNAmet", wet_balance = "climr")

@@ -76,7 +76,7 @@ from_pub <- from_pub == "published"
 # anywhere (an .Rprofile): published mode only, reported away from data/checks/.
 # One fact decides the refusal, the report's path and its label
 if (nzchar(Sys.getenv("WET_CATALOG_URL"))) options(wet.catalog_url = Sys.getenv("WET_CATALOG_URL"))
-catalog_live <- identical(getOption("wet.catalog_url", wet:::wet_catalog_url), wet:::wet_catalog_url)
+catalog_live <- wet:::wet_catalog_same(getOption("wet.catalog_url", wet:::wet_catalog_url), wet:::wet_catalog_url)
 if (!catalog_live && !from_pub) {
   stop("a manifest other than the live one (", getOption("wet.catalog_url"), ") needs WET_GROUP_FROM=published; ",
        "the default mode compares with the live build")
@@ -542,7 +542,7 @@ if (from_pub) {
 
 # ---- report -------------------------------------------------------------------------------------------------
 # the catalogs read are the one decided above
-stopifnot(identical(attr(cat_pub, "manifest") == wet:::wet_catalog_url, catalog_live),
+stopifnot(identical(wet:::wet_catalog_same(attr(cat_pub, "manifest"), wet:::wet_catalog_url), catalog_live),
           !from_pub || identical(attr(cat_fit, "manifest"), attr(cat_pub, "manifest")))
 f_rep <- if (!catalog_live) {
   dir.create("data/logs/164", recursive = TRUE, showWarnings = FALSE)

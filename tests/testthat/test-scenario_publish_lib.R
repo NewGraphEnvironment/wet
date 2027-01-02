@@ -81,7 +81,7 @@ test_that("the edge is the segments whose basin and outlet disagree, each way", 
 test_that("the build and the readers name one tree", {
   e <- sp_env()
   expect_identical(e$sp_id, wet_scenario_id)
-  expect_identical(e$sp_url, wet_scenario_catalog_url)
+  expect_true(wet_catalog_same(e$sp_url, wet_scenario_catalog_url))
   expect_identical(e$sp_ensemble, wet_scenario_forcing)
   expect_identical(names(e$so_periods), wet_scenario_periods)
   expect_identical(e$so_rcps, wet_scenario_names)

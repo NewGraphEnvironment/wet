@@ -115,7 +115,7 @@ wet_segment_traits <- function(segments, groups, catalog = NULL) {
 }
 
 wet_traits_id <- "catchment/fwa/v1"
-wet_traits_catalog_url <- "https://fresh-bc.s3.us-west-2.amazonaws.com/catchment/fwa/v1/manifest.json"
+wet_traits_catalog_url <- "https://fresh-bc.data.a11s.one/catchment/fwa/v1/manifest.json"
 wet_traits_cols <- c("linear_feature_id", "watershed_group_code", "watershed_feature_id", "trait_status",
                      "point_x", "point_y", "elev", "e_km", "n_km", "snowmelt_doy_50", "swe_max", "log_area",
                      "area_source", "glacier", "lake_cover", "bc_fraction", "coverage")

@@ -66,7 +66,7 @@ vd_routed_check <- function(release = wb_release()) {
 # `month = 0 AND pick` returns (the report's duckdb read of the tree).
 vd_published <- function(release) {
   cat_pub <- wet_catalog()
-  stopifnot(identical(attr(cat_pub, "manifest"), wet:::wet_catalog_url))
+  stopifnot(wet:::wet_catalog_same(attr(cat_pub, "manifest"), wet:::wet_catalog_url))
   pub_commit <- attr(cat_pub, "provenance")$wet_commit
   f <- wb_report("discharge_publish", release)
   lines <- readLines(f)

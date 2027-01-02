@@ -51,6 +51,13 @@ publish_own <- c(
   # its report and cv_shape_daily.rds, not to the shape_daily.rds the daily table reads
   "R/wet_bcenv_daily.R", "R/wet_station_daily.R", "R/wet_station_list.R",
   "scripts/station_hydat_join.R", "scripts/station_hydat_join_rule.R",
+  # the path of the HYDAT release a script names (#405). scripts/wb_output.R opens it for the river
+  # mouths in its report, scripts/wb_stations.R for the stations and scripts/wb_shape_daily.R for the
+  # daily shape. It changes no value: it returns a path, and refuses a file of another release or cut
+  # short. Damage inside a file of the right size gets past it: the full check of a new file finds a
+  # broken page, and only the backup's md5 a changed value. An edit that changes what it returns or
+  # refuses takes it off
+  "R/wet_hydat.R",
   # water temperature at stations and loggers, its gap fill and the whole-station baseline (#36, #40,
   # #213, #235, #253): they read the province run and the traits, and
   # scripts/temp_baseline_own_line.R the published flow at some segments; none writes a discharge table

@@ -18,6 +18,11 @@
 #' }
 #'
 #' The bucket allows no listing, so the manifest is how a reader finds the keys.
+#' Each tree is read at `https://fresh-bc.data.a11s.one/<tree>/manifest.json`,
+#' which serves the bucket's own files. The bucket answers too, and the options
+#' below take its address:
+#' `https://fresh-bc.s3.us-west-2.amazonaws.com/<tree>/manifest.json`, with
+#' `<tree>` the prefix above, such as `discharge/fwa/v1`.
 #'
 #' @section Layout:
 #' A dataset ID is `<variable>/<network>/<version>/<unit>_<timebase>`, e.g.
@@ -234,7 +239,22 @@ wet_catalog_files <- function(catalog) {
         if (!is.null(rc)) as.data.frame(rc[cols], stringsAsFactors = FALSE))
 }
 
-wet_catalog_url <- "https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json"
+# where a reader starts: the bucket's files at the address that serves them (wet_catalog_same())
+wet_catalog_url <- "https://fresh-bc.data.a11s.one/discharge/fwa/v1/manifest.json"
+
+# Whether two manifest addresses are one source (#409). The published files answer at two
+# addresses: the bucket's own, where the publish scripts write and check an upload, and the one
+# readers start from, which serves the bucket's objects. What a bundle, a report or an option
+# names may be either, so a check that asks whether it reads the live tree asks this, never
+# identical(). Anything but one address on each side is not a source: FALSE.
+wet_catalog_same <- function(x, y) {
+  one <- function(u) is.character(u) && length(u) == 1L && !is.na(u)
+  if (!one(x) || !one(y)) return(FALSE)
+  at_reader <- function(u) {
+    sub("^https://fresh-bc[.]s3[.]us-west-2[.]amazonaws[.]com/", "https://fresh-bc.data.a11s.one/", u)
+  }
+  identical(at_reader(x), at_reader(y))
+}
 
 # A published tree by the name readers use (#363): its ID, and its manifest, the
 # option that overrides it or else the published URL. A function, not a list at

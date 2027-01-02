@@ -402,3 +402,65 @@ test_that("the scenario tree reads by its name, from its option or its own addre
   expect_error(wet_catalog(tree = "discharge_scenario"), "not the discharge_scenario tree")
   expect_length(asked, 1L)
 })
+
+test_that("one tree at either of its addresses is one source, and nothing else is (#409)", {
+  s3 <- "https://fresh-bc.s3.us-west-2.amazonaws.com/"
+  cdn <- "https://fresh-bc.data.a11s.one/"
+  ids <- c("discharge/fwa/v1", wet_air_id, wet_traits_id, wet_scenario_id)
+  for (id in ids) {
+    m <- paste0(id, "/manifest.json")
+    at <- paste0(c(s3, cdn), m)
+    for (x in at) for (y in at) expect_true(wet_catalog_same(x, y), info = paste(x, y))
+    other <- paste0(setdiff(ids, id)[1], "/manifest.json")
+    not <- list(paste0(s3, other), paste0(cdn, other), file.path("data/publish", m), m,
+                paste0("https://other.s3.us-west-2.amazonaws.com/", m),
+                paste0("https://fresh-bc.s3.us-west-2.amazonaws.com.example.org/", m),
+                paste0("https://fresh-bc.data.a11s.one.example.org/", m),
+                # the dots of the host are dots
+                paste0("https://fresh-bcxs3.us-west-2.amazonaws.com/", m),
+                paste0("http://fresh-bc.s3.us-west-2.amazonaws.com/", m),
+                # the bucket's address inside another
+                paste0("https://example.org/?u=", s3, m),
+                NULL, NA_character_, NA, 1, character(), at, list(at[1]))
+    for (x in at) {
+      for (y in not) {
+        expect_false(wet_catalog_same(x, y), info = paste(x, deparse(y)))
+        expect_false(wet_catalog_same(y, x), info = paste(deparse(y), x))
+      }
+    }
+  }
+  # no address is not the same source as no address
+  expect_false(wet_catalog_same(NULL, NULL))
+  expect_false(wet_catalog_same(NA_character_, NA_character_))
+  # a local manifest is itself
+  expect_true(wet_catalog_same("data/manifest.json", "data/manifest.json"))
+})
+
+test_that("a reader starts at the address that serves the bucket's files, for every tree (#409)", {
+  # written out: every other check takes either address, so none would see a default left behind
+  expect_identical(
+    c(wet_catalog_url, wet_air_catalog_url, wet_traits_catalog_url, wet_scenario_catalog_url),
+    paste0("https://fresh-bc.data.a11s.one/",
+           c("discharge", "air_temperature", "catchment", "discharge_scenario"), "/fwa/v1/manifest.json")
+  )
+})
+
+test_that("each tree's option still takes the bucket's own address (#409)", {
+  local_no_tree_options()
+  withr::local_options(wet.scenario_catalog_url = NULL)
+  asked <- character()
+  local_mocked_bindings(curl_fetch_memory = function(url, ...) {
+    asked <<- c(asked, url)
+    list(status_code = 200L, content = served(sub("^https://[^/]+/(.*)/manifest\\.json$", "\\1", url)))
+  }, .package = "curl")
+  opts <- c(tree_opts, discharge_scenario = "wet.scenario_catalog_url")
+  for (tree in names(opts)) {
+    at <- paste0("https://fresh-bc.s3.us-west-2.amazonaws.com/", tree, "/fwa/v1/manifest.json")
+    withr::local_options(stats::setNames(list(at), opts[[tree]]))
+    cat <- wet_catalog(tree = tree)
+    expect_identical(attr(cat, "manifest"), at)
+    # and the parts are fetched from where the manifest was read
+    expect_true(all(startsWith(cat$href, sub("manifest[.]json$", "", at))))
+  }
+  expect_length(asked, 4L)
+})

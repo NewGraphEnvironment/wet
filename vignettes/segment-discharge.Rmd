@@ -49,7 +49,7 @@ lh <- utils::read.csv(vd("life_history_bulk.csv"), stringsAsFactors = FALSE, na.
 
 # the values below are the published product's, checked against what they
 # were built from (none may differ), and the map's picks are the same build's
-stopifnot(identical(pub$manifest, wet:::wet_catalog_url), all(ps$published_check$compared > 0),
+stopifnot(wet:::wet_catalog_same(pub$manifest, wet:::wet_catalog_url), all(ps$published_check$compared > 0),
           all(ps$published_check$differing == 0),
           identical(map$provenance$published$wet_commit, pub$wet_commit),
           identical(map$provenance$published$built, pub$built),
@@ -58,7 +58,8 @@ stopifnot(identical(pub$manifest, wet:::wet_catalog_url), all(ps$published_check
           identical(map$provenance$built, ps$built))
 # the Bulkley values were each checked against what they were built from by
 # data-raw/monthly_vignette_data.R (the rest rest on the publish report): none may differ
-stopifnot(identical(pm$published$manifest, wet:::wet_catalog_url), all(pm$published_check$compared > 0),
+stopifnot(wet:::wet_catalog_same(pm$published$manifest, wet:::wet_catalog_url),
+          all(pm$published_check$compared > 0),
           all(pm$published_check$differing == 0))
 # the closing section names one build, one read date, one fit and one routed run
 # for both bundles
@@ -1040,7 +1041,7 @@ stopifnot(identical(ps$aet, "cfu"), identical(pm$share_spec, "snow"), grepl("^[0
 ### Data
 
 - The product: `s3://fresh-bc/discharge/fwa/v1/`. The bucket allows no listing,
-  so a reader starts from its manifest, <`r pub$manifest`>, as
+  so a reader starts from its manifest, <`r wet:::wet_catalog_url`>, as
   `wet_catalog()` does. This article reads the build of `r built_text`.
 - Routed flow: the Pacific Climate Impacts Consortium, University of Victoria
   ([hydromosaic](https://beehive.pacificclimate.org/chyp/): VIC-GL hydrologic

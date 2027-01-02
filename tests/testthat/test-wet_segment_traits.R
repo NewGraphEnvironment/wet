@@ -69,7 +69,7 @@ test_that("the reader's columns are the build's, and the example tree is the bun
   sys.source(lib, envir = e)
   expect_identical(wet_traits_cols, e$trait_cols)
   expect_identical(wet_traits_id, e$trait_id)
-  expect_identical(wet_traits_catalog_url, e$trait_url)
+  expect_true(wet_catalog_same(wet_traits_catalog_url, e$trait_url))
   cat <- traits_catalog()
   expect_identical(sort(cat$key), sort(vapply(c("AAAA", "BBBB"), e$trait_part_key, "", USE.NAMES = FALSE)))
   csv <- utils::read.csv(system.file("extdata", "traits_example.csv", package = "wet"))
