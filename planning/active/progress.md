@@ -95,3 +95,8 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2027-01-02
+
+- Resumed: nothing in the plan's files moved on main since the park, no open decisions, member #410 free
+- Phase 1: `scripts/side_channel_flow_lib.R` and its tests. Every count the plan names reproduced from one table by edge type, code and tree
