@@ -72,13 +72,13 @@ The article's three anonymous recipes (`read`, `read-daily`, `read-group`) ran a
 ## wet_hydat() after the change (2027-01-02)
 
 - On the 2026-07-17 file in the cache (1.3 GB), the full check took 40 s and the check on every call 0.2 s; both pass.
-- **Two requests reached ECCC while this was built.** The new test of the message was run against the old code first, to see it fail, without standing in for the download in one of its two cases: the old code read ECCC's index, and its next request, the index again, was answered HTTP 403. No file was downloaded, and the code that did it is gone.
+- **The old code reached ECCC while this was built.** One of the new tests of the message was run against it first, to see it fail, without standing in for the download: it asked for ECCC's index, and the call ended in HTTP 403. No file was downloaded, and the code that did it is gone.
 
 ## Checks on the branch (2027-01-02)
 
 - **Whole suite**, on a frozen copy at 35673927: 7,238 expectations pass, and one test errors, the live Buck Creek one that errors on main too (#430).
 - **`devtools::check()`** on the same copy: that test, and one note on example lines over 100 characters in three help pages this branch does not touch.
-- **Planted defects:** 24, each in a copy of its own, each failing a test: eight comparisons put back to `identical()` or `expect_identical()`, each of the five defaults left on the bucket, two publish addresses moved off it, eight ways for a publish script to take the live tree's address from a default, an option or the readers' address, and the HYDAT message without its page.
+- **Planted defects:** 25, each in a copy of its own, each failing a test: eight comparisons put back to `identical()` or `expect_identical()`, each of the five defaults left on the bucket, two publish addresses moved off it, nine ways for a publish script to take or set the live tree's address otherwise than from the bucket's, and the HYDAT message without its page.
 
 ## Move 53, building beside this (read at a400bbd7)
 

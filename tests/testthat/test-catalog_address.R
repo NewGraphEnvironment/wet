@@ -17,8 +17,8 @@ test_that("every publish script names the live tree by the bucket's own address,
     trait = list(file = "segment_traits_lib.R", script = "segment_traits.R", default = wet_traits_catalog_url),
     sp = list(file = "scenario_publish_lib.R", script = "scenario_publish.R", default = wet_scenario_catalog_url)
   )
-  # what a script's code holds: every name and string in it, default arguments included, and the
-  # arguments of every call to wet_catalog(), with or without its package
+  # what a script's code holds: every name and string in it, those of arguments and their defaults
+  # included, and the arguments of every call to wet_catalog(), with or without its package
   held <- function(ex) {
     names <- strings <- calls <- character()
     walk <- function(e) {
@@ -29,6 +29,7 @@ test_that("every publish script names the live tree by the bucket's own address,
         calls <<- c(calls, paste(c(names(args), args), collapse = " "))
       }
       if (is.call(e) || is.expression(e) || is.pairlist(e)) {
+        names <<- c(names, names(e))
         for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
       }
     }
