@@ -104,14 +104,16 @@ mandate; the merge stays with me.
 - Measured: 279 of the 300 gauges in HYDAT 20260717 snap to a reach today, every one on the main-flow tree; all 44 placed loggers are on it too. The air cache's values are 4-byte floats exactly, so the file stores them as such
 - Phase 2, in progress: a first trial build passed every check on real data (zip 157.9 MB, 353 sites, 323 on a reach, 83,424 pairs of sites, the baseline's 14 scores from the files alone). Its planted faults were stopped at the six checks reached (water, air, network, places, traits, test); the run was ended by hand there, because the degree-day check started a process per season, and it now works in batches
 - `/code-check branch` round 1: 8 findings, all fixed (71e6b266). Round 2: 10 findings, all fixed (b6daa078), nine of them descriptions the data did not bear out; the network gained `edge_type` and `downstream_gap_m`, the stations `air_cell`, an order of 0 became empty, and gauge 08LG048, 4.00 on all its 586 days, is flagged on every one. Commits since: 833c2ad0
+- A second trial build, with round 2's columns, passed every check, and all ten planted faults were stopped, each by its own check, none failing before the fault
+- Round 3 enumerated 236 items (every README sentence, every `meaning`, every source row, the documents and script headers) and found 13 the files do not bear out, all fixed (4d7f09ee): among them two gauges on a neighbouring stream, now placed by hand (08OA003, 08MH028), the atlas's `length_metre` wrong at two reaches, and `edge_screened` TRUE where no other gauge could be compared. A third trial build is running on that commit
 - Measured: the loggers' fresh read is identical to the 59,105 scored days at the 44 placed sites, and the 6 unplaced ones have days too (5,609), so all 50 have a record; the edge screen gives 63 days at 29 of 255 gauges. Each of those two steps takes about 66 CPU seconds, and about 11 minutes by the clock on this busy machine, so the build splits both over `WET_WORKERS` processes
 - Phase 3, started: the page, its model and the script that runs its code are written, on a branch of their own; the model was committed before any prediction was scored. One fit on every day takes about 1 CPU second, so no day is left out
 - Phase 4, started: `research/temperature_test_data.md`
 
 ### Next
 
-1. Read the second trial build, with round 2's columns, and fix what it shows
-2. Round 3 of the review: every sentence of the README and every `meaning` of the dictionary, one by one, against the files. Rounds 1 and 2 both found false ones, so only an enumeration ends the loop
-3. The two builds from scratch at one commit, compared byte for byte; `WET_TDS_PLANT=all` on the built files; commit the report
+1. Read the third trial build; every check should pass, with `gauges placed by hand` and the lengths among them
+2. Round 4 of the review: the 13 changed descriptions against the third trial's files, and the code since 2788fe89. Findings were inside earlier fixes in rounds 2 and 3, so the loop ends as an enumeration (the 236 items of round 3 and what changed since)
+3. The two builds from scratch at one commit, compared byte for byte; `WET_TDS_PLANT=all` on the built files; commit `data/checks/temp_dataset_v1.txt`; the review's verdict
 4. The page's scores from the built zip, its map, a render, and a fresh reader; the owner reads the page before it is pushed
-5. Tests, `pkgdown::check_pkgdown()`, `devtools::check()`, `/planning-archive`, `/gh-pr-push`
+5. Tests, lintr, `pkgdown::check_pkgdown()`, `devtools::check()`, `/planning-archive`, `/gh-pr-push`
