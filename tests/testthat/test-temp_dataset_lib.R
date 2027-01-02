@@ -216,10 +216,12 @@ test_that("an edge day is flagged, and every day of a site that reads one value,
   expect_error(l$tds_flags(w, edge, character()), "not in the record: A 2022-01-01")
 })
 
-test_that("a gauge too short to screen, and a logger, say so", {
+test_that("a gauge too short to screen, one with no other to compare it with, and a logger, say so", {
   l <- local_tds()
-  s <- data.frame(id = c("08AA001", "08AA002", "NHG_1"), kind = c("gauge", "gauge", "logger"))
-  expect_identical(l$tds_edge_screened(s, c("08AA001", "NHG_1")), c(TRUE, FALSE, FALSE))
+  s <- data.frame(id = c("08AA001", "08AA002", "08AB001", "09AA001", "NHG_1", "NHG_2"),
+                  kind = rep(c("gauge", "logger"), c(4, 2)))
+  expect_identical(l$tds_edge_screened(s, c("08AA001", "08AB001", "09AA001", "NHG_1", "NHG_2")),
+                   c(TRUE, FALSE, TRUE, FALSE, FALSE, FALSE))
 })
 
 # ---- scores -----------------------------------------------------------------------------------------
@@ -386,7 +388,7 @@ test_that("the README names every table, no address of the files, and leaves no 
   expect_false(any(grepl("fresh-bc|amazonaws|s3:", x)))
   # every `name` of a column the README uses is one
   used <- c("linear_feature_id", "same_group", "connected", "km", "pool", "candidate", "flag", "edge_screened",
-            "lake_outlet", "not_placed", "trait_status",
+            "lake_outlet", "not_placed",
             "downstream_gap_m", "edge_type", "stream_order", "air_cell", "upstream_area_ha")
   for (u in used) expect_true(any(grepl(paste0("`", u, "`"), x)) && u %in% d$column, info = u)
   for (k in names(fields)) expect_error(l$tds_readme(out, fields[names(fields) != k], f), "a field nothing fills")

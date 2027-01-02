@@ -184,8 +184,12 @@ tds_flags <- function(water, edge, one_value) {
   out[water$id %in% one_value] <- "one_value"
   out
 }
-# Whether each site was screened at all: a gauge with a fit, which takes 365 days.
-tds_edge_screened <- function(sites, fitted) sites$kind == "gauge" & sites$id %in% fitted
+# Whether each site could be screened at all: a gauge with a fit, which takes 365 days, and another
+# such gauge in its sub-drainage to be compared with (a day with no peer is always kept).
+tds_edge_screened <- function(sites, fitted) {
+  pool <- substr(fitted, 1, 3)
+  sites$kind == "gauge" & sites$id %in% fitted[pool %in% pool[duplicated(pool)]]
+}
 
 # ---- the scores -------------------------------------------------------------------------------------
 # The stored long scores of one pool (station_number, run, year, rmse, bias, gsdd, gsdd_obs; `run` is
@@ -298,6 +302,10 @@ tds_zip <- function(dir, files, zip) {
 # ---- version 1's own facts --------------------------------------------------------------------------
 tds_zip_name <- paste0("water_temperature_fwa_", tds_version, ".zip")
 tds_reaches <- 4510368
+# Two gauges whose reach was read off the atlas by hand. The snap chooses by area alone, and took the
+# next creek over for Premier Creek (Sybil Creek, 363 m off, where Premier Creek's own line is 3 m off)
+# and a side channel for the Fraser at Steveston, whose watershed polygon is the river's.
+tds_by_hand <- c("08MH028" = 701650957, "08OA003" = 59137319)
 tds_bucket <- "fresh-bc"
 tds_url <- paste0("https://fresh-bc.s3.us-west-2.amazonaws.com/", tds_id)
 
@@ -325,25 +333,30 @@ tds_sources <- function(read) {
         "https://wateroffice.ec.gc.ca/", "2026-12-03"),
     series("nhg", "Water temperature at the 32 Nechako loggers", "2026-11-27"),
     series("ubr", "Water temperature at the 18 Upper Bulkley loggers", "2026-12-04"),
-    one("hydat", "The gauges' names, locations, drainage areas and regulation flag", federal,
+    one("hydat",
+        paste("The gauges' names, locations, drainage areas and regulation flag; 07FA008 and 08FB012 are not in it,",
+              "and theirs are from the station list of the R package tidyhydat"), federal,
         "Environment and Climate Change Canada, Water Survey of Canada. HYDAT, release of 2026-07-17",
         "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/", "2026-09-28"),
-    one("era5_land", "Daily mean air temperature, from hourly ERA5-Land", "CC BY 4.0",
+    one("era5_land", "Daily mean air temperature, and the traits snowmelt_doy_50 and swe_max", "CC BY 4.0",
         paste("Munoz-Sabater, J., Dutra, E., Agusti-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art global",
               "reanalysis dataset for land applications. Earth System Science Data, 13, 4349-4383,",
               "https://doi.org/10.5194/essd-13-4349-2021. Contains modified Copernicus Climate Change Service",
               "information"),
         "https://doi.org/10.24381/cds.e2161bac", "2026-12-03"),
-    one("fwa", "The stream network: BC Freshwater Atlas", "Open Government Licence - British Columbia",
+    one("fwa", "The stream network, and the traits log_area, glacier, lake_cover, e_km and n_km",
+        "Open Government Licence - British Columbia",
         "Contains information licensed under the Open Government Licence - British Columbia",
-        "https://www2.gov.bc.ca/gov/content/data/geographic-data-services/topographic-data/freshwater", "2027-01-01"),
-    one("fwapg", "The software the network's steps down and upstream areas are worked out with", "MIT",
+        "https://www2.gov.bc.ca/gov/content/data/geographic-data-services/topographic-data/freshwater", "2026-04-22"),
+    one("fwapg", "The Freshwater Atlas as a database, with its upstream and downstream functions", "MIT",
         "Norris, S. fwapg: PostgreSQL tools for working with the BC Freshwater Atlas",
-        "https://github.com/smnorris/fwapg", "2027-01-01"),
+        "https://github.com/smnorris/fwapg", "2026-04-22"),
     one("glo90", "The elevation behind the trait elev", "Copernicus DEM licence, free with attribution",
         "European Space Agency (2021). Copernicus Global Digital Elevation Model GLO-90",
         "https://doi.org/10.5270/ESA-c5d3d65", "2026-09-26"),
-    one("new_graph", "The sites' reaches, the traits, the scoring test and the baseline's scores", "CC BY 4.0",
+    one("new_graph",
+        paste("The network's steps from reach to reach and its upstream areas, the sites' reaches, the traits, the",
+              "scoring test and the baseline's scores"), "CC BY 4.0",
         "New Graph Environment Ltd. (2027). Stream temperature in British Columbia, version 1",
         "https://github.com/NewGraphEnvironment/wet", "2027-01-01")
   )

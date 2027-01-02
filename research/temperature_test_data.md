@@ -2,7 +2,7 @@
 
 **Verified:** 2027-01-01 · **Issues:** #425 (this download), from the roadmap #214; it rests on the whole-station baseline (#213, #294) and the logger pool (#253) · **Produced by:** `scripts/temp_dataset.R` → `data/checks/temp_dataset_v1.txt`
 
-`water_temperature/fwa/v1/` holds daily water and air temperature at every station and logger wet reads, the province's stream network, and the holdout the baseline was scored on: one parquet file a table, a README, a manifest, and one zip of them all. Its columns are described in `inst/extdata/temp_dataset/column.csv`, which ships in the download as `column.parquet`; its README's source is beside it. The counts, sizes and checks are in the report.
+`water_temperature/fwa/v1/` holds daily water and air temperature at every station and logger wet reads (one gauge has no air), the province's stream network, and the holdout the baseline was scored on: one parquet file a table, a README, a manifest, and one zip of them all. Its columns are described in `inst/extdata/temp_dataset/column.csv`, which ships in the download as `column.parquet`; its README's source is beside it. The counts, sizes and checks are in the report.
 
 ## The version rule
 
@@ -28,8 +28,16 @@ The test moves to later versions unchanged: the same gauges, groups and seasons.
 - Side channels, but for the stretches that keep a tributary joined to main flow: the network is the main-flow tree (`edge_type` tells the two apart).
 - Filled gaps. `wet_temp_fill()` fills them, and a model that wants them can.
 - A dataset ID keyed by scenario, forcing and source. The files are opened by name, so `wet_catalog()` does not read this tree.
-- Traits and air for the other reaches, which are published already (`wet_segment_traits()`, `wet_air_daily()`).
+- Traits and air for the other reaches, which are published already for almost all of them (`wet_segment_traits()`, `wet_air_daily()`).
 
 ## What a rebuild needs
 
 The pinned reads, the frame, the stored scores, the loggers' cached files, the local build of the published catchment tree, cd at the version the air was read with, and a database holding the main-flow tree's area build. `tds_code_files` lists the code a build rests on, derived by test. `WET_TDS_PLANT=all` puts one fault in a copy of the files for each of the ten checks, and each has to stop on its own.
+
+## What the review of version 1 found
+
+Every sentence of the README and every `meaning` of the dictionary was checked against the built files, because a published version is never corrected. What it turned up that outlives this download:
+
+- **The gauge snap chooses by drainage area alone**, and put two gauges on a neighbouring stream: 08OA003 (Premier Creek) on Sybil Creek, 363 m off, though Premier Creek's own line is 3 m off, and 08MH028 (the Fraser at Steveston) on Cannery Channel, whose watershed polygon is the river's. `tds_by_hand` places both. Neither is a test gauge.
+- **The atlas's `length_metre` is wrong at two reaches:** 868144444 reads 261,255 m for a line of 410 m, and 831802657 reads 137 m for 219 m. The download gives the line's own length. Every other reach of the network agrees within 1 m.
+- **`upstream_area_ha` is far too low on some connectors** (`edge_type` 6010): the land crossed is added at the next reach.

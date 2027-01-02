@@ -22,7 +22,7 @@ Each table is one parquet file. `column.parquet` says what every column holds, w
 | `source` | source | its terms, credit, link and the day it was read |
 | `column` | column | its table, type, unit and meaning |
 
-`linear_feature_id` is the BC Freshwater Atlas's number for a reach. It joins `station` to `network`. The same eight traits, and daily air temperature, are published for every reach in the province. The R package `wet` reads them with `wet_segment_traits()` and `wet_air_daily()`.
+`linear_feature_id` is the BC Freshwater Atlas's number for a reach. It joins `station` to `network`. The same eight traits, and daily air temperature, are published for almost every reach of the network. The R package `wet` reads them with `wet_segment_traits()` and `wet_air_daily()`.
 
 ## How a model is scored
 
@@ -35,7 +35,7 @@ For each scored site in `test_season`:
 3. Predict the left-out site's daily water temperature, and from it the growing season degree days of each scored year.
 4. Take the size of the miss in each year, and average over the site's years.
 
-The score is the mean of those averages over the sites, in degree days. Lower is better. Score the {n_test} gauges (`pool` is `gauge`) and the {n_scored_loggers} loggers (`pool` is `logger`) apart. The gauges are the test. The loggers are a second look, at streams outside the gauge network.
+The score is the mean of those averages over the sites, in degree days. Lower is better. Score the {n_test} gauges (`pool` is `gauge`) and the {n_scored_loggers} loggers (`pool` is `logger`) apart. The gauges are the test. The loggers are a second look, at sites that are not federal gauges.
 
 `km` is for information. It decides nothing.
 
@@ -46,19 +46,19 @@ pak::pak("poissonconsulting/gsdd@{gsdd_sha}")
 gsdd::gsdd(data.frame(date, temperature), start_date = as.Date("1972-03-01"), end_date = as.Date("1972-11-30"))
 ```
 
-`test_score` holds the baseline's own predictions, so its scores can be worked out from these files alone. Its `candidate` named `own` is fitted to the site's own record: it shows what that kind of model can reach where there is a record, and is not a prediction of an unseen stream.
+`test_score` holds the baseline's own predictions, made with a model of water temperature from air temperature called air2stream. So its scores can be worked out from these files alone. Its `candidate` named `own` is fitted to the site's own record: it shows what that kind of model can reach where there is a record, and is not a prediction of an unseen stream.
 
 ## Good to know
 
 - **The federal water temperatures are provisional.** Environment and Climate Change Canada does not check them to the standard of its water levels and flows.
 - **What was cleaned.** Readings below -1 or above 35 degrees are left out, and a day needs readings in 20 of its hours. Loggers have three more rules, for a stuck sensor, the ends of a deployment, and a sensor in the air.
 - **What was flagged and kept.** `flag` in `water_daily` marks two things: days beside a gap that look like a sensor out of the water, and every day of 08LG048, whose sensor reads 4.00 on all 586 of its days. They stay as they were read, because the test reads them that way. Leave them out of training if you like.
-- **What was not tested.** Only the days beside a gap were tested for a sensor out of the water, and not at gauges with under 365 days or at loggers (`edge_screened`). Longer spells in the air are still in the gauges' records: 08NG065 has 55 days in the summer of 2013 with a mean above 28 degrees.
+- **What was not tested.** Only the days beside a gap of 3 or more missing days were tested for a sensor out of the water, and only where another gauge of the sub-drainage could be compared (`edge_screened`). Longer spells in the air are still in the gauges' records: 08NG065 has 55 days in the summer of 2013 with a mean above 28 degrees.
 - **Gaps are left as gaps.** No day is filled in.
 - **{n_no_reach} sites have no reach.** `not_placed` says why for each. They have no traits, and `connected` is `unknown` for them. One gauge, 08NHX18, has no location in our sources, so it has no air temperature either.
 - **Three test gauges moved.** 08KH006, 08MH141 and 08NM050 are given the river's own reach. Their traits are those the baseline was scored on.
-- **One gauge is not on its river's reach.** 08MH028, the Fraser River at Steveston, is on the reach of a small stream that joins the Fraser there. Its traits are the Fraser's, and `trait_status` reads `other_line`.
-- **Some sites are on lakes or below them.** `lake_outlet` marks gauges just below a large lake.
+- **Two gauges were placed by hand.** 08MH028, the Fraser River at Steveston, and 08OA003, Premier Creek, are on the reach of their own stream. Matching by area alone had put each on a neighbour.
+- **Some sites are on lakes or below them.** `lake_outlet` marks gauges whose basin drains mostly through a large lake close by, whether the gauge is below the lake or in it.
 - **The network is main flow**, and the stretches of side channel that keep a tributary joined to it. Other side channels are not in it. `edge_type` tells them apart.
 - **{n_gaps} steps cross a gap between two lines**, the longest {gap_km} km. `downstream_gap_m` gives each.
 - **{n_connectors} reaches are connectors** (`edge_type` 6010), for a stream that leaves a watershed group and comes back. The land it crosses is added at the next reach, so `upstream_area_ha` can be far too low on the connector itself.
@@ -73,7 +73,7 @@ Each record keeps the terms of its source. `source.parquet` lists them all, with
 - **Nechako loggers:** University of Northern British Columbia's Northern Hydrometeorology Group, CC BY 4.0.
 - **Upper Bulkley loggers:** Fisheries and Oceans Canada, through the Skeena Salmon Data Catalogue, public domain (ODC PDDL).
 - **Air temperature:** ERA5-Land, Copernicus Climate Change Service, CC BY 4.0. Contains modified Copernicus Climate Change Service information.
-- **Stream network:** the BC Freshwater Atlas, Open Government Licence - British Columbia, through Simon Norris's `fwapg`.
-- **What is added here** (the reaches, the traits, the test and the scores): New Graph Environment Ltd., CC BY 4.0.
+- **Stream network:** the BC Freshwater Atlas, Open Government Licence - British Columbia, read through Simon Norris's `fwapg`.
+- **What is added here** (the steps from reach to reach, the upstream areas, the sites' reaches, the traits, the test and the scores): New Graph Environment Ltd., CC BY 4.0.
 
 To cite the collection: New Graph Environment Ltd. (2027). Stream temperature in British Columbia: stations, the stream network and a scoring test, version {version}. Please credit the sources of the records you use as well.

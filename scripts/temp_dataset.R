@@ -141,11 +141,14 @@ gauges_read <- function() {
   k <- match(ids, other$STATION_NUMBER)
   from <- function(a, b) ifelse(is.na(i), b[k], a[i])
   ok <- sn$accepted[j] %in% TRUE
+  hand <- unname(tds_by_hand[ids])
+  stopifnot(all(names(tds_by_hand) %in% ids[ok]))
   list(
     sites = data.frame(
       id = ids, name = from(hydat$station_name, other$STATION_NAME), kind = "gauge",
       lon = from(hydat$lon, other$LONGITUDE), lat = from(hydat$lat, other$LATITUDE), test_group = substr(ids, 1, 4),
-      linear_feature_id = ifelse(ok, sn$linear_feature_id[j], NA), placed_by = ifelse(ok, "area", NA),
+      linear_feature_id = ifelse(ok, ifelse(is.na(hand), sn$linear_feature_id[j], hand), NA),
+      placed_by = ifelse(ok, ifelse(is.na(hand), "area", "checked"), NA),
       not_placed = ifelse(ok, NA, ifelse(is.na(i), paste("not in HYDAT", tds_release), sn$reason[j])),
       regulated = c("natural", "regulated", "unflagged")[ifelse(is.na(i), NA, ifelse(is.na(hydat$regulated[i]), 3L,
                                                                                   hydat$regulated[i] + 1L))],
@@ -200,7 +203,8 @@ stamp(nrow(sites), " sites, ", sum(!is.na(sites$linear_feature_id)), " on a reac
 network <- DBI::dbGetQuery(conn, "
   SELECT a.linear_feature_id, a.downstream_id, a.downstream_method,
          round(ST_Distance(s.geom, t.geom)::numeric, 1)::double precision AS downstream_gap_m,
-         s.length_metre AS length_m, a.upstream_area_ha, NULLIF(s.stream_order, 0) AS stream_order, s.edge_type,
+         round(ST_Length(s.geom)::numeric, 3)::double precision AS length_m, a.upstream_area_ha,
+         NULLIF(s.stream_order, 0) AS stream_order, s.edge_type,
          s.watershed_group_code, s.blue_line_key, s.downstream_route_measure
   FROM fwapg.mainflow_tree_area a JOIN whse_basemapping.fwa_stream_networks_sp s USING (linear_feature_id)
   LEFT JOIN whse_basemapping.fwa_stream_networks_sp t
@@ -220,7 +224,7 @@ DBI::dbWriteTable(conn, "wet_tds_sites", placed, temporary = TRUE)
 invisible(DBI::dbExecute(conn, "SET default_transaction_read_only = on"))
 at <- DBI::dbGetQuery(conn, sprintf("
   SELECT p.id, ST_Distance(s.geom, p.pt) AS reach_distance_m,
-         ST_LineLocatePoint(ST_LineMerge(s.geom), p.pt) * s.length_metre AS reach_up_m
+         ST_LineLocatePoint(ST_LineMerge(s.geom), p.pt) * ST_Length(s.geom) AS reach_up_m
   FROM (SELECT id, linear_feature_id,
                ST_InverseTransformPipeline(ST_SetSRID(ST_MakePoint(lon, lat), 4326), %s, 3005) AS pt
         FROM wet_tds_sites) p
@@ -336,7 +340,8 @@ seeded <- withr::with_seed(425, sort(sample(network$linear_feature_id, 1000)))
 seeded_sql <- paste(sprintf("%.0f", seeded), collapse = ", ")
 rename <- function(x) stats::setNames(x[c("station_number", tds_read_cols$water[-1])], tds_read_cols$water)
 gaps <- network$linear_feature_id[!is.na(network$downstream_id) & !network$downstream_method %in% "node"]
-looked_sql <- paste(sprintf("%.0f", sort(union(seeded, gaps))), collapse = ", ")
+# the two reaches whose length the atlas's own column gets wrong, by 261 km and 82 m, are among those looked at
+looked_sql <- paste(sprintf("%.0f", sort(unique(c(seeded, gaps, 868144444, 831802657)))), collapse = ", ")
 k <- fr$stations$station_number
 lg <- ls_$frame$sites
 # where each site is, read again by other readers than the build's: tidyhydat's for the gauges, its own
@@ -382,18 +387,18 @@ ref <- list(
         ON a.linear_feature_id = w.downstream_id)
     SELECT start AS linear_feature_id, linear_feature_id AS end_id FROM w WHERE downstream_id IS NULL", seeded_sql)),
   rows = DBI::dbGetQuery(conn, sprintf("
-    SELECT s.linear_feature_id, a.downstream_id, a.downstream_method, s.length_metre AS length_m, a.upstream_area_ha,
+    SELECT s.linear_feature_id, a.downstream_id, a.downstream_method, a.upstream_area_ha,
            CASE WHEN s.stream_order > 0 THEN s.stream_order END AS stream_order, s.edge_type, s.watershed_group_code,
            s.blue_line_key, s.downstream_route_measure
     FROM whse_basemapping.fwa_stream_networks_sp s JOIN fwapg.mainflow_tree_area a USING (linear_feature_id)
     WHERE s.linear_feature_id IN (%s)", looked_sql)),
-  gap_lines = sf::st_read(conn, quiet = TRUE, query = sprintf(
+  looked_lines = sf::st_read(conn, quiet = TRUE, query = sprintf(
     "SELECT linear_feature_id, ST_Force2D(geom) AS geom FROM whse_basemapping.fwa_stream_networks_sp
-     WHERE linear_feature_id IN (%s)", paste(sprintf("%.0f", sort(unique(stats::na.omit(
-       unlist(network[network$linear_feature_id %in% gaps, c("linear_feature_id", "downstream_id")])
-     )))), collapse = ", "))),
+     WHERE linear_feature_id IN (%s)", paste(c(looked_sql, sprintf(
+       "%.0f", unique(network$downstream_id[network$linear_feature_id %in% gaps])
+     )), collapse = ", "))),
   lines = sf::st_read(conn, quiet = TRUE, query = sprintf(
-    "SELECT linear_feature_id, (ST_Dump(ST_LineMerge(ST_Force2D(geom)))).geom AS geom
+    "SELECT linear_feature_id, gnis_name, (ST_Dump(ST_LineMerge(ST_Force2D(geom)))).geom AS geom
      FROM whse_basemapping.fwa_stream_networks_sp WHERE linear_feature_id IN (%s)", ids_sql)),
   where = where,
   # the sites' reaches whose polygons the database's own function calls upstream of one another

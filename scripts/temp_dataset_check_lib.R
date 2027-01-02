@@ -1,7 +1,7 @@
 # The checks on the temperature download's files (#425), run by scripts/temp_dataset.R on what it
 # wrote. Each reads the files back and holds them to a source, `ref`, that did not pass through the
 # code that made them: nothing here calls scripts/temp_dataset_lib.R. It only defines. A check
-# returns lines made by tdc_line(), each ending in "pass" or "FAIL"; tdc_plant() puts one fault in a
+# returns lines made by tdc_line() and its like, each saying "pass" or "FAIL"; tdc_plant() puts one fault in a
 # copy of the files for each check, and each must then stop on its own check.
 
 tdc_read <- function(dir, table, cols = NULL) {
@@ -124,7 +124,9 @@ tdc_network <- function(dir, ref) {
   }
   node <- step & !is.na(i) & t$downstream_method %in% "node"
   gap <- which(step & !t$downstream_method %in% "node")
-  line <- function(id) sf::st_geometry(ref$gap_lines)[match(id, ref$gap_lines$linear_feature_id)]
+  line <- function(id) sf::st_geometry(ref$looked_lines)[match(id, ref$looked_lines$linear_feature_id)]
+  long <- as.numeric(sf::st_length(line(ref$rows$linear_feature_id))) -
+    t$length_m[match(ref$rows$linear_feature_id, t$linear_feature_id)]
   apart <- as.numeric(sf::st_distance(line(t$linear_feature_id[gap]), line(t$downstream_id[gap]), by_element = TRUE))
   w <- ref$walks
   cols <- setdiff(names(ref$rows), "linear_feature_id")
@@ -136,6 +138,8 @@ tdc_network <- function(dir, ref) {
     tdc_line("the gap at every step that is not at a shared point, against sf", length(gap),
              sum(!(abs(apart - t$downstream_gap_m[gap]) <= 0.06)) + sum(!is.na(t$downstream_gap_m[-gap])),
              max(abs(apart - t$downstream_gap_m[gap]))),
+    tdc_line("length of seeded reaches, of those beside a gap and of two the atlas's own column gets wrong, against sf",
+             nrow(ref$rows), sum(!(abs(long) <= 0.001)), max(abs(long))),
     tdc_line("no reach is in a loop", nrow(t), sum(left)),
     tdc_line("the upstream area never falls at a shared point", sum(node),
              sum(!(t$upstream_area_ha[node] <= t$upstream_area_ha[i[node]] * (1 + 1e-9)))),
@@ -157,6 +161,8 @@ tdc_places <- function(dir, ref) {
   pt <- sf::st_transform(sf::st_as_sf(p[c("lon", "lat")], coords = c("lon", "lat"), crs = 4326), 3005)
   ln <- sf::st_geometry(ref$lines)[match(p$linear_feature_id, ref$lines$linear_feature_id)]
   far <- as.numeric(sf::st_distance(pt, ln, by_element = TRUE))
+  stream <- ref$lines$gnis_name[match(s$linear_feature_id, ref$lines$linear_feature_id)]
+  by_hand <- s$kind == "gauge" & s$placed_by %in% "checked"
   # metres up the line, which the atlas draws from its lower end
   up <- as.numeric(mapply(function(a, b) {
     sf::st_line_project(sf::st_sfc(a, crs = 3005), sf::st_sfc(b, crs = 3005))
@@ -175,8 +181,10 @@ tdc_places <- function(dir, ref) {
              tdc_rows(s[!is.na(s$lon), ], ref$where, "id", c("lon", "lat", "regulated"))),
     tdc_line("each logger's reach, read again from the loggers' own tables", sum(s$kind == "logger"),
              sum(!tdc_same(s$linear_feature_id, ref$where$reach[match(s$id, ref$where$id)])[s$kind == "logger"])),
-    tdc_set("sites on another stream's reach than the river their traits are of (named in the README)",
-            s$id[s$trait_status %in% "other_line"], "08MH028"),
+    tdc_set("sites on a reach whose traits are another stream's", s$id[s$trait_status %in% "other_line"], character()),
+    tdc_set("gauges placed by hand", s$id[by_hand], c("08MH028", "08OA003")),
+    tdc_line("the stream those reaches are on is the one in the gauge's name", sum(by_hand),
+             sum(!mapply(grepl, toupper(stream[by_hand]), toupper(s$name[by_hand])))),
     tdc_set("test gauges on another reach than the frame's",
             ref$frame$station_number[!tdc_same(s$linear_feature_id[match(ref$frame$station_number, s$id)],
                                                ref$frame$linear_feature_id)],
@@ -344,6 +352,7 @@ tdc_flags <- function(dir, ref) {
   w <- tdc_read(dir, "water_daily", c("id", "date", "t_mean_c", "flag"))
   s <- tdc_read(dir, "station", c("id", "kind", "n_days", "edge_screened"))
   e <- table(w$id[w$flag %in% "edge_day"])
+  long <- s$kind == "gauge" & s$n_days >= 365
   values <- tapply(round(w$t_mean_c, 6), w$id, function(v) length(unique(v)))
   one <- names(values)[values == 1]
   c(
@@ -358,9 +367,9 @@ tdc_flags <- function(dir, ref) {
     tdc_count("days of 08NG065 in 2013 with a mean above 28 degrees (the README's number)",
               sum(w$id == "08NG065" & format(w$date, "%Y") == "2013" & w$t_mean_c > 28), 55),
     tdc_set("flags in use", stats::na.omit(unique(w$flag)), c("edge_day", "one_value")),
-    tdc_count("gauges screened", sum(s$edge_screened), ref$screened),
-    tdc_line("no gauge under 365 days and no logger is screened", nrow(s),
-             sum(s$edge_screened & (s$n_days < 365 | s$kind != "gauge")))
+    tdc_count("gauges with 365 days or more, those the fill's report fitted", sum(long), ref$screened),
+    tdc_line("edge_screened is TRUE at those with another in their sub-drainage, and nowhere else", nrow(s),
+             sum(s$edge_screened != (long & substr(s$id, 1, 3) %in% names(which(table(substr(s$id[long], 1, 3)) > 1)))))
   )
 }
 
