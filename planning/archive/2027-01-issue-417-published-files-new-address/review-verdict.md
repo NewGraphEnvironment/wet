@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 6
+rounds: 8
 inside-fix: yes
-reviewed: 8ebe18b652e3ccdd6d5b3dc28bde150b7bfeeaa1
-set: the 24 kinds of parser node the publish-script test walks and the 24 sentences of the last fix (48 rows), after the branch's 243 claims in round 4 and 86 rows in round 5
+reviewed: 703f2b8ff90bd6d3d6f86013b376e63cb0e5ea88
+set: the 66 sentences and values the merge of main and its fixes changed
