@@ -351,14 +351,14 @@ Each number is the mean over sites of a site's mean absolute error over its seas
 
 **What it does not say.**
 - **It is not close to a record.** A station's own fit misses by 90. Predicted from traits it is more than three times that.
-- **Distance to the nearest station hardly shows.** With a station left in the training within 10 km the miss is 322, and 334 with the nearest 25 to 50 km away: the model takes nothing from a neighbour but its part in the regression.
+- **A station nearby does not help.** With one left in the training within 10 km the miss is 322, and with none within 50 km it is 270 or less: the model takes nothing from a neighbour but its part in the regression.
 - **The places are where people put sensors.** They are not a random draw of BC's streams.
 - **2026 was not read.** It is kept for the seasonal form's test (#401).
 - **Two Nechako loggers share 170 days.** NHG_01FW011 and NHG_01FW013, about 100 km apart, hold the same daily means from 2023-06-28 to 2024-01-26, and which one they belong to is not known. One of the 474 test sites is touched, outside its scored season, and every run alike.
 
-**Before any score**, the run gave the baseline's 293.9 and 298.0 again from its 209 gauges alone, and no prediction at a hidden site moved when the days hidden with it did. With one neighbour left in on purpose, both models' predictions moved in all 16 cases.
+**Before any score**, the run gave the baseline's 293.9 and 298.0 again from its 209 gauges alone, and at four hidden sites, two small creeks and two rivers, no prediction moved when the days hidden with the site did. With one neighbour left in on purpose, both models' predictions moved in all 16 cases.
 
-**Who trains.** 286 of the 353 sites we hold: the 209 gauges, 33 more gauges and all 44 placed loggers; nine gauges were placed by the stream of their name. 345 of PSF's stations, those at a place we do not hold, placed without doubt, on their basin's own line and with a year of days. PSF's database also fills 81,012 days at 140 of our gauges, which train and are never scored. No PSF station is named or placed here, and the fitted models are kept with the caches.
+**Who trains.** 286 of the 353 sites we hold: the 209 gauges, 33 more gauges and all 44 placed loggers; nine gauges were placed by the stream of their name. 345 of PSF's stations: those at a place we do not hold, with neither their place nor their clock in doubt, all eight traits over at least 95 % of their basin, and a year of days. PSF's database also fills 81,012 days at 140 of our gauges, which train and are never scored. No PSF station is named or placed here, and the fitted models are kept with the caches.
 
 **Credit.** Porter, M., Bayly, M., Robinne, F.-N., Bryan, K., Belton, K., Peacock, S., Connors, K. and Honka, L. (2027). Pacific Salmon Foundation Stream Temperature Database, Version 1.0. Pacific Salmon Foundation and M.J. Bayly Analytics Ltd. https://streamtemperature.psf-staging.ca, accessed 2027-01-01. The records used were collected by the Government of British Columbia, Fisheries and Oceans Canada, the BC Conservation Foundation, Resilient Waters, Living Lakes Canada, the Elk River Watershed Alliance, the Slocan River Stewardship Society, Environment and Climate Change Canada, the Friends of the Lardeau River, the Pacific Salmon Commission, the Slocan Lake Research Centre and the Slocan River Streamkeepers Society.
 

@@ -53,7 +53,7 @@ trn_held <- function(path, inputs = trn_inputs) {
 # ---- the gauges with no reach ---------------------------------------------------------------
 # Gauges the station table could not place, because the atlas's area is over 10 % from HYDAT's gross
 # drainage area or there is none. Each was read against the atlas on 2027-01-02 and is placed on the
-# stream its name gives (rg_snap_pick() with no area). `km2` is HYDAT's area, for the reader.
+# stream its name gives (rg_snap_pick() with no area).
 trn_named <- c("07FA008", "08HA016", "08HA068", "08MA003", "08ME030", "08NM242", "08NM249", "08NM250", "08NN029")
 # ... and those on a stream of their name that stay out, each with its reason
 trn_named_out <- c(
@@ -254,6 +254,14 @@ trn_tracked <- function(f) {
   }, 0)
   if (anyNA(v)) stop("the baseline's report does not hold its two scores", call. = FALSE)
   v
+}
+
+# A model on everything the rule trains it on, as it is kept: air2stream's training table, which
+# tb_predict() reads, or the simpler model's fit.
+trn_final <- function(model, z, train) {
+  on <- !is.na(z$theta[[train]][, 1])
+  if (model == "simple") return(trn_bam_fit(z$rows[[train]]))
+  list(method = "regression", train = train, x = z$x[on, ], theta = z$theta[[train]][on, ])
 }
 
 # ---- the leak check -----------------------------------------------------------------------------

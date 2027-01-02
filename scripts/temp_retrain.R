@@ -23,6 +23,8 @@ lib_md5 <- tools::md5sum(lib)
 source(lib)
 code_pre <- trn_code_begin(lib_md5)
 trn_load()
+self <- "scripts/temp_retrain.R"
+self_md5 <- unname(tools::md5sum(self))
 code <- trn_code_same(code_pre)
 options(width = 170)
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
@@ -41,7 +43,11 @@ if (!identical(named("code"), code)) {
 }
 key <- named("inputs")
 out_dir <- file.path(trn_root(), "temp_retrain")
-inp <- readRDS(file.path(out_dir, sprintf("inputs_%s.rds", key)))
+f_inp <- file.path(out_dir, sprintf("inputs_%s.rds", key))
+if (!identical(unname(tools::md5sum(f_inp)), named("inputs md5"))) {
+  stop(basename(f_inp), " is not the file ", f_rep, " was made with", call. = FALSE)
+}
+inp <- readRDS(f_inp)
 stopifnot(identical(inp$key, key), identical(inp$code, code))
 s <- inp$sites
 n <- nrow(s)
@@ -189,9 +195,7 @@ finals <- lapply(stats::setNames(nm = trn_models), function(m) {
   f <- file.path(out_dir, sprintf("model_%s_%s.rds", m, score_key))
   t <- verdict$train[[m]]
   if (!file.exists(f)) {
-    on <- which(!is.na(theta[[t]][, 1]))
-    trn_save(if (m == "simple") trn_bam_fit(rows[[t]])
-             else list(method = "regression", train = t, x = x[on, ], theta = theta[[t]][on, ]), f)
+    trn_save(trn_final(m, z, t), f)
   }
   c(file = basename(f), md5 = unname(tools::md5sum(f)), train = t,
     sites = sum(!is.na(theta[[t]][, 1])), days = nrow(rows[[t]]))
@@ -293,17 +297,17 @@ lines <- c(
   "Two stream temperature models trained on every station we can use, scored where they have not seen (#428)",
   sprintf("rule %s as registered at %s (md5 %s)", trn_rule_file, substr(trn_rule_commit, 1, 8), rule_md5),
   sprintf("inputs: %s (data/checks/temp_retrain_inputs.txt)", key), sprintf("scores: %s", score_key),
-  sprintf("code: %s", code), sprintf("gsdd %s; mgcv %s", utils::packageVersion("gsdd"), utils::packageVersion("mgcv")),
+  sprintf("code: %s; %s md5 %s", code, self, self_md5),
+  sprintf("gsdd %s; mgcv %s", utils::packageVersion("gsdd"), utils::packageVersion("mgcv")),
   "Scores are the mean over sites of each site's mean absolute error in growing season degree days (degC-days).",
   "PSF is the Pacific Salmon Foundation Stream Temperature Database (the citation is at the end).", "",
   "## The rule's outcome", verdict$text, "",
   "## Before any score",
   sprintf("the 209 gauges alone give %.1f blocked and %.1f leak-free, as data/checks/temp_baseline.txt",
           frame_mae[1], frame_mae[2]),
-  sprintf("leak check: %d predictions at %d hidden sites (%d on small creeks), each model and training set,",
-          nrow(leak), length(unique(leak$at)), sum(creek[unique(leak$at)])),
-  sprintf("  both ways of hiding (%d of the sites ours): none moved when the days hidden with the site did,",
-          sum(s$source[unique(leak$at)] != "psf")),
+  sprintf("leak check: %d predictions at %d hidden sites, small creeks and rivers, our sites and PSF's, by each model",
+          nrow(leak), length(unique(leak$at))),
+  "  and training set, both ways of hiding: none moved when the days hidden with the site did,",
   "  and all moved with one training site's days",
   sprintf("sets of sites hidden together: %d blocked, %d leak-free; each model fitted again for each,",
           length(unique(lapply(test, trn_hidden, z$group, z$related, "blocked"))),
@@ -329,8 +333,9 @@ lines <- c(
   "Porter, M., Bayly, M., Robinne, F.-N., Bryan, K., Belton, K., Peacock, S., Connors, K. and Honka, L. (2027).",
   "Pacific Salmon Foundation Stream Temperature Database, Version 1.0. Pacific Salmon Foundation and M.J. Bayly",
   "Analytics Ltd. https://streamtemperature.psf-staging.ca, accessed 2027-01-01",
-  "Its records used here were collected by, with the stations that train:",
+  "Its records used here were collected by, most stations first:",
   cut_from("## Who collected the records of PSF's stations that train"))
 trn_code_same(code_pre)
+if (!identical(unname(tools::md5sum(self)), self_md5)) stop(self, " changed while it ran: run it again", call. = FALSE)
 writeLines(lines, report)
 cat(lines, sep = "\n")

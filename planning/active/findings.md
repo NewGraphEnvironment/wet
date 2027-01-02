@@ -38,14 +38,14 @@ One-off probes on the pinned reads, the station table built for #425 (manifest m
 
 **The federal read.** The pinned read has 303 gauges and 541,664 days; a read of 2027-01-01, cut to 2002 to 2025, has 300 gauges and 540,729 days. Every shared day is equal; the 935 days more are at the 3 gauges the later read does not list.
 
-**PSF's stations.** 372 are usable by the count behind the issue, which needs 365 days or one complete season, 2026 included, and no traits. Inside the window 360 have 365 days or more, and none has a complete season with fewer. By trait status, of the 372: 357 own, 13 partial (under 95 % of the basin in BC or on the grids), 2 on another line's polygon. 345 can train, 104 on stream orders 1 and 2. 228 have a complete season (637 seasons), 68 of them on orders 1 and 2 (174 seasons).
+**PSF's stations.** 372 are usable by the count behind the issue, which needs 365 days or one complete season, 2026 included, and no traits. Inside the window 360 have 365 days or more, and none has a complete season with fewer. By trait status, of the 372: 357 own; 15 partial (under 95 % of the basin in BC or on the grids) or on another line's polygon. 345 can train, 104 on stream orders 1 and 2. 228 have a complete season (637 seasons), 68 of them on orders 1 and 2 (174 seasons).
 
-| stream order | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-|---|---|---|---|---|---|---|---|---|---|
-| can train | 59 | 45 | 56 | 63 | 56 | 56 | 7 | 1 | 2 |
-| can be tested | 37 | 31 | 45 | 42 | 37 | 30 | 4 | 1 | 1 |
+| stream order | 1 | 2 | 3 | 4 | 5 | 6 | 7 and over |
+|---|---|---|---|---|---|---|---|
+| can train | 59 | 45 | 56 | 63 | 56 | 56 | 10 |
+| can be tested | 37 | 31 | 45 | 42 | 37 | 30 | 6 |
 
-Upstream area of the 345: 0.11 to 146,000 km², median 40; 88 are under 5.35 km², the smallest of the 209 gauges. 81 sit lower than any of the 209 (mean basin elevation), 16 have more lake cover. Glacier cover is inside the gauges' range at all.
+Upstream area of the 345: median 40 km²; 88 are under 5.35 km², the smallest of the 209 gauges. 81 sit lower than any of the 209 (mean basin elevation), 16 have more lake cover. Glacier cover is inside the gauges' range at all.
 
 **What we hold.** 270 of our 353 sites have the days and the traits (226 gauges, 44 loggers; 2 of the loggers are beside a gauge), 269 without 08LG048, whose sensor reads one value. 237 are test sites. Only 1 test site and 2 training sites of ours are on orders 1 and 2. The issue counts 11: some of those are large rivers or reservoirs that a nearest-line placement put on a side trickle, some have under 365 days before 2026, some have no reach.
 

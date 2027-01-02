@@ -85,8 +85,11 @@ held$wsg[i] <- named$wsg[match(trn_named, named$id)]
 held$group[i] <- substr(trn_named, 1, 4)
 out_named <- named[!is.na(named$why), ]
 held$unplaced[match(out_named$id, held$station_number)] <- out_named$why
-held$unplaced[is.na(held$linear_feature_id) & !held$station_number %in% out_named$id] <-
-  "not placed: no drainage area to match, or over 10 % from it"
+# the station table's own reasons for the rest, a gauge's area tests said in one line
+rest <- is.na(held$linear_feature_id) & !held$station_number %in% out_named$id
+area <- rest & grepl("^area ratio |^no gross drainage area$", held$unplaced)
+held$unplaced[area] <- "a gauge with no drainage area to match, or over 10 % from the atlas's"
+stopifnot(!anyNA(held$unplaced[rest]))
 new <- data.frame(station_number = usable, source = "psf", lon = psf_sites$lon[k], lat = psf_sites$lat[k],
                   linear_feature_id = placement$linear_feature_id[j], wsg = placement$watershed_group_code[j],
                   unplaced = NA, group = tbl_fold(psf_sites$nearest_hydat[k]))
@@ -104,6 +107,11 @@ d[cols] <- seg[match(d$linear_feature_id, seg$linear_feature_id), cols]
 catchment <- wet_catalog(file.path(root, "publish", "catchment", "fwa", "v1", "manifest.json"))
 if (!identical(wet_catalog_digest(catchment), trn_catchment_md5)) {
   stop("the catchment tree here is not the build its tracked report names", call. = FALSE)
+}
+# and the parts read are the manifest's
+parts <- catchment[catchment$code %in% d$wsg[has], ]
+if (!identical(unname(tools::md5sum(parts$href)), parts$md5)) {
+  stop("a part of the catchment tree here is not its manifest's", call. = FALSE)
 }
 tr <- wet_segment_traits(unique(d$linear_feature_id[has]), sort(unique(d$wsg[has])), catchment)
 d[c("trait_status", tb_traits)] <- tr[match(d$linear_feature_id, tr$linear_feature_id), c("trait_status", tb_traits)]
@@ -244,8 +252,7 @@ trn_save(list(key = key, code = code, sites = s, related = related, truth = trut
          f_out)
 
 # ---- the report -----------------------------------------------------------------------------------
-n <- function(x) format(as.integer(x), big.mark = ",", trim = TRUE)
-line <- function(label, x) sprintf("  %-66s %9s", label, n(x))
+line <- function(label, x) sprintf("  %-66s %9s", label, format(as.integer(x), big.mark = ",", trim = TRUE))
 lines_of <- function(x) if (length(x)) sprintf("  %-66s %9s", names(x), trn_few(x)) else "  none"
 tab <- function(rows, class, levels) {
   f <- function(k) trn_few(table(factor(class[rows & s$source %in% k], levels)))
@@ -260,12 +267,14 @@ train <- cbind(tab(s$trains_with, of_order, orders), tab(s$test, of_order, order
 train_a <- cbind(tab(s$trains_with, area, bins), tab(s$test, area, bins)[-1])
 names(train) <- names(train_a) <- c("class", "train_ours", "train_psf", "test_ours", "test_psf")
 ours <- d$source != "psf"
+# PSF's two reasons that lie in the reach's watershed are one line: the first alone is under trn_least
+why_psf <- d$why[!ours]
+why_psf[grepl("^its reach is not on|^under 95 %", why_psf)] <-
+  "its reach is off its watershed's line, or under 95 % of its basin has traits"
 org <- psf_list$organization[match(sub("^PSF_", "", s$station_number[s$source == "psf"]), psf_list$station_id)]
 stopifnot(!anyNA(org))
 org <- sort(table(org), decreasing = TRUE)
 org <- org[order(-as.integer(org), names(org), method = "radix")]
-# every collector is named, and counted where that is at least trn_least stations
-some <- org >= trn_least
 creek <- s$test & s$class %in% "creek"
 in_group <- sort(as.integer(table(s$group[creek])), decreasing = TRUE)
 full <- in_group >= trn_least
@@ -273,7 +282,8 @@ nm <- named[order(named$id), ]
 lines <- c(
   "The stations two stream temperature models train on and are tested at (#428). Counts only.",
   sprintf("rule %s as registered at %s (md5 %s)", trn_rule_file, substr(trn_rule_commit, 1, 8), rule_md5),
-  sprintf("inputs: %s", key), sprintf("code: %s", code), sprintf("frame: %s", fr$key),
+  sprintf("inputs: %s", key), sprintf("inputs md5: %s", unname(tools::md5sum(f_out))),
+  sprintf("code: %s", code), sprintf("frame: %s", fr$key),
   sprintf("days %s to %s; catchment tree parts md5 %s; cd %s", trn_window[1], trn_window[2], trn_catchment_md5, tbl_cd),
   "PSF is the Pacific Salmon Foundation Stream Temperature Database, its station list of 2027-01-01.", "",
   "## Sites",
@@ -283,7 +293,7 @@ lines <- c(
   line("  that train", sum(d$trains_with & !ours)),
   line("train in all, with PSF", sum(d$trains_with)), "",
   "## Why a site we hold does not train, the first reason that applies", lines_of(table(d$why[ours & d$why != ""])), "",
-  "## Why a PSF station does not", lines_of(attr(usable, "dropped")), lines_of(table(d$why[!ours & d$why != ""])), "",
+  "## Why a PSF station does not", lines_of(attr(usable, "dropped")), lines_of(table(why_psf[why_psf != ""])), "",
   "## Days that train",
   line("our own, at sites that train", sum(own$station_number %in% ids[ours & d$trains_with])),
   line("PSF adds at our sites that train", sum(fill$station_number %in% ids[d$trains_with])),
@@ -303,10 +313,10 @@ lines <- c(
   "## By stream order", show(train), "", "## By upstream area", show(train_a), "",
   "## Gauges with no reach in the station table and a year of days",
   sprintf("  %s %-46s %s", nm$id, nm$name,
-          ifelse(is.na(nm$why), sprintf("placed on the stream of its name, %.0f m off, %.1f km2", nm$m, nm$km2),
+          ifelse(is.na(nm$why),
+                 sprintf("placed on the stream of its name, %.0f m off, %.1f km2 by the atlas", nm$m, nm$km2),
                  paste("left out:", nm$why))), "",
-  "## Who collected the records of PSF's stations that train", line(names(org)[some], org[some]),
-  sprintf("  and, with fewer than %d each: %s", trn_least, paste(names(org)[!some], collapse = "; ")))
+  "## Who collected the records of PSF's stations that train, most stations first", paste0("  ", names(org)))
 trn_code_same(code_pre)
 writeLines(lines, file.path("data", "checks", "temp_retrain_inputs.txt"))
 cat(lines, sep = "\n")
