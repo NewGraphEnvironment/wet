@@ -1,0 +1,256 @@
+Segments off their watershed polygon's own line (#420, #410), by scripts/side_channel_flow.R
+
+discharge tree: live parts md5 fad0752471d0bd5c933b0f5a55744492, built 2027-01-01T14:28:32Z
+scenario tree: live parts md5 4f88e376ab5cdfda8d2044c4e1d20103, built 2026-12-31T12:54:12Z
+fwapg 5d50cc1, the commit the discharge build names
+main-flow tree: md5 178f5c304b0db6c6f289eb91bcd3b1a9 over its sources, areas and polygons; af38540ddf643de526472ffdeabbc0e6 over which segment each drains into
+lookup: md5 1b725daa5a92306c20615d4275861e60; HYDAT 20261019
+
+Off its line: the lookup gives the segment a polygon that is another line's, so the balance there is that line's flow.
+Flows are published mean annual flow, 1981 to 2010. This measures; it sets no pass mark and changes no published table.
+Five numbers in a row are the 10th, 25th, 50th, 75th and 90th percentiles.
+
+## The segments, by edge type: 96,431, 19,608 km
+edge type                                 own code  on the tree  segments     km                  kind
+1000 main flow, single line               no          yes         6      3                 other
+1050 main flow through wetland            no          yes         1      0                 other
+1100 secondary flow, single line          yes          yes    23,707  5,130          side channel
+1100 secondary flow, single line          yes           no     9,651  2,801          side channel
+1100 secondary flow, single line          no          yes         1      0          side channel
+1100 secondary flow, single line          no           no         2      1          side channel
+1150 secondary flow through wetland       yes          yes     1,160    187          side channel
+1150 secondary flow through wetland       yes           no       241     50          side channel
+1200 main flow, construction line         no          yes        42      4                 other
+1300 secondary flow, construction line    yes          yes     1,872    241          side channel
+1300 secondary flow, construction line    yes           no       279     35          side channel
+1350 secondary flow, double-line river    yes          yes    15,034  2,971          side channel
+1350 secondary flow, double-line river    yes           no     6,562  1,069          side channel
+1400 inferred connection                  no          yes        56      9             connector
+1410 network connector                    yes          yes        27      4             connector
+1410 network connector                    yes           no        12      0             connector
+1410 network connector                    no          yes     7,218  3,212             connector
+1450 connection in a waterbody            yes          yes    12,727    877  waterbody connection
+1450 connection in a waterbody            yes           no    13,933    761  waterbody connection
+1450 connection in a waterbody            no          yes       787    185  waterbody connection
+1450 connection in a waterbody            no           no        16      5  waterbody connection
+1475 lake arm                             yes          yes     2,878  1,943          side channel
+1475 lake arm                             yes           no        23     29          side channel
+2300 canal, secondary flow                yes          yes       118     43          side channel
+2300 canal, secondary flow                yes           no        77     47          side channel
+2300 canal, secondary flow                no           no         1      0          side channel
+
+Both earlier splits are sums of these rows:
+  research/water_balance_method.md: 58,705 side channels, 8,126 another code's watershed, 29,600 waterbody connections
+  the backlog, on the tree: 41,774 side channels, 13,514 waterbody connections, 7,245 connectors, 3,101 others
+Outside them, 369,217 more segments have no lookup row and read as missing: 86,569 of the five secondary-flow types (134 on the tree).
+
+## Which need a flow: what enters each by the main-flow tree
+segments
+                      a stream  only passed on  nothing  not on the tree
+side channel            28,774          15,995        1           16,836
+connector                5,677             921      703               12
+waterbody connection        93          13,418        3           13,949
+other                        1              12       36                0
+all                     34,545          30,346      743           30,797
+km
+                      a stream  only passed on  nothing  not on the tree
+side channel             7,326           3,189        1            4,032
+connector                2,111             343      771                0
+waterbody connection        54           1,007        1              766
+other                        0               1        5                0
+all                      9,491           4,541      778            4,798
+
+A stream: a stream on its own line drains straight into it. A temperature model on this network has the segment, and some
+of its water is known. Only passed on: what drains into it is off its own line too, or has no lookup row, so no stream's
+water is new there. Nothing: it starts.
+Not on the tree: no model on this network has it, and a flow there serves a reader or a habitat model only.
+Of the 30,346 only passed on, 30,285 carry streams that enter further up, and at 792 two or more such segments join.
+Waterbody connections get no estimate of their own: a stream drains straight into 93 of 27,463. Another 13,418 pass on the flow
+above them, which a network model carries without a value there; nearly all the rest are on no such network.
+No size of stream decides it here. Where a stream enters, the area above it, all streams together:
+                      under 1 km2  1 to 10  over 10
+side channel               14,227   10,152    4,395
+connector                   2,860    1,960      857
+waterbody connection           16        6       71
+other                           0        0        1
+all                        17,103   12,118    5,324
+
+The waterbody each sits in:
+                       river   lake  wetland  other    none
+side channel          21,579  5,060    7,919      0  27,048
+connector                  0      2      188      0   7,123
+waterbody connection  26,332  1,122        0      0       9
+other                      0      2       40      0       7
+all                   47,911  6,186    8,147      0  34,187
+
+## What each reads today
+the published default (pick):
+                      pcic_routed  wet_balance  no value
+side channel               45,881       15,723         2
+connector                   4,641        2,671         1
+waterbody connection       21,677        5,784         2
+other                          43            6         0
+all                        72,242       24,184         5
+With no value from routed PCIC the default is the balance, the flow of the line the polygon belongs to: 24,184 segments.
+The scenario tree holds 999,751 segments, and 0 of these (RCP 4.5 and RCP 8.5, the default models).
+
+## Routed PCIC as published
+on side channels, against routed PCIC at the river's segment:
+                                        within 1 %  above   below  both zero  not comparable
+1100 secondary flow, single line             4,800  2,022  17,659        132           8,748
+1150 secondary flow through wetland            108    122     824          4             343
+1300 secondary flow, construction line         120    130   1,191          6             704
+1350 secondary flow, double-line river         282     56  16,181          4           5,073
+1475 lake arm                                   29    167     350          0           2,355
+2300 canal, secondary flow                      31     22      60         15              68
+all                                          5,370  2,519  36,265        161          17,291
+and against the routed flow that enters by the tree:
+                                        within 1 %   above  below  both zero  not comparable
+1100 secondary flow, single line               239  14,985    408        971          16,758
+1150 secondary flow through wetland             15     778     23         53             532
+1300 secondary flow, construction line          12   1,028     63        118             930
+1350 secondary flow, double-line river         257   9,454    349        873          10,663
+1475 lake arm                                  197   1,715      9         76             904
+2300 canal, secondary flow                       2      53      2         17             122
+all                                            722  28,013    854      2,108          29,909
+both at once (not comparable: no river's value, a stream with none, or nothing entering):
+                                        the river's  the entering water's  both  neither   zero  not comparable  no routed value
+1100 secondary flow, single line              2,892                   233     6   12,450  1,588           7,499            8,693
+1150 secondary flow through wetland              77                    13     2      715     79             181              334
+1300 secondary flow, construction line           83                    10     1      994    142             231              690
+1350 secondary flow, double-line river          178                   257     0    9,623  1,747           4,719            5,072
+1475 lake arm                                    27                    44     0      426     76           1,439              889
+2300 canal, secondary flow                       17                     2     0       27     37              66               47
+all                                           3,274                   559     9   24,235  3,669          14,135           15,725
+routed PCIC over the river's: 0.000255, 0.00274, 0.0286, 0.424, 1
+None of this says whether the value is right: a side channel's own flow could be any of them, and the nearest river segment
+can lie above a stream that joins through the side channel.
+on the other kinds, against the routed flow that enters by the tree:
+                      within 1 %   above  below  both zero  not comparable
+connector                     15   3,756     81        348           3,113
+waterbody connection         198   8,586    210        718          17,751
+other                          0       1      1          0              47
+all                          213  12,343    292      1,066          20,911
+
+## The water that enters by the tree
+the published default over the default flow of the streams that enter:
+                      not on the tree  none entering  none or zero in  no default  under 0.5  0.5 to 0.9  0.9 to 1.1  1.1 to 2  2 to 10  10 and over
+side channel                   16,836              9            1,004           0      2,729         947       1,677     3,457    8,779       26,168
+connector                          12            735               52           0        409          64         127       630    1,769        3,515
+waterbody connection           13,949             13              323           0        816         232         510       828    2,224        8,568
+other                               0             47                0           0          1           0           0         0        1            0
+all                            30,797            804            1,379           0      3,955       1,243       2,314     4,915   12,773       38,251
+connectors, that ratio by the default's source: routed PCIC 0.626, 2.1, 6.41, 26.6, 104; the balance 2.04, 12.7, 91.6, 512, 2.02e+03
+That flow is the streams' published one. It leaves out the land the tree gives to the segments passed through, which has none:
+over 5 % of the tree's area there at 3,956 of the 6,566 connectors with a stream anywhere above, over half at 1,777. With that land at
+the streams' depth of runoff the default is at least twice the flow at 5,150 of 6,514, and at least ten times at 3,008 (5,284 and 3,515 without).
+side channels, the water entering over the river's flow, where a stream enters anywhere above: 4.56e-05, 0.000375, 0.00288, 0.0204, 0.128
+A floor on a side channel: it holds none of the river's water entering at the top, and not the land between the channels,
+which NewGraphEnvironment/fwapg#53 has yet to give to one of them, so the water from the channel's own side is not measured.
+The flow of a stream partway up its own polygon carries routed PCIC's known fault, a share taken further down the river
+(NewGraphEnvironment/fwapg#68).
+
+## A share by width
+The river beside a side channel: the nearest main-flow segment (1000 or 1250) of its watershed code within 5 km.
+  59,342 of 61,606 side channels have one, 42,134 of them a double-line river; 2,264 have none
+  distance to it, m: 0, 25, 98, 299, 696
+Side channels in no river polygon, so with no mapped width: 40,027 (65.0 %)
+With a width on both channels: 21,432 (34.8 %). Widths, m: side channel 16.3, 23.4, 38.1, 71.4, 134; river 27.4, 47.2, 99, 206, 368
+  the share with flow as width:            0.122, 0.206, 0.319, 0.432, 0.525
+  the share with flow as width squared:    0.019, 0.0632, 0.181, 0.367, 0.549
+It reads high where several run abreast: 1,697 of the 13,058 river segments are paired with more than one side channel's line.
+The method, on 185,157 main-flow segments with a mapped atlas width: median 0.9994 of the atlas's, 99.8 % within 20 %
+
+## The spread: each estimate over the river's flow
+side channels by the estimates they have:
+                                        routed, entering  routed, entering, width  routed  entering  routed, width   none  entering, width  width
+1100 secondary flow, single line                  16,481                        0   7,969     7,135              0  1,776                0      0
+1150 secondary flow through wetland                  848                        0     198       298              0     57                0      0
+1300 secondary flow, construction line             1,204                        0     237       646              0     64                0      0
+1350 secondary flow, double-line river                81                   10,851      35        18          5,550     30            4,030  1,001
+1475 lake arm                                        535                        0      11       240              0  2,115                0      0
+2300 canal, secondary flow                            52                        0      61        47              0     36                0      0
+all                                               19,201                   10,851   8,511     8,384          5,550  4,078            4,030  1,001
+with two or more (a width is one, at either exponent): 39,632; the smallest is zero at 3,352. Elsewhere the largest over the smallest:
+               under 2  2 to 5  5 to 10  10 to 100  100 and over
+side channels    2,671   3,413    3,216     13,771        13,209
+  2.61, 9.58, 42.3, 252, 1.82e+03
+
+## The gauges
+HYDAT's BC stations named for part of a river, 28, and the three other networks', 1 (flow years, or level only):
+  07ED002   WILLISTON LAKE AT NATION ARM                                18640.0 km2  level only
+  08DC002   GEORGIE RIVER (WEST BRANCH) NEAR STEWART                       26.5 km2  1929-1930
+  08GE001   KLINAKLINI RIVER WEST CHANNEL (OVERFLOW) NEAR THE MOUTH      5787.0 km2  1977-1984
+  08GE002   KLINAKLINI RIVER EAST CHANNEL (MAIN) NEAR THE MOUTH          5786.0 km2  1977-2026
+  08HA042   BINGS CREEK (WEST BRANCH) NEAR DUNCAN                           2.3 km2  1980-1982
+  08HB091   PYRRHOTITE CREEK AT BRANCH 126                                  0.4 km2  1997-1999
+  08MC031   ROBERTS SPRING OVERFLOW NEAR WILLIAMS LAKE                        - km2  1967-1974
+  08ME023   BRIDGE RIVER (SOUTH BRANCH) BELOW BRIDGE GLACIER              146.3 km2  1978-2025
+  08MF036   HOPE SLOUGH NEAR ROSEDALE                                      53.4 km2  1952-1957
+  08MF052   MARIA SLOUGH NEAR AGASSIZ                                      37.4 km2  1960-1963
+  08MF054   MOUNTAIN SLOUGH NEAR AGASSIZ                                    6.0 km2  1960-1963
+  08MF059   WILSON SLOUGH NEAR SARDIS                                       9.1 km2  1961-1964
+  08MH031   MILLER SLOUGH NEAR SARDIS                                      10.7 km2  level only
+  08MH032   NORTH ARM FRASER RIVER AT VANCOUVER                               - km2  level only
+  08MH073   GIFFORD SLOUGH NEAR MATSQUI                                     8.3 km2  1960-1964
+  08MH081   MCGILLIVRAY SLOUGH NEAR YARROW                                  2.5 km2  1961-1964
+  08MH083   MATSQUI SLOUGH AT MATSQUI                                      58.3 km2  level only
+  08MH085   NICOMEN SLOUGH AT DEROCHE                                      30.3 km2  level only
+  08MH086   NICOMEN SLOUGH AT DEWDNEY                                     187.9 km2  level only
+  08MH139   HYDE CREEK AT DE BOVILLE SLOUGH                                 8.1 km2  1980-1980
+  08NE124   HILL CREEK ABOVE SPAWNING CHANNEL                              27.9 km2  1982-1984
+  08NG080   GOLD CREEK DIVERSION CHANNEL NEAR THE MOUTH                    15.3 km2  1973-1976
+  08NH026   KOOTENAY RIVER AT SLOUGH BRIDGE                                   - km2  level only
+  08NH092   KOOTENAY RIVER AT DUCK SLOUGH (INSIDE DYKE)                    19.0 km2  level only
+  08NH093   KOOTENAY RIVER AT DUCK SLOUGH (OUTSIDE DYKE)                   26.8 km2  level only
+  08NH095   KOOTENAY RIVER AT GOAT SLOUGH (INSIDE DYKE)                    17.2 km2  level only
+  08NH096   KOOTENAY RIVER AT GOAT SLOUGH (OUTSIDE DYKE)                   17.3 km2  level only
+  08NH098   KOOTENAY RIVER (EAST BRANCH) NEAR SIRDAR                    35970.0 km2  level only
+  08NM0022  Benvoulin WUC Diversion Channel                          bcenv, regulated
+Pairs of flow gauges within 5 km whose drainage areas agree to 1 %: 93. With 12 months or more together and one under 40 % of
+the two's sum: 15
+  08FE002 KEMANO POWERHOUSE beside 08FE003 KEMANO RIVER ABOVE POWERHOUSE TAILRACE: 647 months, 71.5 % of the sum
+  08GA001 HIXON CREEK AT OUTLET OF BELKNAP LAKE beside 08GA011 HIXON CREEK TRIBUTARY: 57 months, 87.5 % of the sum
+  08GC005 THEODOSIA RIVER DIVERSION ABOVE OLSEN LAKE beside 08GC006 THEODOSIA RIVER DIVERSION BYPASS: 285 months, 73.7 % of the sum
+  08GC005 THEODOSIA RIVER DIVERSION ABOVE OLSEN LAKE beside 08GC007 THEODOSIA RIVER BELOW OLSEN LAKE DIVERSION: 279 months, 87.5 % of the sum
+  08GC006 THEODOSIA RIVER DIVERSION BYPASS beside 08GC007 THEODOSIA RIVER BELOW OLSEN LAKE DIVERSION: 273 months, 71.8 % of the sum
+  08GE001 KLINAKLINI RIVER WEST CHANNEL (OVERFLOW) NEAR THE MOUTH beside 08GE002 KLINAKLINI RIVER EAST CHANNEL (MAIN) NEAR THE MOUTH: 75 months, 4.8 % of the sum
+  08HA005 SOOKE RIVER NEAR SOOKE LAKE beside 08HA006 SOOKE RIVER (VICTORIA WATER SUPPLY): 513 months, 81.0 % of the sum
+  08HD015 SALMON RIVER ABOVE CAMPBELL LAKE DIVERSION beside 08HD020 SALMON RIVER DIVERSION NEAR CAMPBELL RIVER: 256 months, 79.5 % of the sum
+  08HD020 SALMON RIVER DIVERSION NEAR CAMPBELL RIVER beside 08HD032 SALMON RIVER BELOW CAMPBELL LAKE DIVERSION: 68 months, 5.2 % of the sum
+  08LB051 BARRIERE RIVER NEAR BARRIERE (AT DAM) beside 08LB052 BARRIERE RIVER B.C.E.R. FLUME NEAR BARRIERE: 23 months, 62.4 % of the sum
+  08LF030 DURAND CREEK (FERGUSON DIVERSION) NEAR SAVONA beside 08LF032 DURAND CREEK NEAR SAVONA: 24 months, 16.8 % of the sum
+  08NE099 MICHAEL CREEK NEAR CASTLEGAR beside 08NE100 BARRIE CREEK NEAR CASTLEGAR: 24 months, 95.7 % of the sum
+  08NM029 PEACHLAND CREEK NEAR PEACHLAND beside 08NM030 PEACHLAND CREEK MUNICIPAL IRRIGATION DIVERSION: 13 months, 64.7 % of the sum
+  08NM032 PENTICTON CREEK MAIN DIVERSION beside 08NM076 PENTICTON CREEK ABOVE DIVERSION: 30 months, 20.8 % of the sum
+  08NM054 TROUT CREEK NEAR FAULDER beside 08NM055 TROUT CREEK SUMMERLAND DIVERSION: 20 months, 80.0 % of the sum
+The other pairs are diversions, intakes, power tailraces or two creeks. Of the names, the rest with flow are creeks' own
+branches, sloughs with small basins of their own, a spring, a diversion, or named for a road or a channel near them.
+One measures a side channel beside its river: 08GE001, beside 08GE002 on the main channel.
+Its share of the two together, by month, over the 75 months complete at both (1977 to 1984):
+  month           Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+  years             6     7     7     7     7     6     7     7     6     5     5     5
+  West, m3/s      1.3   1.2   0.9   1.5   5.5  26.8  47.3  51.3  23.6   7.2   3.7   3.2
+  East, m3/s     83.9  72.5  65.2  93.0 263.0 547.5 707.0 691.9 473.2 244.4 155.4 116.4
+  share, %        1.5   1.7   1.3   1.6   2.0   4.7   6.3   6.9   4.8   2.9   2.3   2.6
+  by whole year: 1980 4.8 %, 1981 3.1 %, 1982 1.7 %
+  August: 1977 10.6 %, 1978 11.1 %, 1979 8.8 %, 1980 6.8 %, 1981 5.0 %, 1982 0.9 %, 1983 1.0 %
+  mean of the twelve months: 14.5 m3/s West, 292.8 East, a share of 4.7 %
+The snap puts it on segment 86106629 (edge type 1350), 217 m away. The line nearest the gauge, 86106616 (11 m, edge type 1100), has
+no lookup row and no value of any kind.
+The estimates there, over the river's flow at segment
+  86106710, 259 m3/s by default and 259 routed:
+  routed PCIC 3.15 m3/s, 0.0122 of the river's; entering by the tree: 3.56 m3/s
+  by width: 39.5 m beside 118 m, a share of 0.251, or 0.101 with width squared
+One case. The gauge ran while its share was falling, and the estimates are for 1981 to 2010.
+
+## Checks
+PASS  96,431 segments are off their line, 65,634 of them on the main-flow tree
+PASS  split as at #57: 58,705 side channels, 8,126 in another code's watershed, 29,600 waterbody connections
+PASS  split on the tree as the backlog's: 41,774 side channels, 13,514 connections, 7,245 connectors, 3,101 others
+PASS  the main-flow tree and the lookup are the ones the live build names
+PASS  the scenario build has an ensemble part a pathway
+PASS  the tree's area at the streams that enter, with the land passed through and the segment's own, is its area there to 0.01 ha
+PASS  main-flow widths measured here: the median is within 2 % of the atlas's mapped width, and nine in ten within 20 %
+PASS  both widths of 200 pairs, measured again segment by segment, are the ones used
+PASS  08GE001 sits on segment 86106629, and the line nearest it, 86106616, has no lookup row

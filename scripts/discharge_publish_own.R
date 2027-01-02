@@ -93,6 +93,9 @@ publish_own <- c(
   # a segment's own depth of runoff against the published one (#388): it reads the published build and
   # the main-flow tree, and writes a cache of its own and a report
   "scripts/segment_depth.R", "scripts/segment_depth_lib.R", "scripts/segment_depth_rule.R",
+  # what the segments off their polygon's own line carry (#420): it reads the published build, the
+  # main-flow tree and the atlas, and writes a report
+  "scripts/side_channel_flow.R", "scripts/side_channel_flow_lib.R",
   # departures carried from stations outside HYDAT, and those stations' own checks: the day stamps and
   # the all-zero records, the joined gauges' years, regulation, the plausibility bound and the harvest
   # (#142, #196, #211, #319, #321, #361): they read HYDAT, the archives and the atlas, and write
