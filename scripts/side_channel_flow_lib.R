@@ -223,7 +223,7 @@ scf_gauge_share <- function(side, main) {
 scf_off_sql <- function(own_line) {
   sprintf("
   SELECT s.linear_feature_id::float8 AS id, s.watershed_group_code AS wsg, s.edge_type::float8 AS edge_type,
-         s.length_metre AS len, s.wscode_ltree = w.wscode_ltree AS same_code, a.linear_feature_id IS NOT NULL AS on_tree,
+         s.blue_line_key::float8 AS blk, s.length_metre AS len, s.wscode_ltree = w.wscode_ltree AS same_code, a.linear_feature_id IS NOT NULL AS on_tree,
          CASE WHEN EXISTS (SELECT 1 FROM whse_basemapping.fwa_rivers_poly p WHERE p.waterbody_key = s.waterbody_key) THEN 'river'
               WHEN EXISTS (SELECT 1 FROM whse_basemapping.fwa_lakes_poly p WHERE p.waterbody_key = s.waterbody_key) THEN 'lake'
               WHEN EXISTS (SELECT 1 FROM whse_basemapping.fwa_manmade_waterbodies_poly p WHERE p.waterbody_key = s.waterbody_key) THEN 'lake'

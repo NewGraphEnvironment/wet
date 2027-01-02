@@ -24,7 +24,8 @@
 # banks they are measured on change; a sample is measured again on every run. The database must be the one the build names, by WET_FWAPG_COMMIT and by
 # the md5s of the main-flow tree and the lookup. WET_WORKERS (4) processes, each with one connection.
 #
-# WET_SCF_GROUPS=KLIN,QUES is a trial: the province's counts and md5s are not checked. WET_SCF_PLANT
+# WET_SCF_GROUPS=KLIN,QUES is a trial: the province's counts, md5s and width mark are not checked, and a
+# check with nothing to compare in those groups says so. WET_SCF_PLANT
 # puts one fault in, which must stop the run at its check: kind (an edge type changed before the table
 # is made; the province only), stream (a stream dropped from the tree), width (the widths scaled before
 # they are held to the atlas's) or pair (a river's width swapped for the side channel's). Both report
@@ -192,6 +193,7 @@ bind <- function(k) do.call(rbind, lapply(by_group, `[[`, k))
 x <- bind("off")
 x <- x[order(x$id), ]
 rownames(x) <- NULL
+if (!nrow(x)) stop("no segment of these groups is off its polygon's line: nothing to measure")
 stopifnot(!anyDuplicated(x$id), !anyNA(x$same_code))
 
 # ---- which they are ------------------------------------------------------------------------------------
@@ -287,8 +289,10 @@ if (plant == "width") width$width <- width$width * 1.1
 atlas <- width[!is.na(width$atlas) & width$atlas > 0, ]
 over <- atlas$width / atlas$atlas
 width_stat <- c(n = length(over), median = stats::median(over), within = mean(abs(over - 1) <= 0.2))
-hold("main-flow widths measured here: the median is within 2 % of the atlas's mapped width, and nine in ten within 20 %",
-     abs(width_stat[["median"]] - 1) <= 0.02 && width_stat[["within"]] >= 0.9)
+if (!length(trial) || plant == "width") {
+  hold("main-flow widths measured here: the median is within 2 % of the atlas's mapped width, and nine in ten within 20 %",
+       abs(width_stat[["median"]] - 1) <= 0.02 && width_stat[["within"]] >= 0.9)
+}
 side <- x[x$kind == "side channel", ]
 j <- match(side$id, pair$id)
 stopifnot(!anyNA(j), nrow(pair) == nrow(side))
@@ -301,12 +305,17 @@ side$w_river <- at_width(side$river)
 if (plant == "pair") side$w_river <- at_width(side$id)
 # both widths of a pair, measured again from the database with no cache and no group, at 200 pairs spread over the ids
 both <- which(!is.na(side$w) & !is.na(side$w_river))
-again_at <- unique(both[round(seq(1, length(both), length.out = 200))])
-again <- DBI::dbGetQuery(conn, scf_width_of_sql, params = list(ids(unique(c(side$id[again_at], side$river[again_at])))))
-off_by <- abs(c(again$width[match(side$id[again_at], again$id)] - side$w[again_at],
-                again$width[match(side$river[again_at], again$id)] - side$w_river[again_at]))
-hold(sprintf("both widths of %d pairs, measured again segment by segment, are the ones used", length(again_at)),
-     length(again_at) > 0 && !anyNA(off_by) && all(off_by <= 1e-6))
+if (length(both) || !length(trial) || plant == "pair") {
+  if (!length(both)) hold("there are pairs with both widths to measure again", FALSE)
+  again_at <- unique(both[round(seq(1, length(both), length.out = min(200, length(both))))])
+  again <- DBI::dbGetQuery(conn, scf_width_of_sql, params = list(ids(unique(c(side$id[again_at], side$river[again_at])))))
+  off_by <- abs(c(again$width[match(side$id[again_at], again$id)] - side$w[again_at],
+                  again$width[match(side$river[again_at], again$id)] - side$w_river[again_at]))
+  hold(sprintf("both widths of %d pairs, measured again segment by segment, are the ones used", length(again_at)),
+       !anyNA(off_by) && all(off_by <= 1e-6))
+} else {
+  checks <- c(checks, "NONE   no side channel here has both widths, so none is measured again")
+}
 side$q_river <- q_default(side$river)
 side$q_river_routed <- q_routed(side$river)
 side$share1 <- scf_width_share(side$w, side$w_river, 1)
@@ -381,13 +390,14 @@ quart <- function(v, f = function(z) sprintf("%.3g", z)) {
   paste(f(stats::quantile(v, c(.1, .25, .5, .75, .9), names = FALSE)), collapse = ", ")
 }
 pct <- function(a, b) sprintf("%.1f %%", 100 * a / b)
-times <- c("none entering", "none or zero in", "no default", "under 0.5", "0.5 to 0.9", "0.9 to 1.1", "1.1 to 2", "2 to 10", "10 and over")
-over_in <- function(v, enters, streams) {
+times <- c("not on the tree", "none entering", "none or zero in", "no default", "under 0.5", "0.5 to 0.9", "0.9 to 1.1", "1.1 to 2", "2 to 10", "10 and over")
+over_in <- function(v, enters, streams, on_tree) {
   r <- ratio(v, enters)
-  out <- as.character(cut(r, c(-Inf, .5, .9, 1.1, 2, 10, Inf), times[4:9], right = FALSE))
+  out <- as.character(cut(r, c(-Inf, .5, .9, 1.1, 2, 10, Inf), times[5:10], right = FALSE))
   out[is.na(v)] <- "no default"
   out[is.na(enters) | (enters == 0 & is.na(out))] <- "none or zero in"
   out[!(streams > 0) %in% TRUE] <- "none entering"
+  out[!on_tree] <- "not on the tree"
   factor(out, times)
 }
 e_row <- function(k) sprintf("%.0f %s", k, scf_edge_name[as.character(k)])
@@ -405,11 +415,16 @@ size <- cut(x$in_km2, c(-Inf, 1, 10, Inf), c("under 1 km2", "1 to 10", "over 10"
 fed <- x$enters == "a stream"
 passed <- x$enters == "only passed on"
 through <- ratio(x$q_default, x$in_default)[x$kind == "connector"]  # NA where nothing enters
+# connectors with a stream anywhere above: the land passed through over the tree's area there, and the same
+# ratio with that land given the streams' depth of runoff
+k <- match(x$id[x$kind == "connector"], walk$id)
+land <- (walk$passed / tree$up[match(walk$id, tree$id)])[k][(walk$streams[k] > 0) %in% TRUE]
+whole <- through * (walk$up / (walk$up + walk$passed))[k]
 default <- factor(ifelse(is.na(x$source), "no value", x$source), c("pcic_routed", "wet_balance", "no value"))
 edge_side <- factor(e_row(side$edge_type), e_row(sort(unique(side$edge_type))))
 paired <- !is.na(side$river)
 both_w <- !is.na(side$share1)
-abreast <- table(side$river[both_w])
+abreast <- tapply(side$blk[both_w], side$river[both_w], function(k) length(unique(k)))  # channels, not their pieces
 spread <- scf_spread(est, c("routed", "entering", "width", "width"))
 two <- spread$n >= 2
 finite <- two & is.finite(spread$ratio)
@@ -469,10 +484,10 @@ lines <- c(
   "Not on the tree: no model on this network has it, and a flow there serves a reader or a habitat model only.",
   sprintf("Of the %s only passed on, %s carry streams that enter further up, and at %s two or more such segments join.",
           n_(sum(passed)), n_(sum(passed & x$streams > 0)), n_(sum(passed & walk$above[match(x$id, walk$id)] > 1))),
-  sprintf("Waterbody connections get no estimate of their own: a stream enters %s of %s. The other %s on the tree pass on the flow",
+  sprintf("Waterbody connections get no estimate of their own: a stream drains straight into %s of %s. Another %s pass on the flow",
           n_(sum(fed & x$kind == "waterbody connection")), n_(sum(x$kind == "waterbody connection")),
-          n_(sum(!fed & x$on_tree & x$kind == "waterbody connection"))),
-  "above them, which a network model carries without a value there, and no model has the rest.",
+          n_(sum(passed & x$kind == "waterbody connection"))),
+  "above them, which a network model carries without a value there; nearly all the rest are on no such network.",
   "No size of stream decides it here. Where a stream enters, the area above it, all streams together:",
   tab(count(size[fed], droplevels(x$kind[fed]))),
   "",
@@ -501,11 +516,17 @@ lines <- c(
   "",
   "## The water that enters by the tree",
   "the published default over the default flow of the streams that enter:",
-  tab(count(over_in(x$q_default, x$in_default, x$streams), x$kind)),
+  tab(count(over_in(x$q_default, x$in_default, x$streams, x$on_tree), x$kind)),
   sprintf("connectors, that ratio by the default's source: routed PCIC %s; the balance %s",
           quart(through[x$source[x$kind == "connector"] %in% "pcic_routed"]),
           quart(through[x$source[x$kind == "connector"] %in% "wet_balance"])),
-  sprintf("side channels, the water entering over the river's flow, where a stream enters: %s", quart(est[, "entering"])),
+  "That flow is the streams' published one. It leaves out the land the tree gives to the segments passed through, which has none:",
+  sprintf("over 5 %% of the tree's area there at %s of the %s connectors with a stream anywhere above, over half at %s. With that land at",
+          n_(sum(land > 0.05)), n_(length(land)), n_(sum(land > 0.5))),
+  sprintf("the streams' depth of runoff the default is at least twice the flow at %s of %s, and at least ten times at %s (%s and %s without).",
+          n_(sum(whole >= 2, na.rm = TRUE)), n_(sum(!is.na(whole))), n_(sum(whole >= 10, na.rm = TRUE)),
+          n_(sum(through >= 2, na.rm = TRUE)), n_(sum(through >= 10, na.rm = TRUE))),
+  sprintf("side channels, the water entering over the river's flow, where a stream enters anywhere above: %s", quart(est[, "entering"])),
   "A floor on a side channel: it holds none of the river's water entering at the top, and not the land between the channels,",
   "which NewGraphEnvironment/fwapg#53 has yet to give to one of them, so the water from the channel's own side is not measured.",
   "The flow of a stream partway up its own polygon carries routed PCIC's known fault, a share taken further down the river",
@@ -522,8 +543,8 @@ lines <- c(
           quart(side$w[both_w]), quart(side$w_river[both_w])),
   sprintf("  the share with flow as width:            %s", quart(side$share1)),
   sprintf("  the share with flow as width squared:    %s", quart(side$share2)),
-  sprintf("It reads high where several run abreast: %s of these river segments have more than one side channel beside them.",
-          n_(sum(abreast > 1))),
+  sprintf("It reads high where several run abreast: %s of the %s river segments are paired with more than one side channel's line.",
+          n_(sum(abreast > 1)), n_(length(abreast))),
   sprintf("The method, on %s main-flow segments with a mapped atlas width: median %.4f of the atlas's, %.1f %% within 20 %%",
           n_(width_stat[["n"]]), width_stat[["median"]], 100 * width_stat[["within"]]),
   "",
