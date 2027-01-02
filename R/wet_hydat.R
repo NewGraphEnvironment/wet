@@ -9,10 +9,10 @@
 # asks every script to leave alone, so a person fetches a new release in a
 # browser, and the error for a missing one says how. ECCC keeps only its newest
 # release: an older one is copied in from the private backup at
-# s3://fresh-bc/hydat/<release>/ or any other copy. The checks below are what make
-# a file put here by hand safe to use. Every call checks that the file is whole by
-# its size and holds the release named; `integrity = TRUE` also has SQLite read
-# every page, about half a minute, for the first use of a new file.
+# s3://fresh-bc/hydat/<release>/ or any other copy. Every call checks that the file
+# is whole by its size and holds the release named; `integrity = TRUE` also has
+# SQLite read every page, about half a minute, for the first use of a new file. It
+# finds a broken page; a changed value only the backup's md5 would show.
 # Internal, because that backup is not reachable outside NGE.
 wet_hydat <- function(release, cache_dir = tools::R_user_dir("wet", "cache"), integrity = FALSE) {
   if (!is.character(release) || length(release) != 1L || is.na(release) || !grepl("^[0-9]{8}$", release)) {

@@ -3,11 +3,12 @@
 ## Session 2027-01-02
 
 - Resumed: main had not moved; the owner's answer to open decision 1 is (a); both members free
-- Phase 1, first half: `wet_catalog_same()`, and every comparison with a default goes through it, the defaults still on the bucket (8bcf59de)
+- Phase 1, first half: `wet_catalog_same()`, and every check of whether an address is the live one goes through it, the defaults still on the bucket (8bcf59de)
 - Phase 1, second half: the five defaults moved, every tree verified and read at both addresses, the article's render differs in the address alone. No lint added (442e2806)
 - Phase 2: `wet_hydat()` stops with what a person does, its full check an argument; the publish list takes the file, each of its three entries shown to be needed
-- Phase 3: the documents (c6f19a21, 35673927); the suite, the check and 19 planted defects; both member issues' bodies edited; #430 filed for the live test
-- /code-check over the branch: round 1 found three sentences claiming more than the code ensures (2f020cb1); round 2, failure copies the address scan would read (4255177f); round 3, four sentences, one a copy round 1's fix had missed, and the publish-script test now reads the scripts. So the loop ends on an enumeration of the sentences
+- Phase 3: the documents (c6f19a21, 35673927); the suite, the check and 24 planted defects; both member issues' bodies edited; #430 filed for the live test
+- /code-check over the branch: round 1 found three sentences claiming more than the code ensures (2f020cb1); round 2, failure copies the address scan would read (4255177f); round 3, four sentences, one a copy round 1's fix had missed, and the publish-script test now reads the scripts. So the loop ends on an enumeration of the sentences (0050fcbf, 6f807fde)
+- Round 4, that enumeration: 243 claims, 204 true, 10 false (five findings), 29 not checkable here. The publish-script test is rebuilt from every name, string and `wet_catalog()` call those scripts hold
 
 ## Session 2027-01-01
 

@@ -62,7 +62,7 @@ The article's three anonymous recipes (`read`, `read-daily`, `read-group`) ran a
 
 ## HYDAT
 
-- `wet_hydat()` is the only caller of its three download helpers. `scripts/wb_output.R` reaches it for the river mouths it sets beside HYDAT in its report, `scripts/wb_stations.R` for the stations file, and `scripts/wb_shape_daily.R:144` for the daily shape.
+- Nothing but `wet_hydat()` reaches its three download helpers. `scripts/wb_output.R` reaches it for the river mouths it sets beside HYDAT in its report, `scripts/wb_stations.R` for the stations file, and `scripts/wb_shape_daily.R:144` for the daily shape.
 - A downloaded release gets SQLite's `quick_check` before it lands in the cache; a file put there by hand gets the page count and `VERSION` alone. `quick_check` on the 2026-07-17 file took 33 s (2027-01-01).
 - `tidyhydat::download_hydat()` unzips the file and copies whatever `.sqlite3` it holds to `Hydat.sqlite3`.
 - No report's code list but those of `scripts/temp_flow_lib.R` and `scripts/temp_trait_candidates_lib.R` names `R/wet_hydat.R`.
@@ -72,13 +72,13 @@ The article's three anonymous recipes (`read`, `read-daily`, `read-group`) ran a
 ## wet_hydat() after the change (2027-01-02)
 
 - On the 2026-07-17 file in the cache (1.3 GB), the full check took 40 s and the check on every call 0.2 s; both pass.
-- **One request reached ECCC while this was built.** The new test of the message was run against the old code first, to see it fail, without standing in for the download in one of its two cases: the old code read ECCC's index once and its next request was answered HTTP 403. No file was downloaded, and the code that did it is gone.
+- **Two requests reached ECCC while this was built.** The new test of the message was run against the old code first, to see it fail, without standing in for the download in one of its two cases: the old code read ECCC's index, and its next request, the index again, was answered HTTP 403. No file was downloaded, and the code that did it is gone.
 
 ## Checks on the branch (2027-01-02)
 
 - **Whole suite**, on a frozen copy at 35673927: 7,238 expectations pass, and one test errors, the live Buck Creek one that errors on main too (#430).
 - **`devtools::check()`** on the same copy: that test, and one note on example lines over 100 characters in three help pages this branch does not touch.
-- **Planted defects:** 19, each in a copy of its own, each failing a test: eight comparisons put back to `identical()` or `expect_identical()`, each of the five defaults left on the bucket, two publish addresses moved off it, three publish scripts made to read the live tree at a default, and the HYDAT message without its page.
+- **Planted defects:** 24, each in a copy of its own, each failing a test: eight comparisons put back to `identical()` or `expect_identical()`, each of the five defaults left on the bucket, two publish addresses moved off it, eight ways for a publish script to take the live tree's address from a default, an option or the readers' address, and the HYDAT message without its page.
 
 ## Move 53, building beside this (read at a400bbd7)
 

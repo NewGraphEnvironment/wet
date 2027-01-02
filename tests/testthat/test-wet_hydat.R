@@ -23,7 +23,7 @@ test_that("a cached file holding another release is refused", {
 })
 
 test_that("a missing release stops and tells a person how to get it (#405)", {
-  # tidyhydat's two calls that reach ECCC: neither is made
+  # tidyhydat's two calls that ask ECCC about or for a HYDAT: neither is made
   if (requireNamespace("tidyhydat", quietly = TRUE)) {
     local_mocked_bindings(hy_remote = function(...) stop("ECCC was asked"),
                           download_hydat = function(...) stop("ECCC was asked"), .package = "tidyhydat")

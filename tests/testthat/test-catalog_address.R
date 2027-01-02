@@ -9,7 +9,7 @@ source_root <- function() {
   root
 }
 
-test_that("every publish script reads the live tree at the bucket itself, and it is wet's own tree", {
+test_that("every publish script names the live tree by the bucket's own address, and it is wet's own tree", {
   root <- source_root()
   libs <- list(
     publish = list(file = "discharge_publish_lib.R", script = "discharge_publish.R", default = wet_catalog_url),
@@ -17,20 +17,23 @@ test_that("every publish script reads the live tree at the bucket itself, and it
     trait = list(file = "segment_traits_lib.R", script = "segment_traits.R", default = wet_traits_catalog_url),
     sp = list(file = "scenario_publish_lib.R", script = "scenario_publish.R", default = wet_scenario_catalog_url)
   )
-  # the arguments of every call to wet_catalog() in a script
-  read_at <- function(ex) {
-    out <- character()
+  # what a script's code holds: every name and string in it, default arguments included, and the
+  # arguments of every call to wet_catalog(), with or without its package
+  held <- function(ex) {
+    names <- strings <- calls <- character()
     walk <- function(e) {
-      if (is.call(e) && identical(e[[1]], as.name("wet_catalog"))) {
+      if (is.name(e)) names <<- c(names, as.character(e))
+      if (is.character(e)) strings <<- c(strings, e)
+      if (is.call(e) && deparse(e[[1]])[1] %in% c("wet_catalog", "wet::wet_catalog", "wet:::wet_catalog")) {
         args <- vapply(as.list(e)[-1], function(a) paste(deparse(a), collapse = " "), "")
-        out <<- c(out, paste(args, collapse = ", "))
+        calls <<- c(calls, paste(c(names(args), args), collapse = " "))
       }
       if (is.call(e) || is.expression(e) || is.pairlist(e)) {
         for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
       }
     }
     walk(ex)
-    unique(out)
+    list(names = names, strings = strings, calls = calls)
   }
   for (k in names(libs)) {
     # the lines that make the address, run on their own
@@ -42,10 +45,16 @@ test_that("every publish script reads the live tree at the bucket itself, and it
     url <- e[[paste0(k, "_url")]]
     expect_true(startsWith(url, "https://fresh-bc.s3.us-west-2.amazonaws.com/"), info = k)
     expect_true(wet_catalog_same(url, libs[[k]]$default), info = k)
-    # the script opens the tree it built and, for the live one, that address; never a default
-    at <- read_at(parse(file.path(root, "scripts", libs[[k]]$script), keep.source = FALSE))
-    expect_true(paste0(k, "_url") %in% at, info = k)
-    expect_identical(setdiff(at, c(paste0(k, "_url"), "f_pending", "file.path(root, \"manifest.json\")")),
+    # the script uses that address; it holds no default's name, no option that overrides one and no
+    # address of the readers'
+    x <- held(parse(file.path(root, "scripts", libs[[k]]$script), keep.source = FALSE))
+    expect_true(paste0(k, "_url") %in% x$names, info = k)
+    expect_identical(grep("catalog_url|catalog_tree|a11s[.]one", c(x$names, x$strings), value = TRUE), character(),
+                     info = k)
+    # and wet_catalog(), only ever called, is given that address or a tree built here, never left to
+    # its default or a tree's name
+    expect_identical(sum(c(x$names, x$strings) %in% "wet_catalog"), length(x$calls), info = k)
+    expect_identical(setdiff(x$calls, c(paste0(k, "_url"), "f_pending", "file.path(root, \"manifest.json\")")),
                      character(), info = k)
   }
 })
