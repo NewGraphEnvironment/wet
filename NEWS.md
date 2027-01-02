@@ -1,3 +1,7 @@
+# wet (development version)
+
+* The published files are read at a new address by default, `https://fresh-bc.data.a11s.one/`, where a download costs their publisher nothing up to 1 TB a month. The files are the same, and the old address still works: to stay on it, set `options(wet.catalog_url = "https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json")`, and likewise `wet.scenario_catalog_url`, `wet.air_catalog_url` and `wet.traits_catalog_url` (`?wet_catalog`). A table `wet_db_load()` writes from now on names the new address in its comment, so a program that compares that comment should take both (#409). HYDAT, the federal flow record, is no longer downloaded by wet's scripts and live tests, because its publisher asks scripts to leave the folder alone: for a release a machine lacks, they say which file a person downloads, from where, and how to check it (#405).
+
 # wet 0.18.1
 
 * No function changed. In a drainage with no temperature station, stations elsewhere on the stream network add little to what the catchment says. Kriging air2stream's parameters along the stream network, with 209 gauges held out in turn and the ones near each hidden with it, misses a season's degree days by 290 °C-days against 294 for catchment traits alone, and by 297 against 298 with the stations up- and downstream left out too (#223) (`research/station_temperature_fill.md`, `data/checks/temp_kriging.txt`).
