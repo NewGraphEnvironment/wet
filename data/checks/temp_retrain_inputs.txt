@@ -1,0 +1,103 @@
+The stations two stream temperature models train on and are tested at (#428). Counts only.
+rule scripts/temp_retrain_rule.R as registered at ad58f050 (md5 647c3e73bb7631587663b5249f4fa058)
+inputs: d9ba2a7615
+code: 3eaa0cb6280db7c70ec2cef80bcc38e5
+frame: df0de9be8a
+days 2002-01-01 to 2025-12-31; catchment tree parts md5 9e1dbd86c6d8a9e4d032401185249c1e; cd 0.6.13
+PSF is the Pacific Salmon Foundation Stream Temperature Database, its station list of 2027-01-01.
+
+## Sites
+  we hold                                                                  353
+    that train on their own days                                           278
+    that train once PSF's days are added                                   286
+  PSF stations with a record we may use                                  1,016
+    usable by its files                                                    500
+    that train                                                             345
+  train in all, with PSF                                                   631
+
+## Why a site we hold does not train, the first reason that applies
+  a dam's forebay, not a stream                                             <5
+  its reach takes in Cayoosh Creek, which the gauge does not                <5
+  its sensor reads one value                                                <5
+  not placed: no drainage area to match, or over 10 % from it               12
+  on no stream of its name: a lake, a river arm or the sea                   7
+  under 365 days with air                                                   34
+  under 95 % of its basin inside BC or on the trait grids                   11
+
+## Why a PSF station does not
+  no day kept                                                               28
+  its clock is in doubt                                                     31
+  a place we hold, or another PSF station covers                           328
+  not placed on a stream                                                   106
+  its placement is in doubt                                                 23
+  its reach is not on its watershed's own line                              <5
+  under 365 days with air                                                  134
+  under 95 % of its basin inside BC or on the trait grids                   19
+
+## Days that train
+  our own, at sites that train                                         548,473
+  PSF adds at our sites that train                                      81,012
+    at this many of them                                                   140
+  at PSF's stations that train                                         471,617
+
+## Test sites and their seasons
+  the baseline's 209 gauges                                                209
+    seasons                                                                889
+  other gauges                                                               9
+    seasons                                                                 23
+  loggers                                                                   28
+    seasons                                                                 62
+  PSF's stations                                                           228
+    seasons                                                                637
+  on small creeks (stream order 1 or 2)                                     71
+    seasons                                                                181
+    of these, sites we hold                                                  3
+  in 9 drainage groups, the fullest with 27, 27, 5; fewer than 5 in each other
+  drainage groups with a test site                                          73
+
+## By stream order
+        class train_ours train_psf test_ours test_psf
+            1          0        59         0       37
+            2          5        45        <5       31
+            3         16        56        14       45
+            4         30        63        25       42
+            5         57        56        49       37
+            6         74        56        63       30
+   7 and over        104        10        92        6
+
+## By upstream area
+            class train_ours train_psf test_ours test_psf
+      under 5 km2         <5        83        <5       55
+          5 to 20         14        63        10       47
+        20 to 100         40        76        35       54
+     100 to 1,000        110       106        98       60
+   1,000 and over        120        17       101       12
+
+## Gauges with no reach in the station table and a year of days
+  07FA008 CAMERON RIVER AT UPPER HALFWAY ROAD            placed on the stream of its name, 62 m off, 1617.6 km2
+  08HA016 BINGS CREEK NEAR THE MOUTH                     placed on the stream of its name, 1 m off, 20.2 km2
+  08HA068 GARBAGE CREEK NEAR THE MOUTH                   placed on the stream of its name, 58 m off, 3.1 km2
+  08HB087 COMOX HARBOUR AT GOOSE SPIT                    left out: on no stream of its name: a lake, a river arm or the sea
+  08JA018 CHESLATTA LAKE AT WEST END                     left out: on no stream of its name: a lake, a river arm or the sea
+  08JA023 NECHAKO RESERVOIR AT SKINS LAKE SPILLWAY       left out: on no stream of its name: a lake, a river arm or the sea
+  08LG046 NICOLA LAKE NEAR QUILCHENA                     left out: on no stream of its name: a lake, a river arm or the sea
+  08MA003 TASEKO RIVER AT OUTLET OF TASEKO LAKES         placed on the stream of its name, 14 m off, 1752.3 km2
+  08ME003 SETON RIVER NEAR LILLOOET                      left out: its reach takes in Cayoosh Creek, which the gauge does not
+  08ME030 GUN CREEK ABOVE CARPENTER LAKE                 placed on the stream of its name, 8 m off, 474.8 km2
+  08MH032 NORTH ARM FRASER RIVER AT VANCOUVER            left out: on no stream of its name: a lake, a river arm or the sea
+  08NK031 ELK RIVER AT ELKO DAM FOREBAY                  left out: a dam's forebay, not a stream
+  08NM083 OKANAGAN LAKE AT KELOWNA                       left out: on no stream of its name: a lake, a river arm or the sea
+  08NM242 DENNIS CREEK NEAR 1780 METRE CONTOUR           placed on the stream of its name, 6 m off, 1.7 km2
+  08NM249 B.X. CREEK AT B.X. RANCH PARK                  placed on the stream of its name, 6 m off, 73.0 km2
+  08NM250 VERNON CREEK AT SWALWELL PARK                  placed on the stream of its name, 369 m off, 129.6 km2
+  08NN029 BOUNDARY CREEK NEAR BOUNDARY FALLS             placed on the stream of its name, 16 m off, 506.3 km2
+  09AA001 ATLIN LAKE AT ATLIN                            left out: on no stream of its name: a lake, a river arm or the sea
+
+## Who collected the records of PSF's stations that train
+  Government of British Columbia                                           194
+  Fisheries and Oceans Canada (DFO)                                         95
+  BC Conservation Foundation (BCCF)                                         19
+  Resilient Waters                                                          18
+  Living Lakes Canada                                                        7
+  Elk River Watershed Alliance                                               5
+  and, with fewer than 5 each: Slocan River Stewardship Society; Environment Climate Change Canada (ECCC); Friends of the Lardeau River; Pacific Salmon Commission (PSC); Slocan Lake Research Centre; Slocan River Streamkeepers Society
