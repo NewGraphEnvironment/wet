@@ -46,24 +46,25 @@ Outside them, 369,217 more segments have no lookup row and read as missing: 86,5
 
 ## Which need a flow: what enters each by the main-flow tree
 segments
-                      a stream  only the segment above  nothing  not on the tree
-side channel            28,774                  15,995        1           16,836
-connector                5,677                     921      703               12
-waterbody connection        93                  13,418        3           13,949
-other                        1                      12       36                0
-all                     34,545                  30,346      743           30,797
+                      a stream  only passed on  nothing  not on the tree
+side channel            28,774          15,995        1           16,836
+connector                5,677             921      703               12
+waterbody connection        93          13,418        3           13,949
+other                        1              12       36                0
+all                     34,545          30,346      743           30,797
 km
-                      a stream  only the segment above  nothing  not on the tree
-side channel             7,326                   3,189        1            4,032
-connector                2,111                     343      771                0
-waterbody connection        54                   1,007        1              766
-other                        0                       1        5                0
-all                      9,491                   4,541      778            4,798
+                      a stream  only passed on  nothing  not on the tree
+side channel             7,326           3,189        1            4,032
+connector                2,111             343      771                0
+waterbody connection        54           1,007        1              766
+other                        0               1        5                0
+all                      9,491           4,541      778            4,798
 
 A stream: a stream on its own line drains straight into it. A temperature model on this network has the segment, and some
-of its water is known. Only the segment above, or nothing: on the network it only carries on what is above it, or starts.
+of its water is known. Only passed on: what drains into it is off its own line too, or has no lookup row, so no stream's
+water is new there. Nothing: it starts.
 Not on the tree: no model on this network has it, and a flow there serves a reader or a habitat model only.
-Of the 30,346 with only the segment above, 30,285 carry streams that enter further up.
+Of the 30,346 only passed on, 30,285 carry streams that enter further up, and at 792 two or more such segments join.
 Waterbody connections get no estimate of their own: a stream enters 93 of 27,463. The other 13,421 on the tree pass on the flow
 above them, which a network model carries without a value there, and no model has the rest.
 No size of stream decides it here. Where a stream enters, the area above it, all streams together:
@@ -122,8 +123,8 @@ both at once (not comparable: no river's value, a stream with none, or nothing e
 2300 canal, secondary flow                       17                     2     0       27     37              66               47
 all                                           3,274                   559     9   24,235  3,669          14,135           15,725
 routed PCIC over the river's: 0.000255, 0.00274, 0.0286, 0.424, 1
-It cannot be the channel's own flow on 8,691 of the 45,881 side channels with a routed value: 7,889 read the river's whole flow
-or more, and 854 less than the streams that enter bring. On the rest nothing here can tell.
+None of this says whether the value is right: a side channel's own flow could be any of them, and the nearest river segment
+can lie above a stream that joins through the side channel.
 on the other kinds, against the routed flow that enters by the tree:
                       within 1 %   above  below  both zero  not comparable
 connector                     15   3,756     81        348           3,113
@@ -233,7 +234,8 @@ Its share of the two together, by month, over the 75 months complete at both (19
   August: 1977 10.6 %, 1978 11.1 %, 1979 8.8 %, 1980 6.8 %, 1981 5.0 %, 1982 0.9 %, 1983 1.0 %
   mean of the twelve months: 14.5 m3/s West, 292.8 East, a share of 4.7 %
 The snap puts it on segment 86106629 (edge type 1350), 217 m away. The line nearest the gauge, 86106616 (11 m, edge type 1100), has
-no lookup row and no value of any kind. The estimates there, over the river's flow at segment
+no lookup row and no value of any kind.
+The estimates there, over the river's flow at segment
   86106710, 259 m3/s by default and 259 routed:
   routed PCIC 3.15 m3/s, 0.0122 of the river's; entering by the tree: 3.56 m3/s
   by width: 39.5 m beside 118 m, a share of 0.251, or 0.101 with width squared
