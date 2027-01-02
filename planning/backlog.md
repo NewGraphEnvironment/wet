@@ -432,7 +432,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 57 | #417 | 71, 72: the published files read at their new address, and where a new HYDAT release comes from (2 issues) | open | T | — | opus |
 | - [ ] 58 | #418 | 73, 74, 75: the seasonal form's rule before the 2026 air, the kriging at the logger sites, the temperature article revised (3 issues) | open | G | — | fable then opus |
 | - [ ] 59 | #419 | 76: a stream network object for a region, with a prediction site on every segment (1 issue) | open | U | — | fable then opus |
-| - [ ] 60 | #420 | 77: flow on side channels and connectors, measured (1 issue) | open | V | — | opus |
+| - [x] 60 | #420 | 77: flow on side channels and connectors, measured (1 issue) | done: https://github.com/NewGraphEnvironment/wet/pull/435 | V | — | opus |
 
 Tracks are separate efforts, not moves: the cross-repo provenance track, whose wet member is #161
 (labelled `track:provenance`), batched here in batch 3 because #88 and #160 take its names.
@@ -2264,7 +2264,7 @@ Gate (the owner's):
 
 ### 77. Flow on side channels and connectors, measured
 
-- [ ] Carried by move 60, #420
+- [x] Carried by move 60, #420 (merged in https://github.com/NewGraphEnvironment/wet/pull/435)
 
 #410: 96,431 segments are off their watershed polygon's own line, side channels and connectors, so the balance and PCIC's gridded runoff
 give them another line's flow. Routed PCIC, where it has a value, is the line's own. The batch finds out which of them need a flow, and whether anything we hold says what it is. It changes no published table.
