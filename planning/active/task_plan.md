@@ -50,17 +50,17 @@ Mechanism, decided in this plan (2027-01-01); nothing here is the owner's to ans
 - [x] `research/water_balance_method.md`: the finding, and the sentence that routed PCIC off its own line is the line's own water, corrected to what Phase 3 measures
 - [x] `research/catchment_traits_segments.md` and `research/discharge_publish.md`: which off-line segments a model needs a flow at; what a row reads there
 - [x] `research/README.md` and `CLAUDE.md`: the script, its report and its finding, in a few lines
-- [ ] Nothing under `R/`, `man/`, `inst/` or `vignettes/` is edited, and under `scripts/` only the two new files and `scripts/discharge_publish_own.R`: several of the rest are in the published trees' code lists. The same sentence in `scripts/pcic_routed_lib.R` is listed in the issue filed; `planning/backlog.md` is the next sweep's
-- [ ] File the issue a yes would open, naming move 60 and placed nowhere in the backlog: the owner's question from #420 with the options and what each changes for a reader, today's flow and the scenarios' both, the measured numbers, and a recommendation
-- [ ] If Phase 3 confirms that the published default on connectors is not the stream's own flow, file that as its own issue naming move 60, and the share's side of it in the fwapg fork, on the open issue there about the same share if it fits, else linked to it
-- [ ] #410 and #420 bodies brought up to what was found
+- [x] Nothing under `R/`, `man/`, `inst/` or `vignettes/` is edited, and under `scripts/` only the two new files and `scripts/discharge_publish_own.R`: several of the rest are in the published trees' code lists. The same sentence in `scripts/pcic_routed_lib.R` is listed in the issue filed; `planning/backlog.md` is the next sweep's
+- [x] File the issue a yes would open, naming move 60 and placed nowhere in the backlog: the owner's question from #420 with the options and what each changes for a reader, today's flow and the scenarios' both, the measured numbers, and a recommendation
+- [x] If Phase 3 confirms that the published default on connectors is not the stream's own flow, file that as its own issue naming move 60, and the share's side of it in the fwapg fork, on the open issue there about the same share if it fits, else linked to it
+- [x] #410 and #420 bodies brought up to what was found
 - [x] `NEWS.md` bullet under the development heading; `Bump: patch` in the pull request
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the counts against numbers measured apart; the width method against the atlas table's mapped main-flow widths; the walk against the tree's own upstream area; each planted fault stops its check; two runs give one report, byte for byte. If the live discharge build changes before the merge, merge `origin/main` and run again, since the report names the build.

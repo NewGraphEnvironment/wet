@@ -105,10 +105,8 @@ mandate; the merge stays with me.
 - Phase 4: research files, README, `CLAUDE.md` and NEWS written; the issues are filed after the review
 - `/code-check branch`: round 1 found 6 (fixed at 1ceb78bf and the commit after it), round 2 found 4, two of them inside round 1's fix, so the loop ends by enumeration. Round 3 was two: the claims (220 walked, 9 findings) and the code (81 members, 3 findings, one inside round 1's fix). Fixed at 3f99e91e
 - Cut in review, each after failing: "within 1 %" counting two zeros, "cannot be the channel's own flow", a connector's flow being "known" (land passed through has no published flow)
-
-**What is left, in order**
-1. Trials on GUIC, SALR, EUCH and KLIN,QUES run clean (EUCH stops by name: it has no segment off its line), then the province rerun on the code at 3f99e91e. Its report must give 3,956 and 1,777 of 6,566 connectors, 5,150 and 3,008 of 6,514, and 1,697 of 13,058 river segments, which the research text already quotes; then a second run, byte-identical, and the four faults
-2. `/code-check` round 4, an enumeration over what round 3's fixes changed, then the verdict by its own block (ended by enumeration, a defect inside a fix: yes)
-3. File two issues and edit the bodies of #410 and #420; the four drafts are `planning/active/draft-*.md`, removed once filed
-4. A section on connectors in the body of NewGraphEnvironment/fwapg#68, the share's side of it
-5. `/planning-archive`, `/gh-pr-push` (`Bump: patch`, `Closes #420`, `Closes #410` only if its question is taken as answered), and a note that #426's upload changes the live build this report names
+- Round 4 walked the 67 items changed since round 2's report and every issue draft: 6 findings, all in the drafts and one NEWS sentence ("connectors" for the 7,313 of 95,528 off their polygon's line). None in the code, the report or the research files. The loop ended there, by enumeration
+- The province report was built at 5fc4daca, and a second run gave the same bytes; each of the four faults stopped at its own check
+- Filed #433 (the owner's question on side channels) and #434 (connectors); bodies of #410, #420 and NewGraphEnvironment/fwapg#68 brought up to what was found
+- The package's tests: 116 of 117 files clean; the live Buck Creek test fails on `main` too, and is #430
+- The report names the live discharge build. The refit's upload (#426) changes that build, so if it lands first the script is run again before this merges
