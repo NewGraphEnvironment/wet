@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 4
+rounds: 6
 inside-fix: yes
-reviewed: 394e951c3214ae7736f798fba13779166f1d50b8
-set: the 67 items changed since round 2's report and the five issue drafts, after round 3's 220 claims and 81 members of the code
+reviewed: 57a889b49d1758dcd75bd454789a0dfa4b2fb6df
+set: the 56 members of the merge of main and the commits after it, then 23 members over their fixes, none left open
