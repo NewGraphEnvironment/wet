@@ -27,7 +27,7 @@ The sources, as the manifest's `sources` entries record them:
 - **The default source moves on 27 of 4,532,843 segments**, 21 to the balance and 6 to routed PCIC, in seven watershed groups.
 - **The 303 parts that changed are 24.4 GB:** every balance part, monthly, daily and per watershed, and the ten routed parts (three monthly, seven daily) that hold one of those 27 segments. The other 209 are byte-identical. Of the 247 fit files only `fits.rds` changed. Routed PCIC, the main-flow tree and the lookup are the same, by fingerprint and md5.
 
-The articles' bundles, and the reports that read the published tables, still stand on that build or an earlier one. #423 reruns the bundles and most of the reports, and names the rest as records of the build they read.
+The articles' bundles, and the reports that read the published tables, still stand on that build or an earlier one, but for `data/checks/side_channel_flow.txt`, made again on the live build (#420). #423 reruns the bundles and most of the reports, and names the rest as records of the build they read.
 
 That earlier build brought `area_source` and the balance's flow over the segment's own area on the segments measured further down their river (#374, below). Against the one before it (wet a1f0a66c, 2026-12-05), no `pick`, depth, coverage, period or routed flow differs, and the balance's flow is the earlier one times the two areas' ratio on 699,400 monthly and 19,637,000 daily rows (`scripts/segment_flow_compare.R`, `data/checks/segment_flow_compare_20260717.txt`). The build before that (wet a0318b7, 2026-11-15) had the zone adjustment as a per-zone indicator; the blend moved the default pick at 10,656 of 4,532,843 segments (`data/checks/wb_refit_changes_20260717.txt`).
 

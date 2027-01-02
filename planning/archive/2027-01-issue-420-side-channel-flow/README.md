@@ -15,7 +15,7 @@ On side channels the answer is no: routed PCIC, the streams that enter by the ma
 
 **Wrong turns, each caught in review.** "Within 1 % of the water entering" first counted 2,108 pairs of zeros as agreement, among 2,830. One width at two exponents was counted as two estimates. Routed PCIC on side channels was called "not the channel's own", then "cannot be the channel's own on 8,691": neither follows, since the nearest river segment is no ceiling where a stream joins through the side channel, and both claims were cut. A connector's flow was called known, though the land on segments passed through is in no flow that enters it. "Connectors" was written for the 8 % of them that are off their polygon's line.
 
-**Made again on the next build.** The refit on HYDAT 2026-10-19 (#426) replaced the live flow tables on 2027-01-02, hours after the first report. On the new build 5 side channels and 2 waterbody connections now have a flow above zero entering, one side channel falls under a tenfold spread, and no other count quoted here moves. The script had looked for the scenario tree's report under the balance's release; the two trees are released apart, and it now takes the newest tracked one.
+**Made again on the next build.** The refit on HYDAT 2026-10-19 (#426) replaced the live flow tables on 2027-01-02, soon after the first report. On the new build 5 side channels and 2 waterbody connections now have a flow above zero entering, one side channel falls under a tenfold spread, and no other count quoted here moves. The script had looked for the scenario tree's report under the balance's release; the two trees are released apart, and it now takes the newest tracked one.
 
 ## Evidence
 
