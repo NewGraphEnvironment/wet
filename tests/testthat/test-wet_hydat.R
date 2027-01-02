@@ -70,7 +70,7 @@ test_that("a release must be YYYYMMDD", {
   expect_error(wet:::wet_hydat(NA_character_, cache_dir = cache), "YYYYMMDD")
 })
 
-# a HYDAT of many pages: its VERSION, and a table with an index
+# a HYDAT of many pages: its VERSION, and a long table
 paged_file <- function(cache) {
   f <- file.path(cache, "hydat", "20260717", "Hydat.sqlite3")
   version_file(f, "2026-07-17 08:08:08")

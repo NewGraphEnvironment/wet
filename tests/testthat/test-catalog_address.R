@@ -1,7 +1,7 @@
 # The two addresses of the published files (#409): readers start at one, the publish scripts
 # write and check at the other, and whatever asks whether a manifest is the live one goes through
-# wet_catalog_same(), which takes either. scripts/ is not shipped to R CMD check, so these run
-# under devtools::test() only.
+# wet_catalog_same(), which takes either. scripts/ is not shipped to R CMD check, so the tests
+# that read it run under devtools::test() only.
 
 source_root <- function() {
   root <- testthat::test_path("..", "..")
@@ -9,14 +9,28 @@ source_root <- function() {
   root
 }
 
-test_that("every publish script uploads to and checks the bucket itself, at wet's own tree", {
+test_that("every publish script reads the live tree at the bucket itself, and it is wet's own tree", {
   root <- source_root()
   libs <- list(
-    publish = list(file = "discharge_publish_lib.R", default = wet_catalog_url),
-    air = list(file = "air_publish_lib.R", default = wet_air_catalog_url),
-    trait = list(file = "segment_traits_lib.R", default = wet_traits_catalog_url),
-    sp = list(file = "scenario_publish_lib.R", default = wet_scenario_catalog_url)
+    publish = list(file = "discharge_publish_lib.R", script = "discharge_publish.R", default = wet_catalog_url),
+    air = list(file = "air_publish_lib.R", script = "air_publish.R", default = wet_air_catalog_url),
+    trait = list(file = "segment_traits_lib.R", script = "segment_traits.R", default = wet_traits_catalog_url),
+    sp = list(file = "scenario_publish_lib.R", script = "scenario_publish.R", default = wet_scenario_catalog_url)
   )
+  # the arguments of every call to wet_catalog() in a script
+  read_at <- function(ex) {
+    out <- character()
+    walk <- function(e) {
+      if (is.call(e) && identical(e[[1]], as.name("wet_catalog"))) {
+        out <<- c(out, paste(vapply(as.list(e)[-1], function(a) paste(deparse(a), collapse = " "), ""), collapse = ", "))
+      }
+      if (is.call(e) || is.expression(e) || is.pairlist(e)) {
+        for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
+      }
+    }
+    walk(ex)
+    unique(out)
+  }
   for (k in names(libs)) {
     # the lines that make the address, run on their own
     e <- new.env()
@@ -27,6 +41,11 @@ test_that("every publish script uploads to and checks the bucket itself, at wet'
     url <- e[[paste0(k, "_url")]]
     expect_true(startsWith(url, "https://fresh-bc.s3.us-west-2.amazonaws.com/"), info = k)
     expect_true(wet_catalog_same(url, libs[[k]]$default), info = k)
+    # the script opens the tree it built and, for the live one, that address; never a default
+    at <- read_at(parse(file.path(root, "scripts", libs[[k]]$script), keep.source = FALSE))
+    expect_true(paste0(k, "_url") %in% at, info = k)
+    expect_identical(setdiff(at, c(paste0(k, "_url"), "f_pending", "file.path(root, \"manifest.json\")")),
+                     character(), info = k)
   }
 })
 
