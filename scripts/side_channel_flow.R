@@ -545,8 +545,12 @@ lines <- c(
   sprintf("  the share with flow as width squared:    %s", quart(side$share2)),
   sprintf("It reads high where several run abreast: %s of the %s river segments are paired with more than one side channel's line.",
           n_(sum(abreast > 1)), n_(length(abreast))),
-  sprintf("The method, on %s main-flow segments with a mapped atlas width: median %.4f of the atlas's, %.1f %% within 20 %%",
-          n_(width_stat[["n"]]), width_stat[["median"]], 100 * width_stat[["within"]]),
+  if (length(over)) {
+    sprintf("The method, on %s main-flow segments with a mapped atlas width: median %.4f of the atlas's, %.1f %% within 20 %%",
+            n_(width_stat[["n"]]), width_stat[["median"]], 100 * width_stat[["within"]])
+  } else {
+    "The method: no main-flow segment here has a mapped atlas width to hold it to."
+  },
   "",
   "## The spread: each estimate over the river's flow",
   "side channels by the estimates they have:",
