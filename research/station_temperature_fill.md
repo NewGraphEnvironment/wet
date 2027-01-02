@@ -1,6 +1,6 @@
 # Gap-filled water temperature at stations, and GSDD
 
-**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-12-15 (the Skeena parity), 2026-12-15 (stations with no record), 2026-12-17 (the logger sites), 2026-12-15 (discharge forms), 2026-12-28 (the seasonal form and groundwater traits, whose own headers say what made them), 2026-12-31 (kriging on the stream network, as those) · **Issues:** #40, #213, #253 (the logger sites), #325 (discharge forms), #331 (the seasonal form), #333 (groundwater), #222 and #247 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276, which found #336) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; the Skeena parity and the whole-station holdout read the same archive and cube (`fill_files()`, `fill_load()`); gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`; the discharge forms from `scripts/temp_flow_inputs.R`, `scripts/temp_flow_recover.R` and `scripts/temp_flow.R` → `data/checks/temp_flow_*.txt`, rule registered at b71536b0, runs in `planning/archive/2026-12-issue-325-*/`
+**Verified:** 2026-12-03 (the fill's held-out skill and the screen), 2026-12-15 (the Skeena parity), 2026-12-15 (stations with no record), 2026-12-17 (the logger sites), 2026-12-15 (discharge forms), 2026-12-28 (the seasonal form and groundwater traits, whose own headers say what made them), 2026-12-31 (kriging on the stream network, as those), 2027-01-02 (both models on every station, as those) · **Issues:** #40, #213, #253 (the logger sites), #325 (discharge forms), #331 (the seasonal form), #333 (groundwater), #428 (every station), #222 and #247 (the screen and the cube's edge, from move 20, #236; its baseline rerun is #276, which found #336) (from #36; air from cd#116's `cd_extract_daily()`; the method's model is NewGraphEnvironment/knowledge `research/stream_temperature.md`) · **Produced by:** `scripts/temp_fill_validate.R` → `data/checks/temp_fill_validate.txt` (archive read 2026-12-03, cd 0.6.13, the screen's rule `scripts/temp_edge_rule.R`, registered at e9ed8b02, Amendment 1 at 147e69e1), `scripts/temp_edge_screen.R` → `data/checks/temp_edge_screen.txt`, `scripts/temp_fill_parity.R` → `data/checks/temp_fill_skeena_parity.txt`; the Skeena parity and the whole-station holdout read the same archive and cube (`fill_files()`, `fill_load()`); gsdd 0.3.0.9007; design spikes and the pre-registered rule in `planning/archive/2026-10-issue-40-*/findings.md`; the whole-station holdout from `scripts/temp_baseline_traits.R` → `data/checks/temp_baseline_frame.txt`, `scripts/temp_baseline_recover.R` → `data/checks/temp_baseline_recover.txt` and `scripts/temp_baseline.R` → `data/checks/temp_baseline.txt`, its rule in that script's header (registered at 914259d6) and its runs in `planning/archive/2026-11-issue-213-*/`; the discharge forms from `scripts/temp_flow_inputs.R`, `scripts/temp_flow_recover.R` and `scripts/temp_flow.R` → `data/checks/temp_flow_*.txt`, rule registered at b71536b0, runs in `planning/archive/2026-12-issue-325-*/`
 
 ## The method
 
@@ -321,6 +321,47 @@ GSDD error in °C-days, the regression's, as in the whole-station holdout above;
 
 The first two were tested (the owner's choice, 2026-12-28): they need no new download, and the first reads the gauge's own flow, which no modelled baseflow index is expected to better. The mapped ones were to be computed only if either passed, so they are not.
 
+## Trained on every station we can use: which model, and what PSF's stations add
+
+**Verified:** 2027-01-02 · **Issues:** #428 · **Produced by:** `scripts/temp_retrain_inputs.R` → `data/checks/temp_retrain_inputs.txt` and `scripts/temp_retrain.R` → `data/checks/temp_retrain.txt`; the rule in `scripts/temp_retrain_rule.R`, registered at 04f087fb before either model met the new stations, its Amendment 1 at ad58f050 before any score
+
+**air2stream stays the model for a stream with no record, now trained on 631 stations instead of 209.** At a place hidden with its whole drainage it misses a growing season's degree days by 307 °C-days on average: 306 on rivers and 314 on small creeks (stream orders 1 and 2). The Pacific Salmon Foundation (PSF) Stream Temperature Database is what brings the creeks that close. Without its stations the miss on creeks is 347.
+
+| mean miss in degree days, °C-days, blocked / leak-free | sites | air2stream, our stations | air2stream, PSF's too | simpler model, our stations | simpler model, PSF's too | own fit |
+|---|---|---|---|---|---|---|
+| all | 474 | 312.9 / 316.9 | **307.1 / 307.6** | 322.8 / 324.8 | 310.9 / 312.1 | 90.4 |
+| rivers | 403 | 307.0 / 311.7 | **305.9 / 306.4** | 298.8 / 301.1 | 306.6 / 308.1 | 94.5 |
+| small creeks | 71 | 346.5 / 346.7 | **314.1 / 314.1** | 459.0 / 459.1 | 335.2 / 334.6 | 67.4 |
+| each drainage group counted once | 73 groups | 263.4 / 269.3 | **269.0 / 270.3** | 274.1 / 274.9 | 302.7 / 307.5 | 97.5 |
+
+Each number is the mean over sites of a site's mean absolute error over its seasons. Blocked hides the site's drainage group, leak-free hides every site connected to it as well. "Own fit" is air2stream with parameters fitted to the site's own record, which a place with no record does not have.
+
+**The two models.** air2stream is the baseline above, its three parameters predicted from eight catchment traits. The simpler model is one regression on days (`mgcv::bam()`): smooth terms for the last 7 and 30 days of air, the day of year, the same eight traits and where the basin is. It was written down whole with the rule and not tuned.
+
+**How the choice fell.** The rule let the simpler model replace air2stream only if it missed by at least 10 °C-days less, counted by site and by drainage group, both ways of hiding, and was not 10 worse on either class of stream. It misses by 4 more by site, 34 to 37 more by drainage group, and 21 more on small creeks. By site the two are close: a 90 % interval on that difference, from resampling drainage groups, runs from 17 less to 24 more.
+
+**What PSF's stations change.**
+- **Small creeks gain.** air2stream's miss falls by 32 °C-days (90 % interval 4 to 51 blocked), and 69 % of the creeks do better. Nearly all the creeks tested are PSF's, so without them there would be almost nothing to test on either.
+- **The sites we already hold do not.** There the change is 4 worse blocked and 2 better leak-free, with intervals of about 15 to 20 either way. At the 209 gauges alone it is 10 and 4 worse.
+- **The simpler model gains most on creeks and loses on our sites.** With PSF's stations its miss falls by 124 on creeks, though the interval takes in no gain, and rises by about 30 at the sites we hold. Trained on our stations alone it misses by less than air2stream at the 209 gauges (282 against 294 blocked), which decides nothing under the rule.
+
+**What the small-creek number rests on.**
+- **Two drainages.** 54 of the 71 creeks are in two drainage groups. At the 17 elsewhere air2stream misses by 436 °C-days, so 314 is not a figure for creeks across BC.
+- **The smallest basins are worst.** Under 5 km² the miss is 344, against 254 over 1,000 km².
+
+**What it does not say.**
+- **It is not close to a record.** A station's own fit misses by 90. Predicted from traits it is more than three times that.
+- **Distance to the nearest station hardly shows.** With a station left in the training within 10 km the miss is 322, and 334 with the nearest 25 to 50 km away: the model takes nothing from a neighbour but its part in the regression.
+- **The places are where people put sensors.** They are not a random draw of BC's streams.
+- **2026 was not read.** It is kept for the seasonal form's test (#401).
+- **Two Nechako loggers share 170 days.** NHG_01FW011 and NHG_01FW013, about 100 km apart, hold the same daily means from 2023-06-28 to 2024-01-26, and which one they belong to is not known. One of the 474 test sites is touched, outside its scored season, and every run alike.
+
+**Before any score**, the run gave the baseline's 293.9 and 298.0 again from its 209 gauges alone, and no prediction at a hidden site moved when the days hidden with it did. With one neighbour left in on purpose, both models' predictions moved in all 16 cases.
+
+**Who trains.** 286 of the 353 sites we hold: the 209 gauges, 33 more gauges and all 44 placed loggers; nine gauges were placed by the stream of their name. 345 of PSF's stations, those at a place we do not hold, placed without doubt, on their basin's own line and with a year of days. PSF's database also fills 81,012 days at 140 of our gauges, which train and are never scored. No PSF station is named or placed here, and the fitted models are kept with the caches.
+
+**Credit.** Porter, M., Bayly, M., Robinne, F.-N., Bryan, K., Belton, K., Peacock, S., Connors, K. and Honka, L. (2027). Pacific Salmon Foundation Stream Temperature Database, Version 1.0. Pacific Salmon Foundation and M.J. Bayly Analytics Ltd. https://streamtemperature.psf-staging.ca, accessed 2027-01-01. The records used were collected by the Government of British Columbia, Fisheries and Oceans Canada, the BC Conservation Foundation, Resilient Waters, Living Lakes Canada, the Elk River Watershed Alliance, the Slocan River Stewardship Society, Environment and Climate Change Canada, the Friends of the Lardeau River, the Pacific Salmon Commission, the Slocan Lake Research Centre and the Slocan River Streamkeepers Society.
+
 ## Using it
 
 - **Seasonal loggers** need `from` and `to` over the growing season, such as `from = "YYYY-03-01"`, `to = "YYYY-11-30"`. Shoulder fills are anchored on one side only. That is the `shoulders` holdout: 0.84 °C, with GSDD within 64 °C-days on average.
@@ -331,8 +372,8 @@ The first two were tested (the owner's choice, 2026-12-28): they need no new dow
 
 - No hierarchical fit: each station is alone, and a sparse one is fitted only from 365 observed days.
 - No seasonal hysteresis term. The monthly bias above is small enough not to need one at the gauges, air2stream's seasonal form beats the three-parameter one by 5.3 °C-days held out, under the margin that would adopt it (#325), and with its parameters predicted from traits it is not taken where glaciers feed the stream (#331).
-- The fill's validation is at ECCC gauges only; loggers were held out of the whole-station baseline alone.
+- The fill's validation is at ECCC gauges only; loggers were held out of the whole-station tests alone.
 - The interval has no parameter uncertainty.
-- At a station with no record: no joint network model of the series (#217; kriging the three parameters adds little in a drainage with no station, #223), no interval on GSDD, and on stream order 1 or 2 one creek gauge (08LE108) and no logger site.
+- At a station with no record: no joint network model of the series (#217; kriging the three parameters adds little in a drainage with no station, #223), no interval on GSDD, and on stream orders 1 and 2 a test that rests on two drainages (#428).
 - No groundwater trait: neither measure tested helps the baseline (#333). No floodplain trait: the published floodplain layers cover the whole basin of 40 of the 209 stations, and the rule needs 100 (#332).
 - No discharge in the model: air2stream's flow forms do not beat it by the registered margin at the gauges (#325), so neither the fill nor the baseline takes flow.

@@ -69,24 +69,24 @@ Run where the pinned reads, the built station table and PSF's files are, with an
 
 ## Phase 3: The scores
 
-- [ ] `scripts/temp_retrain.R`, refused unless the rule is as registered and the inputs report is committed and names this code. It fits each distinct set of left-out sites once (about 73 and 106 a training set), on `WET_WORKERS` processes (4), `bam()` on one thread. One fit took 7 processor seconds on 213,000 rows, so about an hour of processor time in all
-- [ ] Gates before any score is printed:
+- [x] `scripts/temp_retrain.R`, refused unless the rule is as registered and the inputs report is committed and names this code. It fits each distinct set of left-out sites once (about 73 and 106 a training set), on `WET_WORKERS` processes (4), `bam()` on one thread. One fit took 7 processor seconds on 213,000 rows, so about an hour of processor time in all
+- [x] Gates before any score is printed:
   - the 209 alone give 293.9 and 298.0 °C-days again
   - leak check, both models, on a sample of test sites with at least two on small creeks: changing the days of the hidden site and of everything hidden with it changes no prediction there, to the last bit; changing one training site's does. The check makes the air2stream fits again from the changed days and never reads the cached ones
   - every test season has a prediction from all four runs
-- [ ] `WET_TRN_PLANT=leak` leaves one neighbour in and must be stopped by the leak check in each model on its own
-- [ ] Both models fitted once on all of the training set the rule gives each, saved under `<WET_DATA_ROOT>/temp_retrain/`, their md5s in the report: the retrained models
-- [ ] Report `data/checks/temp_retrain.txt`, byte-identical on a rerun from cache: the rule's outcome in its own words; the four runs, each way of hiding, counted by site and by drainage group; rivers and small creeks apart; the 209 gauges alone, beside 293.9 and 298.0; the loggers; PSF's stations; the range on each difference; each site's own fit as the floor; daily error; bias; the miss by distance to the nearest training site; small creeks without the two crowded drainages
-- [ ] The report names PSF and its citation, and the collectors
-- [ ] `/code-check`
+- [x] `WET_TRN_PLANT=leak` leaves one neighbour in and must be stopped by the leak check in each model on its own
+- [x] Both models fitted once on all of the training set the rule gives each, saved under `<WET_DATA_ROOT>/temp_retrain/`, their md5s in the report: the retrained models
+- [x] Report `data/checks/temp_retrain.txt`, byte-identical on a rerun from cache: the rule's outcome in its own words; the four runs, each way of hiding, counted by site and by drainage group; rivers and small creeks apart; the 209 gauges alone, beside 293.9 and 298.0; the loggers; PSF's stations; the range on each difference; each site's own fit as the floor; daily error; bias; the miss by distance to the nearest training site; small creeks without the two crowded drainages
+- [x] The report names PSF and its citation, and the collectors
+- [x] A fresh reading before the scores; the branch gets `/code-check branch`
 
 ## Phase 4: What it says, and the pull request
 
-- [ ] `research/station_temperature_fill.md`, one section: the answer first (which model, how far off on rivers and on small creeks, what PSF's stations changed), then the table, what the small-creek number rests on, and what it does not say. Its row in `research/README.md`. Credit in the section: Porter, M., Bayly, M., Robinne, F.-N., Bryan, K., Belton, K., Peacock, S., Connors, K. and Honka, L. (2027). Pacific Salmon Foundation Stream Temperature Database, Version 1.0. Pacific Salmon Foundation and M.J. Bayly Analytics Ltd. https://streamtemperature.psf-staging.ca, accessed 2027-01-01; and the collectors
-- [ ] `CLAUDE.md`, above the conventions marker: the scripts, the run order, the two environment variables, what stales a run
-- [ ] `scripts/discharge_publish_own.R` lists the new scripts; `tests/testthat/test-worker_exports.R` the scoring script; `mgcv` in `Suggests` if a test reaches it
+- [x] `research/station_temperature_fill.md`, one section: the answer first (which model, how far off on rivers and on small creeks, what PSF's stations changed), then the table, what the small-creek number rests on, and what it does not say. Its row in `research/README.md`. Credit in the section: Porter, M., Bayly, M., Robinne, F.-N., Bryan, K., Belton, K., Peacock, S., Connors, K. and Honka, L. (2027). Pacific Salmon Foundation Stream Temperature Database, Version 1.0. Pacific Salmon Foundation and M.J. Bayly Analytics Ltd. https://streamtemperature.psf-staging.ca, accessed 2027-01-01; and the collectors
+- [x] `CLAUDE.md`, above the conventions marker: the scripts, the run order, the two environment variables, what stales a run
+- [x] `scripts/discharge_publish_own.R` lists the new scripts; `tests/testthat/test-worker_exports.R` the scoring script; `mgcv` in `Suggests` if a test reaches it
 - [ ] `NEWS.md`, one bullet under a development heading, naming PSF; the pull request body carries `Bump: patch` (no function is exported)
-- [ ] #428's body: the counts as measured, where they differ from the issue's
+- [x] #428's body: the counts as measured, where they differ from the issue's
 - [ ] A search of the whole branch diff for PSF station ids, names and coordinates, its patterns kept outside the repository: nothing found
 - [ ] Tests, lintr per file against `origin/main`, `pkgdown::check_pkgdown()`, `devtools::check()`; `/code-check branch`
 - [ ] `/planning-archive`, `/gh-pr-push`
