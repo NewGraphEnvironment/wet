@@ -65,8 +65,8 @@ of its water is known. Only passed on: what drains into it is off its own line t
 water is new there. Nothing: it starts.
 Not on the tree: no model on this network has it, and a flow there serves a reader or a habitat model only.
 Of the 30,346 only passed on, 30,285 carry streams that enter further up, and at 792 two or more such segments join.
-Waterbody connections get no estimate of their own: a stream enters 93 of 27,463. The other 13,421 on the tree pass on the flow
-above them, which a network model carries without a value there, and no model has the rest.
+Waterbody connections get no estimate of their own: a stream drains straight into 93 of 27,463. Another 13,418 pass on the flow
+above them, which a network model carries without a value there; nearly all the rest are on no such network.
 No size of stream decides it here. Where a stream enters, the area above it, all streams together:
                       under 1 km2  1 to 10  over 10
 side channel               14,227   10,152    4,395
@@ -134,14 +134,17 @@ all                          213  12,343    292      1,066          20,911
 
 ## The water that enters by the tree
 the published default over the default flow of the streams that enter:
-                      none entering  none or zero in  no default  under 0.5  0.5 to 0.9  0.9 to 1.1  1.1 to 2  2 to 10  10 and over
-side channel                 16,845            1,009           0      2,724         947       1,677     3,457    8,779       26,168
-connector                       747               52           0        409          64         127       630    1,769        3,515
-waterbody connection         13,962              325           0        814         232         510       828    2,224        8,568
-other                            47                0           0          1           0           0         0        1            0
-all                          31,601            1,386           0      3,948       1,243       2,314     4,915   12,773       38,251
+                      not on the tree  none entering  none or zero in  no default  under 0.5  0.5 to 0.9  0.9 to 1.1  1.1 to 2  2 to 10  10 and over
+side channel                   16,836              9            1,009           0      2,724         947       1,677     3,457    8,779       26,168
+connector                          12            735               52           0        409          64         127       630    1,769        3,515
+waterbody connection           13,949             13              325           0        814         232         510       828    2,224        8,568
+other                               0             47                0           0          1           0           0         0        1            0
+all                            30,797            804            1,386           0      3,948       1,243       2,314     4,915   12,773       38,251
 connectors, that ratio by the default's source: routed PCIC 0.626, 2.1, 6.41, 26.6, 104; the balance 2.04, 12.7, 91.6, 512, 2.02e+03
-side channels, the water entering over the river's flow, where a stream enters: 4.54e-05, 0.000374, 0.00288, 0.0204, 0.128
+That flow is the streams' published one. It leaves out the land the tree gives to the segments passed through, which has none:
+over 5 % of the tree's area there at 3,956 of the 6,566 connectors with a stream anywhere above, over half at 1,777. With that land at
+the streams' depth of runoff the default is at least twice the flow at 5,150 of 6,514, and at least ten times at 3,008 (5,284 and 3,515 without).
+side channels, the water entering over the river's flow, where a stream enters anywhere above: 4.54e-05, 0.000374, 0.00288, 0.0204, 0.128
 A floor on a side channel: it holds none of the river's water entering at the top, and not the land between the channels,
 which NewGraphEnvironment/fwapg#53 has yet to give to one of them, so the water from the channel's own side is not measured.
 The flow of a stream partway up its own polygon carries routed PCIC's known fault, a share taken further down the river
@@ -155,7 +158,7 @@ Side channels in no river polygon, so with no mapped width: 40,027 (65.0 %)
 With a width on both channels: 21,432 (34.8 %). Widths, m: side channel 16.3, 23.4, 38.1, 71.4, 134; river 27.4, 47.2, 99, 206, 368
   the share with flow as width:            0.122, 0.206, 0.319, 0.432, 0.525
   the share with flow as width squared:    0.019, 0.0632, 0.181, 0.367, 0.549
-It reads high where several run abreast: 4,284 of these river segments have more than one side channel beside them.
+It reads high where several run abreast: 1,697 of the 13,058 river segments are paired with more than one side channel's line.
 The method, on 185,157 main-flow segments with a mapped atlas width: median 0.9994 of the atlas's, 99.8 % within 20 %
 
 ## The spread: each estimate over the river's flow

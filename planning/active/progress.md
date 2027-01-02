@@ -107,7 +107,7 @@ mandate; the merge stays with me.
 - Cut in review, each after failing: "within 1 %" counting two zeros, "cannot be the channel's own flow", a connector's flow being "known" (land passed through has no published flow)
 
 **What is left, in order**
-1. Trials on GUIC, SALR, EUCH and KLIN,QUES run clean (EUCH stops by name: it has no segment off its line), then the province rerun on the code at 3f99e91e. Its report must give 3,957 and 1,777 of 6,566 connectors, 5,149 and 3,008 of 6,514, and 1,697 of 13,058 river segments, which the research text already quotes; then a second run, byte-identical, and the four faults
+1. Trials on GUIC, SALR, EUCH and KLIN,QUES run clean (EUCH stops by name: it has no segment off its line), then the province rerun on the code at 3f99e91e. Its report must give 3,956 and 1,777 of 6,566 connectors, 5,150 and 3,008 of 6,514, and 1,697 of 13,058 river segments, which the research text already quotes; then a second run, byte-identical, and the four faults
 2. `/code-check` round 4, an enumeration over what round 3's fixes changed, then the verdict by its own block (ended by enumeration, a defect inside a fix: yes)
 3. File two issues and edit the bodies of #410 and #420; the four drafts are `planning/active/draft-*.md`, removed once filed
 4. A section on connectors in the body of NewGraphEnvironment/fwapg#68, the share's side of it

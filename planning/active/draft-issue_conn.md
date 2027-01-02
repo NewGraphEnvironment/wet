@@ -11,7 +11,7 @@ A connector (edge types 1400 and 1410) carries a stream across another stream's 
 - Routed PCIC is the default on 4,641, a median of 6.4 times the streams' flow. The balance is on 2,671, where it is the other stream's whole flow: a median of 92 times.
 - The balance's fault is ours. Routed PCIC's is the share of local runoff, worked out from the polygon's area (NewGraphEnvironment/fwapg#68).
 
-**The streams' flow is not all of a connector's.** Land the tree gives to segments passed through on the way is in no published flow: over 5 % of the area above at 3,957 of the 6,566, and over half at 1,777. With that land at the streams' own depth of runoff, the default is still at least twice the flow at 5,149, and ten times at 3,008.
+**The streams' flow is not all of a connector's.** Land the tree gives to segments passed through on the way is in no published flow: over 5 % of the area above at 3,956 of the 6,566, and over half at 1,777. With that land at the streams' own depth of runoff, the default is still at least twice the flow at 5,150, and ten times at 3,008.
 
 ## Proposed solution
 
