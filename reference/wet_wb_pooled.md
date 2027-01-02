@@ -15,8 +15,8 @@ wet_wb_pooled(d, min_gauges = 8)
 - d:
 
   `data.frame` with `obs` and `raw` (mm) and, per zone `k`, columns
-  `z<k>` (upstream zone share) and `zp<k>` (upstream mean of zone-masked
-  annual P), e.g. `z08`, `zp08`.
+  `z<k>` (upstream mean of the zone's blended share) and `zp<k>`
+  (upstream mean of that share times annual P), e.g. `z08`, `zp08`.
 
 - min_gauges:
 
