@@ -1,0 +1,32 @@
+# What the refit on HYDAT 20261019 moves against the published flow tables (#393)
+
+published: HYDAT 20260717, province run 042b51cc4a, scoring code df3280b5c3ff52385f631bc09d3eaadd, built 2026-12-27T06:10:50Z; parts md5 1ae9e6578a21b2d680434107c9f72024
+new: HYDAT 20261019, province run 47d09f623f, scoring code 7dd01a127ea7e09de4b6a9da82e26de9; segment table built at 84e71f1b
+
+## Annual depth of runoff per watershed (month 0)
+watersheds with a value: published 3223412, new 3223412; in both 3223412, of which changed 2586487 (80.2 %); lost 0, gained 0
+change, mm: median +0.00, median absolute 0.01, largest absolute 17.7
+change, % of the published value: p5 -0.02, p25 -0.00, median +0.00, p75 +0.01, p95 +0.11
+past 1 %: 14808 (0.46 %); past 5 %: 2779 (0.09 %); past 10 %: 1390 (0.04 %); past 25 %: 586 (0.02 %) (of the 3194114 published above 0; 29298 are 0)
+
+## Major rivers: modelled over observed mean annual discharge (the output reports)
+station  published    new
+07FD002       0.94   0.94
+08CE001       1.00   1.00
+08DB001       0.83   0.83
+08EF001       0.82   0.82
+08LF051       1.12   1.12
+08MF005       1.01   1.01
+08NE049       1.04   1.04
+
+## Segments whose default source moved (month 0)
+segments with a default: published 4532843, new 4532843; in the published tables only 0, in the new only 0
+default source moved: 27 (to the balance 21, to routed PCIC 6), in 7 watershed groups
+group to_balance to_routed
+BONP           8         0
+COLR           0         5
+KETL           2         0
+OSPK           1         0
+REVL           0         1
+SMAR           4         0
+UHAF           6         0

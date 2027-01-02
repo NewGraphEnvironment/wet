@@ -1,0 +1,16 @@
+# Does the fit on HYDAT 20261019 ship in place of 20260717? (#43, #83)
+
+calibration gauges: 20260717 315, 20261019 315; in both 315; headwater in both 238
+only in 20260717: 
+only in 20261019: 
+AET: 20260717 cfu, 20261019 cfu
+pooled variant: 20260717 fixed to 'none', 20261019 fixed to 'none'
+headwater gate (adjusted beats raw P - AET): 20260717 PASS, 20261019 PASS
+scored as each ships: 20260717 adjusted, blocked CV, 20261019 adjusted, blocked CV
+each fit is scored under its own decision files, against its own release's observed runoff: a revised flow moves target and training together
+
+MAE (%), each fit as it ships, headwater gauges in both:
+  20260717 30.52
+  20261019 30.52
+rule: ships unless worse by more than 1.0 point
+VERDICT: SHIPS (+0.00 points)

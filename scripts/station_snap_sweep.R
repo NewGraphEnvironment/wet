@@ -1,23 +1,28 @@
-# What fwapg's fwa_indexpoint() rework (fwapg#41) changes on wet's own path
-# (#127): the station snap (wet_station_snap()) and the catchment cut at the
+# What the fwapg fork's pending migrations change on wet's own path (#127,
+# #393): the station snap (wet_station_snap()) and the catchment cut at the
 # snapped measure (fwa_watershedatmeasure(), as scripts/vignette_map_lib.R
 # does), over the shipped release's calibration and test stations and the
 # stations the vignette maps draw.
 #
-#   WET_FWAPG_MIGRATION_COMMIT=b088b43 Rscript scripts/station_snap_sweep.R <migration.sql>
+#   WET_FWAPG_MIGRATION_COMMIT=<sha> Rscript scripts/station_snap_sweep.R <migration.sql> [<migration.sql> ...]
 #
-# The migration file is fwapg's, e.g.
-#   git -C <fwapg> show b088b43:db/migrations/202610240132__indexpoint_tiebreak.sql > <file>
-# and WET_FWAPG_MIGRATION_COMMIT names the commit it came from, for the report.
+# The migration files are fwapg's, in the order its update script applies them, e.g.
+#   git -C <fwapg> show <sha>:db/migrations/202610240132__indexpoint_tiebreak.sql > <file>
+# and WET_FWAPG_MIGRATION_COMMIT names the commit they came from, for the report.
 #
 # The sweep runs twice, each on its own connection and in its own transaction:
-# on the database as it is, then with the migration applied inside a
-# transaction that is rolled back (wet_pg_trial()), so the database is never
-# migrated. The run refuses to start on a database that already has the
-# migration, and checks after the rollback, on a third connection, that the old
-# fwa_indexpoint() is back. Every database call runs under its own savepoint
-# and a statement timeout, so a call that errors or hangs is counted and the
-# sweep goes on; an error outside a savepoint stops the run.
+# on the database as it is, then with the migrations that replace functions
+# applied inside a transaction that is rolled back (wet_pg_trial()), so the
+# database is never migrated. A migration that empties and refills a table
+# locks it until its transaction ends, so it is tried apart, for as long as the
+# refill takes, and the table's rows compared. The run refuses to start on a
+# database whose fwa_indexpoint() already breaks a tie, and checks after the
+# rollbacks, on another connection, that every function read has the definition
+# it had. Definitions are read by signature: the arguments do not tell the two
+# versions apart, and a schema can hold another function of the name.
+# Every database call runs under its own savepoint and a statement timeout, so
+# a call that errors or hangs is counted and the sweep goes on; an error
+# outside a savepoint stops the run.
 #
 # Writes the tracked report wb_report("station_snap_sweep", release), and both
 # sweeps to data/snap_sweep/station_snap_sweep_<release>.rds (gitignored).
@@ -28,17 +33,24 @@ devtools::load_all(quiet = TRUE)
 source("scripts/wb_fit_lib.R")  # wb_release(), wb_hydat(), wb_stations_path(), wb_report()
 stamp <- function(...) message(format(Sys.time(), "%H:%M:%S"), " ", ...)
 
-migration <- commandArgs(trailingOnly = TRUE)[1]
-if (is.na(migration) || !file.exists(migration)) stop("usage: station_snap_sweep.R <migration.sql>", call. = FALSE)
-# one copy, read once: the trial, the md5 and the report's check all use it, so
-# a file rewritten during the run cannot be credited with the counts
-migration_name <- basename(migration)
-migration <- file.path(tempdir(), migration_name)
-stopifnot(file.copy(commandArgs(trailingOnly = TRUE)[1], migration))
-migration_md5 <- unname(tools::md5sum(migration))
+given <- commandArgs(trailingOnly = TRUE)
+if (!length(given) || !all(file.exists(given)) || anyDuplicated(basename(given))) {
+  stop("usage: station_snap_sweep.R <migration.sql> [<migration.sql> ...]", call. = FALSE)
+}
+# one copy of each, read once: the trial, the md5 and the report's check all use
+# it, so a file rewritten during the run cannot be credited with the counts
+migrations <- file.path(tempdir(), basename(given))
+stopifnot(file.copy(given, migrations))
+migration_md5 <- unname(tools::md5sum(migrations))
+bodies <- vapply(migrations, function(f) wet_pg_trial_sql(paste(readLines(f, warn = FALSE), collapse = "\n")), "")
+# a refilled table is tried apart from the functions
+refill <- grepl("(?i)\\bTRUNCATE\\b", bodies, perl = TRUE)
+if (all(refill)) stop("no migration here replaces a function", call. = FALSE)
+functions_sql <- file.path(tempdir(), "functions_trial.sql")
+writeLines(bodies[!refill], functions_sql)
 commit <- Sys.getenv("WET_FWAPG_MIGRATION_COMMIT")
 if (!grepl("^[0-9a-f]{7,40}$", commit)) {
-  stop("set WET_FWAPG_MIGRATION_COMMIT to the fwapg commit the migration file came from", call. = FALSE)
+  stop("set WET_FWAPG_MIGRATION_COMMIT to the fwapg commit the migration files came from", call. = FALSE)
 }
 tolerance <- 1000
 num_features <- 5
@@ -79,17 +91,30 @@ connect <- function() {
 }
 # `conn` is the connection the sweep functions below use: one per run
 conn <- connect()
-indexpoint_args <- function() {
-  DBI::dbGetQuery(conn, "SELECT pg_get_function_arguments('whse_basemapping.fwa_indexpoint'::regproc) AS a")$a
+# every function of the two names, by signature, with the md5 of its definition
+fun_defs <- function() {
+  d <- DBI::dbGetQuery(conn, "
+    SELECT p.oid::regprocedure::text AS sig, md5(pg_get_functiondef(p.oid)) AS md5
+    FROM pg_proc p WHERE p.proname IN ('fwa_indexpoint', 'fwa_watershedatmeasure') ORDER BY 1")
+  stats::setNames(d$md5, d$sig)
 }
-old_args <- indexpoint_args()
-if (grepl("include_disconnected", old_args)) {
-  stop("this database already has the reworked fwa_indexpoint(): there is no before to measure", call. = FALSE)
+def_text <- function(sig) {
+  DBI::dbGetQuery(conn, "SELECT pg_get_functiondef($1::regprocedure) AS d", params = list(sig))$d
+}
+sig_index <- "whse_basemapping.fwa_indexpoint(public.geometry, double precision, integer)"
+sig_wsd <- "whse_basemapping.fwa_watershedatmeasure(integer, double precision)"
+# the tie-break: of two segments of one stream at one distance, the upper
+breaks_ties <- function() {
+  grepl("ORDER BY\\s+blue_line_key,\\s*distance_to_stream,\\s*downstream_route_measure\\s+DESC", def_text(sig_index))
+}
+reads_exbc <- function() grepl("exbc", def_text(sig_wsd))
+old_defs <- fun_defs()
+if (breaks_ties()) {
+  stop("this database's fwa_indexpoint() already breaks a tie: there is no before to measure", call. = FALSE)
 }
 # the base the trial is applied on: does fwa_watershedatmeasure() still read
 # hydrosheds and NHD (fwapg's migration 202610131654 not applied)?
-exbc <- grepl("exbc", DBI::dbGetQuery(conn, "SELECT pg_get_functiondef(
-  'whse_basemapping.fwa_watershedatmeasure(integer, double precision)'::regprocedure) AS d")$d)
+exbc <- reads_exbc()
 
 # One query under a savepoint: its rows, or the error's message as a string
 try_sql <- function(sql) {
@@ -134,9 +159,23 @@ sweep <- function(label) {
   pick <- data.frame(station_number = snap$station_number, linear_feature_id = snap$linear_feature_id,
                      blue_line_key = cand$blue_line_key[i], measure = cand$measure[i],
                      gross_km2 = st$drainage_area_gross_km2[match(snap$station_number, st$station_number)])
-  pick <- pick[!is.na(pick$blue_line_key), ]
-  pick$locatealong <- cand$locatealong[match(paste(pick$station_number, pick$linear_feature_id),
-                                             paste(cand$station_number, cand$linear_feature_id))]
+  pick$locatealong <- cand$locatealong[i]
+  # since #341 a snap can land on a segment of the river that is none of the candidates: its
+  # position is the station's nearest point on that segment, as vm_catchments() takes it
+  for (k in which(is.na(pick$blue_line_key) & !is.na(pick$linear_feature_id))) {
+    s1 <- st[match(pick$station_number[k], st$station_number), ]
+    p <- DBI::dbGetQuery(conn, sprintf("
+      SELECT blue_line_key::int AS blue_line_key, downstream_route_measure + length_metre * ST_LineLocatePoint(
+               ST_LineMerge(geom), ST_Transform(ST_SetSRID(ST_MakePoint(%.10f, %.10f), 4326), 3005)) AS measure
+      FROM whse_basemapping.fwa_stream_networks_sp WHERE linear_feature_id = %.0f",
+                                       s1$lon, s1$lat, pick$linear_feature_id[k]))
+    stopifnot(nrow(p) == 1L, !is.na(p$measure))
+    pick[k, c("blue_line_key", "measure")] <- p
+    r <- try_sql(sprintf("SELECT count(*)::integer AS n FROM whse_basemapping.fwa_locatealong(%d, %.17g)",
+                         p$blue_line_key, p$measure))
+    pick$locatealong[k] <- if (is.character(r)) paste("error:", first_line(r)) else as.character(r$n)
+  }
+  pick <- pick[!is.na(pick$linear_feature_id), ]
   ws <- lapply(seq_len(nrow(pick)), function(k) {
     r <- try_sql(sprintf("SELECT count(*)::integer AS n, sum(area_ha)::double precision / 100 AS km2
                           FROM whse_basemapping.fwa_watershedatmeasure(%d, %.17g)",
@@ -237,26 +276,63 @@ DBI::dbRollback(conn)
 DBI::dbDisconnect(conn)
 
 run_trial <- function() {
-  wet_pg_trial(conn, migration)  # rolled back when run_trial() returns
+  wet_pg_trial(conn, functions_sql)  # rolled back when run_trial() returns
   DBI::dbExecute(conn, sprintf("SET LOCAL statement_timeout = '%s'", timeout))
-  stopifnot(grepl("include_disconnected", indexpoint_args()))
-  check_aborted(sweep("after"))
+  if (!breaks_ties()) stop("under the trial fwa_indexpoint() does not break a tie", call. = FALSE)
+  c(check_aborted(sweep("after")), list(defs = fun_defs(), exbc = reads_exbc()))
 }
 conn <- connect()
 after <- run_trial()
 DBI::dbDisconnect(conn)
-conn <- connect()
-back_args <- indexpoint_args()
-DBI::dbDisconnect(conn)
-if (!identical(back_args, old_args)) {
-  stop("after the rollback fwa_indexpoint() reads (", back_args, "), not the old (", old_args, ")", call. = FALSE)
+
+# the refilled table, before and inside its own short trial, by name, stream and watershed group
+table_rows <- function(tab) {
+  DBI::dbGetQuery(conn, sprintf("
+    SELECT gnis_name, blue_line_key::int AS blue_line_key, watershed_group_code, stream_order,
+           ST_NumGeometries(geom)::int AS parts, md5(ST_AsBinary(geom)) AS geom_md5
+    FROM %s ORDER BY 1, 2, 3", tab))
 }
-stamp("rolled back; fwa_indexpoint() is the old one again")
+refills <- lapply(which(refill), function(k) {
+  tab <- unique(regmatches(bodies[k], gregexpr("(?i)(?<=TRUNCATE )\\s*[a-z_.]+", bodies[k], perl = TRUE))[[1]])
+  if (!identical(tab, "whse_basemapping.fwa_named_streams")) {
+    stop(basename(migrations[k]), " empties ", paste(tab, collapse = ", "), ", which this script does not compare",
+         call. = FALSE)
+  }
+  stamp("trying ", basename(migrations[k]), " apart")
+  conn <<- connect()
+  on.exit(DBI::dbDisconnect(conn))
+  DBI::dbExecute(conn, "SET lock_timeout = '10s'")  # do not queue others behind a lock this cannot take
+  b <- table_rows(tab)
+  a <- local({
+    wet_pg_trial(conn, migrations[k])
+    table_rows(tab)
+  })
+  id <- function(x) paste(x$gnis_name, x$blue_line_key, x$watershed_group_code)
+  stopifnot(!anyDuplicated(id(b)), !anyDuplicated(id(a)))
+  i <- match(id(b), id(a))
+  list(table = tab, before = nrow(b), after = nrow(a), lost = sum(is.na(i)), gained = sum(!id(a) %in% id(b)),
+       order = sum(b$stream_order != a$stream_order[i], na.rm = TRUE),
+       geom = sum(b$geom_md5 != a$geom_md5[i], na.rm = TRUE), parts = c(sum(b$parts), sum(a$parts)),
+       rows = b)
+})
+conn <- connect()
+back_defs <- fun_defs()
+# every row, geometry included: the refill keeps the count, so a count could not tell
+back_same <- vapply(refills, function(r) identical(table_rows(r$table), r$rows), NA)
+DBI::dbDisconnect(conn)
+refills <- lapply(refills, function(r) r[names(r) != "rows"])
+if (!identical(back_defs, old_defs) || !all(back_same)) {
+  stop("after the rollback the functions or the refilled table are not what they were: check the database",
+       call. = FALSE)
+}
+moved_defs <- names(old_defs)[old_defs != after$defs[names(old_defs)]]
+stopifnot(identical(names(old_defs), names(after$defs)))
+stamp("rolled back; every function has the definition it had and the refilled table its rows")
 
 dir.create(dirname(out_rds), recursive = TRUE, showWarnings = FALSE)
-saveRDS(list(stations = st, before = before, after = after, ties = tie, migration = migration_name,
-             release = release,
-             migration_md5 = migration_md5, commit = commit, exbc = exbc), out_rds)
+saveRDS(list(stations = st, before = before, after = after, ties = tie, migrations = basename(migrations),
+             release = release, migration_md5 = migration_md5, commit = commit, exbc = exbc, defs = old_defs,
+             refills = refills), out_rds)
 
 # ---- report --------------------------------------------------------------------------------
 count_cand <- function(s) {
@@ -344,9 +420,6 @@ drift <- filed$station_number[!(same_value(filed$linear_feature_id, sb$linear_fe
 border_err <- before$pick$border[startsWith(before$pick$border, "error")]
 border_b <- before$pick$border[!startsWith(before$pick$border, "error")]
 
-# the issue's own check on the body the trial ran
-stripped <- strsplit(wet_pg_trial_sql(paste(readLines(migration, warn = FALSE), collapse = "\n")), "\n")[[1]]
-grep_hits <- grep("^(BEGIN|COMMIT|ROLLBACK);", stripped)
 fmt_snap <- function(s, i) {
   sprintf("%.0f / %s / %.1f km2 / %s / lake %s%s", s$linear_feature_id[i], s$watershed_feature_id[i],
           s$upstream_area_km2[i], ifelse(s$accepted[i], "accepted", "rejected"), s$lake[i],
@@ -354,17 +427,19 @@ fmt_snap <- function(s, i) {
 }
 
 lines <- c(
-  "# wet_station_snap() before and after fwapg's fwa_indexpoint() rework (#127)", "",
-  sprintf("Migration: %s (md5 %s), fwapg commit %s (fwapg#41, PR fwapg#43)", migration_name,
-          migration_md5, commit),
-  "Applied inside a transaction and rolled back; fwa_indexpoint() read the old signature after the rollback.",
-  sprintf("Base: fwa_watershedatmeasure() %s.", if (exbc) {
-    "still reads hydrosheds and NHD for area outside BC (fwapg's migration 202610131654 not applied)"
+  "# wet_station_snap() before and after the fwapg fork's pending migrations (#127, #393)", "",
+  sprintf("Migrations, from fwapg commit %s:", commit),
+  sprintf("  %s (md5 %s)%s", basename(migrations), migration_md5,
+          ifelse(refill, ", tried apart: it refills a table", "")),
+  paste("Applied inside transactions and rolled back; after the rollback every function below had its old definition",
+        "and a refilled table its old rows, geometry included."),
+  "Functions, md5 of the definition before -> under the trial:",
+  sprintf("  %s  %s -> %s", names(old_defs), old_defs, ifelse(names(old_defs) %in% moved_defs, after$defs, "the same")),
+  sprintf("fwa_watershedatmeasure() %s; under the trial it %s.", if (exbc) {
+    "still reads hydrosheds and NHD for area outside BC"
   } else {
-    "has no exbc branch (fwapg's migration 202610131654 applied)"
-  }),
-  sprintf("Issue's check, grep -nE '^(BEGIN|COMMIT|ROLLBACK);' on the body the trial ran: %s.",
-          if (length(grep_hits)) paste("lines", paste(grep_hits, collapse = ", ")) else "no lines"),
+    "does not read hydrosheds and NHD"
+  }, if (after$exbc) "still does" else "takes that area from the watershed polygons alone"),
   sprintf(paste("Stations: HYDAT %s calibration %d and test %d (%s), and %d more the vignette maps draw (%s);",
                 "snapped with tolerance %d m, %d candidates."),
           release, sum(st$set == "calibration"), sum(st$set == "test"), wb_stations_path(release),
@@ -372,7 +447,7 @@ lines <- c(
           tolerance, num_features),
   sprintf("Before run against the stations file (segment, watershed, accepted): %d of %d differ%s.",
           length(drift), nrow(filed), if (length(drift)) paste0(" (", paste(drift, collapse = ", "), ")") else ""),
-  sprintf("Picked positions with an upstream border crossing, where the base's area outside BC applies: %d (%s).",
+  sprintf("Picked positions with an upstream border crossing, where area outside BC applies: %d (%s).",
           sum(nzchar(border_b)), paste(sort(unique(border_b[nzchar(border_b)])), collapse = ", ")),
   sprintf(paste("fwa_upstreambordercrossings(), run for that flag on the database as it is, errored at %d picked",
                 "positions%s."), length(border_err),
@@ -414,7 +489,14 @@ lines <- c(
   if (nrow(pk_moved)) sprintf("%s  %.0f -> %.0f; %s -> %s; %s -> %s; %s", pk_moved$station_number,
                               pk_moved$linear_feature_id_b, pk_moved$linear_feature_id_a, pk_moved$loc_b,
                               pk_moved$loc_a, pk_moved$ws_b, pk_moved$ws_a,
-                              ifelse(nzchar(pk_moved$border), pk_moved$border, "none"))
+                              ifelse(nzchar(pk_moved$border), pk_moved$border, "none")),
+  unlist(lapply(refills, function(r) {
+    c("", sprintf("## %s, refilled (tried apart; no wet code reads it)", r$table), "",
+      sprintf("rows: %d before, %d after; a name, stream and group lost %d, gained %d", r$before, r$after, r$lost,
+              r$gained),
+      sprintf("of those in both: stream order differs %d, geometry differs %d; line parts %d before, %d after",
+              r$order, r$geom, r$parts[1], r$parts[2]))
+  }))
 )
 writeLines(lines, out_txt)
 stamp("wrote ", out_txt, " and ", out_rds)

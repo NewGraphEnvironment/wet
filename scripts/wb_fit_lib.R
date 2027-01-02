@@ -13,13 +13,13 @@
 # fit is and which one ships, not how a fit is scored, so switching the shipped
 # release does not stale every fit's scores.
 
-# the fit the province output, the map and the vignette use: HYDAT 2026-07-17
-# since #43 (data/checks/wb_fit_accept_20260717.txt), refitted on the same
-# release under blended zone shares since #263 (data/checks/wb_refit_accept_20260717.txt).
-# Its validation report (data/checks/wb_validation_20260717.txt) gives its
+# the fit the province output, the map and the vignette use: HYDAT 2026-10-19
+# since #393 (data/checks/wb_fit_accept_20261019.txt), with a gauge partway up
+# its polygon over the area above it (#389, data/checks/wb_gauge_area_compare_20260717.txt).
+# Its validation report (data/checks/wb_validation_20261019.txt) gives its
 # scores and which arm of #47's gate (scripts/wb_gate_rule.R) keeps the
 # adjustment.
-wb_shipped_release <- "20260717"
+wb_shipped_release <- "20261019"
 
 # the release a script works on: WET_HYDAT_RELEASE, or the shipped one
 wb_release <- function() {
