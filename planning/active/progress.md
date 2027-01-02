@@ -103,3 +103,12 @@ mandate; the merge stays with me.
 - Phases 2 and 3: `scripts/side_channel_flow.R`, every check passed on the province. Two runs from scratch gave the same tables and a third, from the cache, the same bytes. Each planted fault (kind, stream, width, pair) stopped at its own check. About 7 minutes from scratch and 2.5 from the cache, on a busy machine
 - The annual rows, the scenario tree's segment list and each group's widths are kept in a cache, which the plan did not have: reruns and faults need them, and the widths take most of the time. The pairs are read on every run, since round 1 of the review, and 200 pairs' widths are measured again
 - Phase 4: research files, README, `CLAUDE.md` and NEWS written; the issues are filed after the review
+- `/code-check branch`: round 1 found 6 (fixed at 1ceb78bf and the commit after it), round 2 found 4, two of them inside round 1's fix, so the loop ends by enumeration. Round 3 was two: the claims (220 walked, 9 findings) and the code (81 members, 3 findings, one inside round 1's fix). Fixed at 3f99e91e
+- Cut in review, each after failing: "within 1 %" counting two zeros, "cannot be the channel's own flow", a connector's flow being "known" (land passed through has no published flow)
+
+**What is left, in order**
+1. Trials on GUIC, SALR, EUCH and KLIN,QUES run clean (EUCH stops by name: it has no segment off its line), then the province rerun on the code at 3f99e91e. Its report must give 3,957 and 1,777 of 6,566 connectors, 5,149 and 3,008 of 6,514, and 1,697 of 13,058 river segments, which the research text already quotes; then a second run, byte-identical, and the four faults
+2. `/code-check` round 4, an enumeration over what round 3's fixes changed, then the verdict by its own block (ended by enumeration, a defect inside a fix: yes)
+3. File two issues and edit the bodies of #410 and #420; the four drafts are `planning/active/draft-*.md`, removed once filed
+4. A section on connectors in the body of NewGraphEnvironment/fwapg#68, the share's side of it
+5. `/planning-archive`, `/gh-pr-push` (`Bump: patch`, `Closes #420`, `Closes #410` only if its question is taken as answered), and a note that #426's upload changes the live build this report names
