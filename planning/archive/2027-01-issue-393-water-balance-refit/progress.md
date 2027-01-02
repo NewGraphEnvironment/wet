@@ -68,6 +68,8 @@
 
 - 2027-01-02, 13:51 UTC: the owner answered the upload question, yes. PUBLISH ran from e82156c1 to 15:52 UTC; every part and file verified, then read again anonymously (760 of 760). `research/discharge_publish.md` now describes that build as the live one.
 
+- 2027-01-02: round 8, over the text on the live build and the rewritten report: 50 claims, 43 hold; six findings, all fixed, most of them sentences left calling the replaced build the live one. It ends on a walk of all 76 places in the documents that say "live" of published data: each names the right build.
+
 ### Resume into a fresh session
 
 ### Resume

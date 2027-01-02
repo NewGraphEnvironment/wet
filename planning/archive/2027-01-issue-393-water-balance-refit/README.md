@@ -23,7 +23,7 @@ What stands now is in `research/water_balance_method.md` (section 0 and "Accepti
 - **The BUILD** (`data/checks/discharge_publish_20261019.txt`): 4 h 47 min on two workers; 27,113,574,390 values compared, 0 differing; 512 parts, 33.43 GB, 209 byte-identical to the live build's; the other 303 are 24.4 GB. Parts md5 `fad0752471d0bd5c933b0f5a55744492`. 16 GB free at the lowest.
 - **The upload**, 2027-01-02: 2 h 1 min; 303 parts, `fits.rds`, the receipt and the manifest; no stale key. All 760 files then match the live manifest's sizes and md5s in an anonymous read.
 - **Tests:** the full suite, 1,100 tests, 0 failed and 0 skipped on the code the tables are built from (2027-01-01, 13:00 UTC). Run again at 17:49 UTC one live test errored: the provisional archive, refreshed that day, already held the day, and the test's own probe asked for an empty range. The test was mended, not the reader.
-- **Review:** three staged rounds on the code (3, 2 and 3 findings, none in the area calculation), ended on a list of every guard and 26 planted defects, 25 caught and one that changes nothing; then seven rounds over the branch. Round 1 found one (the changes script took a table with a drainage missing), rounds 2 to 4 nothing, round 5 six sentences out of 79 in the documents, round 6 one inside round 5's fix. It ended at round 7 on an enumeration of the 162 tracked reports against the rule that says which fit each stands on.
+- **Review:** three staged rounds on the code (3, 2 and 3 findings, none in the area calculation), ended on a list of every guard and 26 planted defects, 25 caught and one that changes nothing; then eight rounds over the branch. Round 1 found one (the changes script took a table with a drainage missing), rounds 2 to 4 nothing, round 5 six sentences out of 79 in the documents, round 6 one inside round 5's fix. It ended at round 7 on an enumeration of the 162 tracked reports against the rule that says which fit each stands on, and round 8, after the upload, on a walk of the 76 places that say "live" of published data.
 
 **Wrong turns:**
 
@@ -39,10 +39,10 @@ What stands now is in `research/water_balance_method.md` (section 0 and "Accepti
 
 ## Owed
 
-- Once the upload has run: mark #76 done by hand, start #423, and drop and load the monthly table again wherever it is loaded into Postgres
+- Mark #76 done by hand, start #423, and drop and load the monthly table again wherever it is loaded into Postgres
 - #389 is marked done by hand when #423's bundles and gauge comparison have landed
-- Before this branch's worktrees are removed: move the new run with both fits, both remade stations files, the built tree and the run logs into the main checkout's `data/`, and the run and stations file the published tables were built from together under `data/wb/_pre393/`; then drop the sentence in `CLAUDE.md` that says they are still in the worktrees
-- The set-aside copy of the published tree stays until the owner says it can go
+- Before this branch's worktrees are removed: move the new run with both fits, both remade stations files, the built tree and the run logs into the main checkout's `data/`, and the replaced run `042b51cc4a` with July's published fit and the stations file it read, together, under `data/wb/_pre393/`; then drop the sentence in `CLAUDE.md` that says they are still in the worktrees
+- The set-aside copy of the tables the upload replaced stays until the owner says it can go
 - Refresh the reduced bundle of the shipped fit where one is kept
 
 Closed by: the pull request for branch 393-backlog-move-53-the-next-refit-of-the-wa
