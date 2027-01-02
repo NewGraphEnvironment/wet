@@ -31,7 +31,8 @@ test_that("every publish script uploads to and checks the bucket itself, at wet'
 })
 
 # Every comparison with one of the four defaults as a direct argument, as text. An argument of an
-# argument is not looked at, so identical(wet_catalog_same(x, wet_catalog_url), live) passes.
+# argument is not looked at, so identical(wet_catalog_same(x, wet_catalog_url), live) passes, and
+# so does a default inside c(), or one passed under another name or to another function.
 address_compared <- function(ex) {
   defaults <- c("wet_catalog_url", "wet_air_catalog_url", "wet_traits_catalog_url", "wet_scenario_catalog_url")
   compare <- c("identical", "expect_identical", "expect_equal", "setequal", "expect_setequal", "all.equal",
@@ -78,9 +79,9 @@ address_code <- function(f) {
   parse(text = lines, keep.source = FALSE, encoding = "UTF-8")
 }
 
-test_that("nothing compares a manifest's address with a default but through wet_catalog_same()", {
+test_that("no default is given directly to a comparison: wet_catalog_same() is asked", {
   root <- source_root()
-  files <- unlist(lapply(c("scripts", "data-raw", "vignettes", "tests"), function(d) {
+  files <- unlist(lapply(c("R", "scripts", "data-raw", "vignettes", "tests"), function(d) {
     list.files(file.path(root, d), "[.](R|Rmd)$", recursive = TRUE, full.names = TRUE)
   }))
   rel <- substring(files, nchar(root) + 2L)

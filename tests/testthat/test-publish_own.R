@@ -63,7 +63,7 @@ own_reached <- c(
   # wet_dataset_table(), which wet_timebase() calls to split a dataset ID
   "R/wet_db_load.R",
   # wet_hydat(), through which scripts/wb_output.R opens HYDAT for the river mouths in its report: it
-  # returns a path, and the file there is the release named whichever way it arrived
+  # returns a path, and refuses a file of another release or cut short
   "R/wet_hydat.R"
 )
 # The scripts that make what the table scripts read, the run and the fit. Nothing recomputes the
