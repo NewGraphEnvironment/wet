@@ -300,10 +300,14 @@ tdc_degree_days <- function(dir, ref) {
   season <- tdc_read(dir, "test_season")
   w <- tdc_read(dir, "water_daily", c("id", "date", "t_mean_c"))
   w <- split(w[w$id %in% season$id, ], w$id[w$id %in% season$id])
-  got <- unlist(ref$map(seq_len(nrow(season)), function(i) {
-    x <- w[[season$id[i]]]
-    g <- ref$gsdd_year(x$date, x$t_mean_c, season$year[i])
-    if (length(g) == 1L) g else NA_real_
+  # a hundred seasons a job: starting a process costs more than a season does
+  k <- seq_len(nrow(season))
+  got <- unlist(ref$map(unname(split(k, (k - 1L) %/% 100L)), function(rows) {
+    vapply(rows, function(i) {
+      x <- w[[season$id[i]]]
+      g <- ref$gsdd_year(x$date, x$t_mean_c, season$year[i])
+      if (length(g) == 1L) g else NA_real_
+    }, 0)
   }))
   e <- abs(got - season$gsdd_obs)
   tdc_line("observed degree days of every scored season, from the days as written", nrow(season),
