@@ -2,11 +2,11 @@
 
 ## Outcome
 
-The water balance is refitted on HYDAT 2026-10-19, and the balance's flow tables are built from it, held for the owner's upload. The fit takes three changes held for it: a calibration gauge on a segment whose polygon is measured further down its river takes its observed depth over the main-flow tree's area at the gauge (#389, 12 of 315 gauges); the snap the fork's tie-break settles (#76, 08KD006) with the places #361 moved; and the zone-share wording in the files the scores hash (#334). The new release passes the acceptance rule already written and ships. Flow hardly moves, so what the upload carries is the record the tables name, not a change a reader would see.
+The water balance is refitted on HYDAT 2026-10-19, and the balance's flow tables are built from it and uploaded on 2027-01-02, by the owner's word. The fit takes three changes held for it: a calibration gauge on a segment whose polygon is measured further down its river takes its observed depth over the main-flow tree's area at the gauge (#389, 12 of 315 gauges); the snap the fork's tie-break settles (#76, 08KD006) with the places #361 moved; and the zone-share wording in the files the scores hash (#334). The new release passes the acceptance rule already written and ships. Flow hardly moves, so what the upload carried is the record the tables name, not a change a reader would see.
 
 What was learned: a new HYDAT release can change no score at all. This one holds the same daily flows in 1981–2010 at every gauge the balance uses, so the whole difference from the published fit is the gauges' area. A guard that shows a thing agrees with itself is not one that shows it is the thing meant: that was behind all three rounds on the new code, and each time the mend was a second record made elsewhere. And on a machine short of memory, a long job's workers are set by the free memory, not by the processors.
 
-What stands now is in `research/water_balance_method.md` (section 0 and "Accepting the next refit"), `research/discharge_publish.md` ("Built on HYDAT 2026-10-19, not yet live") and `research/station_snap.md`.
+What stands now is in `research/water_balance_method.md` (section 0 and "Accepting the next refit"), `research/discharge_publish.md` ("What is published now") and `research/station_snap.md`.
 
 ## Measurement
 
@@ -21,8 +21,9 @@ What stands now is in `research/water_balance_method.md` (section 0 and "Accepti
 - **Against the live tables** (`data/checks/wb_release_changes_20261019.txt`): 3,223,412 watersheds, none lost or gained; the annual depth changes by a median 0.01 mm, by more than 1 % at 14,808 (0.46 %) and more than 10 % at 1,390 (0.04 %), the largest 17.7 mm; the default source moves on 27 of 4,532,843 segments; no printed ratio of the seven major rivers moves.
 - **The tables:** monthly 95 min on a busy machine; daily 9 h 42 min on two workers, 246 groups and 2,886,046,240 rows, its days averaging to its months within 1.18e-15, routed months rebuilt with 0 differing.
 - **The BUILD** (`data/checks/discharge_publish_20261019.txt`): 4 h 47 min on two workers; 27,113,574,390 values compared, 0 differing; 512 parts, 33.43 GB, 209 byte-identical to the live build's; the other 303 are 24.4 GB. Parts md5 `fad0752471d0bd5c933b0f5a55744492`. 16 GB free at the lowest.
+- **The upload**, 2027-01-02: 2 h 1 min; 303 parts, `fits.rds`, the receipt and the manifest; no stale key. All 760 files then match the live manifest's sizes and md5s in an anonymous read.
 - **Tests:** the full suite, 1,100 tests, 0 failed and 0 skipped on the code the tables are built from (2027-01-01, 13:00 UTC). Run again at 17:49 UTC one live test errored: the provisional archive, refreshed that day, already held the day, and the test's own probe asked for an empty range. The test was mended, not the reader.
-- **Review:** three staged rounds on the code (3, 2 and 3 findings, none in the area calculation), ended on a list of every guard and 26 planted defects, 25 caught and one that changes nothing; then seven rounds over the branch. Round 1 found one (the changes script took a table with a drainage missing), rounds 2 to 4 nothing, round 5 six sentences out of 79 in the documents, round 6 one inside round 5's fix. It ended on an enumeration of the 162 tracked reports against the rule that says which fit each stands on.
+- **Review:** three staged rounds on the code (3, 2 and 3 findings, none in the area calculation), ended on a list of every guard and 26 planted defects, 25 caught and one that changes nothing; then seven rounds over the branch. Round 1 found one (the changes script took a table with a drainage missing), rounds 2 to 4 nothing, round 5 six sentences out of 79 in the documents, round 6 one inside round 5's fix. It ended at round 7 on an enumeration of the 162 tracked reports against the rule that says which fit each stands on.
 
 **Wrong turns:**
 
@@ -38,7 +39,6 @@ What stands now is in `research/water_balance_method.md` (section 0 and "Accepti
 
 ## Owed
 
-- The upload of the built flow tables, the owner's, before the merge and not after it, once the question in the issue is answered: from this branch's worktree, at a commit whose code is the build's, with the build's settings; the report it rewrites is committed to the branch, and every live file is then checked against the live manifest. If the owner refuses the upload, the pull request stays unmerged
 - Once the upload has run: mark #76 done by hand, start #423, and drop and load the monthly table again wherever it is loaded into Postgres
 - #389 is marked done by hand when #423's bundles and gauge comparison have landed
 - Before this branch's worktrees are removed: move the new run with both fits, both remade stations files, the built tree and the run logs into the main checkout's `data/`, and the run and stations file the published tables were built from together under `data/wb/_pre393/`; then drop the sentence in `CLAUDE.md` that says they are still in the worktrees

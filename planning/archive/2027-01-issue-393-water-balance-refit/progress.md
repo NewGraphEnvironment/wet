@@ -66,6 +66,8 @@
 - 18:40 UTC: round 6, over those fixes: one finding, inside one of them. The list of reports on an earlier fit was still short, since round 5's fix added the two it named and no more. A closed list cannot hold: 126 of the 162 reports were not written since the refit began and several name no fit. The sentence is now the rule that tells them apart, with examples. So the loop ends on an enumeration, of every report under `data/checks/` against that rule.
 - 18:55 UTC: round 7, the enumeration: 162 reports, 160 classed rightly by the rule; the other two, `climr_eccc.txt` and `wb_inputs.txt`, describe inputs the shipped fit still reads and are now named. 42 rows of lines drawing on earlier reports, all holding but the three that cite those two. The review ends here.
 
+- 2027-01-02, 13:51 UTC: the owner answered the upload question, yes. PUBLISH ran from e82156c1 to 15:52 UTC; every part and file verified, then read again anonymously (760 of 760). `research/discharge_publish.md` now describes that build as the live one.
+
 ### Resume into a fresh session
 
 ### Resume

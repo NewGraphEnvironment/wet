@@ -137,7 +137,7 @@ Documents, reports and issues only: no file under `R/` or `scripts/` (decision 6
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] The upload of the built flow tables, the owner's, before the merge and not after it, once the question in the issue is answered: from this branch's worktree, at a commit whose code is the build's, with the build's settings; the report it rewrites is committed to the branch, and every live file is then checked against the live manifest. If the owner refuses the upload, the pull request stays unmerged
+- [x] The upload of the built flow tables, the owner's, before the merge and not after it, once the question in the issue is answered: from this branch's worktree, at a commit whose code is the build's, with the build's settings; the report it rewrites is committed to the branch, and every live file is then checked against the live manifest. If the owner refuses the upload, the pull request stays unmerged
 - [ ] Once the upload has run: mark #76 done by hand, start #423, and drop and load the monthly table again wherever it is loaded into Postgres
 - [ ] #389 is marked done by hand when #423's bundles and gauge comparison have landed
 - [ ] Before this branch's worktrees are removed: move the new run with both fits, both remade stations files, the built tree and the run logs into the main checkout's `data/`, and the run and stations file the published tables were built from together under `data/wb/_pre393/`; then drop the sentence in `CLAUDE.md` that says they are still in the worktrees

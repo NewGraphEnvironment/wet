@@ -71,7 +71,7 @@ daily routed values one 1e-5 step apart at a rounding tie (not counted as differ
 daily: table built at 4270ff77; routed days and weights: 13961436 rows, 38146 sub-basins, total q_acc 636692683.390903 m3/s; weights 3377037 rows, shares 566023.132307756
 
 ## Against the published tree
-parts identical to the published build 79ce4296: 209 of 512 here, 512 published (https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); live parts md5 1ae9e6578a21b2d680434107c9f72024
+parts identical to the published build e482b727: 512 of 512 here, 512 published (https://fresh-bc.s3.us-west-2.amazonaws.com/discharge/fwa/v1/manifest.json); live parts md5 fad0752471d0bd5c933b0f5a55744492
 
 ## Watershed parts against the tree that was live when this was built
 100 other bytes
