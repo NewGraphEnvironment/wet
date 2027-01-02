@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 7
+rounds: 8
 inside-fix: yes
-reviewed: fddc62fed678fdd4ccea822a616270face4de590
-set: the 162 reports under data/checks/, each held to the rule that says which fit it stands on
+reviewed: a37c0cced6f1158c3831f6993cf4c27947b47e5d
+set: the 76 places in the documents that say live of published data, each held to the build it names
