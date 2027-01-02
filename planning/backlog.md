@@ -2327,6 +2327,8 @@ Gate (the owner's):
 
 ## Closed and transferred
 
+- #76: done, marked by hand after move 53's pull request (PR #426, batch 67), which relates to it and does not close it: province runs reproduce to
+  the bit, the snap's tie-break is in the database, and the flow tables that carry 08KD006's new snap are live since 2027-01-02.
 - #325: closed since the last pass by its own pull request (PR #337): measured flow does not improve the temperature model, so the reach model starts from the three-parameter form.
 - #294: closed since the report, by move 37's pull request (PR #340), which carried batches 44 and 50.
 - #276: closed since the report, by PR #340 (batch 44): the whole-station baseline and the Skeena comparison rerun on the screened fill.
