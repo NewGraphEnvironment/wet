@@ -61,6 +61,6 @@ Mechanism, decided in this plan (2027-01-01); nothing here is the owner's to ans
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: the counts against numbers measured apart; the width method against the atlas table's mapped main-flow widths; the walk against the tree's own upstream area; each planted fault stops its check; two runs give one report, byte for byte. If the live discharge build changes before the merge, merge `origin/main` and run again, since the report names the build.
