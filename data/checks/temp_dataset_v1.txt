@@ -1,0 +1,148 @@
+Station temperatures, the stream network and the scoring test in one download: water_temperature/fwa/v1 (#425)
+wet commit 2d6ef8a9d284918c498e89ff63f747da8493aad8
+
+## Inputs
+inputs water_2002_2025_20261203.rds (md5 d759be610ebb9eae4e90988855ec7330), air_2002_2025_20261203_cd0.6.13.rds (md5 b2456462ae805a8527e9a98172f8bb27)
+holdout frame df0de9be8a; gauge scores scores_df0de9be8a.rds (md5 d2898c690bc663e02116586061025221)
+logger scores scores_df0de9be8a_30d764041e.rds (md5 8b00a79ef0024034e0a40b06f88afdd4); logger inputs inputs_30d764041e.rds (md5 70c98a209379a431e8985a2c1c3ec6ab)
+logger series nhg 15053907, ubr 20261204 (md5 556bfc4d330e9a70d67243c5b672434f)
+HYDAT 20260717; network md5 ec02e115a8646a37b2cf2f8f82986558; catchment traits parts md5 9e1dbd86c6d8a9e4d032401185249c1e; gsdd 0.3.0.9007; cd 0.6.13
+
+## Files
+README.md                         - rows        8,091 bytes  md5 ba6300fca2709d60d53fcf98af3f9037
+station.parquet                 353 rows       50,464 bytes  md5 b4834ac0833cfe0377d0c08584f6c247
+water_daily.parquet         606,378 rows    5,607,769 bytes  md5 529e81d948907c47533f7eee3de3e37f
+air_daily.parquet         3,085,632 rows   10,965,630 bytes  md5 890f5bf9810082a619acfaf0a307b3c8
+network.parquet           4,510,368 rows  127,761,807 bytes  md5 96a564816940dc07011ef63e0d811014
+test_season.parquet             951 rows       11,764 bytes  md5 f1f07cb494790e9328024908afcdf688
+test_leave_out.parquet       83,424 rows      482,003 bytes  md5 0c120b401eefb1093cae0c1f7f6941a5
+test_score.parquet            6,657 rows      163,993 bytes  md5 ba212f9839ee5ddeb2680fffc0f71d0a
+source.parquet                   10 rows        5,206 bytes  md5 45d257fcc92428f9a7a67805ada60dac
+column.parquet                   82 rows        6,031 bytes  md5 ae6db8749854f6423fd221d726140474
+manifest.json                     - rows        2,278 bytes  md5 d483e6d552d9338c4d149061b14b14fa
+water_temperature_fwa_v1.zip          - rows  145,060,271 bytes  md5 7a4059d72b4b7f172cc34c3197f78c52
+files: manifest md5 d483e6d552d9338c4d149061b14b14fa, zip md5 7a4059d72b4b7f172cc34c3197f78c52
+
+## Sites
+gauges 303, 279 of them on a reach; loggers 50, 44 on a reach
+gauges with no reach:
+  no nearby stream with the gauge's drainage area: 15
+  no gross drainage area: 6
+  not in HYDAT 20260717: 3
+loggers with no reach:
+  no candidate on the named stream and none within 100 m: 5
+  the nearest candidate is not its stream, and its point does not settle which is: 1
+sites on a reach with a trait missing: none
+lake outlets 41; regulated 98
+days: 541664 at gauges, 64714 at loggers; flagged beside a gap 63, at a gauge that reads one value 586
+
+## Connected pairs of sites
+connected 1839; told by the watershed codes alone, and by the walk down the network alone, each marked so:
+  codes alone (0): none
+  walk alone (0): none
+
+## Checks on the files as written
+### Water
+every gauge day is the pinned read's, in five columns: compared 541,664, differing 0 -> pass
+every day of a placed logger is the scored one: compared 59,105, differing 0 -> pass
+every day of a logger with no reach is a fresh read's (a check of the writing alone): compared 5,609, differing 0 -> pass
+days of no other site: 0, expected 0 -> pass
+gauges: 303, expected 303 -> pass
+loggers: 50, expected 50 -> pass
+each site's first day, last day and number of days: compared 353, differing 0 -> pass
+
+### Air
+air on 60 seeded days read from the cube with terra, at every site with air (7 moved a cell): compared 21,120, differing 0, largest difference 0 -> pass
+every site with air has every day of the window once: compared 352, differing 0 -> pass
+air_cell is neighbour exactly where the cell under the site holds no data: compared 352, differing 0 -> pass
+sites with no air: 08NHX18 -> pass
+
+### Network
+reaches: 4,510,368, expected 4,510,368 -> pass
+reaches in the database: 4,510,368, expected 4,510,368 -> pass
+no reach is held twice: compared 4,510,368, differing 0 -> pass
+every step lands on a reach in the table, and has a way of joining: compared 4,483,271, differing 0 -> pass
+the gap at every step that is not at a shared point, against sf: compared 97, differing 0, largest difference 0.0498 -> pass
+length of seeded reaches, of those beside a gap and of two the atlas's own column gets wrong, against sf: compared 1,099, differing 0, largest difference 0.0005 -> pass
+no reach is in a loop: compared 4,510,368, differing 0 -> pass
+the upstream area never falls at a shared point: compared 4,483,174, differing 0 -> pass
+every column of seeded reaches against a query of its own: compared 8,792, differing 0 -> pass
+the end of seeded reaches against a recursive query's walk: compared 1,000, differing 0 -> pass
+an end is its own end, and every reach shares the end of the one below it: compared 4,510,368, differing 0 -> pass
+
+### Places
+sites with no location: 08NHX18 -> pass
+every site's reach is in the network: compared 323, differing 0 -> pass
+every site has a reach or a reason: compared 353, differing 0 -> pass
+distance from site to reach against sf, each within the snap's 1,000 m: compared 323, differing 0, largest difference 0.0499 -> pass
+metres up the reach against sf: compared 323, differing 0, largest difference 0.0499 -> pass
+each site's location and regulation flag, read again from HYDAT and the loggers' own tables: compared 352, differing 0 -> pass
+each logger's reach, read again from the loggers' own tables: compared 50, differing 0 -> pass
+sites on a reach whose traits are another stream's: none -> pass
+gauges placed by hand: 08MH028, 08NM240, 08OA003 -> pass
+gauges with another stream's line nearer, by 30 m or more, that drains half to twice as much: 08EE012 -> pass
+gauges on a stream the atlas gives a name that is not in theirs: 08HC006, 08HD025, 08HD031, 08HD033, 08JB007, 08MH001, 08MH149, 08MH166, 08ND026, 08NH127, 08NM143 -> pass
+test gauges on another reach than the frame's: 08KH006, 08MH141, 08NM050 -> pass
+
+### Traits
+the test gauges' traits are the frame's: compared 1,672, differing 0 -> pass
+every other placed site's traits are its reach's published row: compared 1,026, differing 0 -> pass
+the published rows give the frame's traits at the 206 test gauges on its reach, area at 08JB002, 08LE020, 08LF033, 08NE039, 08NL050 aside: compared 1,643, differing 0, largest difference 5.83e-16 -> pass
+a site with no reach has no trait: compared 30, differing 0 -> pass
+
+### The test
+the sites marked as the test are the frame's: differing: none -> pass
+test gauges: 209, expected 209 -> pass
+gauge seasons: 889, expected 889 -> pass
+gauges with a season: 209, expected 209 -> pass
+logger seasons: 62, expected 62 -> pass
+loggers with a season: 28, expected 28 -> pass
+the scored seasons are the frame's and the logger frame's: compared 951, differing 0 -> pass
+test groups against the frame's: compared 209, differing 0 -> pass
+test groups against the logger frame's: compared 50, differing 0 -> pass
+rows of the leave-out table: 237 scored sites, 352 others each: 83,424, expected 83,424 -> pass
+no pair is held twice, nor a site with itself: compared 83,424, differing 0 -> pass
+connected pairs of the test gauges against the frame's: compared 43,472, differing 0 -> pass
+loggers and test gauges connected against the logger frame's: compared 5,852, differing 0 -> pass
+a pair shares a group where the two groups are one: compared 83,424, differing 0 -> pass
+unknown exactly where a site has no reach: compared 83,424, differing 0 -> pass
+every pair against the network table walked down and the database's own upstream function: compared 83,424, differing 0 -> pass
+connected one way is connected the other, where both are scored: compared 55,932, differing 0 -> pass
+
+### Observed degree days
+observed degree days of every scored season, from the days as written: compared 951, differing 0, largest difference 0 -> pass
+
+### The baseline from the files alone
+gauge, benchmark: 97.5 degree days at 209 sites, the report's 97.5 -> pass
+gauge, blocked mean: 412.8 degree days at 209 sites, the report's 412.8 -> pass
+gauge, blocked regression: 293.9 degree days at 209 sites, the report's 293.9 -> pass
+gauge, blocked donor: 308.2 degree days at 209 sites, the report's 308.2 -> pass
+gauge, leakfree mean: 414.1 degree days at 209 sites, the report's 414.1 -> pass
+gauge, leakfree regression: 298.0 degree days at 209 sites, the report's 298.0 -> pass
+gauge, leakfree donor: 319.7 degree days at 209 sites, the report's 319.7 -> pass
+logger, benchmark: 90.26 degree days at 28 sites, the report's 90.26 -> pass
+logger, blocked mean: 327.87 degree days at 28 sites, the report's 327.87 -> pass
+logger, blocked regression: 245.87 degree days at 28 sites, the report's 245.87 -> pass
+logger, blocked donor: 245.10 degree days at 28 sites, the report's 245.10 -> pass
+logger, leakfree mean: 333.51 degree days at 28 sites, the report's 333.51 -> pass
+logger, leakfree regression: 250.44 degree days at 28 sites, the report's 250.44 -> pass
+logger, leakfree donor: 245.02 degree days at 28 sites, the report's 245.02 -> pass
+sets of predictions: 14, expected 14 -> pass
+
+### Flags
+flagged days beside a gap: 63, expected 63 -> pass
+flagged days at each gauge against the fill's report: compared 29, differing 0 -> pass
+gauges that read one value on every day (named in the README): 08LG048 -> pass
+those gauges are flagged on every day, and no other site's day is: compared 586, differing 0 -> pass
+days of 08LG048 (the README's number): 586, expected 586 -> pass
+days of 08NG065 in 2013 with a mean above 28 degrees (the README's number): 55, expected 55 -> pass
+flags in use: edge_day, one_value -> pass
+gauges with 365 days or more, those the fill's report fitted: 255, expected 255 -> pass
+edge_screened is TRUE at those with another in their sub-drainage, and nowhere else: compared 353, differing 0 -> pass
+
+### The zip and the dictionary
+files in the zip: README.md, air_daily.parquet, column.parquet, manifest.json, network.parquet, source.parquet, station.parquet, test_leave_out.parquet, test_score.parquet, test_season.parquet, water_daily.parquet -> pass
+each file unpacked has the manifest's md5, sha256, size and rows: compared 10, differing 0 -> pass
+the manifest in the zip is the one beside it: compared 1, differing 0 -> pass
+the files beside the zip are the ones in it: compared 10, differing 0 -> pass
+each table's columns and types are the dictionary's: compared 9, differing 0 -> pass

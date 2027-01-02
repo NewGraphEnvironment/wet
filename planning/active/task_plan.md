@@ -62,11 +62,11 @@ What the review changed here: three gauges are missing from HYDAT 20260717, not 
 
 Run where the pinned archive read, the holdout frame, the stored scores and the logger caches are, with a database that holds the main-flow tree's area build; `WET_DATA_ROOT` names the main checkout's `data/`.
 
-- [ ] `scripts/temp_dataset.R`: BUILD by default into `<WET_DATA_ROOT>/publish/water_temperature/fwa/v1/`; `WET_PUBLISH=1` uploads. Refuses uncommitted code, another frame than `data/checks/temp_baseline_frame.txt` names, another cd version than the air cache's, and a database whose tree is not 4,510,368 reaches
+- [x] `scripts/temp_dataset.R`: BUILD by default into `<WET_DATA_ROOT>/publish/water_temperature/fwa/v1/`; `WET_PUBLISH=1` uploads. Refuses uncommitted code, another frame than `data/checks/temp_baseline_frame.txt` names, another cd version than the air cache's, and a database whose tree is not 4,510,368 reaches
   - gauges: the pinned read, by `readRDS()` of the two files `fill_files()` names. Location from HYDAT 20260717, else from `tidyhydat::allstations` (07FA008 and 08FB012, which have air and no drainage area, so no reach: "not in HYDAT 20260717"). 08NHX18 has neither a location nor air in our sources: it keeps its days, and the README lists it
   - loggers: all 50 through `wet_temp_daily()`, the 6 with no reach included. Air for the 44 placed is the scored cache's; for the other 6 it is read from cd's cube at their coordinates
   - written with pinned row order, types and compression, no time, host or path in any file; the zip's entries in one order with one fixed timestamp. The time of the build is in `receipt.json`, beside the zip and not in it
-- [ ] Checks that read the written files and do not pass through the code that made them; any failure stops the build and is printed as FAIL:
+- [x] Checks that read the written files and do not pass through the code that made them; any failure stops the build and is printed as FAIL:
   1. water: every gauge value is the pinned read's; the 44 placed loggers' values are the stored logger inputs' (59,105 days, the ones scored); the other 6 are a fresh read, which the report says is a check of the writing alone; 303 and 50 sites
   2. air: a seeded sample of station-days read again from cd's cube with terra; 08NHX18 the only site with no air
   3. network: count, no repeats, every step lands on a reach in the table, no loop, upstream area never falls at a shared node; 1,000 seeded walks to the end equal to a recursive query's
@@ -78,12 +78,12 @@ Run where the pinned archive read, the holdout frame, the stored scores and the 
   9. flags: 63 edge days at 29 gauges and 08LG048's 2025 season, the numbers the tracked reports give, and no other
   10. the zip unpacked in an empty folder: every file's md5 is the manifest's
 - [ ] `WET_TDS_PLANT=<check>` puts one fault in a copy of the files for each check; each stops on its own check. Logs under `<WET_DATA_ROOT>/logs/425/`
-- [ ] Report `data/checks/temp_dataset_v1.txt`: inputs with their md5s, rows and bytes per file, sites by kind and by why they have no reach, flags counted, each check with what it compared, and the files' digest
+- [x] Report `data/checks/temp_dataset_v1.txt`: inputs with their md5s, rows and bytes per file, sites by kind and by why they have no reach, flags counted, each check with what it compared, and the files' digest
 - [ ] PUBLISH: needs the report committed with no FAIL and naming these files, and no file in `tds_code_files` changed since the build; refuses where the version's manifest is already live, read from the signed-in listing (with no login a missing file and a closed folder both answer 403); uploads each file as one part with its md5 checked; reads every one back with no login; only then puts the manifest and reads that. Tested against a made-up listing: a live version is refused, a part-finished upload goes on
 - [x] `inst/receipt/water_temperature_fwa_v1.yaml`
-- [ ] The download's README, from `inst/extdata/temp_dataset/README.md`: what each file is, the leave-out rule for both holdouts, how a score is computed, what is not in it (side channels, days after 2025, filled gaps), that some sites are on lakes, the terms and credits as decision 3 is answered, how to cite it, the `gsdd` version the scores used and how to install it, and that every other reach's traits and air are already published (`wet_segment_traits()`, `wet_air_daily()`). It names no web address of the files, since version 1 never changes and the published address may (#417)
+- [x] The download's README, from `inst/extdata/temp_dataset/README.md`: what each file is, the leave-out rule for both holdouts, how a score is computed, what is not in it (side channels, days after 2025, filled gaps), that some sites are on lakes, the terms and credits as decision 3 is answered, how to cite it, the `gsdd` version the scores used and how to install it, and that every other reach's traits and air are already published (`wet_segment_traits()`, `wet_air_daily()`). It names no web address of the files, since version 1 never changes and the published address may (#417)
 - [x] `scripts/discharge_publish_own.R` lists the new scripts, under the test that shows no table script reaches them
-- [ ] `/code-check` before the long run; then two builds from scratch: every file and the zip byte for byte the same, `receipt.json` aside. The report committed
+- [x] `/code-check` before the long run; then two builds from scratch: every file and the zip byte for byte the same, `receipt.json` aside. The report committed
 
 ## Phase 3: The page
 

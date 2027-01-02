@@ -115,9 +115,11 @@ mandate; the merge stays with me.
 - Round 5 enumerated 137 items and found one: `glacier` and `lake_cover` count only what the atlas draws, which stops at the BC border. Settled by measure: 142 lakes and 330 glaciers touch the border and none has any area past it beyond rounding. Words only
 - The review ends by enumeration: the 11 columns that describe the ground upstream, each given a verdict against the built files and the polygons' areas
 
+- The final build, at 2d6ef8a9: every data table is the same bytes as the two before it; the README, the dictionary, the manifest, the zip and the receipt alone differ, as round 5's words say they should. Report committed
+- `devtools::check()` in a checkout of its own: 4,115 pass, one failure and one note, neither this branch's (the failure is in `findings.md`; the note is two help pages' long example lines)
+
 ### Next
 
-1. Build once more at the commit holding round 5's words: only the README, the dictionary, the manifest and the zip may differ from the two builds above
-2. `WET_TDS_PLANT=all` on those files, each fault stopped by its own check; commit `data/checks/temp_dataset_v1.txt`
-3. The page, which the owner reads before it goes up
-4. Tests, lintr, `pkgdown::check_pkgdown()`, `devtools::check()`, `/planning-archive`, `/gh-pr-push`
+1. `WET_TDS_PLANT=all` on the final files, each fault stopped by its own check
+2. The page, which the owner reads before it goes up
+3. `/planning-archive`, `/gh-pr-push`

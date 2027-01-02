@@ -512,9 +512,8 @@ test_that("tds_code_files is the scripts, files and package code the build reach
     }
     todo <- unique(unlist(lapply(ex, all.names)))
     # what tb_take() takes is named in quotes
-    strings <- unlist(lapply(ex, function(e) Filter(is.character, as.list(unlist(lapply(as.list(e), function(x) {
-      if (is.call(x) && identical(x[[1]], as.name("tb_take"))) eval(x[[3]])
-    }))))))
+    taken <- function(x) if (is.call(x) && identical(x[[1]], as.name("tb_take"))) eval(x[[3]])
+    strings <- unlist(lapply(ex, function(e) Filter(is.character, as.list(unlist(lapply(as.list(e), taken))))))
     todo <- c(todo, strings)
     seen <- character()
     while (length(todo)) {
