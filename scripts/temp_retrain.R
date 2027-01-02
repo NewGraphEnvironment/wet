@@ -122,7 +122,7 @@ if (!identical(sprintf("%.1f", frame_mae), sprintf("%.1f", tracked))) {
 stamp(sprintf("the 209 gauges alone: %.1f blocked, %.1f leak-free, as tracked", frame_mae[1], frame_mae[2]))
 
 # ---- gate 2: no prediction at a hidden site moves with the hidden days -------------------------------
-checks <- trn_leak_cases(s, z, sets)
+checks <- trn_leak_cases(s, z)
 if (plant == "leak") {
   checks <- lapply(checks, function(k) {
     k$hidden <- setdiff(k$hidden, k$neighbour)
@@ -130,15 +130,15 @@ if (plant == "leak") {
   })
 }
 leak <- do.call(rbind, parallel::clusterApplyLB(cl, checks, function(k) trn_leak_job(z, k)))
+if (plant != "" && !all(tapply(leak$hidden_moved, leak$model, all))) {
+  parallel::stopCluster(cl)
+  stop("the planted leak was not seen in every case of each model", call. = FALSE)
+}
 if (any(leak$hidden_moved)) {
   parallel::stopCluster(cl)
   m <- tapply(leak$hidden_moved, leak$model, sum)
   stop("the leak check stops this run: a prediction at a hidden site moved with the days hidden with it, in ",
        paste(sprintf("%s %d of %d", names(m), m, table(leak$model)[names(m)]), collapse = ", "), call. = FALSE)
-}
-if (plant != "") {
-  parallel::stopCluster(cl)
-  stop("the planted leak was not seen", call. = FALSE)
 }
 if (!all(leak$trainer_moved)) {
   parallel::stopCluster(cl)
@@ -147,7 +147,14 @@ if (!all(leak$trainer_moved)) {
 stamp("leak check: ", nrow(leak), " predictions, none moved with the hidden days, all with a training site's")
 
 # ---- the scores -----------------------------------------------------------------------------------------
-score_key <- substr(wet:::wet_md5_text(c(key, rule_md5, as.character(utils::packageVersion("mgcv")))), 1, 10)
+# the scores are kept under the md5 of everything they are made from, as it stands
+f_z <- tempfile()
+con <- file(f_z, "wb")
+serialize(z[setdiff(names(z), "gsdd_year")], con, xdr = FALSE, version = 3)
+close(con)
+score_key <- substr(wet:::wet_md5_text(c(code, rule_md5, unname(tools::md5sum(f_z)),
+                                         as.character(utils::packageVersion("mgcv")))), 1, 10)
+unlink(f_z)
 kept_dir <- file.path(out_dir, paste0("scores_", score_key))
 jobs <- unlist(lapply(trn_trains, function(t) lapply(seq_along(sets), function(k) {
   c(sets[[k]], list(train = t, file = file.path(kept_dir, sprintf("%s_%03d.rds", t, k))))
@@ -223,8 +230,10 @@ main <- rbind(row_of("all", test), row_of("all, by drainage group", test, "group
               row_of("the baseline's 209", is(is209)), row_of("other gauges", is(s$source == "gauge" & !is209)),
               row_of("loggers", is(s$source == "logger")), row_of("PSF's stations", is(s$source == "psf")),
               row_of("  rivers", is(s$source == "psf" & !creek)))
-orders <- sort(unique(s$stream_order[test]))
-by_order <- do.call(rbind, lapply(orders, function(o) row_of(paste("order", o), is(s$stream_order == o))))
+of_order <- trn_orders(s$stream_order)
+by_order <- do.call(rbind, lapply(sort(unique(of_order[test])), function(o) {
+  row_of(paste("order", o), is(of_order == o))
+}))
 bins <- trn_area_bins(10^s$log_area)
 by_area <- do.call(rbind, lapply(levels(bins), function(b) row_of(b, is(bins == b))))
 
@@ -273,6 +282,7 @@ near <- vapply(seq_along(test), function(i) {
 far <- cut(near, c(0, 10, 25, 50, 100, Inf),
            c("under 10 km", "10 to 25", "25 to 50", "50 to 100", "100 and over"), right = FALSE)
 by_far <- do.call(rbind, lapply(levels(far), function(b) row_of(b, test[far == b])))
+by_far <- by_far[c("sites", "n", "seasons", "a2s.with.lf", "simple.with.lf", "own")]
 
 cut_from <- function(from) {
   i <- grep(from, stations, fixed = TRUE)
@@ -292,13 +302,15 @@ lines <- c(
           frame_mae[1], frame_mae[2]),
   sprintf("leak check: %d predictions at %d hidden sites (%d on small creeks), each model and training set,",
           nrow(leak), length(unique(leak$at)), sum(creek[unique(leak$at)])),
-  "  both ways of hiding: none moved when the days hidden with the site did; all moved with one training site's days",
+  sprintf("  both ways of hiding (%d of the sites ours): none moved when the days hidden with the site did,",
+          sum(s$source[unique(leak$at)] != "psf")),
+  "  and all moved with one training site's days",
   sprintf("sets of sites hidden together: %d blocked, %d leak-free; each model fitted again for each,",
           length(unique(lapply(test, trn_hidden, z$group, z$related, "blocked"))),
           length(unique(lapply(test, trn_hidden, z$group, z$related, "leakfree")))), "with PSF and without", "",
   "## Scores by kind of site",
   "a2s is air2stream; with and without PSF's stations and days; b the drainage group hidden, lf that and every",
-  "connected site; own is each site's own fit, the best air2stream could do; - is fewer than 5 sites",
+  "connected site; own is air2stream with each site's own fit, on all its days and PSF's; - is fewer than 5 sites",
   show(main), "", "## By stream order", show(by_order), "", "## By upstream area (km2)", show(by_area), "",
   "## By distance to the nearest site left in the training (leak-free, PSF in)", show(by_far), "",
   "## Every run",

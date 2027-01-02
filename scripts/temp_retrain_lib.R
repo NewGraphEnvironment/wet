@@ -283,16 +283,25 @@ trn_moves <- function(z, hidden, cases, train, move, a = trn_predict(z, hidden, 
 
 # The cases the leak check looks at: two small creeks and two rivers, drawn by the rule's seed from
 # the test sites hidden with a neighbour that trains without PSF, each hidden both ways, for both
-# training sets. `neighbour` is that site, which a planted leak leaves in; `trainer` a site that trains.
-trn_leak_cases <- function(s, z, sets, each = 2L) {
+# training sets. Of each two, the first trains without PSF too where there is one, and the second
+# only with it; a site that is hidden with more sites one way than the other goes first. `neighbour`
+# is the site a planted leak leaves in; `trainer` a site that trains.
+trn_leak_cases <- function(s, z) {
   near <- function(i) setdiff(intersect(trn_hidden(i, z$group, z$related, "blocked"), which(s$trains_without)), i)
   ok <- which(s$test)
   ok <- ok[vapply(ok, function(i) length(near(i)) > 0, NA)]
-  pick <- withr::with_seed(trn_boot_seed, unlist(lapply(trn_classes, function(k) {
+  ok <- withr::with_seed(trn_boot_seed, ok[sample.int(length(ok))])
+  same <- vapply(ok, function(i) {
+    identical(trn_hidden(i, z$group, z$related, "blocked"), trn_hidden(i, z$group, z$related, "leakfree"))
+  }, NA)
+  ok <- ok[order(same)]
+  pick <- unlist(lapply(trn_classes, function(k) {
     i <- ok[s$class[ok] == k]
-    if (length(i) < each) stop("the leak check has too few sites of a class", call. = FALSE)
-    i[sample.int(length(i), each)]
-  })))
+    if (length(i) < 2L) stop("the leak check has too few sites of a class", call. = FALSE)
+    a <- i[order(!s$trains_without[i])][1]
+    i <- setdiff(i, a)
+    c(a, i[order(s$trains_without[i])][1])
+  }))
   cases <- expand.grid(i = pick, pool = trn_pools, train = trn_trains, stringsAsFactors = FALSE)
   lapply(seq_len(nrow(cases)), function(k) {
     i <- cases$i[k]
@@ -326,6 +335,8 @@ trn_boot <- function(v, group, n = trn_boot_n, seed = trn_boot_seed) {
 trn_few <- function(n) {
   ifelse(n > 0 & n < trn_least, paste0("<", trn_least), format(as.integer(n), big.mark = ",", trim = TRUE))
 }
+# Stream orders for a report: 7 and over together, since few of PSF's stations are on them.
+trn_orders <- function(stream_order) ifelse(stream_order >= 7, "7 and over", as.character(stream_order))
 trn_area_bins <- function(km2) {
   cut(km2, c(0, 5, 20, 100, 1000, Inf), c("under 5 km2", "5 to 20", "20 to 100", "100 to 1,000", "1,000 and over"),
       right = FALSE)

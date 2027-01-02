@@ -55,7 +55,7 @@ Upstream area of the 345: 0.11 to 146,000 km², median 40; 88 are under 5.35 km�
 
 **The hiding.** 615 sites in 75 drainage groups; 465 test sites in 73. Distinct sets of left-out sites: 73 by group, 106 with connected sites too. Distance from a test site to the nearest left in training, hidden the stricter way: median 34 km with PSF's stations and 37 without; 13 km at small creeks, where 10 have one within 5 km.
 
-**Small creeks are in few places.** PSF's 68 test sites on orders 1 and 2 are in 8 drainage groups: 27, 27, 5, 3, 3, 1, 1, 1. They are on 54 distinct reaches. 50 of them were collected by Fisheries and Oceans Canada. 21 stand on an assumed clock, which moves a daily mean by about 0.06 °C or less on 95 days in 100. Most of their seasons are 2020 to 2024.
+**Small creeks are in few places.** PSF's 68 test sites on orders 1 and 2 are in 8 drainage groups, 54 of them in two. They are on 54 distinct reaches. 50 of them were collected by Fisheries and Oceans Canada. 21 stand on an assumed clock, which moves a daily mean by about 0.06 °C or less on 95 days in 100. Most of their seasons are 2020 to 2024.
 
 **PSF stations close together.** 72 pairs of the 345 are within 0.5 km, 51 share a reach with another. Repeats by readings are already out, so these differ.
 
@@ -68,3 +68,13 @@ Upstream area of the 345: 0.11 to 146,000 km², median 40; 88 are under 5.35 km�
 - **Small creeks we hold.** Of the 11 the issue counts, several are large rivers or reservoirs that a nearest-line placement put on a side trickle (the Stellako and Quesnel rivers, Buttle Lake, Revelstoke Reservoir). The count made here, on the station table's reaches, replaces it in the issue.
 - **`mgcv::bam()` labels.** With `discrete = TRUE` a random slope is named `s(a7,site)`, without it `s(site,a7)`, and `predict(exclude = )` ignores a label that matches nothing, so a typed label keeps one station's slope with no error. The rule takes the labels from the fit, and predicts with `discrete = FALSE`, since a discretised prediction can depend on the other rows asked for.
 - **wet_fill_prepare()** also makes each station's smoothing fit, which this work does not use and which takes most of the time over 853 stations; the inputs script makes the calendar with it and air2stream's fit alone.
+
+## From a reading of the scripts before the scores (2027-01-02)
+
+A fresh reader found nothing that would make a first run wrong, and five things worth fixing, all fixed before any score:
+
+- Kept scores were named by the code and the inputs' files, not by what was made from them, so an edit to the scoring script, or a changed database, would have reused old scores. They are now named by an md5 of everything they are made from.
+- The planted leak passed if either model saw it. Both must, in every case. In a trial each did, 16 of 16.
+- The leak check drew PSF's stations alone. It now takes, of each class, one site we hold and one of PSF's.
+- A hidden small count came back by subtraction from another table. Stream orders 7 and over are one class now.
+- **Two loggers we hold share readings.** NHG_01FW011 and NHG_01FW013, about 100 km apart, hold the same daily means to the last digit on 170 of their 754 common days, 2023-06-28 to 2024-01-26 (checked again here). The holder's record has one block under two loggers, and which it belongs to is not known. NHG_01FW013 is a test site on its 2020 season, so those days of it train under the other's number in every run. That is 1 of 474 test sites, not its scored season, and the same for both models: the rule stands as registered.

@@ -176,14 +176,16 @@ test_that("a set is scored for each case, run and season, and a site's score is 
 test_that("the leak check draws creeks and rivers hidden with a neighbour, and a planted one", {
   l <- local_trn_lib()
   z <- trn_world(l)
-  s <- data.frame(test = TRUE, trains_without = TRUE, class = rep(c("creek", "river"), 6))
-  k <- l$trn_leak_cases(s, z, NULL)
+  s <- data.frame(test = TRUE, trains_without = rep(c(TRUE, TRUE, FALSE), 4), class = rep(c("creek", "river"), 6))
+  k <- l$trn_leak_cases(s, z)
   expect_length(k, 4 * 2 * 2)
   for (j in k) {
     expect_true(j$cases$i %in% j$hidden && j$neighbour %in% j$hidden && j$neighbour != j$cases$i)
     expect_false(j$trainer %in% j$hidden)
   }
-  expect_identical(as.integer(table(s$class[unique(vapply(k, function(j) j$cases$i, 1L))])), c(2L, 2L))
+  i <- unique(vapply(k, function(j) j$cases$i, 1L))
+  expect_identical(as.integer(table(s$class[i], s$trains_without[i])), rep(1L, 4))
+  for (j in k) expect_true(all(s$trains_without[c(j$neighbour, j$trainer)]))
 })
 
 test_that("the simpler model's rows are the rule's days with their air and traits", {

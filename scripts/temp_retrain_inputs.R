@@ -252,10 +252,11 @@ tab <- function(rows, class, levels) {
   data.frame(class = levels, ours = f(c("gauge", "logger")), psf = f("psf"))
 }
 show <- function(x) paste0("  ", utils::capture.output(print(x, row.names = FALSE)))
-orders <- as.character(sort(unique(s$stream_order)))
+orders <- sort(unique(trn_orders(s$stream_order)))
 bins <- levels(trn_area_bins(1))
 area <- as.character(trn_area_bins(10^s$log_area))
-train <- cbind(tab(s$trains_with, s$stream_order, orders), tab(s$test, s$stream_order, orders)[-1])
+of_order <- trn_orders(s$stream_order)
+train <- cbind(tab(s$trains_with, of_order, orders), tab(s$test, of_order, orders)[-1])
 train_a <- cbind(tab(s$trains_with, area, bins), tab(s$test, area, bins)[-1])
 names(train) <- names(train_a) <- c("class", "train_ours", "train_psf", "test_ours", "test_psf")
 ours <- d$source != "psf"
