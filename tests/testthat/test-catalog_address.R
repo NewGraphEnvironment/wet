@@ -22,7 +22,8 @@ test_that("every publish script reads the live tree at the bucket itself, and it
     out <- character()
     walk <- function(e) {
       if (is.call(e) && identical(e[[1]], as.name("wet_catalog"))) {
-        out <<- c(out, paste(vapply(as.list(e)[-1], function(a) paste(deparse(a), collapse = " "), ""), collapse = ", "))
+        args <- vapply(as.list(e)[-1], function(a) paste(deparse(a), collapse = " "), "")
+        out <<- c(out, paste(args, collapse = ", "))
       }
       if (is.call(e) || is.expression(e) || is.pairlist(e)) {
         for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
